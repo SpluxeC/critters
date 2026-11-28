@@ -1850,3 +1850,55 @@ test('Phase 16.2 staged stat catalog meets the approved budgets without changing
  }
  assert.ok(!game.includes('critters-rebalanced.json'),'Staged stats must not activate in the old runtime');
 });
+
+test('Phase 16.3 scaled stat formulas account for level, IVs, EVs and Nature',()=>{
+ const ctx=extract('const STAT_FORMULA_VERSION=','function defendTypes(',{speciesFor:()=>null,isEgg:p=>!!p?.isEgg});
+ const calc=ctx.calculateScaledStat;
+ assert.equal(calc('hp',60,50,31,252),167);
+ assert.equal(calc('attack',100,50,31,252),152);
+ assert.equal(calc('attack',100,50,31,252,{increasedStat:'attack',decreasedStat:'speed'}),167);
+ assert.equal(calc('speed',100,50,31,252,{increasedStat:'attack',decreasedStat:'speed'}),136);
+ assert.equal(calc('hp',60,50,31,252,{increasedStat:'hp',decreasedStat:'speed'}),167);
+ assert.equal(calc('attack',100,50,31,252,{increasedStat:'attack',decreasedStat:'hp'}),152);
+ assert.equal(calc('attack',100,100,31,252),299);
+ assert.equal(calc('attack',100,100,100,999),299);
+ assert.equal(calc('hp',60,1),12);
+ assert.equal(calc('attack',100,1),7);
+ assert.equal(calc('attack',100,100,0,3),205);
+ assert.equal(calc('attack',100,100,0,4),206);
+ assert.equal(calc('hp',60,1000),230);
+ assert.equal(calc('attack',100,-1),7);
+ assert.equal(calc('attack',100,NaN,NaN,NaN),7);
+ assert.ok(calc('attack',100,100)-calc('attack',50,100)>calc('attack',100,5)-calc('attack',50,5));
+ assert.equal(calc('invalid',100,50),0);
+});
+test('Phase 16.3 scaled HP recalculation preserves damage, full health and fainting',()=>{
+ const ctx=extract('const STAT_FORMULA_VERSION=','function defendTypes(',{speciesFor:()=>null,isEgg:p=>!!p?.isEgg});
+ assert.equal(ctx.resizedCritterHP(30,50,80),60);
+ assert.equal(ctx.resizedCritterHP(30,50,80,true),48);
+ assert.equal(ctx.resizedCritterHP(0,50,80),0);
+ assert.equal(ctx.resizedCritterHP(50,50,80),80);
+ assert.equal(ctx.resizedCritterHP(1,50,10),1);
+ const p={level:5,baseStats:{hp:60},hp:10,maxHp:20,individualValues:{hp:31},effortValues:{hp:0}};
+ ctx.recalculateCritterHP(p,2);
+ assert.equal(p.maxHp,22);assert.equal(p.hp,12);
+ ctx.recalculateCritterHP(p,2);assert.equal(p.hp,12);
+ p.hp=0;p.level=6;ctx.recalculateCritterHP(p,2);assert.equal(p.hp,0);
+});
+test('Phase 16.3 all staged species have valid monotonic scaled stats through level 100',()=>{
+ const ctx=extract('const STAT_FORMULA_VERSION=','function defendTypes(',{speciesFor:()=>null,isEgg:p=>!!p?.isEgg});
+ const draft=JSON.parse(readFileSync(new URL('../data/critters-rebalanced.json',import.meta.url),'utf8')).species;
+ for(const sp of draft)for(const [key,base] of Object.entries(sp.baseStats)){
+  let last=0;
+  for(let level=1;level<=100;level++){
+   const n=ctx.calculateScaledStat(key,base,level,31,252);
+   assert.ok(Number.isInteger(n)&&n>=last&&n>0,sp.name+' '+key+' '+level);last=n;
+  }
+ }
+ assert.match(game,/const STAT_FORMULA_VERSION=1;/);
+});
+test('Phase 16.3 fainted Critters do not revive when receiving experience',()=>{
+ const ctx=extract('function experienceToNextLevel(','function endBattle(',{MAX_CRITTER_LEVEL:100,STAT_FORMULA_VERSION:1,isEgg:()=>false,geneticValue:()=>0,gainLevelMoves:()=>[],tryEvolveChain:()=>[]});
+ const p={level:5,hp:0,maxHp:40,xp:0,name:'Test'};
+ ctx.awardExperience(p,60);assert.equal(p.level,6);assert.equal(p.maxHp,44);assert.equal(p.hp,0);
+});
