@@ -2008,7 +2008,7 @@ function critter(type,level=5){
  const starterType=Object.entries(STARTER_SPECIES_IDS).find(([,id])=>id===type)?.[0];
  const primary=spec?.types?.[0]||starterType||type;
  const hp=spec?.baseStats?.hp?Math.max(1,spec.baseStats.hp+(level-1)*4):20+level*4;
- const p={type:primary,types:spec?.types||[primary],speciesId:spec?.speciesId||(starterType?type:null),name:spec?.name||(starterType?starterType+' Starter':primary),baseStats:spec?.baseStats||null,level,hp,maxHp:hp,xp:0,status:'',moves:[],movePP:{}};
+ const p={type:primary,types:spec?.types||[primary],speciesId:spec?.speciesId||(starterType?type:null),name:spec?.name||(starterType?starterType+' Starter':primary),baseStats:spec?.baseStats||null,level,hp,maxHp:hp,xp:0,status:'',moves:[],movePP:{},nature:rollNature()};
  const created=refreshSpeciesMetadata(p);
  if(STAT_FORMULA_VERSION===2)created.hp=created.maxHp=combatStat(created,'hp');
  return normalizeMoves(created);
@@ -2065,8 +2065,8 @@ function migrate(){
  ensureMapDiscovery();
  s.x=Number.isFinite(s.x)?s.x:17;s.y=Number.isFinite(s.y)?s.y:16;s.face=['up','down','left','right'].includes(s.face)?s.face:'down';
  if(!Array.isArray(s.party))s.party=s.starter?[critter(starterSpeciesId(s.starter),5)]:[];
- s.party=s.party.map(p=>isEgg(p)?eggPartyEntry(p.egg):normalizeMoves(refreshSpeciesMetadata({...critter(p.speciesId||p.type||'Rock',p.level||5),...p,level:Math.min(MAX_CRITTER_LEVEL,Math.max(1,Math.floor(Number(p.level)||1))),xp:Number(p.level)>=MAX_CRITTER_LEVEL?0:p.xp,maxHp:p.maxHp||36,hp:typeof p.hp==='number'?p.hp:36}))); 
- if(!Array.isArray(s.storage))s.storage=[];s.storage=s.storage.map(p=>normalizeMoves(refreshSpeciesMetadata({...critter(p.speciesId||p.type||'Grass',p.level||3),...p,level:Math.min(MAX_CRITTER_LEVEL,Math.max(1,Math.floor(Number(p.level)||1))),xp:Number(p.level)>=MAX_CRITTER_LEVEL?0:p.xp})));
+ s.party=s.party.map(p=>isEgg(p)?eggPartyEntry(p.egg):normalizeMoves(refreshSpeciesMetadata({...critter(p.speciesId||p.type||'Rock',p.level||5),...p,nature:p.nature??'hardy',level:Math.min(MAX_CRITTER_LEVEL,Math.max(1,Math.floor(Number(p.level)||1))),xp:Number(p.level)>=MAX_CRITTER_LEVEL?0:p.xp,maxHp:p.maxHp||36,hp:typeof p.hp==='number'?p.hp:36}))); 
+ if(!Array.isArray(s.storage))s.storage=[];s.storage=s.storage.map(p=>normalizeMoves(refreshSpeciesMetadata({...critter(p.speciesId||p.type||'Grass',p.level||3),...p,nature:p.nature??'hardy',level:Math.min(MAX_CRITTER_LEVEL,Math.max(1,Math.floor(Number(p.level)||1))),xp:Number(p.level)>=MAX_CRITTER_LEVEL?0:p.xp})));
  // Preserve excess Critters from older saves instead of silently dropping them.
  if(s.party.length>PARTY_LIMIT)s.storage.push(...s.party.splice(PARTY_LIMIT));
  s.wildStepsSinceEncounter=Number.isInteger(s.wildStepsSinceEncounter)?Math.max(0,Math.min(100,s.wildStepsSinceEncounter)):4;
@@ -6144,7 +6144,7 @@ function advanceFarmBreeding(){
   if(!Number.isFinite(pair.required)||pair.required<1)continue;
   pair.progress=Math.min(pair.required,(Number(pair.progress)||0)+1);
   if(pair.progress>=pair.required){
-   pair.egg={speciesId:pair.speciesId,rarity:pair.rarity,parents:pair.parents.map(p=>JSON.parse(JSON.stringify(p))),progress:0};
+   pair.egg={speciesId:pair.speciesId,rarity:pair.rarity,parents:pair.parents.map(p=>JSON.parse(JSON.stringify(p))),progress:0,nature:rollNature()};
    normalizeEggGenetics(pair.egg);normalizeEggGender(pair.egg);normalizeEggMove(pair.egg);
    completed=true;notifyWorld('An egg is ready to collect at your farm!');
   }
@@ -6198,7 +6198,7 @@ function hatchEgg(from,i){
  const home=farmSlots(),e=party?(isEgg(s.party[i])?s.party[i].egg:null):home.incubators[i];
  if(!eggReady(e)||!speciesRegistry.has(e.speciesId))return null;
  const newborn=critter(e.speciesId,1);
- newborn.gender=normalizeEggGender(e);newborn.genetics=normalizeEggGenetics(e);newborn.hp=newborn.maxHp=combatStat(newborn,'hp');
+ newborn.gender=normalizeEggGender(e);newborn.genetics=normalizeEggGenetics(e);newborn.nature=normalizeNature(e);newborn.hp=newborn.maxHp=combatStat(newborn,'hp');
  newborn.breedingParents=e.parents||[];
  newborn.inheritedMoveId=normalizeEggMove(e);normalizeMoves(newborn);
  if(party)s.party[i]=newborn;else{home.incubators[i]=null;s.storage.push(newborn)}
@@ -6226,9 +6226,9 @@ function migrateHomestead(){
  s.homestead={...old,offered:!!old.offered||!!old.owned,owned:!!old.owned,stage:old.owned?Math.max(1,Math.min(4,Math.floor(Number(old.stage)||1))):0};
  if(s.area==='homesteadHome'&&!s.homestead.owned){s.area='homestead';s.x=17;s.y=13}
  const home=farmSlots();cosmeticState();
- for(const pair of home.pairs){if(pair?.egg){normalizeEggGenetics(pair.egg);normalizeEggGender(pair.egg);normalizeEggMove(pair.egg)}for(const p of pair?.parents||[])if(p){normalizeGenetics(p);normalizeCritterGender(p)}}
- for(const e of home.incubators)if(e){normalizeEggGenetics(e);normalizeEggGender(e);normalizeEggMove(e)}
- for(const p of s.party||[])if(isEgg(p)){normalizeEggGenetics(p.egg);normalizeEggGender(p.egg);normalizeEggMove(p.egg)}
+ for(const pair of home.pairs){if(pair?.egg){normalizeNature(pair.egg);normalizeEggGenetics(pair.egg);normalizeEggGender(pair.egg);normalizeEggMove(pair.egg)}for(const p of pair?.parents||[])if(p){normalizeNature(p);normalizeGenetics(p);normalizeCritterGender(p)}}
+ for(const e of home.incubators)if(e){normalizeNature(e);normalizeEggGenetics(e);normalizeEggGender(e);normalizeEggMove(e)}
+ for(const p of s.party||[])if(isEgg(p)){normalizeNature(p.egg);normalizeEggGenetics(p.egg);normalizeEggGender(p.egg);normalizeEggMove(p.egg)}
 }
 function talkMomProperty(){
  if(s.homestead.owned)return say(['Mom: I hope you are enjoying your new home!']);
@@ -6316,7 +6316,7 @@ function confirmFarmUpgrade(next){
  open('Confirm Expansion','<h3>'+p.name+'</h3><p>Cost: '+p.price.toLocaleString()+' money</p><p>Available: '+s.money.toLocaleString()+'</p><p>'+p.pairs+' pairs · '+p.incubators+' incubators</p><button class="btn primary" id="estateConfirm" '+(canUpgradeFarm(next)?'':'disabled')+'>Purchase Expansion</button> <button class="btn" id="estateBack">Back</button>');
  $('estateBack').onclick=homesteadTerminal;$('estateConfirm').onclick=()=>{if(!purchaseFarmUpgrade(next))return;close();indexNotice(p.name+' expansion complete!')};
 }
-function farmParentName(p){return p?escapeHtml(p.name||p.type)+critterGenderLabel(p)+' · Lv '+p.level+geneticsHTML(p)+inheritedMoveHTML(p):'Empty'}
+function farmParentName(p){return p?escapeHtml(p.name||p.type)+critterGenderLabel(p)+' · Lv '+p.level+natureHTML(p)+geneticsHTML(p)+inheritedMoveHTML(p):'Empty'}
 function farmManagement(kind){
  if(!farmAccess()||!['pairs','incubators'].includes(kind))return;
  const count=farmCapacity()[kind],slots=farmSlots()[kind];
@@ -6364,7 +6364,7 @@ function farmChooseReplacement(i){
 function homesteadStorage(){
  if(!s.homestead?.owned)return;
  // Shared storage is viewable at home; party maintenance still requires a Center.
- open('Home Storage','<p>Stored Critters: '+s.storage.length+'</p>'+s.storage.map(p=>'<div class="centerPartyRow">'+escapeHtml(p.name||p.type)+' · Lv '+p.level+geneticsHTML(p)+inheritedMoveHTML(p)+'</div>').join('')+'<p>Visit a Critter Center to change your active party.</p><button class="btn" id="estateBack">Back</button>');
+ open('Home Storage','<p>Stored Critters: '+s.storage.length+'</p>'+s.storage.map(p=>'<div class="centerPartyRow">'+escapeHtml(p.name||p.type)+' · Lv '+p.level+natureHTML(p)+geneticsHTML(p)+inheritedMoveHTML(p)+'</div>').join('')+'<p>Visit a Critter Center to change your active party.</p><button class="btn" id="estateBack">Back</button>');
  $('estateBack').onclick=homesteadTerminal;
 }
 function rematchMenu(id){open('Trainer Rematch','<p>Challenge this trainer again? Their Critters may be stronger.</p><button class="btn primary" id="yesRematch">Battle</button> <button class="btn" id="noRematch">Not now</button>');$('yesRematch').onclick=()=>{close();startTrainer(id)};$('noRematch').onclick=close}
@@ -6403,9 +6403,45 @@ function statProfile(p,version=STAT_FORMULA_VERSION){
 function boundedStatInteger(value,min,max,fallback=min){
  return Number.isFinite(value)?Math.min(max,Math.max(min,Math.floor(value))):fallback;
 }
+// Phase 16.4 — stable individual Natures. The name is stored as a canonical
+// lowercase ID, never inferred from species, type, level or gender.
+const NATURE_STAT_KEYS=['attack','defense','specialAttack','specialDefense','speed'];
+const NATURE_NAMES=[
+ ['Hardy','Lonely','Adamant','Naughty','Brave'],
+ ['Bold','Docile','Impish','Lax','Relaxed'],
+ ['Modest','Mild','Bashful','Rash','Quiet'],
+ ['Calm','Gentle','Careful','Quirky','Sassy'],
+ ['Timid','Hasty','Jolly','Naive','Serious']
+];
+const CRITTER_NATURES=Object.freeze(NATURE_NAMES.flatMap((row,i)=>row.map((name,j)=>Object.freeze({id:name.toLowerCase(),name,increasedStat:i===j?null:NATURE_STAT_KEYS[i],decreasedStat:i===j?null:NATURE_STAT_KEYS[j]}))));
+const NATURE_BY_ID=new Map(CRITTER_NATURES.map(n=>[n.id,n]));
+function natureDefinition(value){
+ const id=typeof value==='string'?value.trim().toLowerCase():typeof value?.id==='string'?value.id.trim().toLowerCase():null;
+ return NATURE_BY_ID.get(id)||null;
+}
+function rollNature(rng=Math.random){
+ const roll=rng(),index=Math.min(CRITTER_NATURES.length-1,Math.max(0,Math.floor((Number.isFinite(roll)?roll:0)*CRITTER_NATURES.length)));
+ return CRITTER_NATURES[index].id;
+}
+function normalizeNature(record){
+ if(!record||typeof record!=='object')return 'hardy';
+ // Existing saves predate Natures. Neutral fallback preserves their
+ // intended strengths and cannot reroll across loads or data refreshes.
+ record.nature=natureDefinition(record.nature)?.id||'hardy';
+ return record.nature;
+}
+function natureHTML(p){
+ if(!p||isEgg(p))return '';
+ const n=natureDefinition(p.nature)||NATURE_BY_ID.get('hardy');
+ const labels={attack:'Attack',defense:'Defense',specialAttack:'Sp. Atk',specialDefense:'Sp. Def',speed:'Speed'};
+ const effect=n.increasedStat?'+10% '+labels[n.increasedStat]+' · −10% '+labels[n.decreasedStat]:'Neutral · no stat changes';
+ return '<div class="watchPartyMeta"><strong>Nature: '+n.name+'</strong> · '+effect+(STAT_FORMULA_VERSION===2?'':' <small>(effects pending stat overhaul)</small>')+'</div>';
+}
 function scaledNaturePercent(key,nature){
  if(key==='hp'||!nature)return 100;
- const up=nature.increasedStat,down=nature.decreasedStat;
+ const n=natureDefinition(nature)||(typeof nature==='object'&&!nature.id?nature:null);
+ if(!n)return 100;
+ const up=n.increasedStat,down=n.decreasedStat;
  if(up===down||!COMBAT_STAT_NAMES.includes(up)||!COMBAT_STAT_NAMES.includes(down)||up==='hp'||down==='hp')return 100;
  return key===up?110:key===down?90:100;
 }
@@ -6499,6 +6535,7 @@ function combatSpeed(side,index){
 function refreshSpeciesMetadata(p){
  if(!p||isEgg(p))return p;
  normalizeGenetics(p);
+ normalizeNature(p);
  normalizeCritterGender(p);
  const species=speciesFor(p);
  if(species){
@@ -6682,7 +6719,7 @@ function fastTravelToCenter(id){
 }
 
 function indexSettings(){
- return '<div class="watchSectionTitle">Game settings · v2.02</div>'
+ return '<div class="watchSectionTitle">Game settings · v2.03</div>'
    +''
   +'<div class="watchToolCard watchSettingsCard"><strong>Save game</strong><p>Save your adventure, party, inventory, and progress.</p><button type="button" class="btn primary" id="settingsSaveGame">Save Game</button></div>'
   +'<div class="watchToolCard watchSettingsCard"><strong>Controls</strong><p><b>Move:</b> Touch and slide anywhere on the overworld. Hold to keep moving; release to stop.</p><p><b>Run / Walk:</b> Double-tap an empty part of the overworld to switch speed.</p><p><b>Interact:</b> Face an NPC or object and tap Interact. Tap Interact or the narrator to advance dialogue.</p><p><b>Critter Index:</b> Tap Index to open your watch.</p><p><b>Keyboard:</b> WASD or arrow keys to move, E / Enter / Space to interact, I for Index, Esc to close menus.</p></div>'
@@ -6726,7 +6763,7 @@ function indexClock(){
   const pct=Math.max(0,Math.min(100,Math.round(p.hp/Math.max(1,p.maxHp)*100)));
   detail='<div class="watchSelectionHeading">'+(symbols[p.type]||'◇')+' '+escapeHtml(p.type)+' <span>Lv '+p.level+'</span></div>'
    +'<div class="watchMeter"><div style="width:'+pct+'%"></div></div><div class="watchSelectionStats">HP '+p.hp+' / '+p.maxHp+' · XP '+(p.xp||0)+' / '+p.level*12+'</div>'
-   +'<div class="watchSelectionStats">Status: '+escapeHtml(p.status||'Healthy')+'</div>'+(!battleIndexActive()?geneticsHTML(p)+inheritedMoveHTML(p):'');
+   +'<div class="watchSelectionStats">Status: '+escapeHtml(p.status||'Healthy')+'</div>'+(!battleIndexActive()?natureHTML(p)+geneticsHTML(p)+inheritedMoveHTML(p):'');
  }else if(i<8){
   detail='<div class="watchSelectionHeading">Empty party position</div><p>Capture a wild Critter to fill this slot.</p>';
  }else{
@@ -6768,7 +6805,7 @@ function indexParty(){
    +(battleIndexActive()?'<div class="watchPartyMeta">'+(battle.allySlots.includes(i)?'Currently battling':p.hp>0?'Available to switch':'Fainted')+'</div>'+(p.hp>0&&!battle.allySlots.includes(i)&&!battle.pending.some(q=>q.kind==='switch'&&q.target===i)?'<button type="button" class="btn watchBattleAction" data-index-battle-switch="'+i+'">Switch into battle</button>':''):'')
     +'<div class="watchPartyMeta">ATK '+combatStat(p,'attack')+' · DEF '+combatStat(p,'defense')+' · S.ATK '+combatStat(p,'specialAttack')+' · S.DEF '+combatStat(p,'specialDefense')+' · SPD '+combatStat(p,'speed')+'</div>'
    +'<div class="watchPartyMeta">'+(p.moves||[]).map(id=>{const m=getMove(p,id);return escapeHtml(m.name)+' ('+(p.movePP?.[id]??m.pp)+' PP)'}).join(' · ')+'</div>'
-   +(battleIndexActive()?'':geneticsHTML(p)+inheritedMoveHTML(p)+partyEvolutionControls(p,i))+'</div>';
+   +(battleIndexActive()?'':natureHTML(p)+geneticsHTML(p)+inheritedMoveHTML(p)+partyEvolutionControls(p,i))+'</div>';
  }).join('');
  return '<div class="watchSectionTitle">Active party <small>'+s.party.length+' / 8</small></div>'
   +'<div class="watchPartyGrid">'+cards+'</div><div class="watchReadOnly">⌁ Party rearranging and home storage retrieval require a Critter Center. Stored at home: '+s.storage.length+'</div>';
