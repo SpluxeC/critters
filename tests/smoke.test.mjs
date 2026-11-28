@@ -1290,9 +1290,10 @@ test('Phase 13.4 offensive AI rewards finishing blows and avoids wasted setup an
  const speed={id:'speed',target:'self',category:'status',effect:{id:'raise_stat',stat:'speed'}};
  const burst={id:'burst',target:'enemy',category:'physical',power:50,effect:{id:'recharge'}};
  const recoil={id:'recoil',target:'enemy',category:'physical',power:50,effect:{id:'recoil',fraction:.2}};
- const ctx=extract('function trainerTactics(','function chooseTrainerAction(',{battle:{id:'paragon-2',turn:1,enemies:[foe]},s:{party:[target]},STAGE_LIMIT:6,battleStages:()=>stages,validMove:id=>id==='strike'?attack:null,predictedMoveDamage:()=>30});
+ const ctx=extract('function trainerTactics(','function chooseTrainerAction(',{battle:{id:'paragon-2',turn:1,enemies:[foe]},s:{party:[target]},combatSpeed:side=>side==='enemy'?foe.speed??50:target.speed??50,STAGE_LIMIT:6,battleStages:()=>stages,validMove:id=>id==='strike'?attack:null,predictedMoveDamage:()=>30});
  const score=m=>ctx.trainerMoveScore(foe,m,0,0);
  assert.ok(score(attack)>score(burst));assert.ok(score(boost)>0);assert.ok(score(speed)<0);
+ foe.speed=30;target.speed=50;assert.ok(score(speed)>0);foe.speed=50;
  stages.attack=2;assert.ok(score(boost)<0);
  target.hp=25;assert.ok(score(attack)>75);
  foe.hp=15;target.hp=100;assert.ok(score(recoil)<score(attack));
@@ -2054,4 +2055,53 @@ test('Phase 16.7 field training consumes one item only on a real modification an
  assert.equal(state.inventory['HP Tonic'],0);assert.equal(saves,2);
  assert.match(game,/section\('Training vitamins'/);
  assert.match(game,/section\('Training tonics'/);
+});
+
+test('Phase 16.8 shared order uses command priority, move priority, Speed and one random tie draw per action',()=>{
+ const moves={normal:{priority:0},quick:{priority:1},slow:{priority:-1}};
+ const ctx=extract('function orderBattleActions(','function recentBattleLog(',{});
+ const allies=[{actor:0,kind:'move',moveId:'normal'},{actor:1,kind:'switch'}];
+ const enemies=[{enemyIndex:0,move:moves.quick},{enemyIndex:1,move:moves.normal}];
+ const speed=(side,i)=>side==='ally'?[20,5][i]:[10,40][i];
+ let calls=0;
+ const result=ctx.orderBattleActions(allies,enemies,speed,id=>moves[id],()=>{calls++;return .5});
+ assert.deepEqual(Array.from(result,e=>e.side+e.index),['ally1','enemy0','enemy1','ally0']);
+ assert.equal(calls,4);
+ assert.deepEqual(Array.from(ctx.orderBattleActions([{actor:0,kind:'move',moveId:'slow'}],[{enemyIndex:0,move:moves.normal}],()=>50,id=>moves[id],()=>.5),e=>e.side),['enemy','ally']);
+ for(const rolls of [[.1,.9],[.9,.1]]){
+  const expected=rolls[0]<rolls[1]?'ally':'enemy';
+  const queue=ctx.orderBattleActions([{actor:0,kind:'move',moveId:'normal'}],[{enemyIndex:0,move:moves.normal}],()=>50,id=>moves[id],()=>rolls.shift());
+  assert.equal(queue[0].side,expected);
+  assert.equal(queue[0].tie,.1);
+ }
+ assert.equal(allies[0].moveId,'normal');
+});
+test('Phase 16.8 effective Speed uses the live stat and existing speed modifier',()=>{
+ const actors=[{hp:20,speed:51},{hp:0,speed:99}];
+ const ctx=extract('function combatSpeed(','function refreshSpeciesMetadata(',{getCombatant:(_side,i)=>actors[i],combatStat:p=>p.speed,statFactor:()=>.8});
+ assert.equal(ctx.combatSpeed('ally',0),40);
+ assert.equal(ctx.combatSpeed('ally',1),0);
+ assert.equal(ctx.combatSpeed('enemy',2),0);
+});
+test('Phase 16.8 faster opponents can prevent a queued attack; switches retarget and reserves cannot act early',async()=>{
+ const state={party:[{hp:10},{hp:10}]};
+ const battle={phase:'choose',pending:[{actor:0,kind:'move',moveId:'normal'}],allySlots:[0],enemySlots:[0],enemies:[{hp:10}],mode:1,turn:1};
+ const events=[];
+ const ctx=extract('function orderBattleActions(','function recentBattleLog(',{});
+ const context={battle,s:state,isEgg:()=>false,
+  activeAllies:()=>battle.allySlots.filter(i=>state.party[i].hp>0),activeEnemies:()=>battle.enemySlots.filter(i=>battle.enemies[i].hp>0),
+  orderBattleActions:(actions,enemies)=>ctx.orderBattleActions(actions,enemies,side=>side==='enemy'?80:20,()=>({priority:0}),()=>.5),
+  planEnemyTeam:()=>{events.push('plan');return [{enemyIndex:0,move:{priority:0},target:0}]},
+  performPlayerAction:(action)=>{events.push(action.kind);if(action.kind==='switch')battle.allySlots[0]=action.target},
+  performMove:()=>{events.push('enemy attack');state.party[battle.allySlots[0]].hp=0},
+  narrateCombatEvents:async()=>{},endOfTeamTurn:()=>{},refillEnemyTeam:()=>{},refillAllyTeam:()=>{battle.allySlots=[1]},save:()=>{},renderBattle:()=>{},blackout:()=>{events.push('blackout')},endBattle:()=>{events.push('victory')}
+ };
+ const turn=extract('async function resolveTeamTurn(','function capture(){',context);
+ await turn.resolveTeamTurn();
+ assert.deepEqual(events,['plan','enemy attack']);
+ assert.equal(battle.allySlots[0],1);
+ state.party[0].hp=10;state.party[1].hp=10;battle.allySlots=[0];battle.pending=[{actor:0,kind:'switch',target:1}];events.length=0;
+ await turn.resolveTeamTurn();
+ assert.deepEqual(events,['plan','switch','enemy attack']);
+ assert.equal(state.party[0].hp,10);assert.equal(state.party[1].hp,0);
 });
