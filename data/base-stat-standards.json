@@ -1,0 +1,241 @@
+{
+  "version": 1,
+  "status": "design-approved-for-phase-16.1; runtime activation pending",
+  "statKeys": [
+    "hp",
+    "attack",
+    "defense",
+    "specialAttack",
+    "specialDefense",
+    "speed"
+  ],
+  "individualStatBounds": {
+    "min": 15,
+    "max": 180
+  },
+  "tiers": {
+    "first": {
+      "min": 240,
+      "max": 320,
+      "target": 280
+    },
+    "middle": {
+      "min": 340,
+      "max": 420,
+      "target": 380
+    },
+    "finalTwo": {
+      "min": 410,
+      "max": 500,
+      "target": 455
+    },
+    "finalThree": {
+      "min": 470,
+      "max": 550,
+      "target": 510
+    },
+    "standaloneCommon": {
+      "min": 320,
+      "max": 390,
+      "target": 355
+    },
+    "standaloneUncommon": {
+      "min": 370,
+      "max": 460,
+      "target": 415
+    },
+    "standaloneRare": {
+      "min": 430,
+      "max": 520,
+      "target": 475
+    },
+    "standaloneProvisional": {
+      "min": 320,
+      "max": 460,
+      "target": 390
+    },
+    "starterFirst": {
+      "min": 310,
+      "max": 310,
+      "target": 310
+    },
+    "starterMiddle": {
+      "min": 405,
+      "max": 405,
+      "target": 405
+    },
+    "starterFinal": {
+      "min": 520,
+      "max": 520,
+      "target": 520
+    },
+    "legendary": {
+      "min": 600,
+      "max": 600,
+      "target": 600
+    }
+  },
+  "evolution": {
+    "minimumTotalIncrease": 50,
+    "individualStatsMayDecrease": true,
+    "requireDocumentedRoleTradeoff": true,
+    "neverChangeEvolutionRequirementsInStatPass": true
+  },
+  "rarity": {
+    "withinEvolutionTier": {
+      "common": 0.25,
+      "uncommon": 0.5,
+      "rare": 0.75,
+      "unknown": 0.5
+    },
+    "appliesTo": "target position within tier; not an automatic bonus; evolution budget takes precedence"
+  },
+  "roles": {
+    "balanced": {
+      "guidance": "All six stats useful; avoid extreme gaps without a documented reason.",
+      "weights": [
+        18,
+        17,
+        16,
+        17,
+        16,
+        16
+      ]
+    },
+    "attacker": {
+      "guidance": "Choose physical or special emphasis from the design and actual learnset; the unused offense is a tradeoff.",
+      "physicalWeights": [
+        16,
+        26,
+        14,
+        12,
+        14,
+        18
+      ],
+      "specialWeights": [
+        16,
+        12,
+        14,
+        26,
+        14,
+        18
+      ]
+    },
+    "defender": {
+      "guidance": "HP and defensive stats emphasized; choose physical or special bulk, with lower speed/offense.",
+      "weights": [
+        22,
+        13,
+        22,
+        12,
+        21,
+        10
+      ]
+    },
+    "swift": {
+      "guidance": "Speed is a defining strength; sacrifice bulk or secondary offense.",
+      "weights": [
+        15,
+        18,
+        12,
+        18,
+        12,
+        25
+      ]
+    },
+    "support": {
+      "guidance": "Durability and speed support utility moves; avoid maximizing both offenses.",
+      "weights": [
+        20,
+        12,
+        19,
+        14,
+        20,
+        15
+      ]
+    },
+    "growing": {
+      "alias": "balanced",
+      "guidance": "Evolution-stage label, not a combat role; retain the family profile."
+    },
+    "mature": {
+      "alias": "balanced",
+      "guidance": "Evolution-stage label, not a combat role; retain the family profile."
+    }
+  },
+  "starterFamilies": {
+    "Water": {
+      "role": "balanced",
+      "guidance": "Special offense and special bulk with flexible coverage."
+    },
+    "Rock": {
+      "role": "defender",
+      "guidance": "Physical defense and HP, meaningful speed tradeoff."
+    },
+    "Electric": {
+      "role": "swift",
+      "guidance": "Speed and offense, lower defensive bulk."
+    }
+  },
+  "legendaryProfiles": {
+    "cr-209-drakoryn": {
+      "role": "defender",
+      "guidance": "Dragon/Fire; durable special offense, lower speed."
+    },
+    "cr-101-eonolith": {
+      "role": "support",
+      "guidance": "Primordial/Rock; durable utility, meaningful offensive and speed tradeoffs."
+    },
+    "cr-153-feralune": {
+      "role": "swift",
+      "guidance": "Beast/Shadow; speed and offensive pressure, lower bulk."
+    }
+  },
+  "plannedForms": {
+    "cr-010-falquill": "first",
+    "cr-011-falrift": "middle",
+    "cr-012-falgrath": "finalThree",
+    "cr-013-toxidot": "first",
+    "cr-014-mothoxin": "finalTwo",
+    "cr-015-scruffin": "first",
+    "cr-016-ruffguard": "middle",
+    "cr-017-barkwarden": "finalThree",
+    "cr-018-mossplate": "first",
+    "cr-019-bramblevault": "finalTwo",
+    "cr-020-sparkhorn": "first",
+    "cr-021-thundelope": "finalTwo",
+    "cr-022-pebblusk": "first",
+    "cr-023-mastolith": "finalTwo",
+    "cr-024-quilldash": "first",
+    "cr-025-aerosaur": "finalTwo",
+    "cr-027-sludgip": "first",
+    "cr-028-toxotter": "middle",
+    "cr-029-venomwake": "finalThree",
+    "cr-031-wispurr": "first",
+    "cr-032-phantompaw": "finalTwo",
+    "cr-033-mindwink": "first",
+    "cr-034-seerclaw": "finalTwo",
+    "cr-035-duskhound": "first",
+    "cr-036-noctirush": "finalTwo",
+    "cr-043-icicleaf": "first",
+    "cr-044-kiteclaw": "first",
+    "cr-045-soarwhisk": "middle",
+    "cr-046-flitwing": "finalThree"
+  },
+  "classificationOrder": [
+    "legendaryProfiles",
+    "starterForm",
+    "active evolution graph",
+    "plannedForms",
+    "standalone rarity"
+  ],
+  "notes": [
+    "Base stats are six positive integer species constants, not level-one display stats. A total is their sum. Weights are percentage design starting points, not mandatory formulas.",
+    "Every active evolution must gain at least 50 total points, even when rarity targets or stage bands overlap. A role shift may reduce individual stats only with a recorded reason. Do not auto-create evolution links from plannedForms.",
+    "Ordinary common species can compete through roles, moves and future abilities; rarity influences the budget but does not guarantee victory.",
+    "Unassigned catalog-only species use provisional standalone tier unless their known art-family stage is listed. Single registered stage-one designs without a known continuation stay provisional, except explicitly named Fire Bat stage one.",
+    "Keep the three legendary species equally budgeted. No new legendary types, starters, species, names, habitats or move changes.",
+    "Phase 16.2 prepares a separate draft catalog; do not load these higher values into the old linear runtime until the formula, damage, healing, UI and save migration changes are compatible. Preserve existing saved health, genetics and progress at activation.",
+    "Final values and matchups must be playtested in Phase 16.13. Future passive ability strength may justify documented exceptions; do not silently exceed tier bounds."
+  ]
+}
