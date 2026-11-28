@@ -1790,8 +1790,16 @@ function backUpLegacySaveBeforeMigration(){
   if(existing&&existing.speciesIdSchema!==2)localStorage.setItem(key,raw);
  }catch(err){console.warn('Could not back up pre-migration save',err)}
 }
+function backUpStatSaveBeforeMigration(storage=localStorage){
+ const key='critters-v1-before-stat-migration';
+ try{
+  const raw=storage.getItem('critters-v1');
+  if(!raw||JSON.parse(raw)?.statSchema===2||storage.getItem(key))return true;
+  storage.setItem(key,raw);return storage.getItem(key)===raw;
+ }catch(err){console.warn('Could not back up pre-stat save',err);return false;}
+}
 let saveWarningShown=false;
-function save(){if(!s)return false;try{normalizeStoryState(s);s.version=4;localStorage.setItem('critters-v1',JSON.stringify(s));$('continue').hidden=false;saveWarningShown=false;return true}catch(err){console.warn('Save unavailable',err);if(!saveWarningShown&&screen==='game'){saveWarningShown=true;notifyWorld('Save unavailable. Check browser storage before leaving the game.')}return false}}
+function save(){if(!s||!speciesDataReady||!moveDataReady)return false;try{normalizeStoryState(s);s.version=4;s.statSchema=STAT_FORMULA_VERSION;localStorage.setItem('critters-v1',JSON.stringify(s));$('continue').hidden=false;saveWarningShown=false;return true}catch(err){console.warn('Save unavailable',err);if(!saveWarningShown&&screen==='game'){saveWarningShown=true;notifyWorld('Save unavailable. Check browser storage before leaving the game.')}return false}}
 function show(page){cancelTrainerApproach();clearWorldNarrator();releaseMovement();if(page==='title'){outdoorChunks.clear();pastureActors.clear();}document.querySelectorAll('.screen').forEach(p=>p.classList.toggle('show',p.id===page));screen=page;if(page==='game'){resetOutdoorCamera();snapVisual();resizeGameCanvas();syncMovementToggle()}}
 
 // Editable Critter moves and species: authored in data/moves.json and data/critters.json.
@@ -1965,17 +1973,21 @@ async function loadCritterMoveData(){
   moveDataReady=true;
  }catch(err){console.warn('Critter move database unavailable; safe basic moves remain available',err)}
  try{
-  const res=await fetch('data/critters.json?v=1.98-story-qa',{cache:'no-store'});
+  const res=await fetch('data/critters.json?v=2.13-scaled-stats',{cache:'no-store'});
   if(!res.ok)throw Error('species HTTP '+res.status);
   const data=await res.json();
-  if(Array.isArray(data.species))for(const sp of data.species)
-   if(typeof sp.speciesId==='string'&&sp.speciesId&&!speciesRegistry.has(sp.speciesId)
-    &&Array.isArray(sp.types)&&sp.types.length&&sp.types.every(isKnownType))
-     {if(sp.art?.status==='ready'&&!completeCritterArt(sp.art))sp.art={...sp.art,status:'awaiting-upload'};speciesRegistry.set(sp.speciesId,sp);}
+  const validated=validateActiveStatCatalog(data);
+  if(!validated)throw Error('Invalid or stale scaled species catalog');
+  speciesRegistry.clear();
+  for(const sp of validated){
+   if(sp.art?.status==='ready'&&!completeCritterArt(sp.art))sp.art={...sp.art,status:'awaiting-upload'};
+   speciesRegistry.set(sp.speciesId,sp);
+  }
   speciesDataReady=true;
  }catch(err){console.warn('Critter species registry unavailable; type placeholders remain available',err)}
- if(s){migrateSpeciesIds();for(const p of [...s.party,...s.storage]){if(isEgg(p))continue;refreshSpeciesMetadata(p);normalizeMoves(p)}migrateHomestead();migrateCollection();save();if(indexTab==='encyclopedia'&&encyclopediaSection==='critters'&&screen==='game'&&!battle)renderIndex()}
- if(battle){for(const p of battle.enemies)normalizeMoves(p);if(battle.phase==='choose')renderBattle('Move library loaded. Choose your team’s actions.')}
+ if(s&&speciesDataReady&&moveDataReady){migrateSpeciesIds();for(const p of [...s.party,...s.storage]){if(isEgg(p))continue;refreshSpeciesMetadata(p);normalizeMoves(p)}migrateHomestead();migrateCollection();save();if(indexTab==='encyclopedia'&&encyclopediaSection==='critters'&&screen==='game'&&!battle)renderIndex()}
+ if(battle&&speciesDataReady&&moveDataReady){for(const p of battle.enemies)normalizeMoves(p);if(battle.phase==='choose')renderBattle('Move library loaded. Choose your team’s actions.')}
+ return speciesDataReady&&moveDataReady;
 }
 
 function speciesGenderRatio(sp){
@@ -2009,6 +2021,7 @@ function critter(type,level=5){
  const primary=spec?.types?.[0]||starterType||type;
  const hp=spec?.baseStats?.hp?Math.max(1,spec.baseStats.hp+(level-1)*4):20+level*4;
  const p={type:primary,types:spec?.types||[primary],speciesId:spec?.speciesId||(starterType?type:null),name:spec?.name||(starterType?starterType+' Starter':primary),baseStats:spec?.baseStats||null,level,hp,maxHp:hp,xp:0,status:'',moves:[],movePP:{},nature:rollNature(),individualValues:rollIndividualValues(),effortValues:effortValuesFor(null)};
+ p.statSchema=STAT_FORMULA_VERSION;
  const created=refreshSpeciesMetadata(p);
  if(STAT_FORMULA_VERSION===2)created.hp=created.maxHp=combatStat(created,'hp');
  return normalizeMoves(created);
@@ -2065,8 +2078,8 @@ function migrate(){
  ensureMapDiscovery();
  s.x=Number.isFinite(s.x)?s.x:17;s.y=Number.isFinite(s.y)?s.y:16;s.face=['up','down','left','right'].includes(s.face)?s.face:'down';
  if(!Array.isArray(s.party))s.party=s.starter?[critter(starterSpeciesId(s.starter),5)]:[];
- s.party=s.party.map(p=>isEgg(p)?eggPartyEntry(p.egg):normalizeMoves(refreshSpeciesMetadata({...critter(p.speciesId||p.type||'Rock',p.level||5),...p,nature:p.nature??'hardy',individualValues:p.individualValues??null,level:Math.min(MAX_CRITTER_LEVEL,Math.max(1,Math.floor(Number(p.level)||1))),xp:Number(p.level)>=MAX_CRITTER_LEVEL?0:p.xp,maxHp:p.maxHp||36,hp:typeof p.hp==='number'?p.hp:36}))); 
- if(!Array.isArray(s.storage))s.storage=[];s.storage=s.storage.map(p=>normalizeMoves(refreshSpeciesMetadata({...critter(p.speciesId||p.type||'Grass',p.level||3),...p,nature:p.nature??'hardy',individualValues:p.individualValues??null,level:Math.min(MAX_CRITTER_LEVEL,Math.max(1,Math.floor(Number(p.level)||1))),xp:Number(p.level)>=MAX_CRITTER_LEVEL?0:p.xp})));
+ s.party=s.party.map(p=>isEgg(p)?eggPartyEntry(p.egg):normalizeMoves(refreshSpeciesMetadata({...critter(p.speciesId||p.type||'Rock',p.level||5),...p,statSchema:p.statSchema??1,nature:p.nature??'hardy',individualValues:p.individualValues??null,level:Math.min(MAX_CRITTER_LEVEL,Math.max(1,Math.floor(Number(p.level)||1))),xp:Number(p.level)>=MAX_CRITTER_LEVEL?0:p.xp,maxHp:p.maxHp||36,hp:typeof p.hp==='number'?p.hp:36}))); 
+ if(!Array.isArray(s.storage))s.storage=[];s.storage=s.storage.map(p=>isEgg(p)?eggPartyEntry(p.egg):normalizeMoves(refreshSpeciesMetadata({...critter(p.speciesId||p.type||'Grass',p.level||3),...p,statSchema:p.statSchema??1,nature:p.nature??'hardy',individualValues:p.individualValues??null,level:Math.min(MAX_CRITTER_LEVEL,Math.max(1,Math.floor(Number(p.level)||1))),xp:Number(p.level)>=MAX_CRITTER_LEVEL?0:p.xp})));
  // Preserve excess Critters from older saves instead of silently dropping them.
  if(s.party.length>PARTY_LIMIT)s.storage.push(...s.party.splice(PARTY_LIMIT));
  s.wildStepsSinceEncounter=Number.isInteger(s.wildStepsSinceEncounter)?Math.max(0,Math.min(100,s.wildStepsSinceEncounter)):4;
@@ -2088,6 +2101,7 @@ function migrate(){
  if(s.captureLog?.some(q=>q.area==='route1'&&q.speciesId))s.earlyJourney.firstCapture=true;
  if(s.collection?.seen&&Object.values(s.collection.seen).some(q=>q&&q.firstArea==='route1'))s.earlyJourney.firstEncounter=true;
  if(s.starter&&!s.rival)s.rival={Rock:'Water',Water:'Electric',Electric:'Rock'}[s.starter];
+ s.statSchema=STAT_FORMULA_VERSION;
  const size=outdoorSize(s.area);s.x=Math.max(0,Math.min(size.w-1,Math.floor(s.x)));s.y=Math.max(0,Math.min(size.h-1,Math.floor(s.y)));
 }
 function put(x,y,t){if(x>=0&&x<W&&y>=0&&y<H)tiles[y][x]=t}
@@ -6227,9 +6241,9 @@ function migrateHomestead(){
  s.homestead={...old,offered:!!old.offered||!!old.owned,owned:!!old.owned,stage:old.owned?Math.max(1,Math.min(4,Math.floor(Number(old.stage)||1))):0};
  if(s.area==='homesteadHome'&&!s.homestead.owned){s.area='homestead';s.x=17;s.y=13}
  const home=farmSlots();cosmeticState();
- for(const pair of home.pairs){if(pair?.egg){normalizeNature(pair.egg);normalizeEggGenetics(pair.egg);normalizeEggGender(pair.egg);normalizeEggMove(pair.egg)}for(const p of pair?.parents||[])if(p){normalizeNature(p);normalizeGenetics(p);normalizeEffortValues(p);normalizeCritterGender(p)}}
+ for(const pair of home.pairs){if(pair?.egg){normalizeNature(pair.egg);normalizeEggGenetics(pair.egg);normalizeEggGender(pair.egg);normalizeEggMove(pair.egg)}for(const p of pair?.parents||[])if(p){refreshSpeciesMetadata(p);normalizeMoves(p)}}
  for(const e of home.incubators)if(e){normalizeNature(e);normalizeEggGenetics(e);normalizeEggGender(e);normalizeEggMove(e)}
- for(const p of s.party||[])if(isEgg(p)){normalizeNature(p.egg);normalizeEggGenetics(p.egg);normalizeEggGender(p.egg);normalizeEggMove(p.egg)}
+ for(const p of [...(s.party||[]),...(s.storage||[])])if(isEgg(p)){normalizeNature(p.egg);normalizeEggGenetics(p.egg);normalizeEggGender(p.egg);normalizeEggMove(p.egg)}
 }
 function talkMomProperty(){
  if(s.homestead.owned)return say(['Mom: I hope you are enjoying your new home!']);
@@ -6384,14 +6398,23 @@ function lead(){return s.party[firstAlive()]}
 // Phase 1 battle-stat engine: every Critter has an independent six-stat profile.
 // Archived/placeholder Critters get stable neutral defaults, without altering their
 // original HP or the established 15-type strengths and weaknesses.
-// Phase 16.3 — the scaled engine is staged until the new species catalog,
- // damage, healing, personal values and save migration can activate together.
-const STAT_FORMULA_VERSION=1;
+// Phase 16.14 — scaled species stats and personal values are active.
+const STAT_FORMULA_VERSION=2;
 const BATTLE_BASE_DEFAULT={hp:20,attack:13,defense:13,specialAttack:13,specialDefense:13,speed:13};
 const SCALED_BASE_DEFAULT={hp:60,attack:50,defense:50,specialAttack:50,specialDefense:50,speed:50};
 const COMBAT_STAT_NAMES=['hp','attack','defense','specialAttack','specialDefense','speed'];
 function safeBaseStat(v,defaultValue){
  return Number.isFinite(v)&&v>0?Math.min(250,Math.max(1,v)):defaultValue;
+}
+function validateActiveStatCatalog(data){
+ if(data?.baseStatBalanceVersion!==2||!Array.isArray(data.species)||data.species.length!==209)return null;
+ const ids=new Set();
+ for(const sp of data.species){
+  if(typeof sp?.speciesId!=='string'||!sp.speciesId||ids.has(sp.speciesId)||!Array.isArray(sp.types)||!sp.types.length||!sp.types.every(isKnownType))return null;
+  if(!COMBAT_STAT_NAMES.every(k=>Number.isInteger(sp.baseStats?.[k])&&sp.baseStats[k]>=1&&sp.baseStats[k]<=250))return null;
+  ids.add(sp.speciesId);
+ }
+ return data.species;
 }
 function statProfile(p,version=STAT_FORMULA_VERSION){
  const fromSpecies=speciesFor(p)?.baseStats;
@@ -6636,7 +6659,7 @@ function geneticsHTML(p){
 }
 function combatStat(p,key,version=STAT_FORMULA_VERSION){
  if(version===2)return scaledCombatStat(p,key,statProfile(p,version));
- const profile=statProfile(p),lvl=Math.max(1,Number.isFinite(p?.level)?p.level:1);
+ const profile=statProfile(p,1),lvl=Math.max(1,Number.isFinite(p?.level)?p.level:1);
  const normal=Math.max(1,Math.round(profile[key]+(lvl-1)*(key==='hp'?4:1.25)));
  return normal+Math.floor(normal*geneticValue(p?.genetics?.[key])/100);
 }
@@ -7065,6 +7088,7 @@ function combatSpeed(side,index){
 }
 function refreshSpeciesMetadata(p){
  if(!p||isEgg(p))return p;
+ const previousSchema=p.statSchema,oldHP=p.hp,oldMax=p.maxHp;
  normalizeGenetics(p);
  normalizeNature(p);
  normalizeEffortValues(p);
@@ -7075,12 +7099,12 @@ function refreshSpeciesMetadata(p){
   p.types=species.types.slice(0,2);
   p.baseStats={...species.baseStats};
   p.name=species.name;
-  if(STAT_FORMULA_VERSION===2)recalculateCritterHP(p);else syncGeneticHP(p);
  }else{
   p.types=defendTypes(p);
-  p.baseStats={...statProfile(p)};
-  if(STAT_FORMULA_VERSION===2)recalculateCritterHP(p);
+  p.baseStats=previousSchema===2?{...statProfile(p)}:{...SCALED_BASE_DEFAULT};
  }
+ recalculateCritterHP(p,STAT_FORMULA_VERSION,previousSchema!==STAT_FORMULA_VERSION,oldHP,oldMax);
+ p.statSchema=STAT_FORMULA_VERSION;
  return p;
 }
 
@@ -7251,7 +7275,7 @@ function fastTravelToCenter(id){
 }
 
 function indexSettings(){
- return '<div class="watchSectionTitle">Game settings · v2.12</div>'
+ return '<div class="watchSectionTitle">Game settings · v2.13</div>'
    +''
   +'<div class="watchToolCard watchSettingsCard"><strong>Save game</strong><p>Save your adventure, party, inventory, and progress.</p><button type="button" class="btn primary" id="settingsSaveGame">Save Game</button></div>'
   +'<div class="watchToolCard watchSettingsCard"><strong>Controls</strong><p><b>Move:</b> Touch and slide anywhere on the overworld. Hold to keep moving; release to stop.</p><p><b>Run / Walk:</b> Double-tap an empty part of the overworld to switch speed.</p><p><b>Interact:</b> Face an NPC or object and tap Interact. Tap Interact or the narrator to advance dialogue.</p><p><b>Critter Index:</b> Tap Index to open your watch.</p><p><b>Keyboard:</b> WASD or arrow keys to move, E / Enter / Space to interact, I for Index, Esc to close menus.</p></div>'
@@ -9747,9 +9771,25 @@ function shop(){
 function preview(id,g){const im=sprites[g],c=$(id),p=c.getContext('2d');p.imageSmoothingEnabled=false;function draw(){if(!im.naturalWidth)return;const m=spriteMetrics(g)?.[0]?.[0];if(!m)return;p.clearRect(0,0,c.width,c.height);const k=Math.min(c.width/(m.sw+10),c.height/(m.sh+8));p.drawImage(im,m.sx,m.sy,m.sw,m.sh,(c.width-m.sw*k)/2,c.height-m.sh*k-4,m.sw*k,m.sh*k)}im.addEventListener('load',draw);draw()}
 preview('malePreview','male');preview('femalePreview','female');
 $('new').onclick=()=>show('selection');
-$('continue').onclick=()=>{backUpLegacySaveBeforeMigration();s=read();if(!s)return;migrate();build();show('game')};
-$('begin').onclick=()=>{const name=$('playerName').value.trim().replace(/\s+/g,' ');if(!name){$('error').textContent='Please enter a name.';return}
- s={name,gender:document.querySelector('.character.selected').dataset.gender,area:'village',x:17,y:16,face:'down',steps:0,starter:null,party:[],storage:[],inventory:{Potion:4,Revive:1},modules:[],installed:[],badges:0,defeated:{},puzzles:{},money:250,version:4,movementMode:'run',beamBattery:{tier:0,charge:BEAM_BATTERIES[0].capacity}};
+async function ensureStatCatalogReady(){
+ if(await catalogLoadPromise)return true;
+ catalogLoadPromise=loadCritterMoveData();
+ if(await catalogLoadPromise)return true;
+ alert('Critter data could not load. Check your connection and try again. Your save has not been changed.');
+ return false;
+}
+let openingSave=false;
+$('continue').onclick=async()=>{
+ if(openingSave)return;openingSave=true;
+ try{
+  if(!await ensureStatCatalogReady())return;
+  if(!backUpStatSaveBeforeMigration()){alert('Save backup could not be created. Your original save is unchanged. Free browser storage and try again.');return;}
+  backUpLegacySaveBeforeMigration();s=read();if(!s)return;
+  migrate();save();build();show('game');
+ }finally{openingSave=false;}
+};
+$('begin').onclick=async()=>{if(openingSave)return;openingSave=true;try{if(!await ensureStatCatalogReady())return;}finally{openingSave=false;}const name=$('playerName').value.trim().replace(/\s+/g,' ');if(!name){$('error').textContent='Please enter a name.';return}
+ s={name,gender:document.querySelector('.character.selected').dataset.gender,area:'village',x:17,y:16,face:'down',steps:0,starter:null,party:[],storage:[],inventory:{Potion:4,Revive:1},modules:[],installed:[],badges:0,defeated:{},puzzles:{},money:250,version:4,statSchema:STAT_FORMULA_VERSION,movementMode:'run',beamBattery:{tier:0,charge:BEAM_BATTERIES[0].capacity}};
  save();build();show('game');say(['Welcome, '+name+'!','Touch and slide anywhere in the world to move. Double tap the world to switch Run / Walk. Interact lights up when facing something usable.','Visit the northeast laboratory to receive your starter and Critter Index.'])};
 document.querySelectorAll('.character').forEach(b=>b.onclick=()=>{document.querySelectorAll('.character').forEach(c=>c.classList.remove('selected'));b.classList.add('selected')});
 $('index2').onclick=index;$('talk').onclick=interact;$('dialog').onclick=advance;$('close').onclick=close;
@@ -9830,6 +9870,6 @@ function renderWorldFrame(now){
  else if(renderCostAverage<10)renderInterval=1000/60;
 }
 function loop(now=performance.now()){tickAmbient();if(screen==='game'&&!document.hidden){tickStoryScenes();finishDoorAnimation();tickNpcRoutines();if(snowSlideTick(now)){}else if(stickActive&&stickDirection&&!modal&&!narratorBlocking()&&Date.now()>=stickRepeatAt){move(stickDirection);stickRepeatAt=Date.now()+movementStepInterval();last=Date.now()}else if(!stickActive){for(const d of ['up','down','left','right'])if(held[d]&&Date.now()-last>movementStepInterval()){move(d);last=Date.now();break}}if(!battle)renderWorldFrame(now);else{atmospherePreviousFrame=0;lastWorldRender=-Infinity}}else{atmospherePreviousFrame=0;lastWorldRender=-Infinity}requestAnimationFrame(loop)}
-loadCritterMoveData();
+let catalogLoadPromise=loadCritterMoveData();
 requestAnimationFrame(loop);
 })();
