@@ -6662,12 +6662,6 @@ function mult(atk,def){
  // Classic combination: 2×2=4; 2×½=1; ½×½=¼.
  return defendTypes(def).reduce((value,type)=>value*typeMatchup(atk,type),1);
 }
-function statDamageRatio(attacker,defender,offenseKey,defenseKey){
- // Level-one reference stats matter immediately; gains are gradual per level.
- // sqrt dampens extreme early-game stat differences without discarding them.
- const atk=combatStat(attacker,offenseKey),def=combatStat(defender,defenseKey);
- return Math.max(.4,Math.min(2.5,Math.sqrt(atk/Math.max(1,def))));
-}
 function combatSpeed(side,index){
  const actor=getCombatant(side,index);
  return actor&&actor.hp>0?Math.max(1,Math.floor(combatStat(actor,'speed')*statFactor(side,index,'speed'))):0;
@@ -6860,7 +6854,7 @@ function fastTravelToCenter(id){
 }
 
 function indexSettings(){
- return '<div class="watchSectionTitle">Game settings · v2.08</div>'
+ return '<div class="watchSectionTitle">Game settings · v2.09</div>'
    +''
   +'<div class="watchToolCard watchSettingsCard"><strong>Save game</strong><p>Save your adventure, party, inventory, and progress.</p><button type="button" class="btn primary" id="settingsSaveGame">Save Game</button></div>'
   +'<div class="watchToolCard watchSettingsCard"><strong>Controls</strong><p><b>Move:</b> Touch and slide anywhere on the overworld. Hold to keep moving; release to stop.</p><p><b>Run / Walk:</b> Double-tap an empty part of the overworld to switch speed.</p><p><b>Interact:</b> Face an NPC or object and tap Interact. Tap Interact or the narrator to advance dialogue.</p><p><b>Critter Index:</b> Tap Index to open your watch.</p><p><b>Keyboard:</b> WASD or arrow keys to move, E / Enter / Space to interact, I for Index, Esc to close menus.</p></div>'
@@ -8541,6 +8535,66 @@ function runMoveEffect(effect,side,actorIndex,targetSide,targetIndex,log){
    else log.push(name+' has no evasion boost to remove.');return;
  }
 }
+// Phase 16.10 — shared damage engine. Keep the legacy base curve until
+// the scaled species stats and proportional HP migration activate together.
+const CRITICAL_HIT_CHANCE=1/16, CRITICAL_HIT_MULTIPLIER=2, SAME_TYPE_BONUS=1.5;
+function sameTypeBonus(attacker,move){
+ return move?.type!=='Typeless'&&defendTypes(attacker).includes(move?.type)?SAME_TYPE_BONUS:1;
+}
+function damageStatStages(offenseStage,defenseStage,critical){
+ return {
+  offense:stageMultiplier('attack',critical?Math.max(0,clampStage(offenseStage)):offenseStage),
+  defense:stageMultiplier('defense',critical?Math.min(0,clampStage(defenseStage)):defenseStage)
+ };
+}
+function damageBase(model,critical=false){
+ const power=Math.max(0,Number(model.power)||0);
+ if(!power)return 0;
+ const attack=Math.max(1,Number(model.attack)||1),defense=Math.max(1,Number(model.defense)||1);
+ const level=boundedStatInteger(model.level,1,100,1),targetLevel=boundedStatInteger(model.targetLevel,1,100,1);
+ const stages=damageStatStages(model.offenseStage,model.defenseStage,critical);
+ if(model.version===2){
+  const a=Math.max(1,Math.floor(attack*stages.offense)),d=Math.max(1,Math.floor(defense*stages.defense));
+  return Math.floor(Math.floor((Math.floor(2*level/5)+2)*power*a/d)/50)+2;
+ }
+ const ratio=Math.max(.4,Math.min(2.5,Math.sqrt(attack/defense)));
+ return Math.max(1,power/11+(level-targetLevel)*.6)*ratio*stages.offense/stages.defense;
+}
+function damageFromBase(model,base,critical=false,randomPercent=100){
+ if(!base||model.typeFactor===0)return 0;
+ const roll=boundedStatInteger(randomPercent,85,100,100)/100;
+ const factor=(model.typeFactor??1)*(model.stab??1)*(model.other??1)*(critical?CRITICAL_HIT_MULTIPLIER:1)*roll;
+ return Math.max(1,Math.floor(base*factor));
+}
+function calculateMoveDamage(model,critical=false,randomPercent=100){
+ return damageFromBase(model,damageBase(model,critical),critical,randomPercent);
+}
+function rollMoveDamage(model,rng=Math.random){
+ const critical=rng()<CRITICAL_HIT_CHANCE;
+ const randomPercent=85+Math.max(0,Math.min(15,Math.floor(rng()*16)));
+ return {damage:calculateMoveDamage(model,critical,randomPercent),critical,randomPercent};
+}
+function expectedMoveDamage(model,hitChance=100){
+ const normal=damageBase(model,false),critical=damageBase(model,true);
+ let sum=0;
+ for(let roll=85;roll<=100;roll++){
+  sum+=damageFromBase(model,normal,false,roll)*(1-CRITICAL_HIT_CHANCE)+damageFromBase(model,critical,true,roll)*CRITICAL_HIT_CHANCE;
+ }
+ return sum/16*Math.min(100,Math.max(0,hitChance))/100;
+}
+function battleDamageModel(actor,target,move,side,actorIndex,targetSide,targetIndex,version=STAT_FORMULA_VERSION){
+ const physical=move.category==='physical',offense=physical?'attack':'special_attack',defense=physical?'defense':'special_defense';
+ const focus=side==='ally'?(battle.focus?.[actorIndex]||0):0;
+ const terrain=battle.terrain?.type===move.type?1.12:1;
+ const reduced=targetSide==='ally'?!!battle.guards?.[targetIndex]:!!battle.enemyGuards?.[targetIndex];
+ const ailmentAttack=['dread','intimidate'].includes(actor.status)?.85:1;
+ const ailmentDefense=['drench','fracture'].includes(target.status)?1.12:1;
+ return {version,level:actor.level,targetLevel:target.level,power:move.category==='status'?0:move.power,
+  attack:combatStat(actor,physical?'attack':'specialAttack',version),defense:combatStat(target,physical?'defense':'specialDefense',version),
+  offenseStage:battleStages(side,actorIndex)[offense]||0,defenseStage:battleStages(targetSide,targetIndex)[defense]||0,
+  typeFactor:move.type==='Typeless'?1:mult(move.type,target),stab:sameTypeBonus(actor,move),
+  other:activeModifier(side)*(1+focus)*terrain*ailmentAttack*ailmentDefense*(reduced?.5:1)};
+}
 function performMove(actor,move,side,actorIndex,targetIndex,log){
  if(!battle||!actor||actor.hp<=0||!(side==='ally'?activeAllies():activeEnemies()).includes(actorIndex))return;
  const recharge=battle.recharges?.[side]?.[actorIndex]||0;
@@ -8584,26 +8638,17 @@ function performMove(actor,move,side,actorIndex,targetIndex,log){
   log.push('It missed!');return;
  }
  if(move.category!=='status'&&move.power>0){
-  const factor=move.type==='Typeless'?1:mult(move.type,target);
-  const physical=move.category==='physical';
-  const offensiveStat=physical?'attack':'specialAttack';
-  const defensiveStat=physical?'defense':'specialDefense';
-  const rawStatRatio=statDamageRatio(actor,target,offensiveStat,defensiveStat);
-  const offense=statFactor(side,actorIndex,physical?'attack':'special_attack');
-  const defense=statFactor(targetSide,targetIndex,physical?'defense':'special_defense');
-  const focus=side==='ally'?(battle.focus?.[actorIndex]||0):0;
-  const terrain=battle.terrain?.type===move.type?1.12:1;
-  const reduced=targetSide==='ally'?!!battle.guards?.[targetIndex]:!!battle.enemyGuards?.[targetIndex];
-  const ailmentAttack=['dread','intimidate'].includes(actor.status)?.85:1;
-  const ailmentDefense=['drench','fracture'].includes(target.status)?1.12:1;
-  const base=Math.max(1,move.power/11+(actor.level-target.level)*.6);
-  const mod=side==='ally'?activeModifier('ally'):activeModifier('enemy');
-  const dmg=Math.max(1,Math.floor(base*factor*rawStatRatio*offense/defense*mod*(1+focus)*terrain*ailmentAttack*ailmentDefense*(reduced?.5:1)));
+  const model=battleDamageModel(actor,target,move,side,actorIndex,targetSide,targetIndex);
+  const {damage:dmg,critical}=rollMoveDamage(model);
+  const factor=model.typeFactor;
+  battle.lastVfx.critical=critical&&dmg>0;
   target.hp=Math.max(0,target.hp-dmg);
   if(side==='ally')battle.focus[actorIndex]=0;
   battle.impact=targetSide;battle.lastTarget=targetIndex;
   log.push(dmg+' damage.');
-  if(factor>=4)log.push('Super effective! (4× damage)');
+  if(critical&&dmg>0)log.push('A critical hit!');
+  if(factor===0)log.push('It had no effect.');
+  else if(factor>=4)log.push('Super effective! (4× damage)');
   else if(factor>1)log.push('Super effective!');
   else if(factor<=.25)log.push('Not very effective. (¼× damage)');
   else if(factor<1)log.push('Not very effective.');
@@ -8710,18 +8755,9 @@ function refillAllyTeam(log){
 // All choices use the same legal learned moves, PP and existing damage executor.
 function predictedMoveDamage(foe,target,move,enemyIndex,allyIndex){
  if(!move||!target||move.category==='status'||!move.power)return 0;
- const physical=move.category==='physical';
- const offense=physical?'attack':'specialAttack',defense=physical?'defense':'specialDefense';
- const base=Math.max(1,move.power/11+(foe.level-target.level)*.6);
- const ratio=statDamageRatio(foe,target,offense,defense);
- const stages=statFactor('enemy',enemyIndex,physical?'attack':'special_attack')/
-  statFactor('ally',allyIndex,physical?'defense':'special_defense');
- const factor=move.type==='Typeless'?1:mult(move.type,target);
- const accuracy=moveHitChance(move,'enemy',enemyIndex,'ally',allyIndex)/100;
- const terrain=battle.terrain?.type===move.type?1.12:1;
- const ailmentAttack=['dread','intimidate'].includes(foe.status)?.85:1;
- const ailmentDefense=['drench','fracture'].includes(target.status)?1.12:1;
- return Math.max(1,base*ratio*stages*factor*activeModifier('enemy')*terrain*ailmentAttack*ailmentDefense*(battle.guards?.[allyIndex]?.5:1))*accuracy;
+ const model=battleDamageModel(foe,target,move,'enemy',enemyIndex,'ally',allyIndex);
+ const accuracy=moveHitChance(move,'enemy',enemyIndex,'ally',allyIndex);
+ return expectedMoveDamage(model,accuracy);
 }
 // Tactics differ by trainer role; all actions still use learned moves and PP.
 function trainerTactics(){
