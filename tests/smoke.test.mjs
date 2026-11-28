@@ -1834,7 +1834,7 @@ test('Phase 15 invalid or fainted targets cannot produce capture probability',()
  assert.ok(ctx.captureChance({hp:1,maxHp:100})>.8);
 });
 
-test('Phase 16.2 staged stat catalog meets the approved budgets without changing species identity',async()=>{
+test('Phase 16.2 active stat catalog matches the approved staged budgets without changing species identity',async()=>{
  const {auditBaseStats,standards}=await import('../scripts/audit-base-stats.mjs');
  const draft=JSON.parse(readFileSync(new URL('../data/critters-rebalanced.json',import.meta.url),'utf8'));
  assert.equal(draft.baseStatBalanceVersion,2);
@@ -1846,10 +1846,10 @@ test('Phase 16.2 staged stat catalog meets the approved budgets without changing
  for(let i=0;i<species.length;i++){
   const {baseStats:before,...oldMeta}=species[i],{baseStats:after,...newMeta}=draft.species[i];
   assert.deepEqual(newMeta,oldMeta);
-  assert.notDeepEqual(after,before);
+  assert.deepEqual(after,before);
   if(newMeta.evolvesTo)for(const key of standards.statKeys)assert.ok(map.get(newMeta.evolvesTo.speciesId).baseStats[key]>=after[key],newMeta.name+' '+key);
  }
- assert.ok(!game.includes('critters-rebalanced.json'),'Staged stats must not activate in the old runtime');
+ assert.match(game,/const STAT_FORMULA_VERSION=2;/);
 });
 
 test('Phase 16.3 scaled stat formulas account for level, IVs, EVs and Nature',()=>{
@@ -1896,7 +1896,7 @@ test('Phase 16.3 all staged species have valid monotonic scaled stats through le
    assert.ok(Number.isInteger(n)&&n>=last&&n>0,sp.name+' '+key+' '+level);last=n;
   }
  }
- assert.match(game,/const STAT_FORMULA_VERSION=1;/);
+ assert.match(game,/const STAT_FORMULA_VERSION=2;/);
 });
 test('Phase 16.3 fainted Critters do not revive when receiving experience',()=>{
  const ctx=extract('function experienceToNextLevel(','function endBattle(',{MAX_CRITTER_LEVEL:100,STAT_FORMULA_VERSION:1,isEgg:()=>false,geneticValue:()=>0,gainLevelMoves:()=>[],tryEvolveChain:()=>[]});
@@ -1926,7 +1926,7 @@ test('Phase 16.4 Nature IDs persist, malformed legacy Natures become neutral and
   const p={nature:v};assert.equal(ctx.normalizeNature(p),'hardy');assert.equal(p.nature,'hardy');
  }
  const p={nature:'Adamant'};assert.equal(ctx.normalizeNature(p),'adamant');assert.equal(ctx.normalizeNature(JSON.parse(JSON.stringify(p))),'adamant');
- assert.match(ctx.natureHTML(p),/Adamant/);assert.match(ctx.natureHTML(p),/pending stat overhaul/);
+ assert.match(ctx.natureHTML(p),/Adamant/);assert.doesNotMatch(ctx.natureHTML(p),/pending stat overhaul/);
  assert.equal(ctx.natureHTML({isEgg:true,nature:'adamant'}),'');
  assert.match(game,/nature:rollNature\(\)/);
  assert.match(game,/newborn\.nature=normalizeNature\(e\)/);
@@ -1968,7 +1968,7 @@ test('Phase 16.5 scaled stats use IVs without double-counting legacy genetics',(
  const p={level:100,baseStats:{attack:100},genetics:{attack:10},individualValues:{attack:31}};
  assert.equal(ctx.combatStat(p,'attack',2),236);
  assert.match(ctx.geneticsHTML(p),/Individual Values/);
- assert.match(ctx.geneticsHTML(p),/pending stat overhaul/);
+ assert.doesNotMatch(ctx.geneticsHTML(p),/pending stat overhaul/);
  assert.equal(ctx.geneticsHTML({isEgg:true,individualValues:{hp:31}}),'');
  assert.match(game,/individualValues:rollIndividualValues\(\)/);
  assert.match(game,/individualValues:inheritIndividualValues\(pair.parents\)/);
@@ -2013,12 +2013,13 @@ test('Phase 16.7 all six vitamins and tonics modify only their intended training
  const items=vm.runInContext('TRAINING_ITEMS',ctx);
  assert.equal(Object.keys(items).length,12);
  for(const [name,item] of Object.entries(items)){
-  const p={hp:20,maxHp:30,nature:'hardy',individualValues:{hp:31},effortValues:{[item.stat]:15}};
+  const p={level:50,hp:20,maxHp:30,nature:'hardy',individualValues:{hp:31},effortValues:{[item.stat]:15}};
+  p.maxHp=ctx.combatStat(p,'hp');p.hp=p.maxHp-10;
   assert.equal(ctx.trainingItemChange(p,name),item.delta);
   assert.equal(ctx.applyTrainingItem(p,name),item.delta);
   assert.equal(p.effortValues[item.stat],15+item.delta);
   assert.equal(ctx.effortTotal(p.effortValues),15+item.delta);
-  assert.equal(p.hp,20);assert.equal(p.nature,'hardy');assert.equal(p.individualValues.hp,31);
+  assert.equal(p.maxHp-p.hp,10);assert.equal(p.nature,'hardy');assert.equal(p.individualValues.hp,31);
   assert.equal(ctx.effortTotal(ctx.effortValuesFor(JSON.parse(JSON.stringify(p)))),15+item.delta);
  }
  assert.equal(ctx.trainingItemChange({isEgg:true},'Vitality Vitamin'),0);
@@ -2384,4 +2385,57 @@ test('Phase 16.13 scaled catalog and learned attacks produce finite damage throu
    assert.ok(Number.isInteger(damage)&&damage>=1&&damage<10000,p.name+' '+move.name);
   }
  }
+});
+
+test('Phase 16.14 validates the complete active stat catalog, rejects stale or invalid catalogs',()=>{
+ const ctx=extract('const STAT_FORMULA_VERSION=','function defendTypes(',{isKnownType:()=>true});
+ const data=JSON.parse(readFileSync(new URL('../data/critters.json',import.meta.url),'utf8'));
+ assert.equal(ctx.validateActiveStatCatalog(data).length,209);
+ assert.equal(ctx.validateActiveStatCatalog({...data,baseStatBalanceVersion:1}),null);
+ assert.equal(ctx.validateActiveStatCatalog({...data,species:data.species.slice(0,208)}),null);
+ assert.equal(ctx.validateActiveStatCatalog({...data,species:[...data.species.slice(0,208),data.species[0]]}),null);
+ const bad=JSON.parse(JSON.stringify(data));bad.species[0].baseStats.hp=0;
+ assert.equal(ctx.validateActiveStatCatalog(bad),null);
+});
+test('Phase 16.14 backup protects the original save and refuses overwrite on storage failure',()=>{
+ const ctx=extract('function backUpStatSaveBeforeMigration(','let saveWarningShown=',{console:{warn:()=>{}}});
+ const raw=JSON.stringify({version:4,party:[{hp:12,maxHp:40}],money:500});
+ const map=new Map([['critters-v1',raw]]);
+ const store={getItem:k=>map.get(k)||null,setItem:(k,v)=>map.set(k,v)};
+ assert.equal(ctx.backUpStatSaveBeforeMigration(store),true);
+ assert.equal(map.get('critters-v1-before-stat-migration'),raw);
+ map.set('critters-v1',JSON.stringify({statSchema:2,party:[]}));
+ assert.equal(ctx.backUpStatSaveBeforeMigration(store),true);
+ assert.equal(map.get('critters-v1-before-stat-migration'),raw);
+ assert.equal(ctx.backUpStatSaveBeforeMigration({getItem:k=>k==='critters-v1'?raw:null,setItem:()=>{throw Error('quota')}}),false);
+});
+test('Phase 16.14 saved Critters retain HP proportion, fainting, nature, IVs, EVs and identity across reloads',()=>{
+ const registry=new Map(species.map(sp=>[sp.speciesId,sp]));
+ const ctx=extract('const STAT_FORMULA_VERSION=','function defendTypes(',{
+  speciesFor:p=>registry.get(p?.speciesId),isEgg:p=>!!p?.isEgg,normalizeCritterGender:()=>{},defendTypes:p=>p.types||[p.type]
+ });
+ vm.runInContext(game.slice(game.indexOf('function refreshSpeciesMetadata('),game.indexOf('function activeModifier(')),ctx);
+ for(const hp of [0,1,50,100]){
+  const p={speciesId:species[0].speciesId,level:25,hp,maxHp:100,xp:47,nature:'adamant',individualValues:{hp:31,attack:25},effortValues:{hp:40,attack:80},genetics:{hp:10},moves:['opening-flick'],movePP:{'opening-flick':12},status:'poison'};
+  ctx.refreshSpeciesMetadata(p);
+  assert.equal(p.statSchema,2);assert.equal(p.maxHp,ctx.combatStat(p,'hp'));
+  assert.equal(p.hp,ctx.resizedCritterHP(hp,100,p.maxHp,true));
+  assert.equal(p.xp,47);assert.equal(p.nature,'adamant');assert.equal(p.individualValues.hp,31);
+  assert.equal(p.effortValues.attack,80);assert.equal(p.status,'poison');assert.equal(p.movePP['opening-flick'],12);
+  const saved=JSON.stringify(p);ctx.refreshSpeciesMetadata(p);assert.equal(JSON.stringify(p),saved);
+  const loaded=JSON.parse(saved);ctx.refreshSpeciesMetadata(loaded);assert.equal(JSON.stringify(loaded),saved);
+ }
+ const unknown={type:'Rock',speciesId:null,level:10,hp:20,maxHp:40,baseStats:{hp:20}};
+ ctx.refreshSpeciesMetadata(unknown);
+ assert.equal(unknown.speciesId,null);assert.equal(unknown.baseStats.hp,60);
+ const egg={isEgg:true,egg:{incubationUnits:10}};const before=JSON.stringify(egg);
+ ctx.refreshSpeciesMetadata(egg);assert.equal(JSON.stringify(egg),before);
+});
+test('Phase 16.14 scaled stats activate in damage, potion and Index code with catalog guard',()=>{
+ assert.match(game,/const STAT_FORMULA_VERSION=2;/);
+ assert.match(game,/if\(!await ensureStatCatalogReady\(\)\)return/);
+ assert.match(game,/if\(!backUpStatSaveBeforeMigration\(\)\)/);
+ assert.match(game,/s\.statSchema=STAT_FORMULA_VERSION/);
+ const ctx=extract('function potionHealingAmount(','function fieldBagItemUsable(',{STAT_FORMULA_VERSION:2});
+ assert.equal(ctx.potionHealingAmount({maxHp:300}),60);
 });
