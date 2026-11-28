@@ -6860,7 +6860,7 @@ function fastTravelToCenter(id){
 }
 
 function indexSettings(){
- return '<div class="watchSectionTitle">Game settings · v2.07</div>'
+ return '<div class="watchSectionTitle">Game settings · v2.08</div>'
    +''
   +'<div class="watchToolCard watchSettingsCard"><strong>Save game</strong><p>Save your adventure, party, inventory, and progress.</p><button type="button" class="btn primary" id="settingsSaveGame">Save Game</button></div>'
   +'<div class="watchToolCard watchSettingsCard"><strong>Controls</strong><p><b>Move:</b> Touch and slide anywhere on the overworld. Hold to keep moving; release to stop.</p><p><b>Run / Walk:</b> Double-tap an empty part of the overworld to switch speed.</p><p><b>Interact:</b> Face an NPC or object and tap Interact. Tap Interact or the narrator to advance dialogue.</p><p><b>Critter Index:</b> Tap Index to open your watch.</p><p><b>Keyboard:</b> WASD or arrow keys to move, E / Enter / Space to interact, I for Index, Esc to close menus.</p></div>'
@@ -8048,7 +8048,7 @@ function beginBattleAfterFade(data,msg){
  save();
  battle={...data,mode:doubles?2:1,allySlots,enemySlots:data.enemies.map((p,i)=>i).slice(0,doubles?2:1),
   nextEnemy:doubles?2:1,participants:[...allySlots],effortParticipants:Object.fromEntries(data.enemies.slice(0,doubles?2:1).map((_,i)=>[i,[...allySlots]])),rewardedEnemyIndices:[],pending:[],acting:0,turn:1,phase:'choose',lastTurnLog:[],
-  guards:{},focus:{},feedback:msg,impact:'',criticalSide:'',lastTarget:null,uiMenu:'root',environment:battleEnvironment()};
+  guards:{},focus:{},statStages:{ally:{},enemy:{}},feedback:msg,impact:'',criticalSide:'',lastTarget:null,uiMenu:'root',environment:battleEnvironment()};
  renderBattle(msg);
 }
 function itemQty(name){return s.inventory[name]||0}
@@ -8418,14 +8418,49 @@ function defeatFoe(i,log){
 
 // One effect executor handles both player and AI; target indices are always
 // indexed into the corresponding roster (supports the existing 1v1 and 2v2).
-const STAGE_LIMIT=4;
+// Phase 16.9 — temporary stages, independent of permanent species stats.
+const STAGE_LIMIT=6;
+const BATTLE_STAGE_LABELS=Object.freeze({attack:'Attack',defense:'Defense',special_attack:'Sp. Atk',special_defense:'Sp. Def',speed:'Speed',accuracy:'Accuracy',evasion:'Evasion'});
+function stageKey(stat){
+ const key=stat==='specialAttack'?'special_attack':stat==='specialDefense'?'special_defense':stat;
+ return Object.hasOwn(BATTLE_STAGE_LABELS,key)?key:null;
+}
+function clampStage(value){
+ return Number.isFinite(value)?Math.max(-STAGE_LIMIT,Math.min(STAGE_LIMIT,Math.trunc(value))):0;
+}
 function battleStages(side,index){
  battle.statStages=battle.statStages||{ally:{},enemy:{}};
  return battle.statStages[side][index]||(battle.statStages[side][index]={});
 }
+function stageMultiplier(stat,stage){
+ const base=stat==='accuracy'||stat==='evasion'?3:2,n=clampStage(stage);
+ return n>=0?(base+n)/base:base/(base-n);
+}
 function statFactor(side,index,stat){
- const stage=battleStages(side,index)[stat]||0;
- return stage>=0?1+stage*.25:1/(1-stage*.25);
+ const key=stageKey(stat);return key?stageMultiplier(key,battleStages(side,index)[key]):1;
+}
+function changeBattleStage(side,index,stat,delta,log){
+ const key=stageKey(stat),p=getCombatant(side,index);
+ if(!key||!p||p.hp<=0||!Number.isFinite(delta)||!delta)return 0;
+ const stages=battleStages(side,index),from=clampStage(stages[key]),to=clampStage(from+Math.trunc(delta)),actual=to-from;
+ stages[key]=to;
+ const label=(p.name||p.type)+"'s "+BATTLE_STAGE_LABELS[key];
+ if(actual===0)log.push(label+" cannot "+(delta>0?'rise':'fall')+' further!');
+ else log.push(label+(actual>0?' rose':' fell')+' by '+Math.abs(actual)+' stage'+(Math.abs(actual)===1?'':'s')+' ('+(to>0?'+':'')+to+').');
+ return actual;
+}
+function resetBattleStages(side,index){
+ if(battle?.statStages?.[side])delete battle.statStages[side][index];
+}
+function moveHitChance(move,side,actorIndex,targetSide,targetIndex){
+ const raw=move?.accuracy;
+ if(raw===null||move?.alwaysHit===true)return 100;
+ // Friendly, self and field utility should not miss due to opposing evasion.
+ if(move?.target!=='enemy'&&targetSide===side)return 100;
+ const base=Number.isFinite(raw)?Math.max(0,Math.min(100,raw)):100;
+ const accuracy=clampStage(battleStages(side,actorIndex).accuracy);
+ const evasion=clampStage(battleStages(targetSide,targetIndex).evasion);
+ return Math.min(100,base*stageMultiplier('accuracy',accuracy-evasion));
 }
 function enemySide(side){return side==='ally'?'enemy':'ally'}
 function getRoster(side){return side==='ally'?s.party:battle.enemies}
@@ -8433,6 +8468,7 @@ function getCombatant(side,index){return getRoster(side)[index]||null}
 function recordFaint(side,index,log){
  const p=getCombatant(side,index);
  if(!p||p.hp>0)return;
+ resetBattleStages(side,index);
  if(side==='enemy')defeatFoe(index,log);
  else log.push((p.name||p.type)+' fainted!');
 }
@@ -8445,14 +8481,13 @@ function runMoveEffect(effect,side,actorIndex,targetSide,targetIndex,log){
  switch(effect.id){
   case 'raise_stat':
   case 'lower_stat':{
-   const sign=effect.id==='raise_stat'?1:-1,stat=effect.stat||'attack',from=stats[stat]||0;
-   stats[stat]=Math.max(-STAGE_LIMIT,Math.min(STAGE_LIMIT,from+sign*(effect.stages||1)));
-   log.push(name+"'s "+stat.replace(/_/g,' ')+' '+(sign>0?'rose!':'fell!'));return;
+   const sign=effect.id==='raise_stat'?1:-1;
+   changeBattleStage(targetSide,targetIndex,effect.stat||'attack',sign*(effect.stages||1),log);return;
   }
   case 'ailment':
    if(!target.status){
     target.status=effect.name||'affected';
-    if(target.status==='entangle')stats.speed=Math.max(-STAGE_LIMIT,(stats.speed||0)-1);
+    if(target.status==='entangle')changeBattleStage(targetSide,targetIndex,'speed',-1,log);
     log.push(name+' is afflicted with '+target.status+'!');
    }
    return;
@@ -8475,9 +8510,9 @@ function runMoveEffect(effect,side,actorIndex,targetSide,targetIndex,log){
    log.push('The '+battle.terrain.name.replace(/-/g,' ')+' spreads across the field!');return;
   case 'switch':{
    const slots=side==='ally'?battle.allySlots:battle.enemySlots;
-   const spare=getRoster(side).findIndex((p,i)=>p.hp>0&&!slots.includes(i));
+   const spare=getRoster(side).findIndex((p,i)=>p&&!isEgg(p)&&p.hp>0&&!slots.includes(i));
    const pos=slots.indexOf(actorIndex);
-   if(spare>=0&&pos>=0){slots[pos]=spare;if(side==='ally')claimParticipant(spare);else registerEffortParticipants(spare,activeAllies());log.push((actor.name||actor.type)+' retreats to its team.');}
+   if(spare>=0&&pos>=0){resetBattleStages(side,actorIndex);resetBattleStages(side,spare);slots[pos]=spare;if(side==='ally')claimParticipant(spare);else registerEffortParticipants(spare,activeAllies());log.push((actor.name||actor.type)+' retreats to its team.');}
    return;
   }
   case 'guard':
@@ -8495,15 +8530,15 @@ function runMoveEffect(effect,side,actorIndex,targetSide,targetIndex,log){
   case 'team_buff':{
    const slots=side==='ally'?battle.allySlots:battle.enemySlots;
    for(const i of slots)if(getCombatant(side,i)?.hp>0){
-    const obj=battleStages(side,i),stat=effect.stat||'attack';
-    obj[stat]=Math.max(-STAGE_LIMIT,Math.min(STAGE_LIMIT,(obj[stat]||0)+(effect.stages||1)));
+    changeBattleStage(side,i,effect.stat||'attack',effect.stages||1,log);
    }
    log.push('The '+(side==='ally'?'player':'opposing')+' team rallied!');return;
   }
   case 'cure_status':
    target.status='';log.push(name+' recovered from its status condition.');return;
   case 'reveal':
-   stats.evasion=0;log.push(name+"'s concealment was exposed!");return;
+   if(clampStage(stats.evasion)>0){stats.evasion=0;log.push(name+"'s concealment was exposed!");}
+   else log.push(name+' has no evasion boost to remove.');return;
  }
 }
 function performMove(actor,move,side,actorIndex,targetIndex,log){
@@ -8543,9 +8578,8 @@ function performMove(actor,move,side,actorIndex,targetIndex,log){
  log.push(name+' uses '+move.name+'.');
  // Store the final animated action only; the damage and turn system are unchanged.
  battle.lastVfx={name:move.name,type:move.type,side,actorIndex,targetSide,targetIndex,category:move.category,effect:move.effect?.id,missed:false};
- const hitChance=Math.min(100,Math.max(5,(move.accuracy??100)*
-  statFactor(side,actorIndex,'accuracy')/statFactor(targetSide,targetIndex,'evasion')));
- if(Math.random()*100>=hitChance){
+ const hitChance=moveHitChance(move,side,actorIndex,targetSide,targetIndex);
+ if(hitChance<100&&Math.random()*100>=hitChance){
   battle.lastVfx.missed=true;
   log.push('It missed!');return;
  }
@@ -8620,9 +8654,9 @@ function performPlayerAction(action,log){
   case 'guard':battle.guards[action.actor]=true;log.push(actor.type+' braces for the opponent team.');return;
   case 'focus':battle.focus[action.actor]=Math.min(0.8,(battle.focus[action.actor]||0)+0.2);log.push(actor.type+' focuses its energy.');return;
   case 'switch':{
-   const to=action.target;if(!s.party[to]||s.party[to].hp<=0||battle.allySlots.includes(to)){log.push('Switch cancelled — that Critter is unavailable.');return}
+   const to=action.target;if(!s.party[to]||isEgg(s.party[to])||s.party[to].hp<=0||battle.allySlots.includes(to)){log.push('Switch cancelled — that Critter is unavailable.');return}
    const slot=battle.allySlots.indexOf(action.actor);
-   if(slot>=0){battle.allySlots[slot]=to;claimParticipant(to);log.push(actor.type+' switched out for '+s.party[to].type+'.')}
+   if(slot>=0){resetBattleStages('ally',action.actor);resetBattleStages('ally',to);battle.allySlots[slot]=to;claimParticipant(to);log.push(actor.type+' switched out for '+s.party[to].type+'.')}
    return;
   }
   case 'potion':if(itemQty('Potion')&&actor.hp<actor.maxHp){s.inventory.Potion--;const healed=Math.min(20,actor.maxHp-actor.hp);actor.hp+=healed;log.push(actor.type+' recovered '+healed+' HP.')}return;
@@ -8660,14 +8694,14 @@ function refillEnemyTeam(){
   // Include previously switched-out opponents; never insert a duplicate slot.
   const i=battle.enemies.findIndex((p,index)=>p?.hp>0&&!battle.enemySlots.includes(index));
   if(i<0)break;
-  battle.enemySlots.push(i);registerEffortParticipants(i,activeAllies());
+  resetBattleStages('enemy',i);battle.enemySlots.push(i);registerEffortParticipants(i,activeAllies());
  }
 }
 function refillAllyTeam(log){
  battle.allySlots=battle.allySlots.filter(i=>s.party[i]?.hp>0);
  for(let i=0;i<s.party.length&&battle.allySlots.length<battle.mode;i++){
   if(!isEgg(s.party[i])&&s.party[i].hp>0&&!battle.allySlots.includes(i)){
-   battle.allySlots.push(i);claimParticipant(i);log.push(s.party[i].type+' joins your active team.');
+   resetBattleStages('ally',i);battle.allySlots.push(i);claimParticipant(i);log.push(s.party[i].type+' joins your active team.');
   }
  }
 }
@@ -8683,7 +8717,7 @@ function predictedMoveDamage(foe,target,move,enemyIndex,allyIndex){
  const stages=statFactor('enemy',enemyIndex,physical?'attack':'special_attack')/
   statFactor('ally',allyIndex,physical?'defense':'special_defense');
  const factor=move.type==='Typeless'?1:mult(move.type,target);
- const accuracy=Math.min(1,Math.max(.05,(move.accuracy??100)*statFactor('enemy',enemyIndex,'accuracy')/statFactor('ally',allyIndex,'evasion')/100));
+ const accuracy=moveHitChance(move,'enemy',enemyIndex,'ally',allyIndex)/100;
  const terrain=battle.terrain?.type===move.type?1.12:1;
  const ailmentAttack=['dread','intimidate'].includes(foe.status)?.85:1;
  const ailmentDefense=['drench','fracture'].includes(target.status)?1.12:1;
@@ -8743,7 +8777,7 @@ function trainerMoveScore(foe,move,enemyIndex,targetIndex,planned=[]){
  if(planned.some(a=>a.move.effect?.id===effect.id&&['terrain','team_buff','team_guard'].includes(effect.id)))utility*=.25;
  if(tactics.defensive){
   // Defense is valuable early, but do not waste turns stacking beyond +2.
-  if(effect.id==='raise_stat'&&['defense','specialDefense'].includes(effect.stat))utility=stage<2&&hpRatio>.35?(battle.turn<=4?37:23):0;
+  if(effect.id==='raise_stat'&&['defense','special_defense','specialDefense'].includes(effect.stat))utility=stage<2&&hpRatio>.35?(battle.turn<=4?37:23):0;
   if(effect.id==='heal')utility=hpRatio<=.6?Math.min(target.maxHp-target.hp,target.maxHp*(effect.fraction||.25))*1.25:0;
   if(effect.id==='lower_stat'&&effect.stat==='accuracy')utility=stage>-1&&battle.turn<=4?8:0;
   if(effect.id==='recoil'&&foe.hp/foe.maxHp<.35)score-=22;
