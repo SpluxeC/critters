@@ -2760,8 +2760,9 @@
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/route-two-designs/skyfin-front.png",
+        "rearSpritePath": "assets/critters/route-two-designs/skyfin-back.png"
       },
       "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
       "legacySpeciesId": "cr-117-skyfin",
@@ -2836,8 +2837,9 @@
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/route-two-designs/serpent-stage-1-front.png",
+        "rearSpritePath": "assets/critters/route-two-designs/serpent-stage-1-back.png"
       },
       "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
       "evolvesTo": {
@@ -2909,8 +2911,9 @@
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/route-two-designs/serpent-stage-2-front.png",
+        "rearSpritePath": "assets/critters/route-two-designs/serpent-stage-2-back.png"
       },
       "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves. v36: Normal typing and matching moves (editable).",
       "evolvesFrom": "cr-048-dusklet",
@@ -2982,8 +2985,9 @@
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/route-two-designs/serpent-stage-3-front.png",
+        "rearSpritePath": "assets/critters/route-two-designs/serpent-stage-3-back.png"
       },
       "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
       "evolvesFrom": "cr-049-shadepaw",
@@ -3051,8 +3055,9 @@
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/route-two-designs/crepuskit-front.png",
+        "rearSpritePath": "assets/critters/route-two-designs/crepuskit-back.png"
       },
       "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
       "legacySpeciesId": "cr-126-crepuskit",
@@ -3141,8 +3146,9 @@
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/route-two-designs/owl-stage-2-front.png",
+        "rearSpritePath": "assets/critters/route-two-designs/owl-stage-2-back.png"
       },
       "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
       "legacySpeciesId": "cr-127-sablefin",
@@ -3152,7 +3158,7 @@
     },
     {
       "speciesId": "cr-053-poisonip",
-      "name": "Poisonip",
+      "name": "Venolet",
       "types": [
         "Venom"
       ],
@@ -3216,8 +3222,9 @@
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/route-two-designs/venolet-front.png",
+        "rearSpritePath": "assets/critters/route-two-designs/venolet-back.png"
       },
       "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
       "legacySpeciesId": "cr-162-poisonip",
@@ -3360,8 +3367,9 @@
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/route-two-designs/blightling-front.png",
+        "rearSpritePath": "assets/critters/route-two-designs/blightling-back.png"
       },
       "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
       "legacySpeciesId": "cr-165-blightling",
@@ -3429,8 +3437,9 @@
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/route-two-designs/thoughtip-front.png",
+        "rearSpritePath": "assets/critters/route-two-designs/thoughtip-back.png"
       },
       "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
       "evolvesTo": {
@@ -3509,8 +3518,9 @@
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/route-two-designs/mindlet-front.png",
+        "rearSpritePath": "assets/critters/route-two-designs/mindlet-back.png"
       },
       "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
       "evolvesFrom": "cr-056-thoughtip",
@@ -3594,8 +3604,9 @@
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/route-two-designs/dreamquill-front.png",
+        "rearSpritePath": "assets/critters/route-two-designs/dreamquill-back.png"
       },
       "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves. v36: Normal typing and matching moves (editable).",
       "evolvesFrom": "cr-057-mindlet",
@@ -4041,8 +4052,9 @@
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/route-two-designs/grapplet-front.png",
+        "rearSpritePath": "assets/critters/route-two-designs/grapplet-back.png"
       },
       "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves. v36: Ground typing and matching moves (editable).",
       "legacySpeciesId": "cr-195-grapplet",
@@ -4330,8 +4342,9 @@
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/route-two-designs/willowink-front.png",
+        "rearSpritePath": "assets/critters/route-two-designs/willowink-back.png"
       },
       "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
       "legacySpeciesId": "cr-010-willowink",
@@ -4405,8 +4418,9 @@
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/route-two-designs/streamink-front.png",
+        "rearSpritePath": "assets/critters/route-two-designs/streamink-back.png"
       },
       "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
       "legacySpeciesId": "cr-029-streamink",
