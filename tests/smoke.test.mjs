@@ -2317,3 +2317,71 @@ test('Phase 16.12 clock stat display distinguishes temporary modifiers and handl
  assert.equal(JSON.stringify(battle),before);
  assert.match(game,/indexCurrentStatsHTML\(p,battleIndexActive\(\)\)\+indexBattleStagesHTML\(p,i\)/);
 });
+
+test('Phase 16.13 generated trainers respect habitat and evolution level, exclusions and unique teams',()=>{
+ const registry=new Map([
+  ['early',{speciesId:'early',types:['Flying'],habitats:[{areaId:'route1',minLevel:2}]}],
+  ['late',{speciesId:'late',types:['Flying'],habitats:[{areaId:'route1',minLevel:30}]}],
+  ['wild',{speciesId:'wild',types:['Flying'],habitats:[{areaId:'route1',minLevel:2,wildOnly:true}]}],
+  ['foreign',{speciesId:'foreign',types:['Flying'],habitats:[{areaId:'route2',minLevel:5}]}],
+  ['parent',{speciesId:'parent',types:['Flying'],habitats:[{areaId:'route2',minLevel:5}],evolvesTo:{speciesId:'evolved',minLevel:20}}],
+  ['evolved',{speciesId:'evolved',types:['Flying'],evolvesFrom:'parent',habitats:[{areaId:'route1',minLevel:5}]}],
+  ['legend',{speciesId:'legend',types:['Flying','Dragon'],habitats:[{areaId:'route1',minLevel:2}]}],
+  ['starter',{speciesId:'starter',types:['Flying'],starterFamily:'Flying',habitats:[{areaId:'route1',minLevel:2}]}]
+ ]);
+ const ctx=extract('function trainerCandidatePool(','function rivalPartnerAtLevel(',{breedingLegendary:p=>p.types.includes('Dragon')});
+ assert.deepEqual(Array.from(ctx.trainerCandidatePool(registry,'Flying',5,'route1'),p=>p.speciesId),['early']);
+ assert.deepEqual(Array.from(ctx.trainerCandidatePool(registry,'Flying',5,'route1',new Set(['early'])),p=>p.speciesId),['foreign','parent']);
+ assert.deepEqual(Array.from(ctx.trainerCandidatePool(registry,'Flying',20,'route1'),p=>p.speciesId),['early','evolved']);
+ assert.equal(ctx.trainerCandidatePool(registry,'Water',50,'route1').length,0);
+});
+test('Phase 16.13 opponent training scales by encounter role without modifying wild catches',()=>{
+ const fields=['hp','attack','defense','specialAttack','specialDefense','speed'];
+ const ctx=extract('const OPPONENT_TRAINING_PROFILES=','function beginBattleAfterFade(',{
+  GYM_CHALLENGES:[{leaderId:'leader',trainerIds:['g1']}],COMBAT_STAT_NAMES:fields,
+  STAT_FORMULA_VERSION:2,validMove:()=>({category:'special',power:50}),speciesFor:()=>({role:'attacker'}),
+  effortValuesFor:p=>Object.fromEntries(fields.map(k=>[k,p.effortValues[k]||0])),combatStat:()=>100
+ });
+ const wild={level:40,nature:'adamant',hp:17,maxHp:80,individualValues:{hp:31}};
+ const before=JSON.stringify(wild);
+ ctx.prepareOpponentTraining(wild,{kind:'wild',dragonLegend:true});
+ assert.equal(JSON.stringify(wild),before);
+ const gym={kind:'trainer',id:'leader'},paragon={kind:'trainer',paragon:true},champion={kind:'trainer',paragon:true,champion:true};
+ assert.equal(ctx.opponentTrainingProfile({kind:'tutorial'},5).ev,0);
+ assert.ok(ctx.opponentTrainingProfile(gym,18).ev<ctx.opponentTrainingProfile(gym,62).ev);
+ assert.ok(ctx.opponentTrainingProfile(paragon,70).ev<ctx.opponentTrainingProfile(champion,85).ev);
+ for(const data of [gym,paragon,champion,{kind:'trainer',id:'rt1'}]){
+  const p={level:85,moves:['test'],hp:1,maxHp:20};
+  ctx.prepareOpponentTraining(p,data);
+  assert.equal(p.hp,100);assert.equal(p.maxHp,100);
+  assert.equal(p.nature,'hardy');
+  assert.ok(Object.values(p.individualValues).every(v=>v>=0&&v<=31));
+  assert.equal(Object.values(p.effortValues).reduce((a,b)=>a+b,0),ctx.opponentTrainingProfile(data,p.level).ev);
+  assert.ok(p.effortValues.specialAttack>0);
+ }
+});
+test('Phase 16.13 Potion uses the same staged healing calculation in battle and field',()=>{
+ const ctx=extract('function potionHealingAmount(','function fieldBagItemUsable(',{STAT_FORMULA_VERSION:1});
+ assert.equal(ctx.potionHealingAmount({maxHp:400}),20);
+ assert.equal(ctx.potionHealingAmount({maxHp:40},2),20);
+ assert.equal(ctx.potionHealingAmount({maxHp:400},2),80);
+ assert.match(game,/p.hp\+potionHealingAmount\(p\)/);
+ assert.match(game,/Math.min\(potionHealingAmount\(actor\),actor.maxHp-actor.hp\)/);
+});
+test('Phase 16.13 scaled catalog and learned attacks produce finite damage throughout progression',()=>{
+ const statCtx=extract('const STAT_FORMULA_VERSION=','function defendTypes(',{});
+ const damageCtx=extract('const STAGE_LIMIT=','function performMove(',{boundedStatInteger:statCtx.boundedStatInteger});
+ const draft=JSON.parse(readFileSync(new URL('../data/critters-rebalanced.json',import.meta.url),'utf8')).species;
+ const moveMap=new Map(moves.map(m=>[m.id,m]));
+ for(const p of draft)for(const level of [5,20,40,65,85,100]){
+  const get=key=>statCtx.calculateScaledStat(key,p.baseStats[key],level,15,0,'hardy');
+  for(const entry of p.levelUp.filter(e=>e.level<=level)){
+   const move=moveMap.get(entry.moveId);
+   if(!move?.power||move.category==='status')continue;
+   const physical=move.category==='physical';
+   const model={version:2,level,targetLevel:level,power:move.power,attack:get(physical?'attack':'specialAttack'),defense:get(physical?'defense':'specialDefense'),stab:p.types.includes(move.type)?1.5:1,typeFactor:1,other:1};
+   const damage=damageCtx.calculateMoveDamage(model,false,85);
+   assert.ok(Number.isInteger(damage)&&damage>=1&&damage<10000,p.name+' '+move.name);
+  }
+ }
+});
