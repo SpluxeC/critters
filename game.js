@@ -6666,7 +6666,7 @@ function mult(atk,def){
 // No reroll, saved ability override, or extra breeding trait is required.
 const PASSIVE_ABILITIES=Object.freeze({
  "Water": {
-  "name": "Tidal Heart",
+  "name": "Tidal Reserve",
   "description": "Water moves deal 25% more damage at one-third HP or less.",
   "surge": "Water"
  },
@@ -7028,9 +7028,9 @@ function abilityDamageFactor(actor,target,move){
  let factor=1;
  if(physical)factor*=(a?.physicalAttack??1)*(d?.physicalDefense??1);
  if(special)factor*=a?.specialAttack??1;
- if(low&&a?.surge===move.type)factor*=1.25;
+ if(low&&a?.surge&&a.surge===move.type)factor*=1.25;
  if(low&&physical&&a?.lowPhysical)factor*=a.lowPhysical;
- if(a?.boostType===move.type)factor*=1.1;
+ if(a?.boostType&&a.boostType===move.type)factor*=1.1;
  return factor;
 }
 function abilityCriticalChance(p){return abilityFor(p)?.criticalChance??CRITICAL_HIT_CHANCE;}
