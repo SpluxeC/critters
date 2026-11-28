@@ -6508,6 +6508,38 @@ function grantEffortValues(p,reward){
  if(STAT_FORMULA_VERSION===2&&gained.hp)recalculateCritterHP(p);
  return gained;
 }
+// Phase 16.7 — field-only training supplements and EV-reducing remedies.
+const TRAINING_STAT_LABELS=Object.freeze({hp:'HP',attack:'Attack',defense:'Defense',specialAttack:'Sp. Atk',specialDefense:'Sp. Def',speed:'Speed'});
+const TRAINING_ITEMS=Object.freeze(Object.fromEntries([
+ ['Vitality Vitamin','HP Tonic','hp'],['Power Vitamin','Attack Tonic','attack'],
+ ['Guard Vitamin','Defense Tonic','defense'],['Focus Vitamin','Sp. Atk Tonic','specialAttack'],
+ ['Spirit Vitamin','Sp. Def Tonic','specialDefense'],['Swift Vitamin','Speed Tonic','speed']
+].flatMap(([vitamin,tonic,stat])=>[[vitamin,Object.freeze({stat,delta:10,price:450})],[tonic,Object.freeze({stat,delta:-10,price:150})]])));
+function trainingItemDefinition(name){return Object.hasOwn(TRAINING_ITEMS,name)?TRAINING_ITEMS[name]:null;}
+function trainingItemChange(p,name){
+ const item=trainingItemDefinition(name);
+ if(!item||!p||isEgg(p))return 0;
+ const values=effortValuesFor(p),current=values[item.stat];
+ return item.delta>0?Math.min(item.delta,EFFORT_PER_STAT_MAX-current,EFFORT_TOTAL_MAX-effortTotal(values)):(current? -Math.min(-item.delta,current):0);
+}
+function applyTrainingItem(p,name){
+ const delta=trainingItemChange(p,name);
+ if(!delta)return 0;
+ const item=trainingItemDefinition(name);
+ if(delta>0)return grantEffortValues(p,{[item.stat]:delta})[item.stat]||0;
+ const values=normalizeEffortValues(p);values[item.stat]+=delta;
+ if(STAT_FORMULA_VERSION===2&&item.stat==='hp')recalculateCritterHP(p);
+ return delta;
+}
+function trainingItemDescription(name){
+ const item=trainingItemDefinition(name);return item?(item.delta>0?'Add up to 10 ':'Remove up to 10 ')+TRAINING_STAT_LABELS[item.stat]+' EVs':'';
+}
+function trainingTargetDescription(p,name){
+ const item=trainingItemDefinition(name),change=trainingItemChange(p,name);
+ if(!item)return 'HP '+p.hp+'/'+p.maxHp;
+ const values=effortValuesFor(p),current=values[item.stat];
+ return TRAINING_STAT_LABELS[item.stat]+' EVs '+current+' → '+(current+change)+' · Total '+(effortTotal(values)+change)+'/'+EFFORT_TOTAL_MAX;
+}
 function effortValuesHTML(p){
  if(!p||isEgg(p))return '';
  const labels={hp:'HP',attack:'ATK',defense:'DEF',specialAttack:'S.ATK',specialDefense:'S.DEF',speed:'SPD'};
@@ -6828,7 +6860,7 @@ function fastTravelToCenter(id){
 }
 
 function indexSettings(){
- return '<div class="watchSectionTitle">Game settings · v2.05</div>'
+ return '<div class="watchSectionTitle">Game settings · v2.06</div>'
    +''
   +'<div class="watchToolCard watchSettingsCard"><strong>Save game</strong><p>Save your adventure, party, inventory, and progress.</p><button type="button" class="btn primary" id="settingsSaveGame">Save Game</button></div>'
   +'<div class="watchToolCard watchSettingsCard"><strong>Controls</strong><p><b>Move:</b> Touch and slide anywhere on the overworld. Hold to keep moving; release to stop.</p><p><b>Run / Walk:</b> Double-tap an empty part of the overworld to switch speed.</p><p><b>Interact:</b> Face an NPC or object and tap Interact. Tap Interact or the narrator to advance dialogue.</p><p><b>Critter Index:</b> Tap Index to open your watch.</p><p><b>Keyboard:</b> WASD or arrow keys to move, E / Enter / Space to interact, I for Index, Esc to close menus.</p></div>'
@@ -6930,6 +6962,7 @@ function fieldBagItemUsable(name){
   normalizeMoves(p);
   return p.moves.some(id=>p.movePP[id]<getMove(p,id).pp);
  });
+ if(trainingItemDefinition(name))return fieldBagTargets(name).length>0;
  if(EVOLUTION_STONES[name])return s.party.some(p=>evolutionRule(p)?.stone===name&&evolutionReady(p,true));
  return false;
 }
@@ -6939,6 +6972,7 @@ function fieldBagTargets(name){
   if(name==='Potion')return p.hp>0&&p.hp<p.maxHp;
   if(name==='Revive')return p.hp===0;
   if(name==='PP Potion')return p.hp>0&&p.moves.some(id=>(p.movePP?.[id]??getMove(p,id).pp)<getMove(p,id).pp);
+  if(trainingItemDefinition(name))return trainingItemChange(p,name)!==0;
   return !!EVOLUTION_STONES[name]&&evolutionRule(p)?.stone===name&&evolutionReady(p,true);
  });
 }
@@ -6954,6 +6988,11 @@ function useFieldBagItem(name,target,moveId=null){
   const m=getMove(p,moveId),current=p.movePP[moveId];
   if(current>=m.pp)return false;
   p.movePP[moveId]=Math.min(m.pp,current+10);
+ }else if(trainingItemDefinition(name)){
+  const delta=applyTrainingItem(p,name);if(!delta)return false;
+  s.inventory[name]--;
+  indexNotice((p.name||p.type)+': '+TRAINING_STAT_LABELS[trainingItemDefinition(name).stat]+' EVs '+(delta>0?'+':'')+delta+'.');
+  fieldBagItem=null;fieldBagTarget=null;save();return true;
  }else if(EVOLUTION_STONES[name]){
   const results=tryEvolveChain(p,1,true);
   if(!results.length)return false;
@@ -6970,7 +7009,7 @@ function fieldBagUI(){
  const name=fieldBagItem;
  if(!s.inventory?.[name]){fieldBagItem=null;fieldBagTarget=null;return ''}
  const targets=fieldBagTargets(name);
- const header='<div class="watchSectionTitle">Use '+escapeHtml(name)+' on which Critter?</div>';
+ const header='<div class="watchSectionTitle">Use '+escapeHtml(name)+' on which Critter?</div>'+(trainingItemDefinition(name)?'<p class="muted">'+escapeHtml(trainingItemDescription(name))+' · '+(STAT_FORMULA_VERSION===2?'Permanent training.':'Training saved now; combat effects pending stat overhaul.')+'</p>':'');
  const back='<button type="button" class="btn watchMinor" id="fieldItemCancel">Back to bag</button>';
  if(name==='PP Potion'&&Number.isInteger(fieldBagTarget)){
   const p=s.party[fieldBagTarget];
@@ -6983,7 +7022,7 @@ function fieldBagUI(){
   return '<div class="watchSectionTitle">Restore PP to '+escapeHtml(p.name||p.type)+'</div><div class="fieldBagTargets">'+moves+'</div>'+back;
  }
  return header+'<div class="fieldBagTargets">'+(targets.length?targets.map(({p,i})=>
-  '<button type="button" class="btn" data-field-target="'+i+'">'+escapeHtml(p.name||p.type)+critterGenderLabel(p)+' · Lv '+p.level+' · HP '+p.hp+'/'+p.maxHp+'</button>').join('')
+  '<button type="button" class="btn" data-field-target="'+i+'">'+escapeHtml(p.name||p.type)+critterGenderLabel(p)+' · Lv '+p.level+' · '+escapeHtml(trainingTargetDescription(p,name))+'</button>').join('')
   :'<div class="watchEmpty">No eligible Critters.</div>')+'</div>'+back;
 }
 
@@ -7011,15 +7050,15 @@ function indexItems(){
  if(battleIndexActive())return battleTools;
  const fieldList=items.length?items.map(([name,count])=>{
   const usable=fieldBagItemUsable(name);
-  return '<div class="watchRow fieldBagRow"><span>'+escapeHtml(name)+' ×'+count+'</span>'
+  return '<div class="watchRow fieldBagRow"><span>'+escapeHtml(name)+' ×'+count+(trainingItemDefinition(name)?' · '+escapeHtml(trainingItemDescription(name)):'')+'</span>'
    +(usable?'<button type="button" class="btn watchMinor" data-field-item="'+escapeHtml(name)+'">Use</button>':
-    '<small>'+((name==='Potion'||name==='Revive'||name==='PP Potion'||EVOLUTION_STONES[name])?'No eligible Critter':'Not usable in the field')+'</small>')+'</div>';
+    '<small>'+((name==='Potion'||name==='Revive'||name==='PP Potion'||EVOLUTION_STONES[name]||trainingItemDefinition(name))?'No eligible Critter':'Not usable in the field')+'</small>')+'</div>';
  }).join(''):'<div class="watchEmpty">Your bag is empty.</div>';
  return '<div class="watchSectionTitle">Bag</div>'
    +''
   +(fieldBagItem?fieldBagUI():fieldList)
   +'<div class="watchSectionTitle">Available modules</div>'+(owned||'<div class="watchEmpty">No uninstalled modules owned.</div>')
-  +'<div class="watchReadOnly">Use healing supplies, PP Potions, Revives, and eligible evolution stones from the bag. Capture Beam is available during wild battles; modules are installed at Critter Centers.</div>';
+  +'<div class="watchReadOnly">Use healing supplies, PP Potions, Revives, evolution stones and training items from the bag. Vitamins add EVs; tonics remove EVs. Training items are field-only. Capture Beam is available during wild battles; modules are installed at Critter Centers.</div>';
 }
 
 // Collection phase: species IDs are the permanent keys, not editable names.
@@ -9134,13 +9173,14 @@ function shop(){
  const modules=[['Power Coil',120],['Guard Plate',120],['Weakening Field',150]];
  // Shops sell stones directly into the Critter Index bag, not module sockets.
  const stones=EVOLUTION_STONE_TYPES.map(type=>[type+' Stone',220]);
- const goods=[...supplies,...modules,...stones];
+ const training=Object.entries(TRAINING_ITEMS).map(([name,item])=>[name,item.price]);
+ const goods=[...supplies,...modules,...stones,...training];
  const section=(title,items)=>'<h3>'+title+'</h3><div class="options">'
   +items.map(([name,price])=>'<button class="btn" data-buy="'+escapeHtml(name)+'" '+(s.money<price?'disabled':'')+'>'
-   +escapeHtml(name)+' — '+price+' ◇'+(EVOLUTION_STONES[name]?' · Owned '+(s.inventory[name]||0):'')+'</button>').join('')+'</div>';
+   +escapeHtml(name)+' — '+price+' ◇'+(EVOLUTION_STONES[name]||trainingItemDefinition(name)?' · Owned '+(s.inventory[name]||0):'')+(trainingItemDefinition(name)?' · '+escapeHtml(trainingItemDescription(name)):'')+'</button>').join('')+'</div>';
  open('Critter Shop','<p>Open 07:00–20:00 · Money: '+s.money+' ◇</p>'
   +beamShopHTML()+section('Healing items',supplies)+section('Index modules',modules)
-  +section('Evolution stones',stones)
+  +section('Evolution stones',stones)+section('Training vitamins',training.filter(([name])=>TRAINING_ITEMS[name].delta>0))+section('Training tonics',training.filter(([name])=>TRAINING_ITEMS[name].delta<0))
   +'<p class="muted">Evolution stones are used from the Critter Index Party screen after the required level is reached. Each successful stone evolution consumes one stone. Modules are installed at a Critter Center.</p>');
  const recharge=$('beamRecharge');if(recharge)recharge.onclick=()=>{if(rechargeBeam(s)){save();indexNotice('Capture Beam fully recharged.');shop()}};
  const upgrade=$('beamUpgrade');if(upgrade)upgrade.onclick=()=>{if(upgradeBeam(s,beamStatus().tier+1)){save();indexNotice('Installed '+beamStatus().name+' — fully charged.');shop()}};
