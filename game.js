@@ -2009,7 +2009,9 @@ function critter(type,level=5){
  const primary=spec?.types?.[0]||starterType||type;
  const hp=spec?.baseStats?.hp?Math.max(1,spec.baseStats.hp+(level-1)*4):20+level*4;
  const p={type:primary,types:spec?.types||[primary],speciesId:spec?.speciesId||(starterType?type:null),name:spec?.name||(starterType?starterType+' Starter':primary),baseStats:spec?.baseStats||null,level,hp,maxHp:hp,xp:0,status:'',moves:[],movePP:{}};
- return normalizeMoves(refreshSpeciesMetadata(p));
+ const created=refreshSpeciesMetadata(p);
+ if(STAT_FORMULA_VERSION===2)created.hp=created.maxHp=combatStat(created,'hp');
+ return normalizeMoves(created);
 }
 // Capture energy is a permanent Index subsystem, separate from battle PP and modules.
 const BEAM_BATTERIES=Object.freeze([{name:'Standard Battery',capacity:10,price:0},{name:'Extended Battery',capacity:20,price:500},{name:'High-Capacity Battery',capacity:35,price:1500},{name:'Ultra Battery',capacity:50,price:3500}]);
@@ -6381,15 +6383,60 @@ function lead(){return s.party[firstAlive()]}
 // Phase 1 battle-stat engine: every Critter has an independent six-stat profile.
 // Archived/placeholder Critters get stable neutral defaults, without altering their
 // original HP or the established 15-type strengths and weaknesses.
+// Phase 16.3 — the scaled engine is staged until the new species catalog,
+ // damage, healing, personal values and save migration can activate together.
+const STAT_FORMULA_VERSION=1;
 const BATTLE_BASE_DEFAULT={hp:20,attack:13,defense:13,specialAttack:13,specialDefense:13,speed:13};
+const SCALED_BASE_DEFAULT={hp:60,attack:50,defense:50,specialAttack:50,specialDefense:50,speed:50};
 const COMBAT_STAT_NAMES=['hp','attack','defense','specialAttack','specialDefense','speed'];
 function safeBaseStat(v,defaultValue){
  return Number.isFinite(v)&&v>0?Math.min(250,Math.max(1,v)):defaultValue;
 }
-function statProfile(p){
+function statProfile(p,version=STAT_FORMULA_VERSION){
  const fromSpecies=speciesFor(p)?.baseStats;
- const base=p?.baseStats||fromSpecies||{};
- return Object.fromEntries(COMBAT_STAT_NAMES.map(key=>[key,safeBaseStat(base[key],BATTLE_BASE_DEFAULT[key])]));
+ const base=(version===2?fromSpecies||p?.baseStats:p?.baseStats||fromSpecies)||{};
+ const defaults=version===2?SCALED_BASE_DEFAULT:BATTLE_BASE_DEFAULT;
+ return Object.fromEntries(COMBAT_STAT_NAMES.map(key=>[key,safeBaseStat(base[key],defaults[key])]));
+}
+// Pure calculation: no RNG, save mutation, battle stages, gear or legacy
+// percentage genetics. Personal values are supplied by later phases.
+function boundedStatInteger(value,min,max,fallback=min){
+ return Number.isFinite(value)?Math.min(max,Math.max(min,Math.floor(value))):fallback;
+}
+function scaledNaturePercent(key,nature){
+ if(key==='hp'||!nature)return 100;
+ const up=nature.increasedStat,down=nature.decreasedStat;
+ if(up===down||!COMBAT_STAT_NAMES.includes(up)||!COMBAT_STAT_NAMES.includes(down)||up==='hp'||down==='hp')return 100;
+ return key===up?110:key===down?90:100;
+}
+function calculateScaledStat(key,base,level,iv=0,ev=0,nature=null){
+ if(!COMBAT_STAT_NAMES.includes(key))return 0;
+ const b=boundedStatInteger(base,1,250,SCALED_BASE_DEFAULT[key]);
+ const l=boundedStatInteger(level,1,100,1);
+ const gene=boundedStatInteger(iv,0,31,0);
+ const effort=boundedStatInteger(ev,0,252,0);
+ const core=Math.floor((2*b+gene+Math.floor(effort/4))*l/100);
+ return key==='hp'?core+l+10:Math.max(1,Math.floor((core+5)*scaledNaturePercent(key,nature)/100));
+}
+function scaledCombatStat(p,key,profile){
+ if(!p||isEgg(p)||!COMBAT_STAT_NAMES.includes(key))return 0;
+ return calculateScaledStat(key,profile[key],p.level,p.individualValues?.[key],p.effortValues?.[key],p.nature);
+}
+// Normal growth preserves damage taken; a future stat-schema migration may
+// opt into proportional HP instead. Both keep healthy and fainted states.
+function resizedCritterHP(oldHP,oldMax,newMax,proportional=false){
+ const max=boundedStatInteger(newMax,1,99999,1);
+ const previous=boundedStatInteger(oldMax,1,99999,max);
+ const current=boundedStatInteger(oldHP,0,previous,previous);
+ if(current===0)return 0;
+ if(current===previous)return max;
+ return Math.max(1,Math.min(max,proportional?Math.floor(current*max/previous):max-(previous-current)));
+}
+function recalculateCritterHP(p,version=STAT_FORMULA_VERSION,proportional=false,oldHP=p?.hp,oldMax=p?.maxHp){
+ if(!p||isEgg(p))return p;
+ const max=combatStat(p,'hp',version);
+ p.maxHp=max;p.hp=resizedCritterHP(oldHP,oldMax,max,proportional);
+ return p;
 }
 // Genetics remain separate from species base stats and survive evolution.
 const GENETIC_CAP=10;
@@ -6411,7 +6458,8 @@ function geneticsHTML(p){
  const labels={hp:'HP',attack:'ATK',defense:'DEF',specialAttack:'S.ATK',specialDefense:'S.DEF',speed:'SPD'};
  return '<div class="geneticsStats"><strong>Genetics · max +10% each</strong><div>'+COMBAT_STAT_NAMES.map(k=>'<span>'+labels[k]+' <b>+'+geneticValue(p.genetics?.[k])+'%</b></span>').join('')+'</div></div>';
 }
-function combatStat(p,key){
+function combatStat(p,key,version=STAT_FORMULA_VERSION){
+ if(version===2)return scaledCombatStat(p,key,statProfile(p,version));
  const profile=statProfile(p),lvl=Math.max(1,Number.isFinite(p?.level)?p.level:1);
  const normal=Math.max(1,Math.round(profile[key]+(lvl-1)*(key==='hp'?4:1.25)));
  return normal+Math.floor(normal*geneticValue(p?.genetics?.[key])/100);
@@ -6458,10 +6506,11 @@ function refreshSpeciesMetadata(p){
   p.types=species.types.slice(0,2);
   p.baseStats={...species.baseStats};
   p.name=species.name;
-  syncGeneticHP(p);
+  if(STAT_FORMULA_VERSION===2)recalculateCritterHP(p);else syncGeneticHP(p);
  }else{
   p.types=defendTypes(p);
   p.baseStats={...statProfile(p)};
+  if(STAT_FORMULA_VERSION===2)recalculateCritterHP(p);
  }
  return p;
 }
@@ -8697,8 +8746,7 @@ function evolveCritter(p,usingStone=false){
  p.evolutionHistory=history;
  p.speciesId=evolvedId;
  refreshSpeciesMetadata(p);
- p.maxHp=combatStat(p,'hp');
- p.hp=oldHP<=0?0:Math.max(1,Math.min(p.maxHp,p.maxHp-Math.max(0,oldMax-oldHP)));
+ recalculateCritterHP(p,STAT_FORMULA_VERSION,false,oldHP,oldMax);
  // Upgrade equipped moves to evolved learnset, retaining any shared PP.
  p.moves=oldMoves;p.movePP=oldPP;normalizeMoves(p);
  registerEvolution(p,from.speciesId);
@@ -8762,14 +8810,17 @@ function awardExperience(p,xp){
  if(p.level>=MAX_CRITTER_LEVEL){p.level=MAX_CRITTER_LEVEL;p.xp=0;return []}
  const events=[];
  p.xp=Math.max(0,Number.isFinite(p.xp)?p.xp:0)+Math.max(0,Math.floor(xp));
- // Existing level requirements and health growth remain unchanged.
+ // XP requirements are unchanged; the scaled engine derives HP from the new level.
  while(p.level<MAX_CRITTER_LEVEL&&p.xp>=experienceToNextLevel(p)){
   p.xp-=experienceToNextLevel(p);
   p.level++;
   if(p.level===MAX_CRITTER_LEVEL)p.xp=0;
-  const oldMax=p.maxHp;
-  p.maxHp=geneticValue(p.genetics?.hp)>0?combatStat(p,'hp'):oldMax+4;
-  p.hp=Math.min(p.maxHp,p.hp+Math.max(0,p.maxHp-oldMax));
+  const oldMax=p.maxHp,oldHP=p.hp;
+  if(STAT_FORMULA_VERSION===2)recalculateCritterHP(p);
+  else{
+   p.maxHp=geneticValue(p.genetics?.hp)>0?combatStat(p,'hp'):oldMax+4;
+   p.hp=oldHP<=0?0:Math.min(p.maxHp,oldHP+Math.max(0,p.maxHp-oldMax));
+  }
   events.push((p.name||p.type)+' reached Lv '+p.level+'!');
   const learned=gainLevelMoves(p);
   if(learned.length)events.push((p.name||p.type)+' learned '+learned.join(', ')+'.');
