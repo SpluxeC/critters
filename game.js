@@ -2008,7 +2008,7 @@ function critter(type,level=5){
  const starterType=Object.entries(STARTER_SPECIES_IDS).find(([,id])=>id===type)?.[0];
  const primary=spec?.types?.[0]||starterType||type;
  const hp=spec?.baseStats?.hp?Math.max(1,spec.baseStats.hp+(level-1)*4):20+level*4;
- const p={type:primary,types:spec?.types||[primary],speciesId:spec?.speciesId||(starterType?type:null),name:spec?.name||(starterType?starterType+' Starter':primary),baseStats:spec?.baseStats||null,level,hp,maxHp:hp,xp:0,status:'',moves:[],movePP:{},nature:rollNature(),individualValues:rollIndividualValues()};
+ const p={type:primary,types:spec?.types||[primary],speciesId:spec?.speciesId||(starterType?type:null),name:spec?.name||(starterType?starterType+' Starter':primary),baseStats:spec?.baseStats||null,level,hp,maxHp:hp,xp:0,status:'',moves:[],movePP:{},nature:rollNature(),individualValues:rollIndividualValues(),effortValues:effortValuesFor(null)};
  const created=refreshSpeciesMetadata(p);
  if(STAT_FORMULA_VERSION===2)created.hp=created.maxHp=combatStat(created,'hp');
  return normalizeMoves(created);
@@ -6227,7 +6227,7 @@ function migrateHomestead(){
  s.homestead={...old,offered:!!old.offered||!!old.owned,owned:!!old.owned,stage:old.owned?Math.max(1,Math.min(4,Math.floor(Number(old.stage)||1))):0};
  if(s.area==='homesteadHome'&&!s.homestead.owned){s.area='homestead';s.x=17;s.y=13}
  const home=farmSlots();cosmeticState();
- for(const pair of home.pairs){if(pair?.egg){normalizeNature(pair.egg);normalizeEggGenetics(pair.egg);normalizeEggGender(pair.egg);normalizeEggMove(pair.egg)}for(const p of pair?.parents||[])if(p){normalizeNature(p);normalizeGenetics(p);normalizeCritterGender(p)}}
+ for(const pair of home.pairs){if(pair?.egg){normalizeNature(pair.egg);normalizeEggGenetics(pair.egg);normalizeEggGender(pair.egg);normalizeEggMove(pair.egg)}for(const p of pair?.parents||[])if(p){normalizeNature(p);normalizeGenetics(p);normalizeEffortValues(p);normalizeCritterGender(p)}}
  for(const e of home.incubators)if(e){normalizeNature(e);normalizeEggGenetics(e);normalizeEggGender(e);normalizeEggMove(e)}
  for(const p of s.party||[])if(isEgg(p)){normalizeNature(p.egg);normalizeEggGenetics(p.egg);normalizeEggGender(p.egg);normalizeEggMove(p.egg)}
 }
@@ -6317,7 +6317,7 @@ function confirmFarmUpgrade(next){
  open('Confirm Expansion','<h3>'+p.name+'</h3><p>Cost: '+p.price.toLocaleString()+' money</p><p>Available: '+s.money.toLocaleString()+'</p><p>'+p.pairs+' pairs · '+p.incubators+' incubators</p><button class="btn primary" id="estateConfirm" '+(canUpgradeFarm(next)?'':'disabled')+'>Purchase Expansion</button> <button class="btn" id="estateBack">Back</button>');
  $('estateBack').onclick=homesteadTerminal;$('estateConfirm').onclick=()=>{if(!purchaseFarmUpgrade(next))return;close();indexNotice(p.name+' expansion complete!')};
 }
-function farmParentName(p){return p?escapeHtml(p.name||p.type)+critterGenderLabel(p)+' · Lv '+p.level+natureHTML(p)+geneticsHTML(p)+inheritedMoveHTML(p):'Empty'}
+function farmParentName(p){return p?escapeHtml(p.name||p.type)+critterGenderLabel(p)+' · Lv '+p.level+natureHTML(p)+geneticsHTML(p)+effortValuesHTML(p)+inheritedMoveHTML(p):'Empty'}
 function farmManagement(kind){
  if(!farmAccess()||!['pairs','incubators'].includes(kind))return;
  const count=farmCapacity()[kind],slots=farmSlots()[kind];
@@ -6365,7 +6365,7 @@ function farmChooseReplacement(i){
 function homesteadStorage(){
  if(!s.homestead?.owned)return;
  // Shared storage is viewable at home; party maintenance still requires a Center.
- open('Home Storage','<p>Stored Critters: '+s.storage.length+'</p>'+s.storage.map(p=>'<div class="centerPartyRow">'+escapeHtml(p.name||p.type)+' · Lv '+p.level+natureHTML(p)+geneticsHTML(p)+inheritedMoveHTML(p)+'</div>').join('')+'<p>Visit a Critter Center to change your active party.</p><button class="btn" id="estateBack">Back</button>');
+ open('Home Storage','<p>Stored Critters: '+s.storage.length+'</p>'+s.storage.map(p=>'<div class="centerPartyRow">'+escapeHtml(p.name||p.type)+' · Lv '+p.level+natureHTML(p)+geneticsHTML(p)+effortValuesHTML(p)+inheritedMoveHTML(p)+'</div>').join('')+'<p>Visit a Critter Center to change your active party.</p><button class="btn" id="estateBack">Back</button>');
  $('estateBack').onclick=homesteadTerminal;
 }
 function rematchMenu(id){open('Trainer Rematch','<p>Challenge this trainer again? Their Critters may be stronger.</p><button class="btn primary" id="yesRematch">Battle</button> <button class="btn" id="noRematch">Not now</button>');$('yesRematch').onclick=()=>{close();startTrainer(id)};$('noRematch').onclick=close}
@@ -6455,9 +6455,72 @@ function calculateScaledStat(key,base,level,iv=0,ev=0,nature=null){
  const core=Math.floor((2*b+gene+Math.floor(effort/4))*l/100);
  return key==='hp'?core+l+10:Math.max(1,Math.floor((core+5)*scaledNaturePercent(key,nature)/100));
 }
+// Phase 16.6 — EV rewards are authored from the staged species roles and
+// base stats, not the old live level-one profiles. No rewards depend on RNG.
+const EFFORT_PER_STAT_MAX=252, EFFORT_TOTAL_MAX=510;
+const EFFORT_YIELD_GROUPS=Object.freeze({
+ "attack:1":["cr-053-poisonip","cr-075-junibun","cr-078-breezlet","cr-104-furnacat","cr-108-marblisk","cr-111-gravelark","cr-113-stormew","cr-116-frostip","cr-133-fogwisp","cr-136-brawlbit","cr-187-coilfin"],
+ "attack:2":["cr-094-lucibun","cr-096-dimling","cr-122-crystip","cr-124-gustwing","cr-140-dashkick","cr-152-roundpaw","cr-175-marshling","cr-178-flarefox","cr-194-noctibun"],
+ "attack:3":["cr-201-sporefang"],
+ "defense:1":["cr-004-starter-rock-1","cr-062-parryfin","cr-182-quartzling"],
+ "defense:2":["cr-005-starter-rock-2","cr-144-gemhorn","cr-188-arcquill"],
+ "defense:3":["cr-006-starter-rock-3","cr-101-eonolith"],
+ "hp:1":["cr-013-toxidot","cr-015-scruffin","cr-018-mossplate","cr-022-pebblusk","cr-026-emberpuff","cr-027-sludgip","cr-030-thornix","cr-033-mindwink","cr-038-brinefin","cr-039-coraloo","cr-040-driftkip","cr-041-glintgill","cr-042-wavetail","cr-043-icicleaf","cr-044-kiteclaw","cr-048-dusklet","cr-051-crepuskit","cr-054-corrofin","cr-063-martialet","cr-066-cloverkin","cr-074-reedrill","cr-081-cloakmoth","cr-083-shadeleaf","cr-084-blacket","cr-085-veiloo","cr-087-hollowkin","cr-088-venomoss","cr-089-rotwhisk","cr-090-sludgekip","cr-105-ignifawn","cr-107-sparkmoth","cr-109-cliffmole","cr-114-wirewhisk","cr-119-rimesnout","cr-121-chillume","cr-127-aerobun","cr-134-lanternik","cr-154-thistlehop","cr-157-splashowl","cr-158-dewfin","cr-159-brookettle","cr-160-ashwhirl","cr-161-torchmink","cr-162-pyrelark","cr-163-thundrill","cr-164-circuitip","cr-170-fistip","cr-171-staticat","cr-180-emberling","cr-183-rockoon","cr-190-hailhorn","cr-192-geliduck","cr-193-umbrapip","cr-195-veilwhisk","cr-197-spectrill","cr-202-vialisk"],
+ "hp:2":["cr-014-mothoxin","cr-016-ruffguard","cr-019-bramblevault","cr-023-mastolith","cr-028-toxotter","cr-045-soarwhisk","cr-049-shadepaw","cr-069-streamink","cr-079-plumehop","cr-095-leaflume","cr-097-etherfin","cr-098-echomind","cr-103-charhoof","cr-126-featherkin","cr-132-echomoth","cr-137-strikeling","cr-142-pummelkin","cr-145-ohmlet","cr-147-clouduck","cr-148-sootsprite","cr-149-rubblit","cr-151-midnibug","cr-166-acidillo","cr-176-spooklet","cr-181-glowpup","cr-196-darklilt","cr-200-toxipup","cr-206-kickquill","cr-207-comboon","cr-208-blizzlet"],
+ "hp:3":["cr-017-barkwarden","cr-029-venomwake","cr-046-flitwing","cr-080-skylarkit","cr-118-sleetlet","cr-130-hauntlet","cr-138-knucklepup"],
+ "specialAttack:1":["cr-001-starter-water-1","cr-047-skyfin","cr-052-sablefin","cr-056-thoughtip","cr-061-synapip","cr-065-feintling","cr-086-spiritick","cr-091-oracub","cr-093-prismew","cr-112-chargill","cr-125-zephip","cr-131-booquill","cr-141-jabmink","cr-169-mesmeric","cr-189-powderowl"],
+ "specialAttack:2":["cr-002-starter-water-2","cr-034-seerclaw","cr-057-mindlet","cr-100-visifin","cr-117-glacibun","cr-155-barkling","cr-173-stinglet","cr-205-pallowl"],
+ "specialAttack:3":["cr-003-starter-water-3","cr-179-coalbit","cr-186-voltrit","cr-209-drakoryn"],
+ "specialDefense:1":["cr-059-starwhisp","cr-073-petaloor","cr-128-wispkin","cr-167-clairling","cr-168-astralkip","cr-191-polarip"],
+ "specialDefense:2":["cr-072-miasmoth","cr-146-flurryfin","cr-203-noxmink"],
+ "specialDefense:3":["cr-058-dreamquill"],
+ "speed:1":["cr-007-starter-electric-1","cr-010-falquill","cr-020-sparkhorn","cr-024-quilldash","cr-031-wispurr","cr-035-duskhound","cr-037-froststoat","cr-055-blightling","cr-060-trancelot","cr-064-grapplet","cr-076-slatetail","cr-077-winterpaw","cr-082-nightquill","cr-102-kindlisk","cr-106-flametip","cr-110-stonewisp","cr-115-plasmip","cr-123-updrift","cr-135-shroudbun","cr-139-sparlet","cr-143-boxibun","cr-156-tidewhisk","cr-165-fumefin","cr-177-cindlet","cr-184-zappet","cr-199-mirelet"],
+ "speed:2":["cr-008-starter-electric-2","cr-011-falrift","cr-021-thundelope","cr-025-aerosaur","cr-032-phantompaw","cr-036-noctirush","cr-067-sapshrew","cr-068-willowink","cr-070-thermalet","cr-071-ebonkip","cr-092-telekin","cr-099-bitterbun","cr-120-snowwhisk","cr-129-phantip","cr-150-buzzmink","cr-172-flashbun","cr-174-psychelet","cr-185-sparkleap","cr-198-glimmergeist","cr-204-shiverkin"],
+ "speed:3":["cr-009-starter-electric-3","cr-012-falgrath","cr-050-gloomink","cr-153-feralune"]
+});
+const SPECIES_EFFORT_YIELDS=new Map(Object.entries(EFFORT_YIELD_GROUPS).flatMap(([group,ids])=>{
+ const [key,amount]=group.split(':');return ids.map(id=>[id,Object.freeze({[key]:Number(amount)})]);
+}));
+function effortValuesFor(record){
+ const raw=record?.effortValues;
+ let remaining=EFFORT_TOTAL_MAX;
+ return Object.fromEntries(COMBAT_STAT_NAMES.map(key=>{
+  const value=Math.min(remaining,boundedStatInteger(raw?.[key],0,EFFORT_PER_STAT_MAX,0));
+  remaining-=value;return [key,value];
+ }));
+}
+function normalizeEffortValues(record){
+ if(!record||typeof record!=='object'||isEgg(record))return effortValuesFor(null);
+ record.effortValues=effortValuesFor(record);return record.effortValues;
+}
+function effortTotal(values){return COMBAT_STAT_NAMES.reduce((sum,key)=>sum+(values?.[key]||0),0);}
+function effortYieldFor(foe){
+ if(!foe||isEgg(foe))return {};
+ return SPECIES_EFFORT_YIELDS.get(foe.speciesId)||{};
+}
+function grantEffortValues(p,reward){
+ if(!p||isEgg(p))return {};
+ const values=normalizeEffortValues(p),gained={};let remaining=EFFORT_TOTAL_MAX-effortTotal(values);
+ for(const key of COMBAT_STAT_NAMES){
+  const n=Math.min(remaining,EFFORT_PER_STAT_MAX-values[key],boundedStatInteger(reward?.[key],0,EFFORT_PER_STAT_MAX,0));
+  if(n>0){values[key]+=n;gained[key]=n;remaining-=n;}
+ }
+ if(STAT_FORMULA_VERSION===2&&gained.hp)recalculateCritterHP(p);
+ return gained;
+}
+function effortValuesHTML(p){
+ if(!p||isEgg(p))return '';
+ const labels={hp:'HP',attack:'ATK',defense:'DEF',specialAttack:'S.ATK',specialDefense:'S.DEF',speed:'SPD'};
+ const values=effortValuesFor(p),total=effortTotal(values);
+ return '<div class="geneticsStats"><strong>Training EVs · '+total+' / '+EFFORT_TOTAL_MAX+'</strong>'+ (STAT_FORMULA_VERSION===2?'':' <small>(effects pending stat overhaul)</small>')+'<div>'+COMBAT_STAT_NAMES.map(key=>'<span>'+labels[key]+' <b>'+values[key]+' / '+EFFORT_PER_STAT_MAX+'</b></span>').join('')+'</div></div>';
+}
+function effortYieldHTML(p){
+ const yieldStats=effortYieldFor(p),labels={hp:'HP',attack:'Attack',defense:'Defense',specialAttack:'Sp. Atk',specialDefense:'Sp. Def',speed:'Speed'};
+ return Object.entries(yieldStats).map(([key,n])=>n+' '+labels[key]).join(' · ');
+}
 function scaledCombatStat(p,key,profile){
  if(!p||isEgg(p)||!COMBAT_STAT_NAMES.includes(key))return 0;
- return calculateScaledStat(key,profile[key],p.level,p.individualValues?.[key],p.effortValues?.[key],p.nature);
+ return calculateScaledStat(key,profile[key],p.level,p.individualValues?.[key],effortValuesFor(p)[key],p.nature);
 }
 // Normal growth preserves damage taken; a future stat-schema migration may
 // opt into proportional HP instead. Both keep healthy and fainted states.
@@ -6581,6 +6644,7 @@ function refreshSpeciesMetadata(p){
  if(!p||isEgg(p))return p;
  normalizeGenetics(p);
  normalizeNature(p);
+ normalizeEffortValues(p);
  normalizeCritterGender(p);
  const species=speciesFor(p);
  if(species){
@@ -6764,7 +6828,7 @@ function fastTravelToCenter(id){
 }
 
 function indexSettings(){
- return '<div class="watchSectionTitle">Game settings · v2.04</div>'
+ return '<div class="watchSectionTitle">Game settings · v2.05</div>'
    +''
   +'<div class="watchToolCard watchSettingsCard"><strong>Save game</strong><p>Save your adventure, party, inventory, and progress.</p><button type="button" class="btn primary" id="settingsSaveGame">Save Game</button></div>'
   +'<div class="watchToolCard watchSettingsCard"><strong>Controls</strong><p><b>Move:</b> Touch and slide anywhere on the overworld. Hold to keep moving; release to stop.</p><p><b>Run / Walk:</b> Double-tap an empty part of the overworld to switch speed.</p><p><b>Interact:</b> Face an NPC or object and tap Interact. Tap Interact or the narrator to advance dialogue.</p><p><b>Critter Index:</b> Tap Index to open your watch.</p><p><b>Keyboard:</b> WASD or arrow keys to move, E / Enter / Space to interact, I for Index, Esc to close menus.</p></div>'
@@ -6808,7 +6872,7 @@ function indexClock(){
   const pct=Math.max(0,Math.min(100,Math.round(p.hp/Math.max(1,p.maxHp)*100)));
   detail='<div class="watchSelectionHeading">'+(symbols[p.type]||'◇')+' '+escapeHtml(p.type)+' <span>Lv '+p.level+'</span></div>'
    +'<div class="watchMeter"><div style="width:'+pct+'%"></div></div><div class="watchSelectionStats">HP '+p.hp+' / '+p.maxHp+' · XP '+(p.xp||0)+' / '+p.level*12+'</div>'
-   +'<div class="watchSelectionStats">Status: '+escapeHtml(p.status||'Healthy')+'</div>'+(!battleIndexActive()?natureHTML(p)+geneticsHTML(p)+inheritedMoveHTML(p):'');
+   +'<div class="watchSelectionStats">Status: '+escapeHtml(p.status||'Healthy')+'</div>'+(!battleIndexActive()?natureHTML(p)+geneticsHTML(p)+effortValuesHTML(p)+inheritedMoveHTML(p):'');
  }else if(i<8){
   detail='<div class="watchSelectionHeading">Empty party position</div><p>Capture a wild Critter to fill this slot.</p>';
  }else{
@@ -6850,7 +6914,7 @@ function indexParty(){
    +(battleIndexActive()?'<div class="watchPartyMeta">'+(battle.allySlots.includes(i)?'Currently battling':p.hp>0?'Available to switch':'Fainted')+'</div>'+(p.hp>0&&!battle.allySlots.includes(i)&&!battle.pending.some(q=>q.kind==='switch'&&q.target===i)?'<button type="button" class="btn watchBattleAction" data-index-battle-switch="'+i+'">Switch into battle</button>':''):'')
     +'<div class="watchPartyMeta">ATK '+combatStat(p,'attack')+' · DEF '+combatStat(p,'defense')+' · S.ATK '+combatStat(p,'specialAttack')+' · S.DEF '+combatStat(p,'specialDefense')+' · SPD '+combatStat(p,'speed')+'</div>'
    +'<div class="watchPartyMeta">'+(p.moves||[]).map(id=>{const m=getMove(p,id);return escapeHtml(m.name)+' ('+(p.movePP?.[id]??m.pp)+' PP)'}).join(' · ')+'</div>'
-   +(battleIndexActive()?'':natureHTML(p)+geneticsHTML(p)+inheritedMoveHTML(p)+partyEvolutionControls(p,i))+'</div>';
+   +(battleIndexActive()?'':natureHTML(p)+geneticsHTML(p)+effortValuesHTML(p)+inheritedMoveHTML(p)+partyEvolutionControls(p,i))+'</div>';
  }).join('');
  return '<div class="watchSectionTitle">Active party <small>'+s.party.length+' / 8</small></div>'
   +'<div class="watchPartyGrid">'+cards+'</div><div class="watchReadOnly">⌁ Party rearranging and home storage retrieval require a Critter Center. Stored at home: '+s.storage.length+'</div>';
@@ -7943,7 +8007,7 @@ function beginBattleAfterFade(data,msg){
  if(data.kind==='wild'&&s.area==='route1')noteOpeningEvent('firstEncounter');
  save();
  battle={...data,mode:doubles?2:1,allySlots,enemySlots:data.enemies.map((p,i)=>i).slice(0,doubles?2:1),
-  nextEnemy:doubles?2:1,participants:[...allySlots],pending:[],acting:0,turn:1,phase:'choose',lastTurnLog:[],
+  nextEnemy:doubles?2:1,participants:[...allySlots],effortParticipants:Object.fromEntries(data.enemies.slice(0,doubles?2:1).map((_,i)=>[i,[...allySlots]])),rewardedEnemyIndices:[],pending:[],acting:0,turn:1,phase:'choose',lastTurnLog:[],
   guards:{},focus:{},feedback:msg,impact:'',criticalSide:'',lastTarget:null,uiMenu:'root',environment:battleEnvironment()};
  renderBattle(msg);
 }
@@ -7951,7 +8015,14 @@ function itemQty(name){return s.inventory[name]||0}
 function activeAllies(){return battle.allySlots.filter(i=>s.party[i]&&s.party[i].hp>0)}
 function activeEnemies(){return battle.enemySlots.filter(i=>battle.enemies[i]&&battle.enemies[i].hp>0)}
 function activeEnemyDefault(){return activeEnemies()[0]}
-function claimParticipant(i){if(!battle.participants.includes(i))battle.participants.push(i)}
+function claimParticipant(i){
+ if(!battle.participants.includes(i))battle.participants.push(i);
+ battle.effortParticipants=battle.effortParticipants||{};
+ for(const foe of activeEnemies()){
+  const participants=battle.effortParticipants[foe]||(battle.effortParticipants[foe]=[]);
+  if(!participants.includes(i))participants.push(i);
+ }
+}
 function hpCard(p,side,active=false){
  if(!p)return '';
  const pct=Math.max(0,Math.round(100*p.hp/Math.max(1,p.maxHp))),low=pct<=25;
@@ -8285,8 +8356,17 @@ function selectRevive(){
  $('cancelSelection').onclick=()=>{if(battle.indexOpen)renderIndex();else{battle.uiMenu='items';renderBattle('Choose an action.')}};
 }
 function defeatFoe(i,log){
- const enemy=battle.enemies[i];if(!enemy)return;
- const recipients=[...new Set(battle.participants)].filter(index=>s.party[index]);
+ const enemy=battle.enemies[i];if(!enemy||enemy.hp>0)return;
+ battle.rewardedEnemyIndices=battle.rewardedEnemyIndices||[];
+ if(battle.rewardedEnemyIndices.includes(i))return;
+ battle.rewardedEnemyIndices.push(i);
+ const recipients=[...new Set(battle.participants)].filter(index=>s.party[index]&&!isEgg(s.party[index]));
+ const evRecipients=[...new Set(battle.effortParticipants?.[i]||recipients)].filter(index=>s.party[index]&&!isEgg(s.party[index])&&s.party[index].hp>0);
+ const reward=effortYieldFor(enemy);
+ for(const index of evRecipients){
+  const p=s.party[index],gained=grantEffortValues(p,reward);
+  if(effortTotal(gained)>0)log.push((p.name||p.type)+' earned '+effortTotal(gained)+' EV'+(effortTotal(gained)===1?'':'s')+'.');
+ }
  const gain=Math.floor(enemy.level*13/Math.max(1,recipients.length));
  log.push((enemy.name||enemy.type)+' fainted! Participating Critters gain '+gain+' XP each.');
  recipients.forEach(index=>{
@@ -8537,7 +8617,7 @@ function performPlayerAction(action,log){
 function refillEnemyTeam(){
  while(battle.enemySlots.length<battle.mode&&battle.nextEnemy<battle.enemies.length){
   const i=battle.nextEnemy++;
-  if(battle.enemies[i]?.hp>0)battle.enemySlots.push(i);
+  if(battle.enemies[i]?.hp>0){battle.enemySlots.push(i);battle.effortParticipants=battle.effortParticipants||{};battle.effortParticipants[i]=activeAllies().slice();}
  }
 }
 function refillAllyTeam(log){
