@@ -1439,7 +1439,7 @@ function inspectInterior(o){
  if(o.action==='center')return center();
  if(o.action==='shop')return shop();
  if(o.id==='home-bookcase'||o.id==='lab-books')return storyArchiveDialogue();
- if(o.action==='estate-rest'&&s.homestead?.owned){s.party.forEach(p=>{if(isEgg(p))return;p.hp=p.maxHp;p.status='';refillMovePP(p)});save();return notifyWorld('You rested. Your party has fully recovered.');}
+ if(o.action==='estate-rest'&&s.homestead?.owned){s.party.forEach(p=>{if(isEgg(p))return;p.hp=p.maxHp;cureMajorStatus(p);refillMovePP(p)});save();return notifyWorld('You rested. Your party has fully recovered.');}
  if(o.action==='estate-terminal'&&s.homestead?.owned)return homesteadTerminal();
  if(o.action==='estate-storage'&&s.homestead?.owned)return homesteadStorage();
  if(o.action==='potion'){
@@ -1940,7 +1940,7 @@ function normalizeMoves(p){
  const prevPP=p.movePP&&typeof p.movePP==='object'?p.movePP:{};
  p.moves=ids;
  p.movePP=Object.fromEntries(ids.map(id=>[id,Math.min(validMove(id)?.pp||35,Math.max(0,Number.isFinite(prevPP[id])?Math.floor(prevPP[id]):validMove(id)?.pp||35))]));
- p.status=typeof p.status==='string'?p.status:'';
+ normalizeMajorStatus(p);
  return p;
 }
 function gainLevelMoves(p){
@@ -5435,7 +5435,7 @@ function startParagonBattle(id){
 }
 function recoverParagonDefeat(){
  recordParagonLoss(s);
- s.party.forEach(p=>{if(!isEgg(p)){p.hp=p.maxHp;p.status='';refillMovePP(p);}});
+ s.party.forEach(p=>{if(!isEgg(p)){p.hp=p.maxHp;cureMajorStatus(p);refillMovePP(p);}});
  s.area='championshipHall';s.x=19;s.y=30;s.face='up';build();resetOutdoorCamera();
 }
 function championshipHallGeometry(state=s){
@@ -6229,7 +6229,7 @@ function hatchEggUI(from,i){
  open('Egg Hatching','<div class="eggHatchArt">Egg</div><p>Your egg is ready to hatch!</p><button class="btn primary" id="eggHatchConfirm">Hatch Egg</button>');
  $('eggHatchConfirm').onclick=()=>{const p=hatchEgg(from,i);if(!p)return;open('Egg Hatched','<div class="eggHatchArt eggReveal">'+(critterSpriteTag(p,'eggHatchSprite')||symbols[p.type]||'✦')+'</div><h3>'+escapeHtml(p.name)+' · Level 1</h3><p>'+(from==='farm'?'Sent to home storage.':'Joined your party.')+'</p><button class="btn primary" id="eggDone">Continue</button>');$('eggDone').onclick=()=>{close();indexNotice(p.name+' hatched!')}};
 }
-function recordWalkingStep(){s.steps=(s.steps||0)+1;advanceFarmBreeding();advanceEggIncubation();if(s.steps%10===0)save()}
+function recordWalkingStep(){s.steps=(s.steps||0)+1;advanceFarmBreeding();advanceEggIncubation();if(s.steps%4===0&&applyWalkingPoison(s.party))save();else if(s.steps%10===0)save()}
 function canUpgradeFarm(next){return s?.area==='homesteadHome'&&!!s.homestead?.owned&&Number.isInteger(next)&&next===farmStage()+1&&next>=2&&next<=4&&s.money>=FARM_STAGES[next].price}
 function purchaseFarmUpgrade(next){
  if(!canUpgradeFarm(next))return false;
@@ -7064,7 +7064,7 @@ function abilityHTML(p){
 }
 function abilitySpeedFactor(p){return abilityFor(p)?.speed??1;}
 function abilityHitFactor(actor,target){return (abilityFor(actor)?.accuracy??1)*(abilityFor(target)?.evasion??1);}
-function abilityBlocksStatus(p,status){return abilityFor(p)?.immune?.includes(status)===true;}
+function abilityBlocksStatus(p,status){const immune=abilityFor(p)?.immune||[];const aliases={burn:'scorch',freeze:'chill',toxic:'poison'};return immune.includes(status)||immune.includes(aliases[status]);}
 function abilityDamageFactor(actor,target,move){
  const a=abilityFor(actor),d=abilityFor(target);
  const physical=move.category==='physical',special=move.category==='special';
@@ -7085,7 +7085,7 @@ function abilityEndTurn(p,log){
 }
 function combatSpeed(side,index){
  const actor=getCombatant(side,index);
- return actor&&actor.hp>0?Math.max(1,Math.floor(combatStat(actor,'speed')*statFactor(side,index,'speed')*abilitySpeedFactor(actor))):0;
+ return actor&&actor.hp>0?Math.max(1,Math.floor(combatStat(actor,'speed')*statFactor(side,index,'speed')*abilitySpeedFactor(actor)*(actor.status==='paralysis'?.25:1))):0;
 }
 function refreshSpeciesMetadata(p){
  if(!p||isEgg(p))return p;
@@ -7276,7 +7276,7 @@ function fastTravelToCenter(id){
 }
 
 function indexSettings(){
- return '<div class="watchSectionTitle">Game settings · v2.13</div>'
+ return '<div class="watchSectionTitle">Game settings · v2.14</div>'
    +''
   +'<div class="watchToolCard watchSettingsCard"><strong>Save game</strong><p>Save your adventure, party, inventory, and progress.</p><button type="button" class="btn primary" id="settingsSaveGame">Save Game</button></div>'
   +'<div class="watchToolCard watchSettingsCard"><strong>Controls</strong><p><b>Move:</b> Touch and slide anywhere on the overworld. Hold to keep moving; release to stop.</p><p><b>Run / Walk:</b> Double-tap an empty part of the overworld to switch speed.</p><p><b>Interact:</b> Face an NPC or object and tap Interact. Tap Interact or the narrator to advance dialogue.</p><p><b>Critter Index:</b> Tap Index to open your watch.</p><p><b>Keyboard:</b> WASD or arrow keys to move, E / Enter / Space to interact, I for Index, Esc to close menus.</p></div>'
@@ -7337,7 +7337,7 @@ function indexClock(){
   const pct=Math.max(0,Math.min(100,Math.round(p.hp/Math.max(1,p.maxHp)*100)));
   detail='<div class="watchSelectionHeading">'+(symbols[p.type]||'◇')+' '+escapeHtml(p.name||p.type)+critterGenderLabel(p)+' <span>Lv '+p.level+' · '+escapeHtml(defendTypes(p).join(' / '))+'</span></div>'
    +'<div class="watchMeter"><div style="width:'+pct+'%"></div></div><div class="watchSelectionStats">HP '+p.hp+' / '+p.maxHp+' · '+indexProgressLabel(p)+'</div>'
-   +'<div class="watchSelectionStats">Status: '+escapeHtml(p.status||'Healthy')+'</div>'
+   +'<div class="watchSelectionStats">Status: '+escapeHtml(statusLabel(p)||'Healthy')+'</div>'
    +indexCurrentStatsHTML(p,battleIndexActive())+indexBattleStagesHTML(p,i)+abilityHTML(p)
    +(!battleIndexActive()?natureHTML(p)+geneticsHTML(p)+effortValuesHTML(p)+inheritedMoveHTML(p):'');
  }else if(i<8){
@@ -7373,7 +7373,7 @@ function indexParty(){
   const pct=Math.round(100*p.hp/Math.max(1,p.maxHp));
   return '<div class="watchPartyCard"><div><span class="watchPartyNumber">'+(i+1)+'</span><strong>'+(critterSpriteTag(p,'watchPartySprite')||symbols[p.type]||'◇')+' '+escapeHtml(p.name||p.type)+critterGenderLabel(p)+'</strong>'
    +'<small>Lv '+p.level+'</small></div><div class="watchPartyMeta">'+escapeHtml(defendTypes(p).join(' / '))+'</div><div class="watchMeter"><div style="width:'+pct+'%"></div></div>'
-   +'<div class="watchPartyMeta">HP '+p.hp+'/'+p.maxHp+' · '+escapeHtml(p.status||'Healthy')+'</div>'
+   +'<div class="watchPartyMeta">HP '+p.hp+'/'+p.maxHp+' · '+escapeHtml(statusLabel(p)||'Healthy')+'</div>'
     +'<div class="watchPartyMeta">'+(p.level>=MAX_CRITTER_LEVEL?'MAX LEVEL · Lv 100':'XP '+Math.floor(p.xp||0)+' / '+experienceToNextLevel(p)+' to Lv '+(p.level+1))+'</div>'
     +'<div class="watchMeter"><div style="width:'+(p.level>=MAX_CRITTER_LEVEL?100:Math.min(100,Math.max(0,Math.round(100*(p.xp||0)/experienceToNextLevel(p)))))+'%"></div></div>'
     +'<div class="watchPartyMeta">'+(nextLevelMove(p)?'Next move: '+escapeHtml(getMove(p,nextLevelMove(p).moveId).name)+' at Lv '+nextLevelMove(p).level:'No further level-up moves assigned')+'</div>'
@@ -8536,7 +8536,7 @@ function beginBattleAfterFade(data,msg){
  save();
  battle={...data,mode:doubles?2:1,allySlots,enemySlots:data.enemies.map((p,i)=>i).slice(0,doubles?2:1),
   nextEnemy:doubles?2:1,participants:[...allySlots],effortParticipants:Object.fromEntries(data.enemies.slice(0,doubles?2:1).map((_,i)=>[i,[...allySlots]])),rewardedEnemyIndices:[],pending:[],acting:0,turn:1,phase:'choose',lastTurnLog:[],
-  guards:{},focus:{},statStages:{ally:{},enemy:{}},feedback:msg,impact:'',criticalSide:'',lastTarget:null,uiMenu:'root',environment:battleEnvironment()};
+  guards:{},focus:{},statStages:{ally:{},enemy:{}},volatileStatuses:{ally:{},enemy:{}},acted:{ally:{},enemy:{}},feedback:msg,impact:'',criticalSide:'',lastTarget:null,uiMenu:'root',environment:battleEnvironment()};
  renderBattle(msg);
 }
 function itemQty(name){return s.inventory[name]||0}
@@ -8558,7 +8558,7 @@ function hpCard(p,side,active=false){
  return '<div class="combatCard '+side+(active?' active':'')+(p.hp<=0?' fainted':'')+'">'
   +'<div class="combatCardHead"><strong>'+(symbols[p.type]||'◇')+' '+escapeHtml(p.name||p.type)+critterGenderLabel(p)+'</strong><small>Lv '+p.level+'</small></div>'
   +'<div class="health"><div class="'+(low?'low':'')+'" style="width:'+pct+'%"></div></div>'
-  +'<div class="combatCardFoot">HP '+p.hp+'/'+p.maxHp+(p.hp===0?' · Fainted':'')+' · '+escapeHtml(defendTypes(p).join('/'))+'</div></div>';
+  +'<div class="combatCardFoot">HP '+p.hp+'/'+p.maxHp+(p.hp===0?' · Fainted':'')+' · '+escapeHtml(defendTypes(p).join('/'))+(statusLabel(p,side)?' · '+escapeHtml(statusLabel(p,side)):'')+'</div></div>';
 }
 // Only approved starter species have rear battle artwork. Keep Index and enemy fronts unchanged.
 const STARTER_REAR_BATTLE_SPRITES=Object.freeze({
@@ -8939,6 +8939,9 @@ function changeBattleStage(side,index,stat,delta,log){
 }
 function resetBattleStages(side,index){
  if(battle?.statStages?.[side])delete battle.statStages[side][index];
+ if(battle?.volatileStatuses?.[side])delete battle.volatileStatuses[side][index];
+ // A departed infatuation source cannot keep a target immobilized.
+ for(const table of Object.values(battle?.volatileStatuses||{}))for(const v of Object.values(table))if(v.infatuation?.sourceSide===side&&v.infatuation.sourceIndex===index)delete v.infatuation;
 }
 function moveHitChance(move,side,actorIndex,targetSide,targetIndex){
  const raw=move?.accuracy;
@@ -8960,6 +8963,107 @@ function recordFaint(side,index,log){
  if(side==='enemy')defeatFoe(index,log);
  else log.push((p.name||p.type)+' fainted!');
 }
+// Persistent major statuses are saved on the Critter. Volatile statuses,
+// toxic escalation and infatuation sources live only in the battle.
+const MAJOR_STATUS_NAMES=Object.freeze({burn:'Burn',freeze:'Freeze',paralysis:'Paralysis',poison:'Poison',toxic:'Bad Poison',sleep:'Sleep'});
+const STATUS_ALIASES=Object.freeze({scorch:'burn',chill:'freeze',jolt:'paralysis',miasma:'toxic',plague:'toxic',confuse:'confusion',disorient:'confusion'});
+const VOLATILE_STATUS_NAMES=Object.freeze({confusion:'Confusion',flinch:'Flinch',infatuation:'Infatuation',drench:'Drench',entangle:'Entangle',stagger:'Stagger',dread:'Dread',haunt:'Haunt',intimidate:'Intimidate',bleed:'Bleed',fracture:'Fracture'});
+function canonicalStatus(raw){return typeof raw==='string'?(STATUS_ALIASES[raw]||raw):'';}
+function majorStatus(p){const key=canonicalStatus(p?.status);return Object.hasOwn(MAJOR_STATUS_NAMES,key)?key:'';}
+function normalizeMajorStatus(p){
+ if(!p||isEgg(p))return p;
+ p.status=majorStatus(p);
+ if(p.status==='sleep')p.statusTurns=Math.max(1,Math.min(3,Math.floor(Number(p.statusTurns)||2)));
+ else delete p.statusTurns;
+ return p;
+}
+function volatileState(side,index,create=false){
+ if(!battle)return {};
+ if(create){battle.volatileStatuses||={ally:{},enemy:{}};battle.volatileStatuses[side]||={};return battle.volatileStatuses[side][index]||=( {} );}
+ return battle.volatileStatuses?.[side]?.[index]||{};
+}
+function statusLabel(p,side){
+ const labels=[];const major=majorStatus(p);if(major)labels.push(MAJOR_STATUS_NAMES[major]);
+ if(side&&battle){const i=getRoster(side).indexOf(p);if(i>=0){const state=volatileState(side,i);for(const key of Object.keys(VOLATILE_STATUS_NAMES))if(state[key])labels.push(VOLATILE_STATUS_NAMES[key]);}}
+ return labels.join(' / ');
+}
+function statusImmune(p,key){
+ const types=defendTypes(p);
+ return abilityBlocksStatus(p,key)||(key==='burn'&&types.includes('Fire'))||(key==='freeze'&&types.includes('Ice'))||(key==='paralysis'&&types.includes('Electric'))||(['poison','toxic'].includes(key)&&types.some(t=>t==='Venom'||t==='Steel'));
+}
+function canInflictStatus(target,key,side,index,actor){
+ key=canonicalStatus(key);
+ if(!target||target.hp<=0||statusImmune(target,key))return false;
+ if(Object.hasOwn(MAJOR_STATUS_NAMES,key))return !majorStatus(target);
+ if(!Object.hasOwn(VOLATILE_STATUS_NAMES,key)||volatileState(side,index)[key])return false;
+ if(key==='flinch')return !battle?.acted?.[side]?.[index];
+ if(key==='infatuation')return ['male','female'].includes(actor?.gender)&&['male','female'].includes(target.gender)&&actor.gender!==target.gender;
+ return true;
+}
+function inflictStatus(target,raw,side,index,actor,sourceSide,sourceIndex,log,rng=Math.random){
+ const key=canonicalStatus(raw),name=target.name||target.type;
+ if(!canInflictStatus(target,key,side,index,actor)){log.push(name+' resisted '+(MAJOR_STATUS_NAMES[key]||VOLATILE_STATUS_NAMES[key]||key)+'!');return false;}
+ if(Object.hasOwn(MAJOR_STATUS_NAMES,key)){
+  target.status=key;
+  if(key==='sleep')target.statusTurns=1+Math.min(2,Math.floor(rng()*3));
+  if(key==='toxic')volatileState(side,index,true).toxicCounter=0;
+ }else{
+  const v=volatileState(side,index,true);
+  v[key]=key==='infatuation'?{sourceSide,sourceIndex}:key==='flinch'?true:key==='confusion'?2+Math.min(3,Math.floor(rng()*4)):3;
+  if(key==='entangle')changeBattleStage(side,index,'speed',-1,log);
+ }
+ log.push(name+' is afflicted with '+(MAJOR_STATUS_NAMES[key]||VOLATILE_STATUS_NAMES[key])+'!');
+ return true;
+}
+function cureMajorStatus(p){p.status='';delete p.statusTurns;}
+function applyWalkingPoison(party){
+ let changed=false;
+ for(const p of party||[])if(p&&!isEgg(p)&&p.hp>1&&['poison','toxic'].includes(majorStatus(p))){p.hp--;changed=true;}
+ return changed;
+}
+function statusPreventsMove(actor,move,side,index,log,rng=Math.random){
+ const name=actor.name||actor.type,v=volatileState(side,index),major=majorStatus(actor);
+ if(v.flinch){delete v.flinch;log.push(name+' flinched!');return true;}
+ if(major==='sleep'){
+  if(actor.statusTurns>0){actor.statusTurns--;log.push(name+' is asleep!');if(actor.statusTurns<=0){cureMajorStatus(actor);log.push(name+' woke up.');}return true;}
+  cureMajorStatus(actor);
+ }
+ if(major==='freeze'){
+  if(move.thawsUser===true||rng()<.2){cureMajorStatus(actor);log.push(name+' thawed out!');}
+  else{log.push(name+' is frozen solid!');return true;}
+ }
+ if(major==='paralysis'&&rng()<.25){log.push(name+' is fully paralyzed!');return true;}
+ if(v.confusion){
+  v.confusion--;const hurt=rng()<.5;
+  if(!v.confusion){delete v.confusion;log.push(name+' is no longer confused.');}
+  if(hurt){
+   const model={version:STAT_FORMULA_VERSION,level:actor.level,targetLevel:actor.level,power:40,attack:combatStat(actor,'attack'),defense:combatStat(actor,'defense'),offenseStage:battleStages(side,index).attack,defenseStage:battleStages(side,index).defense,typeFactor:1,stab:1,other:major==='burn'?.5:1};
+   const damage=calculateMoveDamage(model,false,100);actor.hp=Math.max(0,actor.hp-damage);
+   log.push(name+' hurt itself in confusion for '+damage+' HP!');
+   if(actor.hp===0)recordFaint(side,index,log);
+   return true;
+  }
+ }
+ if(v.infatuation){
+  const source=getCombatant(v.infatuation.sourceSide,v.infatuation.sourceIndex);
+  const slots=v.infatuation.sourceSide==='ally'?battle.allySlots:battle.enemySlots;
+  if(!source||source.hp<=0||!slots.includes(v.infatuation.sourceIndex))delete v.infatuation;
+  else if(rng()<.5){log.push(name+' is immobilized by infatuation!');return true;}
+ }
+ if(v.stagger&&rng()<.18){log.push(name+' staggered and could not act!');return true;}
+ if(v.entangle&&rng()<.08){log.push(name+' is entangled!');return true;}
+ return false;
+}
+function applyResidualStatus(p,side,index,log){
+ const v=volatileState(side,index,true),major=majorStatus(p);
+ let fraction=major==='burn'||major==='poison'?1/8:0;
+ if(major==='toxic'){v.toxicCounter=Math.min(15,(v.toxicCounter||0)+1);fraction=v.toxicCounter/16;}
+ if(v.bleed)fraction+=1/16;
+ if(v.haunt)fraction+=1/16;
+ if(fraction>0){const dmg=Math.min(p.hp,Math.max(1,Math.floor(p.maxHp*fraction)));p.hp-=dmg;log.push((p.name||p.type)+' lost '+dmg+' HP to status effects.');if(p.hp===0){recordFaint(side,index,log);return;}}
+ delete v.flinch;
+ for(const key of ['drench','entangle','stagger','dread','haunt','intimidate','bleed','fracture'])if(v[key]&&--v[key]<=0)delete v[key];
+}
 function runMoveEffect(effect,side,actorIndex,targetSide,targetIndex,log){
  if(!effect||!battle||Math.random()*100>=Math.min(100,Math.max(0,effect.chance??100)))return;
  const actor=getCombatant(side,actorIndex),target=getCombatant(targetSide,targetIndex);
@@ -8973,13 +9077,7 @@ function runMoveEffect(effect,side,actorIndex,targetSide,targetIndex,log){
    changeBattleStage(targetSide,targetIndex,effect.stat||'attack',sign*(effect.stages||1),log);return;
   }
   case 'ailment':
-   if(!target.status){
-    if(abilityBlocksStatus(target,effect.name)){log.push(name+' resisted '+effect.name+' with '+abilityFor(target).name+'!');return;}
-    target.status=effect.name||'affected';
-    if(target.status==='entangle')changeBattleStage(targetSide,targetIndex,'speed',-1,log);
-    log.push(name+' is afflicted with '+target.status+'!');
-   }
-   return;
+   inflictStatus(target,effect.name,targetSide,targetIndex,actor,side,actorIndex,log);return;
   case 'heal':{
    const healed=Math.min(target.maxHp-target.hp,Math.max(1,Math.floor(target.maxHp*(effect.fraction||.25))));
    target.hp+=Math.max(0,healed);log.push(name+' restored '+Math.max(0,healed)+' HP.');return;
@@ -9024,7 +9122,7 @@ function runMoveEffect(effect,side,actorIndex,targetSide,targetIndex,log){
    log.push('The '+(side==='ally'?'player':'opposing')+' team rallied!');return;
   }
   case 'cure_status':
-   target.status='';log.push(name+' recovered from its status condition.');return;
+   cureMajorStatus(target);if(battle?.volatileStatuses?.[targetSide])delete battle.volatileStatuses[targetSide][targetIndex];log.push(name+' recovered from its status conditions.');return;
   case 'reveal':
    if(clampStage(stats.evasion)>0){stats.evasion=0;log.push(name+"'s concealment was exposed!");}
    else log.push(name+' has no evasion boost to remove.');return;
@@ -9082,8 +9180,9 @@ function battleDamageModel(actor,target,move,side,actorIndex,targetSide,targetIn
  const focus=side==='ally'?(battle.focus?.[actorIndex]||0):0;
  const terrain=battle.terrain?.type===move.type?1.12:1;
  const reduced=targetSide==='ally'?!!battle.guards?.[targetIndex]:!!battle.enemyGuards?.[targetIndex];
- const ailmentAttack=['dread','intimidate'].includes(actor.status)?.85:1;
- const ailmentDefense=['drench','fracture'].includes(target.status)?1.12:1;
+ const av=volatileState(side,actorIndex),dv=volatileState(targetSide,targetIndex);
+ const ailmentAttack=((av.dread||av.intimidate)?.85:1)*(physical&&majorStatus(actor)==='burn'?.5:1);
+ const ailmentDefense=(dv.drench||dv.fracture)?1.12:1;
  return {version,level:actor.level,targetLevel:target.level,power:move.category==='status'?0:move.power,
   attack:combatStat(actor,physical?'attack':'specialAttack',version),defense:combatStat(target,physical?'defense':'specialDefense',version),
   offenseStage:battleStages(side,actorIndex)[offense]||0,defenseStage:battleStages(targetSide,targetIndex)[defense]||0,
@@ -9121,8 +9220,7 @@ function performMove(actor,move,side,actorIndex,targetIndex,log){
  if(!target||target.hp<=0)return;
  const name=actor.name||actor.type;
  // Conditions can disrupt a turn without consuming PP.
- const interruption={jolt:.20,chill:.17,stagger:.18,confuse:.22,disorient:.15,entangle:.08}[actor.status]||0;
- if(interruption&&Math.random()<interruption){log.push(name+' cannot act because of '+actor.status+'!');return}
+ if(statusPreventsMove(actor,move,side,actorIndex,log))return;
  if(fallback)log.push(name+' has no remaining PP and uses Last Resort!');else actor.movePP[moveId]--;
  log.push(name+' uses '+move.name+'.');
  // Store the final animated action only; the damage and turn system are unchanged.
@@ -9138,6 +9236,7 @@ function performMove(actor,move,side,actorIndex,targetIndex,log){
   const factor=model.typeFactor;
   battle.lastVfx.critical=critical&&dmg>0;
   target.hp=Math.max(0,target.hp-dmg);
+  if(dmg>0&&move.type==='Fire'&&majorStatus(target)==='freeze'){cureMajorStatus(target);log.push((target.name||target.type)+' thawed out!');}
   if(side==='ally')battle.focus[actorIndex]=0;
   battle.impact=targetSide;battle.lastTarget=targetIndex;
   log.push(dmg+' damage.');
@@ -9162,12 +9261,7 @@ function endOfTeamTurn(log){
   const roster=getRoster(side),slots=side==='ally'?battle.allySlots:battle.enemySlots;
   for(const i of slots){
    const p=roster[i];if(!p||p.hp<=0)continue;
-   if(['poison','scorch','bleed','haunt','miasma','plague'].includes(p.status)){
-    const dmg=Math.max(1,Math.floor(p.maxHp/16));
-    p.hp=Math.max(0,p.hp-dmg);
-    log.push((p.name||p.type)+' lost '+dmg+' HP to '+p.status+'.');
-    if(p.hp===0)recordFaint(side,i,log);
-   }
+   applyResidualStatus(p,side,i,log);
    abilityEndTurn(p,log);
   }
  }
@@ -9176,7 +9270,9 @@ function endOfTeamTurn(log){
 
 function captureChance(foe){
  if(!foe||!Number.isFinite(foe.maxHp)||foe.maxHp<=0||!Number.isFinite(foe.hp)||foe.hp<=0)return 0;
- return Math.min(.88,Math.max(.14,.14+.74*(1-Math.max(0,foe.hp)/foe.maxHp)));
+ const base=.14+.74*(1-Math.max(0,foe.hp)/foe.maxHp),status=foe.status;
+ const bonus=['sleep','freeze','chill'].includes(status)?2:['burn','scorch','paralysis','jolt','poison','toxic','miasma','plague'].includes(status)?1.5:1;
+ return Math.min(bonus>1?.95:.88,Math.max(.14,base*bonus));
 }
 function addCapturedCritter(caught){
  const destination=s.party.length<PARTY_LIMIT?'Party':'Home';
@@ -9298,8 +9394,8 @@ function trainerMoveScore(foe,move,enemyIndex,targetIndex,planned=[]){
  let utility=0;
  const side=offensive?'ally':'enemy',stage=battleStages(side,targetIndex)[effect.stat||'attack']||0;
  if(effect.id==='heal')utility=Math.min(target.maxHp-target.hp,target.maxHp*(effect.fraction||.25))*(hpRatio<.45?1.4:.7);
- if(effect.id==='cure_status')utility=target.status?13:0;
- if(effect.id==='ailment')utility=!target.status&&!planned.some(a=>a.target===targetIndex&&a.move.effect?.id==='ailment')?(battle.turn<=4?10:6):0;
+ if(effect.id==='cure_status')utility=majorStatus(target)||Object.keys(volatileState(side,targetIndex)).some(k=>Object.hasOwn(VOLATILE_STATUS_NAMES,k))?13:0;
+ if(effect.id==='ailment')utility=canInflictStatus(target,effect.name,side,targetIndex,foe)&&!planned.some(a=>a.target===targetIndex&&a.move.effect?.id==='ailment')?(battle.turn<=4?10:6):0;
  if(effect.id==='lower_stat')utility=stage>-STAGE_LIMIT?(battle.turn<=3?8:4)*tactics.setup:0;
  if(effect.id==='raise_stat')utility=stage<STAGE_LIMIT?(battle.turn<=3?9:4)*tactics.setup:0;
  if(effect.id==='team_buff')utility=activeEnemies().reduce((sum,i)=>sum+((battleStages('enemy',i)[effect.stat||'attack']||0)<STAGE_LIMIT?5:0),0)*tactics.setup;
@@ -9332,8 +9428,8 @@ function trainerMoveScore(foe,move,enemyIndex,targetIndex,planned=[]){
   const foeRatio=foe.hp/Math.max(1,foe.maxHp);
   const opposing=offensive?target:(s.party[battle.allySlots?.[0]??0]||null);
   if(effect.id==='ailment'){
-   const persistent=['poison','scorch','haunt','miasma','bleed','plague'].includes(effect.name);
-   utility=!target.status&&hpRatio>.24&&foeRatio>.18?(persistent?40:30):0;
+   const persistent=Object.hasOwn(MAJOR_STATUS_NAMES,canonicalStatus(effect.name));
+   utility=canInflictStatus(target,effect.name,side,targetIndex,foe)&&hpRatio>.24&&foeRatio>.18?(persistent?40:30):0;
   }
   if(effect.id==='lower_stat'){
    const useful=['defense','special_defense','attack','special_attack','accuracy','evasion','speed'].includes(effect.stat);
@@ -9361,7 +9457,7 @@ function trainerMoveScore(foe,move,enemyIndex,targetIndex,planned=[]){
    utility=relevant&&stage<2&&ratio>.55&&opposingRatio>.45&&!canFinish?(defense?30:24):0;
     if(effect.stat==='speed')utility=opponent&&stage<2&&ratio>.55&&!canFinish&&combatSpeed('enemy',enemyIndex)<combatSpeed('ally',battle.allySlots?.[0]??0)?22:0;
   }
-  if(effect.id==='ailment')utility=!target.status&&hpRatio>.35&&ratio>.3&&!canFinish?27:0;
+  if(effect.id==='ailment')utility=canInflictStatus(target,effect.name,side,targetIndex,foe)&&hpRatio>.35&&ratio>.3&&!canFinish?27:0;
   if(effect.id==='lower_stat')utility=stage>-2&&hpRatio>.35&&!canFinish?12:0;
   if(effect.id==='terrain')utility=ratio>.6&&opposingRatio>.6&&!canFinish&&attacks.some(m=>m.type===foe.type)&&battle.terrain?.type!==foe.type?18:0;
   if(offensive&&move.category!=='status'){
@@ -9377,7 +9473,7 @@ function trainerMoveScore(foe,move,enemyIndex,targetIndex,planned=[]){
   score+=Math.min(damage,target.hp)*.3;
   if(move.type===foe.type&&damage>0)score+=3;
  }
- if(effect.id==='ailment'&&abilityBlocksStatus(target,effect.name))utility=0;
+ if(effect.id==='ailment'&&!canInflictStatus(target,effect.name,side,targetIndex,foe))utility=0;
  score+=utility*chance*tactics.support;
  if(move.category==='status'&&utility<=0)score-=9;
  if((foe.movePP?.[move.id]||0)<=1)score-=tactics.conserve;
@@ -9440,6 +9536,7 @@ async function resolveTeamTurn(){
   const active=entry.side==='ally'?activeAllies():activeEnemies();
   if(!active.includes(entry.index))continue;
   const before=log.length;battle.lastVfx=null;
+  battle.acted||={ally:{},enemy:{}};battle.acted[entry.side][entry.index]=true;
   if(entry.side==='ally')performPlayerAction(entry.action,log);
   else{
    const {enemyIndex,move,target}=entry.action;
@@ -9467,7 +9564,7 @@ async function resolveTeamTurn(){
  battle.enemySlots=battle.enemySlots.filter(i=>battle.enemies[i]?.hp>0);
  refillEnemyTeam();refillAllyTeam(log);
  battle.lastTurnLog=log.slice(-30);
- battle.turn++;battle.acting=0;battle.phase='choose';battle.uiMenu='root';
+ battle.turn++;battle.acted={ally:{},enemy:{}};battle.acting=0;battle.phase='choose';battle.uiMenu='root';
  save();
  renderBattle('Choose an action.');
 }
@@ -9613,7 +9710,7 @@ function awardExperience(p,xp){
 function endBattle(won,message,defeated){
  const b=battle;clearCombatNarrator();battle=null;$('close').hidden=false;
  if(b.kind==='trainer'&&won&&defeated)s.trainerProgress.wins++;else if(!won&&b.kind!=='tutorial')s.trainerProgress.losses++;
- if(b.kind==='tutorial'){s.introComplete=true;s.party.forEach(p=>{if(isEgg(p))return;p.hp=p.maxHp;p.status='';refillMovePP(p)})}
+ if(b.kind==='tutorial'){s.introComplete=true;s.party.forEach(p=>{if(isEgg(p))return;p.hp=p.maxHp;cureMajorStatus(p);refillMovePP(p)})}
  else if(b.champion&&defeated&&won){if(recordChampionWin(s)){s.money+=b.award||0;s.defeated[b.id]=true;message+=' You defeated your childhood rival and won the championship battle!';build();}}
  else if(b.paragon&&defeated&&won){if(recordParagonWin(b.id,s)){s.money+=b.award||0;s.defeated[b.id]=true;message+=' Paragon victory recorded. '+(paragonStatus(s).championEligible?'You are eligible to challenge the Champion.':'The next chamber is unlocked.');build();}}
  else if(b.paragon&&!won){s.money=Math.max(0,s.money-Math.floor(s.money*0.1));recoverParagonDefeat();message+=' Previous Paragon victories are preserved.';}
@@ -9623,7 +9720,7 @@ function endBattle(won,message,defeated){
   const g=GYM_CHALLENGES.find(g=>g.active&&g.leaderId===b.id);
   if(g&&awardGymBadge(g)){message+=g.number===1?' You earned your first badge! The Critter Index vegetation cutter is now unlocked.':' You earned the '+(g.badgeName||'regional badge '+g.number)+'!';}
  }
- else if(!won){s.money=Math.max(0,s.money-Math.floor(s.money*0.1));s.party.forEach(p=>{if(!isEgg(p))p.hp=p.maxHp});s.area='town';s.x=17;s.y=15;build()}
+ else if(!won){s.money=Math.max(0,s.money-Math.floor(s.money*0.1));s.party.forEach(p=>{if(!isEgg(p)){p.hp=p.maxHp;cureMajorStatus(p)}});s.area='town';s.x=17;s.y=15;build()}
  const evolveMessages=evolutionNotification();
  const captureVisual=won&&b.kind==='wild'&&message.startsWith('Capture successful!')
   ?'<div class="captureCelebration" aria-label="Critter captured"><div class="captureWatch">INDEX</div><span class="captureBeam"></span><span class="captureSpark">✦</span><strong>CAPTURE REGISTERED</strong></div>':'';
@@ -9632,13 +9729,13 @@ function endBattle(won,message,defeated){
 }
 function blackout(){
  const wasParagon=battle?.paragon===true,wasTutorial=battle?.kind==='tutorial';if(battle&&!wasTutorial)s.trainerProgress.losses++;clearCombatNarrator();battle=null;$('close').hidden=false;
- if(!wasTutorial)s.money=Math.max(0,s.money-Math.floor(s.money*0.1));s.party.forEach(p=>{if(!isEgg(p))p.hp=p.maxHp});
+ if(!wasTutorial)s.money=Math.max(0,s.money-Math.floor(s.money*0.1));s.party.forEach(p=>{if(!isEgg(p)){p.hp=p.maxHp;cureMajorStatus(p)}});
  if(wasParagon){recoverParagonDefeat();}else if(wasTutorial){s.introComplete=true;s.area='lab';s.x=17;s.y=14;s.party.forEach(p=>{if(!isEgg(p))refillMovePP(p)})}else{const target=centerArrival(s.lastCenter);s.area=target?.room||'village';s.x=target?.x??17;s.y=target?.y??16;s.face='up'}build();resetOutdoorCamera();save();
  open('Blackout','<p>'+(wasTutorial?'Your friendly tutorial match ended. The researcher healed your starter without a penalty.':wasParagon?'Your party recovered at championship reception. Previous Paragon victories are preserved.':'Your whole party fainted. You lost a little money and recovered at your last Critter Center.')+'</p><button class="btn primary" id="blackoutDone">Continue</button>');$('blackoutDone').onclick=close
 }
 function center(){
  ensureMapDiscovery();const parent=townServiceParent();if(REGION_MAP_PLACES.some(p=>p.id===parent&&p.kind==='center'))s.discoveredCenters[parent]=true;
- s.lastCenter=parent;s.party.forEach(p=>{if(isEgg(p))return;p.hp=p.maxHp;p.status='';refillMovePP(p)});save();indexNotice('Your party has been fully healed.');
+ s.lastCenter=parent;s.party.forEach(p=>{if(isEgg(p))return;p.hp=p.maxHp;cureMajorStatus(p);refillMovePP(p)});save();indexNotice('Your party has been fully healed.');
  open('Critter Center','<p>Manage party storage or install modules.</p><div class="options"><button class="btn" id="manageParty">Manage Party / Home Storage</button><button class="btn" id="manageModules">Install Critter Index Modules</button><button class="btn" id="centerDone">Leave</button></div>');
  $('manageParty').onclick=manageParty;$('manageModules').onclick=manageModules;$('centerDone').onclick=close
 }
