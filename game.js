@@ -7213,6 +7213,7 @@ function indexCritters(){
    +'<small>'+escapeHtml(selection.role||'balanced')+' · '+(completeCritterArt(selection.art)?'Art uploaded':'Awaiting front and rear art')+'</small>'
    +'<div class="collectionStatus '+discoveryStatus(selection.speciesId)+'">'+discoveryStatus(selection.speciesId).toUpperCase()+'</div></div></div>'
    +'<div class="watchSectionTitle">Level 1 base stats</div>'+critterStatTable(selection)
+   +'<div class="watchPartyMeta">Training reward: '+escapeHtml(effortYieldHTML(selection)||'None')+' EV per eligible participant</div>'
    +collectionSpeciesHistory(selection.speciesId)
    +'<div class="watchSectionTitle">Where to find it</div><ul class="speciesHabitats">'+locations+'</ul>'
    +evolutionChainInfo(selection)
@@ -8015,13 +8016,14 @@ function itemQty(name){return s.inventory[name]||0}
 function activeAllies(){return battle.allySlots.filter(i=>s.party[i]&&s.party[i].hp>0)}
 function activeEnemies(){return battle.enemySlots.filter(i=>battle.enemies[i]&&battle.enemies[i].hp>0)}
 function activeEnemyDefault(){return activeEnemies()[0]}
+function registerEffortParticipants(foe,allies){
+ battle.effortParticipants=battle.effortParticipants||{};
+ const participants=battle.effortParticipants[foe]||(battle.effortParticipants[foe]=[]);
+ for(const i of allies)if(!participants.includes(i))participants.push(i);
+}
 function claimParticipant(i){
  if(!battle.participants.includes(i))battle.participants.push(i);
- battle.effortParticipants=battle.effortParticipants||{};
- for(const foe of activeEnemies()){
-  const participants=battle.effortParticipants[foe]||(battle.effortParticipants[foe]=[]);
-  if(!participants.includes(i))participants.push(i);
- }
+ for(const foe of activeEnemies())registerEffortParticipants(foe,[i]);
 }
 function hpCard(p,side,active=false){
  if(!p)return '';
@@ -8436,7 +8438,7 @@ function runMoveEffect(effect,side,actorIndex,targetSide,targetIndex,log){
    const slots=side==='ally'?battle.allySlots:battle.enemySlots;
    const spare=getRoster(side).findIndex((p,i)=>p.hp>0&&!slots.includes(i));
    const pos=slots.indexOf(actorIndex);
-   if(spare>=0&&pos>=0){slots[pos]=spare;if(side==='ally')claimParticipant(spare);log.push((actor.name||actor.type)+' retreats to its team.');}
+   if(spare>=0&&pos>=0){slots[pos]=spare;if(side==='ally')claimParticipant(spare);else registerEffortParticipants(spare,activeAllies());log.push((actor.name||actor.type)+' retreats to its team.');}
    return;
   }
   case 'guard':
@@ -8615,9 +8617,11 @@ function performPlayerAction(action,log){
  }
 }
 function refillEnemyTeam(){
- while(battle.enemySlots.length<battle.mode&&battle.nextEnemy<battle.enemies.length){
-  const i=battle.nextEnemy++;
-  if(battle.enemies[i]?.hp>0){battle.enemySlots.push(i);battle.effortParticipants=battle.effortParticipants||{};battle.effortParticipants[i]=activeAllies().slice();}
+ while(battle.enemySlots.length<battle.mode){
+  // Include previously switched-out opponents; never insert a duplicate slot.
+  const i=battle.enemies.findIndex((p,index)=>p?.hp>0&&!battle.enemySlots.includes(index));
+  if(i<0)break;
+  battle.enemySlots.push(i);registerEffortParticipants(i,activeAllies());
  }
 }
 function refillAllyTeam(log){
