@@ -6756,7 +6756,7 @@ const PASSIVE_ABILITIES=Object.freeze({
  },
  "Venom": {
   "name": "Antitoxin",
-  "description": "Immune to newly inflicted poison, miasma and plague.",
+  "description": "Immune to newly inflicted poison and bad poison.",
   "immune": [
    "poison",
    "miasma",
@@ -6780,7 +6780,7 @@ const PASSIVE_ABILITIES=Object.freeze({
  },
  "Ice": {
   "name": "Frostguard",
-  "description": "Immune to newly inflicted chill and scorch.",
+  "description": "Immune to newly inflicted freeze and burn.",
   "immune": [
    "chill",
    "scorch"
@@ -8979,7 +8979,7 @@ function normalizeMajorStatus(p){
 }
 function volatileState(side,index,create=false){
  if(!battle)return {};
- if(create){battle.volatileStatuses||={ally:{},enemy:{}};battle.volatileStatuses[side]||={};return battle.volatileStatuses[side][index]||=( {} );}
+ if(create){battle.volatileStatuses||={ally:{},enemy:{}};battle.volatileStatuses[side]||={};return battle.volatileStatuses[side][index]||={};}
  return battle.volatileStatuses?.[side]?.[index]||{};
 }
 function statusLabel(p,side){
@@ -9026,7 +9026,7 @@ function statusPreventsMove(actor,move,side,index,log,rng=Math.random){
  if(v.flinch){delete v.flinch;log.push(name+' flinched!');return true;}
  if(major==='sleep'){
   if(actor.statusTurns>0){actor.statusTurns--;log.push(name+' is asleep!');if(actor.statusTurns<=0){cureMajorStatus(actor);log.push(name+' woke up.');}if(!move.usableWhileAsleep)return true;}
-  cureMajorStatus(actor);
+  else cureMajorStatus(actor);
  }
  if(major==='freeze'){
   if(move.thawsUser===true||rng()<.2){cureMajorStatus(actor);log.push(name+' thawed out!');}
@@ -9181,7 +9181,7 @@ function battleDamageModel(actor,target,move,side,actorIndex,targetSide,targetIn
  const terrain=battle.terrain?.type===move.type?1.12:1;
  const reduced=targetSide==='ally'?!!battle.guards?.[targetIndex]:!!battle.enemyGuards?.[targetIndex];
  const av=volatileState(side,actorIndex),dv=volatileState(targetSide,targetIndex);
- const ailmentAttack=((av.dread||av.intimidate)?.85:1)*(physical&&majorStatus(actor)==='burn'?.5:1);
+ const ailmentAttack=((av.dread||av.intimidate)?0.85:1)*(physical&&majorStatus(actor)==='burn'?0.5:1);
  const ailmentDefense=(dv.drench||dv.fracture)?1.12:1;
  return {version,level:actor.level,targetLevel:target.level,power:move.category==='status'?0:move.power,
   attack:combatStat(actor,physical?'attack':'specialAttack',version),defense:combatStat(target,physical?'defense':'specialDefense',version),
