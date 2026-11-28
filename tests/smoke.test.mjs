@@ -1902,3 +1902,32 @@ test('Phase 16.3 fainted Critters do not revive when receiving experience',()=>{
  const p={level:5,hp:0,maxHp:40,xp:0,name:'Test'};
  ctx.awardExperience(p,60);assert.equal(p.level,6);assert.equal(p.maxHp,44);assert.equal(p.hp,0);
 });
+
+test('Phase 16.4 all 25 Natures cover the 20 distinct pairs and five neutral outcomes',()=>{
+ const ctx=extract('const STAT_FORMULA_VERSION=','function defendTypes(',{speciesFor:()=>null,isEgg:p=>!!p?.isEgg});
+ const natures=vm.runInContext('CRITTER_NATURES',ctx),keys=['attack','defense','specialAttack','specialDefense','speed'];
+ assert.equal(natures.length,25);assert.equal(new Set(natures.map(n=>n.id)).size,25);
+ const neutral=natures.filter(n=>!n.increasedStat);assert.equal(neutral.length,5);
+ assert.equal(new Set(natures.filter(n=>n.increasedStat).map(n=>n.increasedStat+'/'+n.decreasedStat)).size,20);
+ for(const [i,n] of natures.entries()){
+  assert.equal(ctx.rollNature(()=>(i+.5)/25),n.id);
+  assert.equal(ctx.scaledNaturePercent('hp',n.id),100);
+  for(const key of keys){
+   const expected=key===n.increasedStat?110:key===n.decreasedStat?90:100;
+   assert.equal(ctx.scaledNaturePercent(key,n.id),expected);
+   assert.equal(ctx.calculateScaledStat(key,100,100,0,0,n.id),Math.floor(205*expected/100));
+  }
+ }
+});
+test('Phase 16.4 Nature IDs persist, malformed legacy Natures become neutral and eggs hide their Nature until hatching',()=>{
+ const ctx=extract('const STAT_FORMULA_VERSION=','function defendTypes(',{speciesFor:()=>null,isEgg:p=>!!p?.isEgg});
+ for(const v of [undefined,null,{},'invalid','__proto__']){
+  const p={nature:v};assert.equal(ctx.normalizeNature(p),'hardy');assert.equal(p.nature,'hardy');
+ }
+ const p={nature:'Adamant'};assert.equal(ctx.normalizeNature(p),'adamant');assert.equal(ctx.normalizeNature(JSON.parse(JSON.stringify(p))),'adamant');
+ assert.match(ctx.natureHTML(p),/Adamant/);assert.match(ctx.natureHTML(p),/pending stat overhaul/);
+ assert.equal(ctx.natureHTML({isEgg:true,nature:'adamant'}),'');
+ assert.match(game,/nature:rollNature\(\)/);
+ assert.match(game,/newborn\.nature=normalizeNature\(e\)/);
+ assert.match(game,/normalizeNature\(pair\.egg\)/);
+});
