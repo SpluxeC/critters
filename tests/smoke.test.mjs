@@ -1832,3 +1832,21 @@ test('Phase 15 invalid or fainted targets cannot produce capture probability',()
  assert.equal(ctx.captureChance({hp:100,maxHp:100}),.14);
  assert.ok(ctx.captureChance({hp:1,maxHp:100})>.8);
 });
+
+test('Phase 16.2 staged stat catalog meets the approved budgets without changing species identity',async()=>{
+ const {auditBaseStats,standards}=await import('../scripts/audit-base-stats.mjs');
+ const draft=JSON.parse(readFileSync(new URL('../data/critters-rebalanced.json',import.meta.url),'utf8'));
+ assert.equal(draft.baseStatBalanceVersion,2);
+ assert.equal(draft.species.length,species.length);
+ assert.equal(new Set(draft.species.map(p=>standards.statKeys.map(k=>p.baseStats[k]).join(','))).size,species.length);
+ const report=auditBaseStats(draft.species);
+ assert.deepEqual(report.issues,[]);
+ const map=new Map(draft.species.map(p=>[p.speciesId,p]));
+ for(let i=0;i<species.length;i++){
+  const {baseStats:before,...oldMeta}=species[i],{baseStats:after,...newMeta}=draft.species[i];
+  assert.deepEqual(newMeta,oldMeta);
+  assert.notDeepEqual(after,before);
+  if(newMeta.evolvesTo)for(const key of standards.statKeys)assert.ok(map.get(newMeta.evolvesTo.speciesId).baseStats[key]>=after[key],newMeta.name+' '+key);
+ }
+ assert.ok(!game.includes('critters-rebalanced.json'),'Staged stats must not activate in the old runtime');
+});
