@@ -2168,3 +2168,59 @@ test('Phase 16.9 team buffs, reveal, switching and fainting reset only the inten
  state.party[1].hp=0;ctx.recordFaint('ally',1,log);assert.equal(ctx.statFactor('ally',1,'speed'),1);
  assert.match(game,/resetBattleStages\('ally',action.actor\);resetBattleStages\('ally',to\)/);
 });
+
+test('Phase 16.10 scaled damage uses level, move power, the appropriate stat ratio and integer rounding',()=>{
+ const ctx=extract('const STAGE_LIMIT=','function performMove(',{boundedStatInteger:(v,min,max,fallback=min)=>Number.isFinite(v)?Math.max(min,Math.min(max,Math.floor(v))):fallback});
+ const m={version:2,level:50,targetLevel:50,power:80,attack:100,defense:100,offenseStage:0,defenseStage:0,typeFactor:1,stab:1,other:1};
+ assert.equal(ctx.damageBase(m),37);
+ assert.equal(ctx.calculateMoveDamage(m,false,100),37);
+ assert.equal(ctx.calculateMoveDamage(m,false,85),31);
+ assert.equal(ctx.calculateMoveDamage({...m,stab:1.5},false,100),55);
+ assert.equal(ctx.calculateMoveDamage({...m,typeFactor:4},false,100),148);
+ assert.equal(ctx.calculateMoveDamage({...m,typeFactor:.25},false,100),9);
+ assert.equal(ctx.calculateMoveDamage({...m,typeFactor:0}),0);
+ assert.equal(ctx.calculateMoveDamage({...m,power:0}),0);
+ assert.equal(ctx.calculateMoveDamage({...m,power:1,typeFactor:.25,other:.5},false,85),1);
+ assert.ok(ctx.calculateMoveDamage({...m,level:100})>ctx.calculateMoveDamage(m));
+ assert.ok(ctx.calculateMoveDamage({...m,attack:200})>ctx.calculateMoveDamage(m));
+ assert.ok(ctx.calculateMoveDamage({...m,defense:200})<ctx.calculateMoveDamage(m));
+ assert.equal(ctx.damageBase({...m,version:1}),80/11);
+});
+test('Phase 16.10 critical hits ignore only unfavorable stat stages and respect other damage modifiers',()=>{
+ const ctx=extract('const STAGE_LIMIT=','function performMove(',{boundedStatInteger:(v,min,max,fallback=min)=>Number.isFinite(v)?Math.max(min,Math.min(max,Math.floor(v))):fallback});
+ const m={version:2,level:50,power:80,attack:100,defense:100,offenseStage:0,defenseStage:0,typeFactor:1,stab:1,other:1};
+ assert.equal(ctx.calculateMoveDamage(m,true,100),74);
+ assert.equal(ctx.calculateMoveDamage({...m,offenseStage:-4,defenseStage:4},true,100),74);
+ assert.ok(ctx.calculateMoveDamage({...m,offenseStage:-4,defenseStage:4})<37);
+ assert.ok(ctx.calculateMoveDamage({...m,offenseStage:2,defenseStage:-2},true,100)>74);
+ assert.equal(ctx.calculateMoveDamage({...m,other:.5},true,100),37);
+ for(const [rolls,crit,percent] of [[[0,0],true,85],[[1/16,.999],false,100]]){
+  const result=ctx.rollMoveDamage(m,()=>rolls.shift());
+  assert.equal(result.critical,crit);assert.equal(result.randomPercent,percent);
+  assert.equal(result.damage,ctx.calculateMoveDamage(m,crit,percent));
+ }
+ let total=0;
+ for(let r=85;r<=100;r++)total+=(15*ctx.calculateMoveDamage(m,false,r)+ctx.calculateMoveDamage(m,true,r))/256;
+ assert.ok(Math.abs(ctx.expectedMoveDamage(m,100)-total)<1e-9);
+ assert.ok(Math.abs(ctx.expectedMoveDamage(m,50)-total/2)<1e-9);
+ assert.equal(ctx.expectedMoveDamage(m,0),0);
+});
+test('Phase 16.10 dual-type STAB, physical/special selection and live AI use the same damage model',()=>{
+ const battle={statStages:{ally:{0:{attack:2,special_attack:-1}},enemy:{0:{defense:1,special_defense:3}}},focus:{0:.2},guards:{},enemyGuards:{0:true},terrain:{type:'Water'}};
+ const ctx=extract('const STAGE_LIMIT=','function performMove(',{battle,STAT_FORMULA_VERSION:1,defendTypes:p=>p.types,mult:()=>2,combatStat:(p,key)=>p[key],activeModifier:()=>1});
+ const a={level:50,types:['Water','Rock'],attack:100,specialAttack:80};
+ const d={level:50,defense:40,specialDefense:60};
+ assert.equal(ctx.sameTypeBonus(a,{type:'Water'}),1.5);
+ assert.equal(ctx.sameTypeBonus(a,{type:'Rock'}),1.5);
+ assert.equal(ctx.sameTypeBonus(a,{type:'Fire'}),1);
+ assert.equal(ctx.sameTypeBonus(a,{type:'Typeless'}),1);
+ const p=ctx.battleDamageModel(a,d,{type:'Rock',category:'physical',power:80},'ally',0,'enemy',0,2);
+ const s=ctx.battleDamageModel(a,d,{type:'Water',category:'special',power:80},'ally',0,'enemy',0,2);
+ assert.equal(p.attack,100);assert.equal(p.defense,40);assert.equal(p.offenseStage,2);assert.equal(p.defenseStage,1);
+ assert.equal(s.attack,80);assert.equal(s.defense,60);assert.equal(s.offenseStage,-1);assert.equal(s.defenseStage,3);
+ assert.equal(s.stab,1.5);assert.equal(s.typeFactor,2);
+ assert.ok(Math.abs(s.other-.672)<1e-9);
+ assert.match(game,/const \{damage:dmg,critical\}=rollMoveDamage\(model\)/);
+ assert.match(game,/return expectedMoveDamage\(model,accuracy\)/);
+ assert.match(game,/log.push\('A critical hit!'\)/);
+});
