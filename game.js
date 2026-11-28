@@ -7276,7 +7276,7 @@ function fastTravelToCenter(id){
 }
 
 function indexSettings(){
- return '<div class="watchSectionTitle">Game settings · v2.14</div>'
+ return '<div class="watchSectionTitle">Game settings · v2.15</div>'
    +''
   +'<div class="watchToolCard watchSettingsCard"><strong>Save game</strong><p>Save your adventure, party, inventory, and progress.</p><button type="button" class="btn primary" id="settingsSaveGame">Save Game</button></div>'
   +'<div class="watchToolCard watchSettingsCard"><strong>Controls</strong><p><b>Move:</b> Touch and slide anywhere on the overworld. Hold to keep moving; release to stop.</p><p><b>Run / Walk:</b> Double-tap an empty part of the overworld to switch speed.</p><p><b>Interact:</b> Face an NPC or object and tap Interact. Tap Interact or the narrator to advance dialogue.</p><p><b>Critter Index:</b> Tap Index to open your watch.</p><p><b>Keyboard:</b> WASD or arrow keys to move, E / Enter / Space to interact, I for Index, Esc to close menus.</p></div>'
@@ -7386,6 +7386,54 @@ function indexParty(){
   +'<div class="watchPartyGrid">'+cards+'</div><div class="watchReadOnly">⌁ Party rearranging and home storage retrieval require a Critter Center. Stored at home: '+s.storage.length+'</div>';
 }
 
+// Status remedies share one rule set between shops, field use and battle.
+const STATUS_REMEDIES=Object.freeze({
+ 'Burn Salve':{price:25,major:['burn'],description:'Cures Burn'},
+ 'Thaw Drops':{price:30,major:['freeze'],description:'Cures Freeze'},
+ 'Nerve Tonic':{price:30,major:['paralysis'],description:'Cures Paralysis'},
+ 'Antidote':{price:25,major:['poison','toxic'],description:'Cures Poison and Bad Poison'},
+ 'Wake Drops':{price:30,major:['sleep'],description:'Cures Sleep'},
+ 'Clarity Tonic':{price:35,minor:['confusion','infatuation'],description:'Cures Confusion and Infatuation'},
+ 'Full Cleanse':{price:100,all:true,description:'Cures all major and temporary status conditions'}
+});
+function statusRemedy(name){return Object.hasOwn(STATUS_REMEDIES,name)?STATUS_REMEDIES[name]:null;}
+function remedyConditions(p,name,temporary={}){
+ const item=statusRemedy(name);
+ if(!item||!p||isEgg(p)||p.hp<=0)return {major:'',minor:[]};
+ const current=majorStatus(p);
+ return {major:current&&(item.all||item.major?.includes(current))?current:'',
+  minor:Object.keys(VOLATILE_STATUS_NAMES).filter(k=>temporary[k]&&(item.all||item.minor?.includes(k)))};
+}
+function canUseStatusRemedy(p,name,temporary={}){
+ const cures=remedyConditions(p,name,temporary);return !!(cures.major||cures.minor.length);
+}
+function applyStatusRemedy(p,name,temporary={}){
+ const cures=remedyConditions(p,name,temporary),labels=[];
+ if(cures.major){labels.push(MAJOR_STATUS_NAMES[cures.major]);cureMajorStatus(p);delete temporary.toxicCounter;}
+ for(const k of cures.minor){delete temporary[k];labels.push(VOLATILE_STATUS_NAMES[k]);}
+ return labels;
+}
+function battleItemName(action){
+ return action.kind==='statusRemedy'&&statusRemedy(action.item)?action.item:({potion:'Potion',ppPotion:'PP Potion',revive:'Revive'}[action.kind]);
+}
+function battleRemedyTargets(name){
+ if(!battle||!statusRemedy(name)||itemQty(name)<=battle.pending.filter(q=>battleItemName(q)===name).length)return [];
+ return s.party.map((p,i)=>({p,i})).filter(({p,i})=>canUseStatusRemedy(p,name,volatileState('ally',i))&&!battle.pending.some(q=>q.kind==='statusRemedy'&&q.target===i));
+}
+function selectStatusRemedy(name){
+ if(!battleIndexActive()||battle.phase!=='choose')return;
+ const targets=battleRemedyTargets(name);
+ if(!targets.length)return;
+ const html=targets.map(({p,i})=>'<button type="button" class="btn" data-remedy-target="'+i+'">'+escapeHtml(p.name||p.type)+' · Lv '+p.level+' · '+escapeHtml(statusLabel(p,'ally'))+'</button>').join('');
+ open('Critter Index · '+name,'<div class="watchShell battleIndexShell"><div class="watchSectionTitle">Choose a Critter to cure</div><div class="options classicSelector">'+html+'</div><div class="watchFooter"><button class="btn primary" id="cancelSelection">Back to Index</button></div></div>');
+ $('close').hidden=true;
+ document.querySelectorAll('[data-remedy-target]').forEach(el=>el.onclick=()=>{
+  const target=Number(el.dataset.remedyTarget);
+  if(!battleRemedyTargets(name).some(q=>q.i===target))return;
+  queueBattleAction({kind:'statusRemedy',item:name,target});
+ });
+ $('cancelSelection').onclick=()=>renderIndex();
+}
 let fieldBagItem=null,fieldBagTarget=null,fieldBagResult='';
 function potionHealingAmount(p,version=STAT_FORMULA_VERSION){
  return version===2?Math.max(20,Math.floor((p?.maxHp||0)*.20)):20;
@@ -7399,7 +7447,7 @@ function fieldBagItemUsable(name){
   normalizeMoves(p);
   return p.moves.some(id=>p.movePP[id]<getMove(p,id).pp);
  });
- if(trainingItemDefinition(name))return fieldBagTargets(name).length>0;
+ if(statusRemedy(name)||trainingItemDefinition(name))return fieldBagTargets(name).length>0;
  if(EVOLUTION_STONES[name])return s.party.some(p=>evolutionRule(p)?.stone===name&&evolutionReady(p,true));
  return false;
 }
@@ -7409,6 +7457,7 @@ function fieldBagTargets(name){
   if(name==='Potion')return p.hp>0&&p.hp<p.maxHp;
   if(name==='Revive')return p.hp===0;
   if(name==='PP Potion')return p.hp>0&&p.moves.some(id=>(p.movePP?.[id]??getMove(p,id).pp)<getMove(p,id).pp);
+  if(statusRemedy(name))return canUseStatusRemedy(p,name);
   if(trainingItemDefinition(name))return trainingItemChange(p,name)!==0;
   return !!EVOLUTION_STONES[name]&&evolutionRule(p)?.stone===name&&evolutionReady(p,true);
  });
@@ -7425,6 +7474,8 @@ function useFieldBagItem(name,target,moveId=null){
   const m=getMove(p,moveId),current=p.movePP[moveId];
   if(current>=m.pp)return false;
   p.movePP[moveId]=Math.min(m.pp,current+10);
+ }else if(statusRemedy(name)){
+  if(!applyStatusRemedy(p,name).length)return false;
  }else if(trainingItemDefinition(name)){
   const delta=applyTrainingItem(p,name);if(!delta)return false;
   s.inventory[name]--;
@@ -7459,7 +7510,7 @@ function fieldBagUI(){
   return '<div class="watchSectionTitle">Restore PP to '+escapeHtml(p.name||p.type)+'</div><div class="fieldBagTargets">'+moves+'</div>'+back;
  }
  return header+'<div class="fieldBagTargets">'+(targets.length?targets.map(({p,i})=>
-  '<button type="button" class="btn" data-field-target="'+i+'">'+escapeHtml(p.name||p.type)+critterGenderLabel(p)+' · Lv '+p.level+' · '+escapeHtml(trainingTargetDescription(p,name))+'</button>').join('')
+  '<button type="button" class="btn" data-field-target="'+i+'">'+escapeHtml(p.name||p.type)+critterGenderLabel(p)+' · Lv '+p.level+' · '+escapeHtml(statusRemedy(name)?statusLabel(p):trainingTargetDescription(p,name))+'</button>').join('')
   :'<div class="watchEmpty">No eligible Critters.</div>')+'</div>'+back;
 }
 
@@ -7479,6 +7530,7 @@ function indexItems(){
    +'<button type="button" class="btn" id="watchBattlePotion" '+(!itemQty('Potion')||ppCritter?.hp>=ppCritter?.maxHp?'disabled':'')+' >Potion · Heal '+potionHealingAmount(ppCritter)+' HP ('+itemQty('Potion')+')</button>'
    +'<button type="button" class="btn" id="watchBattleRevive" '+(!itemQty('Revive')||!s.party.some(p=>p.hp===0)?'disabled':'')+'>Revive · Restore fainted Critter ('+itemQty('Revive')+')</button>'
    +'<button type="button" class="btn" id="watchBattlePP" '+(!itemQty('PP Potion')||!(ppCritter?.moves||[]).some(id=>(ppCritter.movePP?.[id]??getMove(ppCritter,id).pp)<getMove(ppCritter,id).pp)?'disabled':'')+'>PP Potion · Restore 10 PP ('+itemQty('PP Potion')+')</button>'
+   +Object.entries(STATUS_REMEDIES).filter(([name])=>itemQty(name)>0).map(([name,item])=>'<button type="button" class="btn" data-battle-remedy="'+escapeHtml(name)+'" '+(!battleRemedyTargets(name).length?'disabled':'')+'>'+escapeHtml(name)+' · '+escapeHtml(item.description)+' ('+itemQty(name)+')</button>').join('')
    +beamBattleButton('watchBattleBeam')
    +'</div>'
    +(battle.ppPicker?'<div class="watchSectionTitle">Choose a move to restore PP</div><div class="watchPartyGrid">'+ppMoves+'</div><button type="button" class="btn watchMinor" id="watchPPCancel">Back to bag</button>':'')
@@ -7487,15 +7539,15 @@ function indexItems(){
  if(battleIndexActive())return battleTools;
  const fieldList=items.length?items.map(([name,count])=>{
   const usable=fieldBagItemUsable(name);
-  return '<div class="watchRow fieldBagRow"><span>'+escapeHtml(name)+' ×'+count+(trainingItemDefinition(name)?' · '+escapeHtml(trainingItemDescription(name)):'')+'</span>'
+  return '<div class="watchRow fieldBagRow"><span>'+escapeHtml(name)+' ×'+count+(trainingItemDefinition(name)?' · '+escapeHtml(trainingItemDescription(name)):statusRemedy(name)?' · '+escapeHtml(statusRemedy(name).description):'')+'</span>'
    +(usable?'<button type="button" class="btn watchMinor" data-field-item="'+escapeHtml(name)+'">Use</button>':
-    '<small>'+((name==='Potion'||name==='Revive'||name==='PP Potion'||EVOLUTION_STONES[name]||trainingItemDefinition(name))?'No eligible Critter':'Not usable in the field')+'</small>')+'</div>';
+    '<small>'+((name==='Potion'||name==='Revive'||name==='PP Potion'||EVOLUTION_STONES[name]||trainingItemDefinition(name)||statusRemedy(name))?'No eligible Critter':'Not usable in the field')+'</small>')+'</div>';
  }).join(''):'<div class="watchEmpty">Your bag is empty.</div>';
  return '<div class="watchSectionTitle">Bag</div>'
    +''
   +(fieldBagItem?fieldBagUI():fieldList)
   +'<div class="watchSectionTitle">Available modules</div>'+(owned||'<div class="watchEmpty">No uninstalled modules owned.</div>')
-  +'<div class="watchReadOnly">Use healing supplies, PP Potions, Revives, evolution stones and training items from the bag. Vitamins add EVs; tonics remove EVs. Training items are field-only. Capture Beam is available during wild battles; modules are installed at Critter Centers.</div>';
+  +'<div class="watchReadOnly">Use healing supplies, status remedies, PP Potions, Revives, evolution stones and training items from the bag. Vitamins add EVs; tonics remove EVs. Training items are field-only. Capture Beam is available during wild battles; modules are installed at Critter Centers.</div>';
 }
 
 // Collection phase: species IDs are the permanent keys, not editable names.
@@ -7851,6 +7903,7 @@ function renderIndex(){
    if(battle.kind!=='wild')return;
    battle.indexOpen=false;queueBattleAction({kind:'capture'});
   };
+  document.querySelectorAll('[data-battle-remedy]').forEach(el=>el.onclick=()=>selectStatusRemedy(el.dataset.battleRemedy));
   const revive=$('watchBattleRevive');if(revive)revive.onclick=selectRevive;
  }else{
   document.querySelectorAll('[data-achievement]').forEach(b=>b.onclick=()=>claimTrainerAchievement(b.dataset.achievement));
@@ -8848,8 +8901,9 @@ function queueBattleAction(action){
     ||battle.pending.some(q=>q.kind==='switch'&&q.target===action.target))return;
   }
   if(action.kind==='revive'&&(!Number.isInteger(action.target)||s.party[action.target]?.hp!==0||battle.pending.some(q=>q.kind==='revive'&&q.target===action.target)))return;
-  const itemFor={potion:'Potion',ppPotion:'PP Potion',revive:'Revive'}[action.kind];
-  if(itemFor&&battle.pending.filter(q=>({potion:'Potion',ppPotion:'PP Potion',revive:'Revive'}[q.kind])===itemFor).length>=itemQty(itemFor))return renderBattle('All available '+itemFor+' items are already queued. Choose another action.');
+  if(action.kind==='statusRemedy'&&(!Number.isInteger(action.target)||!battleRemedyTargets(action.item).some(q=>q.i===action.target)))return;
+  const itemFor=battleItemName(action);
+  if(itemFor&&battle.pending.filter(q=>battleItemName(q)===itemFor).length>=itemQty(itemFor))return renderBattle('All available '+itemFor+' items are already queued. Choose another action.');
   if(action.kind==='ppPotion'){
    const p=s.party[actor],move=validMove(action.moveId);
    if(!itemQty('PP Potion')||action.target!==actor||!move||!p.moves.includes(action.moveId)
@@ -9297,6 +9351,14 @@ function performPlayerAction(action,log){
    return;
   }
   case 'potion':if(itemQty('Potion')&&actor.hp<actor.maxHp){s.inventory.Potion--;const healed=Math.min(potionHealingAmount(actor),actor.maxHp-actor.hp);actor.hp+=healed;log.push(actor.type+' recovered '+healed+' HP.')}return;
+  case 'statusRemedy':{
+   const target=s.party[action.target];
+   if(!statusRemedy(action.item)||!itemQty(action.item)||!target||isEgg(target)||target.hp<=0)return;
+   const cures=applyStatusRemedy(target,action.item,volatileState('ally',action.target));
+   if(cures.length){s.inventory[action.item]--;log.push((target.name||target.type)+' recovered from '+cures.join(', ')+' using '+action.item+'.');}
+   else log.push('No matching status remains. '+action.item+' was not used.');
+   return;
+  }
   case 'ppPotion':{
    const m=validMove(action.moveId);
    if(itemQty('PP Potion')&&m&&actor.moves.includes(action.moveId)){
@@ -9847,12 +9909,13 @@ function shop(){
  // Shops sell stones directly into the Critter Index bag, not module sockets.
  const stones=EVOLUTION_STONE_TYPES.map(type=>[type+' Stone',220]);
  const training=Object.entries(TRAINING_ITEMS).map(([name,item])=>[name,item.price]);
- const goods=[...supplies,...modules,...stones,...training];
+ const remedies=Object.entries(STATUS_REMEDIES).map(([name,item])=>[name,item.price]);
+ const goods=[...supplies,...remedies,...modules,...stones,...training];
  const section=(title,items)=>'<h3>'+title+'</h3><div class="options">'
   +items.map(([name,price])=>'<button class="btn" data-buy="'+escapeHtml(name)+'" '+(s.money<price?'disabled':'')+'>'
-   +escapeHtml(name)+' — '+price+' ◇'+(EVOLUTION_STONES[name]||trainingItemDefinition(name)?' · Owned '+(s.inventory[name]||0):'')+(trainingItemDefinition(name)?' · '+escapeHtml(trainingItemDescription(name)):'')+'</button>').join('')+'</div>';
+   +escapeHtml(name)+' — '+price+' ◇'+(EVOLUTION_STONES[name]||trainingItemDefinition(name)||statusRemedy(name)?' · Owned '+(s.inventory[name]||0):'')+(trainingItemDefinition(name)?' · '+escapeHtml(trainingItemDescription(name)):statusRemedy(name)?' · '+escapeHtml(statusRemedy(name).description):'')+'</button>').join('')+'</div>';
  open('Critter Shop','<p>Open 07:00–20:00 · Money: '+s.money+' ◇</p>'
-  +beamShopHTML()+section('Healing items',supplies)+section('Index modules',modules)
+  +beamShopHTML()+section('Healing items',supplies)+section('Status remedies',remedies)+section('Index modules',modules)
   +section('Evolution stones',stones)+section('Training vitamins',training.filter(([name])=>TRAINING_ITEMS[name].delta>0))+section('Training tonics',training.filter(([name])=>TRAINING_ITEMS[name].delta<0))
   +'<p class="muted">Evolution stones are used from the Critter Index Party screen after the required level is reached. Each successful stone evolution consumes one stone. Modules are installed at a Critter Center.</p>');
  const recharge=$('beamRecharge');if(recharge)recharge.onclick=()=>{if(rechargeBeam(s)){save();indexNotice('Capture Beam fully recharged.');shop()}};
