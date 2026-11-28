@@ -6662,9 +6662,386 @@ function mult(atk,def){
  // Classic combination: 2×2=4; 2×½=1; ½×½=¼.
  return defendTypes(def).reduce((value,type)=>value*typeMatchup(atk,type),1);
 }
+// Phase 16.11 — explicit species abilities, derived from the species ID.
+// No reroll, saved ability override, or extra breeding trait is required.
+const PASSIVE_ABILITIES=Object.freeze({
+ "Water": {
+  "name": "Tidal Heart",
+  "description": "Water moves deal 25% more damage at one-third HP or less.",
+  "surge": "Water"
+ },
+ "Fire": {
+  "name": "Emberheart",
+  "description": "Fire moves deal 25% more damage at one-third HP or less.",
+  "surge": "Fire"
+ },
+ "Grass": {
+  "name": "Deep Roots",
+  "description": "Grass moves deal 25% more damage at one-third HP or less.",
+  "surge": "Grass"
+ },
+ "Electric": {
+  "name": "Live Wire",
+  "description": "Electric moves deal 25% more damage at one-third HP or less.",
+  "surge": "Electric"
+ },
+ "Rock": {
+  "name": "Stonehide",
+  "description": "Takes 10% less physical move damage.",
+  "physicalDefense": 0.9
+ },
+ "Steel": {
+  "name": "Alloy Shell",
+  "description": "Takes 10% less physical move damage.",
+  "physicalDefense": 0.9
+ },
+ "Ground": {
+  "name": "Earthbound",
+  "description": "Physical moves deal 10% more damage.",
+  "physicalAttack": 1.1
+ },
+ "Fighting": {
+  "name": "Iron Fist",
+  "description": "Physical moves deal 10% more damage.",
+  "physicalAttack": 1.1
+ },
+ "Flying": {
+  "name": "Tailwind",
+  "description": "Effective battle Speed is increased by 10%.",
+  "speed": 1.1
+ },
+ "Venom": {
+  "name": "Antitoxin",
+  "description": "Immune to newly inflicted poison, miasma and plague.",
+  "immune": [
+   "poison",
+   "miasma",
+   "plague"
+  ]
+ },
+ "Ghost": {
+  "name": "Phase Veil",
+  "description": "Opposing moves have 10% lower hit probability.",
+  "evasion": 0.9
+ },
+ "Psychic": {
+  "name": "Mind Focus",
+  "description": "Special moves deal 10% more damage.",
+  "specialAttack": 1.1
+ },
+ "Shadow": {
+  "name": "Night Edge",
+  "description": "Critical hit chance increases from 1/16 to 1/8.",
+  "criticalChance": 0.125
+ },
+ "Ice": {
+  "name": "Frostguard",
+  "description": "Immune to newly inflicted chill and scorch.",
+  "immune": [
+   "chill",
+   "scorch"
+  ]
+ },
+ "Normal": {
+  "name": "Steady Aim",
+  "description": "Accuracy of enemy-targeted moves is increased by 10%.",
+  "accuracy": 1.1
+ },
+ "Primordial": {
+  "name": "Ancient Renewal",
+  "description": "Recovers 1/16 maximum HP at the end of each turn if alive.",
+  "renewal": true
+ },
+ "Beast": {
+  "name": "Primal Fury",
+  "description": "Physical moves deal 20% more damage at one-third HP or less.",
+  "lowPhysical": 1.2
+ },
+ "Dragon": {
+  "name": "Dragonforce",
+  "description": "Dragon moves deal 10% more damage.",
+  "boostType": "Dragon"
+ }
+});
+const SPECIES_ABILITY_GROUPS=Object.freeze({
+ "Water": [
+  "cr-001-starter-water-1",
+  "cr-002-starter-water-2",
+  "cr-003-starter-water-3",
+  "cr-027-sludgip",
+  "cr-028-toxotter",
+  "cr-029-venomwake",
+  "cr-039-coraloo",
+  "cr-069-streamink",
+  "cr-156-tidewhisk",
+  "cr-157-splashowl",
+  "cr-158-dewfin",
+  "cr-159-brookettle",
+  "cr-175-marshling"
+ ],
+ "Fire": [
+  "cr-026-emberpuff",
+  "cr-043-icicleaf",
+  "cr-102-kindlisk",
+  "cr-103-charhoof",
+  "cr-105-ignifawn",
+  "cr-106-flametip",
+  "cr-107-sparkmoth",
+  "cr-148-sootsprite",
+  "cr-160-ashwhirl",
+  "cr-161-torchmink",
+  "cr-162-pyrelark",
+  "cr-177-cindlet",
+  "cr-178-flarefox",
+  "cr-179-coalbit",
+  "cr-180-emberling"
+ ],
+ "Grass": [
+  "cr-018-mossplate",
+  "cr-019-bramblevault",
+  "cr-038-brinefin",
+  "cr-042-wavetail",
+  "cr-066-cloverkin",
+  "cr-067-sapshrew",
+  "cr-068-willowink",
+  "cr-073-petaloor",
+  "cr-074-reedrill",
+  "cr-095-leaflume",
+  "cr-154-thistlehop",
+  "cr-155-barkling"
+ ],
+ "Electric": [
+  "cr-007-starter-electric-1",
+  "cr-008-starter-electric-2",
+  "cr-009-starter-electric-3",
+  "cr-020-sparkhorn",
+  "cr-021-thundelope",
+  "cr-041-glintgill",
+  "cr-112-chargill",
+  "cr-113-stormew",
+  "cr-114-wirewhisk",
+  "cr-115-plasmip",
+  "cr-145-ohmlet",
+  "cr-150-buzzmink",
+  "cr-163-thundrill",
+  "cr-171-staticat",
+  "cr-184-zappet",
+  "cr-185-sparkleap",
+  "cr-186-voltrit",
+  "cr-187-coilfin",
+  "cr-188-arcquill"
+ ],
+ "Rock": [
+  "cr-004-starter-rock-1",
+  "cr-005-starter-rock-2",
+  "cr-006-starter-rock-3",
+  "cr-022-pebblusk",
+  "cr-023-mastolith",
+  "cr-040-driftkip",
+  "cr-110-stonewisp",
+  "cr-144-gemhorn",
+  "cr-182-quartzling"
+ ],
+ "Steel": [
+  "cr-044-kiteclaw",
+  "cr-045-soarwhisk",
+  "cr-046-flitwing",
+  "cr-062-parryfin",
+  "cr-076-slatetail",
+  "cr-108-marblisk",
+  "cr-164-circuitip"
+ ],
+ "Ground": [
+  "cr-109-cliffmole",
+  "cr-111-gravelark",
+  "cr-149-rubblit",
+  "cr-183-rockoon"
+ ],
+ "Fighting": [
+  "cr-015-scruffin",
+  "cr-016-ruffguard",
+  "cr-017-barkwarden",
+  "cr-063-martialet",
+  "cr-064-grapplet",
+  "cr-065-feintling",
+  "cr-136-brawlbit",
+  "cr-137-strikeling",
+  "cr-138-knucklepup",
+  "cr-139-sparlet",
+  "cr-140-dashkick",
+  "cr-141-jabmink",
+  "cr-142-pummelkin",
+  "cr-143-boxibun",
+  "cr-170-fistip",
+  "cr-206-kickquill",
+  "cr-207-comboon"
+ ],
+ "Flying": [
+  "cr-010-falquill",
+  "cr-011-falrift",
+  "cr-012-falgrath",
+  "cr-024-quilldash",
+  "cr-025-aerosaur",
+  "cr-047-skyfin",
+  "cr-070-thermalet",
+  "cr-078-breezlet",
+  "cr-079-plumehop",
+  "cr-080-skylarkit",
+  "cr-123-updrift",
+  "cr-124-gustwing",
+  "cr-125-zephip",
+  "cr-126-featherkin",
+  "cr-147-clouduck"
+ ],
+ "Venom": [
+  "cr-013-toxidot",
+  "cr-014-mothoxin",
+  "cr-030-thornix",
+  "cr-053-poisonip",
+  "cr-054-corrofin",
+  "cr-055-blightling",
+  "cr-072-miasmoth",
+  "cr-088-venomoss",
+  "cr-089-rotwhisk",
+  "cr-090-sludgekip",
+  "cr-165-fumefin",
+  "cr-166-acidillo",
+  "cr-173-stinglet",
+  "cr-199-mirelet",
+  "cr-200-toxipup",
+  "cr-201-sporefang",
+  "cr-202-vialisk",
+  "cr-203-noxmink"
+ ],
+ "Ghost": [
+  "cr-031-wispurr",
+  "cr-032-phantompaw",
+  "cr-085-veiloo",
+  "cr-086-spiritick",
+  "cr-087-hollowkin",
+  "cr-097-etherfin",
+  "cr-128-wispkin",
+  "cr-129-phantip",
+  "cr-130-hauntlet",
+  "cr-131-booquill",
+  "cr-132-echomoth",
+  "cr-133-fogwisp",
+  "cr-134-lanternik",
+  "cr-135-shroudbun",
+  "cr-176-spooklet",
+  "cr-197-spectrill",
+  "cr-198-glimmergeist",
+  "cr-205-pallowl"
+ ],
+ "Psychic": [
+  "cr-033-mindwink",
+  "cr-034-seerclaw",
+  "cr-056-thoughtip",
+  "cr-057-mindlet",
+  "cr-058-dreamquill",
+  "cr-059-starwhisp",
+  "cr-060-trancelot",
+  "cr-061-synapip",
+  "cr-091-oracub",
+  "cr-092-telekin",
+  "cr-093-prismew",
+  "cr-094-lucibun",
+  "cr-098-echomind",
+  "cr-100-visifin",
+  "cr-167-clairling",
+  "cr-168-astralkip",
+  "cr-169-mesmeric",
+  "cr-174-psychelet"
+ ],
+ "Shadow": [
+  "cr-035-duskhound",
+  "cr-036-noctirush",
+  "cr-048-dusklet",
+  "cr-049-shadepaw",
+  "cr-050-gloomink",
+  "cr-051-crepuskit",
+  "cr-052-sablefin",
+  "cr-071-ebonkip",
+  "cr-081-cloakmoth",
+  "cr-082-nightquill",
+  "cr-083-shadeleaf",
+  "cr-084-blacket",
+  "cr-096-dimling",
+  "cr-151-midnibug",
+  "cr-193-umbrapip",
+  "cr-194-noctibun",
+  "cr-195-veilwhisk",
+  "cr-196-darklilt"
+ ],
+ "Ice": [
+  "cr-037-froststoat",
+  "cr-077-winterpaw",
+  "cr-116-frostip",
+  "cr-117-glacibun",
+  "cr-118-sleetlet",
+  "cr-119-rimesnout",
+  "cr-120-snowwhisk",
+  "cr-121-chillume",
+  "cr-122-crystip",
+  "cr-146-flurryfin",
+  "cr-189-powderowl",
+  "cr-190-hailhorn",
+  "cr-191-polarip",
+  "cr-192-geliduck",
+  "cr-204-shiverkin",
+  "cr-208-blizzlet"
+ ],
+ "Normal": [
+  "cr-075-junibun",
+  "cr-099-bitterbun",
+  "cr-104-furnacat",
+  "cr-127-aerobun",
+  "cr-152-roundpaw",
+  "cr-172-flashbun",
+  "cr-181-glowpup"
+ ],
+ "Primordial": [
+  "cr-101-eonolith"
+ ],
+ "Beast": [
+  "cr-153-feralune"
+ ],
+ "Dragon": [
+  "cr-209-drakoryn"
+ ]
+});
+const SPECIES_ABILITIES=new Map(Object.entries(SPECIES_ABILITY_GROUPS).flatMap(([key,ids])=>ids.map(id=>[id,key])));
+function abilityFor(p){
+ const key=SPECIES_ABILITIES.get(p?.speciesId);
+ return key?PASSIVE_ABILITIES[key]:null;
+}
+function abilityHTML(p){
+ const a=abilityFor(p);return a?'<div class="watchPartyMeta"><strong>Ability: '+escapeHtml(a.name)+'</strong> · '+escapeHtml(a.description)+'</div>':'';
+}
+function abilitySpeedFactor(p){return abilityFor(p)?.speed??1;}
+function abilityHitFactor(actor,target){return (abilityFor(actor)?.accuracy??1)*(abilityFor(target)?.evasion??1);}
+function abilityBlocksStatus(p,status){return abilityFor(p)?.immune?.includes(status)===true;}
+function abilityDamageFactor(actor,target,move){
+ const a=abilityFor(actor),d=abilityFor(target);
+ const physical=move.category==='physical',special=move.category==='special';
+ const low=actor.hp>0&&actor.maxHp>0&&actor.hp*3<=actor.maxHp;
+ let factor=1;
+ if(physical)factor*=(a?.physicalAttack??1)*(d?.physicalDefense??1);
+ if(special)factor*=a?.specialAttack??1;
+ if(low&&a?.surge===move.type)factor*=1.25;
+ if(low&&physical&&a?.lowPhysical)factor*=a.lowPhysical;
+ if(a?.boostType===move.type)factor*=1.1;
+ return factor;
+}
+function abilityCriticalChance(p){return abilityFor(p)?.criticalChance??CRITICAL_HIT_CHANCE;}
+function abilityEndTurn(p,log){
+ if(!p||p.hp<=0||p.hp>=p.maxHp||!abilityFor(p)?.renewal)return 0;
+ const heal=Math.min(p.maxHp-p.hp,Math.max(1,Math.floor(p.maxHp/16)));
+ p.hp+=heal;log.push((p.name||p.type)+' restored '+heal+' HP with '+abilityFor(p).name+'.');return heal;
+}
 function combatSpeed(side,index){
  const actor=getCombatant(side,index);
- return actor&&actor.hp>0?Math.max(1,Math.floor(combatStat(actor,'speed')*statFactor(side,index,'speed'))):0;
+ return actor&&actor.hp>0?Math.max(1,Math.floor(combatStat(actor,'speed')*statFactor(side,index,'speed')*abilitySpeedFactor(actor))):0;
 }
 function refreshSpeciesMetadata(p){
  if(!p||isEgg(p))return p;
@@ -6854,7 +7231,7 @@ function fastTravelToCenter(id){
 }
 
 function indexSettings(){
- return '<div class="watchSectionTitle">Game settings · v2.09</div>'
+ return '<div class="watchSectionTitle">Game settings · v2.10</div>'
    +''
   +'<div class="watchToolCard watchSettingsCard"><strong>Save game</strong><p>Save your adventure, party, inventory, and progress.</p><button type="button" class="btn primary" id="settingsSaveGame">Save Game</button></div>'
   +'<div class="watchToolCard watchSettingsCard"><strong>Controls</strong><p><b>Move:</b> Touch and slide anywhere on the overworld. Hold to keep moving; release to stop.</p><p><b>Run / Walk:</b> Double-tap an empty part of the overworld to switch speed.</p><p><b>Interact:</b> Face an NPC or object and tap Interact. Tap Interact or the narrator to advance dialogue.</p><p><b>Critter Index:</b> Tap Index to open your watch.</p><p><b>Keyboard:</b> WASD or arrow keys to move, E / Enter / Space to interact, I for Index, Esc to close menus.</p></div>'
@@ -6898,7 +7275,7 @@ function indexClock(){
   const pct=Math.max(0,Math.min(100,Math.round(p.hp/Math.max(1,p.maxHp)*100)));
   detail='<div class="watchSelectionHeading">'+(symbols[p.type]||'◇')+' '+escapeHtml(p.type)+' <span>Lv '+p.level+'</span></div>'
    +'<div class="watchMeter"><div style="width:'+pct+'%"></div></div><div class="watchSelectionStats">HP '+p.hp+' / '+p.maxHp+' · XP '+(p.xp||0)+' / '+p.level*12+'</div>'
-   +'<div class="watchSelectionStats">Status: '+escapeHtml(p.status||'Healthy')+'</div>'+(!battleIndexActive()?natureHTML(p)+geneticsHTML(p)+effortValuesHTML(p)+inheritedMoveHTML(p):'');
+   +'<div class="watchSelectionStats">Status: '+escapeHtml(p.status||'Healthy')+'</div>'+abilityHTML(p)+(!battleIndexActive()?natureHTML(p)+geneticsHTML(p)+effortValuesHTML(p)+inheritedMoveHTML(p):'');
  }else if(i<8){
   detail='<div class="watchSelectionHeading">Empty party position</div><p>Capture a wild Critter to fill this slot.</p>';
  }else{
@@ -6940,7 +7317,7 @@ function indexParty(){
    +(battleIndexActive()?'<div class="watchPartyMeta">'+(battle.allySlots.includes(i)?'Currently battling':p.hp>0?'Available to switch':'Fainted')+'</div>'+(p.hp>0&&!battle.allySlots.includes(i)&&!battle.pending.some(q=>q.kind==='switch'&&q.target===i)?'<button type="button" class="btn watchBattleAction" data-index-battle-switch="'+i+'">Switch into battle</button>':''):'')
     +'<div class="watchPartyMeta">ATK '+combatStat(p,'attack')+' · DEF '+combatStat(p,'defense')+' · S.ATK '+combatStat(p,'specialAttack')+' · S.DEF '+combatStat(p,'specialDefense')+' · SPD '+combatStat(p,'speed')+'</div>'
    +'<div class="watchPartyMeta">'+(p.moves||[]).map(id=>{const m=getMove(p,id);return escapeHtml(m.name)+' ('+(p.movePP?.[id]??m.pp)+' PP)'}).join(' · ')+'</div>'
-   +(battleIndexActive()?'':natureHTML(p)+geneticsHTML(p)+effortValuesHTML(p)+inheritedMoveHTML(p)+partyEvolutionControls(p,i))+'</div>';
+    +abilityHTML(p)+(battleIndexActive()?'':natureHTML(p)+geneticsHTML(p)+effortValuesHTML(p)+inheritedMoveHTML(p)+partyEvolutionControls(p,i))+'</div>';
  }).join('');
  return '<div class="watchSectionTitle">Active party <small>'+s.party.length+' / 8</small></div>'
   +'<div class="watchPartyGrid">'+cards+'</div><div class="watchReadOnly">⌁ Party rearranging and home storage retrieval require a Critter Center. Stored at home: '+s.storage.length+'</div>';
@@ -7245,7 +7622,7 @@ function indexCritters(){
    +'<h3>'+escapeHtml(selection.name)+'</h3><p>'+selection.types.map(escapeHtml).join(' / ')+'</p>'
    +'<small>'+escapeHtml(selection.role||'balanced')+' · '+(completeCritterArt(selection.art)?'Art uploaded':'Awaiting front and rear art')+'</small>'
    +'<div class="collectionStatus '+discoveryStatus(selection.speciesId)+'">'+discoveryStatus(selection.speciesId).toUpperCase()+'</div></div></div>'
-   +'<div class="watchSectionTitle">Level 1 base stats</div>'+critterStatTable(selection)
+    +abilityHTML(selection)+'<div class="watchSectionTitle">Level 1 base stats</div>'+critterStatTable(selection)
    +'<div class="watchPartyMeta">Training reward: '+escapeHtml(effortYieldHTML(selection)||'None')+' EV per eligible participant</div>'
    +collectionSpeciesHistory(selection.speciesId)
    +'<div class="watchSectionTitle">Where to find it</div><ul class="speciesHabitats">'+locations+'</ul>'
@@ -8454,7 +8831,7 @@ function moveHitChance(move,side,actorIndex,targetSide,targetIndex){
  const base=Number.isFinite(raw)?Math.max(0,Math.min(100,raw)):100;
  const accuracy=clampStage(battleStages(side,actorIndex).accuracy);
  const evasion=clampStage(battleStages(targetSide,targetIndex).evasion);
- return Math.min(100,base*stageMultiplier('accuracy',accuracy-evasion));
+ return Math.min(100,base*stageMultiplier('accuracy',accuracy-evasion)*abilityHitFactor(getCombatant(side,actorIndex),getCombatant(targetSide,targetIndex)));
 }
 function enemySide(side){return side==='ally'?'enemy':'ally'}
 function getRoster(side){return side==='ally'?s.party:battle.enemies}
@@ -8480,6 +8857,7 @@ function runMoveEffect(effect,side,actorIndex,targetSide,targetIndex,log){
   }
   case 'ailment':
    if(!target.status){
+    if(abilityBlocksStatus(target,effect.name)){log.push(name+' resisted '+effect.name+' with '+abilityFor(target).name+'!');return;}
     target.status=effect.name||'affected';
     if(target.status==='entangle')changeBattleStage(targetSide,targetIndex,'speed',-1,log);
     log.push(name+' is afflicted with '+target.status+'!');
@@ -8570,15 +8948,15 @@ function calculateMoveDamage(model,critical=false,randomPercent=100){
  return damageFromBase(model,damageBase(model,critical),critical,randomPercent);
 }
 function rollMoveDamage(model,rng=Math.random){
- const critical=rng()<CRITICAL_HIT_CHANCE;
+ const critical=rng()<(model.criticalChance??CRITICAL_HIT_CHANCE);
  const randomPercent=85+Math.max(0,Math.min(15,Math.floor(rng()*16)));
  return {damage:calculateMoveDamage(model,critical,randomPercent),critical,randomPercent};
 }
 function expectedMoveDamage(model,hitChance=100){
- const normal=damageBase(model,false),critical=damageBase(model,true);
+ const normal=damageBase(model,false),critical=damageBase(model,true),chance=model.criticalChance??CRITICAL_HIT_CHANCE;
  let sum=0;
  for(let roll=85;roll<=100;roll++){
-  sum+=damageFromBase(model,normal,false,roll)*(1-CRITICAL_HIT_CHANCE)+damageFromBase(model,critical,true,roll)*CRITICAL_HIT_CHANCE;
+  sum+=damageFromBase(model,normal,false,roll)*(1-chance)+damageFromBase(model,critical,true,roll)*chance;
  }
  return sum/16*Math.min(100,Math.max(0,hitChance))/100;
 }
@@ -8592,8 +8970,8 @@ function battleDamageModel(actor,target,move,side,actorIndex,targetSide,targetIn
  return {version,level:actor.level,targetLevel:target.level,power:move.category==='status'?0:move.power,
   attack:combatStat(actor,physical?'attack':'specialAttack',version),defense:combatStat(target,physical?'defense':'specialDefense',version),
   offenseStage:battleStages(side,actorIndex)[offense]||0,defenseStage:battleStages(targetSide,targetIndex)[defense]||0,
-  typeFactor:move.type==='Typeless'?1:mult(move.type,target),stab:sameTypeBonus(actor,move),
-  other:activeModifier(side)*(1+focus)*terrain*ailmentAttack*ailmentDefense*(reduced?.5:1)};
+  typeFactor:move.type==='Typeless'?1:mult(move.type,target),stab:sameTypeBonus(actor,move),criticalChance:abilityCriticalChance(actor),
+  other:activeModifier(side)*(1+focus)*terrain*ailmentAttack*ailmentDefense*(reduced?.5:1)*abilityDamageFactor(actor,target,move)};
 }
 function performMove(actor,move,side,actorIndex,targetIndex,log){
  if(!battle||!actor||actor.hp<=0||!(side==='ally'?activeAllies():activeEnemies()).includes(actorIndex))return;
@@ -8673,6 +9051,7 @@ function endOfTeamTurn(log){
     log.push((p.name||p.type)+' lost '+dmg+' HP to '+p.status+'.');
     if(p.hp===0)recordFaint(side,i,log);
    }
+   abilityEndTurn(p,log);
   }
  }
  if(battle.terrain&&--battle.terrain.turns<=0)battle.terrain=null;
@@ -8880,6 +9259,7 @@ function trainerMoveScore(foe,move,enemyIndex,targetIndex,planned=[]){
   score+=Math.min(damage,target.hp)*.3;
   if(move.type===foe.type&&damage>0)score+=3;
  }
+ if(effect.id==='ailment'&&abilityBlocksStatus(target,effect.name))utility=0;
  score+=utility*chance*tactics.support;
  if(move.category==='status'&&utility<=0)score-=9;
  if((foe.movePP?.[move.id]||0)<=1)score-=tactics.conserve;
