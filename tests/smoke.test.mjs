@@ -2042,7 +2042,7 @@ test('Phase 16.7 field training consumes one item only on a real modification an
  let saves=0;
  const state={party:[{name:'Test',hp:10,maxHp:20,effortValues:{hp:250}},{isEgg:true}],inventory:{'Vitality Vitamin':2,'HP Tonic':1}};
  const ctx=extract('const STAT_FORMULA_VERSION=','function defendTypes(',{speciesFor:()=>null,isEgg:p=>!!p?.isEgg,s:state,battle:null,EVOLUTION_STONES:{},save:()=>{saves++},indexNotice:()=>{}});
- vm.runInContext(game.slice(game.indexOf('let fieldBagItem='),game.indexOf('function fieldBagUI(')),ctx);
+ vm.runInContext(game.slice(game.indexOf('const STATUS_REMEDIES='),game.indexOf('function fieldBagUI(')),ctx);
  assert.equal(ctx.fieldBagItemUsable('Vitality Vitamin'),true);
  assert.equal(ctx.useFieldBagItem('Vitality Vitamin',1),false);
  assert.equal(ctx.useFieldBagItem('Vitality Vitamin',0),true);
@@ -2505,4 +2505,64 @@ test('Phase 17 all nine standard statuses are reachable using the existing move 
  assert.equal(moves.length,315);
  assert.match(game,/majorStatus\(actor\)==='burn'\?0\.5:1/);
  assert.match(game,/actor.status==='paralysis'\?\.25:1/);
+});
+
+function statusRemedyTestContext(state,battle=null){
+ const ctx=extract('const STAGE_LIMIT=','function performMove(',{
+  s:state,battle,isEgg:p=>!!p?.isEgg,STAT_FORMULA_VERSION:2,
+  itemQty:name=>state.inventory[name]||0,
+  trainingItemDefinition:()=>null,EVOLUTION_STONES:{},indexNotice:()=>{},save:()=>{}
+ });
+ vm.runInContext(game.slice(game.indexOf('const STATUS_REMEDIES='),game.indexOf('function fieldBagUI(')),ctx);
+ return ctx;
+}
+test('Status remedies cure only their intended conditions without affecting HP or unrelated volatile states',()=>{
+ const p={name:'Test',hp:50,maxHp:100,status:'burn'},v={confusion:3,infatuation:{sourceSide:'enemy',sourceIndex:0},bleed:2,toxicCounter:4};
+ const ctx=statusRemedyTestContext({party:[p],inventory:{}});
+ const all=vm.runInContext('STATUS_REMEDIES',ctx);
+ assert.equal(Object.keys(all).length,7);
+ for(const [item,status] of [['Burn Salve','burn'],['Thaw Drops','freeze'],['Nerve Tonic','paralysis'],['Antidote','poison'],['Antidote','toxic'],['Wake Drops','sleep']]){
+  p.status=status;p.statusTurns=2;v.toxicCounter=4;
+  assert.equal(ctx.canUseStatusRemedy(p,item,v),true);
+  assert.equal(ctx.applyStatusRemedy(p,item,v).length,1);
+  assert.equal(p.status,'');assert.equal(p.statusTurns,undefined);assert.equal(v.toxicCounter,undefined);
+  assert.equal(p.hp,50);assert.equal(v.confusion,3);assert.equal(v.bleed,2);
+ }
+ p.status='burn';assert.equal(ctx.applyStatusRemedy(p,'Clarity Tonic',v).length,2);
+ assert.equal(p.status,'burn');assert.equal(v.bleed,2);
+ assert.equal(ctx.applyStatusRemedy(p,'Full Cleanse',v).length,2);
+ assert.equal(p.status,'');assert.equal(Object.keys(v).length,0);
+ assert.equal(ctx.canUseStatusRemedy(p,'Full Cleanse'),false);
+ assert.equal(ctx.canUseStatusRemedy({hp:0,status:'burn'},'Burn Salve'),false);
+ assert.equal(ctx.canUseStatusRemedy({isEgg:true,hp:10,status:'burn'},'Burn Salve'),false);
+ assert.equal(ctx.statusRemedy('__proto__'),null);
+});
+test('Status remedies work through the existing field inventory and are consumed only on success',()=>{
+ const a={hp:20,maxHp:40,status:'toxic'},b={hp:30,maxHp:40,status:'burn'},state={party:[a,b],inventory:{Antidote:2,'Burn Salve':1,'Clarity Tonic':1}};
+ const ctx=statusRemedyTestContext(state);
+ assert.equal(ctx.fieldBagItemUsable('Antidote'),true);
+ assert.deepEqual(Array.from(ctx.fieldBagTargets('Antidote'),q=>q.i),[0]);
+ assert.equal(ctx.useFieldBagItem('Antidote',1),false);assert.equal(state.inventory.Antidote,2);
+ assert.equal(ctx.useFieldBagItem('Antidote',0),true);assert.equal(state.inventory.Antidote,1);assert.equal(a.status,'');
+ assert.equal(ctx.useFieldBagItem('Antidote',0),false);assert.equal(state.inventory.Antidote,1);
+ assert.equal(ctx.fieldBagItemUsable('Clarity Tonic'),false);
+ assert.equal(ctx.useFieldBagItem('Burn Salve',1),true);assert.equal(b.status,'');assert.equal(state.inventory['Burn Salve'],0);
+});
+test('Battle remedies honor queued stock, party targets and no-op consumption protection',()=>{
+ const a={hp:50,maxHp:80,status:'burn'},b={hp:30,maxHp:50,status:'poison'},state={party:[a,b],inventory:{'Full Cleanse':1,Antidote:1}};
+ const battle={pending:[],allySlots:[0],enemySlots:[],volatileStatuses:{ally:{1:{confusion:2}},enemy:{}}};
+ const ctx=statusRemedyTestContext(state,battle);
+ vm.runInContext(game.slice(game.indexOf('function performPlayerAction('),game.indexOf('function refillEnemyTeam(')),ctx);
+ assert.deepEqual(Array.from(ctx.battleRemedyTargets('Full Cleanse'),q=>q.i),[0,1]);
+ battle.pending.push({kind:'statusRemedy',item:'Full Cleanse',target:0});
+ assert.equal(ctx.battleRemedyTargets('Full Cleanse').length,0);
+ assert.deepEqual(Array.from(ctx.battleRemedyTargets('Antidote'),q=>q.i),[1]);
+ battle.pending=[];
+ ctx.performPlayerAction({kind:'statusRemedy',item:'Full Cleanse',actor:0,target:1},[]);
+ assert.equal(b.status,'');assert.equal(battle.volatileStatuses.ally[1].confusion,undefined);
+ assert.equal(a.status,'burn');assert.equal(state.inventory['Full Cleanse'],0);
+ ctx.performPlayerAction({kind:'statusRemedy',item:'Antidote',actor:0,target:1},[]);
+ assert.equal(state.inventory.Antidote,1);
+ assert.match(game,/section\('Status remedies',remedies\)/);
+ assert.match(game,/data-battle-remedy/);
 });
