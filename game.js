@@ -6544,7 +6544,7 @@ function effortValuesHTML(p){
  if(!p||isEgg(p))return '';
  const labels={hp:'HP',attack:'ATK',defense:'DEF',specialAttack:'S.ATK',specialDefense:'S.DEF',speed:'SPD'};
  const values=effortValuesFor(p),total=effortTotal(values);
- return '<div class="geneticsStats"><strong>Training EVs · '+total+' / '+EFFORT_TOTAL_MAX+'</strong>'+ (STAT_FORMULA_VERSION===2?'':' <small>(effects pending stat overhaul)</small>')+'<div>'+COMBAT_STAT_NAMES.map(key=>'<span>'+labels[key]+' <b>'+values[key]+' / '+EFFORT_PER_STAT_MAX+'</b></span>').join('')+'</div></div>';
+ return '<div class="geneticsStats"><strong>Training EVs · '+total+' / '+EFFORT_TOTAL_MAX+' · '+(EFFORT_TOTAL_MAX-total)+' available</strong>'+ (STAT_FORMULA_VERSION===2?'':' <small>(effects pending stat overhaul)</small>')+'<div>'+COMBAT_STAT_NAMES.map(key=>'<span>'+labels[key]+' <b>'+values[key]+' / '+EFFORT_PER_STAT_MAX+'</b></span>').join('')+'</div></div>';
 }
 function effortYieldHTML(p){
  const yieldStats=effortYieldFor(p),labels={hp:'HP',attack:'Attack',defense:'Defense',specialAttack:'Sp. Atk',specialDefense:'Sp. Def',speed:'Speed'};
@@ -6639,6 +6639,26 @@ function combatStat(p,key,version=STAT_FORMULA_VERSION){
  const profile=statProfile(p),lvl=Math.max(1,Number.isFinite(p?.level)?p.level:1);
  const normal=Math.max(1,Math.round(profile[key]+(lvl-1)*(key==='hp'?4:1.25)));
  return normal+Math.floor(normal*geneticValue(p?.genetics?.[key])/100);
+}
+// Phase 16.12 — read-only stat view models. Keep presentation independent
+// of the calculation engine so future Index layouts can reuse these values.
+const INDEX_STAT_FIELDS=Object.freeze([
+ ['hp','HP'],['attack','Attack'],['defense','Defense'],
+ ['specialAttack','Sp. Atk'],['specialDefense','Sp. Def'],['speed','Speed']
+]);
+function indexStatSnapshot(p,version=STAT_FORMULA_VERSION){
+ if(!p||isEgg(p))return null;
+ const base=statProfile(p,version),ivs=individualValuesFor(p),evs=effortValuesFor(p);
+ const level=boundedStatInteger(p.level,1,100,1),maxHp=Number.isFinite(p.maxHp)&&p.maxHp>0?Math.floor(p.maxHp):combatStat(p,'hp',version);
+ const hp=boundedStatInteger(p.hp,0,maxHp,maxHp);
+ const rows=INDEX_STAT_FIELDS.map(([key,label])=>({key,label,base:base[key],value:key==='hp'?maxHp:combatStat(p,key,version),iv:ivs[key],ev:evs[key],naturePercent:scaledNaturePercent(key,p.nature)}));
+ return {level,hp,maxHp,version,personalEffectsActive:version===2,rows,
+  baseTotal:rows.reduce((sum,r)=>sum+r.base,0),ivTotal:rows.reduce((sum,r)=>sum+r.iv,0),
+  evTotal:effortTotal(evs),evRemaining:EFFORT_TOTAL_MAX-effortTotal(evs)};
+}
+function indexSpeciesStatSnapshot(sp){
+ const rows=INDEX_STAT_FIELDS.map(([key,label])=>({key,label,value:Number.isFinite(sp?.baseStats?.[key])?sp.baseStats[key]:null}));
+ return {rows,total:rows.every(r=>r.value!==null)?rows.reduce((sum,r)=>sum+r.value,0):null};
 }
 function syncGeneticHP(p){
  if(!p||isEgg(p)||!geneticValue(p.genetics?.hp)||!speciesFor(p))return;
@@ -7231,7 +7251,7 @@ function fastTravelToCenter(id){
 }
 
 function indexSettings(){
- return '<div class="watchSectionTitle">Game settings · v2.10</div>'
+ return '<div class="watchSectionTitle">Game settings · v2.11</div>'
    +''
   +'<div class="watchToolCard watchSettingsCard"><strong>Save game</strong><p>Save your adventure, party, inventory, and progress.</p><button type="button" class="btn primary" id="settingsSaveGame">Save Game</button></div>'
   +'<div class="watchToolCard watchSettingsCard"><strong>Controls</strong><p><b>Move:</b> Touch and slide anywhere on the overworld. Hold to keep moving; release to stop.</p><p><b>Run / Walk:</b> Double-tap an empty part of the overworld to switch speed.</p><p><b>Interact:</b> Face an NPC or object and tap Interact. Tap Interact or the narrator to advance dialogue.</p><p><b>Critter Index:</b> Tap Index to open your watch.</p><p><b>Keyboard:</b> WASD or arrow keys to move, E / Enter / Space to interact, I for Index, Esc to close menus.</p></div>'
@@ -7256,6 +7276,23 @@ function indexSlotContent(i){
  const module=s.installed[i-8];
  return '<span class="watchSlotIcon moduleSymbol">✧</span><span class="watchSlotName">'+(module?escapeHtml(module):'Open slot')+'</span>';
 }
+function indexCurrentStatsHTML(p,compact=false){
+ const info=indexStatSnapshot(p);if(!info)return '';
+ const heading='Current stats · Lv '+info.level;
+ const note=info.personalEffectsActive?'Before temporary battle modifiers.':'Current battle values; Nature, IV and EV effects activate with the stat overhaul.';
+ if(compact)return '<div class="watchSelectionStats"><strong>'+heading+'</strong> · '+info.rows.map(r=>r.label+' '+r.value).join(' · ')+'</div>';
+ return '<div class="geneticsStats"><strong>'+heading+'</strong><div>'+info.rows.map(r=>'<span>'+r.label+' <b>'+r.value+'</b></span>').join('')+'</div><small>'+note+'</small></div>';
+}
+function indexBattleStagesHTML(p,index){
+ if(!p||isEgg(p)||!battleIndexActive()||!battle.allySlots.includes(index)||p.hp<=0)return '';
+ const stages=battle.statStages?.ally?.[index]||{};
+ const active=Object.entries(BATTLE_STAGE_LABELS).map(([key,label])=>({label,value:clampStage(stages[key])})).filter(r=>r.value!==0);
+ const effectiveSpeed=Math.max(1,Math.floor(combatStat(p,'speed')*stageMultiplier('speed',stages.speed)*abilitySpeedFactor(p)));
+ return '<div class="watchSelectionStats"><strong>Battle modifiers:</strong> '+(active.length?active.map(r=>r.label+' '+(r.value>0?'+':'')+r.value).join(' · '):'No stat stages')+' · Effective Speed '+effectiveSpeed+'</div>';
+}
+function indexProgressLabel(p){
+ return p.level>=MAX_CRITTER_LEVEL?'MAX LEVEL · Lv 100':'XP '+Math.max(0,Math.floor(p.xp||0))+' / '+experienceToNextLevel(p);
+}
 function indexClock(){
  let clock='<div class="watchClock" role="group" aria-label="Critter Index 12 clock slots">'
   +'<div class="watchDialInner"><span class="watchDialText">CRITTER INDEX</span><strong>'+s.party.length+' / 8</strong><small>ACTIVE PARTY</small>'
@@ -7273,9 +7310,11 @@ function indexClock(){
  if(i<8&&isEgg(p))detail='<div class="watchSelectionHeading">Egg</div><p>'+eggProgress(p.egg,true)+'</p>'+(!battleIndexActive()&&eggReady(p.egg)?'<button class="btn" data-hatch-party="'+i+'">Hatch Egg</button>':'');
  else if(i<8&&p){
   const pct=Math.max(0,Math.min(100,Math.round(p.hp/Math.max(1,p.maxHp)*100)));
-  detail='<div class="watchSelectionHeading">'+(symbols[p.type]||'◇')+' '+escapeHtml(p.type)+' <span>Lv '+p.level+'</span></div>'
-   +'<div class="watchMeter"><div style="width:'+pct+'%"></div></div><div class="watchSelectionStats">HP '+p.hp+' / '+p.maxHp+' · XP '+(p.xp||0)+' / '+p.level*12+'</div>'
-   +'<div class="watchSelectionStats">Status: '+escapeHtml(p.status||'Healthy')+'</div>'+abilityHTML(p)+(!battleIndexActive()?natureHTML(p)+geneticsHTML(p)+effortValuesHTML(p)+inheritedMoveHTML(p):'');
+  detail='<div class="watchSelectionHeading">'+(symbols[p.type]||'◇')+' '+escapeHtml(p.name||p.type)+critterGenderLabel(p)+' <span>Lv '+p.level+' · '+escapeHtml(defendTypes(p).join(' / '))+'</span></div>'
+   +'<div class="watchMeter"><div style="width:'+pct+'%"></div></div><div class="watchSelectionStats">HP '+p.hp+' / '+p.maxHp+' · '+indexProgressLabel(p)+'</div>'
+   +'<div class="watchSelectionStats">Status: '+escapeHtml(p.status||'Healthy')+'</div>'
+   +indexCurrentStatsHTML(p,battleIndexActive())+indexBattleStagesHTML(p,i)+abilityHTML(p)
+   +(!battleIndexActive()?natureHTML(p)+geneticsHTML(p)+effortValuesHTML(p)+inheritedMoveHTML(p):'');
  }else if(i<8){
   detail='<div class="watchSelectionHeading">Empty party position</div><p>Capture a wild Critter to fill this slot.</p>';
  }else{
@@ -7285,8 +7324,7 @@ function indexClock(){
  return beamMeterHTML()+'<div class="watchClockLayout">'+clock+'<div class="watchSelection">'
   +'<span class="watchEyebrow">'+(i+1)+' O’CLOCK '+(i<8?'· PARTY':'· MODULE')+'</span>'+detail
   +(battleIndexActive()&&i<8&&p&&!isEgg(p)
-     ?'<div class="watchSelectionStats">'+escapeHtml(p.name||p.type)+' · '+escapeHtml(defendTypes(p).join('/'))+'</div>'
-      +(battle.allySlots.includes(i)?'<div class="watchSelectionStats">Currently battling</div>'
+     ?(battle.allySlots.includes(i)?'<div class="watchSelectionStats">Currently battling</div>'
        :p.hp<=0?'<div class="watchSelectionStats">Fainted — cannot switch</div>'
        :battle.pending.some(q=>q.kind==='switch'&&q.target===i)?'<div class="watchSelectionStats">Already selected to switch</div>'
        :'<button type="button" class="btn watchBattleAction" data-index-battle-switch="'+i+'">Switch into battle</button>')
@@ -7315,7 +7353,7 @@ function indexParty(){
     +'<div class="watchMeter"><div style="width:'+(p.level>=MAX_CRITTER_LEVEL?100:Math.min(100,Math.max(0,Math.round(100*(p.xp||0)/experienceToNextLevel(p)))))+'%"></div></div>'
     +'<div class="watchPartyMeta">'+(nextLevelMove(p)?'Next move: '+escapeHtml(getMove(p,nextLevelMove(p).moveId).name)+' at Lv '+nextLevelMove(p).level:'No further level-up moves assigned')+'</div>'
    +(battleIndexActive()?'<div class="watchPartyMeta">'+(battle.allySlots.includes(i)?'Currently battling':p.hp>0?'Available to switch':'Fainted')+'</div>'+(p.hp>0&&!battle.allySlots.includes(i)&&!battle.pending.some(q=>q.kind==='switch'&&q.target===i)?'<button type="button" class="btn watchBattleAction" data-index-battle-switch="'+i+'">Switch into battle</button>':''):'')
-    +'<div class="watchPartyMeta">ATK '+combatStat(p,'attack')+' · DEF '+combatStat(p,'defense')+' · S.ATK '+combatStat(p,'specialAttack')+' · S.DEF '+combatStat(p,'specialDefense')+' · SPD '+combatStat(p,'speed')+'</div>'
+    +indexCurrentStatsHTML(p,battleIndexActive())+indexBattleStagesHTML(p,i)
    +'<div class="watchPartyMeta">'+(p.moves||[]).map(id=>{const m=getMove(p,id);return escapeHtml(m.name)+' ('+(p.movePP?.[id]??m.pp)+' PP)'}).join(' · ')+'</div>'
     +abilityHTML(p)+(battleIndexActive()?'':natureHTML(p)+geneticsHTML(p)+effortValuesHTML(p)+inheritedMoveHTML(p)+partyEvolutionControls(p,i))+'</div>';
  }).join('');
@@ -7572,12 +7610,11 @@ function critterArtwork(sp){
  return artwork||'<div class="speciesSilhouette" role="img" aria-label="Artwork pending"><span>◇</span><small>ART PENDING</small></div>';
 }
 function critterStatTable(sp){
- const fields=[['hp','HP'],['attack','Attack'],['defense','Defense'],['specialAttack','Sp. Atk'],['specialDefense','Sp. Def'],['speed','Speed']];
- const stats=sp.baseStats||{};
- return '<div class="speciesStatGrid">'+fields.map(([key,label])=>{
-  const val=Number.isFinite(stats[key])?stats[key]:0;
-  return '<div class="speciesStat"><span>'+label+'</span><strong>'+val+'</strong><div class="speciesStatTrack"><i style="width:'+Math.min(100,Math.max(0,val/50*100))+'%"></i></div></div>';
- }).join('')+'</div>';
+ const info=indexSpeciesStatSnapshot(sp),scale=STAT_FORMULA_VERSION===2?180:50;
+ return '<div class="speciesStatGrid">'+info.rows.map(({label,value})=>{
+  const width=value===null?0:Math.min(100,Math.max(0,value/scale*100));
+  return '<div class="speciesStat"><span>'+label+'</span><strong>'+(value??'—')+'</strong><div class="speciesStatTrack"><i style="width:'+width+'%"></i></div></div>';
+ }).join('')+'</div><div class="watchPartyMeta"><strong>Base stat total: '+(info.total??'Unavailable')+'</strong> · '+(STAT_FORMULA_VERSION===2?'Species constants, not individual level-one stats.':'Current legacy catalog; rebalanced base stats activate later.')+'</div>';
 }
 function collectionSpeciesHistory(id){
  const c=collectionData(),seen=c.seen[id],caught=c.caught[id];
@@ -7622,7 +7659,7 @@ function indexCritters(){
    +'<h3>'+escapeHtml(selection.name)+'</h3><p>'+selection.types.map(escapeHtml).join(' / ')+'</p>'
    +'<small>'+escapeHtml(selection.role||'balanced')+' · '+(completeCritterArt(selection.art)?'Art uploaded':'Awaiting front and rear art')+'</small>'
    +'<div class="collectionStatus '+discoveryStatus(selection.speciesId)+'">'+discoveryStatus(selection.speciesId).toUpperCase()+'</div></div></div>'
-    +abilityHTML(selection)+'<div class="watchSectionTitle">Level 1 base stats</div>'+critterStatTable(selection)
+    +abilityHTML(selection)+'<div class="watchSectionTitle">Species base stats</div>'+critterStatTable(selection)
    +'<div class="watchPartyMeta">Training reward: '+escapeHtml(effortYieldHTML(selection)||'None')+' EV per eligible participant</div>'
    +collectionSpeciesHistory(selection.speciesId)
    +'<div class="watchSectionTitle">Where to find it</div><ul class="speciesHabitats">'+locations+'</ul>'
