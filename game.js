@@ -6670,7 +6670,7 @@ function statDamageRatio(attacker,defender,offenseKey,defenseKey){
 }
 function combatSpeed(side,index){
  const actor=getCombatant(side,index);
- return actor?combatStat(actor,'speed')*statFactor(side,index,'speed'):0;
+ return actor&&actor.hp>0?Math.max(1,Math.floor(combatStat(actor,'speed')*statFactor(side,index,'speed'))):0;
 }
 function refreshSpeciesMetadata(p){
  if(!p||isEgg(p))return p;
@@ -6860,7 +6860,7 @@ function fastTravelToCenter(id){
 }
 
 function indexSettings(){
- return '<div class="watchSectionTitle">Game settings · v2.06</div>'
+ return '<div class="watchSectionTitle">Game settings · v2.07</div>'
    +''
   +'<div class="watchToolCard watchSettingsCard"><strong>Save game</strong><p>Save your adventure, party, inventory, and progress.</p><button type="button" class="btn primary" id="settingsSaveGame">Save Game</button></div>'
   +'<div class="watchToolCard watchSettingsCard"><strong>Controls</strong><p><b>Move:</b> Touch and slide anywhere on the overworld. Hold to keep moving; release to stop.</p><p><b>Run / Walk:</b> Double-tap an empty part of the overworld to switch speed.</p><p><b>Interact:</b> Face an NPC or object and tap Interact. Tap Interact or the narrator to advance dialogue.</p><p><b>Critter Index:</b> Tap Index to open your watch.</p><p><b>Keyboard:</b> WASD or arrow keys to move, E / Enter / Space to interact, I for Index, Esc to close menus.</p></div>'
@@ -8737,7 +8737,7 @@ function trainerMoveScore(foe,move,enemyIndex,targetIndex,planned=[]){
  if(effect.id==='raise_stat')utility=stage<STAGE_LIMIT?(battle.turn<=3?9:4)*tactics.setup:0;
  if(effect.id==='team_buff')utility=activeEnemies().reduce((sum,i)=>sum+((battleStages('enemy',i)[effect.stat||'attack']||0)<STAGE_LIMIT?5:0),0)*tactics.setup;
  if(effect.id==='terrain')utility=battle.terrain?.type===foe.type?0:8*tactics.setup;
- if(effect.id==='guard'||effect.id==='team_guard')utility=1; // Team order makes enemy guarding less valuable after player attacks.
+ if(effect.id==='guard'||effect.id==='team_guard')utility=1; // Retain conservative guard scoring.
  if(effect.id==='switch')utility=0;
  if(effect.id==='reveal')utility=(battleStages('ally',targetIndex).evasion||0)>0?7:0;
  if(planned.some(a=>a.move.effect?.id===effect.id&&['terrain','team_buff','team_guard'].includes(effect.id)))utility*=.25;
@@ -8754,7 +8754,10 @@ function trainerMoveScore(foe,move,enemyIndex,targetIndex,planned=[]){
     const category=effect.stat==='attack'?'physical':'special';
     const compatible=foe.moves?.some(id=>{const m=validMove(id);return m?.category===category&&m.target==='enemy'&&(foe.movePP?.[id]||0)>0;});
     utility=compatible&&stage<2&&hpRatio>.65?24:0;
-   }else if(effect.id==='raise_stat'&&effect.stat==='speed')utility=0; // Existing 1v1 team turns are player-first.
+   }else if(effect.id==='raise_stat'&&effect.stat==='speed'){
+     const rival=battle.allySlots?.[0]??0;
+     utility=stage<2&&hpRatio>.65&&combatSpeed('enemy',enemyIndex)<combatSpeed('ally',rival)?22:0;
+    }
    else utility*=.3;
   }
  }
@@ -8766,7 +8769,7 @@ function trainerMoveScore(foe,move,enemyIndex,targetIndex,planned=[]){
    utility=!target.status&&hpRatio>.24&&foeRatio>.18?(persistent?40:30):0;
   }
   if(effect.id==='lower_stat'){
-   const useful=['defense','special_defense','attack','special_attack','accuracy','evasion'].includes(effect.stat);
+   const useful=['defense','special_defense','attack','special_attack','accuracy','evasion','speed'].includes(effect.stat);
    utility=useful&&stage>-2&&hpRatio>.3&&foeRatio>.25?(move.category==='status'?24:17):0;
   }
   if(effect.id==='terrain'){
@@ -8789,6 +8792,7 @@ function trainerMoveScore(foe,move,enemyIndex,targetIndex,planned=[]){
    const defense=effect.stat==='defense'||effect.stat==='special_defense';
    const relevant=effect.stat==='defense'?physical>=special:effect.stat==='special_defense'?special>=physical:attacks.some(m=>m.category===(effect.stat==='attack'?'physical':effect.stat==='special_attack'?'special':'none'));
    utility=relevant&&stage<2&&ratio>.55&&opposingRatio>.45&&!canFinish?(defense?30:24):0;
+    if(effect.stat==='speed')utility=opponent&&stage<2&&ratio>.55&&!canFinish&&combatSpeed('enemy',enemyIndex)<combatSpeed('ally',battle.allySlots?.[0]??0)?22:0;
   }
   if(effect.id==='ailment')utility=!target.status&&hpRatio>.35&&ratio>.3&&!canFinish?27:0;
   if(effect.id==='lower_stat')utility=stage>-2&&hpRatio>.35&&!canFinish?12:0;
@@ -8834,7 +8838,20 @@ function chooseTrainerAction(enemyIndex,planned=[]){
 function planEnemyTeam(){
  const choices=[];
  for(const i of activeEnemies()){const choice=chooseTrainerAction(i,choices);if(choice)choices.push(choice)}
- return choices.sort((a,b)=>(b.move.priority||0)-(a.move.priority||0)||combatSpeed('enemy',b.enemyIndex)-combatSpeed('enemy',a.enemyIndex));
+ return choices;
+}
+// Phase 16.8 — one cross-team queue, frozen at the beginning of a turn.
+// Non-move field commands resolve ahead of attacks; move priority then Speed
+// determines order. Draw a tie key once per action, never inside the comparator.
+function orderBattleActions(actions,enemyChoices,speedFor=combatSpeed,moveFor=validMove,rng=Math.random){
+ const entries=[
+  ...actions.map(action=>({side:'ally',index:action.actor,action,move:action.kind==='move'?moveFor(action.moveId):null})),
+  ...enemyChoices.map(action=>({side:'enemy',index:action.enemyIndex,action,move:action.move}))
+ ];
+ return entries.map((entry,ordinal)=>({...entry,ordinal,command:entry.side==='ally'&&entry.action.kind!=='move'?1:0,
+  priority:Number.isFinite(entry.move?.priority)?entry.move.priority:0,
+  speed:speedFor(entry.side,entry.index),tie:rng()}))
+  .sort((a,b)=>b.command-a.command||b.priority-a.priority||b.speed-a.speed||a.tie-b.tie||a.ordinal-b.ordinal);
 }
 function recentBattleLog(){
  if(!battle?.lastTurnLog?.length)return '';
@@ -8847,37 +8864,28 @@ async function resolveTeamTurn(){
  const currentBattle=battle,log=[];
  battle.phase='resolve';battle.impact='';battle.lastTarget=null;battle.lastVfx=null;
  const actions=battle.pending.slice();battle.pending=[];
- // Preserve team-turn order, but apply and narrate actions one by one.
- actions.sort((a,b)=>{
-  const ma=a.kind==='move'?validMove(a.moveId):null,mb=b.kind==='move'?validMove(b.moveId):null;
-  const pa=ma?.priority||0,pb=mb?.priority||0;
-  return pb-pa||combatSpeed('ally',b.actor)-combatSpeed('ally',a.actor);
- });
- for(const action of actions){
+ // Choose both teams' moves before resolving either team's actions.
+ const queue=orderBattleActions(actions,planEnemyTeam());
+ for(const entry of queue){
   if(battle!==currentBattle)return;
-  const before=log.length; battle.lastVfx=null;
-  // A defeated combatant cannot attack again later in the same turn.
-  performPlayerAction(action,log);
+  if(!activeAllies().length||!activeEnemies().length)break;
+  const active=entry.side==='ally'?activeAllies():activeEnemies();
+  if(!active.includes(entry.index))continue;
+  const before=log.length;battle.lastVfx=null;
+  if(entry.side==='ally')performPlayerAction(entry.action,log);
+  else{
+   const {enemyIndex,move,target}=entry.action;
+   performMove(battle.enemies[enemyIndex],move,'enemy',enemyIndex,target,log);
+  }
   if(battle!==currentBattle)return; // capture ended battle
-   const fx=battle.lastVfx;
-   await narrateCombatEvents(log.slice(before),fx);
-   if(battle!==currentBattle)return;
+  const fx=battle.lastVfx;
+  await narrateCombatEvents(log.slice(before),fx);
+  if(battle!==currentBattle)return;
  }
  if(battle!==currentBattle)return;
  if(!s.party.some(p=>!isEgg(p)&&p.hp>0)&&battle.paragon)return blackout();
  if(!s.party.some(p=>!isEgg(p)&&p.hp>0)&&(battle.eclipseHQ||battle.eclipseOperation||battle.postgameRival))return blackout();
  if(!battle.enemies.some(p=>p.hp>0))return endBattle(true,log.join(' ')+' Victory!',true);
- const enemyChoices=planEnemyTeam();
- for(const {enemyIndex,move,target} of enemyChoices){
-  if(battle!==currentBattle)return;
-  const foe=battle.enemies[enemyIndex];
-  if(!foe||foe.hp<=0||!activeAllies().length)continue;
-  const before=log.length;battle.lastVfx=null;
-  performMove(foe,move,'enemy',enemyIndex,target,log);
-  if(battle!==currentBattle)return;
-  const fx=battle.lastVfx;
-  await narrateCombatEvents(log.slice(before),fx);
- }
  if(battle!==currentBattle)return;
  const beforeEffects=log.length;
  endOfTeamTurn(log);
