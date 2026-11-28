@@ -1974,3 +1974,35 @@ test('Phase 16.5 scaled stats use IVs without double-counting legacy genetics',(
  assert.match(game,/newborn\.individualValues=\{\.\.\.normalizeIndividualValues\(e\)\}/);
  assert.equal((game.match(/individualValues:p\.individualValues\?\?null/g)||[]).length,2);
 });
+
+test('Phase 16.6 all 209 species grant 1–3 EVs in a valid stat',()=>{
+ const ctx=extract('const STAT_FORMULA_VERSION=','function defendTypes(',{speciesFor:()=>null,isEgg:p=>!!p?.isEgg});
+ assert.equal(vm.runInContext('SPECIES_EFFORT_YIELDS.size',ctx),species.length);
+ for(const p of species){
+  const y=ctx.effortYieldFor(p);
+  assert.equal(Object.keys(y).length,1);
+  assert.ok(['hp','attack','defense','specialAttack','specialDefense','speed'].includes(Object.keys(y)[0]));
+  assert.ok(ctx.effortTotal(y)>=1&&ctx.effortTotal(y)<=3);
+ }
+ assert.equal(ctx.effortTotal(ctx.effortYieldFor({speciesId:'unknown'})),0);
+});
+test('Phase 16.6 EV gain clamps each stat and the combined total, including partial rewards',()=>{
+ const ctx=extract('const STAT_FORMULA_VERSION=','function defendTypes(',{speciesFor:()=>null,isEgg:p=>!!p?.isEgg});
+ const p={effortValues:{hp:251,attack:252,speed:5}};
+ const gain=ctx.grantEffortValues(p,{hp:3,defense:3});
+ assert.equal(gain.hp,1);assert.equal(gain.defense,1);assert.equal(ctx.effortTotal(p.effortValues),510);
+ assert.equal(ctx.effortTotal(ctx.grantEffortValues(p,{speed:3})),0);
+ assert.equal(ctx.effortTotal(ctx.normalizeEffortValues({effortValues:{hp:999,attack:999,defense:999}})),510);
+ assert.equal(ctx.effortTotal(ctx.normalizeEffortValues({})),0);
+ assert.equal(ctx.effortTotal(ctx.grantEffortValues({isEgg:true},{hp:3})),0);
+});
+test('Phase 16.6 rewards are once per defeated foe and only living participants earn EVs',()=>{
+ const stats=extract('const STAT_FORMULA_VERSION=','function defendTypes(',{speciesFor:()=>null,isEgg:p=>!!p?.isEgg});
+ const state={party:[{hp:20,name:'A'},{hp:20,name:'B'},{hp:0,name:'Fainted'},{hp:20,name:'Bench'},{hp:20,isEgg:true}]};
+ const battle={participants:[0,1,2,3,4],effortParticipants:{0:[0,0,1,2,4],1:[1,3]},enemies:[{...species[0],hp:0,level:5},{...species[1],hp:0,level:10}]};
+ let xp=0;
+ const ctx=extract('function defeatFoe(','// One effect executor',{battle,s:state,isEgg:p=>!!p?.isEgg,awardExperience:()=>{xp++;return []},effortYieldFor:stats.effortYieldFor,grantEffortValues:stats.grantEffortValues,effortTotal:stats.effortTotal});
+ ctx.defeatFoe(0,[]);ctx.defeatFoe(0,[]);ctx.defeatFoe(1,[]);
+ assert.equal(xp,8);assert.equal(state.party[0].effortValues.specialAttack,1);assert.equal(state.party[1].effortValues.specialAttack,3);
+ assert.equal(state.party[2].effortValues,undefined);assert.equal(state.party[3].effortValues.specialAttack,2);assert.equal(state.party[4].effortValues,undefined);
+});
