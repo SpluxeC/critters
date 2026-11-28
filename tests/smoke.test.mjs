@@ -2006,3 +2006,52 @@ test('Phase 16.6 rewards are once per defeated foe and only living participants 
  assert.equal(xp,8);assert.equal(state.party[0].effortValues.specialAttack,1);assert.equal(state.party[1].effortValues.specialAttack,3);
  assert.equal(state.party[2].effortValues,undefined);assert.equal(state.party[3].effortValues.specialAttack,2);assert.equal(state.party[4].effortValues,undefined);
 });
+
+test('Phase 16.7 all six vitamins and tonics modify only their intended training stat',()=>{
+ const ctx=extract('const STAT_FORMULA_VERSION=','function defendTypes(',{speciesFor:()=>null,isEgg:p=>!!p?.isEgg});
+ const items=vm.runInContext('TRAINING_ITEMS',ctx);
+ assert.equal(Object.keys(items).length,12);
+ for(const [name,item] of Object.entries(items)){
+  const p={hp:20,maxHp:30,nature:'hardy',individualValues:{hp:31},effortValues:{[item.stat]:15}};
+  assert.equal(ctx.trainingItemChange(p,name),item.delta);
+  assert.equal(ctx.applyTrainingItem(p,name),item.delta);
+  assert.equal(p.effortValues[item.stat],15+item.delta);
+  assert.equal(ctx.effortTotal(p.effortValues),15+item.delta);
+  assert.equal(p.hp,20);assert.equal(p.nature,'hardy');assert.equal(p.individualValues.hp,31);
+  assert.equal(ctx.effortTotal(ctx.effortValuesFor(JSON.parse(JSON.stringify(p)))),15+item.delta);
+ }
+ assert.equal(ctx.trainingItemChange({isEgg:true},'Vitality Vitamin'),0);
+ assert.equal(ctx.trainingItemChange({},'HP Tonic'),0);
+ assert.equal(ctx.trainingItemChange({},'__proto__'),0);
+});
+test('Phase 16.7 vitamins respect both EV limits and tonics free capacity without underflow',()=>{
+ const ctx=extract('const STAT_FORMULA_VERSION=','function defendTypes(',{speciesFor:()=>null,isEgg:p=>!!p?.isEgg});
+ const p={effortValues:{hp:250,attack:252,speed:7}};
+ assert.equal(ctx.applyTrainingItem(p,'Vitality Vitamin'),1);
+ assert.equal(ctx.applyTrainingItem(p,'Swift Vitamin'),0);
+ assert.equal(ctx.applyTrainingItem(p,'Speed Tonic'),-7);
+ assert.equal(ctx.applyTrainingItem(p,'Speed Tonic'),0);
+ assert.equal(ctx.applyTrainingItem(p,'Vitality Vitamin'),1);
+ assert.equal(ctx.applyTrainingItem(p,'Vitality Vitamin'),0);
+ assert.equal(ctx.applyTrainingItem(p,'Swift Vitamin'),6);
+ assert.equal(ctx.effortTotal(p.effortValues),510);
+});
+test('Phase 16.7 field training consumes one item only on a real modification and saves',()=>{
+ let saves=0;
+ const state={party:[{name:'Test',hp:10,maxHp:20,effortValues:{hp:250}},{isEgg:true}],inventory:{'Vitality Vitamin':2,'HP Tonic':1}};
+ const ctx=extract('const STAT_FORMULA_VERSION=','function defendTypes(',{speciesFor:()=>null,isEgg:p=>!!p?.isEgg,s:state,battle:null,EVOLUTION_STONES:{},save:()=>{saves++},indexNotice:()=>{}});
+ vm.runInContext(game.slice(game.indexOf('let fieldBagItem='),game.indexOf('function fieldBagUI(')),ctx);
+ assert.equal(ctx.fieldBagItemUsable('Vitality Vitamin'),true);
+ assert.equal(ctx.useFieldBagItem('Vitality Vitamin',1),false);
+ assert.equal(ctx.useFieldBagItem('Vitality Vitamin',0),true);
+ assert.equal(state.party[0].effortValues.hp,252);
+ assert.equal(state.inventory['Vitality Vitamin'],1);
+ assert.equal(ctx.useFieldBagItem('Vitality Vitamin',0),false);
+ assert.equal(ctx.fieldBagItemUsable('Vitality Vitamin'),false);
+ ctx.battle={};assert.equal(ctx.useFieldBagItem('HP Tonic',0),false);
+ ctx.battle=null;assert.equal(ctx.useFieldBagItem('HP Tonic',0),true);
+ assert.equal(state.party[0].effortValues.hp,242);
+ assert.equal(state.inventory['HP Tonic'],0);assert.equal(saves,2);
+ assert.match(game,/section\('Training vitamins'/);
+ assert.match(game,/section\('Training tonics'/);
+});
