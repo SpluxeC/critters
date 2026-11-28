@@ -2008,7 +2008,7 @@ function critter(type,level=5){
  const starterType=Object.entries(STARTER_SPECIES_IDS).find(([,id])=>id===type)?.[0];
  const primary=spec?.types?.[0]||starterType||type;
  const hp=spec?.baseStats?.hp?Math.max(1,spec.baseStats.hp+(level-1)*4):20+level*4;
- const p={type:primary,types:spec?.types||[primary],speciesId:spec?.speciesId||(starterType?type:null),name:spec?.name||(starterType?starterType+' Starter':primary),baseStats:spec?.baseStats||null,level,hp,maxHp:hp,xp:0,status:'',moves:[],movePP:{},nature:rollNature()};
+ const p={type:primary,types:spec?.types||[primary],speciesId:spec?.speciesId||(starterType?type:null),name:spec?.name||(starterType?starterType+' Starter':primary),baseStats:spec?.baseStats||null,level,hp,maxHp:hp,xp:0,status:'',moves:[],movePP:{},nature:rollNature(),individualValues:rollIndividualValues()};
  const created=refreshSpeciesMetadata(p);
  if(STAT_FORMULA_VERSION===2)created.hp=created.maxHp=combatStat(created,'hp');
  return normalizeMoves(created);
@@ -2065,8 +2065,8 @@ function migrate(){
  ensureMapDiscovery();
  s.x=Number.isFinite(s.x)?s.x:17;s.y=Number.isFinite(s.y)?s.y:16;s.face=['up','down','left','right'].includes(s.face)?s.face:'down';
  if(!Array.isArray(s.party))s.party=s.starter?[critter(starterSpeciesId(s.starter),5)]:[];
- s.party=s.party.map(p=>isEgg(p)?eggPartyEntry(p.egg):normalizeMoves(refreshSpeciesMetadata({...critter(p.speciesId||p.type||'Rock',p.level||5),...p,nature:p.nature??'hardy',level:Math.min(MAX_CRITTER_LEVEL,Math.max(1,Math.floor(Number(p.level)||1))),xp:Number(p.level)>=MAX_CRITTER_LEVEL?0:p.xp,maxHp:p.maxHp||36,hp:typeof p.hp==='number'?p.hp:36}))); 
- if(!Array.isArray(s.storage))s.storage=[];s.storage=s.storage.map(p=>normalizeMoves(refreshSpeciesMetadata({...critter(p.speciesId||p.type||'Grass',p.level||3),...p,nature:p.nature??'hardy',level:Math.min(MAX_CRITTER_LEVEL,Math.max(1,Math.floor(Number(p.level)||1))),xp:Number(p.level)>=MAX_CRITTER_LEVEL?0:p.xp})));
+ s.party=s.party.map(p=>isEgg(p)?eggPartyEntry(p.egg):normalizeMoves(refreshSpeciesMetadata({...critter(p.speciesId||p.type||'Rock',p.level||5),...p,nature:p.nature??'hardy',individualValues:p.individualValues??null,level:Math.min(MAX_CRITTER_LEVEL,Math.max(1,Math.floor(Number(p.level)||1))),xp:Number(p.level)>=MAX_CRITTER_LEVEL?0:p.xp,maxHp:p.maxHp||36,hp:typeof p.hp==='number'?p.hp:36}))); 
+ if(!Array.isArray(s.storage))s.storage=[];s.storage=s.storage.map(p=>normalizeMoves(refreshSpeciesMetadata({...critter(p.speciesId||p.type||'Grass',p.level||3),...p,nature:p.nature??'hardy',individualValues:p.individualValues??null,level:Math.min(MAX_CRITTER_LEVEL,Math.max(1,Math.floor(Number(p.level)||1))),xp:Number(p.level)>=MAX_CRITTER_LEVEL?0:p.xp})));
  // Preserve excess Critters from older saves instead of silently dropping them.
  if(s.party.length>PARTY_LIMIT)s.storage.push(...s.party.splice(PARTY_LIMIT));
  s.wildStepsSinceEncounter=Number.isInteger(s.wildStepsSinceEncounter)?Math.max(0,Math.min(100,s.wildStepsSinceEncounter)):4;
@@ -6144,7 +6144,7 @@ function advanceFarmBreeding(){
   if(!Number.isFinite(pair.required)||pair.required<1)continue;
   pair.progress=Math.min(pair.required,(Number(pair.progress)||0)+1);
   if(pair.progress>=pair.required){
-   pair.egg={speciesId:pair.speciesId,rarity:pair.rarity,parents:pair.parents.map(p=>JSON.parse(JSON.stringify(p))),progress:0,nature:rollNature()};
+   pair.egg={speciesId:pair.speciesId,rarity:pair.rarity,parents:pair.parents.map(p=>JSON.parse(JSON.stringify(p))),progress:0,nature:rollNature(),individualValues:inheritIndividualValues(pair.parents)};
    normalizeEggGenetics(pair.egg);normalizeEggGender(pair.egg);normalizeEggMove(pair.egg);
    completed=true;notifyWorld('An egg is ready to collect at your farm!');
   }
@@ -6155,6 +6155,7 @@ function advanceFarmBreeding(){
 const HATCH_STEPS={common:5000,uncommon:7500,rare:10000,'very rare':15000};
 function isEgg(p){return p?.isEgg===true&&!!p.egg}
 function normalizeEggGenetics(e){
+ normalizeIndividualValues(e); // Legacy eggs migrate deterministically before any missing legacy bonus is generated.
  if(!e.genetics)e.genetics=inheritGenetics(e.parents);
  e.genetics=Object.fromEntries(COMBAT_STAT_NAMES.map(k=>[k,geneticValue(e.genetics[k])]));return {...e.genetics};
 }
@@ -6198,7 +6199,7 @@ function hatchEgg(from,i){
  const home=farmSlots(),e=party?(isEgg(s.party[i])?s.party[i].egg:null):home.incubators[i];
  if(!eggReady(e)||!speciesRegistry.has(e.speciesId))return null;
  const newborn=critter(e.speciesId,1);
- newborn.gender=normalizeEggGender(e);newborn.genetics=normalizeEggGenetics(e);newborn.nature=normalizeNature(e);newborn.hp=newborn.maxHp=combatStat(newborn,'hp');
+ newborn.gender=normalizeEggGender(e);newborn.genetics=normalizeEggGenetics(e);newborn.nature=normalizeNature(e);newborn.individualValues={...normalizeIndividualValues(e)};newborn.hp=newborn.maxHp=combatStat(newborn,'hp');
  newborn.breedingParents=e.parents||[];
  newborn.inheritedMoveId=normalizeEggMove(e);normalizeMoves(newborn);
  if(party)s.party[i]=newborn;else{home.incubators[i]=null;s.storage.push(newborn)}
@@ -6477,8 +6478,49 @@ function recalculateCritterHP(p,version=STAT_FORMULA_VERSION,proportional=false,
 // Genetics remain separate from species base stats and survive evolution.
 const GENETIC_CAP=10;
 function geneticValue(value){return Math.max(0,Math.min(GENETIC_CAP,Math.round(Number(value)||0)))}
+// Phase 16.5: six permanent IVs. Legacy 0–10% genetics remain in saves
+// for the old combat engine; the scaled formula uses IVs instead, never both.
+const INDIVIDUAL_VALUE_MAX=31;
+const INHERITED_IV_COUNT=3;
+function randomStatIndex(size,rng=Math.random){
+ const roll=rng();
+ return Math.min(size-1,Math.max(0,Math.floor((Number.isFinite(roll)?roll:0)*size)));
+}
+function rollIndividualValues(rng=Math.random){
+ return Object.fromEntries(COMBAT_STAT_NAMES.map(key=>[key,randomStatIndex(INDIVIDUAL_VALUE_MAX+1,rng)]));
+}
+function legacyGeneticIV(value){
+ // Median-like baseline for pre-IV Critters; prior breeding bonuses
+ // retain a monotonic advantage, with the strongest reaching 31.
+ const bonus=Number.isFinite(value)?geneticValue(value):0;
+ return Math.round(15+(INDIVIDUAL_VALUE_MAX-15)*bonus/GENETIC_CAP);
+}
+function individualValuesFor(record){
+ const raw=record?.individualValues;
+ const source=raw&&typeof raw==='object'&&!Array.isArray(raw)?raw:{};
+ return Object.fromEntries(COMBAT_STAT_NAMES.map(key=>[key,boundedStatInteger(source[key],0,INDIVIDUAL_VALUE_MAX,legacyGeneticIV(record?.genetics?.[key]))]));
+}
+function normalizeIndividualValues(record){
+ if(!record||typeof record!=='object')return individualValuesFor(null);
+ record.individualValues=individualValuesFor(record);
+ return record.individualValues;
+}
+function inheritIndividualValues(parents,rng=Math.random){
+ const values=rollIndividualValues(rng);
+ const [a,b]=Array.isArray(parents)?parents:[];
+ if(!a||!b)return values;
+ const sources=[individualValuesFor(a),individualValuesFor(b)],remaining=COMBAT_STAT_NAMES.slice();
+ // Choose three distinct stats without replacement. Each uses one of
+ // the two parents' values; the other three retain independent random rolls.
+ for(let i=0;i<INHERITED_IV_COUNT;i++){
+  const key=remaining.splice(randomStatIndex(remaining.length,rng),1)[0];
+  values[key]=sources[randomStatIndex(2,rng)][key];
+ }
+ return values;
+}
 function normalizeGenetics(p){
  if(!p||isEgg(p))return p;
+ normalizeIndividualValues(p);
  p.genetics=Object.fromEntries(COMBAT_STAT_NAMES.map(k=>[k,geneticValue(p.genetics?.[k])]));return p;
 }
 function inheritGenetics(parents,rng=Math.random){
@@ -6492,7 +6534,10 @@ function inheritGenetics(parents,rng=Math.random){
 function geneticsHTML(p){
  if(!p||isEgg(p))return '';
  const labels={hp:'HP',attack:'ATK',defense:'DEF',specialAttack:'S.ATK',specialDefense:'S.DEF',speed:'SPD'};
- return '<div class="geneticsStats"><strong>Genetics · max +10% each</strong><div>'+COMBAT_STAT_NAMES.map(k=>'<span>'+labels[k]+' <b>+'+geneticValue(p.genetics?.[k])+'%</b></span>').join('')+'</div></div>';
+ const ivs=individualValuesFor(p),total=COMBAT_STAT_NAMES.reduce((sum,key)=>sum+ivs[key],0);
+ const pending=STAT_FORMULA_VERSION===2?'':' <small>(effects pending stat overhaul)</small>';
+ const legacy=STAT_FORMULA_VERSION===2?'':'<div class="geneticsStats"><strong>Current legacy genetics · max +10% each</strong><div>'+COMBAT_STAT_NAMES.map(k=>'<span>'+labels[k]+' <b>+'+geneticValue(p.genetics?.[k])+'%</b></span>').join('')+'</div></div>';
+ return '<div class="geneticsStats"><strong>Individual Values · '+total+' / 186</strong>'+pending+'<div>'+COMBAT_STAT_NAMES.map(k=>'<span>'+labels[k]+' <b>'+ivs[k]+' / 31</b></span>').join('')+'</div></div>'+legacy;
 }
 function combatStat(p,key,version=STAT_FORMULA_VERSION){
  if(version===2)return scaledCombatStat(p,key,statProfile(p,version));
@@ -6719,7 +6764,7 @@ function fastTravelToCenter(id){
 }
 
 function indexSettings(){
- return '<div class="watchSectionTitle">Game settings · v2.03</div>'
+ return '<div class="watchSectionTitle">Game settings · v2.04</div>'
    +''
   +'<div class="watchToolCard watchSettingsCard"><strong>Save game</strong><p>Save your adventure, party, inventory, and progress.</p><button type="button" class="btn primary" id="settingsSaveGame">Save Game</button></div>'
   +'<div class="watchToolCard watchSettingsCard"><strong>Controls</strong><p><b>Move:</b> Touch and slide anywhere on the overworld. Hold to keep moving; release to stop.</p><p><b>Run / Walk:</b> Double-tap an empty part of the overworld to switch speed.</p><p><b>Interact:</b> Face an NPC or object and tap Interact. Tap Interact or the narrator to advance dialogue.</p><p><b>Critter Index:</b> Tap Index to open your watch.</p><p><b>Keyboard:</b> WASD or arrow keys to move, E / Enter / Space to interact, I for Index, Esc to close menus.</p></div>'
