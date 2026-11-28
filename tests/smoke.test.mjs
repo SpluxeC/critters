@@ -2105,3 +2105,66 @@ test('Phase 16.8 faster opponents can prevent a queued attack; switches retarget
  assert.deepEqual(events,['plan','switch','enemy attack']);
  assert.equal(state.party[0].hp,10);assert.equal(state.party[1].hp,0);
 });
+
+test('Phase 16.9 all thirteen stat and accuracy stages have the correct multipliers',()=>{
+ const ctx=extract('const STAGE_LIMIT=','function enemySide(',{});
+ for(let stage=-6;stage<=6;stage++){
+  const standard=stage>=0?(2+stage)/2:2/(2-stage);
+  const accuracy=stage>=0?(3+stage)/3:3/(3-stage);
+  for(const key of ['attack','defense','special_attack','special_defense','speed'])assert.equal(ctx.stageMultiplier(key,stage),standard);
+  for(const key of ['accuracy','evasion'])assert.equal(ctx.stageMultiplier(key,stage),accuracy);
+ }
+ assert.equal(ctx.stageMultiplier('speed',100),4);
+ assert.equal(ctx.stageMultiplier('speed',-100),.25);
+ assert.equal(ctx.stageMultiplier('speed',NaN),1);
+});
+test('Phase 16.9 stage changes clamp at six, report actual changes and remain independent of permanent stats',()=>{
+ const p={name:'Test',hp:20,baseStats:{attack:50},effortValues:{attack:10}};
+ const battle={statStages:{ally:{},enemy:{}}},log=[];
+ const ctx=extract('const STAGE_LIMIT=','function enemySide(',{battle,getCombatant:()=>p});
+ assert.equal(ctx.changeBattleStage('ally',0,'attack',5,log),5);
+ assert.equal(ctx.changeBattleStage('ally',0,'attack',2,log),1);
+ assert.equal(ctx.changeBattleStage('ally',0,'attack',1,log),0);
+ assert.match(log.at(-1),/cannot rise further/);
+ assert.equal(ctx.statFactor('ally',0,'attack'),4);
+ assert.equal(ctx.changeBattleStage('ally',0,'attack',-20,log),-12);
+ assert.equal(ctx.statFactor('ally',0,'attack'),.25);
+ assert.equal(ctx.changeBattleStage('ally',0,'specialAttack',2,log),2);
+ assert.equal(ctx.statFactor('ally',0,'special_attack'),2);
+ assert.equal(ctx.changeBattleStage('ally',0,'hp',2,log),0);
+ assert.equal(ctx.statFactor('enemy',0,'attack'),1);
+ ctx.resetBattleStages('ally',0);assert.equal(ctx.statFactor('ally',0,'attack'),1);
+ assert.equal(p.baseStats.attack,50);assert.equal(p.effortValues.attack,10);
+ p.hp=0;assert.equal(ctx.changeBattleStage('ally',0,'attack',2,log),0);
+});
+test('Phase 16.9 accuracy and evasion cancel, clamp together and leave friendly utility reliable',()=>{
+ const battle={statStages:{ally:{0:{accuracy:0,evasion:6}},enemy:{0:{evasion:0}}}};
+ const ctx=extract('const STAGE_LIMIT=','function enemySide(',{battle});
+ const hit=()=>ctx.moveHitChance({target:'enemy',accuracy:90},'ally',0,'enemy',0);
+ assert.equal(hit(),90);
+ battle.statStages.ally[0].accuracy=2;battle.statStages.enemy[0].evasion=2;assert.equal(hit(),90);
+ battle.statStages.ally[0].accuracy=-6;battle.statStages.enemy[0].evasion=6;assert.equal(hit(),30);
+ battle.statStages.ally[0].accuracy=6;battle.statStages.enemy[0].evasion=-6;assert.equal(hit(),100);
+ battle.statStages.ally[0].accuracy=-6;
+ assert.equal(ctx.moveHitChance({target:'self',accuracy:100},'ally',0,'ally',0),100);
+ assert.equal(ctx.moveHitChance({target:'enemy',accuracy:null},'ally',0,'enemy',0),100);
+ assert.equal(ctx.moveHitChance({target:'enemy',accuracy:0},'ally',0,'enemy',0),0);
+ assert.match(game,/const hitChance=moveHitChance\(move,side,actorIndex,targetSide,targetIndex\)/);
+ assert.match(game,/const accuracy=moveHitChance\(move,'enemy',enemyIndex,'ally',allyIndex\)\/100/);
+});
+test('Phase 16.9 team buffs, reveal, switching and fainting reset only the intended stages',()=>{
+ const state={party:[{name:'A',hp:20},{name:'B',hp:20},{name:'C',hp:20}]};
+ const battle={allySlots:[0,1],enemySlots:[0],enemies:[{name:'Foe',hp:20}],statStages:{ally:{0:{speed:4},1:{speed:1},2:{attack:3}},enemy:{0:{evasion:4}}}};
+ const ctx=extract('const STAGE_LIMIT=','function performMove(',{s:state,battle,isEgg:()=>false,claimParticipant:()=>{},defeatFoe:()=>{}});
+ const log=[];
+ ctx.runMoveEffect({id:'team_buff',stat:'speed',stages:2,chance:100},'ally',0,'ally',0,log);
+ assert.equal(ctx.statFactor('ally',0,'speed'),4);
+ assert.equal(ctx.statFactor('ally',1,'speed'),2.5);
+ ctx.runMoveEffect({id:'reveal',chance:100},'ally',0,'enemy',0,log);
+ assert.equal(ctx.statFactor('enemy',0,'evasion'),1);
+ ctx.runMoveEffect({id:'switch',chance:100},'ally',0,'ally',0,log);
+ assert.equal(battle.allySlots[0],2);assert.equal(ctx.statFactor('ally',0,'speed'),1);
+ assert.equal(ctx.statFactor('ally',2,'attack'),1);assert.equal(ctx.statFactor('ally',1,'speed'),2.5);
+ state.party[1].hp=0;ctx.recordFaint('ally',1,log);assert.equal(ctx.statFactor('ally',1,'speed'),1);
+ assert.match(game,/resetBattleStages\('ally',action.actor\);resetBattleStages\('ally',to\)/);
+});
