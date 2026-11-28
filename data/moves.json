@@ -52,8 +52,12 @@
       "target": "enemy",
       "priority": 0,
       "requiredLevelGuide": 4,
-      "effect": null,
-      "description": "Releases a focused burst of elemental force."
+      "effect": {
+        "id": "ailment",
+        "name": "burn",
+        "chance": 10
+      },
+      "description": "Releases a focused burst of elemental force. Has a 10% chance to inflict burn."
     },
     {
       "id": "kindle-heart",
@@ -134,10 +138,10 @@
       "requiredLevelGuide": 19,
       "effect": {
         "id": "ailment",
-        "name": "scorch",
+        "name": "burn",
         "chance": 100
       },
-      "description": "Afflicts the target with a scorch condition."
+      "description": "Afflicts the target with a burn condition."
     },
     {
       "id": "coalguard",
@@ -175,7 +179,8 @@
         "stages": 1,
         "chance": 20
       },
-      "description": "Hits hard with a chance to weaken the target's Defense."
+      "description": "Hits hard with a chance to weaken the target's Defense. Can thaw the user when frozen.",
+      "thawsUser": true
     },
     {
       "id": "magma-whorl",
@@ -190,7 +195,7 @@
       "requiredLevelGuide": 28,
       "effect": {
         "id": "ailment",
-        "name": "scorch",
+        "name": "burn",
         "chance": 20
       },
       "description": "A strong energy attack with a small chance of a condition."
@@ -592,8 +597,12 @@
       "target": "enemy",
       "priority": 0,
       "requiredLevelGuide": 4,
-      "effect": null,
-      "description": "Releases a focused burst of elemental force."
+      "effect": {
+        "id": "ailment",
+        "name": "sleep",
+        "chance": 15
+      },
+      "description": "Releases a focused burst of elemental force. Has a 15% chance to inflict sleep."
     },
     {
       "id": "green-vigor",
@@ -1000,10 +1009,10 @@
       "requiredLevelGuide": 28,
       "effect": {
         "id": "ailment",
-        "name": "stagger",
+        "name": "flinch",
         "chance": 20
       },
-      "description": "A strong energy attack with a small chance of a condition."
+      "description": "Deals damage with a 20% chance to make the target flinch if it has not acted."
     },
     {
       "id": "seismic-ridge",
@@ -1214,10 +1223,10 @@
       "requiredLevelGuide": 19,
       "effect": {
         "id": "ailment",
-        "name": "jolt",
+        "name": "paralysis",
         "chance": 100
       },
-      "description": "Afflicts the target with a jolt condition."
+      "description": "Afflicts the target with a paralysis condition."
     },
     {
       "id": "grounding-field",
@@ -1270,7 +1279,7 @@
       "requiredLevelGuide": 28,
       "effect": {
         "id": "ailment",
-        "name": "jolt",
+        "name": "paralysis",
         "chance": 20
       },
       "description": "A strong energy attack with a small chance of a condition."
@@ -1468,8 +1477,12 @@
       "target": "enemy",
       "priority": 0,
       "requiredLevelGuide": 16,
-      "effect": null,
-      "description": "Channels a concentrated wave of elemental energy."
+      "effect": {
+        "id": "ailment",
+        "name": "freeze",
+        "chance": 10
+      },
+      "description": "Channels a concentrated wave of elemental energy. Has a 10% chance to inflict freeze."
     },
     {
       "id": "chillbind",
@@ -1484,10 +1497,10 @@
       "requiredLevelGuide": 19,
       "effect": {
         "id": "ailment",
-        "name": "chill",
+        "name": "freeze",
         "chance": 100
       },
-      "description": "Afflicts the target with a chill condition."
+      "description": "Afflicts the target with a freeze condition."
     },
     {
       "id": "permafrost-skin",
@@ -1540,7 +1553,7 @@
       "requiredLevelGuide": 28,
       "effect": {
         "id": "ailment",
-        "name": "chill",
+        "name": "freeze",
         "chance": 20
       },
       "description": "A strong energy attack with a small chance of a condition."
@@ -1754,10 +1767,10 @@
       "requiredLevelGuide": 19,
       "effect": {
         "id": "ailment",
-        "name": "disorient",
+        "name": "confusion",
         "chance": 100
       },
-      "description": "Afflicts the target with a disorient condition."
+      "description": "Afflicts the target with a confusion condition."
     },
     {
       "id": "tailwind-shroud",
@@ -1810,7 +1823,7 @@
       "requiredLevelGuide": 28,
       "effect": {
         "id": "ailment",
-        "name": "disorient",
+        "name": "confusion",
         "chance": 20
       },
       "description": "A strong energy attack with a small chance of a condition."
@@ -2738,8 +2751,12 @@
       "target": "enemy",
       "priority": 0,
       "requiredLevelGuide": 1,
-      "effect": null,
-      "description": "A quick close-range strike powered by the user's own momentum."
+      "effect": {
+        "id": "ailment",
+        "name": "poison",
+        "chance": 20
+      },
+      "description": "A quick close-range strike powered by the user's own momentum. Has a 20% chance to inflict poison."
     },
     {
       "id": "mire-spray",
@@ -2939,8 +2956,12 @@
       "target": "enemy",
       "priority": 0,
       "requiredLevelGuide": 37,
-      "effect": null,
-      "description": "A powerful elemental strike with a narrow opening."
+      "effect": {
+        "id": "ailment",
+        "name": "toxic",
+        "chance": 20
+      },
+      "description": "A powerful elemental strike with a narrow opening. Has a 20% chance to inflict bad poison."
     },
     {
       "id": "viral-surge",
@@ -3628,8 +3649,12 @@
       "target": "enemy",
       "priority": 0,
       "requiredLevelGuide": 16,
-      "effect": null,
-      "description": "Channels a concentrated wave of elemental energy."
+      "effect": {
+        "id": "ailment",
+        "name": "sleep",
+        "chance": 20
+      },
+      "description": "Channels a concentrated wave of elemental energy. Has a 20% chance to inflict sleep."
     },
     {
       "id": "confound",
@@ -3644,10 +3669,10 @@
       "requiredLevelGuide": 19,
       "effect": {
         "id": "ailment",
-        "name": "confuse",
+        "name": "confusion",
         "chance": 100
       },
-      "description": "Afflicts the target with a confuse condition."
+      "description": "Afflicts the target with a confusion condition."
     },
     {
       "id": "thoughtwall",
@@ -3700,7 +3725,7 @@
       "requiredLevelGuide": 28,
       "effect": {
         "id": "ailment",
-        "name": "confuse",
+        "name": "confusion",
         "chance": 20
       },
       "description": "A strong energy attack with a small chance of a condition."
@@ -3884,8 +3909,12 @@
       "target": "enemy",
       "priority": 0,
       "requiredLevelGuide": 13,
-      "effect": null,
-      "description": "A sharp, reliable physical attack with increased force."
+      "effect": {
+        "id": "ailment",
+        "name": "flinch",
+        "chance": 20
+      },
+      "description": "A sharp, reliable physical attack with increased force. Has a 20% chance to inflict flinch before the target acts."
     },
     {
       "id": "force-palm",
@@ -3970,10 +3999,10 @@
       "requiredLevelGuide": 28,
       "effect": {
         "id": "ailment",
-        "name": "stagger",
+        "name": "flinch",
         "chance": 20
       },
-      "description": "A strong energy attack with a small chance of a condition."
+      "description": "Deals damage with a 20% chance to make the target flinch if it has not acted."
     },
     {
       "id": "challenge-ring",
@@ -4574,7 +4603,8 @@
       "priority": 0,
       "requiredLevelGuide": 16,
       "effect": null,
-      "description": "Echo Bark delivers a normal-type attack with controlled force."
+      "description": "Echo Bark delivers a normal-type attack with controlled force. Can be used while asleep.",
+      "usableWhileAsleep": true
     },
     {
       "id": "sidestep",
@@ -4653,8 +4683,12 @@
       "target": "enemy",
       "priority": 0,
       "requiredLevelGuide": 33,
-      "effect": null,
-      "description": "Heavy Tackle delivers a normal-type attack with controlled force."
+      "effect": {
+        "id": "ailment",
+        "name": "flinch",
+        "chance": 30
+      },
+      "description": "Heavy Tackle delivers a normal-type attack with controlled force. Has a 30% chance to inflict flinch before the target acts."
     },
     {
       "id": "rally-breath",
@@ -4699,8 +4733,12 @@
       "target": "enemy",
       "priority": 0,
       "requiredLevelGuide": 42,
-      "effect": null,
-      "description": "Resonant Call delivers a normal-type attack with heavy force."
+      "effect": {
+        "id": "ailment",
+        "name": "infatuation",
+        "chance": 20
+      },
+      "description": "Resonant Call delivers a normal-type attack with heavy force. Has a 20% chance to inflict infatuation on an opposite-gender target."
     },
     {
       "id": "focus-stance",
