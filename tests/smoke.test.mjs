@@ -1251,7 +1251,7 @@ test('Phase 13.3 Warden Veyra uses valid mixed-type defensive loadouts',()=>{
 test('Phase 13.3 defensive AI prefers early defense and injured recovery without full-HP healing',()=>{
  const foe={hp:100,maxHp:100,movePP:{guard:10,heal:5}},stages={defense:0};
  const ctx=extract('function trainerTactics(','function chooseTrainerAction(',{
-  battle:{id:'paragon-1',turn:1,enemies:[foe]},s:{party:[]},abilityBlocksStatus:()=>false,STAGE_LIMIT:6,battleStages:()=>stages
+  battle:{id:'paragon-1',turn:1,enemies:[foe]},s:{party:[]},abilityBlocksStatus:()=>false,canInflictStatus:p=>!p.status,MAJOR_STATUS_NAMES:{poison:'Poison',freeze:'Freeze'},canonicalStatus:k=>k==='chill'?'freeze':k,majorStatus:p=>p.status||'',volatileState:()=>({}),VOLATILE_STATUS_NAMES:{},STAGE_LIMIT:6,battleStages:()=>stages
  });
  const guard={id:'guard',target:'self',category:'status',effect:{id:'raise_stat',stat:'defense',chance:100}};
  const heal={id:'heal',target:'self',category:'status',effect:{id:'heal',fraction:.5,chance:100}};
@@ -1290,7 +1290,7 @@ test('Phase 13.4 offensive AI rewards finishing blows and avoids wasted setup an
  const speed={id:'speed',target:'self',category:'status',effect:{id:'raise_stat',stat:'speed'}};
  const burst={id:'burst',target:'enemy',category:'physical',power:50,effect:{id:'recharge'}};
  const recoil={id:'recoil',target:'enemy',category:'physical',power:50,effect:{id:'recoil',fraction:.2}};
- const ctx=extract('function trainerTactics(','function chooseTrainerAction(',{battle:{id:'paragon-2',turn:1,enemies:[foe]},s:{party:[target]},combatSpeed:side=>side==='enemy'?foe.speed??50:target.speed??50,abilityBlocksStatus:()=>false,STAGE_LIMIT:6,battleStages:()=>stages,validMove:id=>id==='strike'?attack:null,predictedMoveDamage:()=>30});
+ const ctx=extract('function trainerTactics(','function chooseTrainerAction(',{battle:{id:'paragon-2',turn:1,enemies:[foe]},s:{party:[target]},combatSpeed:side=>side==='enemy'?foe.speed??50:target.speed??50,abilityBlocksStatus:()=>false,canInflictStatus:p=>!p.status,MAJOR_STATUS_NAMES:{poison:'Poison',freeze:'Freeze'},canonicalStatus:k=>k==='chill'?'freeze':k,majorStatus:p=>p.status||'',volatileState:()=>({}),VOLATILE_STATUS_NAMES:{},STAGE_LIMIT:6,battleStages:()=>stages,validMove:id=>id==='strike'?attack:null,predictedMoveDamage:()=>30});
  const score=m=>ctx.trainerMoveScore(foe,m,0,0);
  assert.ok(score(attack)>score(burst));assert.ok(score(boost)>0);assert.ok(score(speed)<0);
  foe.speed=30;target.speed=50;assert.ok(score(speed)>0);foe.speed=50;
@@ -1330,7 +1330,7 @@ test('Phase 13.5 control AI avoids redundant conditions and terrain',()=>{
  const terrain={id:'terrain',target:'field',category:'status',effect:{id:'terrain'}};
  const lower={id:'lower',target:'enemy',category:'status',effect:{id:'lower_stat',stat:'defense'}};
  const battle={id:'paragon-3',turn:1,enemies:[foe],allySlots:[0]};
- const ctx=extract('function trainerTactics(','function chooseTrainerAction(',{battle,s:{party:[target]},abilityBlocksStatus:()=>false,STAGE_LIMIT:6,battleStages:()=>stages,validMove:id=>id==='strike'?attack:null,predictedMoveDamage:()=>30});
+ const ctx=extract('function trainerTactics(','function chooseTrainerAction(',{battle,s:{party:[target]},abilityBlocksStatus:()=>false,canInflictStatus:p=>!p.status,MAJOR_STATUS_NAMES:{poison:'Poison',freeze:'Freeze'},canonicalStatus:k=>k==='chill'?'freeze':k,majorStatus:p=>p.status||'',volatileState:()=>({}),VOLATILE_STATUS_NAMES:{},STAGE_LIMIT:6,battleStages:()=>stages,validMove:id=>id==='strike'?attack:null,predictedMoveDamage:()=>30});
  const score=m=>ctx.trainerMoveScore(foe,m,0,0);
  assert.ok(score(status)>score(attack));target.status='poison';assert.ok(score(status)<0);
  assert.ok(score(terrain)>0);battle.terrain={type:'Venom',turns:3};assert.ok(score(terrain)<0);
@@ -1360,7 +1360,7 @@ test('Phase 13.6 adaptive AI chooses defense, recovery or finishing pressure by 
  const heal={id:'heal',target:'self',category:'status',effect:{id:'heal',fraction:.5}};
  const defense={id:'defense',target:'self',category:'status',effect:{id:'raise_stat',stat:'defense'}};
  const status={id:'status',target:'enemy',category:'status',effect:{id:'ailment',name:'chill'}};
- const ctx=extract('function trainerTactics(','function chooseTrainerAction(',{battle:{id:'paragon-4',turn:1,enemies:[foe],allySlots:[0]},s:{party:[target]},abilityBlocksStatus:()=>false,STAGE_LIMIT:6,battleStages:()=>stages,validMove:id=>id==='strike'?attack:null,predictedMoveDamage:()=>30});
+ const ctx=extract('function trainerTactics(','function chooseTrainerAction(',{battle:{id:'paragon-4',turn:1,enemies:[foe],allySlots:[0]},s:{party:[target]},abilityBlocksStatus:()=>false,canInflictStatus:p=>!p.status,MAJOR_STATUS_NAMES:{poison:'Poison',freeze:'Freeze'},canonicalStatus:k=>k==='chill'?'freeze':k,majorStatus:p=>p.status||'',volatileState:()=>({}),VOLATILE_STATUS_NAMES:{},STAGE_LIMIT:6,battleStages:()=>stages,validMove:id=>id==='strike'?attack:null,predictedMoveDamage:()=>30});
  const score=m=>ctx.trainerMoveScore(foe,m,0,0);
  assert.ok(score(heal)<0);assert.ok(score(defense)>0);
  foe.hp=40;assert.ok(score(heal)>score(attack));
@@ -2079,7 +2079,7 @@ test('Phase 16.8 shared order uses command priority, move priority, Speed and on
 });
 test('Phase 16.8 effective Speed uses the live stat and existing speed modifier',()=>{
  const actors=[{hp:20,speed:51},{hp:0,speed:99}];
- const ctx=extract('function combatSpeed(','function refreshSpeciesMetadata(',{getCombatant:(_side,i)=>actors[i],combatStat:p=>p.speed,statFactor:()=>.8,abilitySpeedFactor:()=>1});
+ const ctx=extract('function combatSpeed(','function refreshSpeciesMetadata(',{getCombatant:(_side,i)=>actors[i],combatStat:p=>p.speed,statFactor:()=>.8,abilitySpeedFactor:()=>1,battle:null});
  assert.equal(ctx.combatSpeed('ally',0),40);
  assert.equal(ctx.combatSpeed('ally',1),0);
  assert.equal(ctx.combatSpeed('enemy',2),0);
@@ -2306,7 +2306,7 @@ test('Phase 16.12 clock stat display distinguishes temporary modifiers and handl
   indexStatSnapshot:()=>({level:100,personalEffectsActive:false,rows:[{label:'HP',value:50},{label:'Speed',value:100}]}),
   battleIndexActive:()=>true,isEgg:()=>false,battle,
   BATTLE_STAGE_LABELS:{speed:'Speed',attack:'Attack'},clampStage:n=>n||0,
-  combatStat:()=>100,stageMultiplier:(_key,n)=>n===2?2:1,abilitySpeedFactor:()=>1.1,
+  combatStat:()=>100,combatSpeed:()=>220,stageMultiplier:(_key,n)=>n===2?2:1,abilitySpeedFactor:()=>1.1,
   MAX_CRITTER_LEVEL:100,experienceToNextLevel:q=>q.level*12
  });
  assert.match(ctx.indexCurrentStatsHTML(p),/Nature, IV and EV effects activate/);
@@ -2438,4 +2438,71 @@ test('Phase 16.14 scaled stats activate in damage, potion and Index code with ca
  assert.match(game,/s\.statSchema=STAT_FORMULA_VERSION/);
  const ctx=extract('function potionHealingAmount(','function fieldBagItemUsable(',{STAT_FORMULA_VERSION:2});
  assert.equal(ctx.potionHealingAmount({maxHp:300}),60);
+});
+
+test('Phase 17 major and volatile status conditions coexist, major conditions are exclusive, type immunity works',()=>{
+ const p={name:'Test',types:['Water'],hp:100,maxHp:100,level:30,gender:'female'},a={name:'Source',types:['Normal'],hp:100,maxHp:100,level:30,gender:'male'};
+ const battle={allySlots:[0],enemySlots:[0],enemies:[a],statStages:{ally:{},enemy:{}},acted:{ally:{},enemy:{}}};
+ const ctx=extract('const STAGE_LIMIT=','function performMove(',{battle,s:{party:[p]},isEgg:q=>!!q?.isEgg,defendTypes:q=>q.types,abilityBlocksStatus:()=>false,STAT_FORMULA_VERSION:2,combatStat:()=>60,boundedStatInteger:(v,min,max,fallback)=>Number.isFinite(v)?Math.max(min,Math.min(max,Math.floor(v))):fallback,defeatFoe:()=>{}});
+ const log=[],inflict=(status,rng=()=>.5)=>ctx.inflictStatus(p,status,'ally',0,a,'enemy',0,log,rng);
+ assert.equal(inflict('scorch'),true);assert.equal(p.status,'burn');
+ assert.equal(inflict('poison'),false);
+ assert.equal(inflict('confuse'),true);assert.equal(p.status,'burn');
+ assert.equal(inflict('infatuation'),true);
+ assert.equal(ctx.statusLabel(p,'ally'),'Burn / Confusion / Infatuation');
+ ctx.resetBattleStages('enemy',0);assert.equal(ctx.volatileState('ally',0).infatuation,undefined);
+ ctx.resetBattleStages('ally',0);assert.equal(p.status,'burn');assert.equal(ctx.volatileState('ally',0).confusion,undefined);
+ ctx.cureMajorStatus(p);
+ for(const [type,status] of [['Fire','burn'],['Ice','freeze'],['Electric','paralysis'],['Venom','poison'],['Steel','toxic']]){
+  p.types=[type];assert.equal(inflict(status),false);assert.equal(p.status,'');
+ }
+ p.types=['Water'];p.gender='male';assert.equal(inflict('infatuation'),false);
+ p.gender='genderless';assert.equal(inflict('infatuation'),false);
+ assert.equal(inflict('flinch'),true);
+ assert.equal(ctx.statusPreventsMove(p,{},'ally',0,log,()=>.9),true);
+ battle.acted.ally[0]=true;assert.equal(inflict('flinch'),false);
+});
+test('Phase 17 burn, poison and toxic residual damage, sleep, freeze and confusion respect action timing',()=>{
+ const p={name:'Test',types:['Water'],hp:160,maxHp:160,level:40,gender:'female'},a={name:'Source',types:['Normal'],hp:160,maxHp:160,level:40,gender:'male'};
+ const battle={allySlots:[0],enemySlots:[0],enemies:[a],statStages:{ally:{},enemy:{}},acted:{ally:{},enemy:{}}};
+ const ctx=extract('const STAGE_LIMIT=','function performMove(',{battle,s:{party:[p]},isEgg:q=>!!q?.isEgg,defendTypes:q=>q.types,abilityBlocksStatus:()=>false,STAT_FORMULA_VERSION:2,combatStat:()=>60,boundedStatInteger:(v,min,max,fallback)=>Number.isFinite(v)?Math.max(min,Math.min(max,Math.floor(v))):fallback,defeatFoe:()=>{}});
+ const log=[],inflict=(status,rng=()=>.5)=>ctx.inflictStatus(p,status,'ally',0,a,'enemy',0,log,rng);
+ for(const status of ['burn','poison']){p.hp=160;ctx.cureMajorStatus(p);assert.equal(inflict(status),true);ctx.applyResidualStatus(p,'ally',0,log);assert.equal(p.hp,140);}
+ p.hp=160;ctx.cureMajorStatus(p);assert.equal(inflict('toxic'),true);
+ ctx.applyResidualStatus(p,'ally',0,log);assert.equal(p.hp,150);
+ ctx.applyResidualStatus(p,'ally',0,log);assert.equal(p.hp,130);
+ ctx.resetBattleStages('ally',0);ctx.applyResidualStatus(p,'ally',0,log);assert.equal(p.hp,120);
+ ctx.cureMajorStatus(p);assert.equal(inflict('sleep',()=>.99),true);assert.equal(p.statusTurns,3);
+ assert.equal(ctx.statusPreventsMove(p,{usableWhileAsleep:true},'ally',0,log,()=>.9),false);assert.equal(p.statusTurns,2);
+ assert.equal(ctx.statusPreventsMove(p,{},'ally',0,log,()=>.9),true);
+ assert.equal(ctx.statusPreventsMove(p,{},'ally',0,log,()=>.9),true);assert.equal(p.status,'');
+ assert.equal(inflict('freeze'),true);assert.equal(ctx.statusPreventsMove(p,{},'ally',0,log,()=>.99),true);
+ assert.equal(ctx.statusPreventsMove(p,{thawsUser:true},'ally',0,log,()=>.99),false);assert.equal(p.status,'');
+ assert.equal(inflict('paralysis'),true);
+ assert.equal(ctx.statusPreventsMove(p,{},'ally',0,log,()=>.24),true);
+ assert.equal(ctx.statusPreventsMove(p,{},'ally',0,log,()=>.25),false);
+ ctx.cureMajorStatus(p);assert.equal(inflict('confusion'),true);
+ const old=p.hp;assert.equal(ctx.statusPreventsMove(p,{},'ally',0,log,()=>0),true);assert.ok(p.hp<old);
+});
+test('Phase 17 major status migration and walking poison are safe, capture bonuses only apply to major conditions',()=>{
+ const ctx=extract('const STAGE_LIMIT=','function performMove(',{isEgg:q=>!!q?.isEgg});
+ const p={hp:3,maxHp:40,status:'scorch'};ctx.normalizeMajorStatus(p);assert.equal(p.status,'burn');
+ p.status='confuse';ctx.normalizeMajorStatus(p);assert.equal(p.status,'');
+ p.status='poison';const egg={isEgg:true,hp:3,status:'poison'};
+ assert.equal(ctx.applyWalkingPoison([p,egg]),true);assert.equal(p.hp,2);assert.equal(egg.hp,3);
+ ctx.applyWalkingPoison([p]);ctx.applyWalkingPoison([p]);assert.equal(p.hp,1);
+ const capture=extract('function captureChance(','function addCapturedCritter(',{}).captureChance;
+ const base=capture({hp:100,maxHp:100});
+ assert.equal(capture({hp:100,maxHp:100,status:'sleep'}),base*2);
+ assert.ok(capture({hp:100,maxHp:100,status:'burn'})>base);
+ assert.equal(capture({hp:100,maxHp:100,status:'confusion'}),base);
+ assert.equal(capture({hp:0,maxHp:100,status:'sleep'}),0);
+});
+test('Phase 17 all nine standard statuses are reachable using the existing move catalog',()=>{
+ const conditions=new Set(moves.filter(m=>m.effect?.id==='ailment').map(m=>m.effect.name));
+ for(const key of ['burn','freeze','paralysis','poison','toxic','sleep','confusion','flinch','infatuation'])assert.ok(conditions.has(key),key);
+ assert.ok(moves.some(m=>m.usableWhileAsleep));assert.ok(moves.some(m=>m.thawsUser));
+ assert.equal(moves.length,315);
+ assert.match(game,/majorStatus\(actor\)==='burn'\?0\.5:1/);
+ assert.match(game,/actor.status==='paralysis'\?\.25:1/);
 });
