@@ -7251,7 +7251,7 @@ function fastTravelToCenter(id){
 }
 
 function indexSettings(){
- return '<div class="watchSectionTitle">Game settings · v2.11</div>'
+ return '<div class="watchSectionTitle">Game settings · v2.12</div>'
    +''
   +'<div class="watchToolCard watchSettingsCard"><strong>Save game</strong><p>Save your adventure, party, inventory, and progress.</p><button type="button" class="btn primary" id="settingsSaveGame">Save Game</button></div>'
   +'<div class="watchToolCard watchSettingsCard"><strong>Controls</strong><p><b>Move:</b> Touch and slide anywhere on the overworld. Hold to keep moving; release to stop.</p><p><b>Run / Walk:</b> Double-tap an empty part of the overworld to switch speed.</p><p><b>Interact:</b> Face an NPC or object and tap Interact. Tap Interact or the narrator to advance dialogue.</p><p><b>Critter Index:</b> Tap Index to open your watch.</p><p><b>Keyboard:</b> WASD or arrow keys to move, E / Enter / Space to interact, I for Index, Esc to close menus.</p></div>'
@@ -7362,6 +7362,9 @@ function indexParty(){
 }
 
 let fieldBagItem=null,fieldBagTarget=null,fieldBagResult='';
+function potionHealingAmount(p,version=STAT_FORMULA_VERSION){
+ return version===2?Math.max(20,Math.floor((p?.maxHp||0)*.20)):20;
+}
 function fieldBagItemUsable(name){
  if(!s||battle||!s.inventory?.[name])return false;
  if(name==='Potion')return s.party.some(p=>p.hp>0&&p.hp<p.maxHp);
@@ -7389,7 +7392,7 @@ function useFieldBagItem(name,target,moveId=null){
  if(battle||!s||!Number.isInteger(target)||!s.inventory?.[name])return false;
  const p=s.party[target];
  if(!p||!fieldBagTargets(name).some(candidate=>candidate.i===target))return false;
- if(name==='Potion')p.hp=Math.min(p.maxHp,p.hp+20);
+ if(name==='Potion')p.hp=Math.min(p.maxHp,p.hp+potionHealingAmount(p));
  else if(name==='Revive')p.hp=Math.max(1,Math.floor(p.maxHp/2));
  else if(name==='PP Potion'){
   normalizeMoves(p);
@@ -7448,7 +7451,7 @@ function indexItems(){
    +escapeHtml(m.name)+' · '+remaining+'/'+m.pp+' PP</button>';
  }).join(''):'';
  const battleTools=battleIndexActive()?'<div class="watchSectionTitle">Available battle items</div><div class="battleBagActions">'
-   +'<button type="button" class="btn" id="watchBattlePotion" '+(!itemQty('Potion')||ppCritter?.hp>=ppCritter?.maxHp?'disabled':'')+'>Potion · Heal 20 HP ('+itemQty('Potion')+')</button>'
+   +'<button type="button" class="btn" id="watchBattlePotion" '+(!itemQty('Potion')||ppCritter?.hp>=ppCritter?.maxHp?'disabled':'')+' >Potion · Heal '+potionHealingAmount(ppCritter)+' HP ('+itemQty('Potion')+')</button>'
    +'<button type="button" class="btn" id="watchBattleRevive" '+(!itemQty('Revive')||!s.party.some(p=>p.hp===0)?'disabled':'')+'>Revive · Restore fainted Critter ('+itemQty('Revive')+')</button>'
    +'<button type="button" class="btn" id="watchBattlePP" '+(!itemQty('PP Potion')||!(ppCritter?.moves||[]).some(id=>(ppCritter.movePP?.[id]??getMove(ppCritter,id).pp)<getMove(ppCritter,id).pp)?'disabled':'')+'>PP Potion · Restore 10 PP ('+itemQty('PP Potion')+')</button>'
    +beamBattleButton('watchBattleBeam')
@@ -8391,15 +8394,31 @@ function startWild(){
 }
 // Trainers use the authored species library in their home habitats. Starter
 // placeholders remain intact until the creators assign official starter designs.
+// Phase 16.13 — generated trainer teams respect species progression.
+// Explicit authored teams are not changed, including boss exceptions.
+function trainerCandidatePool(registry,type,level,area,used=new Set()){
+ const all=Array.from(registry.values());
+ const eligible=all.filter(sp=>{
+  if(!sp.types?.includes(type)||used.has(sp.speciesId)||sp.starterFamily||breedingLegendary(sp))return false;
+  const habitats=(sp.habitats||[]).filter(h=>h.rarity!=='starter'&&h.rarity!=='legendary'&&!h.wildOnly&&Number.isFinite(h.minLevel));
+  if(!habitats.some(h=>h.minLevel<=level))return false;
+  const parent=registry.get(sp.evolvesFrom);
+  if(parent?.evolvesTo?.speciesId===sp.speciesId&&Number.isFinite(parent.evolvesTo.minLevel)&&parent.evolvesTo.minLevel>level)return false;
+  return true;
+ });
+ const local=eligible.filter(sp=>sp.habitats.some(h=>h.areaId===area&&!h.wildOnly&&h.minLevel<=level));
+ const pool=local.length?local:eligible;
+ return pool.sort((a,b)=>a.speciesId.localeCompare(b.speciesId));
+}
 function trainerSpecies(type,level,area,trainerId,slot,used){
- const candidates=[...speciesRegistry.values()].filter(sp=>
-  sp.types.includes(type)&&sp.habitats?.some(h=>h.areaId===area&&h.rarity!=='legendary')
-  &&!used.has(sp.speciesId));
- if(!candidates.length)return critter(type,level);
- candidates.sort((a,b)=>a.speciesId.localeCompare(b.speciesId));
+ const candidates=trainerCandidatePool(speciesRegistry,type,level,area,used);
+ // Reuse a legal species only when the unique pool is exhausted; avoid
+ // substituting a high-tier species or an unrelated type.
+ const pool=candidates.length?candidates:trainerCandidatePool(speciesRegistry,type,level,area,new Set());
+ if(!pool.length)return critter(type,level);
  const seed=trainerId+':'+slot+':'+type;
  let hash=0;for(const char of seed)hash=(Math.imul(hash,31)+char.charCodeAt(0))>>>0;
- const chosen=candidates[hash%candidates.length];
+ const chosen=pool[hash%pool.length];
  used.add(chosen.speciesId);
  return critter(chosen.speciesId,level);
 }
@@ -8448,10 +8467,46 @@ function startBattle(data,msg){
  if(firstAlive()<0){if(s.party.some(p=>!isEgg(p)))return blackout();return notifyWorld('You need a battle-capable Critter in your party.');}
  fadeWorldChange(()=>beginBattleAfterFade(data,msg));
 }
+// Phase 16.13 — deterministic trainer preparation, never applied to wild
+// or legendary catches. EVs are distributed across three relevant stats.
+const OPPONENT_TRAINING_PROFILES=Object.freeze({
+ tutorial:{iv:10,ev:0},route:{iv:12,ev:0},gym:{iv:15,ev:48},
+ leader:{iv:17,ev:84},rival:{iv:17,ev:72},eclipse:{iv:18,ev:96},
+ paragon:{iv:22,ev:144},champion:{iv:24,ev:180}
+});
+function opponentTrainingProfile(data,level){
+ if(data.kind==='wild')return null;
+ if(data.kind==='tutorial')return OPPONENT_TRAINING_PROFILES.tutorial;
+ const id=data.id||'';
+ const gym=GYM_CHALLENGES.find(g=>g.leaderId===id||g.trainerIds.includes(id));
+ const kind=data.champion||data.postgameRival?'champion':data.paragon?'paragon':
+  data.eclipseHQ||data.eclipseOperation?'eclipse':gym?(gym.leaderId===id?'leader':'gym'):
+  data.rivalJourney||id==='rival'?'rival':'route';
+ const profile=OPPONENT_TRAINING_PROFILES[kind];
+ // Route teams gain modest training later in the journey; boss budgets
+ // scale up gradually rather than fully training the first Gym.
+ const factor=Math.min(1,Math.max(0,(level-5)/45));
+ return {iv:profile.iv,ev:kind==='route'?Math.floor(Math.max(0,level-15)*1.2):Math.floor(profile.ev*factor)};
+}
+function prepareOpponentTraining(p,data){
+ const profile=opponentTrainingProfile(data,p.level);
+ if(!profile)return p;
+ p.nature='hardy';
+ p.individualValues=Object.fromEntries(COMBAT_STAT_NAMES.map(key=>[key,profile.iv]));
+ const attacks=(p.moves||[]).map(id=>validMove(id)).filter(m=>m?.power>0);
+ const physical=attacks.filter(m=>m.category==='physical').length,special=attacks.filter(m=>m.category==='special').length;
+ const offense=physical>=special?'attack':'specialAttack';
+ const role=speciesFor(p)?.role;
+ const keys=role==='defender'?['hp','defense','specialDefense']:role==='support'?['hp','specialDefense','speed']:[offense,'hp','speed'];
+ const allocation=Math.floor(profile.ev/3),extra=profile.ev%3;
+ p.effortValues=effortValuesFor({effortValues:Object.fromEntries(keys.map((key,i)=>[key,allocation+(i<extra?1:0)]))});
+ if(STAT_FORMULA_VERSION===2){p.maxHp=combatStat(p,'hp');p.hp=p.maxHp;}
+ return p;
+}
 function beginBattleAfterFade(data,msg){
  const doubles=data.kind==='trainer'&&(['rt2','rt3'].includes(data.id)||EXPANSION_TRAINERS[data.id]?.doubles)&&s.party.filter(p=>!isEgg(p)&&p.hp>0).length>=2&&data.enemies.length>=2;
  const allySlots=s.party.map((p,i)=>!isEgg(p)&&p.hp>0?i:-1).filter(i=>i>=0).slice(0,doubles?2:1);
- data.enemies.forEach(p=>{normalizeMoves(refreshSpeciesMetadata(p));noteCritterSeen(p)});
+ data.enemies.forEach(p=>{normalizeMoves(refreshSpeciesMetadata(p));prepareOpponentTraining(p,data);noteCritterSeen(p)});
  if(data.kind==='wild'&&s.area==='route1')noteOpeningEvent('firstEncounter');
  save();
  battle={...data,mode:doubles?2:1,allySlots,enemySlots:data.enemies.map((p,i)=>i).slice(0,doubles?2:1),
@@ -9120,7 +9175,7 @@ function performPlayerAction(action,log){
    if(slot>=0){resetBattleStages('ally',action.actor);resetBattleStages('ally',to);battle.allySlots[slot]=to;claimParticipant(to);log.push(actor.type+' switched out for '+s.party[to].type+'.')}
    return;
   }
-  case 'potion':if(itemQty('Potion')&&actor.hp<actor.maxHp){s.inventory.Potion--;const healed=Math.min(20,actor.maxHp-actor.hp);actor.hp+=healed;log.push(actor.type+' recovered '+healed+' HP.')}return;
+  case 'potion':if(itemQty('Potion')&&actor.hp<actor.maxHp){s.inventory.Potion--;const healed=Math.min(potionHealingAmount(actor),actor.maxHp-actor.hp);actor.hp+=healed;log.push(actor.type+' recovered '+healed+' HP.')}return;
   case 'ppPotion':{
    const m=validMove(action.moveId);
    if(itemQty('PP Potion')&&m&&actor.moves.includes(action.moveId)){
@@ -9177,6 +9232,7 @@ function predictedMoveDamage(foe,target,move,enemyIndex,allyIndex){
 }
 // Tactics differ by trainer role; all actions still use learned moves and PP.
 function trainerTactics(){
+ if(battle.dragonLegend||battle.primordialLegend||battle.beastLegend)return {support:.85,setup:.8,noise:2.8,conserve:.5};
  if(battle.id==='eclipse-hq-commander')return {support:1.3,setup:1.25,noise:.3,conserve:1.5,adaptive:true};
  if(battle.id==='eclipse-hq-research')return {support:1.45,setup:1.3,noise:.6,conserve:1.2,control:true};
  if(battle.id==='paragon-1')return {support:1.55,setup:1.4,noise:.55,conserve:2,defensive:true};
@@ -9308,7 +9364,7 @@ function chooseTrainerAction(enemyIndex,planned=[]){
  normalizeMoves(foe);
  const legal=foe.moves.map(id=>getMove(foe,id)).filter(m=>(foe.movePP?.[m.id]||0)>0);
  if(!legal.length)return {enemyIndex,move:moveFallbacks[0],target:allies[0]};
- const relaxed=battle.kind==='wild'||battle.kind==='tutorial';
+ const relaxed=(battle.kind==='wild'&&!battle.dragonLegend&&!battle.primordialLegend&&!battle.beastLegend)||battle.kind==='tutorial';
  if(relaxed){
   const attack=legal.filter(m=>m.target==='enemy'&&m.category!=='status'),choices=attack.length?attack:legal;
   const move=choices[Math.floor(Math.random()*choices.length)];
