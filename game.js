@@ -1965,7 +1965,7 @@ function getMove(p,id){
 function refillMovePP(p){if(!p||isEgg(p))return;normalizeMoves(p);for(const id of p.moves)p.movePP[id]=getMove(p,id).pp}
 async function loadCritterMoveData(){
  try{
-  const res=await fetch('data/moves.json?v=64-level-cap',{cache:'no-store'});
+  const res=await fetch('data/moves.json?v=2.14-status-effects',{cache:'no-store'});
   if(!res.ok)throw Error('moves HTTP '+res.status);
   const data=await res.json();
   if(!Array.isArray(data.moves)||data.moves.length<315)throw Error('move catalog missing moves');
@@ -7085,7 +7085,7 @@ function abilityEndTurn(p,log){
 }
 function combatSpeed(side,index){
  const actor=getCombatant(side,index);
- return actor&&actor.hp>0?Math.max(1,Math.floor(combatStat(actor,'speed')*statFactor(side,index,'speed')*abilitySpeedFactor(actor)*(actor.status==='paralysis'?.25:1))):0;
+ return actor&&actor.hp>0?Math.max(1,Math.floor(combatStat(actor,'speed')*statFactor(side,index,'speed')*abilitySpeedFactor(actor)*(actor.status==='paralysis'?.25:1)*(battle?.volatileStatuses?.[side]?.[index]?.entangle?2/3:1))):0;
 }
 function refreshSpeciesMetadata(p){
  if(!p||isEgg(p))return p;
@@ -7312,7 +7312,7 @@ function indexBattleStagesHTML(p,index){
  if(!p||isEgg(p)||!battleIndexActive()||!battle.allySlots.includes(index)||p.hp<=0)return '';
  const stages=battle.statStages?.ally?.[index]||{};
  const active=Object.entries(BATTLE_STAGE_LABELS).map(([key,label])=>({label,value:clampStage(stages[key])})).filter(r=>r.value!==0);
- const effectiveSpeed=Math.max(1,Math.floor(combatStat(p,'speed')*stageMultiplier('speed',stages.speed)*abilitySpeedFactor(p)));
+ const effectiveSpeed=combatSpeed('ally',index);
  return '<div class="watchSelectionStats"><strong>Battle modifiers:</strong> '+(active.length?active.map(r=>r.label+' '+(r.value>0?'+':'')+r.value).join(' · '):'No stat stages')+' · Effective Speed '+effectiveSpeed+'</div>';
 }
 function indexProgressLabel(p){
@@ -7337,7 +7337,7 @@ function indexClock(){
   const pct=Math.max(0,Math.min(100,Math.round(p.hp/Math.max(1,p.maxHp)*100)));
   detail='<div class="watchSelectionHeading">'+(symbols[p.type]||'◇')+' '+escapeHtml(p.name||p.type)+critterGenderLabel(p)+' <span>Lv '+p.level+' · '+escapeHtml(defendTypes(p).join(' / '))+'</span></div>'
    +'<div class="watchMeter"><div style="width:'+pct+'%"></div></div><div class="watchSelectionStats">HP '+p.hp+' / '+p.maxHp+' · '+indexProgressLabel(p)+'</div>'
-   +'<div class="watchSelectionStats">Status: '+escapeHtml(statusLabel(p)||'Healthy')+'</div>'
+   +'<div class="watchSelectionStats">Status: '+escapeHtml(statusLabel(p,battleIndexActive()?'ally':undefined)||'Healthy')+'</div>'
    +indexCurrentStatsHTML(p,battleIndexActive())+indexBattleStagesHTML(p,i)+abilityHTML(p)
    +(!battleIndexActive()?natureHTML(p)+geneticsHTML(p)+effortValuesHTML(p)+inheritedMoveHTML(p):'');
  }else if(i<8){
@@ -9010,7 +9010,7 @@ function inflictStatus(target,raw,side,index,actor,sourceSide,sourceIndex,log,rn
  }else{
   const v=volatileState(side,index,true);
   v[key]=key==='infatuation'?{sourceSide,sourceIndex}:key==='flinch'?true:key==='confusion'?2+Math.min(3,Math.floor(rng()*4)):3;
-  if(key==='entangle')changeBattleStage(side,index,'speed',-1,log);
+  // Entangle's temporary Speed reduction is applied independently of stat stages.
  }
  log.push(name+' is afflicted with '+(MAJOR_STATUS_NAMES[key]||VOLATILE_STATUS_NAMES[key])+'!');
  return true;
@@ -9025,7 +9025,7 @@ function statusPreventsMove(actor,move,side,index,log,rng=Math.random){
  const name=actor.name||actor.type,v=volatileState(side,index),major=majorStatus(actor);
  if(v.flinch){delete v.flinch;log.push(name+' flinched!');return true;}
  if(major==='sleep'){
-  if(actor.statusTurns>0){actor.statusTurns--;log.push(name+' is asleep!');if(actor.statusTurns<=0){cureMajorStatus(actor);log.push(name+' woke up.');}return true;}
+  if(actor.statusTurns>0){actor.statusTurns--;log.push(name+' is asleep!');if(actor.statusTurns<=0){cureMajorStatus(actor);log.push(name+' woke up.');}if(!move.usableWhileAsleep)return true;}
   cureMajorStatus(actor);
  }
  if(major==='freeze'){
