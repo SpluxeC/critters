@@ -2264,3 +2264,56 @@ test('Phase 16.11 ability-adjusted critical chance is shared by actual rolls and
  const rolls=[.1,.99];assert.equal(ctx.rollMoveDamage(model,()=>rolls.shift()).critical,true);
  assert.ok(ctx.expectedMoveDamage(model)>ctx.expectedMoveDamage({...model,criticalChance:1/16}));
 });
+
+test('Phase 16.12 stat snapshots match the active formula and saved HP without changing Critters',()=>{
+ const ctx=extract('const STAT_FORMULA_VERSION=','function defendTypes(',{speciesFor:()=>null,isEgg:p=>!!p?.isEgg});
+ const p={level:50,hp:31,maxHp:140,baseStats:{hp:60,attack:100,defense:80,specialAttack:70,specialDefense:65,speed:55},nature:'adamant',individualValues:{hp:31,attack:31},effortValues:{hp:252,attack:252},genetics:{attack:5}};
+ const before=JSON.stringify(p),legacy=ctx.indexStatSnapshot(p,1);
+ assert.equal(legacy.rows.length,6);
+ assert.equal(legacy.hp,31);assert.equal(legacy.maxHp,140);
+ assert.equal(legacy.rows[0].value,140);
+ assert.equal(legacy.rows.find(r=>r.key==='attack').value,ctx.combatStat(p,'attack',1));
+ assert.equal(legacy.personalEffectsActive,false);
+ assert.equal(legacy.evTotal,504);assert.equal(legacy.evRemaining,6);
+ const scaled=ctx.indexStatSnapshot(p,2);
+ assert.equal(scaled.personalEffectsActive,true);
+ assert.equal(scaled.rows.find(r=>r.key==='attack').value,ctx.combatStat(p,'attack',2));
+ assert.equal(scaled.rows.find(r=>r.key==='attack').naturePercent,110);
+ assert.equal(scaled.rows.find(r=>r.key==='specialAttack').naturePercent,90);
+ assert.equal(scaled.rows.find(r=>r.key==='hp').naturePercent,100);
+ assert.equal(JSON.stringify(p),before);
+ assert.equal(ctx.indexStatSnapshot({isEgg:true}),null);
+ assert.equal(ctx.indexStatSnapshot(null),null);
+ p.hp=0;assert.equal(ctx.indexStatSnapshot(p).hp,0);
+});
+test('Phase 16.12 species base totals are independent of individual level, IVs and EVs',()=>{
+ const ctx=extract('const STAT_FORMULA_VERSION=','function defendTypes(',{});
+ for(const sp of species){
+  const stats=ctx.indexSpeciesStatSnapshot(sp);
+  assert.equal(stats.rows.length,6);
+  assert.equal(stats.total,Object.values(sp.baseStats).reduce((sum,n)=>sum+n,0));
+ }
+ assert.equal(ctx.indexSpeciesStatSnapshot({baseStats:{hp:10}}).total,null);
+ assert.match(game,/Species base stats/);
+ assert.doesNotMatch(game,/Level 1 base stats/);
+});
+test('Phase 16.12 clock stat display distinguishes temporary modifiers and handles maximum level',()=>{
+ const battle={allySlots:[0],statStages:{ally:{0:{speed:2,attack:-1}}}};
+ const p={level:100,hp:20,maxHp:50,xp:0};
+ const before=JSON.stringify(battle);
+ const ctx=extract('function indexCurrentStatsHTML(','function indexClock(',{
+  indexStatSnapshot:()=>({level:100,personalEffectsActive:false,rows:[{label:'HP',value:50},{label:'Speed',value:100}]}),
+  battleIndexActive:()=>true,isEgg:()=>false,battle,
+  BATTLE_STAGE_LABELS:{speed:'Speed',attack:'Attack'},clampStage:n=>n||0,
+  combatStat:()=>100,stageMultiplier:(_key,n)=>n===2?2:1,abilitySpeedFactor:()=>1.1,
+  MAX_CRITTER_LEVEL:100,experienceToNextLevel:q=>q.level*12
+ });
+ assert.match(ctx.indexCurrentStatsHTML(p),/Nature, IV and EV effects activate/);
+ assert.match(ctx.indexCurrentStatsHTML(p,true),/HP 50 · Speed 100/);
+ assert.match(ctx.indexBattleStagesHTML(p,0),/Speed \+2 · Attack -1 · Effective Speed 220/);
+ assert.equal(ctx.indexBattleStagesHTML(p,1),'');
+ assert.equal(ctx.indexProgressLabel(p),'MAX LEVEL · Lv 100');
+ assert.equal(ctx.indexProgressLabel({level:5,xp:17}),'XP 17 / 60');
+ assert.equal(JSON.stringify(battle),before);
+ assert.match(game,/indexCurrentStatsHTML\(p,battleIndexActive\(\)\)\+indexBattleStagesHTML\(p,i\)/);
+});
