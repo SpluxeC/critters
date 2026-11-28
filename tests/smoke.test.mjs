@@ -1931,3 +1931,46 @@ test('Phase 16.4 Nature IDs persist, malformed legacy Natures become neutral and
  assert.match(game,/newborn\.nature=normalizeNature\(e\)/);
  assert.match(game,/normalizeNature\(pair\.egg\)/);
 });
+
+test('Phase 16.5 generated IVs span every integer from 0 through 31',()=>{
+ const ctx=extract('const STAT_FORMULA_VERSION=','function defendTypes(',{speciesFor:()=>null,isEgg:p=>!!p?.isEgg});
+ for(let i=0;i<32;i++)assert.deepEqual(Object.values(ctx.rollIndividualValues(()=>(i+.5)/32)),Array(6).fill(i));
+ assert.equal(Object.values(ctx.rollIndividualValues(()=>1)).every(v=>v===31),true);
+ assert.equal(Object.values(ctx.rollIndividualValues(()=>NaN)).every(v=>v===0),true);
+});
+test('Phase 16.5 legacy genetics migrate once, safely and monotonically',()=>{
+ const ctx=extract('const STAT_FORMULA_VERSION=','function defendTypes(',{speciesFor:()=>null,isEgg:p=>!!p?.isEgg});
+ const p={genetics:{hp:0,attack:5,defense:10}};
+ const before=JSON.stringify(p.genetics),values=ctx.normalizeIndividualValues(p);
+ assert.deepEqual(Object.values(values),[15,23,31,15,15,15]);
+ assert.equal(JSON.stringify(p.genetics),before);
+ assert.deepEqual(Object.values(ctx.normalizeIndividualValues(JSON.parse(JSON.stringify(p)))),Object.values(values));
+ const q={individualValues:{hp:0,attack:99,defense:-1,speed:NaN}};
+ assert.deepEqual(Object.values(ctx.normalizeIndividualValues(q)),[0,31,0,15,15,15]);
+});
+test('Phase 16.5 breeding inherits three distinct parental stats and randomizes the other three',()=>{
+ const ctx=extract('const STAT_FORMULA_VERSION=','function defendTypes(',{speciesFor:()=>null,isEgg:p=>!!p?.isEgg});
+ const keys=['hp','attack','defense','specialAttack','specialDefense','speed'];
+ const a={individualValues:Object.fromEntries(keys.map(k=>[k,31]))},b={individualValues:Object.fromEntries(keys.map(k=>[k,0]))};
+ const rolls=[.5,.5,.5,.5,.5,.5,0,0,0,.99,0,0];
+ assert.deepEqual(Object.values(ctx.inheritIndividualValues([a,b],()=>rolls.shift())),[31,0,31,16,16,16]);
+ assert.equal(a.individualValues.hp,31);assert.equal(b.individualValues.hp,0);
+ let seed=123456789;const rng=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
+ for(let i=0;i<1000;i++){
+  const values=Object.values(ctx.inheritIndividualValues([a,b],rng));
+  assert.equal(values.length,6);assert.ok(values.every(v=>Number.isInteger(v)&&v>=0&&v<=31));
+  assert.ok(values.filter(v=>v===0||v===31).length>=3);
+ }
+});
+test('Phase 16.5 scaled stats use IVs without double-counting legacy genetics',()=>{
+ const ctx=extract('const STAT_FORMULA_VERSION=','function defendTypes(',{speciesFor:()=>null,isEgg:p=>!!p?.isEgg});
+ const p={level:100,baseStats:{attack:100},genetics:{attack:10},individualValues:{attack:31}};
+ assert.equal(ctx.combatStat(p,'attack',2),236);
+ assert.match(ctx.geneticsHTML(p),/Individual Values/);
+ assert.match(ctx.geneticsHTML(p),/pending stat overhaul/);
+ assert.equal(ctx.geneticsHTML({isEgg:true,individualValues:{hp:31}}),'');
+ assert.match(game,/individualValues:rollIndividualValues\(\)/);
+ assert.match(game,/individualValues:inheritIndividualValues\(pair.parents\)/);
+ assert.match(game,/newborn\.individualValues=\{\.\.\.normalizeIndividualValues\(e\)\}/);
+ assert.equal((game.match(/individualValues:p\.individualValues\?\?null/g)||[]).length,2);
+});
