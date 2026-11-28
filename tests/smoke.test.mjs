@@ -1251,7 +1251,7 @@ test('Phase 13.3 Warden Veyra uses valid mixed-type defensive loadouts',()=>{
 test('Phase 13.3 defensive AI prefers early defense and injured recovery without full-HP healing',()=>{
  const foe={hp:100,maxHp:100,movePP:{guard:10,heal:5}},stages={defense:0};
  const ctx=extract('function trainerTactics(','function chooseTrainerAction(',{
-  battle:{id:'paragon-1',turn:1,enemies:[foe]},s:{party:[]},STAGE_LIMIT:6,battleStages:()=>stages
+  battle:{id:'paragon-1',turn:1,enemies:[foe]},s:{party:[]},abilityBlocksStatus:()=>false,STAGE_LIMIT:6,battleStages:()=>stages
  });
  const guard={id:'guard',target:'self',category:'status',effect:{id:'raise_stat',stat:'defense',chance:100}};
  const heal={id:'heal',target:'self',category:'status',effect:{id:'heal',fraction:.5,chance:100}};
@@ -1290,7 +1290,7 @@ test('Phase 13.4 offensive AI rewards finishing blows and avoids wasted setup an
  const speed={id:'speed',target:'self',category:'status',effect:{id:'raise_stat',stat:'speed'}};
  const burst={id:'burst',target:'enemy',category:'physical',power:50,effect:{id:'recharge'}};
  const recoil={id:'recoil',target:'enemy',category:'physical',power:50,effect:{id:'recoil',fraction:.2}};
- const ctx=extract('function trainerTactics(','function chooseTrainerAction(',{battle:{id:'paragon-2',turn:1,enemies:[foe]},s:{party:[target]},combatSpeed:side=>side==='enemy'?foe.speed??50:target.speed??50,STAGE_LIMIT:6,battleStages:()=>stages,validMove:id=>id==='strike'?attack:null,predictedMoveDamage:()=>30});
+ const ctx=extract('function trainerTactics(','function chooseTrainerAction(',{battle:{id:'paragon-2',turn:1,enemies:[foe]},s:{party:[target]},combatSpeed:side=>side==='enemy'?foe.speed??50:target.speed??50,abilityBlocksStatus:()=>false,STAGE_LIMIT:6,battleStages:()=>stages,validMove:id=>id==='strike'?attack:null,predictedMoveDamage:()=>30});
  const score=m=>ctx.trainerMoveScore(foe,m,0,0);
  assert.ok(score(attack)>score(burst));assert.ok(score(boost)>0);assert.ok(score(speed)<0);
  foe.speed=30;target.speed=50;assert.ok(score(speed)>0);foe.speed=50;
@@ -1330,7 +1330,7 @@ test('Phase 13.5 control AI avoids redundant conditions and terrain',()=>{
  const terrain={id:'terrain',target:'field',category:'status',effect:{id:'terrain'}};
  const lower={id:'lower',target:'enemy',category:'status',effect:{id:'lower_stat',stat:'defense'}};
  const battle={id:'paragon-3',turn:1,enemies:[foe],allySlots:[0]};
- const ctx=extract('function trainerTactics(','function chooseTrainerAction(',{battle,s:{party:[target]},STAGE_LIMIT:6,battleStages:()=>stages,validMove:id=>id==='strike'?attack:null,predictedMoveDamage:()=>30});
+ const ctx=extract('function trainerTactics(','function chooseTrainerAction(',{battle,s:{party:[target]},abilityBlocksStatus:()=>false,STAGE_LIMIT:6,battleStages:()=>stages,validMove:id=>id==='strike'?attack:null,predictedMoveDamage:()=>30});
  const score=m=>ctx.trainerMoveScore(foe,m,0,0);
  assert.ok(score(status)>score(attack));target.status='poison';assert.ok(score(status)<0);
  assert.ok(score(terrain)>0);battle.terrain={type:'Venom',turns:3};assert.ok(score(terrain)<0);
@@ -1360,7 +1360,7 @@ test('Phase 13.6 adaptive AI chooses defense, recovery or finishing pressure by 
  const heal={id:'heal',target:'self',category:'status',effect:{id:'heal',fraction:.5}};
  const defense={id:'defense',target:'self',category:'status',effect:{id:'raise_stat',stat:'defense'}};
  const status={id:'status',target:'enemy',category:'status',effect:{id:'ailment',name:'chill'}};
- const ctx=extract('function trainerTactics(','function chooseTrainerAction(',{battle:{id:'paragon-4',turn:1,enemies:[foe],allySlots:[0]},s:{party:[target]},STAGE_LIMIT:6,battleStages:()=>stages,validMove:id=>id==='strike'?attack:null,predictedMoveDamage:()=>30});
+ const ctx=extract('function trainerTactics(','function chooseTrainerAction(',{battle:{id:'paragon-4',turn:1,enemies:[foe],allySlots:[0]},s:{party:[target]},abilityBlocksStatus:()=>false,STAGE_LIMIT:6,battleStages:()=>stages,validMove:id=>id==='strike'?attack:null,predictedMoveDamage:()=>30});
  const score=m=>ctx.trainerMoveScore(foe,m,0,0);
  assert.ok(score(heal)<0);assert.ok(score(defense)>0);
  foe.hp=40;assert.ok(score(heal)>score(attack));
@@ -2078,7 +2078,7 @@ test('Phase 16.8 shared order uses command priority, move priority, Speed and on
 });
 test('Phase 16.8 effective Speed uses the live stat and existing speed modifier',()=>{
  const actors=[{hp:20,speed:51},{hp:0,speed:99}];
- const ctx=extract('function combatSpeed(','function refreshSpeciesMetadata(',{getCombatant:(_side,i)=>actors[i],combatStat:p=>p.speed,statFactor:()=>.8});
+ const ctx=extract('function combatSpeed(','function refreshSpeciesMetadata(',{getCombatant:(_side,i)=>actors[i],combatStat:p=>p.speed,statFactor:()=>.8,abilitySpeedFactor:()=>1});
  assert.equal(ctx.combatSpeed('ally',0),40);
  assert.equal(ctx.combatSpeed('ally',1),0);
  assert.equal(ctx.combatSpeed('enemy',2),0);
@@ -2139,7 +2139,7 @@ test('Phase 16.9 stage changes clamp at six, report actual changes and remain in
 });
 test('Phase 16.9 accuracy and evasion cancel, clamp together and leave friendly utility reliable',()=>{
  const battle={statStages:{ally:{0:{accuracy:0,evasion:6}},enemy:{0:{evasion:0}}}};
- const ctx=extract('const STAGE_LIMIT=','function enemySide(',{battle});
+ const ctx=extract('const STAGE_LIMIT=','function enemySide(',{battle,getCombatant:()=>null,abilityHitFactor:()=>1});
  const hit=()=>ctx.moveHitChance({target:'enemy',accuracy:90},'ally',0,'enemy',0);
  assert.equal(hit(),90);
  battle.statStages.ally[0].accuracy=2;battle.statStages.enemy[0].evasion=2;assert.equal(hit(),90);
@@ -2150,12 +2150,12 @@ test('Phase 16.9 accuracy and evasion cancel, clamp together and leave friendly 
  assert.equal(ctx.moveHitChance({target:'enemy',accuracy:null},'ally',0,'enemy',0),100);
  assert.equal(ctx.moveHitChance({target:'enemy',accuracy:0},'ally',0,'enemy',0),0);
  assert.match(game,/const hitChance=moveHitChance\(move,side,actorIndex,targetSide,targetIndex\)/);
- assert.match(game,/const accuracy=moveHitChance\(move,'enemy',enemyIndex,'ally',allyIndex\)\/100/);
+ assert.match(game,/const accuracy=moveHitChance\(move,'enemy',enemyIndex,'ally',allyIndex\)/);
 });
 test('Phase 16.9 team buffs, reveal, switching and fainting reset only the intended stages',()=>{
  const state={party:[{name:'A',hp:20},{name:'B',hp:20},{name:'C',hp:20}]};
  const battle={allySlots:[0,1],enemySlots:[0],enemies:[{name:'Foe',hp:20}],statStages:{ally:{0:{speed:4},1:{speed:1},2:{attack:3}},enemy:{0:{evasion:4}}}};
- const ctx=extract('const STAGE_LIMIT=','function performMove(',{s:state,battle,isEgg:()=>false,claimParticipant:()=>{},defeatFoe:()=>{}});
+ const ctx=extract('const STAGE_LIMIT=','function performMove(',{s:state,battle,isEgg:()=>false,claimParticipant:()=>{},defeatFoe:()=>{},abilityBlocksStatus:()=>false});
  const log=[];
  ctx.runMoveEffect({id:'team_buff',stat:'speed',stages:2,chance:100},'ally',0,'ally',0,log);
  assert.equal(ctx.statFactor('ally',0,'speed'),4);
@@ -2207,7 +2207,7 @@ test('Phase 16.10 critical hits ignore only unfavorable stat stages and respect 
 });
 test('Phase 16.10 dual-type STAB, physical/special selection and live AI use the same damage model',()=>{
  const battle={statStages:{ally:{0:{attack:2,special_attack:-1}},enemy:{0:{defense:1,special_defense:3}}},focus:{0:.2},guards:{},enemyGuards:{0:true},terrain:{type:'Water'}};
- const ctx=extract('const STAGE_LIMIT=','function performMove(',{battle,STAT_FORMULA_VERSION:1,defendTypes:p=>p.types,mult:()=>2,combatStat:(p,key)=>p[key],activeModifier:()=>1});
+ const ctx=extract('const STAGE_LIMIT=','function performMove(',{battle,STAT_FORMULA_VERSION:1,defendTypes:p=>p.types,mult:()=>2,combatStat:(p,key)=>p[key],activeModifier:()=>1,abilityCriticalChance:()=>1/16,abilityDamageFactor:()=>1});
  const a={level:50,types:['Water','Rock'],attack:100,specialAttack:80};
  const d={level:50,defense:40,specialDefense:60};
  assert.equal(ctx.sameTypeBonus(a,{type:'Water'}),1.5);
@@ -2223,4 +2223,44 @@ test('Phase 16.10 dual-type STAB, physical/special selection and live AI use the
  assert.match(game,/const \{damage:dmg,critical\}=rollMoveDamage\(model\)/);
  assert.match(game,/return expectedMoveDamage\(model,accuracy\)/);
  assert.match(game,/log.push\('A critical hit!'\)/);
+});
+
+test('Phase 16.11 every registered species has exactly one deterministic passive ability',()=>{
+ const ctx=extract('const PASSIVE_ABILITIES=','function combatSpeed(',{CRITICAL_HIT_CHANCE:1/16});
+ const map=vm.runInContext('SPECIES_ABILITIES',ctx);
+ assert.equal(map.size,209);
+ for(const sp of species){
+  const a=ctx.abilityFor(sp);
+  assert.ok(a?.name&&a.description,sp.name);
+  assert.equal(ctx.abilityFor(JSON.parse(JSON.stringify(sp))).name,a.name);
+ }
+ assert.equal(ctx.abilityFor({speciesId:'unknown'}),null);
+ assert.equal(ctx.abilityFor({isEgg:true}),null);
+ assert.equal(ctx.abilityFor({speciesId:'cr-001-starter-water-1'}).name,ctx.abilityFor({speciesId:'cr-003-starter-water-3'}).name);
+});
+test('Phase 16.11 passive ability hooks respect thresholds, categories, immunities and fainting',()=>{
+ const ctx=extract('const PASSIVE_ABILITIES=','function combatSpeed(',{CRITICAL_HIT_CHANCE:1/16});
+ const groups=vm.runInContext('SPECIES_ABILITY_GROUPS',ctx),p=(key,hp=100)=>({speciesId:groups[key][0],hp,maxHp:100,name:key});
+ const water=p('Water',33),rock=p('Rock'),neutral={hp:100,maxHp:100};
+ assert.equal(ctx.abilityDamageFactor(water,neutral,{category:'special',type:'Water'}),1.25);
+ water.hp=34;assert.equal(ctx.abilityDamageFactor(water,neutral,{category:'special',type:'Water'}),1);
+ assert.equal(ctx.abilityDamageFactor(p('Ground'),rock,{category:'physical',type:'Ground'}),1.1*.9);
+ assert.equal(ctx.abilityDamageFactor(p('Psychic'),rock,{category:'special',type:'Psychic'}),1.1);
+ assert.equal(ctx.abilitySpeedFactor(p('Flying')),1.1);
+ assert.equal(ctx.abilityHitFactor(p('Normal'),p('Ghost')),1.1*.9);
+ assert.equal(ctx.abilityBlocksStatus(p('Venom'),'poison'),true);
+ assert.equal(ctx.abilityBlocksStatus(p('Venom'),'scorch'),false);
+ assert.equal(ctx.abilityCriticalChance(p('Shadow')),1/8);
+ assert.equal(ctx.abilityCriticalChance(neutral),1/16);
+ const ancient=p('Primordial',50),log=[];
+ assert.equal(ctx.abilityEndTurn(ancient,log),6);assert.equal(ancient.hp,56);
+ ancient.hp=99;assert.equal(ctx.abilityEndTurn(ancient,log),1);
+ ancient.hp=0;assert.equal(ctx.abilityEndTurn(ancient,log),0);
+ assert.equal(ancient.hp,0);
+});
+test('Phase 16.11 ability-adjusted critical chance is shared by actual rolls and AI expectation',()=>{
+ const ctx=extract('const STAGE_LIMIT=','function performMove(',{boundedStatInteger:(v,min,max,fallback=min)=>Number.isFinite(v)?Math.max(min,Math.min(max,Math.floor(v))):fallback});
+ const model={version:2,level:50,power:80,attack:100,defense:100,criticalChance:1/8};
+ const rolls=[.1,.99];assert.equal(ctx.rollMoveDamage(model,()=>rolls.shift()).critical,true);
+ assert.ok(ctx.expectedMoveDamage(model)>ctx.expectedMoveDamage({...model,criticalChance:1/16}));
 });
