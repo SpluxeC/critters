@@ -1827,8 +1827,8 @@ function migrateSpeciesIds(){
  for(const p of [...(s.party||[]),...(s.storage||[])])
   if(!p.speciesId&&p.starterOrigin===true&&s.starter&&p.type===s.starter)
    p.speciesId=starterSpeciesId(s.starter);
- for(const pair of s.homestead?.pairs||[]){if(!pair)continue;pair.speciesId=translate(pair.speciesId);if(pair.egg)moveRecord(pair.egg)}
- for(const e of [...(s.homestead?.incubators||[]),...(s.party||[]).filter(isEgg).map(p=>p.egg)]){if(!e)continue;moveRecord(e);for(const p of e.parents||[])moveRecord(p)}
+ for(const pair of s.homestead?.pairs||[]){if(!pair)continue;pair.speciesId=translate(pair.speciesId);if(pair.egg){moveRecord(pair.egg);for(const p of pair.egg.parents||[])moveRecord(p)}}
+ for(const e of [...(s.homestead?.incubators||[]),...[...(s.party||[]),...(s.storage||[])].filter(isEgg).map(p=>p.egg)]){if(!e)continue;moveRecord(e);for(const p of e.parents||[])moveRecord(p)}
  for(const p of s.captureLog||[])moveRecord(p);
  if(s.collection&&typeof s.collection==='object'){
   for(const field of ['seen','caught']){
@@ -1968,10 +1968,11 @@ async function loadCritterMoveData(){
   const res=await fetch('data/moves.json?v=64-level-cap',{cache:'no-store'});
   if(!res.ok)throw Error('moves HTTP '+res.status);
   const data=await res.json();
-  if(!Array.isArray(data.moves))throw Error('move catalog missing moves');
+  if(!Array.isArray(data.moves)||data.moves.length<315)throw Error('move catalog missing moves');
   for(const m of data.moves)if(m?.id&&typeof m.name==='string'&&typeof m.type==='string'&&Number.isFinite(m.pp)&&m.pp>0&&['physical','special','status'].includes(m.category))moveRegistry.set(m.id,m);
+  if(moveRegistry.size<315)throw Error('Incomplete move catalog');
   moveDataReady=true;
- }catch(err){console.warn('Critter move database unavailable; safe basic moves remain available',err)}
+ }catch(err){moveDataReady=false;console.warn('Critter move database unavailable',err)}
  try{
   const res=await fetch('data/critters.json?v=2.13-scaled-stats',{cache:'no-store'});
   if(!res.ok)throw Error('species HTTP '+res.status);
@@ -1984,7 +1985,7 @@ async function loadCritterMoveData(){
    speciesRegistry.set(sp.speciesId,sp);
   }
   speciesDataReady=true;
- }catch(err){console.warn('Critter species registry unavailable; type placeholders remain available',err)}
+ }catch(err){speciesDataReady=false;console.warn('Critter species registry unavailable',err)}
  if(s&&speciesDataReady&&moveDataReady){migrateSpeciesIds();for(const p of [...s.party,...s.storage]){if(isEgg(p))continue;refreshSpeciesMetadata(p);normalizeMoves(p)}migrateHomestead();migrateCollection();save();if(indexTab==='encyclopedia'&&encyclopediaSection==='critters'&&screen==='game'&&!battle)renderIndex()}
  if(battle&&speciesDataReady&&moveDataReady){for(const p of battle.enemies)normalizeMoves(p);if(battle.phase==='choose')renderBattle('Move library loaded. Choose your team’s actions.')}
  return speciesDataReady&&moveDataReady;
