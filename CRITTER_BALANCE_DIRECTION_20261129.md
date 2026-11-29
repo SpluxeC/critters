@@ -13,6 +13,13 @@ From first form through level 45, gradually develop each starter's signature sta
 ## Synapip
 Pure Psychic, standalone (cr-061-synapip). Kyle wants exactly one of Speed, Special Attack, Special Defense to be near the highest assigned roster value. Special Attack is the preferred direction; speed is another acceptable option. Do not make all three near-max. Current Special Attack is 99; proposed 138 (third-highest versus current roster); exact number not finalized.
 
+## Aussie Fighting family — approved direction
+Scruffin → Ruffguard → Barkwarden: blue-merle males should have higher Speed, red-merle females higher physical Attack. Preserve equal base stat totals between sexes at each stage, current appearance mapping, evolution and save compatibility. This is a species-specific gender stat distinction, not a global gender rule. Suggested symmetric redistribution (Attack / Speed, exact numbers pending balancing):
+- Scruffin: male 50 / 48, female 60 / 38 (BST 261).
+- Ruffguard: male 67 / 71, female 83 / 55 (BST 386).
+- Barkwarden: male 86 / 94, female 110 / 70 (BST 504).
+All other stats unchanged in this proposal. Use the stored gender and stable species ID to calculate the appropriate stats; do not reroll gender on reload or evolution.
+
 ## Current baseline / proposals only
 As of review: final forms' stat order HP / Attack / Defense / Special Attack / Special Defense / Speed.
 - Monolithorn: 110 / 103 / 126 / 54 / 81 / 46
