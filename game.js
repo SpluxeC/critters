@@ -2694,7 +2694,7 @@ function hideWorldNarrator(){
  clearTimeout(worldNarratorTimer);worldNarratorTimer=null;
  clearTimeout(worldNarratorFadeTimer);worldNarratorFadeTimer=null;
  const dialog=$('dialog');
- dialog.classList.add('show','idle');dialog.setAttribute('aria-hidden','true');$('game').classList.remove('narrating');
+ dialog.classList.add('show','idle');dialog.setAttribute('aria-hidden','true');$('game').classList.remove('narrating','dialogue-active');
  // Keep the outgoing words and frame intact during the shared HUD fade.
  worldNarratorFadeTimer=setTimeout(()=>{
   worldNarratorFadeTimer=null;
@@ -2723,8 +2723,8 @@ function renderWorldNarrator(){
  const n=worldNarratorCurrent;if(!n)return;
  clearTimeout(worldNarratorFadeTimer);worldNarratorFadeTimer=null;
  $('dialog').removeAttribute('aria-hidden');
- $('dialogText').textContent=n.lines[0];$('dialog').classList.remove('idle');$('dialog').classList.toggle('notice',n.notice);$('dialog').classList.add('show');$('game').classList.add('narrating');
- $('dialogHint').textContent=n.notice?'':'Tap to continue ▸';
+ $('dialogText').textContent=n.lines[0];$('dialog').classList.remove('idle');$('dialog').classList.toggle('notice',n.notice);$('dialog').classList.add('show');$('game').classList.add('narrating');$('game').classList.toggle('dialogue-active',!n.notice);
+ $('dialogHint').textContent=n.notice?'':'Tap anywhere to continue ▸';
  if(n.notice)worldNarratorTimer=setTimeout(advance,Math.max(2700,Math.min(6500,n.lines[0].length*45)));
 }
 function advance(){
@@ -7489,10 +7489,10 @@ function fastTravelToCenter(id){
 }
 
 function indexSettings(){
- return '<div class="watchSectionTitle">Game settings · v2.21</div>'
+ return '<div class="watchSectionTitle">Game settings · v2.22</div>'
    +''
   +'<div class="watchToolCard watchSettingsCard"><strong>Save game</strong><p>Save your adventure, party, inventory, and progress.</p><button type="button" class="btn primary" id="settingsSaveGame">Save Game</button></div>'
-  +'<div class="watchToolCard watchSettingsCard"><strong>Controls</strong><p><b>Move:</b> Touch and slide anywhere on the overworld. Hold to keep moving; release to stop.</p><p><b>Run / Walk:</b> Double-tap an empty part of the overworld to switch speed.</p><p><b>Interact:</b> Tap a nearby NPC or object to interact. A yellow exclamation point appears when you face an interactable target. Tap the narrator to advance dialogue.</p><p><b>Critter Index:</b> Tap the watch to open the Critter Index. Hold it until the arrows appear, then drag to reposition it. It fades out while walking or running.</p><p><b>Keyboard:</b> WASD or arrow keys to move, E / Enter / Space to interact, I for Index, Esc to close menus.</p></div>'
+  +'<div class="watchToolCard watchSettingsCard"><strong>Controls</strong><p><b>Move:</b> Touch and slide anywhere on the overworld. Hold to keep moving; release to stop.</p><p><b>Run / Walk:</b> Double-tap an empty part of the overworld to switch speed.</p><p><b>Interact:</b> Tap a nearby NPC or object to interact. A yellow exclamation point appears when you face an interactable target. Tap anywhere on the screen to advance active dialogue.</p><p><b>Critter Index:</b> Tap the watch to open the Critter Index. Hold it until the arrows appear, then drag to reposition it. It fades out while walking or running.</p><p><b>Keyboard:</b> WASD or arrow keys to move, E / Enter / Space to interact, I for Index, Esc to close menus.</p></div>'
   +'<div class="watchToolCard watchSettingsCard"><strong>Environmental audio</strong><p>Ambient wind and weather sound.</p><label>Volume <input id="ambientVolume" type="range" min="0" max="100" value="'+Math.round(ambientVolume*100)+'"></label></div>'
   +'<div class="watchToolCard watchSettingsCard"><strong>Main menu</strong><p>Save your progress and return to the title screen.</p><button type="button" class="btn" id="settingsReturnTitle">Save & Return to Title</button></div>';
 }
@@ -10168,8 +10168,36 @@ $('begin').onclick=async()=>{if(openingSave)return;openingSave=true;try{if(!awai
  s={name,gender:document.querySelector('.character.selected').dataset.gender,area:'village',x:17,y:16,face:'down',steps:0,starter:null,party:[],storage:[],inventory:{Potion:4,Revive:1},modules:[],installed:[],badges:0,defeated:{},puzzles:{},money:250,version:4,statSchema:STAT_FORMULA_VERSION,movementMode:'run',beamBattery:{tier:0,charge:BEAM_BATTERIES[0].capacity}};
  save();build();show('game');say(['Welcome, '+name+'!','Touch and slide anywhere in the world to move. Double tap the world to switch Run / Walk. Tap nearby people and objects to interact. A yellow exclamation point appears when you face something usable.','Visit the northeast laboratory to receive your starter and Critter Index.'])};
 document.querySelectorAll('.character').forEach(b=>b.onclick=()=>{document.querySelectorAll('.character').forEach(c=>c.classList.remove('selected'));b.classList.add('selected')});
-bindWatchHUD();if($('talk'))$('talk').onclick=interact;$('dialog').onclick=advance;$('close').onclick=close;
-window.addEventListener('keydown',e=>{if(document.activeElement===$('index2')&&['Enter','Space'].includes(e.code))return;if(['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName)||document.activeElement?.isContentEditable)return;const d={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right'}[e.code];if(d){e.preventDefault();held[d]=true;if(Date.now()-last>movementStepInterval()){move(d);last=Date.now()}}else if(['KeyE','Enter','Space'].includes(e.code)&&!modal){e.preventDefault();interact()}else if(e.code==='KeyI'&&!modal)index();else if(e.code==='Escape'&&modal&&!battle)close()});
+// Blocking dialogue owns the full overworld tap surface, not just the narrator.
+function dialogueTapAllowed(screenName,isModal,inBattle,blocking){
+ return screenName==='game'&&!isModal&&!inBattle&&blocking;
+}
+function bindWorldDialogueTap(){
+ const surface=$('worldDialogueTap');if(!surface)return;
+ let gesture=null,canceled=false;
+ surface.addEventListener('pointerdown',e=>{
+  if(!e.isPrimary||e.button!==0)return;
+  gesture={id:e.pointerId,x:e.clientX,y:e.clientY};canceled=false;
+  try{surface.setPointerCapture(e.pointerId)}catch{}
+ });
+ surface.addEventListener('pointermove',e=>{
+  if(gesture?.id===e.pointerId&&Math.hypot(e.clientX-gesture.x,e.clientY-gesture.y)>12)canceled=true;
+ });
+ surface.addEventListener('pointerup',e=>{
+  if(gesture?.id===e.pointerId){
+   if(Math.hypot(e.clientX-gesture.x,e.clientY-gesture.y)>12)canceled=true;
+   gesture=null;
+  }
+ });
+ surface.addEventListener('pointercancel',()=>{gesture=null;canceled=true});
+ surface.addEventListener('click',e=>{
+  e.preventDefault();e.stopPropagation();
+  if(canceled&&e.detail!==0)return;
+  if(dialogueTapAllowed(screen,modal,!!battle,narratorBlocking())){releaseMovement();advance()}
+ });
+}
+bindWorldDialogueTap();bindWatchHUD();if($('talk'))$('talk').onclick=interact;$('dialog').onclick=advance;$('close').onclick=close;
+window.addEventListener('keydown',e=>{if((document.activeElement===$('index2')||document.activeElement===$('worldDialogueTap'))&&['Enter','Space'].includes(e.code))return;if(['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName)||document.activeElement?.isContentEditable)return;const d={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right'}[e.code];if(d){e.preventDefault();held[d]=true;if(Date.now()-last>movementStepInterval()){move(d);last=Date.now()}}else if(['KeyE','Enter','Space'].includes(e.code)&&!modal){e.preventDefault();interact()}else if(e.code==='KeyI'&&!modal)index();else if(e.code==='Escape'&&modal&&!battle)close()});
 window.addEventListener('keyup',e=>{const d={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right'}[e.code];if(d)held[d]=false});// Mobile joystick uses a pointer captured by the joystick base; keyboard controls stay unchanged.
 // Invisible, floating touch origin: each drag starts wherever the player touches.
 const stick=C;

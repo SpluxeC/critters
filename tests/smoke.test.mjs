@@ -2702,3 +2702,16 @@ test('direct interactions share the adjacent target resolver and prioritize the 
  assert.match(game,/const x=s\.x\+v\[0\],y=s\.y\+v\[1\],target=worldInteractionAt\(x,y\)/);
  assert.match(game,/if\(tapWorldInteraction\(e\.clientX,e\.clientY\)\)/);
 });
+
+test('full-screen narrator tap is limited to blocking overworld dialogue',()=>{
+ const c=extract('function dialogueTapAllowed(','function bindWorldDialogueTap(',{});
+ assert.equal(c.dialogueTapAllowed('game',false,false,true),true);
+ assert.equal(c.dialogueTapAllowed('game',false,false,false),false);
+ assert.equal(c.dialogueTapAllowed('game',true,false,true),false);
+ assert.equal(c.dialogueTapAllowed('game',false,true,true),false);
+ assert.equal(c.dialogueTapAllowed('title',false,false,true),false);
+ const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+ assert.match(html,/#game\.dialogue-active #worldDialogueTap\{display:block\}/);
+ assert.match(game,/classList\.toggle\('dialogue-active',!n\.notice\)/);
+ assert.match(game,/classList\.remove\('narrating','dialogue-active'\)/);
+});

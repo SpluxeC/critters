@@ -1501,6 +1501,9 @@ button:focus-visible{outline:2px solid #f6db91;outline-offset:2px}
 #game #dialog.dialog.idle{opacity:0!important;pointer-events:none!important}
 #game #dialog.dialog.idle *{pointer-events:none!important}
 @media(prefers-reduced-motion:reduce){#game #dialog.dialog{transition:none!important}}
+/* Blocking overworld dialogue captures taps across the entire world; modals remain separate. */
+#worldDialogueTap{display:none;position:absolute;inset:0;width:100%;height:100%;z-index:12;opacity:0;border:0;padding:0;background:transparent;touch-action:none;cursor:pointer}
+#game.dialogue-active #worldDialogueTap{display:block}
 </style><script>
 // Suppress double-tap zoom on the game UI while preserving single-tap actions.
 document.addEventListener('dblclick',function(event){
@@ -1509,13 +1512,14 @@ document.addEventListener('dblclick',function(event){
 },{passive:false});
 </script>
 </head><body><main class="app">
-<section id="title" class="screen show"><div class="panel intro"><span class="menuCrest" aria-hidden="true"></span><h1>CRITTERS</h1><div class="menuSubtitle">THE BEGINNING</div><p>Explore a Japanese-inspired countryside, meet Critters, and begin your adventure with the Critter Index.</p><div class="menuActions"><button class="btn primary" id="new">New Adventure</button><button class="btn" id="continue" hidden>Continue</button></div><p class="muted" style="font-size:12px">v2.21 · Original game art</p></div></section>
+<section id="title" class="screen show"><div class="panel intro"><span class="menuCrest" aria-hidden="true"></span><h1>CRITTERS</h1><div class="menuSubtitle">THE BEGINNING</div><p>Explore a Japanese-inspired countryside, meet Critters, and begin your adventure with the Critter Index.</p><div class="menuActions"><button class="btn primary" id="new">New Adventure</button><button class="btn" id="continue" hidden>Continue</button></div><p class="muted" style="font-size:12px">v2.22 · Original game art</p></div></section>
 <section id="selection" class="screen"><div class="panel choose"><h2>Choose Your Adventurer</h2><p class="muted">Pick a character, then give them a name.</p><div class="characters"><button class="character selected" data-gender="male"><canvas class="portrait" width="110" height="136" id="malePreview"></canvas><b>Boy</b></button><button class="character" data-gender="female"><canvas class="portrait" width="110" height="136" id="femalePreview"></canvas><b>Girl</b></button></div><div class="name"><label for="playerName">Your name</label><input id="playerName" maxlength="16" placeholder="Enter a name" autocomplete="off"><div id="error" style="color:#f8bdaa"></div><button class="btn primary" id="begin">Begin Adventure</button></div></div></section>
 <section id="game" class="screen" aria-label="Critters game">
   <div class="frame" id="gameFrame">
     <canvas id="world" width="640" height="480" aria-label="Game world"></canvas>
     <button class="indexWatch" id="index2" type="button" data-design="classic" aria-label="Open Critter Index"><span class="indexWatchBezel"><span class="indexWatchFace"><span class="indexWatchClock">8:00 AM</span><span class="indexWatchWeather"></span><span class="indexWatchLocation">Starting Village</span></span></span></button>
-    <div id="dialog" class="dialog show idle" role="status" aria-live="polite" aria-hidden="true"><span id="dialogText"></span><small id="dialogHint">Tap to continue ▸</small></div>
+    <div id="dialog" class="dialog show idle" role="status" aria-live="polite" aria-hidden="true"><span id="dialogText"></span><small id="dialogHint">Tap anywhere to continue ▸</small></div>
+    <button id="worldDialogueTap" type="button" aria-label="Advance overworld dialogue"></button>
     <div class="mobile">
       
       
@@ -1523,4 +1527,4 @@ document.addEventListener('dblclick',function(event){
   </div>
 </section>
 <div id="shade" class="shade"><div class="panel modal"><div class="modalHead"><h2 id="modalTitle"></h2><button class="btn" id="close">Close</button></div><div id="modalBody"></div></div></div>
-<div id="worldFade" aria-hidden="true"></div></main><script src="game.js?v=2.21-direct-interaction" defer></script></body></html>
+<div id="worldFade" aria-hidden="true"></div></main><script src="game.js?v=2.22-dialogue-tap" defer></script></body></html>
