@@ -4139,7 +4139,7 @@
     },
     {
       "speciesId": "cr-066-cloverkin",
-      "name": "Cloverkin",
+      "name": "Sprigadon",
       "types": [
         "Grass"
       ],
@@ -4215,7 +4215,7 @@
     },
     {
       "speciesId": "cr-067-sapshrew",
-      "name": "Sapshrew",
+      "name": "Veloraptor",
       "types": [
         "Grass",
         "Normal"
