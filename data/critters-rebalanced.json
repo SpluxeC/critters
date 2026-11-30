@@ -728,10 +728,14 @@
         "spritePath": "assets/critters/route-one-designs/route-1/falcon-stage-1-front.png",
         "rearSpritePath": "assets/critters/route-one-designs/route-1/falcon-stage-1-back.png"
       },
-      "notes": "Falcon line, stage 1 of 3. Evolution requirements are not assigned.",
+      "notes": "Falcon line, stage 1 of 3. Evolution link assigned.",
       "legacySpeciesId": "cr-210-falquill",
       "genderRatio": {
         "malePercent": 50
+      },
+      "evolvesTo": {
+        "speciesId": "cr-011-falrift",
+        "minLevel": 14
       }
     },
     {
@@ -773,10 +777,15 @@
         "spritePath": "assets/critters/route-one-designs/route-1/falcon-stage-2-front.png",
         "rearSpritePath": "assets/critters/route-one-designs/route-1/falcon-stage-2-back.png"
       },
-      "notes": "Falcon line, stage 2 of 3. Evolution requirements are not assigned.",
+      "notes": "Falcon line, stage 2 of 3. Evolution link assigned.",
       "legacySpeciesId": "cr-211-falrift",
       "genderRatio": {
         "malePercent": 50
+      },
+      "evolvesFrom": "cr-010-falquill",
+      "evolvesTo": {
+        "speciesId": "cr-012-falgrath",
+        "minLevel": 25
       }
     },
     {
@@ -818,11 +827,12 @@
         "spritePath": "assets/critters/route-one-designs/route-1/falcon-stage-3-front.png",
         "rearSpritePath": "assets/critters/route-one-designs/route-1/falcon-stage-3-back.png"
       },
-      "notes": "Falcon line, stage 3 of 3. Evolution requirements are not assigned.",
+      "notes": "Falcon line, stage 3 of 3. Evolution link assigned.",
       "legacySpeciesId": "cr-212-falgrath",
       "genderRatio": {
         "malePercent": 50
-      }
+      },
+      "evolvesFrom": "cr-011-falrift"
     },
     {
       "speciesId": "cr-013-toxidot",
@@ -872,10 +882,14 @@
         "spritePath": "assets/critters/route-one-designs/venom-moth/venom-larva-front.png",
         "rearSpritePath": "assets/critters/route-one-designs/venom-moth/venom-larva-back.png"
       },
-      "notes": "Venom moth line, stage 1 of 2. Evolution requirements are not assigned.",
+      "notes": "Venom moth line, stage 1 of 2. Evolution link assigned.",
       "legacySpeciesId": "cr-213-toxidot",
       "genderRatio": {
         "malePercent": 25
+      },
+      "evolvesTo": {
+        "speciesId": "cr-014-mothoxin",
+        "minLevel": 10
       }
     },
     {
@@ -917,11 +931,12 @@
         "spritePath": "assets/critters/route-one-designs/venom-moth/venom-owl-moth-front.png",
         "rearSpritePath": "assets/critters/route-one-designs/venom-moth/venom-owl-moth-back.png"
       },
-      "notes": "Venom moth line, stage 2 of 2. Evolution requirements are not assigned.",
+      "notes": "Venom moth line, stage 2 of 2. Evolution link assigned.",
       "legacySpeciesId": "cr-214-mothoxin",
       "genderRatio": {
         "malePercent": 25
-      }
+      },
+      "evolvesFrom": "cr-013-toxidot"
     },
     {
       "speciesId": "cr-015-scruffin",
@@ -992,6 +1007,10 @@
       "legacySpeciesId": "cr-215-scruffin",
       "genderRatio": {
         "malePercent": 50
+      },
+      "evolvesTo": {
+        "speciesId": "cr-016-ruffguard",
+        "minLevel": 16
       }
     },
     {
@@ -1051,11 +1070,16 @@
           }
         }
       },
-      "notes": "Artwork-registered aussie design, stage 2. Draft name/stats/moves; habitat and evolution assignment pending regional design.",
+      "notes": "Artwork-registered aussie design, stage 2. Draft name/stats/moves; habitat assignment pending regional design.",
       "catalogOnly": true,
       "legacySpeciesId": "cr-216-ruffguard",
       "genderRatio": {
         "malePercent": 50
+      },
+      "evolvesFrom": "cr-015-scruffin",
+      "evolvesTo": {
+        "speciesId": "cr-017-barkwarden",
+        "minLevel": 22
       }
     },
     {
@@ -1115,12 +1139,13 @@
           }
         }
       },
-      "notes": "Artwork-registered aussie design, stage 3. Draft name/stats/moves; habitat and evolution assignment pending regional design.",
+      "notes": "Artwork-registered aussie design, stage 3. Draft name/stats/moves; habitat assignment pending regional design.",
       "catalogOnly": true,
       "legacySpeciesId": "cr-217-barkwarden",
       "genderRatio": {
         "malePercent": 50
-      }
+      },
+      "evolvesFrom": "cr-016-ruffguard"
     },
     {
       "speciesId": "cr-018-mossplate",
@@ -1169,11 +1194,15 @@
         "spritePath": "assets/critters/gallery/grass-glyptodont-stage-1.png",
         "rearSpritePath": "assets/critters/battle-backs/roster/grass-glyptodont-stage-1-back.png"
       },
-      "notes": "Artwork-registered grass-glyptodont design, stage 1. Draft name/stats/moves; habitat and evolution assignment pending regional design.",
+      "notes": "Artwork-registered grass-glyptodont design, stage 1. Draft name/stats/moves; habitat assignment pending regional design.",
       "catalogOnly": true,
       "legacySpeciesId": "cr-218-mossplate",
       "genderRatio": {
         "malePercent": 50
+      },
+      "evolvesTo": {
+        "speciesId": "cr-019-bramblevault",
+        "minLevel": 16
       }
     },
     {
@@ -1223,12 +1252,13 @@
         "spritePath": "assets/critters/gallery/grass-glyptodont-stage-2.png",
         "rearSpritePath": "assets/critters/battle-backs/roster/grass-glyptodont-stage-2-back.png"
       },
-      "notes": "Artwork-registered grass-glyptodont design, stage 2. Draft name/stats/moves; habitat and evolution assignment pending regional design.",
+      "notes": "Artwork-registered grass-glyptodont design, stage 2. Draft name/stats/moves; habitat assignment pending regional design.",
       "catalogOnly": true,
       "legacySpeciesId": "cr-219-bramblevault",
       "genderRatio": {
         "malePercent": 50
-      }
+      },
+      "evolvesFrom": "cr-018-mossplate"
     },
     {
       "speciesId": "cr-020-sparkhorn",
@@ -1277,11 +1307,15 @@
         "spritePath": "assets/critters/gallery/electric-pronghorn-stage-1.png",
         "rearSpritePath": "assets/critters/battle-backs/roster/electric-pronghorn-stage-1-back.png"
       },
-      "notes": "Artwork-registered electric-pronghorn design, stage 1. Draft name/stats/moves; habitat and evolution assignment pending regional design.",
+      "notes": "Artwork-registered electric-pronghorn design, stage 1. Draft name/stats/moves; habitat assignment pending regional design.",
       "catalogOnly": true,
       "legacySpeciesId": "cr-220-sparkhorn",
       "genderRatio": {
         "malePercent": 75
+      },
+      "evolvesTo": {
+        "speciesId": "cr-021-thundelope",
+        "minLevel": 15
       }
     },
     {
@@ -1331,12 +1365,13 @@
         "spritePath": "assets/critters/gallery/electric-pronghorn-stage-2.png",
         "rearSpritePath": "assets/critters/battle-backs/roster/electric-pronghorn-stage-2-back.png"
       },
-      "notes": "Artwork-registered electric-pronghorn design, stage 2. Draft name/stats/moves; habitat and evolution assignment pending regional design.",
+      "notes": "Artwork-registered electric-pronghorn design, stage 2. Draft name/stats/moves; habitat assignment pending regional design.",
       "catalogOnly": true,
       "legacySpeciesId": "cr-221-thundelope",
       "genderRatio": {
         "malePercent": 75
-      }
+      },
+      "evolvesFrom": "cr-020-sparkhorn"
     },
     {
       "speciesId": "cr-022-pebblusk",
@@ -1385,11 +1420,15 @@
         "spritePath": "assets/critters/gallery/rock-mastodon-stage-1.png",
         "rearSpritePath": "assets/critters/battle-backs/roster/rock-mastodon-stage-1-back.png"
       },
-      "notes": "Artwork-registered rock-mastodon design, stage 1. Draft name/stats/moves; habitat and evolution assignment pending regional design.",
+      "notes": "Artwork-registered rock-mastodon design, stage 1. Draft name/stats/moves; habitat assignment pending regional design.",
       "catalogOnly": true,
       "legacySpeciesId": "cr-222-pebblusk",
       "genderRatio": {
         "malePercent": 75
+      },
+      "evolvesTo": {
+        "speciesId": "cr-023-mastolith",
+        "minLevel": 20
       }
     },
     {
@@ -1439,12 +1478,13 @@
         "spritePath": "assets/critters/gallery/rock-mastodon-stage-2.png",
         "rearSpritePath": "assets/critters/battle-backs/roster/rock-mastodon-stage-2-back.png"
       },
-      "notes": "Artwork-registered rock-mastodon design, stage 2. Draft name/stats/moves; habitat and evolution assignment pending regional design.",
+      "notes": "Artwork-registered rock-mastodon design, stage 2. Draft name/stats/moves; habitat assignment pending regional design.",
       "catalogOnly": true,
       "legacySpeciesId": "cr-223-mastolith",
       "genderRatio": {
         "malePercent": 75
-      }
+      },
+      "evolvesFrom": "cr-022-pebblusk"
     },
     {
       "speciesId": "cr-024-quilldash",
@@ -1493,11 +1533,15 @@
         "spritePath": "assets/critters/gallery/flying-microraptor-stage-1.png",
         "rearSpritePath": "assets/critters/battle-backs/roster/flying-microraptor-stage-1-back.png"
       },
-      "notes": "Artwork-registered flying-microraptor design, stage 1. Draft name/stats/moves; habitat and evolution assignment pending regional design.",
+      "notes": "Artwork-registered flying-microraptor design, stage 1. Draft name/stats/moves; habitat assignment pending regional design.",
       "catalogOnly": true,
       "legacySpeciesId": "cr-224-quilldash",
       "genderRatio": {
         "malePercent": 50
+      },
+      "evolvesTo": {
+        "speciesId": "cr-025-aerosaur",
+        "minLevel": 16
       }
     },
     {
@@ -1547,12 +1591,13 @@
         "spritePath": "assets/critters/gallery/flying-microraptor-stage-2.png",
         "rearSpritePath": "assets/critters/battle-backs/roster/flying-microraptor-stage-2-back.png"
       },
-      "notes": "Artwork-registered flying-microraptor design, stage 2. Draft name/stats/moves; habitat and evolution assignment pending regional design.",
+      "notes": "Artwork-registered flying-microraptor design, stage 2. Draft name/stats/moves; habitat assignment pending regional design.",
       "catalogOnly": true,
       "legacySpeciesId": "cr-225-aerosaur",
       "genderRatio": {
         "malePercent": 50
-      }
+      },
+      "evolvesFrom": "cr-024-quilldash"
     },
     {
       "speciesId": "cr-026-emberpuff",
@@ -1656,11 +1701,15 @@
         "spritePath": "assets/critters/gallery/water-venom-otter-stage-1.png",
         "rearSpritePath": "assets/critters/battle-backs/roster/water-venom-otter-stage-1-back.png"
       },
-      "notes": "Artwork-registered water-venom-otter design, stage 1. Draft name/stats/moves; habitat and evolution assignment pending regional design.",
+      "notes": "Artwork-registered water-venom-otter design, stage 1. Draft name/stats/moves; habitat assignment pending regional design.",
       "catalogOnly": true,
       "legacySpeciesId": "cr-227-sludgip",
       "genderRatio": {
         "malePercent": 50
+      },
+      "evolvesTo": {
+        "speciesId": "cr-028-toxotter",
+        "minLevel": 12
       }
     },
     {
@@ -1711,11 +1760,16 @@
         "spritePath": "assets/critters/gallery/water-venom-otter-stage-2.png",
         "rearSpritePath": "assets/critters/battle-backs/roster/water-venom-otter-stage-2-back.png"
       },
-      "notes": "Artwork-registered water-venom-otter design, stage 2. Draft name/stats/moves; habitat and evolution assignment pending regional design.",
+      "notes": "Artwork-registered water-venom-otter design, stage 2. Draft name/stats/moves; habitat assignment pending regional design.",
       "catalogOnly": true,
       "legacySpeciesId": "cr-228-toxotter",
       "genderRatio": {
         "malePercent": 50
+      },
+      "evolvesFrom": "cr-027-sludgip",
+      "evolvesTo": {
+        "speciesId": "cr-029-venomwake",
+        "minLevel": 24
       }
     },
     {
@@ -1766,12 +1820,13 @@
         "spritePath": "assets/critters/gallery/water-venom-otter-stage-3.png",
         "rearSpritePath": "assets/critters/battle-backs/roster/water-venom-otter-stage-3-back.png"
       },
-      "notes": "Artwork-registered water-venom-otter design, stage 3. Draft name/stats/moves; habitat and evolution assignment pending regional design.",
+      "notes": "Artwork-registered water-venom-otter design, stage 3. Draft name/stats/moves; habitat assignment pending regional design.",
       "catalogOnly": true,
       "legacySpeciesId": "cr-229-venomwake",
       "genderRatio": {
         "malePercent": 50
-      }
+      },
+      "evolvesFrom": "cr-028-toxotter"
     },
     {
       "speciesId": "cr-030-thornix",
@@ -1874,11 +1929,15 @@
         "spritePath": "assets/critters/gallery/ghost-cat-stage-1.png",
         "rearSpritePath": "assets/critters/battle-backs/roster/ghost-cat-stage-1-back.png"
       },
-      "notes": "Artwork-registered ghost-cat design, stage 1. Draft name/stats/moves; habitat and evolution assignment pending regional design.",
+      "notes": "Artwork-registered ghost-cat design, stage 1. Draft name/stats/moves; habitat assignment pending regional design.",
       "catalogOnly": true,
       "legacySpeciesId": "cr-231-wispurr",
       "genderRatio": {
         "malePercent": 25
+      },
+      "evolvesTo": {
+        "speciesId": "cr-032-phantompaw",
+        "minLevel": 18
       }
     },
     {
@@ -1928,12 +1987,13 @@
         "spritePath": "assets/critters/gallery/ghost-cat-stage-2.png",
         "rearSpritePath": "assets/critters/battle-backs/roster/ghost-cat-stage-2-back.png"
       },
-      "notes": "Artwork-registered ghost-cat design, stage 2. Draft name/stats/moves; habitat and evolution assignment pending regional design.",
+      "notes": "Artwork-registered ghost-cat design, stage 2. Draft name/stats/moves; habitat assignment pending regional design.",
       "catalogOnly": true,
       "legacySpeciesId": "cr-232-phantompaw",
       "genderRatio": {
         "malePercent": 25
-      }
+      },
+      "evolvesFrom": "cr-031-wispurr"
     },
     {
       "speciesId": "cr-033-mindwink",
@@ -1982,11 +2042,15 @@
         "spritePath": "assets/critters/gallery/psychic-aye-aye-stage-1.png",
         "rearSpritePath": "assets/critters/battle-backs/roster/psychic-aye-aye-stage-1-back.png"
       },
-      "notes": "Artwork-registered psychic-aye-aye design, stage 1. Draft name/stats/moves; habitat and evolution assignment pending regional design.",
+      "notes": "Artwork-registered psychic-aye-aye design, stage 1. Draft name/stats/moves; habitat assignment pending regional design.",
       "catalogOnly": true,
       "legacySpeciesId": "cr-233-mindwink",
       "genderRatio": {
         "malePercent": 50
+      },
+      "evolvesTo": {
+        "speciesId": "cr-034-seerclaw",
+        "minLevel": 20
       }
     },
     {
@@ -2036,12 +2100,13 @@
         "spritePath": "assets/critters/gallery/psychic-aye-aye-stage-2.png",
         "rearSpritePath": "assets/critters/battle-backs/roster/psychic-aye-aye-stage-2-back.png"
       },
-      "notes": "Artwork-registered psychic-aye-aye design, stage 2. Draft name/stats/moves; habitat and evolution assignment pending regional design.",
+      "notes": "Artwork-registered psychic-aye-aye design, stage 2. Draft name/stats/moves; habitat assignment pending regional design.",
       "catalogOnly": true,
       "legacySpeciesId": "cr-234-seerclaw",
       "genderRatio": {
         "malePercent": 50
-      }
+      },
+      "evolvesFrom": "cr-033-mindwink"
     },
     {
       "speciesId": "cr-035-duskhound",
@@ -2090,11 +2155,15 @@
         "spritePath": "assets/critters/gallery/shadow-borzoi-stage-1.png",
         "rearSpritePath": "assets/critters/battle-backs/roster/shadow-borzoi-stage-1-back.png"
       },
-      "notes": "Artwork-registered shadow-borzoi design, stage 1. Draft name/stats/moves; habitat and evolution assignment pending regional design.",
+      "notes": "Artwork-registered shadow-borzoi design, stage 1. Draft name/stats/moves; habitat assignment pending regional design.",
       "catalogOnly": true,
       "legacySpeciesId": "cr-235-duskhound",
       "genderRatio": {
         "malePercent": 75
+      },
+      "evolvesTo": {
+        "speciesId": "cr-036-noctirush",
+        "minLevel": 20
       }
     },
     {
@@ -2144,12 +2213,13 @@
         "spritePath": "assets/critters/gallery/shadow-borzoi-stage-2.png",
         "rearSpritePath": "assets/critters/battle-backs/roster/shadow-borzoi-stage-2-back.png"
       },
-      "notes": "Artwork-registered shadow-borzoi design, stage 2. Draft name/stats/moves; habitat and evolution assignment pending regional design.",
+      "notes": "Artwork-registered shadow-borzoi design, stage 2. Draft name/stats/moves; habitat assignment pending regional design.",
       "catalogOnly": true,
       "legacySpeciesId": "cr-236-noctirush",
       "genderRatio": {
         "malePercent": 75
-      }
+      },
+      "evolvesFrom": "cr-035-duskhound"
     },
     {
       "speciesId": "cr-037-froststoat",
@@ -2579,12 +2649,16 @@
         "spritePath": "assets/critters/route-one-designs/route-1/beetle-stage-1-front.png",
         "rearSpritePath": "assets/critters/battle-backs/route-1/beetle-stage-1-back.png"
       },
-      "notes": "Artwork-registered replacement in slot 44. Draft stats and learnset; habitat and evolution assignment pending regional design. Steel typing provisional pending creator confirmation.",
+      "notes": "Artwork-registered replacement in slot 44. Draft stats and learnset; habitat assignment pending regional design. Steel typing provisional pending creator confirmation.",
       "legacySpeciesId": "cr-111-kiteclaw",
       "genderRatio": {
         "malePercent": 50
       },
-      "catalogOnly": true
+      "catalogOnly": true,
+      "evolvesTo": {
+        "speciesId": "cr-045-soarwhisk",
+        "minLevel": 8
+      }
     },
     {
       "speciesId": "cr-045-soarwhisk",
@@ -2633,12 +2707,17 @@
         "spritePath": "assets/critters/route-one-designs/route-1/beetle-stage-2-front.png",
         "rearSpritePath": "assets/critters/battle-backs/route-1/beetle-stage-2-back.png"
       },
-      "notes": "Artwork-registered replacement in slot 45. Draft stats and learnset; habitat and evolution assignment pending regional design. Steel typing provisional pending creator confirmation.",
+      "notes": "Artwork-registered replacement in slot 45. Draft stats and learnset; habitat assignment pending regional design. Steel typing provisional pending creator confirmation.",
       "legacySpeciesId": "cr-114-soarwhisk",
       "genderRatio": {
         "malePercent": 50
       },
-      "catalogOnly": true
+      "catalogOnly": true,
+      "evolvesFrom": "cr-044-kiteclaw",
+      "evolvesTo": {
+        "speciesId": "cr-046-flitwing",
+        "minLevel": 16
+      }
     },
     {
       "speciesId": "cr-046-flitwing",
@@ -2687,12 +2766,13 @@
         "spritePath": "assets/critters/route-one-designs/route-1/beetle-stage-3-front.png",
         "rearSpritePath": "assets/critters/battle-backs/route-1/beetle-stage-3-back.png"
       },
-      "notes": "Artwork-registered replacement in slot 46. Draft stats and learnset; habitat and evolution assignment pending regional design. Steel typing provisional pending creator confirmation.",
+      "notes": "Artwork-registered replacement in slot 46. Draft stats and learnset; habitat assignment pending regional design. Steel typing provisional pending creator confirmation.",
       "legacySpeciesId": "cr-115-flitwing",
       "genderRatio": {
         "malePercent": 50
       },
-      "catalogOnly": true
+      "catalogOnly": true,
+      "evolvesFrom": "cr-045-soarwhisk"
     },
     {
       "speciesId": "cr-047-skyfin",
@@ -15269,7 +15349,7 @@
       "notes": "Approved volcanic mole art. New stable species ID; no existing placeholder overwritten.",
       "evolvesTo": {
         "speciesId": "cr-211-volcanmole",
-        "minLevel": 28
+        "minLevel": 22
       },
       "genderRatio": {
         "malePercent": 50

@@ -2863,8 +2863,14 @@ test('v2.31 volcanic mole pair is live, evolves and retains other draft species'
  const a=species.find(s=>s.speciesId==='cr-210-magmole'), b=species.find(s=>s.speciesId==='cr-211-volcanmole');
  assert.equal(a.name,'Magmole');assert.equal(b.name,'Volcanmole');
  assert.deepEqual(a.types,['Ground','Fire']);assert.deepEqual(b.types,a.types);
- assert.deepEqual(a.evolvesTo,{speciesId:b.speciesId,minLevel:28});assert.equal(b.evolvesFrom,a.speciesId);
+ assert.deepEqual(a.evolvesTo,{speciesId:b.speciesId,minLevel:22});assert.equal(b.evolvesFrom,a.speciesId);
  assert.equal(b.baseStats.specialAttack,112);
  for(const [i,p] of [a,b].entries()){assert.equal(p.art.status,'ready');assert.equal(p.art.spritePath,'assets/critters/pending-battle/volcanic-mole-stage-'+(i+1)+'-front.png');assert.equal(p.art.rearSpritePath,'assets/critters/pending-battle/volcanic-mole-stage-'+(i+1)+'-back.png');}
  assert.equal(species.find(s=>s.speciesId==='cr-109-cliffmole').name,'Cliffmole');assert.equal(species.find(s=>s.speciesId==='cr-149-rubblit').name,'Rubblit');
+});
+
+
+test('approved early artwork families retain their evolution links and levels',()=>{
+ const expected=[["cr-010-falquill",{"speciesId":"cr-011-falrift","minLevel":14}],["cr-011-falrift",{"speciesId":"cr-012-falgrath","minLevel":25}],["cr-013-toxidot",{"speciesId":"cr-014-mothoxin","minLevel":10}],["cr-015-scruffin",{"speciesId":"cr-016-ruffguard","minLevel":16}],["cr-016-ruffguard",{"speciesId":"cr-017-barkwarden","minLevel":22}],["cr-018-mossplate",{"speciesId":"cr-019-bramblevault","minLevel":16}],["cr-020-sparkhorn",{"speciesId":"cr-021-thundelope","minLevel":15}],["cr-022-pebblusk",{"speciesId":"cr-023-mastolith","minLevel":20}],["cr-024-quilldash",{"speciesId":"cr-025-aerosaur","minLevel":16}],["cr-027-sludgip",{"speciesId":"cr-028-toxotter","minLevel":12}],["cr-028-toxotter",{"speciesId":"cr-029-venomwake","minLevel":24}],["cr-031-wispurr",{"speciesId":"cr-032-phantompaw","minLevel":18}],["cr-033-mindwink",{"speciesId":"cr-034-seerclaw","minLevel":20}],["cr-035-duskhound",{"speciesId":"cr-036-noctirush","minLevel":20}],["cr-044-kiteclaw",{"speciesId":"cr-045-soarwhisk","minLevel":8}],["cr-045-soarwhisk",{"speciesId":"cr-046-flitwing","minLevel":16}]];
+ for(const [id,rule] of expected){const from=species.find(s=>s.speciesId===id),to=species.find(s=>s.speciesId===rule.speciesId);assert.deepEqual(from.evolvesTo,rule);assert.equal(to.evolvesFrom,id);}
 });
