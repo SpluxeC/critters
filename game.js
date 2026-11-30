@@ -2673,6 +2673,7 @@ function build(preview=false){
   const [dx,dy]=room.door;put(dx,dy,T.door);
   for(let xx=dx-1;xx<=dx+1;xx++)for(let yy=dy+1;yy<=dy+2;yy++)if(tiles[yy]?.[xx]!==T.roof&&tiles[yy]?.[xx]!==T.wall)put(xx,yy,T.path);
  }
+ expandPlayableOutdoor(s.area);
  // Reconstruct overnight occupancy from saved time, including preview chunks.
  assignNpcLifestyles(s.area,npcs);
  for(const p of npcs){if(npcResidence(s.area,p)&&npcResidenceRest(p)){p.indoors=true;p.x=-100;p.y=-100;npcFinishWalk(p);p.task='Resting'}}
@@ -3566,7 +3567,7 @@ function drawServiceExterior(b,ox,oy){
  });
 }
 function drawTownExteriors(ox,oy,w,h){
- for(const b of TOWN_EXTERIORS[s.area]||[]){
+ for(const b of [...(TOWN_EXTERIORS[s.area]||[]),...extendedTownLots(s.area).filter(exteriorFootprintIntact)]){
   if(b.x*S-ox>w+S||(b.x+b.w)*S-ox<-S||b.y*S-oy>h+S*4||(b.y+b.h+2)*S-oy<0)continue;
   const room=Object.values(TOWN_ROOMS).find(d=>d.parent===s.area&&d.door[0]>=b.x&&d.door[0]<b.x+b.w&&d.door[1]===b.y+b.h+1);
   const gym=b.label==='GRASS GYM',base=gym?'grass-gym':room?roomDoorBase(room):null;
@@ -4924,7 +4925,11 @@ const INTERIOR_REGION_IDS=new Set(['home','neighbor','lab','gym','cave','homeste
 
 /* Per-column widths and per-row heights keep outdoor sections edge-aligned
    while giving the seven areas substantially different playable footprints. */
-const OUTDOOR_COL_WIDTHS=[36,40,44,51,44,46,42,44,42,44,42,44,42,44],OUTDOOR_ROW_HEIGHTS=[34,40,38];
+const LEGACY_OUTDOOR_COL_WIDTHS=[36,40,44,51,44,46,42,44,42,44,42,44,42,44],LEGACY_OUTDOOR_ROW_HEIGHTS=[34,40,38];
+const OUTDOOR_COL_WIDTHS=[36,56,108,78,96,104,115,88,132,74,106,116,145,90],OUTDOOR_ROW_HEIGHTS=[60,72,56];
+function legacyOutdoorSize(area){
+ const g=OUTDOOR_GRID[area];return g?{w:LEGACY_OUTDOOR_COL_WIDTHS[g[0]],h:LEGACY_OUTDOOR_ROW_HEIGHTS[g[1]]}:roomSize(area);
+}
 function outdoorSize(area){
  const grid=OUTDOOR_GRID[area];
  return grid?{w:OUTDOOR_COL_WIDTHS[grid[0]],h:OUTDOOR_ROW_HEIGHTS[grid[1]]}:roomSize(area);
@@ -4940,7 +4945,7 @@ function outdoorWorldBounds(){
          height:OUTDOOR_ROW_HEIGHTS.reduce((a,b)=>a+b,0)};
 }
 function applyAreaSize(area){
- const size=outdoorSize(area);W=size.w;H=size.h;
+ const size=legacyOutdoorSize(area);W=size.w;H=size.h;
 }
 /* Authored interior and classic 34x26 area content remains in place.
    Irregular coastlines, forest fringes, and winding paths fill new space. */
@@ -4970,6 +4975,128 @@ function decorateExpandedOutdoor(){
   for(let x=7;x<W-4;x++)for(let y=H-9;y<=H-7;y++)paving(x,y);
   for(let y=14;y<H-8;y++)for(let x=10;x<=12;x++)paving(x,y);
   for(let y=14;y<H-8;y++)for(let x=W-10;x<=W-8;x++)paving(x,y);
+ }
+}
+
+// Different street/plaza plans for each town, with the original services intact.
+const WORLD_TOWN_LAYOUTS=Object.freeze({
+ town:{bend:.38,plaza:.64,east:[[.15,.30],[.60,.49],[.15,.78]],south:[[.18,.25],[.72,.65]],style:'market'},
+ garden:{bend:.66,plaza:.45,east:[[.13,.26],[.65,.30],[.42,.71],[.79,.79]],south:[[.20,.60],[.63,.24],[.80,.69]],style:'garden'},
+ harborTown:{bend:.25,plaza:.56,east:[[.12,.25],[.43,.25],[.75,.25],[.64,.65]],south:[[.20,.32],[.45,.32]],style:'harbor'},
+ marshTown:{bend:.75,plaza:.68,east:[[.12,.32],[.66,.57]],south:[[.28,.28],[.68,.75]],style:'marsh'},
+ canyonTown:{bend:.42,plaza:.42,east:[[.18,.24],[.65,.41],[.32,.68],[.75,.84]],south:[[.20,.30],[.53,.60],[.80,.35]],style:'canyon'},
+ volcanicTown:{bend:.60,plaza:.55,east:[[.15,.28],[.70,.44],[.28,.76]],south:[[.35,.25],[.76,.65]],style:'volcanic'},
+ snowTown:{bend:.32,plaza:.50,east:[[.13,.31],[.43,.45],[.73,.58]],south:[[.22,.50],[.65,.50]],style:'snow'},
+ highlandTown:{bend:.70,plaza:.40,east:[[.10,.23],[.42,.38],[.70,.55],[.20,.81],[.74,.84]],south:[[.17,.26],[.53,.65],[.83,.27]],style:'highland'},
+ ancientTown:{bend:.48,plaza:.60,east:[[.12,.22],[.74,.22],[.12,.74],[.74,.74]],south:[[.20,.35],[.75,.35],[.48,.78]],style:'ancient'}
+});
+function extendedTownLots(area){
+ const p=WORLD_TOWN_LAYOUTS[area];if(!p)return [];
+ const a=legacyOutdoorSize(area),b=outdoorSize(area),lots=[];
+ function add(x,y,i){
+  const w=5+i%3,h=3+i%2;x=Math.round(x);y=Math.round(y);
+  if(x<3||y<3||x+w>=b.w-3||y+h+2>=b.h-3)return;
+  if(lots.some(q=>x<q.x+q.w+2&&x+w+2>q.x&&y<q.y+q.h+4&&y+h+4>q.y))return;
+  lots.push({x,y,w,h,art:['house-terracotta','house-slate','house-sage-porch'][i%3]});
+ }
+ p.east.forEach(([u,v],i)=>add(a.w+3+u*Math.max(0,b.w-a.w-13),20+v*Math.max(0,b.h-32),i));
+ p.south.forEach(([u,v],i)=>add(4+u*(a.w-14),a.h+3+v*Math.max(0,b.h-a.h-13),i+p.east.length));
+ return lots;
+}
+function expandPlayableOutdoor(area){
+ if(!OUTDOOR_GRID[area])return;
+ const oldW=W,oldH=H,{w,h}=outdoorSize(area),old=tiles,links=OUTDOOR_LINKS[area]||{};
+ if(w===oldW&&h===oldH)return;
+ const town=WORLD_TOWN_LAYOUTS[area],biome=REGIONAL_EXPANSION[area]?.biome||area;
+ const ridge=['canyon','volcanic','snow','highland','ancient','route3','ridge'].includes(biome);
+ const wet=['marsh','coast','route4'].includes(biome),edge=ridge?T.rock:T.tree;
+ const seed=[...area].reduce((n,c)=>n+c.charCodeAt(0),0);
+ W=w;H=h;tiles=Array.from({length:h},(_,y)=>Array.from({length:w},(_,x)=>{
+  if(x<oldW&&y<oldH)return old[y][x];
+  if(x===0||y===0||x===w-1||y===h-1)return edge;
+  const noise=Math.sin(x*.19+y*.12+seed)*3+Math.cos(y*.27-x*.09+seed)*2;
+  const inset=3+Math.abs(noise)*1.6;
+  if(x>w-inset||y>h-inset)return wet&&y>h-inset?T.water:edge;
+  if(!town)return edge;
+  return Math.sin(x*.36+y*.31+seed)>.91?T.flower:T.grass;
+ }));
+ const fresh=(x,y)=>x>=oldW-1||y>=oldH-1;
+ const paint=(x,y,t)=>{if(x<0||y<0||x>=w||y>=h||!fresh(x,y))return;tiles[y][x]=t;};
+ function line(points,width=1,ground=T.path,shoulder=0){
+  for(let k=1;k<points.length;k++){
+   const [ax,ay]=points[k-1],[bx,by]=points[k],steps=Math.max(Math.abs(bx-ax),Math.abs(by-ay),1);
+   for(let i=0;i<=steps;i++){
+    const x=Math.round(ax+(bx-ax)*i/steps),y=Math.round(ay+(by-ay)*i/steps);
+    if(shoulder)for(let dy=-shoulder;dy<=shoulder;dy++)for(let dx=-shoulder;dx<=shoulder;dx++){
+     if(dx*dx+dy*dy>shoulder*shoulder||x+dx<=0||x+dx>=w-1||y+dy<=0||y+dy>=h-1)continue;
+     const t=tiles[y+dy]?.[x+dx];
+     if(t===edge||t===T.water)paint(x+dx,y+dy,(Math.abs(dx)+Math.abs(dy)+x+y+seed)%5===0?T.tall:biome==='route1'?T.rice:T.grass);
+    }
+    for(let dy=-width;dy<=width;dy++)for(let dx=-width;dx<=width;dx++){
+     if(x+dx<1||x+dx>=w-1||y+dy<1||y+dy>=h-1)continue;
+     paint(x+dx,y+dy,ground);
+    }
+   }
+  }
+ }
+ const east=links.right?Math.floor((links.right[1]+links.right[2])/2):13;
+ const south=links.down?Math.floor((links.down[1]+links.down[2])/2):17;
+ if(w>oldW){
+  for(let y=0;y<oldH;y++)tiles[y][oldW-1]=edge;
+  const x0=oldW-1,span=w-oldW,turn=Math.min(h-8,Math.max(23,Math.round(h*(town?town.bend:.49+(seed%3)*.09))));
+  const end=links.right?w-2:w-8;
+  const pts=[[x0,east],[x0+4,east],[x0+Math.round(span*.24),turn],[x0+Math.round(span*.52),turn+(seed%2?5:-4)],[x0+Math.round(span*.78),east+9],[end,east]];
+  line(pts,1,T.path,town?0:5);
+  // Route-specific clearings and optional detours, linked to the main trail.
+  if(!town&&span>=24&&area!=='village'){
+   const [ax,ay]=pts[2],[bx,by]=pts[3],cy=Math.min(h-9,Math.max(ay,by)+12);
+   line([[ax,ay],[ax+3,cy],[bx+3,cy-3],[bx,by]],1,T.path,4);
+   for(const [cx,yy,rx,ry] of [[ax+3,cy-3,7,5],[bx+2,by-7,8,5]]){
+    for(let y=yy-ry;y<=yy+ry;y++)for(let x=cx-rx;x<=cx+rx;x++){
+     if(x<=oldW||x>=w-3||y<3||y>=h-3||tiles[y]?.[x]===T.path)continue;
+     const d=((x-cx)/rx)**2+((y-yy)/ry)**2;
+     if(d>1+.13*Math.sin(x*.7+y*.4))continue;
+     const n=(x*17+y*23+seed)%11;
+     paint(x,y,wet&&d<.44?T.water:ridge&&n<3?T.rock:biome==='route1'&&n<7?T.rice:n<5?T.tall:n===10?T.flower:T.grass);
+    }
+   }
+  }
+  if(town){
+   const junction=x0+Math.round(span*.52),py=Math.round(h*town.plaza);
+   line([[junction,turn],[junction,py],[w-8,py],[w-8,h-8],[x0+6,h-8],[x0+6,turn]],1);
+   for(let y=py-3;y<=py+3;y++)for(let x=junction-3;x<=junction+4;x++)if(tiles[y]?.[x]!==T.path)paint(x,y,town.style==='garden'?T.flower:T.stone);
+  }
+  if(links.right)for(let n=links.right[1];n<=links.right[2];n++){tiles[n][w-1]=T.path;tiles[n][oldW-1]=T.path;}
+ }
+ if(h>oldH){
+  for(let x=0;x<oldW;x++)tiles[oldH-1][x]=edge;
+  const y0=oldH-1,span=h-oldH,shift=town?Math.min(oldW-6,Math.round(oldW*town.bend)):Math.min(oldW-6,south+9+seed%5);
+  if(links.down){
+   line([[south,y0],[south,y0+3],[shift,y0+Math.round(span*.35)],[shift,y0+Math.round(span*.66)],[south,h-3],[south,h-2]],1,T.path,town?0:5);
+   for(let n=links.down[1];n<=links.down[2];n++){tiles[h-1][n]=T.path;tiles[oldH-1][n]=T.path;}
+  }
+  if(town&&w>oldW){
+   const y=h-8,x=oldW+5;
+   line([[x,oldH],[x,y],[8,y],[8,oldH+4]],1);
+   line([[x,y],[w-8,y]],1);
+  }
+ }
+ // Added houses are non-enterable neighborhood scenery, never placed on paths.
+ if(town){
+  for(const b of extendedTownLots(area)){
+   let clear=true;
+   for(let y=b.y;y<b.y+b.h+2;y++)for(let x=b.x;x<b.x+b.w;x++)if(!fresh(x,y)||![T.grass,T.flower,T.stone].includes(tiles[y][x]))clear=false;
+   if(!clear)continue;
+   for(let y=b.y;y<b.y+b.h+2;y++)for(let x=b.x;x<b.x+b.w;x++)tiles[y][x]=y<b.y+b.h?T.roof:T.wall;
+   const xx=b.x+Math.floor(b.w/2),yy=b.y+b.h+2;
+   if(yy<h-2)for(let x=xx-1;x<=xx+1;x++)paint(x,yy,T.path);
+  }
+  const cx=Math.round((oldW+w)/2),cy=h-15;
+  if(['garden','marsh','harbor','volcanic'].includes(town.style)){
+   for(let y=cy-5;y<=cy+5;y++)for(let x=cx-7;x<=cx+7;x++)if(((x-cx)/7)**2+((y-cy)/5)**2<1&&tiles[y]?.[x]===T.grass)paint(x,y,T.water);
+  }else if(['ancient','canyon','highland'].includes(town.style)){
+   for(let x=oldW+3;x<w-4;x++)if(tiles[cy]?.[x]===T.grass&&x%6<3)paint(x,cy,T.rock);
+  }
  }
 }
 
@@ -7533,7 +7660,7 @@ function fastTravelToCenter(id){
 }
 
 function indexSettings(){
- return '<div class="watchSectionTitle">Game settings · v2.31</div>'
+ return '<div class="watchSectionTitle">Game settings · v2.32</div>'
    +''
   +'<div class="watchToolCard watchSettingsCard"><strong>Save game</strong><p>Save your adventure, party, inventory, and progress.</p><button type="button" class="btn primary" id="settingsSaveGame">Save Game</button></div>'
   +'<div class="watchToolCard watchSettingsCard"><strong>Controls</strong><p><b>Move:</b> Touch and slide anywhere on the overworld. Hold to keep moving; release to stop.</p><p><b>Double-tap:</b> Interact with the target you are facing, or use the equipped hand item if there is no target.</p><p><b>Interact:</b> Tap a nearby NPC or object to interact. A yellow exclamation point appears when you face an interactable target. Tap anywhere on the screen to advance active dialogue.</p><p><b>Critter Index:</b> Tap the watch to open the Critter Index. Hold it until the arrows appear, then drag to reposition it. It fades out while walking or running.</p><p><b>Keyboard:</b> WASD or arrow keys to move, E / Enter / Space to interact, I for Index, Esc to close menus.</p></div>'

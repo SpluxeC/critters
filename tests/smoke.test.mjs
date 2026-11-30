@@ -536,8 +536,8 @@ test('v82 outer route graph has two loops and a cave fade',()=>{
 test('v83 region sections have distinct dimensions, asymmetric borders, area HUD and longer fade',()=>{
  const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
  const atlas=readFileSync(new URL('../assets/region-map.svg',import.meta.url),'utf8');
- assert.match(game,/const OUTDOOR_COL_WIDTHS=\[36,40,44,51,44,46,42,44,42,44,42,44,42,44\]/);
- assert.match(game,/OUTDOOR_ROW_HEIGHTS=\[34,40,38\]/);
+ assert.match(game,/const LEGACY_OUTDOOR_COL_WIDTHS=\[36,40,44,51,44,46,42,44,42,44,42,44,42,44\]/);
+ assert.match(game,/LEGACY_OUTDOOR_ROW_HEIGHTS=\[34,40,38\]/);
  assert.match(game,/function outdoorSize\(area\)/);
  assert.match(game,/function outdoorOrigin\(area\)/);
  assert.match(game,/function decorateExpandedOutdoor\(\)/);
@@ -653,11 +653,13 @@ test('every expanded district has a continuous path between all its portals',()=
  function borders(t){rect(0,0,W,1,t);rect(0,H-1,W,1,t);rect(0,0,1,H,t);rect(W-1,0,1,H,t)}
  function npc(x,y,text,kind,id){npcs.push({x,y,text,kind,id})}
  function yardContains(o,x,y){return x>=o.x&&x<o.x+o.w&&y>=o.y&&y<o.y+o.h}
+ // Geometry test only; story population has independent state and tests.
+ function populateExpansionArea(){}
  `,sandbox);
  const ids=vm.runInContext('Object.keys(REGIONAL_EXPANSION)',sandbox);
  for(const id of ids){
   sandbox.area=id;
-  const data=vm.runInContext(`(()=>{const size=outdoorSize(area);W=size.w;H=size.h;npcs=[];tiles=Array.from({length:H},()=>Array(W).fill(T.grass));buildExpansionArea(area);return {tiles,W,H,links:OUTDOOR_LINKS[area]}})()`,sandbox);
+  const data=vm.runInContext(`(()=>{const size=legacyOutdoorSize(area);W=size.w;H=size.h;npcs=[];tiles=Array.from({length:H},()=>Array(W).fill(T.grass));buildExpansionArea(area);expandPlayableOutdoor(area);return {tiles,W,H,links:OUTDOOR_LINKS[area]}})()`,sandbox);
   const {tiles,W,H,links}=data,queue=[[18,13]],seen=new Set(['18,13']);
   for(let i=0;i<queue.length;i++){const [x,y]=queue[i];for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy,key=nx+','+ny;if(tiles[ny]?.[nx]!==T.path||seen.has(key))continue;seen.add(key);queue.push([nx,ny])}}
   for(const [side,[dest,a,b]] of Object.entries(links))for(let n=a;n<=b;n++){
@@ -2873,4 +2875,47 @@ test('v2.31 volcanic mole pair is live, evolves and retains other draft species'
 test('approved early artwork families retain their evolution links and levels',()=>{
  const expected=[["cr-010-falquill",{"speciesId":"cr-011-falrift","minLevel":14}],["cr-011-falrift",{"speciesId":"cr-012-falgrath","minLevel":25}],["cr-013-toxidot",{"speciesId":"cr-014-mothoxin","minLevel":10}],["cr-015-scruffin",{"speciesId":"cr-016-ruffguard","minLevel":16}],["cr-016-ruffguard",{"speciesId":"cr-017-barkwarden","minLevel":22}],["cr-018-mossplate",{"speciesId":"cr-019-bramblevault","minLevel":16}],["cr-020-sparkhorn",{"speciesId":"cr-021-thundelope","minLevel":15}],["cr-022-pebblusk",{"speciesId":"cr-023-mastolith","minLevel":20}],["cr-024-quilldash",{"speciesId":"cr-025-aerosaur","minLevel":16}],["cr-027-sludgip",{"speciesId":"cr-028-toxotter","minLevel":12}],["cr-028-toxotter",{"speciesId":"cr-029-venomwake","minLevel":24}],["cr-031-wispurr",{"speciesId":"cr-032-phantompaw","minLevel":18}],["cr-033-mindwink",{"speciesId":"cr-034-seerclaw","minLevel":20}],["cr-035-duskhound",{"speciesId":"cr-036-noctirush","minLevel":20}],["cr-044-kiteclaw",{"speciesId":"cr-045-soarwhisk","minLevel":8}],["cr-045-soarwhisk",{"speciesId":"cr-046-flitwing","minLevel":16}]];
  for(const [id,rule] of expected){const from=species.find(s=>s.speciesId===id),to=species.find(s=>s.speciesId===rule.speciesId);assert.deepEqual(from.evolvesTo,rule);assert.equal(to.evolvesFrom,id);}
+});
+
+test('v2.32 map extensions connect every outdoor gate, preserve core tiles and vary town footprints',()=>{
+ const T={grass:0,path:1,tree:2,roof:3,wall:4,door:5,rice:6,flower:7,tall:11,rock:12,water:13,stone:16};
+ const sandbox=extract('const REGIONAL_EXPANSION=','const outdoorChunks=',{T,TOWN_ROOMS:{},W:0,H:0,tiles:[]});
+ const data=vm.runInContext(`(()=>{
+  const results=[];
+  for(const area of Object.keys(OUTDOOR_GRID)){
+   const old=legacyOutdoorSize(area);W=old.w;H=old.h;tiles=Array.from({length:H},()=>Array(W).fill(T.tree));
+   const links=OUTDOOR_LINKS[area]||{};
+   for(const [side,[dest,a,b]] of Object.entries(links))for(let n=a;n<=b;n++){
+    if(side==='right'||side==='left'){for(let x=0;x<W;x++)tiles[n][x]=T.path}
+    else {for(let y=0;y<H;y++)tiles[y][n]=T.path}
+   }
+   for(let x=0;x<W;x++)tiles[13][x]=T.path;
+   for(let y=0;y<H;y++)tiles[y][17]=T.path;
+   tiles[5][5]=T.door;
+   expandPlayableOutdoor(area);
+   const pass=new Set([T.grass,T.path,T.rice,T.tall,T.flower,T.stone,T.door]),seen=new Set(['17,13']),q=[[17,13]];
+   for(let i=0;i<q.length;i++){const [x,y]=q[i];for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
+    const xx=x+dx,yy=y+dy,k=xx+','+yy;if(pass.has(tiles[yy]?.[xx])&&!seen.has(k)){seen.add(k);q.push([xx,yy]);}
+   }}
+   const disconnected=[];
+   for(const [side,[dest,a,b]] of Object.entries(links))for(let n=a;n<=b;n++){
+    const x=side==='left'?0:side==='right'?W-1:n,y=side==='up'?0:side==='down'?H-1:n;
+    if(!seen.has(x+','+y))disconnected.push(side+':'+n);
+   }
+   const houses=extendedTownLots(area).filter(b=>tiles[b.y][b.x]===T.roof).length;
+   results.push({area,w:W,h:H,oldArea:old.w*old.h,disconnected,door:tiles[5][5],houses,town:!!WORLD_TOWN_LAYOUTS[area]});
+  }
+  return results;
+ })()`,sandbox);
+ assert.equal(data.length,30);
+ for(const d of data){
+  assert.equal(d.disconnected.length,0,d.area+' disconnected: '+d.disconnected);
+  assert.equal(d.door,T.door,d.area+' modified old core');
+  assert.ok(d.w*d.h>d.oldArea,d.area+' failed to grow');
+  if(d.town)assert.ok(d.houses>=1,d.area+' missing new buildings');
+ }
+ const towns=data.filter(d=>d.town);
+ assert.equal(towns.length,9);
+ assert.equal(new Set(towns.map(d=>d.w+'x'+d.h)).size,9);
+ assert.ok(data.find(d=>d.area==='route1').w>=100);
 });
