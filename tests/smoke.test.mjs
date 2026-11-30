@@ -17,7 +17,7 @@ function extract(start,end,context){
 const stones=['Grass','Water','Fire','Rock','Electric','Ice','Flying','Shadow','Ghost','Venom','Psychic','Fighting','Normal','Steel','Ground'];
 test('game source parses',()=>assert.doesNotThrow(()=>new Function(game)));
 test('species, moves, and evolution links have valid IDs',()=>{
- assert.equal(species.length,209);
+ assert.equal(species.length,211);
  assert.equal(moves.length,315);
  const speciesIds=new Set(species.map(s=>s.speciesId));
  const moveIds=new Set(moves.map(m=>m.id).concat('opening-flick','brace-up'));
@@ -213,7 +213,7 @@ test('battle Index provides real battle actions and takes over the screen',()=>{
 });
 
 test('Critter species IDs are the Index numbers with starter families first',()=>{
- assert.equal(species.length,209);
+ assert.equal(species.length,211);
  const idSet=new Set(species.map(sp=>sp.speciesId));
  for(let i=0;i<species.length;i++){
   const sp=species[i],expected='cr-'+String(i+1).padStart(3,'0')+'-';
@@ -224,7 +224,8 @@ test('Critter species IDs are the Index numbers with starter families first',()=
    assert.ok(idSet.has(sp.evolvesTo.speciesId));
    const to=species.find(x=>x.speciesId===sp.evolvesTo.speciesId);
    assert.equal(to.evolvesFrom,sp.speciesId,'evolution link not reciprocal');
-   assert.equal(species.indexOf(to),i+1,'evolved form must immediately follow');
+   if(sp.speciesId==='cr-067-sapshrew')assert.equal(to.speciesId,'cr-075-junibun','approved stable-ID Verdarex exception');
+   else assert.equal(species.indexOf(to),i+1,'evolved form must immediately follow');
   }
  }
  assert.deepEqual(species.slice(0,9).map(sp=>sp.types[0]),[
@@ -568,7 +569,7 @@ test('v84 outdoor transitions keep world-space animation and a continuous damped
  for(const sp of species.filter(s=>s.art?.status==='ready'))for(const a of [sp.art,...Object.values(sp.art.genderVariants||{})])for(const p of [a.spritePath,a.rearSpritePath]){
  assert.match(p,/^assets\/critters\/[a-z0-9/_-]+\.png$/);const png=readFileSync(new URL('../'+p,import.meta.url));assert.equal(png.subarray(0,8).toString('hex'),'89504e470d0a1a0a');
  }
- const expectedReadyIds=["cr-001-starter-water-1","cr-002-starter-water-2","cr-003-starter-water-3","cr-004-starter-rock-1","cr-005-starter-rock-2","cr-006-starter-rock-3","cr-007-starter-electric-1","cr-008-starter-electric-2","cr-009-starter-electric-3","cr-010-falquill","cr-011-falrift","cr-012-falgrath","cr-013-toxidot","cr-014-mothoxin","cr-015-scruffin","cr-016-ruffguard","cr-017-barkwarden","cr-018-mossplate","cr-019-bramblevault","cr-020-sparkhorn","cr-021-thundelope","cr-022-pebblusk","cr-023-mastolith","cr-024-quilldash","cr-025-aerosaur","cr-026-emberpuff","cr-027-sludgip","cr-028-toxotter","cr-029-venomwake","cr-030-thornix","cr-031-wispurr","cr-032-phantompaw","cr-033-mindwink","cr-034-seerclaw","cr-035-duskhound","cr-036-noctirush","cr-037-froststoat","cr-038-brinefin","cr-039-coraloo","cr-040-driftkip","cr-041-glintgill","cr-042-wavetail","cr-043-icicleaf","cr-044-kiteclaw","cr-045-soarwhisk","cr-046-flitwing","cr-047-skyfin","cr-048-dusklet","cr-049-shadepaw","cr-050-gloomink","cr-051-crepuskit","cr-052-sablefin","cr-053-poisonip","cr-054-corrofin","cr-055-blightling","cr-056-thoughtip","cr-057-mindlet","cr-058-dreamquill","cr-059-starwhisp","cr-060-trancelot","cr-061-synapip","cr-062-parryfin","cr-063-martialet","cr-064-grapplet","cr-065-feintling","cr-066-cloverkin","cr-067-sapshrew","cr-068-willowink","cr-069-streamink","cr-075-junibun"];
+ const expectedReadyIds=["cr-001-starter-water-1","cr-002-starter-water-2","cr-003-starter-water-3","cr-004-starter-rock-1","cr-005-starter-rock-2","cr-006-starter-rock-3","cr-007-starter-electric-1","cr-008-starter-electric-2","cr-009-starter-electric-3","cr-010-falquill","cr-011-falrift","cr-012-falgrath","cr-013-toxidot","cr-014-mothoxin","cr-015-scruffin","cr-016-ruffguard","cr-017-barkwarden","cr-018-mossplate","cr-019-bramblevault","cr-020-sparkhorn","cr-021-thundelope","cr-022-pebblusk","cr-023-mastolith","cr-024-quilldash","cr-025-aerosaur","cr-026-emberpuff","cr-027-sludgip","cr-028-toxotter","cr-029-venomwake","cr-030-thornix","cr-031-wispurr","cr-032-phantompaw","cr-033-mindwink","cr-034-seerclaw","cr-035-duskhound","cr-036-noctirush","cr-037-froststoat","cr-038-brinefin","cr-039-coraloo","cr-040-driftkip","cr-041-glintgill","cr-042-wavetail","cr-043-icicleaf","cr-044-kiteclaw","cr-045-soarwhisk","cr-046-flitwing","cr-047-skyfin","cr-048-dusklet","cr-049-shadepaw","cr-050-gloomink","cr-051-crepuskit","cr-052-sablefin","cr-053-poisonip","cr-054-corrofin","cr-055-blightling","cr-056-thoughtip","cr-057-mindlet","cr-058-dreamquill","cr-059-starwhisp","cr-060-trancelot","cr-061-synapip","cr-062-parryfin","cr-063-martialet","cr-064-grapplet","cr-065-feintling","cr-066-cloverkin","cr-067-sapshrew","cr-068-willowink","cr-069-streamink","cr-075-junibun","cr-210-magmole","cr-211-volcanmole"];
  assert.deepEqual(species.filter(s=>s.art?.status==='ready').map(s=>s.speciesId),expectedReadyIds);
  const addedArtwork={"cr-047-skyfin":"skyfin","cr-048-dusklet":"serpent-stage-1","cr-049-shadepaw":"serpent-stage-2","cr-050-gloomink":"serpent-stage-3","cr-051-crepuskit":"crepuskit","cr-052-sablefin":"owl-stage-2","cr-053-poisonip":"venolet","cr-055-blightling":"blightling","cr-056-thoughtip":"thoughtip","cr-057-mindlet":"mindlet","cr-058-dreamquill":"dreamquill","cr-064-grapplet":"grapplet","cr-068-willowink":"willowink","cr-069-streamink":"streamink","cr-059-starwhisp":"starwhisp","cr-060-trancelot":"trancelot","cr-061-synapip":"synapip","cr-062-parryfin":"ironknuck","cr-063-martialet":"rooshido","cr-054-corrofin":"corrofin","cr-065-feintling":"feintling","cr-066-cloverkin":"ivory-dinosaur-stage-1","cr-067-sapshrew":"ivory-dinosaur-stage-2","cr-075-junibun":"ivory-dinosaur-stage-3"};
  for(const [id,name] of Object.entries(addedArtwork)){
@@ -1982,7 +1983,7 @@ test('Phase 16.5 scaled stats use IVs without double-counting legacy genetics',(
  assert.equal((game.match(/individualValues:p\.individualValues\?\?null/g)||[]).length,2);
 });
 
-test('Phase 16.6 all 209 species grant 1–3 EVs in a valid stat',()=>{
+test('Phase 16.6 all 211 species grant 1–3 EVs in a valid stat',()=>{
  const ctx=extract('const STAT_FORMULA_VERSION=','function defendTypes(',{speciesFor:()=>null,isEgg:p=>!!p?.isEgg});
  assert.equal(vm.runInContext('SPECIES_EFFORT_YIELDS.size',ctx),species.length);
  for(const p of species){
@@ -2235,7 +2236,7 @@ test('Phase 16.10 dual-type STAB, physical/special selection and live AI use the
 test('Phase 16.11 every registered species has exactly one deterministic passive ability',()=>{
  const ctx=extract('const PASSIVE_ABILITIES=','function combatSpeed(',{CRITICAL_HIT_CHANCE:1/16});
  const map=vm.runInContext('SPECIES_ABILITIES',ctx);
- assert.equal(map.size,209);
+ assert.equal(map.size,211);
  for(const sp of species){
   const a=ctx.abilityFor(sp);
   assert.ok(a?.name&&a.description,sp.name);
@@ -2396,10 +2397,10 @@ test('Phase 16.13 scaled catalog and learned attacks produce finite damage throu
 test('Phase 16.14 validates the complete active stat catalog, rejects stale or invalid catalogs',()=>{
  const ctx=extract('const STAT_FORMULA_VERSION=','function defendTypes(',{isKnownType:()=>true});
  const data=JSON.parse(readFileSync(new URL('../data/critters.json',import.meta.url),'utf8'));
- assert.equal(ctx.validateActiveStatCatalog(data).length,209);
+ assert.equal(ctx.validateActiveStatCatalog(data).length,211);
  assert.equal(ctx.validateActiveStatCatalog({...data,baseStatBalanceVersion:1}),null);
- assert.equal(ctx.validateActiveStatCatalog({...data,species:data.species.slice(0,208)}),null);
- assert.equal(ctx.validateActiveStatCatalog({...data,species:[...data.species.slice(0,208),data.species[0]]}),null);
+ assert.equal(ctx.validateActiveStatCatalog({...data,species:data.species.slice(0,210)}),null);
+ assert.equal(ctx.validateActiveStatCatalog({...data,species:[...data.species.slice(0,210),data.species[0]]}),null);
  const bad=JSON.parse(JSON.stringify(data));bad.species[0].baseStats.hp=0;
  assert.equal(ctx.validateActiveStatCatalog(bad),null);
 });
@@ -2855,4 +2856,15 @@ test('starting home chest grants 99 Bloom Berries once without blocking the door
  assert.equal(state.inventory['Bloom Berry'],101);assert.equal(saves,1);
  assert.ok(messages.includes('Found Bloom Berry ×99!'));
  assert.match(game,/rect\(7,10,2,3,T.path\)/);
+});
+
+
+test('v2.31 volcanic mole pair is live, evolves and retains other draft species',()=>{
+ const a=species.find(s=>s.speciesId==='cr-210-magmole'), b=species.find(s=>s.speciesId==='cr-211-volcanmole');
+ assert.equal(a.name,'Magmole');assert.equal(b.name,'Volcanmole');
+ assert.deepEqual(a.types,['Ground','Fire']);assert.deepEqual(b.types,a.types);
+ assert.deepEqual(a.evolvesTo,{speciesId:b.speciesId,minLevel:28});assert.equal(b.evolvesFrom,a.speciesId);
+ assert.equal(b.baseStats.specialAttack,112);
+ for(const [i,p] of [a,b].entries()){assert.equal(p.art.status,'ready');assert.equal(p.art.spritePath,'assets/critters/pending-battle/volcanic-mole-stage-'+(i+1)+'-front.png');assert.equal(p.art.rearSpritePath,'assets/critters/pending-battle/volcanic-mole-stage-'+(i+1)+'-back.png');}
+ assert.equal(species.find(s=>s.speciesId==='cr-109-cliffmole').name,'Cliffmole');assert.equal(species.find(s=>s.speciesId==='cr-149-rubblit').name,'Rubblit');
 });
