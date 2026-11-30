@@ -2634,7 +2634,8 @@ test('watch fades only for real movement, with a short anti-flicker grace period
  assert.equal(c.watchPlayerMoving(1000,0,still),false);
  assert.equal(c.watchPlayerMoving(1000,0,walking),true);
  assert.equal(c.watchPlayerMoving(1000,950,still),true);
- assert.equal(c.watchPlayerMoving(1000,939,still),false);
+ assert.equal(c.watchPlayerMoving(1000,821,still),true);
+ assert.equal(c.watchPlayerMoving(1000,819,still),false);
  assert.equal(c.watchPlayerMoving(1000,0,still,true),true);
  assert.equal(c.watchPlayerMoving(1000,800,still,false,true,135),true);
  assert.equal(c.watchPlayerMoving(1000,750,still,false,true,235),true);
@@ -2683,10 +2684,12 @@ test('overworld narrator fades without discarding the outgoing text or clearing 
  ctx.advance();for(const timer of timers.values())timer.fn();
  assert.equal(elements.dialogText.textContent,'');
 });
-test('watch and overworld narrator share the same fast fade duration',()=>{
+test('watch has a slower fade than the overworld narrator, with responsive fade-out',()=>{
  const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
  assert.match(html,/--world-hud-fade:150ms/);
- assert.match(html,/#index2\.indexWatch\{[^}]*transition:opacity var\(--world-hud-fade,150ms\)/);
+ assert.match(html,/#index2\.indexWatch\{[^}]*transition:opacity var\(--watch-fade-in,450ms\)/);
+ assert.match(html,/--watch-fade-in:450ms;--watch-fade-out:250ms/);
+ assert.match(html,/#index2\.indexWatch\.watchMoving\{transition-duration:var\(--watch-fade-out\)/);
  assert.match(html,/#game #dialog\.dialog\{transition:opacity var\(--world-hud-fade\)/);
  assert.match(html,/#game #dialog\.dialog\.idle\{opacity:0!important;pointer-events:none!important/);
 });

@@ -4358,7 +4358,7 @@ function watchDesignCards(inShop=false){
  }).join('')+'</div>';
 }
 // Normalized watch placement is saved per adventure and scales with the viewport.
-const WATCH_HOLD_MS=450,WATCH_TAP_SLOP=10,WATCH_MOVE_GRACE_MS=60;
+const WATCH_HOLD_MS=450,WATCH_TAP_SLOP=10,WATCH_MOVE_GRACE_MS=180;
 let watchGesture=null,watchLastStep=-Infinity,watchLayoutKey='';
 function clampWatchUnit(n){return Math.max(0,Math.min(1,n))}
 function watchSavedPosition(state=s){
@@ -7489,7 +7489,7 @@ function fastTravelToCenter(id){
 }
 
 function indexSettings(){
- return '<div class="watchSectionTitle">Game settings · v2.22</div>'
+ return '<div class="watchSectionTitle">Game settings · v2.23</div>'
    +''
   +'<div class="watchToolCard watchSettingsCard"><strong>Save game</strong><p>Save your adventure, party, inventory, and progress.</p><button type="button" class="btn primary" id="settingsSaveGame">Save Game</button></div>'
   +'<div class="watchToolCard watchSettingsCard"><strong>Controls</strong><p><b>Move:</b> Touch and slide anywhere on the overworld. Hold to keep moving; release to stop.</p><p><b>Run / Walk:</b> Double-tap an empty part of the overworld to switch speed.</p><p><b>Interact:</b> Tap a nearby NPC or object to interact. A yellow exclamation point appears when you face an interactable target. Tap anywhere on the screen to advance active dialogue.</p><p><b>Critter Index:</b> Tap the watch to open the Critter Index. Hold it until the arrows appear, then drag to reposition it. It fades out while walking or running.</p><p><b>Keyboard:</b> WASD or arrow keys to move, E / Enter / Space to interact, I for Index, Esc to close menus.</p></div>'

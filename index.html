@@ -1475,7 +1475,7 @@ button:focus-visible{outline:2px solid #f6db91;outline-offset:2px}
 
 /* v2.18: smaller watch, hold-and-drag handles, and movement fade. */
 #gameFrame{--watch-safe-left:env(safe-area-inset-left,0px);--watch-safe-right:env(safe-area-inset-right,0px);--watch-safe-top:env(safe-area-inset-top,0px);--watch-safe-bottom:env(safe-area-inset-bottom,0px)}
-#index2.indexWatch{width:clamp(94px,22vw,110px);top:max(23px,calc(env(safe-area-inset-top) + 23px));padding:6px 2px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;opacity:1;transition:opacity var(--world-hud-fade,150ms) ease;z-index:7}
+#index2.indexWatch{width:clamp(94px,22vw,110px);top:max(23px,calc(env(safe-area-inset-top) + 23px));padding:6px 2px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;opacity:1;transition:opacity var(--watch-fade-in,450ms) ease;z-index:7}
 #index2.indexWatch .indexWatchBezel{padding:7px;border-width:2px}
 #index2.indexWatch .indexWatchClock{font-size:clamp(10px,2.6vw,11px);padding-bottom:1px}
 #index2.indexWatch .indexWatchWeather svg{width:24px;height:24px}
@@ -1496,7 +1496,9 @@ button:focus-visible{outline:2px solid #f6db91;outline-offset:2px}
 @media(prefers-reduced-motion:reduce){#index2.indexWatch{transition:none}}
 
 /* v2.20: shared fast overworld HUD fade; narrator is visible only with content. */
-#game{--world-hud-fade:150ms}
+#game{--world-hud-fade:150ms;--watch-fade-in:450ms;--watch-fade-out:250ms}
+#index2.indexWatch.watchMoving{transition-duration:var(--watch-fade-out)}
+@media(prefers-reduced-motion:reduce){#index2.indexWatch.watchMoving{transition:none}}
 #game #dialog.dialog{transition:opacity var(--world-hud-fade) ease!important}
 #game #dialog.dialog.idle{opacity:0!important;pointer-events:none!important}
 #game #dialog.dialog.idle *{pointer-events:none!important}
@@ -1512,7 +1514,7 @@ document.addEventListener('dblclick',function(event){
 },{passive:false});
 </script>
 </head><body><main class="app">
-<section id="title" class="screen show"><div class="panel intro"><span class="menuCrest" aria-hidden="true"></span><h1>CRITTERS</h1><div class="menuSubtitle">THE BEGINNING</div><p>Explore a Japanese-inspired countryside, meet Critters, and begin your adventure with the Critter Index.</p><div class="menuActions"><button class="btn primary" id="new">New Adventure</button><button class="btn" id="continue" hidden>Continue</button></div><p class="muted" style="font-size:12px">v2.22 · Original game art</p></div></section>
+<section id="title" class="screen show"><div class="panel intro"><span class="menuCrest" aria-hidden="true"></span><h1>CRITTERS</h1><div class="menuSubtitle">THE BEGINNING</div><p>Explore a Japanese-inspired countryside, meet Critters, and begin your adventure with the Critter Index.</p><div class="menuActions"><button class="btn primary" id="new">New Adventure</button><button class="btn" id="continue" hidden>Continue</button></div><p class="muted" style="font-size:12px">v2.23 · Original game art</p></div></section>
 <section id="selection" class="screen"><div class="panel choose"><h2>Choose Your Adventurer</h2><p class="muted">Pick a character, then give them a name.</p><div class="characters"><button class="character selected" data-gender="male"><canvas class="portrait" width="110" height="136" id="malePreview"></canvas><b>Boy</b></button><button class="character" data-gender="female"><canvas class="portrait" width="110" height="136" id="femalePreview"></canvas><b>Girl</b></button></div><div class="name"><label for="playerName">Your name</label><input id="playerName" maxlength="16" placeholder="Enter a name" autocomplete="off"><div id="error" style="color:#f8bdaa"></div><button class="btn primary" id="begin">Begin Adventure</button></div></div></section>
 <section id="game" class="screen" aria-label="Critters game">
   <div class="frame" id="gameFrame">
@@ -1527,4 +1529,4 @@ document.addEventListener('dblclick',function(event){
   </div>
 </section>
 <div id="shade" class="shade"><div class="panel modal"><div class="modalHead"><h2 id="modalTitle"></h2><button class="btn" id="close">Close</button></div><div id="modalBody"></div></div></div>
-<div id="worldFade" aria-hidden="true"></div></main><script src="game.js?v=2.22-dialogue-tap" defer></script></body></html>
+<div id="worldFade" aria-hidden="true"></div></main><script src="game.js?v=2.23-watch-fade" defer></script></body></html>

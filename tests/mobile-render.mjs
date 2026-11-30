@@ -29,7 +29,7 @@ try{
   // New-game dialogue exercises the overworld narrator, not the battle narrator.
   await page.waitForFunction(()=>getComputedStyle(document.querySelector('#dialog')).opacity==='1');
   const fade=await page.evaluate(()=>[getComputedStyle(document.querySelector('#dialog')).transitionDuration,getComputedStyle(document.querySelector('#index2')).transitionDuration]);
-  assert.deepEqual(fade,['0.15s','0.15s']);
+  assert.deepEqual(fade,['0.15s','0.45s']);
   const tapSurface=page.locator('#worldDialogueTap');
   await tapSurface.waitFor({state:'visible'});
   const viewport=page.viewportSize();
