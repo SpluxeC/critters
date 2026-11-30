@@ -6450,10 +6450,11 @@
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/forest-designs/leaflume-front.png",
+        "rearSpritePath": "assets/critters/forest-designs/leaflume-back.png"
       },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
+      "notes": "Kyle-approved forest musk ox design. Front and rear battle sprites assigned; stats, typing, moves and habitat unchanged.",
       "legacySpeciesId": "cr-013-leaflume",
       "genderRatio": {
         "malePercent": 50
