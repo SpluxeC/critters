@@ -1,0 +1,3 @@
+# Kyle approved early-route sprites
+
+Ten transparent 96×96 front/rear sprite pairs connected to existing stable IDs in both catalogs. Thermalet, Geckolt (formerly Ebonkip), Bluum (formerly Miasmoth), Petaloor, Reedrill, Slatetail, Winterpaw, Breezlet, Plumehop, Skylarkit. Winterpaw is now pure Ice. Raven forms retain existing typing and evolution mechanics so Gym team validity stays intact pending explicit agreement on retyping. Existing moves, levels, stats and encounters unchanged. PR #11 draft type changes must not override approved Petaloor or Winterpaw. Cody: use this handoff to reconcile future work.
