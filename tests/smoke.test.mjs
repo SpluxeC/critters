@@ -2634,7 +2634,7 @@ test('watch fades only for real movement, with a short anti-flicker grace period
  assert.equal(c.watchPlayerMoving(1000,0,still),false);
  assert.equal(c.watchPlayerMoving(1000,0,walking),true);
  assert.equal(c.watchPlayerMoving(1000,950,still),true);
- assert.equal(c.watchPlayerMoving(1000,884,still),false);
+ assert.equal(c.watchPlayerMoving(1000,939,still),false);
  assert.equal(c.watchPlayerMoving(1000,0,still,true),true);
 });
 
@@ -2656,4 +2656,33 @@ test('watch drag handles point in all four directions and are noninteractive',()
  }
  assert.match(html,/watchMoving\{opacity:0;pointer-events:none!important\}/);
  assert.match(html,/watchDragArrows\{[^}]*pointer-events:none/);
+});
+
+test('overworld narrator fades without discarding the outgoing text or clearing new dialogue',()=>{
+ let next=0;const timers=new Map();
+ const elements={};
+ for(const id of ['dialog','dialogText','dialogHint','game']){
+  const classes=new Set();const attributes={};
+  elements[id]={textContent:'',attributes,classList:{add:(...names)=>names.forEach(n=>classes.add(n)),remove:(...names)=>names.forEach(n=>classes.delete(n)),contains:n=>classes.has(n),toggle:(n,v)=>v?classes.add(n):classes.delete(n)},setAttribute:(k,v)=>attributes[k]=v,removeAttribute:k=>delete attributes[k]};
+ }
+ const ctx=extract('const worldNarratorQueue=','// Extract each sprite',{$:id=>elements[id],screen:'game',modal:false,releaseMovement:()=>{},setTimeout:(fn,ms)=>{timers.set(++next,{fn,ms});return next},clearTimeout:id=>timers.delete(id)});
+ ctx.say(['First','Second']);
+ assert.equal(elements.dialog.classList.contains('idle'),false);
+ ctx.advance();assert.equal(elements.dialogText.textContent,'Second');
+ ctx.advance();assert.equal(elements.dialog.classList.contains('idle'),true);
+ assert.equal(elements.dialogText.textContent,'Second');
+ assert.equal(elements.dialog.attributes['aria-hidden'],'true');
+ assert.equal([...timers.values()][0].ms,150);
+ ctx.say(['New interaction']);assert.equal(timers.size,0);
+ assert.equal(elements.dialogText.textContent,'New interaction');
+ assert.equal(elements.dialog.attributes['aria-hidden'],undefined);
+ ctx.advance();for(const timer of timers.values())timer.fn();
+ assert.equal(elements.dialogText.textContent,'');
+});
+test('watch and overworld narrator share the same fast fade duration',()=>{
+ const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+ assert.match(html,/--world-hud-fade:150ms/);
+ assert.match(html,/#index2\.indexWatch\{[^}]*transition:opacity var\(--world-hud-fade,150ms\)/);
+ assert.match(html,/#game #dialog\.dialog\{transition:opacity var\(--world-hud-fade\)/);
+ assert.match(html,/#game #dialog\.dialog\.idle\{opacity:0!important;pointer-events:none!important/);
 });

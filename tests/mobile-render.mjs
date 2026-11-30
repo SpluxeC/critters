@@ -25,6 +25,13 @@ try{
   await page.locator('#game.show').waitFor();
   const seed=await page.evaluate(()=>JSON.parse(localStorage.getItem('critters-v1')));
   assert.equal(seed.name,'Mobile QA');
+  // New-game dialogue exercises the overworld narrator, not the battle narrator.
+  await page.waitForFunction(()=>getComputedStyle(document.querySelector('#dialog')).opacity==='1');
+  const fade=await page.evaluate(()=>[getComputedStyle(document.querySelector('#dialog')).transitionDuration,getComputedStyle(document.querySelector('#index2')).transitionDuration]);
+  assert.deepEqual(fade,['0.15s','0.15s']);
+  for(let i=0;i<3;i++)await page.locator('#dialog').tap();
+  await page.waitForFunction(()=>getComputedStyle(document.querySelector('#dialog')).opacity==='0');
+  assert.equal(await page.locator('#dialog').evaluate(el=>getComputedStyle(el).pointerEvents),'none');
   for(const [scene,x,y] of areas){
    const area=scene.includes('-exterior')?scene.split('-')[0]:scene;
    await page.evaluate(({seed,area,x,y})=>localStorage.setItem('critters-v1',JSON.stringify({...seed,area,x,y,face:'up',introComplete:true,starter:'Water',rivalPassed:true,party:[{speciesId:'cr-001-starter-water-1',type:'Water',name:'Drizzlet',level:5,hp:30,maxHp:30}],puzzles:{gate:false}})),{seed,area,x,y});

@@ -2688,9 +2688,20 @@ function build(preview=false){
  }
 
 }
-const worldNarratorQueue=[];let worldNarratorCurrent=null,worldNarratorTimer=null;
+const worldNarratorQueue=[];let worldNarratorCurrent=null,worldNarratorTimer=null,worldNarratorFadeTimer=null;
 function narratorBlocking(){return !!worldNarratorCurrent&&!worldNarratorCurrent.notice}
-function hideWorldNarrator(){clearTimeout(worldNarratorTimer);worldNarratorTimer=null;$('dialog').classList.remove('notice');$('dialog').classList.add('show','idle');$('dialogText').textContent='';$('dialogHint').textContent='';$('game').classList.remove('narrating')}
+function hideWorldNarrator(){
+ clearTimeout(worldNarratorTimer);worldNarratorTimer=null;
+ clearTimeout(worldNarratorFadeTimer);worldNarratorFadeTimer=null;
+ const dialog=$('dialog');
+ dialog.classList.add('show','idle');dialog.setAttribute('aria-hidden','true');$('game').classList.remove('narrating');
+ // Keep the outgoing words and frame intact during the shared HUD fade.
+ worldNarratorFadeTimer=setTimeout(()=>{
+  worldNarratorFadeTimer=null;
+  if(!dialog.classList.contains('idle'))return;
+  dialog.classList.remove('notice');$('dialogText').textContent='';$('dialogHint').textContent='';
+ },150);
+}
 function clearWorldNarrator(){hideWorldNarrator();worldNarratorQueue.length=0;worldNarratorCurrent=null;pendingStoryScene=null}
 function suspendWorldNotice(){if(worldNarratorCurrent?.notice){worldNarratorQueue.unshift(worldNarratorCurrent);worldNarratorCurrent=null;hideWorldNarrator()}}
 function say(lines,callback){enqueueWorldNarration(lines,false,callback)}
@@ -2710,6 +2721,8 @@ function pumpWorldNarrator(){
 }
 function renderWorldNarrator(){
  const n=worldNarratorCurrent;if(!n)return;
+ clearTimeout(worldNarratorFadeTimer);worldNarratorFadeTimer=null;
+ $('dialog').removeAttribute('aria-hidden');
  $('dialogText').textContent=n.lines[0];$('dialog').classList.remove('idle');$('dialog').classList.toggle('notice',n.notice);$('dialog').classList.add('show');$('game').classList.add('narrating');
  $('dialogHint').textContent=n.notice?'':'Interact / tap to continue ▸';
  if(n.notice)worldNarratorTimer=setTimeout(advance,Math.max(2700,Math.min(6500,n.lines[0].length*45)));
@@ -4345,7 +4358,7 @@ function watchDesignCards(inShop=false){
  }).join('')+'</div>';
 }
 // Normalized watch placement is saved per adventure and scales with the viewport.
-const WATCH_HOLD_MS=450,WATCH_TAP_SLOP=10,WATCH_MOVE_GRACE_MS=115;
+const WATCH_HOLD_MS=450,WATCH_TAP_SLOP=10,WATCH_MOVE_GRACE_MS=60;
 let watchGesture=null,watchLastStep=-Infinity,watchLayoutKey='';
 function clampWatchUnit(n){return Math.max(0,Math.min(1,n))}
 function watchSavedPosition(state=s){
@@ -7418,7 +7431,7 @@ function fastTravelToCenter(id){
 }
 
 function indexSettings(){
- return '<div class="watchSectionTitle">Game settings · v2.19</div>'
+ return '<div class="watchSectionTitle">Game settings · v2.20</div>'
    +''
   +'<div class="watchToolCard watchSettingsCard"><strong>Save game</strong><p>Save your adventure, party, inventory, and progress.</p><button type="button" class="btn primary" id="settingsSaveGame">Save Game</button></div>'
   +'<div class="watchToolCard watchSettingsCard"><strong>Controls</strong><p><b>Move:</b> Touch and slide anywhere on the overworld. Hold to keep moving; release to stop.</p><p><b>Run / Walk:</b> Double-tap an empty part of the overworld to switch speed.</p><p><b>Interact:</b> Face an NPC or object and tap Interact. Tap Interact or the narrator to advance dialogue.</p><p><b>Critter Index:</b> Tap the watch to open the Critter Index. Hold it until the arrows appear, then drag to reposition it. It fades out while walking or running.</p><p><b>Keyboard:</b> WASD or arrow keys to move, E / Enter / Space to interact, I for Index, Esc to close menus.</p></div>'
