@@ -6629,7 +6629,19 @@ function open(title,body){
  $('modalTitle').textContent=title;$('modalBody').innerHTML=body;host.classList.add('show');
  if(panel){panel.dataset.screenMode=watch?'watch':'other';panel.scrollTop=preserve?previous:0}
 }
-function close(){if(battle)return;modal=false;$('shade').classList.remove('show');$('close').hidden=false;releaseMovement();pumpWorldNarrator()}
+function close(){
+ if(battle)return;
+ modal=false;
+ const host=$('shade'),panel=host.querySelector('.modal');
+ host.classList.remove('show');
+ // Remove stale battle/Index content so layout selectors cannot keep a closed
+ // overlay on screen, and clear its old scroll state before the next opening.
+ $('modalBody').innerHTML='';
+ $('modalTitle').textContent='';
+ if(panel){panel.dataset.screenMode='other';panel.scrollTop=0}
+ $('close').hidden=false;
+ releaseMovement();pumpWorldNarrator();
+}
 function firstAlive(){return s.party.findIndex(p=>!isEgg(p)&&p.hp>0)}
 function lead(){return s.party[firstAlive()]}
 // Phase 1 battle-stat engine: every Critter has an independent six-stat profile.
@@ -7512,7 +7524,7 @@ function fastTravelToCenter(id){
 }
 
 function indexSettings(){
- return '<div class="watchSectionTitle">Game settings · v2.26</div>'
+ return '<div class="watchSectionTitle">Game settings · v2.27</div>'
    +''
   +'<div class="watchToolCard watchSettingsCard"><strong>Save game</strong><p>Save your adventure, party, inventory, and progress.</p><button type="button" class="btn primary" id="settingsSaveGame">Save Game</button></div>'
   +'<div class="watchToolCard watchSettingsCard"><strong>Controls</strong><p><b>Move:</b> Touch and slide anywhere on the overworld. Hold to keep moving; release to stop.</p><p><b>Double-tap:</b> Interact with the target you are facing, or use the equipped hand item if there is no target.</p><p><b>Interact:</b> Tap a nearby NPC or object to interact. A yellow exclamation point appears when you face an interactable target. Tap anywhere on the screen to advance active dialogue.</p><p><b>Critter Index:</b> Tap the watch to open the Critter Index. Hold it until the arrows appear, then drag to reposition it. It fades out while walking or running.</p><p><b>Keyboard:</b> WASD or arrow keys to move, E / Enter / Space to interact, I for Index, Esc to close menus.</p></div>'

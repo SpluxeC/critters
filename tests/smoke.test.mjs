@@ -2790,3 +2790,20 @@ test('hand slot defaults to empty and is independent of inventory and modules',(
  assert.match(game,/id="settingsMovementMode"/);
  assert.match(game,/clearWorldTap\(\);endStick\(e\.pointerId\);handleWorldDoubleTap\(\)/);
 });
+
+test('closing a finished battle clears its overlay and restores overworld controls',()=>{
+ const classes=new Set(['show']),panel={dataset:{screenMode:'watch'},scrollTop:80};
+ const elements={shade:{classList:{remove:key=>classes.delete(key)},querySelector:()=>panel},modalBody:{innerHTML:'<div class="combatTop">Victory!</div>'},modalTitle:{textContent:'Wild Encounter'},close:{hidden:true}};
+ let releases=0,pumps=0;
+ const c=extract('function close(){','function firstAlive(',{battle:null,modal:true,$:id=>elements[id],releaseMovement:()=>releases++,pumpWorldNarrator:()=>pumps++});
+ c.close();
+ assert.equal(c.modal,false);assert.equal(classes.has('show'),false);
+ assert.equal(elements.modalBody.innerHTML,'');assert.equal(elements.modalTitle.textContent,'');
+ assert.equal(panel.dataset.screenMode,'other');assert.equal(panel.scrollTop,0);
+ assert.equal(elements.close.hidden,false);assert.equal(releases,1);assert.equal(pumps,1);
+});
+test('closed battle and Index overlays cannot override their hidden state',()=>{
+ const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+ assert.match(html,/#shade\.show:has\(\.combatTop\),#shade\.show:has\(\.battleIndexShell\)\{/);
+ assert.match(html,/#shade:not\(\.show\)\{display:none!important;pointer-events:none!important\}/);
+});

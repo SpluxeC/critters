@@ -110,6 +110,18 @@ try{
   }
   await page.locator('#watchClose').tap();
   await page.locator('#shade.show').waitFor({state:'hidden'});
+  // Reproduce the post-victory overlay bug with a real browser layout.
+  await page.evaluate(()=>{
+   open('Wild Encounter','<div class="combatTop">Battle</div><div class="combatMessage">Victory!</div>');
+   close();
+  });
+  assert.equal(await page.locator('#shade').evaluate(el=>getComputedStyle(el).display),'none');
+  assert.equal(await page.locator('#modalBody').innerHTML(),'');
+  assert.ok(await page.locator('#world').isVisible());
+  // The CSS guard must also hide stale battle markup even without cleanup.
+  await page.evaluate(()=>{document.querySelector('#modalBody').innerHTML='<div class="combatTop">Victory!</div>'});
+  assert.equal(await page.locator('#shade').evaluate(el=>getComputedStyle(el).display),'none');
+  await page.evaluate(()=>{document.querySelector('#modalBody').innerHTML=''});
   await context.close();
  }
  assert.deepEqual(errors,[],'Browser errors or failed assets');
