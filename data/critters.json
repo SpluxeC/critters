@@ -15194,6 +15194,163 @@
       "genderRatio": {
         "malePercent": null
       }
+    },
+    {
+      "speciesId": "cr-210-magmole",
+      "name": "Magmole",
+      "types": [
+        "Ground",
+        "Fire"
+      ],
+      "role": "balanced",
+      "baseStats": {
+        "hp": 55,
+        "attack": 40,
+        "defense": 60,
+        "specialAttack": 70,
+        "specialDefense": 40,
+        "speed": 25
+      },
+      "habitats": [
+        {
+          "areaId": "route3",
+          "areaName": "Route 3 — Mountain Foothills",
+          "minLevel": 10,
+          "maxLevel": 17,
+          "rarity": "uncommon"
+        },
+        {
+          "areaId": "volcanicRoute",
+          "areaName": "Route 8 · Volcanic Trail",
+          "minLevel": 28,
+          "maxLevel": 35,
+          "rarity": "uncommon"
+        }
+      ],
+      "levelUp": [
+        {
+          "level": 1,
+          "moveId": "cinder-tap"
+        },
+        {
+          "level": 4,
+          "moveId": "dust-kick"
+        },
+        {
+          "level": 8,
+          "moveId": "embercoil"
+        },
+        {
+          "level": 13,
+          "moveId": "sand-veil"
+        },
+        {
+          "level": 20,
+          "moveId": "quake-stomp"
+        },
+        {
+          "level": 27,
+          "moveId": "blazeline"
+        },
+        {
+          "level": 36,
+          "moveId": "magma-whorl"
+        },
+        {
+          "level": 45,
+          "moveId": "flare-torrent"
+        }
+      ],
+      "art": {
+        "status": "ready",
+        "spritePath": "assets/critters/pending-battle/volcanic-mole-stage-1-front.png",
+        "rearSpritePath": "assets/critters/pending-battle/volcanic-mole-stage-1-back.png"
+      },
+      "notes": "Approved volcanic mole art. New stable species ID; no existing placeholder overwritten.",
+      "evolvesTo": {
+        "speciesId": "cr-211-volcanmole",
+        "minLevel": 28
+      },
+      "genderRatio": {
+        "malePercent": 50
+      }
+    },
+    {
+      "speciesId": "cr-211-volcanmole",
+      "name": "Volcanmole",
+      "types": [
+        "Ground",
+        "Fire"
+      ],
+      "role": "attacker",
+      "baseStats": {
+        "hp": 85,
+        "attack": 55,
+        "defense": 90,
+        "specialAttack": 112,
+        "specialDefense": 75,
+        "speed": 45
+      },
+      "habitats": [
+        {
+          "areaId": "volcanicRoute",
+          "areaName": "Route 8 · Volcanic Trail",
+          "minLevel": 30,
+          "maxLevel": 35,
+          "rarity": "rare"
+        },
+        {
+          "areaId": "ashPass",
+          "areaName": "Route 9 · Ashen Pass",
+          "minLevel": 34,
+          "maxLevel": 39,
+          "rarity": "rare"
+        }
+      ],
+      "levelUp": [
+        {
+          "level": 1,
+          "moveId": "cinder-tap"
+        },
+        {
+          "level": 4,
+          "moveId": "dust-kick"
+        },
+        {
+          "level": 8,
+          "moveId": "embercoil"
+        },
+        {
+          "level": 13,
+          "moveId": "sand-veil"
+        },
+        {
+          "level": 20,
+          "moveId": "quake-stomp"
+        },
+        {
+          "level": 27,
+          "moveId": "blazeline"
+        },
+        {
+          "level": 36,
+          "moveId": "magma-whorl"
+        },
+        {
+          "level": 45,
+          "moveId": "flare-torrent"
+        }
+      ],
+      "art": {
+        "status": "ready",
+        "spritePath": "assets/critters/pending-battle/volcanic-mole-stage-2-front.png",
+        "rearSpritePath": "assets/critters/pending-battle/volcanic-mole-stage-2-back.png"
+      },
+      "notes": "Approved volcanic mole final form. Special Attack 112 is the established high tier; no prior species overwritten.",
+      "evolvesFrom": "cr-210-magmole",
+      "genderRatio": {
+        "malePercent": 50
+      }
     }
   ],
   "encounterBalanceVersion": 3,
