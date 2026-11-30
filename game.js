@@ -5047,6 +5047,20 @@ function expandPlayableOutdoor(area){
   const end=links.right?w-2:w-8;
   const pts=[[x0,east],[x0+4,east],[x0+Math.round(span*.24),turn],[x0+Math.round(span*.52),turn+(seed%2?5:-4)],[x0+Math.round(span*.78),east+9],[end,east]];
   line(pts,1,T.path,town?0:5);
+  // Route-specific clearings and optional detours, linked to the main trail.
+  if(!town&&span>=24&&area!=='village'){
+   const [ax,ay]=pts[2],[bx,by]=pts[3],cy=Math.min(h-9,Math.max(ay,by)+12);
+   line([[ax,ay],[ax+3,cy],[bx+3,cy-3],[bx,by]],1,T.path,4);
+   for(const [cx,yy,rx,ry] of [[ax+3,cy-3,7,5],[bx+2,by-7,8,5]]){
+    for(let y=yy-ry;y<=yy+ry;y++)for(let x=cx-rx;x<=cx+rx;x++){
+     if(x<=oldW||x>=w-3||y<3||y>=h-3||tiles[y]?.[x]===T.path)continue;
+     const d=((x-cx)/rx)**2+((y-yy)/ry)**2;
+     if(d>1+.13*Math.sin(x*.7+y*.4))continue;
+     const n=(x*17+y*23+seed)%11;
+     paint(x,y,wet&&d<.44?T.water:ridge&&n<3?T.rock:biome==='route1'&&n<7?T.rice:n<5?T.tall:n===10?T.flower:T.grass);
+    }
+   }
+  }
   if(town){
    const junction=x0+Math.round(span*.52),py=Math.round(h*town.plaza);
    line([[junction,turn],[junction,py],[w-8,py],[w-8,h-8],[x0+6,h-8],[x0+6,turn]],1);
