@@ -2637,3 +2637,23 @@ test('watch fades only for real movement, with a short anti-flicker grace period
  assert.equal(c.watchPlayerMoving(1000,884,still),false);
  assert.equal(c.watchPlayerMoving(1000,0,still,true),true);
 });
+
+test('captured world movement ignores the watch but respects other controls',()=>{
+ const c=extract('function worldDragHitsControl(','function aimStick(',{});
+ const watch={closest:selector=>selector==='#index2'||selector.includes('button')?{}:null};
+ const other={closest:selector=>selector.includes('button')?{}:null};
+ const world={closest:()=>null};
+ assert.equal(c.worldDragHitsControl(watch),false);
+ assert.equal(c.worldDragHitsControl(other),true);
+ assert.equal(c.worldDragHitsControl(world),false);
+ assert.equal(c.worldDragHitsControl(null),false);
+});
+test('watch drag handles point in all four directions and are noninteractive',()=>{
+ const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+ for(const direction of ['up','down','left','right']){
+  assert.ok(game.includes('class="watchDragArrow '+direction+'"'));
+  assert.ok(html.includes('.watchDragArrow.'+direction+'{'));
+ }
+ assert.match(html,/watchMoving\{opacity:0;pointer-events:none!important\}/);
+ assert.match(html,/watchDragArrows\{[^}]*pointer-events:none/);
+});

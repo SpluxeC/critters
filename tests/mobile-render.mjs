@@ -57,6 +57,7 @@ try{
   await page.mouse.move(before.x+before.width/2,before.y+before.height/2);
   await page.mouse.down();await page.waitForTimeout(550);
   assert.ok(await watch.evaluate(el=>el.classList.contains('watchDragging')));
+  for(const direction of ['up','down','left','right'])await watch.locator('.watchDragArrow.'+direction).waitFor({state:'visible'});
   await page.mouse.move(before.x+before.width/2-45,before.y+before.height/2+35,{steps:6});
   await page.mouse.up();
   assert.equal(await page.locator('#shade.show').count(),0);
@@ -64,6 +65,16 @@ try{
   assert.ok(after.x<before.x-20&&after.y>before.y+10,'Watch did not move');
   const position=await page.evaluate(()=>JSON.parse(localStorage.getItem('critters-v1')).watchHUDPosition);
   assert.ok(position.x<1&&position.y>0,'Watch position was not saved');
+  // A touch captured by the world must remain captured even when it crosses a watch child.
+  const client=await context.newCDPSession(page);
+  const wx=after.x+after.width/2,wy=after.y+after.height/2;
+  await page.locator('#world').evaluate(el=>el.addEventListener('pointerdown',e=>{el.dataset.qaPointer=String(e.pointerId)},{once:true}));
+  await client.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:Math.round(after.x-12),y:Math.round(wy)}]});
+  await client.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:Math.round(wx),y:Math.round(wy)}]});
+  assert.ok(await page.locator('#world').evaluate(el=>el.hasPointerCapture(Number(el.dataset.qaPointer))),'Crossing the watch canceled movement');
+  await client.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  await client.detach();
+  await page.waitForFunction(()=>!document.querySelector('#index2').classList.contains('watchMoving'));
   await watch.tap();
   await page.locator('#shade.show').waitFor();
   await page.screenshot({path:output+'/'+label+'-index.png'});

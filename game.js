@@ -4364,10 +4364,10 @@ function watchPlayerMoving(now,lastStep,v,transition=false){
 function watchBounds(button){
  const host=$('gameFrame'),r=host.getBoundingClientRect(),cs=getComputedStyle(host);
  const safe=k=>Math.max(0,parseFloat(cs.getPropertyValue('--watch-safe-'+k))||0);
- const left=safe('left')+8,top=safe('top')+23,w=button.offsetWidth,h=button.offsetHeight;
+ const left=safe('left')+23,top=safe('top')+23,w=button.offsetWidth,h=button.offsetHeight;
  const talk=$('talk')?.getBoundingClientRect(),dialog=$('dialog')?.getBoundingClientRect();
  const controlTop=Math.min(r.bottom,talk?.height>0?talk.top:r.bottom,dialog?.height>0?dialog.top:r.bottom)-r.top;
- return {left,top,right:Math.max(left,r.width-safe('right')-8-w),bottom:Math.max(top,Math.min(r.height-safe('bottom')-23-h,controlTop-h-23)),originX:r.left,originY:r.top};
+ return {left,top,right:Math.max(left,r.width-safe('right')-23-w),bottom:Math.max(top,Math.min(r.height-safe('bottom')-23-h,controlTop-h-23)),originX:r.left,originY:r.top};
 }
 function placeWatch(button,p,b=watchBounds(button)){
  const pos=watchPositionPixels(p,b);
@@ -4397,7 +4397,7 @@ function bindWatchHUD(){
  if(!b.classList.contains('indexWatch')){$('index2').onclick=index;return}
  b.addEventListener('click',e=>{e.preventDefault();if(e.detail===0&&!watchGesture&&!b.classList.contains('watchMoving'))index()});
  b.addEventListener('pointerdown',e=>{
-  if(e.button!==0||!e.isPrimary||watchGesture||b.disabled||b.classList.contains('watchMoving')||screen!=='game'||modal||battle||worldTransitionBusy||doorTransition)return;
+  if(e.button!==0||!e.isPrimary||watchGesture||stickPointer!==null||b.disabled||b.classList.contains('watchMoving')||screen!=='game'||modal||battle||worldTransitionBusy||doorTransition)return;
   e.preventDefault();e.stopPropagation();releaseMovement();
   const g={id:e.pointerId,button:b,state:s,x:e.clientX,y:e.clientY,dragging:false,canceled:false,position:watchSavedPosition(),timer:null};
   watchGesture=g;
@@ -4443,7 +4443,7 @@ function drawAtmosphereHUD(){
  button.disabled=!!(modal||battle||narratorBlocking()||trainerApproachLocked());
  if(key===lastWatchHUDKey)return;
  lastWatchHUDKey=key;button.dataset.design=design;
- button.innerHTML=watchFaceHTML(clock,weather,location)+'<span class="watchDragArrows" aria-hidden="true"></span>';
+ button.innerHTML=watchFaceHTML(clock,weather,location)+'<span class="watchDragArrows" aria-hidden="true"><span class="watchDragArrow up"></span><span class="watchDragArrow down"></span><span class="watchDragArrow left"></span><span class="watchDragArrow right"></span></span>';
  const weatherName=weather==='night'?'Clear night':WEATHER_LABELS[weather]||weather;
  button.setAttribute('aria-label','Open Critter Index. '+clock+', '+weatherName+', '+location);
 }
@@ -7418,7 +7418,7 @@ function fastTravelToCenter(id){
 }
 
 function indexSettings(){
- return '<div class="watchSectionTitle">Game settings · v2.18</div>'
+ return '<div class="watchSectionTitle">Game settings · v2.19</div>'
    +''
   +'<div class="watchToolCard watchSettingsCard"><strong>Save game</strong><p>Save your adventure, party, inventory, and progress.</p><button type="button" class="btn primary" id="settingsSaveGame">Save Game</button></div>'
   +'<div class="watchToolCard watchSettingsCard"><strong>Controls</strong><p><b>Move:</b> Touch and slide anywhere on the overworld. Hold to keep moving; release to stop.</p><p><b>Run / Walk:</b> Double-tap an empty part of the overworld to switch speed.</p><p><b>Interact:</b> Face an NPC or object and tap Interact. Tap Interact or the narrator to advance dialogue.</p><p><b>Critter Index:</b> Tap the watch to open the Critter Index. Hold it until the arrows appear, then drag to reposition it. It fades out while walking or running.</p><p><b>Keyboard:</b> WASD or arrow keys to move, E / Enter / Space to interact, I for Index, Esc to close menus.</p></div>'
@@ -10115,6 +10115,11 @@ function touchDirection(dx,dy){
  if(Math.hypot(dx,dy)<WORLD_DRAG_DEADZONE)return null;
  return Math.abs(dx)>=Math.abs(dy)?(dx>=0?'right':'left'):(dy>=0?'down':'up');
 }
+// A captured world gesture always passes through the Index watch, even during its fade.
+function worldDragHitsControl(target){
+ if(target?.closest('#index2'))return false;
+ return !!target?.closest('button,input,select,textarea,#dialog,#shade,a');
+}
 function aimStick(e){
  if(stickPointer!==e.pointerId)return;
  const dx=e.clientX-touchStartX,dy=e.clientY-touchStartY;
@@ -10132,9 +10137,9 @@ stick.addEventListener('pointerdown',e=>{
 stick.addEventListener('pointermove',e=>{
  if(stickPointer!==e.pointerId)return;
  e.preventDefault();
- // Crossing a real control stops movement until the next fresh world touch.
+ // Other controls stop movement; the watch is transparent to existing world gestures.
  const target=document.elementFromPoint(e.clientX,e.clientY);
- if(target?.closest('button,input,select,textarea,#dialog,#shade,a')){lastWorldTap=null;endStick(e.pointerId);return}
+ if(worldDragHitsControl(target)){lastWorldTap=null;endStick(e.pointerId);return}
  aimStick(e);
 });
 stick.addEventListener('pointerup',e=>{
