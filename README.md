@@ -299,3 +299,10 @@ The Index reads the 200-species registry and 312-move library, including habitat
 - Preserve the precise interpolated player position in WORLD coordinates across outdoor area rebuilds instead of snapping to the next area's local origin.
 - Add a persistent spring-smoothed camera that follows the same world position across sections, eliminating camera recentering at transitions.
 - Keep existing run/walk speeds, destination tile coordinates, save states, collision and outdoor no-fade rules unchanged.
+
+## v2.32 — Larger, less uniform overworld
+- Enlarged the outdoor grid from 36–51 tile columns and 34–40 tile rows to 36–145 tile columns and 56–72 tile rows. Original interiors, town services, story coordinates, and region gate coordinates are retained. The added terrain is built after the original authored core, avoiding a save-coordinate migration.
+- Longer winding east/south connectors and branching biome-specific clearings replace the old short direct edge approaches. Existing regional links, badge restrictions, and fast-travel targets are unchanged.
+- Each of the nine existing service towns receives a distinct outer street, plaza, residential layout and regional feature; new neighborhood buildings are scenery, not additional interactive interiors.
+- Irregular forest, cliff and water margins shape the added walkable terrain. The rectangular internal chunk grid remains for seamless rendering; the illustrated Index atlas remains schematic rather than scale-accurate.
+- Syntax and isolated geometry checks are covered; full browser/mobile playtesting and live deployment verification remain necessary.
