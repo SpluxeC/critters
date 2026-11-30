@@ -1482,6 +1482,23 @@ const EXPLORATION_SITES=[
  {id:'exp-cave',area:'cave',x:17,y:19,title:'Crystal Alcove',text:'Shimmering crystals hide emergency supplies.',reward:'Revive',quantity:1},
  {id:'exp-garden',area:'garden',x:16,y:13,title:'Garden Memorial',text:'A stone honors travelers who protect Critters.',credits:100}
 ];
+// Optional discoveries lie on the new winding side trails; the original story gates are unchanged.
+EXPLORATION_SITES.push(
+ {id:'longtrail-route1',area:'route1',x:79,y:57,title:"Paddyfield Rest Stop",text:"A quiet trail winds between the rice fields.",credits:45},
+ {id:'longtrail-route4',area:'route4',x:73,y:60,title:"Willow River Bend",text:"A sheltered bend offers a view of the river.",credits:60},
+ {id:'longtrail-forest',area:'forest',x:79,y:48,title:"Old Growth Clearing",text:"The forest opens around an ancient grove.",credits:65},
+ {id:'longtrail-route2',area:'route2',x:67,y:43,title:"Bamboo Hollow",text:"The dense bamboo gives way to a sunny clearing.",credits:55},
+ {id:'longtrail-route3',area:'route3',x:78,y:44,title:"Foothill Overlook",text:"The mountains rise beyond this sheltered trail.",credits:70},
+ {id:'longtrail-ridge',area:'ridge',x:73,y:48,title:"Ridge Trail Cairn",text:"Travelers have marked this high trail with stones.",credits:65},
+ {id:'longtrail-coastRoute',area:'coastRoute',x:82,y:49,title:"Dune Lookout",text:"Sea breezes reach this secluded coastal path.",credits:75},
+ {id:'longtrail-marshRoute',area:'marshRoute',x:91,y:51,title:"Reedbed Clearing",text:"A quiet clearing overlooks the wetlands.",credits:75},
+ {id:'longtrail-canyonRoute',area:'canyonRoute',x:77,y:60,title:"Sandstone Bend",text:"Layered canyon walls surround the trail.",credits:85},
+ {id:'longtrail-volcanicRoute',area:'volcanicRoute',x:98,y:44,title:"Lava Ridge Lookout",text:"Old volcanic rock rises from the landscape.",credits:90},
+ {id:'longtrail-ashPass',area:'ashPass',x:70,y:43,title:"Ashen Rest Stop",text:"A sheltered hollow offers respite from the ash.",credits:90},
+ {id:'longtrail-snowRoute',area:'snowRoute',x:83,y:44,title:"Snowfield Lookout",text:"Snow-covered slopes stretch beyond the trail.",credits:95},
+ {id:'longtrail-ancientRoute',area:'ancientRoute',x:62,y:48,title:"Weathered Stone Trail",text:"The old trail passes the remains of a forgotten settlement.",credits:100},
+ {id:'longtrail-victoryRoad',area:'victoryRoad',x:69,y:44,title:"Ascension Pass Overlook",text:"The distant championship grounds can be seen from here.",credits:110}
+);
 // Optional pocket areas use existing regional encounter catalogs; no new
 // species assignments, time restrictions, or main-story prerequisites.
 const SECRET_AREAS={
