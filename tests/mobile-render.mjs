@@ -50,7 +50,21 @@ try{
    await page.screenshot({path:output+'/'+label+'-'+scene+'.png'});
    console.log(label,area,canvas);
   }
-  await page.locator('#index2').tap();
+  // Long press reveals arrows and sliding must not open the Index.
+  const watch=page.locator('#index2');
+  await watch.waitFor();
+  const before=await watch.boundingBox();
+  await page.mouse.move(before.x+before.width/2,before.y+before.height/2);
+  await page.mouse.down();await page.waitForTimeout(550);
+  assert.ok(await watch.evaluate(el=>el.classList.contains('watchDragging')));
+  await page.mouse.move(before.x+before.width/2-45,before.y+before.height/2+35,{steps:6});
+  await page.mouse.up();
+  assert.equal(await page.locator('#shade.show').count(),0);
+  const after=await watch.boundingBox();
+  assert.ok(after.x<before.x-20&&after.y>before.y+10,'Watch did not move');
+  const position=await page.evaluate(()=>JSON.parse(localStorage.getItem('critters-v1')).watchHUDPosition);
+  assert.ok(position.x<1&&position.y>0,'Watch position was not saved');
+  await watch.tap();
   await page.locator('#shade.show').waitFor();
   await page.screenshot({path:output+'/'+label+'-index.png'});
   await context.close();

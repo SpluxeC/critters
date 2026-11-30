@@ -2612,3 +2612,28 @@ test('Index watch replaces the bottom Index button',()=>{
  assert.doesNotMatch(html,/<div class="actions">[^\n]*id="index2"/);
  assert.match(game,/\$\('index2'\)\.onclick=index/);
 });
+
+test('watch position is normalized, clamped and responsive to resized viewports',()=>{
+ const c=extract('const WATCH_HOLD_MS=','function watchBounds(',{});
+ const bounds={left:8,top:23,right:280,bottom:440};
+ assert.equal(c.watchSavedPosition({}).x,1);
+ assert.equal(c.watchSavedPosition({}).y,0);
+ const p=c.watchPositionFromPixels(144,231.5,bounds);
+ assert.equal(p.x,.5);assert.equal(p.y,.5);
+ const resized=c.watchPositionPixels(p,{left:12,top:23,right:612,bottom:223});
+ assert.equal(resized.left,312);assert.equal(resized.top,123);
+ const limited=c.watchPositionFromPixels(-100,999,bounds);
+ assert.equal(limited.x,0);assert.equal(limited.y,1);
+ const saved=c.watchSavedPosition(JSON.parse(JSON.stringify({watchHUDPosition:p})));
+ assert.equal(saved.x,.5);assert.equal(saved.y,.5);
+});
+test('watch fades only for real movement, with a short anti-flicker grace period',()=>{
+ const c=extract('const WATCH_HOLD_MS=','function watchBounds(',{});
+ const still={ready:true,x:2,y:4,toX:2,toY:4};
+ const walking={...still,toX:3};
+ assert.equal(c.watchPlayerMoving(1000,0,still),false);
+ assert.equal(c.watchPlayerMoving(1000,0,walking),true);
+ assert.equal(c.watchPlayerMoving(1000,950,still),true);
+ assert.equal(c.watchPlayerMoving(1000,884,still),false);
+ assert.equal(c.watchPlayerMoving(1000,0,still,true),true);
+});

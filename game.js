@@ -1773,6 +1773,7 @@ function toggleMovementMode(){
  syncMovementToggle();save();
 }
 function beginStep(x,y){
+ watchLastStep=performance.now();setWatchHUDMoving(true);
  updateVisual();visual.fromX=visual.x;visual.fromY=visual.y;
  visual.toX=x;visual.toY=y;visual.start=performance.now();
  visual.duration=movementStepDuration();
@@ -1800,7 +1801,7 @@ function backUpStatSaveBeforeMigration(storage=localStorage){
 }
 let saveWarningShown=false;
 function save(){if(!s||!speciesDataReady||!moveDataReady)return false;try{normalizeStoryState(s);s.version=4;s.statSchema=STAT_FORMULA_VERSION;localStorage.setItem('critters-v1',JSON.stringify(s));$('continue').hidden=false;saveWarningShown=false;return true}catch(err){console.warn('Save unavailable',err);if(!saveWarningShown&&screen==='game'){saveWarningShown=true;notifyWorld('Save unavailable. Check browser storage before leaving the game.')}return false}}
-function show(page){cancelTrainerApproach();clearWorldNarrator();releaseMovement();if(page==='title'){outdoorChunks.clear();pastureActors.clear();}document.querySelectorAll('.screen').forEach(p=>p.classList.toggle('show',p.id===page));screen=page;if(page==='game'){resetOutdoorCamera();snapVisual();resizeGameCanvas();syncMovementToggle()}}
+function show(page){finishWatchGesture(false);watchLastStep=-Infinity;watchLayoutKey='';setWatchHUDMoving(false);cancelTrainerApproach();clearWorldNarrator();releaseMovement();if(page==='title'){outdoorChunks.clear();pastureActors.clear();}document.querySelectorAll('.screen').forEach(p=>p.classList.toggle('show',p.id===page));screen=page;if(page==='game'){resetOutdoorCamera();snapVisual();resizeGameCanvas();syncMovementToggle()}}
 
 // Editable Critter moves and species: authored in data/moves.json and data/critters.json.
 // Missing/retired IDs fall back to safe basic moves instead of breaking old saves.
@@ -4343,9 +4344,98 @@ function watchDesignCards(inShop=false){
   return '<div class="watchToolCard indexWatchCard"><div class="indexWatchPreview" data-design="'+d.id+'" aria-hidden="true">'+watchFaceHTML('10:24 AM','clear','Small Town')+'</div><strong>'+d.name+'</strong><small>'+(owned?'Owned':d.badge?'Badge reward':d.price+' money')+'</small><button type="button" class="btn" '+(inShop&&!owned&&!d.badge?'data-watch-purchase':'data-index-style')+'="'+d.id+'" '+(equipped||(!owned&&(!inShop||!!d.badge||s.money<d.price))?'disabled':'')+'>'+label+'</button></div>';
  }).join('')+'</div>';
 }
+// Normalized watch placement is saved per adventure and scales with the viewport.
+const WATCH_HOLD_MS=450,WATCH_TAP_SLOP=10,WATCH_MOVE_GRACE_MS=115;
+let watchGesture=null,watchLastStep=-Infinity,watchLayoutKey='';
+function clampWatchUnit(n){return Math.max(0,Math.min(1,n))}
+function watchSavedPosition(state=s){
+ const p=state?.watchHUDPosition;
+ return p&&Number.isFinite(p.x)&&Number.isFinite(p.y)?{x:clampWatchUnit(p.x),y:clampWatchUnit(p.y)}:{x:1,y:0};
+}
+function watchPositionPixels(p,b){
+ return {left:b.left+(b.right-b.left)*clampWatchUnit(p.x),top:b.top+(b.bottom-b.top)*clampWatchUnit(p.y)};
+}
+function watchPositionFromPixels(left,top,b){
+ return {x:b.right>b.left?clampWatchUnit((left-b.left)/(b.right-b.left)):1,y:b.bottom>b.top?clampWatchUnit((top-b.top)/(b.bottom-b.top)):0};
+}
+function watchPlayerMoving(now,lastStep,v,transition=false){
+ return !!(transition||(v?.ready&&Math.abs(v.x-v.toX)+Math.abs(v.y-v.toY)>.015)||now-lastStep<WATCH_MOVE_GRACE_MS);
+}
+function watchBounds(button){
+ const host=$('gameFrame'),r=host.getBoundingClientRect(),cs=getComputedStyle(host);
+ const safe=k=>Math.max(0,parseFloat(cs.getPropertyValue('--watch-safe-'+k))||0);
+ const left=safe('left')+8,top=safe('top')+23,w=button.offsetWidth,h=button.offsetHeight;
+ const talk=$('talk')?.getBoundingClientRect(),dialog=$('dialog')?.getBoundingClientRect();
+ const controlTop=Math.min(r.bottom,talk?.height>0?talk.top:r.bottom,dialog?.height>0?dialog.top:r.bottom)-r.top;
+ return {left,top,right:Math.max(left,r.width-safe('right')-8-w),bottom:Math.max(top,Math.min(r.height-safe('bottom')-23-h,controlTop-h-23)),originX:r.left,originY:r.top};
+}
+function placeWatch(button,p,b=watchBounds(button)){
+ const pos=watchPositionPixels(p,b);
+ button.style.left=pos.left+'px';button.style.top=pos.top+'px';button.style.right='auto';
+}
+function syncWatchHUDPosition(force=false){
+ const b=$('index2');if(!s||!b?.classList.contains('indexWatch')||watchGesture?.dragging)return;
+ const p=watchSavedPosition(),key=p.x+'|'+p.y;
+ if(!force&&key===watchLayoutKey)return;
+ watchLayoutKey=key;placeWatch(b,p);
+}
+function setWatchHUDMoving(moving){
+ const b=$('index2');if(!b?.classList.contains('indexWatch'))return;
+ if(moving&&watchGesture)finishWatchGesture(false);
+ b.classList.toggle('watchMoving',!!moving);
+}
+function finishWatchGesture(commit=false){
+ const g=watchGesture;if(!g)return;
+ watchGesture=null;clearTimeout(g.timer);
+ const b=g.button;b.classList.remove('watchDragging');
+ if(b.hasPointerCapture?.(g.id))try{b.releasePointerCapture(g.id)}catch{}
+ if(g.dragging&&commit&&s===g.state){s.watchHUDPosition=g.position;save()}
+ syncWatchHUDPosition(true);
+}
+function bindWatchHUD(){
+ const b=$('index2');if(!b)return;
+ if(!b.classList.contains('indexWatch')){$('index2').onclick=index;return}
+ b.addEventListener('click',e=>{e.preventDefault();if(e.detail===0&&!watchGesture&&!b.classList.contains('watchMoving'))index()});
+ b.addEventListener('pointerdown',e=>{
+  if(e.button!==0||!e.isPrimary||watchGesture||b.disabled||b.classList.contains('watchMoving')||screen!=='game'||modal||battle||worldTransitionBusy||doorTransition)return;
+  e.preventDefault();e.stopPropagation();releaseMovement();
+  const g={id:e.pointerId,button:b,state:s,x:e.clientX,y:e.clientY,dragging:false,canceled:false,position:watchSavedPosition(),timer:null};
+  watchGesture=g;
+  try{b.setPointerCapture(e.pointerId)}catch{}
+  g.timer=setTimeout(()=>{
+   if(watchGesture!==g)return;
+   if(g.canceled||s!==g.state||screen!=='game'||modal||battle||narratorBlocking()||trainerApproachLocked()){finishWatchGesture(false);return}
+   g.dragging=true;g.bounds=watchBounds(b);
+   const rect=b.getBoundingClientRect();g.grabX=g.x-rect.left;g.grabY=g.y-rect.top;
+   b.classList.add('watchDragging');placeWatch(b,g.position,g.bounds);
+  },WATCH_HOLD_MS);
+ });
+ b.addEventListener('pointermove',e=>{
+  const g=watchGesture;if(!g||g.id!==e.pointerId)return;
+  e.preventDefault();e.stopPropagation();
+  if(!g.dragging){if(Math.hypot(e.clientX-g.x,e.clientY-g.y)>WATCH_TAP_SLOP){g.canceled=true;clearTimeout(g.timer)}return}
+  g.position=watchPositionFromPixels(e.clientX-g.bounds.originX-g.grabX,e.clientY-g.bounds.originY-g.grabY,g.bounds);
+  placeWatch(b,g.position,g.bounds);
+ });
+ b.addEventListener('pointerup',e=>{
+  const g=watchGesture;if(!g||g.id!==e.pointerId)return;
+  e.preventDefault();e.stopPropagation();
+  const tap=!g.dragging&&!g.canceled&&Math.hypot(e.clientX-g.x,e.clientY-g.y)<=WATCH_TAP_SLOP;
+  finishWatchGesture(g.dragging);
+  if(tap&&!b.disabled)index();
+ });
+ for(const event of ['pointercancel','lostpointercapture'])b.addEventListener(event,e=>{if(watchGesture?.id===e.pointerId)finishWatchGesture(false)});
+ b.addEventListener('contextmenu',e=>e.preventDefault());
+ window.addEventListener('blur',()=>finishWatchGesture(false));
+ window.addEventListener('resize',()=>finishWatchGesture(false));
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)finishWatchGesture(false)});
+}
+
 let lastWatchHUDKey='';
 function drawAtmosphereHUD(){
- const button=$('index2');if(!button||!s)return;
+ const button=$('index2');if(!button||!s||!button.classList.contains('indexWatch'))return;
+ syncWatchHUDPosition();
+ setWatchHUDMoving(watchPlayerMoving(performance.now(),watchLastStep,visual,worldTransitionBusy||!!doorTransition));
  const clock=watchClockLabel(s.worldMinutes),weather=watchWeatherKey(regionalWeather(),s.worldMinutes);
  const location=TOWN_ROOMS[s.area]?.name||SECRET_AREAS[s.area]?.name||(s.area==='homestead'&&s.homestead?.owned?'Personal Home':REGION_MAP_PLACES.find(p=>p.id===s.area)?.name)
   ||REGION_MAP_INTERIORS.find(p=>p.id===s.area)?.name||'The Valley';
@@ -4353,7 +4443,7 @@ function drawAtmosphereHUD(){
  button.disabled=!!(modal||battle||narratorBlocking()||trainerApproachLocked());
  if(key===lastWatchHUDKey)return;
  lastWatchHUDKey=key;button.dataset.design=design;
- button.innerHTML=watchFaceHTML(clock,weather,location);
+ button.innerHTML=watchFaceHTML(clock,weather,location)+'<span class="watchDragArrows" aria-hidden="true"></span>';
  const weatherName=weather==='night'?'Clear night':WEATHER_LABELS[weather]||weather;
  button.setAttribute('aria-label','Open Critter Index. '+clock+', '+weatherName+', '+location);
 }
@@ -4362,7 +4452,7 @@ let canvasSizeDirty=true;
 function resizeGameCanvas(){
  const width=Math.max(1,Math.round(C.clientWidth||C.getBoundingClientRect().width));
  const height=Math.max(1,Math.round(C.clientHeight||C.getBoundingClientRect().height));
- if(C.width!==width||C.height!==height){C.width=width;C.height=height;ctx.imageSmoothingEnabled=false}canvasSizeDirty=false;
+ if(C.width!==width||C.height!==height){C.width=width;C.height=height;ctx.imageSmoothingEnabled=false}canvasSizeDirty=false;syncWatchHUDPosition(true);
 }
 function draw(){
  if(screen!=='game'||!s)return;
@@ -6046,6 +6136,7 @@ function region(area,x,y,textLine='',forceFade=false){
 }
 
 function move(d,sliding=false){
+ if(watchGesture)return;
  if(snowSlideDirection&&!sliding)return;
  if(screen!=='game'||modal||doorTransition||worldTransitionBusy||narratorBlocking()||trainerApproachLocked())return;
  s.face=d;const v=dirs[d],x=s.x+v[0],y=s.y+v[1];
@@ -6437,7 +6528,7 @@ function homesteadStorage(){
 function rematchMenu(id){open('Trainer Rematch','<p>Challenge this trainer again? Their Critters may be stronger.</p><button class="btn primary" id="yesRematch">Battle</button> <button class="btn" id="noRematch">Not now</button>');$('yesRematch').onclick=()=>{close();startTrainer(id)};$('noRematch').onclick=close}
 function enterGym(){if(!s.rivalPassed)return rivalGardenScene();return region('gym',17,23,'Grass Gym — Find all three trainers in the hedge maze.')}
 function open(title,body){
- suspendWorldNotice();releaseMovement();modal=true;
+ finishWatchGesture(false);suspendWorldNotice();releaseMovement();modal=true;
  const host=$('shade'),panel=host.querySelector('.modal'),watch=body.includes('class="watchShell"');
  const preserve=watch&&panel&&host.classList.contains('show')&&panel.dataset?.screenMode==='watch';
  const previous=preserve?panel.scrollTop:0;
@@ -7327,10 +7418,10 @@ function fastTravelToCenter(id){
 }
 
 function indexSettings(){
- return '<div class="watchSectionTitle">Game settings · v2.17</div>'
+ return '<div class="watchSectionTitle">Game settings · v2.18</div>'
    +''
   +'<div class="watchToolCard watchSettingsCard"><strong>Save game</strong><p>Save your adventure, party, inventory, and progress.</p><button type="button" class="btn primary" id="settingsSaveGame">Save Game</button></div>'
-  +'<div class="watchToolCard watchSettingsCard"><strong>Controls</strong><p><b>Move:</b> Touch and slide anywhere on the overworld. Hold to keep moving; release to stop.</p><p><b>Run / Walk:</b> Double-tap an empty part of the overworld to switch speed.</p><p><b>Interact:</b> Face an NPC or object and tap Interact. Tap Interact or the narrator to advance dialogue.</p><p><b>Critter Index:</b> Tap the watch in the top-right corner to open the Critter Index.</p><p><b>Keyboard:</b> WASD or arrow keys to move, E / Enter / Space to interact, I for Index, Esc to close menus.</p></div>'
+  +'<div class="watchToolCard watchSettingsCard"><strong>Controls</strong><p><b>Move:</b> Touch and slide anywhere on the overworld. Hold to keep moving; release to stop.</p><p><b>Run / Walk:</b> Double-tap an empty part of the overworld to switch speed.</p><p><b>Interact:</b> Face an NPC or object and tap Interact. Tap Interact or the narrator to advance dialogue.</p><p><b>Critter Index:</b> Tap the watch to open the Critter Index. Hold it until the arrows appear, then drag to reposition it. It fades out while walking or running.</p><p><b>Keyboard:</b> WASD or arrow keys to move, E / Enter / Space to interact, I for Index, Esc to close menus.</p></div>'
   +'<div class="watchToolCard watchSettingsCard"><strong>Environmental audio</strong><p>Ambient wind and weather sound.</p><label>Volume <input id="ambientVolume" type="range" min="0" max="100" value="'+Math.round(ambientVolume*100)+'"></label></div>'
   +'<div class="watchToolCard watchSettingsCard"><strong>Main menu</strong><p>Save your progress and return to the title screen.</p><button type="button" class="btn" id="settingsReturnTitle">Save & Return to Title</button></div>';
 }
@@ -10006,7 +10097,7 @@ $('begin').onclick=async()=>{if(openingSave)return;openingSave=true;try{if(!awai
  s={name,gender:document.querySelector('.character.selected').dataset.gender,area:'village',x:17,y:16,face:'down',steps:0,starter:null,party:[],storage:[],inventory:{Potion:4,Revive:1},modules:[],installed:[],badges:0,defeated:{},puzzles:{},money:250,version:4,statSchema:STAT_FORMULA_VERSION,movementMode:'run',beamBattery:{tier:0,charge:BEAM_BATTERIES[0].capacity}};
  save();build();show('game');say(['Welcome, '+name+'!','Touch and slide anywhere in the world to move. Double tap the world to switch Run / Walk. Interact lights up when facing something usable.','Visit the northeast laboratory to receive your starter and Critter Index.'])};
 document.querySelectorAll('.character').forEach(b=>b.onclick=()=>{document.querySelectorAll('.character').forEach(c=>c.classList.remove('selected'));b.classList.add('selected')});
-$('index2').onclick=index;$('talk').onclick=interact;$('dialog').onclick=advance;$('close').onclick=close;
+bindWatchHUD();$('talk').onclick=interact;$('dialog').onclick=advance;$('close').onclick=close;
 window.addEventListener('keydown',e=>{if(document.activeElement===$('index2')&&['Enter','Space'].includes(e.code))return;if(['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName)||document.activeElement?.isContentEditable)return;const d={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right'}[e.code];if(d){e.preventDefault();held[d]=true;if(Date.now()-last>movementStepInterval()){move(d);last=Date.now()}}else if(['KeyE','Enter','Space'].includes(e.code)&&!modal){e.preventDefault();interact()}else if(e.code==='KeyI'&&!modal)index();else if(e.code==='Escape'&&modal&&!battle)close()});
 window.addEventListener('keyup',e=>{const d={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right'}[e.code];if(d)held[d]=false});// Mobile joystick uses a pointer captured by the joystick base; keyboard controls stay unchanged.
 // Invisible, floating touch origin: each drag starts wherever the player touches.
@@ -10032,7 +10123,7 @@ function aimStick(e){
  if(next!==stickDirection){stickDirection=next;stickRepeatAt=0}
 }
 stick.addEventListener('pointerdown',e=>{
- if(screen!=='game'||modal||narratorBlocking()||doorTransition||worldTransitionBusy||trainerApproachLocked()||stickPointer!==null)return;
+ if(screen!=='game'||modal||watchGesture||narratorBlocking()||doorTransition||worldTransitionBusy||trainerApproachLocked()||stickPointer!==null)return;
  if(e.pointerType==='mouse'&&e.button!==0)return;
  e.preventDefault();stickPointer=e.pointerId;stickActive=true;stickRepeatAt=0;
  touchStarted=performance.now();touchStartX=e.clientX;touchStartY=e.clientY;touchDragged=false;
