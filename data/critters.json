@@ -8444,7 +8444,7 @@
       "speciesId": "cr-123-updrift",
       "name": "Updrift",
       "types": [
-        "Normal"
+        "Flying"
       ],
       "role": "swift",
       "baseStats": {
@@ -8519,7 +8519,7 @@
       "speciesId": "cr-124-gustwing",
       "name": "Gustwing",
       "types": [
-        "Normal"
+        "Flying"
       ],
       "role": "balanced",
       "baseStats": {

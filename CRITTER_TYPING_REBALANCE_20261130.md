@@ -1,6 +1,6 @@
 # Proposed untouched-placeholder typing rebalance
 
-Kyle approved rebalancing only Critters whose designs have not been started. 35 placeholder typings change; all designed species, approved art, legendary types, stable IDs, names, habitats, stats, and moves stay untouched. This keeps 102 single and 107 dual species across the 209 roster. Changes are deliberately reviewable before merge. Revisit placeholder names and move sets during design; current moves may no longer match the proposed type. This PR is stacked on art PR #10, so integrate #10 first; no approved designs change.
+Kyle approved rebalancing only Critters whose designs have not been started. 33 placeholder typings change; all designed species, approved art, legendary types, stable IDs, names, habitats, stats, and moves stay untouched. This keeps 102 single and 107 dual species across the 209 roster. Changes are deliberately reviewable before merge. Revisit placeholder names and move sets during design; current moves may no longer match the proposed type. This PR is stacked on art PR #10, so integrate #10 first; no approved designs change.
 
 | Slot | Old type | New type |
 |---|---|---|
@@ -19,8 +19,6 @@ Kyle approved rebalancing only Critters whose designs have not been started. 35 
 | cr-151-midnibug | Shadow | Ground |
 | cr-100-visifin | Psychic | Normal |
 | cr-143-boxibun | Fighting | Ground |
-| cr-123-updrift | Flying | Normal |
-| cr-124-gustwing | Flying | Normal |
 | cr-202-vialisk | Venom | Rock |
 | cr-203-noxmink | Venom | Rock |
 | cr-099-bitterbun | Normal/Venom | Normal/Grass |
@@ -39,3 +37,8 @@ Kyle approved rebalancing only Critters whose designs have not been started. 35 
 | cr-096-dimling | Shadow/Fighting | Shadow/Ground |
 | cr-170-fistip | Fighting/Psychic | Fire/Psychic |
 | cr-167-clairling | Psychic/Steel | Steel/Rock |
+
+## CI follow-up
+- Preserve Updrift and Gustwing as Flying; both are authored Highland Gym opponents. Restored original typing to avoid invalidating existing gym teams. Revised pure counts Flying 9, Normal 5; other counts unchanged. The roster remains 102 pure / 107 dual.
+- PR #10 CI: existing three unrelated ReferenceErrors and an Index adjacency failure for the approved Verdarex replacement of Junibun. Preserve stable IDs; reconcile ordering explicitly rather than renumbering or merely weakening the test.
+- Before promoting this draft, review level-up moves for all retyped placeholders; many no longer have damaging same-type moves. Kyle requested typing-only changes, so move sets have remained intact. Coordinate design and gameplay follow-up rather than automatically changing unrelated moves.
