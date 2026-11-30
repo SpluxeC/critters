@@ -1491,6 +1491,7 @@ const SECRET_AREAS={
  cavern:{name:'Crystal Cavern',parent:'cave',entrance:[17,5],returnAt:[17,6],spawn:[17,22],badge:1}
 };
 const EXPLORATION_OBJECTS=[
+ {id:'starting-home-bloom-berry-chest',area:'village',x:6,y:10,kind:'chest',title:'Home Supply Chest',text:'A wooden chest stocked with Bloom Berries for your adventure.',reward:'Bloom Berry',quantity:99},
  {id:'willow-shrine',area:'route4',x:9,y:5,kind:'cache',title:'Willow Shrine',text:'A traveler left a small emergency supply box beside the shrine.',reward:'Potion',quantity:2},
  {id:'river-cache',area:'route4',x:37,y:26,kind:'cache',title:'Riverside Supply Crate',text:'A weathered supply crate rests along the river trail.',reward:'PP Potion'},
  {id:'willow-hollow-cache',area:'willowHollow',x:23,y:8,kind:'chest',title:'Hidden Hollow Cache',text:'A preserved supply chest rests in the quiet hollow.',reward:'Revive',credits:90},
@@ -7530,7 +7531,7 @@ function fastTravelToCenter(id){
 }
 
 function indexSettings(){
- return '<div class="watchSectionTitle">Game settings · v2.29</div>'
+ return '<div class="watchSectionTitle">Game settings · v2.30</div>'
    +''
   +'<div class="watchToolCard watchSettingsCard"><strong>Save game</strong><p>Save your adventure, party, inventory, and progress.</p><button type="button" class="btn primary" id="settingsSaveGame">Save Game</button></div>'
   +'<div class="watchToolCard watchSettingsCard"><strong>Controls</strong><p><b>Move:</b> Touch and slide anywhere on the overworld. Hold to keep moving; release to stop.</p><p><b>Double-tap:</b> Interact with the target you are facing, or use the equipped hand item if there is no target.</p><p><b>Interact:</b> Tap a nearby NPC or object to interact. A yellow exclamation point appears when you face an interactable target. Tap anywhere on the screen to advance active dialogue.</p><p><b>Critter Index:</b> Tap the watch to open the Critter Index. Hold it until the arrows appear, then drag to reposition it. It fades out while walking or running.</p><p><b>Keyboard:</b> WASD or arrow keys to move, E / Enter / Space to interact, I for Index, Esc to close menus.</p></div>'

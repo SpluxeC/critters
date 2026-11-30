@@ -2839,3 +2839,20 @@ test('existing Growth Capsules migrate to Bloom Berries without losing inventory
  assert.equal(Object.hasOwn(bag,'Growth Capsule'),false);
  ctx.migrateBloomBerryInventory(bag);assert.equal(bag['Bloom Berry'],5);
 });
+
+test('starting home chest grants 99 Bloom Berries once without blocking the doorway',()=>{
+ const state={area:'village',discoveries:{},inventory:{'Bloom Berry':2},money:250};
+ let saves=0;const messages=[];
+ const ctx=extract('const EXPLORATION_OBJECTS=[','// Quest objects are separate', {});
+ const chest=vm.runInContext("EXPLORATION_OBJECTS.find(o=>o.id==='starting-home-bloom-berry-chest')",ctx);
+ assert.equal(chest.area,'village');assert.equal(chest.x,6);assert.equal(chest.y,10);
+ assert.equal(chest.kind,'chest');assert.equal(chest.reward,'Bloom Berry');assert.equal(chest.quantity,99);
+ const rewards=extract('function discoverExplorationSite(','// Detail art is bounded',{s:state,save:()=>saves++,notifyWorld:lines=>messages.push(...lines)});
+ assert.equal(rewards.discoverExplorationSite(chest),true);
+ assert.equal(state.inventory['Bloom Berry'],101);
+ assert.equal(state.discoveries[chest.id],true);
+ assert.equal(rewards.discoverExplorationSite(chest),false);
+ assert.equal(state.inventory['Bloom Berry'],101);assert.equal(saves,1);
+ assert.ok(messages.includes('Found Bloom Berry ×99!'));
+ assert.match(game,/rect\(7,10,2,3,T.path\)/);
+});
