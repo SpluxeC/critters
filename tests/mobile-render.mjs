@@ -1,10 +1,12 @@
 import { chromium, devices } from 'playwright';
 import assert from 'node:assert/strict';
-import { mkdir } from 'node:fs/promises';
+import { mkdir, readFile } from 'node:fs/promises';
 
 const url=process.env.CRITTERS_URL||'https://spluxec.github.io/critters/';
 const output='qa-screenshots';
-const expected=process.env.CRITTERS_BUILD||'1.52';
+const localHTML=await readFile(new URL('../index.html',import.meta.url),'utf8');
+const expected=process.env.CRITTERS_BUILD||localHTML.match(/game\.js\?v=([^"]+)/)?.[1];
+assert.ok(expected,'Missing current game build tag');
 await mkdir(output,{recursive:true});
 const browser=await chromium.launch({headless:true});
 const errors=[];
@@ -40,6 +42,11 @@ try{
     const b=await page.locator('#'+id).boundingBox();const v=page.viewportSize();
     assert.ok(b&&b.x>=0&&b.y>=0&&b.x+b.width<=v.width+1&&b.y+b.height<=v.height+1,label+' '+id+' offscreen');
    }
+   const watch=page.locator('#index2');
+   await watch.locator('.indexWatchWeather svg').waitFor();
+   assert.match(await watch.locator('.indexWatchClock').innerText(),/^\d{1,2}:\d{2} (AM|PM)$/);
+   assert.ok((await watch.locator('.indexWatchLocation').innerText()).trim());
+   assert.equal(await page.locator('.actions #index2').count(),0);
    await page.screenshot({path:output+'/'+label+'-'+scene+'.png'});
    console.log(label,area,canvas);
   }

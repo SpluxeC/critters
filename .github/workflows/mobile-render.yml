@@ -18,8 +18,10 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Wait for live build
         run: |
-          for i in $(seq 1 30); do
-            if curl -fsSL 'https://spluxec.github.io/critters/?qa='$(date +%s) | grep -q 'game.js?v=1.52'; then exit 0; fi
+          build=$(grep -o 'game.js?v=[^"]*' index.html | tail -1)
+          test -n "$build"
+          for i in $(seq 1 60); do
+            if curl -fsSL 'https://spluxec.github.io/critters/?qa='$(date +%s) | grep -Fq "$build"; then exit 0; fi
             sleep 5
           done
           exit 1

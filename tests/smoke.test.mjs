@@ -544,7 +544,7 @@ test('v83 region sections have distinct dimensions, asymmetric borders, area HUD
  assert.match(game,/W=chunk\.w;H=chunk\.h/);
  assert.match(game,/const destinationSize=outdoorSize\(dest\)/);
  assert.match(game,/REGION_MAP_INTERIORS\.find\(p=>p\.id===s\.area\)/);
- assert.match(game,/ctx\.fillText\(timeLabel,x\+width-8,y\+17\)/);
+ assert.match(game,/button\.innerHTML=watchFaceHTML\(clock,weather,location\)/);
  assert.match(game,/worldFadeTimer=setTimeout\(\(\)=>\{worldTransitionBusy=false;worldFadeTimer=null\},770\)/);
  assert.match(html,/transition:opacity 750ms ease/);
  assert.match(atlas,/region-district-shapes/);
