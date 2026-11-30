@@ -4674,7 +4674,7 @@
       "name": "Petaloor",
       "types": [
         "Grass",
-        "Venom"
+        "Water"
       ],
       "role": "defender",
       "baseStats": {
@@ -4979,7 +4979,7 @@
       "name": "Winterpaw",
       "types": [
         "Ice",
-        "Electric"
+        "Ghost"
       ],
       "role": "swift",
       "baseStats": {
@@ -5379,7 +5379,7 @@
       "speciesId": "cr-082-nightquill",
       "name": "Nightquill",
       "types": [
-        "Shadow"
+        "Normal"
       ],
       "role": "swift",
       "baseStats": {
@@ -5523,7 +5523,7 @@
       "speciesId": "cr-084-blacket",
       "name": "Blacket",
       "types": [
-        "Shadow"
+        "Normal"
       ],
       "role": "defender",
       "baseStats": {
@@ -5728,7 +5728,7 @@
       "speciesId": "cr-087-hollowkin",
       "name": "Hollowkin",
       "types": [
-        "Ghost"
+        "Normal"
       ],
       "role": "support",
       "baseStats": {
@@ -5864,8 +5864,8 @@
       "speciesId": "cr-089-rotwhisk",
       "name": "Rotwhisk",
       "types": [
-        "Venom",
-        "Ghost"
+        "Ghost",
+        "Grass"
       ],
       "role": "support",
       "baseStats": {
@@ -5933,8 +5933,8 @@
       "speciesId": "cr-090-sludgekip",
       "name": "Sludgekip",
       "types": [
-        "Venom",
-        "Ground"
+        "Ground",
+        "Steel"
       ],
       "role": "balanced",
       "baseStats": {
@@ -6384,7 +6384,7 @@
       "name": "Dimling",
       "types": [
         "Shadow",
-        "Fighting"
+        "Ground"
       ],
       "role": "attacker",
       "baseStats": {
@@ -6612,7 +6612,7 @@
       "name": "Bitterbun",
       "types": [
         "Normal",
-        "Venom"
+        "Grass"
       ],
       "role": "swift",
       "baseStats": {
@@ -6680,7 +6680,7 @@
       "speciesId": "cr-100-visifin",
       "name": "Visifin",
       "types": [
-        "Psychic"
+        "Normal"
       ],
       "role": "balanced",
       "baseStats": {
@@ -6973,7 +6973,7 @@
       "speciesId": "cr-104-furnacat",
       "name": "Furnacat",
       "types": [
-        "Normal",
+        "Ground",
         "Fire"
       ],
       "role": "attacker",
@@ -7118,7 +7118,7 @@
       "speciesId": "cr-106-flametip",
       "name": "Flametip",
       "types": [
-        "Fire"
+        "Ground"
       ],
       "role": "swift",
       "baseStats": {
@@ -7586,7 +7586,7 @@
       "speciesId": "cr-112-chargill",
       "name": "Chargill",
       "types": [
-        "Electric"
+        "Steel"
       ],
       "role": "balanced",
       "baseStats": {
@@ -7799,7 +7799,7 @@
       "speciesId": "cr-115-plasmip",
       "name": "Plasmip",
       "types": [
-        "Electric"
+        "Steel"
       ],
       "role": "swift",
       "baseStats": {
@@ -7948,7 +7948,7 @@
       "name": "Glacibun",
       "types": [
         "Ice",
-        "Normal"
+        "Ground"
       ],
       "role": "attacker",
       "baseStats": {
@@ -8190,7 +8190,7 @@
       "name": "Snowwhisk",
       "types": [
         "Ice",
-        "Normal"
+        "Ground"
       ],
       "role": "swift",
       "baseStats": {
@@ -8444,7 +8444,7 @@
       "speciesId": "cr-123-updrift",
       "name": "Updrift",
       "types": [
-        "Flying"
+        "Normal"
       ],
       "role": "swift",
       "baseStats": {
@@ -8519,7 +8519,7 @@
       "speciesId": "cr-124-gustwing",
       "name": "Gustwing",
       "types": [
-        "Flying"
+        "Normal"
       ],
       "role": "balanced",
       "baseStats": {
@@ -8758,7 +8758,7 @@
       "speciesId": "cr-127-aerobun",
       "name": "Aerobun",
       "types": [
-        "Normal",
+        "Ghost",
         "Flying"
       ],
       "role": "defender",
@@ -9209,7 +9209,7 @@
       "speciesId": "cr-133-fogwisp",
       "name": "Fogwisp",
       "types": [
-        "Ghost"
+        "Ground"
       ],
       "role": "attacker",
       "baseStats": {
@@ -9360,7 +9360,7 @@
       "speciesId": "cr-135-shroudbun",
       "name": "Shroudbun",
       "types": [
-        "Ghost"
+        "Ice"
       ],
       "role": "swift",
       "baseStats": {
@@ -10000,7 +10000,7 @@
       "speciesId": "cr-143-boxibun",
       "name": "Boxibun",
       "types": [
-        "Fighting"
+        "Ground"
       ],
       "role": "swift",
       "baseStats": {
@@ -10172,7 +10172,7 @@
       "speciesId": "cr-145-ohmlet",
       "name": "Ohmlet",
       "types": [
-        "Electric"
+        "Steel"
       ],
       "role": "support",
       "baseStats": {
@@ -10572,7 +10572,7 @@
       "speciesId": "cr-150-buzzmink",
       "name": "Buzzmink",
       "types": [
-        "Electric"
+        "Ground"
       ],
       "role": "swift",
       "baseStats": {
@@ -10640,7 +10640,7 @@
       "speciesId": "cr-151-midnibug",
       "name": "Midnibug",
       "types": [
-        "Shadow"
+        "Ground"
       ],
       "role": "defender",
       "baseStats": {
@@ -10715,7 +10715,7 @@
       "speciesId": "cr-152-roundpaw",
       "name": "Roundpaw",
       "types": [
-        "Normal",
+        "Grass",
         "Fighting"
       ],
       "role": "attacker",
@@ -11086,7 +11086,7 @@
       "name": "Splashowl",
       "types": [
         "Water",
-        "Electric"
+        "Flying"
       ],
       "role": "balanced",
       "baseStats": {
@@ -11297,7 +11297,7 @@
       "speciesId": "cr-160-ashwhirl",
       "name": "Ashwhirl",
       "types": [
-        "Fire"
+        "Ground"
       ],
       "role": "defender",
       "baseStats": {
@@ -11864,8 +11864,8 @@
       "speciesId": "cr-167-clairling",
       "name": "Clairling",
       "types": [
-        "Psychic",
-        "Steel"
+        "Steel",
+        "Rock"
       ],
       "role": "defender",
       "baseStats": {
@@ -12105,7 +12105,7 @@
       "speciesId": "cr-170-fistip",
       "name": "Fistip",
       "types": [
-        "Fighting",
+        "Fire",
         "Psychic"
       ],
       "role": "balanced",
@@ -12248,7 +12248,7 @@
       "speciesId": "cr-172-flashbun",
       "name": "Flashbun",
       "types": [
-        "Normal",
+        "Ghost",
         "Electric"
       ],
       "role": "swift",
@@ -12318,7 +12318,7 @@
       "speciesId": "cr-173-stinglet",
       "name": "Stinglet",
       "types": [
-        "Venom",
+        "Grass",
         "Flying"
       ],
       "role": "attacker",
@@ -12567,7 +12567,7 @@
       "speciesId": "cr-176-spooklet",
       "name": "Spooklet",
       "types": [
-        "Ghost"
+        "Normal"
       ],
       "role": "support",
       "baseStats": {
@@ -14603,7 +14603,7 @@
       "speciesId": "cr-202-vialisk",
       "name": "Vialisk",
       "types": [
-        "Venom"
+        "Rock"
       ],
       "role": "defender",
       "baseStats": {
@@ -14675,7 +14675,7 @@
       "speciesId": "cr-203-noxmink",
       "name": "Noxmink",
       "types": [
-        "Venom"
+        "Rock"
       ],
       "role": "support",
       "baseStats": {
