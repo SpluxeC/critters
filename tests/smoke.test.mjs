@@ -2919,3 +2919,17 @@ test('v2.32 map extensions connect every outdoor gate, preserve core tiles and v
  assert.equal(new Set(towns.map(d=>d.w+'x'+d.h)).size,9);
  assert.ok(data.find(d=>d.area==='route1').w>=100);
 });
+
+
+test('v2.32 extended route discoveries are reachable on optional trails',()=>{
+ const T={grass:0,path:1,tree:2,roof:3,wall:4,door:5,rice:6,flower:7,tall:11,rock:12,water:13,stone:16};
+ const locations=extract('const EXPLORATION_SITES=[','// Optional pocket areas',{});
+ const sites=vm.runInContext("EXPLORATION_SITES.filter(o=>o.id.startsWith('longtrail-'))",locations);
+ assert.equal(sites.length,14);
+ const sandbox=extract('const REGIONAL_EXPANSION=','const outdoorChunks=',{T,TOWN_ROOMS:{},W:0,H:0,tiles:[]});
+ for(const site of sites){
+  sandbox.site=site;
+  const result=vm.runInContext(`(()=>{const area=site.area,old=legacyOutdoorSize(area);W=old.w;H=old.h;tiles=Array.from({length:H},()=>Array(W).fill(T.tree));for(let x=1;x<W;x++)tiles[13][x]=T.path;expandPlayableOutdoor(area);const seen=new Set(['1,13']),q=[[1,13]];for(let i=0;i<q.length;i++){const [x,y]=q[i];for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const xx=x+dx,yy=y+dy,k=xx+','+yy;if(tiles[yy]?.[xx]===T.path&&!seen.has(k)){seen.add(k);q.push([xx,yy]);}}}return site.x>=old.w&&seen.has(site.x+','+site.y)})()`,sandbox);
+  assert.equal(result,true,site.area+' landmark is not connected');
+ }
+});
