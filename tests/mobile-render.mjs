@@ -25,6 +25,7 @@ try{
   await page.locator('#game.show').waitFor();
   const seed=await page.evaluate(()=>JSON.parse(localStorage.getItem('critters-v1')));
   assert.equal(seed.name,'Mobile QA');
+  assert.equal(await page.locator('#talk').count(),0);
   // New-game dialogue exercises the overworld narrator, not the battle narrator.
   await page.waitForFunction(()=>getComputedStyle(document.querySelector('#dialog')).opacity==='1');
   const fade=await page.evaluate(()=>[getComputedStyle(document.querySelector('#dialog')).transitionDuration,getComputedStyle(document.querySelector('#index2')).transitionDuration]);
@@ -45,7 +46,7 @@ try{
     const r=c.getBoundingClientRect();return {w:r.width,h:r.height,colors:colors.size};
    });
    assert.ok(canvas.w>300&&canvas.h>250&&canvas.colors>15,label+' '+area+' blank canvas '+JSON.stringify(canvas));
-   for(const id of ['talk','index2']){
+   for(const id of ['index2']){
     const b=await page.locator('#'+id).boundingBox();const v=page.viewportSize();
     assert.ok(b&&b.x>=0&&b.y>=0&&b.x+b.width<=v.width+1&&b.y+b.height<=v.height+1,label+' '+id+' offscreen');
    }

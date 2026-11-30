@@ -347,7 +347,7 @@ test('joystick run/walk mode persists and changes movement cadence',()=>{
 test('portrait UI has joystick double-tap speed and contextual Interact',()=>{
  const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
  assert.doesNotMatch(html,/id="movementToggle"/);
- assert.match(html,/id="talk"[^>]*>Interact<\/button>/);
+ assert.doesNotMatch(html,/id="talk"/);
  assert.ok(!html.includes('Talk / Use</button>'));
  assert.match(game,/now-lastWorldTap\.time<=WORLD_DOUBLE_TAP_MS/);
  assert.match(game,/s\.movementMode=s\.movementMode==='walk'\?'run':'walk'/);
@@ -425,7 +425,7 @@ test('v75 overworld removes run toggle, canvas banner and top Save button',()=>{
  assert.match(game,/WORLD_DOUBLE_TAP_MS=330/);
  assert.match(game,/function canInteractAhead\(\)/);
  assert.match(game,/function updateInteractVisibility\(\)/);
- assert.match(html,/\.actions #talk\.interactable/);
+ assert.match(game,/function drawWorldInteractions\(ox,oy,zoom\)/);
  assert.match(game,/Money: /);
  assert.doesNotMatch(game,/ credits!/);
 });
@@ -433,7 +433,7 @@ test('v75 overworld removes run toggle, canvas banner and top Save button',()=>{
 test('inactive Interact and floating touch controls retain mobile affordances',()=>{
  const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
  assert.match(html,/#world\{touch-action:none/);
- assert.match(html,/id="talk"[^>]*>Interact<\/button>/);
+ assert.doesNotMatch(html,/id="talk"/);
  assert.match(game,/Double-tap an empty part of the overworld/);
  assert.match(html,/opacity:\.58!important/);
 });
@@ -2636,6 +2636,10 @@ test('watch fades only for real movement, with a short anti-flicker grace period
  assert.equal(c.watchPlayerMoving(1000,950,still),true);
  assert.equal(c.watchPlayerMoving(1000,939,still),false);
  assert.equal(c.watchPlayerMoving(1000,0,still,true),true);
+ assert.equal(c.watchPlayerMoving(1000,800,still,false,true,135),true);
+ assert.equal(c.watchPlayerMoving(1000,750,still,false,true,235),true);
+ assert.equal(c.watchPlayerMoving(1000,600,still,false,true,235),false);
+ assert.equal(c.watchPlayerMoving(1000,800,still,false,false,135),false);
 });
 
 test('captured world movement ignores the watch but respects other controls',()=>{
@@ -2685,4 +2689,16 @@ test('watch and overworld narrator share the same fast fade duration',()=>{
  assert.match(html,/#index2\.indexWatch\{[^}]*transition:opacity var\(--world-hud-fade,150ms\)/);
  assert.match(html,/#game #dialog\.dialog\{transition:opacity var\(--world-hud-fade\)/);
  assert.match(html,/#game #dialog\.dialog\.idle\{opacity:0!important;pointer-events:none!important/);
+});
+
+test('direct interactions share the adjacent target resolver and prioritize the facing target',()=>{
+ const c=extract('function worldInteractionHitAt(','function tapWorldInteraction(',{});
+ const facing={face:'up',left:10,right:50,top:10,bottom:50,mx:30,my:4};
+ const side={face:'right',left:40,right:80,top:10,bottom:50,mx:60,my:4};
+ assert.equal(c.worldInteractionHitAt([facing,side],45,30,'up'),facing);
+ assert.equal(c.worldInteractionHitAt([facing,side],65,30,'up'),side);
+ assert.equal(c.worldInteractionHitAt([facing,side],30,2,'up'),facing);
+ assert.equal(c.worldInteractionHitAt([facing,side],150,150,'up'),null);
+ assert.match(game,/const x=s\.x\+v\[0\],y=s\.y\+v\[1\],target=worldInteractionAt\(x,y\)/);
+ assert.match(game,/if\(tapWorldInteraction\(e\.clientX,e\.clientY\)\)/);
 });

@@ -2724,7 +2724,7 @@ function renderWorldNarrator(){
  clearTimeout(worldNarratorFadeTimer);worldNarratorFadeTimer=null;
  $('dialog').removeAttribute('aria-hidden');
  $('dialogText').textContent=n.lines[0];$('dialog').classList.remove('idle');$('dialog').classList.toggle('notice',n.notice);$('dialog').classList.add('show');$('game').classList.add('narrating');
- $('dialogHint').textContent=n.notice?'':'Interact / tap to continue ▸';
+ $('dialogHint').textContent=n.notice?'':'Tap to continue ▸';
  if(n.notice)worldNarratorTimer=setTimeout(advance,Math.max(2700,Math.min(6500,n.lines[0].length*45)));
 }
 function advance(){
@@ -4371,8 +4371,10 @@ function watchPositionPixels(p,b){
 function watchPositionFromPixels(left,top,b){
  return {x:b.right>b.left?clampWatchUnit((left-b.left)/(b.right-b.left)):1,y:b.bottom>b.top?clampWatchUnit((top-b.top)/(b.bottom-b.top)):0};
 }
-function watchPlayerMoving(now,lastStep,v,transition=false){
- return !!(transition||(v?.ready&&Math.abs(v.x-v.toX)+Math.abs(v.y-v.toY)>.015)||now-lastStep<WATCH_MOVE_GRACE_MS);
+function watchPlayerMoving(now,lastStep,v,transition=false,repeatActive=false,stepInterval=135){
+ // Bridge gaps between successful repeated steps without hiding indefinitely against walls.
+ const grace=repeatActive?Math.max(WATCH_MOVE_GRACE_MS,stepInterval+90):WATCH_MOVE_GRACE_MS;
+ return !!(transition||(v?.ready&&Math.abs(v.x-v.toX)+Math.abs(v.y-v.toY)>.015)||now-lastStep<grace);
 }
 function watchBounds(button){
  const host=$('gameFrame'),r=host.getBoundingClientRect(),cs=getComputedStyle(host);
@@ -4448,7 +4450,7 @@ let lastWatchHUDKey='';
 function drawAtmosphereHUD(){
  const button=$('index2');if(!button||!s||!button.classList.contains('indexWatch'))return;
  syncWatchHUDPosition();
- setWatchHUDMoving(watchPlayerMoving(performance.now(),watchLastStep,visual,worldTransitionBusy||!!doorTransition));
+ setWatchHUDMoving(watchPlayerMoving(performance.now(),watchLastStep,visual,worldTransitionBusy||!!doorTransition,!!(stickActive&&stickDirection)||Object.values(held).some(Boolean)||!!snowSlideDirection,movementStepInterval()));
  const clock=watchClockLabel(s.worldMinutes),weather=watchWeatherKey(regionalWeather(),s.worldMinutes);
  const location=TOWN_ROOMS[s.area]?.name||SECRET_AREAS[s.area]?.name||(s.area==='homestead'&&s.homestead?.owned?'Personal Home':REGION_MAP_PLACES.find(p=>p.id===s.area)?.name)
   ||REGION_MAP_INTERIORS.find(p=>p.id===s.area)?.name||'The Valley';
@@ -4496,9 +4498,7 @@ function draw(){
  const pos=npcVisualPosition(p),x=pos.x*S+16-ox,y=pos.y*S+32-oy;
  if(x< -40||x>viewportWidth+40||y< -70||y>viewportHeight+40)continue;
  queueWorldActor(y,()=>{drawNpc(p,x,y);drawNpcActivity(p,x,y);});
- if((p.kind==='gymtrainer'||p.kind==='routetrainer')&&!s.defeated[p.id]&&!(p.alertUntil>performance.now())&&trainerApproach?.p!==p){
-  ctx.fillStyle='#fff1a0';ctx.font='bold 14px monospace';ctx.fillText('!',x-4,y-43);
- }
+
 }
  const isMoving=(stickActive&&!!stickDirection)||Object.values(held).some(Boolean)||Math.abs(visual.x-s.x)+Math.abs(visual.y-s.y)>.015;
  const walkFrame=playerGaitFrame();
@@ -4506,6 +4506,7 @@ function draw(){
  finishSceneryLayer();
  drawAtmosphereOverlay(ox,oy,viewportWidth,viewportHeight);
  drawWeather(viewportWidth,viewportHeight);
+ drawWorldInteractions(ox,oy,zoom);
  drawAtmosphereHUD()
 }
 
@@ -6100,9 +6101,7 @@ function drawOutdoorWorld(){
    const pos=npcVisualPosition(npc),x=pos.x*S+16-localOX,y=pos.y*S+32-localOY;
    if(x< -40||x>vw+40||y< -70||y>vh+40)continue;
    queueWorldActor(y,()=>{drawNpc(npc,x,y,area);drawNpcActivity(npc,x,y,performance.now(),area);});
-   if((npc.kind==='gymtrainer'||npc.kind==='routetrainer')&&!s.defeated[npc.id]&&!(npc.alertUntil>performance.now())&&trainerApproach?.p!==npc){
-    ctx.fillStyle='#fff1a0';ctx.font='bold 14px monospace';ctx.fillText('!',x-4,y-43);
-   }
+
   }
  }}finally{
  s.area=restore.area;W=restore.w;H=restore.h;tiles=restore.tiles;npcs=restore.npcs;
@@ -6115,6 +6114,7 @@ function drawOutdoorWorld(){
  finishSceneryLayer();
  drawAtmosphereOverlay(ox-position.x*S,oy-position.y*S,vw,vh);
  drawWeather(vw,vh);
+ drawWorldInteractions(ox-position.x*S,oy-position.y*S,zoom);
  drawAtmosphereHUD();
 }
 
@@ -6187,40 +6187,98 @@ function move(d,sliding=false){
 }
 }
 
-function canInteractAhead(){
- if(!s||screen!=='game'||modal||doorTransition||worldTransitionBusy||trainerApproachLocked())return false;
- if(narratorBlocking())return true; // Interact advances dialogue.
- const offset=dirs[s.face];
- if(!offset)return false;
- const x=s.x+offset[0],y=s.y+offset[1];
- if(npcs.some(p=>p.x===x&&p.y===y))return true;
- if(pastureGateAt(x,y)>=0)return true;
- if(s.area==='homestead'&&s.homestead?.owned&&x===9&&y===9)return true;
- if(s.area==='homesteadHome'&&x===17&&y===25)return true;
- if(villageDoorAt(x,y)||townDoorAt(x,y)||reservedGymAt(x,y))return true;
- if(TOWN_ROOMS[s.area]&&x===roomExit(s.area)[0]&&y===roomExit(s.area)[1])return true;
- if(['lab','home','neighbor'].includes(s.area)&&x===17&&y===25)return true;
- if(isInterior(s.area)&&interiorObjectAt(x,y))return true;
- if(route1SiteAt(x,y)||explorationObjectAt(s.area,x,y)||secretEntranceAt(s.area,x,y))return true;
- if(SECRET_AREAS[s.area]&&x===17&&y===25)return true;
- if(s.area==='garden'&&x===24&&y===10)return true;
- if(s.area==='gym'&&x===17&&y===25)return true;
- return false;
+// Shared target resolver for keyboard, nearby world prompts and direct taps.
+function worldInteractionAt(x,y){
+ const pasture=pastureGateAt(x,y);
+ if(pasture>=0)return {kind:'pasture',id:pasture,x,y};
+ const p=npcs.find(q=>!q.indoors&&q.x===x&&q.y===y);
+ if(p)return {kind:'npc',id:p.id||p,p,x,y};
+ if(s.area==='homestead'&&s.homestead?.owned&&x===9&&y===9)return {kind:'door',id:'estate',x,y};
+ if(s.area==='homesteadHome'&&x===17&&y===25)return {kind:'exit',id:s.area,x,y};
+ const townRoom=townDoorAt(x,y);
+ if(townRoom)return {kind:'door',id:townRoom,x,y};
+ if(TOWN_ROOMS[s.area]&&x===roomExit(s.area)[0]&&y===roomExit(s.area)[1])return {kind:'exit',id:s.area,x,y};
+ const door=villageDoorAt(x,y);
+ if(door)return {kind:'door',id:door.kind,x,y};
+ if(['lab','home','neighbor'].includes(s.area)&&x===17&&y===25)return {kind:'exit',id:s.area,x,y};
+ const object=isInterior(s.area)?interiorObjectAt(x,y):null;
+ if(object)return {kind:'interior',id:object.id,object,x,y};
+ const secret=secretEntranceAt(s.area,x,y);
+ if(secret)return {kind:'door',id:secret[0],x,y};
+ if(SECRET_AREAS[s.area]&&x===17&&y===25)return {kind:'exit',id:s.area,x,y};
+ const extra=explorationObjectAt(s.area,x,y);
+ if(extra&&!(extra.id==='quest-lost-critter'&&!(s.sideQuests?.[extra.quest]?.status==='active'&&!s.sideQuests[extra.quest].objectDone)))return {kind:'object',id:extra.id,object:extra,x,y};
+ const routeSite=route1SiteAt(x,y);
+ if(routeSite)return {kind:'object',id:routeSite.id,object:routeSite,x,y};
+ if(s.area==='garden'&&x===24&&y===10)return {kind:'door',id:'grass-gym',x,y};
+ if(s.area==='gym'&&x===17&&y===25)return {kind:'exit',id:'gym',x,y};
+ return null;
 }
+function worldInteractionAllowed(){
+ return !!s&&screen==='game'&&!modal&&!battle&&!doorTransition&&!worldTransitionBusy&&!trainerApproachLocked()&&!snowSlideDirection&&!narratorBlocking();
+}
+function canInteractAhead(){
+ if(narratorBlocking()&&!modal)return true;
+ if(!worldInteractionAllowed())return false;
+ const offset=dirs[s.face];
+ return !!(offset&&worldInteractionAt(s.x+offset[0],s.y+offset[1]));
+}
+// Historical play pages keep their original controls.
 let lastInteractAvailable=null;
 function updateInteractVisibility(){
+ const button=$('talk');if(!button)return;
  const available=canInteractAhead();
  if(available===lastInteractAvailable)return;
  lastInteractAvailable=available;
- const button=$('talk');
- if(!button)return;
  button.classList.toggle('interactable',available);
  button.setAttribute('aria-disabled',String(!available));
- button.setAttribute('aria-label',available?'Interact with the object ahead':'Nothing to interact with ahead');
+}
+let worldInteractionHits=[];
+function interactionVisualBounds(target){
+ if(target.kind==='npc'){
+  const p=npcVisualPosition(target.p);
+  return {x:p.x*S-5,y:(p.y+1)*S-59,w:S+10,h:59};
+ }
+ if(target.kind==='interior'){
+  const v=interiorVisualBounds(target.object);
+  return {x:v.x*S,y:v.y*S,w:v.w*S,h:v.h*S};
+ }
+ if(target.kind==='door')return {x:target.x*S-8,y:target.y*S-20,w:S+16,h:S+20};
+ return {x:target.x*S,y:target.y*S,w:S,h:S};
+}
+function drawWorldInteractions(ox,oy,zoom){
+ worldInteractionHits=[];
+ if(!worldInteractionAllowed())return;
+ for(const [face,d] of Object.entries(dirs)){
+  const target=worldInteractionAt(s.x+d[0],s.y+d[1]);if(!target)continue;
+  const b=interactionVisualBounds(target);
+  const mx=b.x+b.w/2-ox,my=b.y-oy-7;
+  const hit={area:s.area,face,target,left:(b.x-ox-4)*zoom,top:(b.y-oy-4)*zoom,right:(b.x+b.w-ox+4)*zoom,bottom:(b.y+b.h-oy+4)*zoom,mx:mx*zoom,my:my*zoom};
+  worldInteractionHits.push(hit);
+  if(face!==s.face)continue;
+  ctx.save();ctx.translate(mx,my);ctx.fillStyle='#ffdf50';ctx.strokeStyle='#382c1d';ctx.lineWidth=1.5;
+  ctx.strokeRect(-1.5,-6,3,7);ctx.fillRect(-1.5,-6,3,7);
+  ctx.strokeRect(-1.5,3,3,3);ctx.fillRect(-1.5,3,3,3);ctx.restore();
+ }
+}
+function worldInteractionHitAt(hits,x,y,face){
+ const candidates=hits.filter(h=>x>=h.left&&x<=h.right&&y>=h.top&&y<=h.bottom||h.face===face&&Math.abs(x-h.mx)<=12&&Math.abs(y-h.my)<=12);
+ return candidates.sort((a,b)=>(a.face===face?-1:0)-(b.face===face?-1:0)||Math.hypot(x-a.mx,y-a.my)-Math.hypot(x-b.mx,y-b.my))[0]||null;
+}
+function tapWorldInteraction(clientX,clientY){
+ if(!worldInteractionAllowed())return false;
+ const r=C.getBoundingClientRect();if(!r.width||!r.height)return false;
+ const hit=worldInteractionHitAt(worldInteractionHits,(clientX-r.left)*C.width/r.width,(clientY-r.top)*C.height/r.height,s.face);
+ if(!hit||hit.area!==s.area)return false;
+ const d=dirs[hit.face],target=worldInteractionAt(s.x+d[0],s.y+d[1]);
+ if(!target||target.kind!==hit.target.kind||target.id!==hit.target.id)return false;
+ releaseMovement();s.face=hit.face;interact();return true;
 }
 function interact(){
- if(modal||doorTransition||worldTransitionBusy||trainerApproachLocked()||snowSlideDirection)return;if(narratorBlocking())return advance();
- const v=dirs[s.face],x=s.x+v[0],y=s.y+v[1],p=npcs.find(q=>q.x===x&&q.y===y);
+ if(!s||screen!=='game'||modal||battle||doorTransition||worldTransitionBusy||trainerApproachLocked()||snowSlideDirection)return;if(narratorBlocking())return advance();
+ const v=dirs[s.face];if(!v)return;
+ const x=s.x+v[0],y=s.y+v[1],target=worldInteractionAt(x,y);if(!target)return;
+ const p=target.kind==='npc'?target.p:null;
  const pasture=pastureGateAt(x,y);if(pasture>=0)return greetPasture(pasture);
  if(p)pauseNpcForInteraction(p);
  if(p){if(p.id==='postgame-rival')return postgameRivalDialogue();if(storyFlag('storyResolved')&&POSTGAME_SANCTUARIES.some(q=>q.npc===p.id))return postgameSanctuaryDialogue(p.id);if(ECLIPSE_HQ_OPPONENTS.some(q=>q.id===p.id))return eclipseHQOpponentDialogue(p.id);if(p.id==='eclipseSite-attendant-12'&&eclipseHQAvailable(s))return eclipseHQEntranceDialogue();if(p.id==='legendaryReserveB-attendant-12')return beastObserverDialogue();if(p.id==='beast-sanctuary-encounter')return beastEncounterDialogue();if(p.id==='legendaryReserveA-attendant-12')return primordialObserverDialogue();if(p.id==='primordial-sanctuary-encounter')return primordialEncounterDialogue();if(p.id==='legendaryReserveC-attendant-12')return dragonObserverDialogue();if(p.id==='dragon-sanctuary-encounter')return dragonEncounterDialogue();if(ECLIPSE_OPERATIONS.some(q=>q.id===p.id))return eclipseOperationDialogue(p.id);if(ECLIPSE_INTRO_SITES.some(q=>q.id===p.id)&&eclipseIntroAvailable())return eclipseContactDialogue(p.id);if(RIVAL_JOURNEY.some(q=>q.id===p.id))return rivalEncounterDialogue(p.id);if(p.id===CHAMPION_ID)return championDialogue();if(p.id==='championship-receptionist'||p.id==='championship-guide')return championshipReception();if(PARAGON_MEMBERS.some(m=>m.id===p.id)){const m=PARAGON_MEMBERS.find(m=>m.id===p.id);return paragonBattleReady(p.id,s)?say(m.dialogue||p.text,()=>startParagonBattle(p.id)):say(p.text);}if(p.kind==='property-sign')return talkPropertyAgent();if(s.area==='home'&&p.homeX===14&&p.homeY===11&&s.badges>=4)return talkMomProperty();if(p.kind==='sidequest')return questHub(p.id);
@@ -7431,10 +7489,10 @@ function fastTravelToCenter(id){
 }
 
 function indexSettings(){
- return '<div class="watchSectionTitle">Game settings · v2.20</div>'
+ return '<div class="watchSectionTitle">Game settings · v2.21</div>'
    +''
   +'<div class="watchToolCard watchSettingsCard"><strong>Save game</strong><p>Save your adventure, party, inventory, and progress.</p><button type="button" class="btn primary" id="settingsSaveGame">Save Game</button></div>'
-  +'<div class="watchToolCard watchSettingsCard"><strong>Controls</strong><p><b>Move:</b> Touch and slide anywhere on the overworld. Hold to keep moving; release to stop.</p><p><b>Run / Walk:</b> Double-tap an empty part of the overworld to switch speed.</p><p><b>Interact:</b> Face an NPC or object and tap Interact. Tap Interact or the narrator to advance dialogue.</p><p><b>Critter Index:</b> Tap the watch to open the Critter Index. Hold it until the arrows appear, then drag to reposition it. It fades out while walking or running.</p><p><b>Keyboard:</b> WASD or arrow keys to move, E / Enter / Space to interact, I for Index, Esc to close menus.</p></div>'
+  +'<div class="watchToolCard watchSettingsCard"><strong>Controls</strong><p><b>Move:</b> Touch and slide anywhere on the overworld. Hold to keep moving; release to stop.</p><p><b>Run / Walk:</b> Double-tap an empty part of the overworld to switch speed.</p><p><b>Interact:</b> Tap a nearby NPC or object to interact. A yellow exclamation point appears when you face an interactable target. Tap the narrator to advance dialogue.</p><p><b>Critter Index:</b> Tap the watch to open the Critter Index. Hold it until the arrows appear, then drag to reposition it. It fades out while walking or running.</p><p><b>Keyboard:</b> WASD or arrow keys to move, E / Enter / Space to interact, I for Index, Esc to close menus.</p></div>'
   +'<div class="watchToolCard watchSettingsCard"><strong>Environmental audio</strong><p>Ambient wind and weather sound.</p><label>Volume <input id="ambientVolume" type="range" min="0" max="100" value="'+Math.round(ambientVolume*100)+'"></label></div>'
   +'<div class="watchToolCard watchSettingsCard"><strong>Main menu</strong><p>Save your progress and return to the title screen.</p><button type="button" class="btn" id="settingsReturnTitle">Save & Return to Title</button></div>';
 }
@@ -10108,9 +10166,9 @@ $('continue').onclick=async()=>{
 };
 $('begin').onclick=async()=>{if(openingSave)return;openingSave=true;try{if(!await ensureStatCatalogReady())return;}finally{openingSave=false;}const name=$('playerName').value.trim().replace(/\s+/g,' ');if(!name){$('error').textContent='Please enter a name.';return}
  s={name,gender:document.querySelector('.character.selected').dataset.gender,area:'village',x:17,y:16,face:'down',steps:0,starter:null,party:[],storage:[],inventory:{Potion:4,Revive:1},modules:[],installed:[],badges:0,defeated:{},puzzles:{},money:250,version:4,statSchema:STAT_FORMULA_VERSION,movementMode:'run',beamBattery:{tier:0,charge:BEAM_BATTERIES[0].capacity}};
- save();build();show('game');say(['Welcome, '+name+'!','Touch and slide anywhere in the world to move. Double tap the world to switch Run / Walk. Interact lights up when facing something usable.','Visit the northeast laboratory to receive your starter and Critter Index.'])};
+ save();build();show('game');say(['Welcome, '+name+'!','Touch and slide anywhere in the world to move. Double tap the world to switch Run / Walk. Tap nearby people and objects to interact. A yellow exclamation point appears when you face something usable.','Visit the northeast laboratory to receive your starter and Critter Index.'])};
 document.querySelectorAll('.character').forEach(b=>b.onclick=()=>{document.querySelectorAll('.character').forEach(c=>c.classList.remove('selected'));b.classList.add('selected')});
-bindWatchHUD();$('talk').onclick=interact;$('dialog').onclick=advance;$('close').onclick=close;
+bindWatchHUD();if($('talk'))$('talk').onclick=interact;$('dialog').onclick=advance;$('close').onclick=close;
 window.addEventListener('keydown',e=>{if(document.activeElement===$('index2')&&['Enter','Space'].includes(e.code))return;if(['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName)||document.activeElement?.isContentEditable)return;const d={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right'}[e.code];if(d){e.preventDefault();held[d]=true;if(Date.now()-last>movementStepInterval()){move(d);last=Date.now()}}else if(['KeyE','Enter','Space'].includes(e.code)&&!modal){e.preventDefault();interact()}else if(e.code==='KeyI'&&!modal)index();else if(e.code==='Escape'&&modal&&!battle)close()});
 window.addEventListener('keyup',e=>{const d={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right'}[e.code];if(d)held[d]=false});// Mobile joystick uses a pointer captured by the joystick base; keyboard controls stay unchanged.
 // Invisible, floating touch origin: each drag starts wherever the player touches.
@@ -10161,6 +10219,7 @@ stick.addEventListener('pointerup',e=>{
  const now=performance.now(),distance=Math.hypot(e.clientX-touchStartX,e.clientY-touchStartY);
  const target=document.elementFromPoint(e.clientX,e.clientY);
  if(!touchDragged&&distance<WORLD_DRAG_DEADZONE&&now-touchStarted<=240&&target===stick&&!modal&&!narratorBlocking()){
+  if(tapWorldInteraction(e.clientX,e.clientY)){lastWorldTap=null;endStick(e.pointerId);return}
   if(lastWorldTap&&now-lastWorldTap.time<=WORLD_DOUBLE_TAP_MS&&Math.hypot(e.clientX-lastWorldTap.x,e.clientY-lastWorldTap.y)<=48){
    lastWorldTap=null;toggleMovementMode();
   }else lastWorldTap={time:now,x:e.clientX,y:e.clientY};
