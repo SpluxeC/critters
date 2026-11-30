@@ -653,6 +653,8 @@ test('every expanded district has a continuous path between all its portals',()=
  function borders(t){rect(0,0,W,1,t);rect(0,H-1,W,1,t);rect(0,0,1,H,t);rect(W-1,0,1,H,t)}
  function npc(x,y,text,kind,id){npcs.push({x,y,text,kind,id})}
  function yardContains(o,x,y){return x>=o.x&&x<o.x+o.w&&y>=o.y&&y<o.y+o.h}
+ // Geometry test only; story population has independent state and tests.
+ function populateExpansionArea(){}
  `,sandbox);
  const ids=vm.runInContext('Object.keys(REGIONAL_EXPANSION)',sandbox);
  for(const id of ids){
