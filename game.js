@@ -2073,6 +2073,7 @@ function migrate(){
  if(!s)return;
  normalizeBeamBattery(s);
  s.movementMode=s.movementMode==='walk'?'walk':'run';
+ s.equippedHandItem=equippedHandItem(s);
  // A returning player may click Continue after the catalogs already loaded.
  // Migrate before normalizing party metadata in either loading order.
  if(speciesRegistry.size)migrateSpeciesIds();
@@ -6266,14 +6267,35 @@ function worldInteractionHitAt(hits,x,y,face){
  const candidates=hits.filter(h=>x>=h.left&&x<=h.right&&y>=h.top&&y<=h.bottom||h.face===face&&Math.abs(x-h.mx)<=12&&Math.abs(y-h.my)<=12);
  return candidates.sort((a,b)=>(a.face===face?-1:0)-(b.face===face?-1:0)||Math.hypot(x-a.mx,y-a.my)-Math.hypot(x-b.mx,y-b.my))[0]||null;
 }
+function worldTapTarget(clientX,clientY){
+ if(!worldInteractionAllowed())return null;
+ const r=C.getBoundingClientRect();if(!r.width||!r.height)return null;
+ return worldInteractionHitAt(worldInteractionHits,(clientX-r.left)*C.width/r.width,(clientY-r.top)*C.height/r.height,s.face);
+}
 function tapWorldInteraction(clientX,clientY){
- if(!worldInteractionAllowed())return false;
- const r=C.getBoundingClientRect();if(!r.width||!r.height)return false;
- const hit=worldInteractionHitAt(worldInteractionHits,(clientX-r.left)*C.width/r.width,(clientY-r.top)*C.height/r.height,s.face);
+ const hit=worldTapTarget(clientX,clientY);
  if(!hit||hit.area!==s.area)return false;
  const d=dirs[hit.face],target=worldInteractionAt(s.x+d[0],s.y+d[1]);
  if(!target||target.kind!==hit.target.kind||target.id!==hit.target.id)return false;
  releaseMovement();s.face=hit.face;interact();return true;
+}
+// Hand-held field items are independent of passive Index modules and the healing bag.
+// No fishing rods or other new usable items are registered in this update.
+const HAND_ITEM_ACTIONS=new Map();
+function equippedHandItem(state=s){
+ return typeof state?.equippedHandItem==='string'&&state.equippedHandItem.trim()?state.equippedHandItem.trim():null;
+}
+function useEquippedHandItem(){
+ const item=equippedHandItem();
+ if(!item){notifyWorld('You have no item equipped');return 'empty'}
+ const action=HAND_ITEM_ACTIONS.get(item);
+ if(typeof action!=='function'){notifyWorld('This item cannot be used here.');return 'unavailable'}
+ action();return 'used';
+}
+function handleWorldDoubleTap(){
+ if(!worldInteractionAllowed())return false;
+ if(canInteractAhead()){releaseMovement();interact();return true}
+ releaseMovement();useEquippedHandItem();return true;
 }
 function interact(){
  if(!s||screen!=='game'||modal||battle||doorTransition||worldTransitionBusy||trainerApproachLocked()||snowSlideDirection)return;if(narratorBlocking())return advance();
@@ -7490,10 +7512,11 @@ function fastTravelToCenter(id){
 }
 
 function indexSettings(){
- return '<div class="watchSectionTitle">Game settings · v2.25</div>'
+ return '<div class="watchSectionTitle">Game settings · v2.26</div>'
    +''
   +'<div class="watchToolCard watchSettingsCard"><strong>Save game</strong><p>Save your adventure, party, inventory, and progress.</p><button type="button" class="btn primary" id="settingsSaveGame">Save Game</button></div>'
-  +'<div class="watchToolCard watchSettingsCard"><strong>Controls</strong><p><b>Move:</b> Touch and slide anywhere on the overworld. Hold to keep moving; release to stop.</p><p><b>Run / Walk:</b> Double-tap an empty part of the overworld to switch speed.</p><p><b>Interact:</b> Tap a nearby NPC or object to interact. A yellow exclamation point appears when you face an interactable target. Tap anywhere on the screen to advance active dialogue.</p><p><b>Critter Index:</b> Tap the watch to open the Critter Index. Hold it until the arrows appear, then drag to reposition it. It fades out while walking or running.</p><p><b>Keyboard:</b> WASD or arrow keys to move, E / Enter / Space to interact, I for Index, Esc to close menus.</p></div>'
+  +'<div class="watchToolCard watchSettingsCard"><strong>Controls</strong><p><b>Move:</b> Touch and slide anywhere on the overworld. Hold to keep moving; release to stop.</p><p><b>Double-tap:</b> Interact with the target you are facing, or use the equipped hand item if there is no target.</p><p><b>Interact:</b> Tap a nearby NPC or object to interact. A yellow exclamation point appears when you face an interactable target. Tap anywhere on the screen to advance active dialogue.</p><p><b>Critter Index:</b> Tap the watch to open the Critter Index. Hold it until the arrows appear, then drag to reposition it. It fades out while walking or running.</p><p><b>Keyboard:</b> WASD or arrow keys to move, E / Enter / Space to interact, I for Index, Esc to close menus.</p></div>'
+  +'<div class="watchToolCard watchSettingsCard"><strong>Movement speed</strong><p>Choose your preferred overworld movement speed.</p><label>Run / Walk <select id="settingsMovementMode"><option value="run" '+(s.movementMode!=='walk'?'selected':'')+'>Run</option><option value="walk" '+(s.movementMode==='walk'?'selected':'')+'>Walk</option></select></label></div>'
   +'<div class="watchToolCard watchSettingsCard"><strong>Environmental audio</strong><p>Ambient wind and weather sound.</p><label>Volume <input id="ambientVolume" type="range" min="0" max="100" value="'+Math.round(ambientVolume*100)+'"></label></div>'
   +'<div class="watchToolCard watchSettingsCard"><strong>Main menu</strong><p>Save your progress and return to the title screen.</p><button type="button" class="btn" id="settingsReturnTitle">Save & Return to Title</button></div>';
 }
@@ -7987,6 +8010,7 @@ function indexTools(){
  let modules=Array.from({length:4},(_,i)=>'<div class="watchModuleRow"><span>'+(i+9)+' O’CLOCK</span><strong>'+escapeHtml(s.installed[i]||'Empty module socket')+'</strong></div>').join('');
  return '<div class="watchSectionTitle">Critter Index maintenance</div>'
   +'<div class="watchToolCard"><strong>✧ Capture Beam</strong><span>'+(beamStatus().charge?'ONLINE':'EMPTY')+'</span><p>'+beamStatus().name+' · '+beamChargeLabel()+'. Recharge and upgrade at Critter Shops.</p>'+beamMeterHTML()+'</div>'
+  +'<div class="watchToolCard"><strong>Equipped hand item</strong><p>'+escapeHtml(equippedHandItem()||'No item equipped')+'</p><small>Double-tap the overworld when no interaction target is ahead to use your equipped item.</small></div>'
   +'<div class="watchToolCard"><strong>Vegetation Cutter</strong><span>'+(cutter?'UNLOCKED':'LOCKED')+'</span><p>'+(cutter?'First-badge cutting function is active.':'Earn the first Grass Gym badge to unlock vegetation cutting.')+'</p></div>'
   +'<div class="watchToolCard"><strong>◇ Module Access</strong><span>'+level.toUpperCase()+'</span><p>Basic at 0 badges · Advanced at 2 · Rare at 5.</p></div>'
   +'<div class="watchSectionTitle">Watch designs</div><p>Purchase new designs at Critter Shops. Switch owned designs for free. Jade and Slate remain badge rewards. All designs are cosmetic.</p>'+watchDesignCards()+'<div class="watchSectionTitle">Module sockets</div>'+modules
@@ -8164,6 +8188,7 @@ function renderIndex(){
   document.querySelectorAll('[data-achievement]').forEach(b=>b.onclick=()=>claimTrainerAchievement(b.dataset.achievement));
   document.querySelectorAll('[data-outfit]').forEach(b=>b.onclick=()=>{if(s.trainerProgress.outfits.includes(b.dataset.outfit)){s.trainerProgress.outfit=b.dataset.outfit;save();renderIndex()}});
   document.querySelectorAll('[data-index-style]').forEach(b=>b.onclick=()=>{if(equipWatchDesign(b.dataset.indexStyle)){save();drawAtmosphereHUD();renderIndex()}});
+  const movement=$('settingsMovementMode');if(movement)movement.onchange=()=>{s.movementMode=movement.value==='walk'?'walk':'run';syncMovementToggle();save()};
   const volume=$('ambientVolume');if(volume)volume.oninput=()=>{ambientVolume=Number(volume.value)/100;try{localStorage.setItem('critters-ambient-volume',String(ambientVolume))}catch{}unlockAmbient()};
   const saveButton=$('settingsSaveGame');
   if(saveButton)saveButton.onclick=()=>{if(save()){indexNotice('Game saved successfully.');close()}else{close();notifyWorld('Game could not be saved.')}};
@@ -10218,8 +10243,8 @@ $('continue').onclick=async()=>{
  }finally{openingSave=false;}
 };
 $('begin').onclick=async()=>{if(openingSave)return;openingSave=true;try{if(!await ensureStatCatalogReady())return;}finally{openingSave=false;}const name=$('playerName').value.trim().replace(/\s+/g,' ');if(!name){$('error').textContent='Please enter a name.';return}
- s={name,gender:document.querySelector('.character.selected').dataset.gender,area:'village',x:17,y:16,face:'down',steps:0,starter:null,party:[],storage:[],inventory:{Potion:4,Revive:1},modules:[],installed:[],badges:0,defeated:{},puzzles:{},money:250,version:4,statSchema:STAT_FORMULA_VERSION,movementMode:'run',beamBattery:{tier:0,charge:BEAM_BATTERIES[0].capacity}};
- save();build();show('game');say(['Welcome, '+name+'!','Touch and slide anywhere in the world to move. Double tap the world to switch Run / Walk. Tap nearby people and objects to interact. A yellow exclamation point appears when you face something usable.','Visit the northeast laboratory to receive your starter and Critter Index.'])};
+ s={name,gender:document.querySelector('.character.selected').dataset.gender,area:'village',x:17,y:16,face:'down',steps:0,starter:null,party:[],storage:[],inventory:{Potion:4,Revive:1},modules:[],installed:[],badges:0,defeated:{},puzzles:{},money:250,version:4,statSchema:STAT_FORMULA_VERSION,movementMode:'run',equippedHandItem:null,beamBattery:{tier:0,charge:BEAM_BATTERIES[0].capacity}};
+ save();build();show('game');say(['Welcome, '+name+'!','Touch and slide anywhere in the world to move. Double-tap the world to interact with the target ahead or use your equipped hand item. Tap nearby people and objects to interact. A yellow exclamation point appears when you face something usable.','Visit the northeast laboratory to receive your starter and Critter Index.'])};
 document.querySelectorAll('.character').forEach(b=>b.onclick=()=>{document.querySelectorAll('.character').forEach(c=>c.classList.remove('selected'));b.classList.add('selected')});
 // Blocking dialogue owns the full overworld tap surface, not just the narrator.
 function dialogueTapAllowed(screenName,isModal,inBattle,blocking){
@@ -10255,14 +10280,15 @@ window.addEventListener('keyup',e=>{const d={ArrowUp:'up',KeyW:'up',ArrowDown:'d
 // Invisible, floating touch origin: each drag starts wherever the player touches.
 const stick=C;
 let stickPointer=null,stickDirection=null,stickActive=false,stickRepeatAt=0;
-let touchStarted=0,touchStartX=0,touchStartY=0,touchDragged=false,lastWorldTap=null;
+let touchStarted=0,touchStartX=0,touchStartY=0,touchDragged=false,lastWorldTap=null,pendingWorldTapTimer=null;
 const WORLD_DOUBLE_TAP_MS=330,WORLD_DRAG_DEADZONE=12;
 function endStick(pointerId){
  if(pointerId!==undefined&&stickPointer!==pointerId)return;
  const captured=stickPointer;stickPointer=null;stickDirection=null;stickActive=false;stickRepeatAt=0;
  if(captured!==null&&stick.hasPointerCapture?.(captured))try{stick.releasePointerCapture(captured)}catch{}
 }
-function releaseMovement(){held={};endStick();lastWorldTap=null}
+function clearWorldTap(){clearTimeout(pendingWorldTapTimer);pendingWorldTapTimer=null;lastWorldTap=null}
+function releaseMovement(){held={};endStick();clearWorldTap()}
 function touchDirection(dx,dy){
  if(Math.hypot(dx,dy)<WORLD_DRAG_DEADZONE)return null;
  return Math.abs(dx)>=Math.abs(dy)?(dx>=0?'right':'left'):(dy>=0?'down':'up');
@@ -10276,7 +10302,7 @@ function aimStick(e){
  if(stickPointer!==e.pointerId)return;
  const dx=e.clientX-touchStartX,dy=e.clientY-touchStartY;
  const next=touchDirection(dx,dy);
- if(next){touchDragged=true;lastWorldTap=null}
+ if(next){touchDragged=true;clearWorldTap()}
  if(next!==stickDirection){stickDirection=next;stickRepeatAt=0}
 }
 stick.addEventListener('pointerdown',e=>{
@@ -10291,7 +10317,7 @@ stick.addEventListener('pointermove',e=>{
  e.preventDefault();
  // Other controls stop movement; the watch is transparent to existing world gestures.
  const target=document.elementFromPoint(e.clientX,e.clientY);
- if(worldDragHitsControl(target)){lastWorldTap=null;endStick(e.pointerId);return}
+ if(worldDragHitsControl(target)){clearWorldTap();endStick(e.pointerId);return}
  aimStick(e);
 });
 stick.addEventListener('pointerup',e=>{
@@ -10300,14 +10326,25 @@ stick.addEventListener('pointerup',e=>{
  const now=performance.now(),distance=Math.hypot(e.clientX-touchStartX,e.clientY-touchStartY);
  const target=document.elementFromPoint(e.clientX,e.clientY);
  if(!touchDragged&&distance<WORLD_DRAG_DEADZONE&&now-touchStarted<=240&&target===stick&&!modal&&!narratorBlocking()){
-  if(tapWorldInteraction(e.clientX,e.clientY)){lastWorldTap=null;endStick(e.pointerId);return}
-  if(lastWorldTap&&now-lastWorldTap.time<=WORLD_DOUBLE_TAP_MS&&Math.hypot(e.clientX-lastWorldTap.x,e.clientY-lastWorldTap.y)<=48){
-   lastWorldTap=null;toggleMovementMode();
-  }else lastWorldTap={time:now,x:e.clientX,y:e.clientY};
- }else lastWorldTap=null;
+  // A double tap anywhere on the world takes priority over a single direct tap.
+  if(lastWorldTap&&now-lastWorldTap.time<=WORLD_DOUBLE_TAP_MS){
+   clearWorldTap();endStick(e.pointerId);handleWorldDoubleTap();return;
+  }
+  clearWorldTap();
+  const first={time:now,x:e.clientX,y:e.clientY,state:s,area:s.area,px:s.x,py:s.y,target:worldTapTarget(e.clientX,e.clientY)};
+  lastWorldTap=first;
+  if(first.target)pendingWorldTapTimer=setTimeout(()=>{
+   pendingWorldTapTimer=null;
+   if(lastWorldTap!==first)return;
+   lastWorldTap=null;
+   if(stickPointer!==null||s!==first.state||s.area!==first.area||s.x!==first.px||s.y!==first.py||!worldInteractionAllowed())return;
+   const current=worldTapTarget(first.x,first.y);
+   if(current&&current.face===first.target.face&&current.target.kind===first.target.target.kind&&current.target.id===first.target.target.id)tapWorldInteraction(first.x,first.y);
+  },WORLD_DOUBLE_TAP_MS);
+ }else clearWorldTap();
  endStick(e.pointerId);
 });
-for(const event of ['pointercancel','lostpointercapture'])stick.addEventListener(event,e=>{if(stickPointer===e.pointerId){lastWorldTap=null;endStick(e.pointerId)}});
+for(const event of ['pointercancel','lostpointercapture'])stick.addEventListener(event,e=>{if(stickPointer===e.pointerId){clearWorldTap();endStick(e.pointerId)}});
 stick.addEventListener('contextmenu',e=>e.preventDefault());
 window.addEventListener('pointerup',e=>endStick(e.pointerId));
 window.addEventListener('pointercancel',e=>endStick(e.pointerId));

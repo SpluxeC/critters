@@ -344,7 +344,7 @@ test('joystick run/walk mode persists and changes movement cadence',()=>{
 
  assert.equal(saves,2);
 });
-test('portrait UI has joystick double-tap speed and contextual Interact',()=>{
+test('portrait UI has contextual double-tap and preserves movement modes in Settings',()=>{
  const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
  assert.doesNotMatch(html,/id="movementToggle"/);
  assert.doesNotMatch(html,/id="talk"/);
@@ -434,7 +434,7 @@ test('inactive Interact and floating touch controls retain mobile affordances',(
  const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
  assert.match(html,/#world\{touch-action:none/);
  assert.doesNotMatch(html,/id="talk"/);
- assert.match(game,/Double-tap an empty part of the overworld/);
+ assert.match(game,/Double-tap the world to interact with the target ahead or use your equipped hand item/);
  assert.match(html,/opacity:\.58!important/);
 });
 
@@ -2703,7 +2703,7 @@ test('direct interactions share the adjacent target resolver and prioritize the 
  assert.equal(c.worldInteractionHitAt([facing,side],30,2,'up'),facing);
  assert.equal(c.worldInteractionHitAt([facing,side],150,150,'up'),null);
  assert.match(game,/const x=s\.x\+v\[0\],y=s\.y\+v\[1\],target=worldInteractionAt\(x,y\)/);
- assert.match(game,/if\(tapWorldInteraction\(e\.clientX,e\.clientY\)\)/);
+ assert.match(game,/tapWorldInteraction\(first\.x,first\.y\)/);
 });
 
 test('full-screen narrator tap is limited to blocking overworld dialogue',()=>{
@@ -2765,4 +2765,28 @@ test('capture success is reported in the narrator instead of the victory modal',
  c.endBattle(true,'Capture successful! Test Critter joined your party.',false);
  assert.equal(closes,1);
  assert.equal(notices[0],'Capture successful! Test Critter joined your party.');
+});
+
+test('contextual double-tap prioritizes interaction over the equipped item',()=>{
+ const state={movementMode:'run',equippedHandItem:null},events=[];
+ let allowed=true,ahead=true;
+ const c=extract('const HAND_ITEM_ACTIONS=','function interact(',{s:state,worldInteractionAllowed:()=>allowed,canInteractAhead:()=>ahead,releaseMovement:()=>{},interact:()=>events.push('interact'),notifyWorld:msg=>events.push(msg)});
+ assert.equal(c.handleWorldDoubleTap(),true);
+ assert.deepEqual(events,['interact']);
+ ahead=false;assert.equal(c.handleWorldDoubleTap(),true);
+ assert.equal(events.at(-1),'You have no item equipped');
+ state.equippedHandItem='Test tool';
+ vm.runInContext("HAND_ITEM_ACTIONS.set('Test tool',()=>notifyWorld('tool used'))",c);
+ assert.equal(c.handleWorldDoubleTap(),true);assert.equal(events.at(-1),'tool used');
+ allowed=false;assert.equal(c.handleWorldDoubleTap(),false);
+ assert.equal(events.length,3);assert.equal(state.movementMode,'run');
+});
+test('hand slot defaults to empty and is independent of inventory and modules',()=>{
+ const c=extract('const HAND_ITEM_ACTIONS=','function interact(',{});
+ assert.equal(c.equippedHandItem({inventory:{Potion:2},installed:['Power Coil']}),null);
+ assert.equal(c.equippedHandItem({equippedHandItem:'  '}),null);
+ assert.equal(c.equippedHandItem({equippedHandItem:'Test tool'}),'Test tool');
+ assert.match(game,/equippedHandItem:null/);
+ assert.match(game,/id="settingsMovementMode"/);
+ assert.match(game,/clearWorldTap\(\);endStick\(e\.pointerId\);handleWorldDoubleTap\(\)/);
 });
