@@ -4281,30 +4281,81 @@ function drawAtmosphereOverlay(ox,oy,w,h){
  }
 
 }
+// Critter Index HUD and permanent cosmetic designs. No gameplay stat effects.
+const INDEX_WATCH_DESIGNS=[
+ {id:'classic',name:'Standard',price:0},
+ {id:'industrial',name:'Industrial',price:600},
+ {id:'explorer',name:'Explorer',price:600},
+ {id:'jade',name:'Jade',badge:1},
+ {id:'slate',name:'Slate',badge:1}
+];
+function watchDesignOwned(id,state=s){
+ const design=INDEX_WATCH_DESIGNS.find(d=>d.id===id);
+ if(!design||!state)return false;
+ return id==='classic'||(design.badge?((state.badges||0)>=design.badge||state.trainerProgress?.indexStyle===id):Array.isArray(state.trainerProgress?.watchDesigns)&&state.trainerProgress.watchDesigns.includes(id));
+}
+function activeWatchDesign(state=s){
+ const id=state?.trainerProgress?.indexStyle;
+ return watchDesignOwned(id,state)?id:'classic';
+}
+function normalizeWatchDesigns(state=s){
+ const p=state.trainerProgress||(state.trainerProgress={});
+ p.watchDesigns=Array.isArray(p.watchDesigns)?[...new Set(p.watchDesigns.filter(id=>INDEX_WATCH_DESIGNS.some(d=>d.id===id&&d.price>0)))]:[];
+ p.indexStyle=activeWatchDesign(state);
+}
+function equipWatchDesign(id,state=s){
+ if(!watchDesignOwned(id,state))return false;
+ normalizeWatchDesigns(state);state.trainerProgress.indexStyle=id;return true;
+}
+function purchaseWatchDesign(id,state=s){
+ const design=INDEX_WATCH_DESIGNS.find(d=>d.id===id);
+ if(!design||!(design.price>0)||!state||watchDesignOwned(id,state)||!Number.isFinite(state.money)||state.money<design.price)return false;
+ normalizeWatchDesigns(state);state.money-=design.price;state.trainerProgress.watchDesigns.push(id);return true;
+}
+function watchClockLabel(minutes){
+ const n=((Math.floor(Number.isFinite(minutes)?minutes:480)%1440)+1440)%1440,h=Math.floor(n/60);
+ return (h%12||12)+':'+String(n%60).padStart(2,'0')+' '+(h>=12?'PM':'AM');
+}
+function watchWeatherKey(weather,minutes){
+ const h=((Number.isFinite(minutes)?minutes:480)%1440+1440)%1440/60;
+ return weather==='clear'?(h<6||h>=18?'night':'clear'):['rain','storm','fog','snow','sheltered'].includes(weather)?weather:'clear';
+}
+function watchWeatherSVG(key){
+ const cloud='<path d="M5 13v-4h3V6h4V4h6v3h4v3h3v7H5z" fill="#aabbd4"/><path d="M5 13h20v4H5z" fill="#7187a9"/>';
+ const icons={
+ clear:'<path fill="#ffd454" d="M13 1h4v4h-4zM13 23h4v4h-4zM1 12h4v4H1zM25 12h4v4h-4zM4 4h4v4H4zM22 4h4v4h-4zM4 20h4v4H4zM22 20h4v4h-4z"/><path fill="#ffba36" d="M10 6h10v3h3v10h-3v3H10v-3H7V9h3z"/><path fill="#ffeb8a" d="M11 9h8v10h-8z"/>',
+ night:'<path fill="#e4eafa" d="M12 3h8v3h-5v10h4v3h8v4h-5v3H11v-3H7v-5H4V9h4V5h4z"/><path fill="#8fcff4" d="M24 3h3v3h-3zM21 9h2v2h-2z"/>',
+ rain:cloud+'<path stroke="#5ed4ff" stroke-width="3" d="m9 20-3 5m10-5-3 5m10-5-3 5"/>',
+ storm:cloud+'<path fill="#ffe06a" d="m15 15-6 7h6l-2 7 10-11h-6l3-3z"/>',
+ snow:cloud+'<path stroke="#e5f8ff" stroke-width="2" d="M8 20v8m-4-4h8m11-4v8m-4-4h8"/>',
+ fog:'<path stroke="#bacbd7" stroke-width="3" d="M4 6h20M1 12h20M8 18h21M3 24h19"/>',
+ sheltered:'<path fill="#b4c8d9" d="M2 13 15 2l13 11h-4v14h-7v-9h-5v9H6V13z"/><path fill="#7594aa" d="M6 13h18v3H6z"/>'
+ };
+ return '<svg viewBox="0 0 30 30" aria-hidden="true" focusable="false" shape-rendering="crispEdges">'+(icons[key]||icons.clear)+'</svg>';
+}
+function watchFaceHTML(clock,weather,location){
+ return '<span class="indexWatchBezel"><span class="indexWatchFace"><span class="indexWatchClock">'+escapeHtml(clock)+'</span><span class="indexWatchWeather">'+watchWeatherSVG(weather)+'</span><span class="indexWatchLocation">'+escapeHtml(location)+'</span></span><span class="indexWatchCrown" aria-hidden="true"></span></span>';
+}
+function watchDesignCards(inShop=false){
+ return '<div class="indexWatchCards">'+INDEX_WATCH_DESIGNS.filter(d=>!inShop||!d.badge).map(d=>{
+  const owned=watchDesignOwned(d.id),equipped=activeWatchDesign()===d.id;
+  const label=equipped?'Equipped':owned?'Equip':d.badge?'Earn first badge':inShop?'Purchase — '+d.price:'Visit a Critter Shop';
+  return '<div class="watchToolCard indexWatchCard"><div class="indexWatchPreview" data-design="'+d.id+'" aria-hidden="true">'+watchFaceHTML('10:24 AM','clear','Small Town')+'</div><strong>'+d.name+'</strong><small>'+(owned?'Owned':d.badge?'Badge reward':d.price+' money')+'</small><button type="button" class="btn" '+(inShop&&!owned&&!d.badge?'data-watch-purchase':'data-index-style')+'="'+d.id+'" '+(equipped||(!owned&&(!inShop||!!d.badge||s.money<d.price))?'disabled':'')+'>'+label+'</button></div>';
+ }).join('')+'</div>';
+}
+let lastWatchHUDKey='';
 function drawAtmosphereHUD(){
- const h=worldHour(),hours=Math.floor(h),minutes=Math.floor((h-hours)*60);
- const clock=String(hours).padStart(2,'0')+':'+String(minutes).padStart(2,'0');
- const timeLabel='Day '+(s.worldDay||1)+' · '+clock+' · '+WEATHER_LABELS[regionalWeather()];
+ const button=$('index2');if(!button||!s)return;
+ const clock=watchClockLabel(s.worldMinutes),weather=watchWeatherKey(regionalWeather(),s.worldMinutes);
  const location=TOWN_ROOMS[s.area]?.name||SECRET_AREAS[s.area]?.name||(s.area==='homestead'&&s.homestead?.owned?'Personal Home':REGION_MAP_PLACES.find(p=>p.id===s.area)?.name)
-  ||REGION_MAP_INTERIORS.find(p=>p.id===s.area)?.name
-  ||'The Valley';
- const zoom=Math.max(.85,Math.min(2.25,Math.min(C.width/600,C.height/440)));
- const viewportWidth=C.width/zoom;
- ctx.save();
- ctx.font='bold 11px system-ui';
- const clockWidth=ctx.measureText(timeLabel).width,locationWidth=ctx.measureText(location).width;
- const width=Math.min(viewportWidth-10,clockWidth+locationWidth+37);
- const x=Math.max(5,viewportWidth-width-8),y=6;
- ctx.fillStyle='#162d36e9';ctx.fillRect(x,y,width,25);
- ctx.fillStyle='#f4e3b1';
- const spaceForLocation=width-clockWidth-27;
- ctx.save();ctx.beginPath();ctx.rect(x+7,y+2,Math.max(0,spaceForLocation),21);ctx.clip();
- ctx.fillText(location,x+9,y+17);
- ctx.restore();
- ctx.fillStyle='#9bbeb7';ctx.fillRect(x+width-clockWidth-17,y+5,1,15);
- ctx.textAlign='right';ctx.fillStyle='#f4e3b1';
- ctx.fillText(timeLabel,x+width-8,y+17);
- ctx.restore();
+  ||REGION_MAP_INTERIORS.find(p=>p.id===s.area)?.name||'The Valley';
+ const design=activeWatchDesign(),key=[clock,weather,location,design].join('|');
+ button.disabled=!!(modal||battle||narratorBlocking()||trainerApproachLocked());
+ if(key===lastWatchHUDKey)return;
+ lastWatchHUDKey=key;button.dataset.design=design;
+ button.innerHTML=watchFaceHTML(clock,weather,location);
+ const weatherName=weather==='night'?'Clear night':WEATHER_LABELS[weather]||weather;
+ button.setAttribute('aria-label','Open Critter Index. '+clock+', '+weatherName+', '+location);
 }
 
 let canvasSizeDirty=true;
@@ -7139,7 +7190,7 @@ function normalizeTrainerProgress(){
  if(!p.outfits.includes(p.outfit))p.outfit='original';
  p.wins=Number.isFinite(p.wins)?Math.max(0,Math.floor(p.wins)):Object.keys(s.defeated||{}).filter(id=>s.defeated[id]&&id!=='tutorial').length;
  p.losses=Math.max(0,Math.floor(Number(p.losses)||0));
- p.indexStyle=p.indexStyle==='jade'||p.indexStyle==='slate'?p.indexStyle:'classic';
+ normalizeWatchDesigns(s);
 }
 function trainerMetrics(){return {captures:s.captureCount||0,unique:collectionCounts().captured,finds:allExplorationFinds().filter(o=>s.discoveries?.[o.id]).length,badges:s.badges||0,steps:s.steps||0,quests:SIDE_QUESTS.filter(q=>s.sideQuests?.[q.id]?.status==='complete').length,wins:s.trainerProgress.wins,estate:s.homestead?.owned?1:0}}
 function trainerProfile(){
@@ -7276,10 +7327,10 @@ function fastTravelToCenter(id){
 }
 
 function indexSettings(){
- return '<div class="watchSectionTitle">Game settings · v2.16</div>'
+ return '<div class="watchSectionTitle">Game settings · v2.17</div>'
    +''
   +'<div class="watchToolCard watchSettingsCard"><strong>Save game</strong><p>Save your adventure, party, inventory, and progress.</p><button type="button" class="btn primary" id="settingsSaveGame">Save Game</button></div>'
-  +'<div class="watchToolCard watchSettingsCard"><strong>Controls</strong><p><b>Move:</b> Touch and slide anywhere on the overworld. Hold to keep moving; release to stop.</p><p><b>Run / Walk:</b> Double-tap an empty part of the overworld to switch speed.</p><p><b>Interact:</b> Face an NPC or object and tap Interact. Tap Interact or the narrator to advance dialogue.</p><p><b>Critter Index:</b> Tap Index to open your watch.</p><p><b>Keyboard:</b> WASD or arrow keys to move, E / Enter / Space to interact, I for Index, Esc to close menus.</p></div>'
+  +'<div class="watchToolCard watchSettingsCard"><strong>Controls</strong><p><b>Move:</b> Touch and slide anywhere on the overworld. Hold to keep moving; release to stop.</p><p><b>Run / Walk:</b> Double-tap an empty part of the overworld to switch speed.</p><p><b>Interact:</b> Face an NPC or object and tap Interact. Tap Interact or the narrator to advance dialogue.</p><p><b>Critter Index:</b> Tap the watch in the top-right corner to open the Critter Index.</p><p><b>Keyboard:</b> WASD or arrow keys to move, E / Enter / Space to interact, I for Index, Esc to close menus.</p></div>'
   +'<div class="watchToolCard watchSettingsCard"><strong>Environmental audio</strong><p>Ambient wind and weather sound.</p><label>Volume <input id="ambientVolume" type="range" min="0" max="100" value="'+Math.round(ambientVolume*100)+'"></label></div>'
   +'<div class="watchToolCard watchSettingsCard"><strong>Main menu</strong><p>Save your progress and return to the title screen.</p><button type="button" class="btn" id="settingsReturnTitle">Save & Return to Title</button></div>';
 }
@@ -7287,7 +7338,7 @@ let moveBookType='Water';
 let critterBookType='All',critterBookArea='all',critterBookPage=0,critterBookSelected=null,critterBookSearch='';
 
 function index(){if(trainerApproachLocked())return;
- if(screen!=='game'||battle||narratorBlocking())return;
+ if(screen!=='game'||modal||battle||narratorBlocking())return;
  routeEvolutionNotices();
  indexTab='clock';indexMainSection='clock';mapTravelSelection=null;settingsSavedMessage=false;playerIndexSection='bag';fieldBagItem=null;fieldBagTarget=null;fieldBagResult='';indexSelection=0;renderIndex();
 }
@@ -7773,7 +7824,7 @@ function indexTools(){
   +'<div class="watchToolCard"><strong>✧ Capture Beam</strong><span>'+(beamStatus().charge?'ONLINE':'EMPTY')+'</span><p>'+beamStatus().name+' · '+beamChargeLabel()+'. Recharge and upgrade at Critter Shops.</p>'+beamMeterHTML()+'</div>'
   +'<div class="watchToolCard"><strong>Vegetation Cutter</strong><span>'+(cutter?'UNLOCKED':'LOCKED')+'</span><p>'+(cutter?'First-badge cutting function is active.':'Earn the first Grass Gym badge to unlock vegetation cutting.')+'</p></div>'
   +'<div class="watchToolCard"><strong>◇ Module Access</strong><span>'+level.toUpperCase()+'</span><p>Basic at 0 badges · Advanced at 2 · Rare at 5.</p></div>'
-  +'<div class="watchSectionTitle">Index appearance upgrades</div><div class="watchToolCard"><p>Earn the first badge to unlock Jade and Slate watch finishes. Cosmetic only.</p>'+['classic','jade','slate'].map(v=>'<button class="btn" data-index-style="'+v+'" '+(s.trainerProgress.indexStyle===v||v!=='classic'&&s.badges<1?'disabled':'')+'>'+v+'</button>').join('')+'</div><div class="watchSectionTitle">Module sockets</div>'+modules
+  +'<div class="watchSectionTitle">Watch designs</div><p>Purchase new designs at Critter Shops. Switch owned designs for free. Jade and Slate remain badge rewards. All designs are cosmetic.</p>'+watchDesignCards()+'<div class="watchSectionTitle">Module sockets</div>'+modules
   +'<div class="watchReadOnly">Your watch is read-only away from a Critter Center. Modules are automatic after installation.</div>';
 }
 function renderIndex(){
@@ -7790,7 +7841,7 @@ function renderIndex(){
  const tabs=battleViewing?'':INDEX_TABS.map(([key,label])=>'<button type="button" class="watchTab '+(indexTab===key?'selected':'')+'" data-watch-tab="'+key+'" aria-pressed="'+(indexTab===key)+'">'+(key==='player'?escapeHtml(s.name):label)+'</button>').join('');
  let content=battleViewing?(indexTab==='items'?indexItems():indexClock()):
    indexTab==='player'?indexPlayer():indexTab==='clock'?indexMain():indexTab==='encyclopedia'?indexEncyclopedia():indexSettings();
- open('Critter Index','<div class="watchShell index-finish-'+(s.trainerProgress?.indexStyle||'classic')+' '+(battleViewing?'battleIndexShell battleQuickView':'')+'">'
+ open('Critter Index','<div class="watchShell index-finish-'+activeWatchDesign()+' '+(battleViewing?'battleIndexShell battleQuickView':'')+'">'
   +(battleViewing?'<div class="watchSectionTitle">'+(indexTab==='items'?'Use battle item':'Choose a Critter')+'</div>'
     :'<nav class="watchTabs" aria-label="Critter Index screens">'+tabs+'</nav>')
   +'<div class="watchScreen" role="region" aria-label="Critter Index '+escapeHtml(indexTab)+' screen">'+content+'</div>'
@@ -7908,7 +7959,7 @@ function renderIndex(){
  }else{
   document.querySelectorAll('[data-achievement]').forEach(b=>b.onclick=()=>claimTrainerAchievement(b.dataset.achievement));
   document.querySelectorAll('[data-outfit]').forEach(b=>b.onclick=()=>{if(s.trainerProgress.outfits.includes(b.dataset.outfit)){s.trainerProgress.outfit=b.dataset.outfit;save();renderIndex()}});
-  document.querySelectorAll('[data-index-style]').forEach(b=>b.onclick=()=>{const v=b.dataset.indexStyle;if(['classic','jade','slate'].includes(v)&&(v==='classic'||s.badges>=1)){s.trainerProgress.indexStyle=v;save();renderIndex()}});
+  document.querySelectorAll('[data-index-style]').forEach(b=>b.onclick=()=>{if(equipWatchDesign(b.dataset.indexStyle)){save();drawAtmosphereHUD();renderIndex()}});
   const volume=$('ambientVolume');if(volume)volume.oninput=()=>{ambientVolume=Number(volume.value)/100;try{localStorage.setItem('critters-ambient-volume',String(ambientVolume))}catch{}unlockAmbient()};
   const saveButton=$('settingsSaveGame');
   if(saveButton)saveButton.onclick=()=>{if(save()){indexNotice('Game saved successfully.');close()}else{close();notifyWorld('Game could not be saved.')}};
@@ -9915,11 +9966,13 @@ function shop(){
   +items.map(([name,price])=>'<button class="btn" data-buy="'+escapeHtml(name)+'" '+(s.money<price?'disabled':'')+'>'
    +escapeHtml(name)+' — '+price+' ◇'+(EVOLUTION_STONES[name]||trainingItemDefinition(name)||statusRemedy(name)?' · Owned '+(s.inventory[name]||0):'')+(trainingItemDefinition(name)?' · '+escapeHtml(trainingItemDescription(name)):statusRemedy(name)?' · '+escapeHtml(statusRemedy(name).description):'')+'</button>').join('')+'</div>';
  open('Critter Shop','<p>Open 07:00–20:00 · Money: '+s.money+' ◇</p>'
-  +beamShopHTML()+section('Healing items',supplies)+section('Status remedies',remedies)+section('Index modules',modules)
+  +beamShopHTML()+'<h3>Critter Index watch designs</h3><p>Permanent cosmetic unlocks. Equip owned designs here or in Index Tools.</p>'+watchDesignCards(true)+section('Healing items',supplies)+section('Status remedies',remedies)+section('Index modules',modules)
   +section('Evolution stones',stones)+section('Training vitamins',training.filter(([name])=>TRAINING_ITEMS[name].delta>0))+section('Training tonics',training.filter(([name])=>TRAINING_ITEMS[name].delta<0))
   +'<p class="muted">Evolution stones are used from the Critter Index Party screen after the required level is reached. Each successful stone evolution consumes one stone. Modules are installed at a Critter Center.</p>');
  const recharge=$('beamRecharge');if(recharge)recharge.onclick=()=>{if(rechargeBeam(s)){save();indexNotice('Capture Beam fully recharged.');shop()}};
  const upgrade=$('beamUpgrade');if(upgrade)upgrade.onclick=()=>{if(upgradeBeam(s,beamStatus().tier+1)){save();indexNotice('Installed '+beamStatus().name+' — fully charged.');shop()}};
+ document.querySelectorAll('[data-watch-purchase]').forEach(b=>b.onclick=()=>{if(shopIsOpen()&&purchaseWatchDesign(b.dataset.watchPurchase)){equipWatchDesign(b.dataset.watchPurchase);save();drawAtmosphereHUD();shop()}});
+ document.querySelectorAll('[data-index-style]').forEach(b=>b.onclick=()=>{if(equipWatchDesign(b.dataset.indexStyle)){save();drawAtmosphereHUD();shop()}});
  document.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{
   const name=b.dataset.buy,entry=goods.find(g=>g[0]===name);
   if(!entry||s.money<entry[1])return;

@@ -2572,3 +2572,43 @@ test('Battle remedies honor queued stock, party targets and no-op consumption pr
  assert.match(game,/section\('Status remedies',remedies\)/);
  assert.match(game,/data-battle-remedy/);
 });
+
+test('Index watch cosmetics are permanent, affordable and save-compatible',()=>{
+ const s={money:1200,badges:0,trainerProgress:{indexStyle:'classic'}};
+ const c=extract('const INDEX_WATCH_DESIGNS=','let lastWatchHUDKey=',{s});
+ assert.equal(c.activeWatchDesign(),'classic');
+ assert.equal(c.equipWatchDesign('industrial'),false);
+ assert.equal(c.purchaseWatchDesign('industrial'),true);
+ assert.equal(s.money,600);
+ assert.equal(c.purchaseWatchDesign('industrial'),false);
+ assert.equal(s.money,600);
+ assert.equal(c.equipWatchDesign('industrial'),true);
+ assert.equal(c.activeWatchDesign(JSON.parse(JSON.stringify(s))),'industrial');
+ assert.equal(c.equipWatchDesign('classic'),true);
+ assert.equal(c.purchaseWatchDesign('explorer'),true);
+ assert.equal(c.equipWatchDesign('explorer'),true);
+ assert.equal(s.money,0);
+ assert.equal(c.purchaseWatchDesign('jade'),false);
+ assert.equal(c.equipWatchDesign('jade'),false);
+ s.badges=1;assert.equal(c.equipWatchDesign('jade'),true);
+ const legacy={badges:1,trainerProgress:{indexStyle:'slate'}};
+ c.normalizeWatchDesigns(legacy);assert.equal(c.activeWatchDesign(legacy),'slate');
+ const invalid={badges:0,trainerProgress:{indexStyle:'industrial',watchDesigns:['invalid']}};
+ c.normalizeWatchDesigns(invalid);assert.equal(c.activeWatchDesign(invalid),'classic');
+});
+test('Index watch uses 12-hour time and icon-only weather keys',()=>{
+ const c=extract('const INDEX_WATCH_DESIGNS=','let lastWatchHUDKey=',{});
+ assert.equal(c.watchClockLabel(0),'12:00 AM');
+ assert.equal(c.watchClockLabel(720),'12:00 PM');
+ assert.equal(c.watchClockLabel(1439),'11:59 PM');
+ assert.equal(c.watchWeatherKey('clear',120),'night');
+ assert.equal(c.watchWeatherKey('clear',480),'clear');
+ for(const key of ['clear','night','rain','storm','fog','snow','sheltered'])assert.match(c.watchWeatherSVG(key),/^<svg/);
+});
+test('Index watch replaces the bottom Index button',()=>{
+ const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+ assert.equal((html.match(/id="index2"/g)||[]).length,1);
+ assert.match(html,/<button class="indexWatch" id="index2"/);
+ assert.doesNotMatch(html,/<div class="actions">[^\n]*id="index2"/);
+ assert.match(game,/\$\('index2'\)\.onclick=index/);
+});

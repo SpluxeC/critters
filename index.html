@@ -1442,6 +1442,36 @@ button:focus-visible{outline:2px solid #f6db91;outline-offset:2px}
  #title .menuActions{gap:6px;margin:10px auto}
  #title .menuActions .btn,#selection #begin{min-height:44px;font-size:15px}
 }
+
+/* v2.17: compact top-right Critter Index watch, shared with shop previews. */
+#index2.indexWatch,.indexWatchPreview{--watch-accent:#5ce4ff;--watch-metal:#a9b7cb;--watch-dark:#46536c;--watch-shape:50%;width:clamp(108px,24vw,132px);aspect-ratio:1/1.05;position:relative;display:grid;place-items:center;padding:8px 3px;border:0;background:none;color:#f0fbff;font:800 12px/1.05 system-ui,sans-serif;isolation:isolate}
+#index2.indexWatch{position:absolute;right:max(8px,env(safe-area-inset-right));top:max(5px,env(safe-area-inset-top));z-index:7;touch-action:manipulation;filter:drop-shadow(0 3px 3px #07111bb5)}
+#index2.indexWatch:focus-visible{outline:2px solid #ffe0a4;outline-offset:1px;border-radius:12px}
+#index2.indexWatch:active:not(:disabled){transform:scale(.97)}
+#index2.indexWatch:disabled{cursor:default}
+#index2.indexWatch::before,.indexWatchPreview::before{content:"";position:absolute;inset:0 31%;background:linear-gradient(90deg,#161f31 0 14%,#414c62 14% 40%,#252e42 40% 82%,var(--watch-accent) 82% 88%,#141b2a 88%);border:2px solid #121b29;border-radius:9px;z-index:-1}
+.indexWatchBezel{position:relative;display:grid;place-items:center;width:100%;height:100%;padding:9px;background:linear-gradient(145deg,#e3e8f0 0 9%,var(--watch-metal) 10% 23%,var(--watch-dark) 24% 55%,#263346 56% 78%,var(--watch-metal) 79%);border:3px solid #111b2a;border-radius:var(--watch-shape);box-shadow:inset 0 0 0 2px #eef4ff55,inset 0 -3px #0b182b}
+.indexWatchBezel::before,.indexWatchBezel::after{content:"";position:absolute;width:5px;height:22%;background:var(--watch-accent);border:1px solid #192735;border-radius:3px;top:34%;box-shadow:0 0 5px var(--watch-accent)}
+.indexWatchBezel::before{left:1px}.indexWatchBezel::after{right:1px}
+.indexWatchFace{display:grid;grid-template-rows:1fr 1.3fr 1fr;align-items:center;justify-items:center;align-content:center;width:100%;height:100%;min-width:0;min-height:0;overflow:hidden;border:2px solid var(--watch-accent);border-radius:var(--watch-shape);background:linear-gradient(#091d31 0 29%,#164a6c 29% 66%,#0b2437 66%);box-shadow:inset 0 0 8px #030d1a;color:#f2fbff;text-shadow:0 1px #001522}
+.indexWatchClock{white-space:nowrap;font-size:clamp(10px,2.6vw,13px);font-variant-numeric:tabular-nums;align-self:end;padding-bottom:2px}
+.indexWatchWeather{display:grid;place-items:center;width:100%;height:100%;border-top:1px solid var(--watch-accent);border-bottom:1px solid var(--watch-accent);min-height:0}
+.indexWatchWeather svg{display:block;width:30px;height:30px;max-height:100%}
+.indexWatchLocation{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;max-width:91%;font-size:9px;text-align:center;overflow-wrap:anywhere;line-height:1.05;align-self:start;padding-top:2px}
+.indexWatchCrown{position:absolute;bottom:1px;left:calc(50% - 7px);width:14px;height:9px;border:2px solid #101e2d;border-radius:4px;background:var(--watch-accent);box-shadow:inset 0 0 0 2px #2b5266}
+#index2[data-design="industrial"],.indexWatchPreview[data-design="industrial"]{--watch-accent:#ff9c43;--watch-metal:#b7b2ad;--watch-dark:#4d4949;--watch-shape:20%}
+#index2[data-design="explorer"],.indexWatchPreview[data-design="explorer"]{--watch-accent:#a8e660;--watch-metal:#b7c1a6;--watch-dark:#425645}
+#index2[data-design="jade"],.indexWatchPreview[data-design="jade"]{--watch-accent:#71e2bb;--watch-metal:#8cbaa8;--watch-dark:#365d51}
+#index2[data-design="slate"],.indexWatchPreview[data-design="slate"]{--watch-accent:#c6d6f4;--watch-metal:#9caec2;--watch-dark:#425267}
+#shade .watchShell.index-finish-industrial{border-color:#f5a457;box-shadow:inset 0 0 0 2px #80512f}
+#shade .watchShell.index-finish-explorer{border-color:#a8e660;box-shadow:inset 0 0 0 2px #4c743a}
+.indexWatchCards{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px;margin:8px 0}
+.indexWatchCards .indexWatchCard{display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;padding:8px;min-width:0}
+.indexWatchCard .indexWatchPreview{width:108px;flex:none}
+.indexWatchCard small{display:block;color:inherit}
+.indexWatchCard button{width:100%;min-height:40px;white-space:normal}
+@media(max-height:500px) and (orientation:landscape){#index2.indexWatch{width:112px}}
+
 </style><script>
 // Suppress double-tap zoom on the game UI while preserving single-tap actions.
 document.addEventListener('dblclick',function(event){
@@ -1450,17 +1480,18 @@ document.addEventListener('dblclick',function(event){
 },{passive:false});
 </script>
 </head><body><main class="app">
-<section id="title" class="screen show"><div class="panel intro"><span class="menuCrest" aria-hidden="true"></span><h1>CRITTERS</h1><div class="menuSubtitle">THE BEGINNING</div><p>Explore a Japanese-inspired countryside, meet Critters, and begin your adventure with the Critter Index.</p><div class="menuActions"><button class="btn primary" id="new">New Adventure</button><button class="btn" id="continue" hidden>Continue</button></div><p class="muted" style="font-size:12px">v2.16 · Original game art</p></div></section>
+<section id="title" class="screen show"><div class="panel intro"><span class="menuCrest" aria-hidden="true"></span><h1>CRITTERS</h1><div class="menuSubtitle">THE BEGINNING</div><p>Explore a Japanese-inspired countryside, meet Critters, and begin your adventure with the Critter Index.</p><div class="menuActions"><button class="btn primary" id="new">New Adventure</button><button class="btn" id="continue" hidden>Continue</button></div><p class="muted" style="font-size:12px">v2.17 · Original game art</p></div></section>
 <section id="selection" class="screen"><div class="panel choose"><h2>Choose Your Adventurer</h2><p class="muted">Pick a character, then give them a name.</p><div class="characters"><button class="character selected" data-gender="male"><canvas class="portrait" width="110" height="136" id="malePreview"></canvas><b>Boy</b></button><button class="character" data-gender="female"><canvas class="portrait" width="110" height="136" id="femalePreview"></canvas><b>Girl</b></button></div><div class="name"><label for="playerName">Your name</label><input id="playerName" maxlength="16" placeholder="Enter a name" autocomplete="off"><div id="error" style="color:#f8bdaa"></div><button class="btn primary" id="begin">Begin Adventure</button></div></div></section>
 <section id="game" class="screen" aria-label="Critters game">
   <div class="frame" id="gameFrame">
     <canvas id="world" width="640" height="480" aria-label="Game world"></canvas>
+    <button class="indexWatch" id="index2" type="button" data-design="classic" aria-label="Open Critter Index"><span class="indexWatchBezel"><span class="indexWatchFace"><span class="indexWatchClock">8:00 AM</span><span class="indexWatchWeather"></span><span class="indexWatchLocation">Starting Village</span></span></span></button>
     <div id="dialog" class="dialog show idle" role="status" aria-live="polite"><span id="dialogText"></span><small id="dialogHint">Interact / tap to continue ▸</small></div>
     <div class="mobile">
       
-      <div class="actions"><button class="btn primary" id="talk" type="button">Interact</button><button class="btn" id="index2" type="button">Index</button></div>
+      <div class="actions"><button class="btn primary" id="talk" type="button">Interact</button></div>
     </div>
   </div>
 </section>
 <div id="shade" class="shade"><div class="panel modal"><div class="modalHead"><h2 id="modalTitle"></h2><button class="btn" id="close">Close</button></div><div id="modalBody"></div></div></div>
-<div id="worldFade" aria-hidden="true"></div></main><script src="game.js?v=2.16-sprite-batch" defer></script></body></html>
+<div id="worldFade" aria-hidden="true"></div></main><script src="game.js?v=2.17-index-watch" defer></script></body></html>
