@@ -4581,8 +4581,9 @@
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/forest-designs/thermalet-front.png",
+        "rearSpritePath": "assets/critters/forest-designs/thermalet-back.png"
       },
       "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
       "legacySpeciesId": "cr-116-thermalet",
@@ -4592,7 +4593,7 @@
     },
     {
       "speciesId": "cr-071-ebonkip",
-      "name": "Ebonkip",
+      "name": "Geckolt",
       "types": [
         "Shadow",
         "Electric"
@@ -4657,8 +4658,9 @@
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/forest-designs/geckolt-front.png",
+        "rearSpritePath": "assets/critters/forest-designs/geckolt-back.png"
       },
       "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
       "legacySpeciesId": "cr-125-ebonkip",
@@ -4668,7 +4670,7 @@
     },
     {
       "speciesId": "cr-072-miasmoth",
-      "name": "Miasmoth",
+      "name": "Bluum",
       "types": [
         "Venom",
         "Water"
@@ -4740,8 +4742,9 @@
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/forest-designs/bluum-front.png",
+        "rearSpritePath": "assets/critters/forest-designs/bluum-back.png"
       },
       "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
       "legacySpeciesId": "cr-164-miasmoth",
@@ -4809,8 +4812,9 @@
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/forest-designs/petaloor-front.png",
+        "rearSpritePath": "assets/critters/forest-designs/petaloor-back.png"
       },
       "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
       "legacySpeciesId": "cr-008-petaloor",
@@ -4877,8 +4881,9 @@
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/forest-designs/reedrill-front.png",
+        "rearSpritePath": "assets/critters/forest-designs/reedrill-back.png"
       },
       "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
       "legacySpeciesId": "cr-009-reedrill",
@@ -5045,8 +5050,9 @@
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/forest-designs/slatetail-front.png",
+        "rearSpritePath": "assets/critters/forest-designs/slatetail-back.png"
       },
       "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves. v36: Steel typing and matching moves (editable).",
       "legacySpeciesId": "cr-060-slatetail",
@@ -5058,8 +5064,7 @@
       "speciesId": "cr-077-winterpaw",
       "name": "Winterpaw",
       "types": [
-        "Ice",
-        "Electric"
+        "Ice"
       ],
       "role": "swift",
       "baseStats": {
@@ -5114,8 +5119,9 @@
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/forest-designs/winterpaw-front.png",
+        "rearSpritePath": "assets/critters/forest-designs/winterpaw-back.png"
       },
       "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
       "legacySpeciesId": "cr-095-winterpaw",
@@ -5197,8 +5203,9 @@
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/forest-designs/breezlet-front.png",
+        "rearSpritePath": "assets/critters/forest-designs/breezlet-back.png"
       },
       "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
       "evolvesTo": {
@@ -5216,7 +5223,7 @@
       "name": "Plumehop",
       "types": [
         "Flying",
-        "Venom"
+        "Ghost"
       ],
       "role": "defender",
       "baseStats": {
@@ -5278,8 +5285,9 @@
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/forest-designs/plumehop-front.png",
+        "rearSpritePath": "assets/critters/forest-designs/plumehop-back.png"
       },
       "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
       "evolvesFrom": "cr-078-breezlet",
@@ -5301,7 +5309,7 @@
       "name": "Skylarkit",
       "types": [
         "Flying",
-        "Normal"
+        "Ghost"
       ],
       "role": "support",
       "baseStats": {
@@ -5370,8 +5378,9 @@
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/forest-designs/skylarkit-front.png",
+        "rearSpritePath": "assets/critters/forest-designs/skylarkit-back.png"
       },
       "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves. v36: Normal typing and matching moves (editable).",
       "evolvesFrom": "cr-079-plumehop",
