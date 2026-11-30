@@ -728,10 +728,14 @@
         "spritePath": "assets/critters/route-one-designs/route-1/falcon-stage-1-front.png",
         "rearSpritePath": "assets/critters/route-one-designs/route-1/falcon-stage-1-back.png"
       },
-      "notes": "Falcon line, stage 1 of 3. Evolution requirements are not assigned.",
+      "notes": "Falcon line, stage 1 of 3. Evolution link assigned.",
       "legacySpeciesId": "cr-210-falquill",
       "genderRatio": {
         "malePercent": 50
+      },
+      "evolvesTo": {
+        "speciesId": "cr-011-falrift",
+        "minLevel": 14
       }
     },
     {
@@ -773,10 +777,15 @@
         "spritePath": "assets/critters/route-one-designs/route-1/falcon-stage-2-front.png",
         "rearSpritePath": "assets/critters/route-one-designs/route-1/falcon-stage-2-back.png"
       },
-      "notes": "Falcon line, stage 2 of 3. Evolution requirements are not assigned.",
+      "notes": "Falcon line, stage 2 of 3. Evolution link assigned.",
       "legacySpeciesId": "cr-211-falrift",
       "genderRatio": {
         "malePercent": 50
+      },
+      "evolvesFrom": "cr-010-falquill",
+      "evolvesTo": {
+        "speciesId": "cr-012-falgrath",
+        "minLevel": 25
       }
     },
     {
@@ -818,11 +827,12 @@
         "spritePath": "assets/critters/route-one-designs/route-1/falcon-stage-3-front.png",
         "rearSpritePath": "assets/critters/route-one-designs/route-1/falcon-stage-3-back.png"
       },
-      "notes": "Falcon line, stage 3 of 3. Evolution requirements are not assigned.",
+      "notes": "Falcon line, stage 3 of 3. Evolution link assigned.",
       "legacySpeciesId": "cr-212-falgrath",
       "genderRatio": {
         "malePercent": 50
-      }
+      },
+      "evolvesFrom": "cr-011-falrift"
     },
     {
       "speciesId": "cr-013-toxidot",
@@ -872,10 +882,14 @@
         "spritePath": "assets/critters/route-one-designs/venom-moth/venom-larva-front.png",
         "rearSpritePath": "assets/critters/route-one-designs/venom-moth/venom-larva-back.png"
       },
-      "notes": "Venom moth line, stage 1 of 2. Evolution requirements are not assigned.",
+      "notes": "Venom moth line, stage 1 of 2. Evolution link assigned.",
       "legacySpeciesId": "cr-213-toxidot",
       "genderRatio": {
         "malePercent": 25
+      },
+      "evolvesTo": {
+        "speciesId": "cr-014-mothoxin",
+        "minLevel": 10
       }
     },
     {
@@ -917,11 +931,12 @@
         "spritePath": "assets/critters/route-one-designs/venom-moth/venom-owl-moth-front.png",
         "rearSpritePath": "assets/critters/route-one-designs/venom-moth/venom-owl-moth-back.png"
       },
-      "notes": "Venom moth line, stage 2 of 2. Evolution requirements are not assigned.",
+      "notes": "Venom moth line, stage 2 of 2. Evolution link assigned.",
       "legacySpeciesId": "cr-214-mothoxin",
       "genderRatio": {
         "malePercent": 25
-      }
+      },
+      "evolvesFrom": "cr-013-toxidot"
     },
     {
       "speciesId": "cr-015-scruffin",
@@ -992,6 +1007,10 @@
       "legacySpeciesId": "cr-215-scruffin",
       "genderRatio": {
         "malePercent": 50
+      },
+      "evolvesTo": {
+        "speciesId": "cr-016-ruffguard",
+        "minLevel": 16
       }
     },
     {
@@ -1051,11 +1070,16 @@
           }
         }
       },
-      "notes": "Artwork-registered aussie design, stage 2. Draft name/stats/moves; habitat and evolution assignment pending regional design.",
+      "notes": "Artwork-registered aussie design, stage 2. Draft name/stats/moves; habitat assignment pending regional design.",
       "catalogOnly": true,
       "legacySpeciesId": "cr-216-ruffguard",
       "genderRatio": {
         "malePercent": 50
+      },
+      "evolvesFrom": "cr-015-scruffin",
+      "evolvesTo": {
+        "speciesId": "cr-017-barkwarden",
+        "minLevel": 22
       }
     },
     {
@@ -1115,12 +1139,13 @@
           }
         }
       },
-      "notes": "Artwork-registered aussie design, stage 3. Draft name/stats/moves; habitat and evolution assignment pending regional design.",
+      "notes": "Artwork-registered aussie design, stage 3. Draft name/stats/moves; habitat assignment pending regional design.",
       "catalogOnly": true,
       "legacySpeciesId": "cr-217-barkwarden",
       "genderRatio": {
         "malePercent": 50
-      }
+      },
+      "evolvesFrom": "cr-016-ruffguard"
     },
     {
       "speciesId": "cr-018-mossplate",
