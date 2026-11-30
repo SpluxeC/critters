@@ -7524,7 +7524,7 @@ function fastTravelToCenter(id){
 }
 
 function indexSettings(){
- return '<div class="watchSectionTitle">Game settings · v2.27</div>'
+ return '<div class="watchSectionTitle">Game settings · v2.28</div>'
    +''
   +'<div class="watchToolCard watchSettingsCard"><strong>Save game</strong><p>Save your adventure, party, inventory, and progress.</p><button type="button" class="btn primary" id="settingsSaveGame">Save Game</button></div>'
   +'<div class="watchToolCard watchSettingsCard"><strong>Controls</strong><p><b>Move:</b> Touch and slide anywhere on the overworld. Hold to keep moving; release to stop.</p><p><b>Double-tap:</b> Interact with the target you are facing, or use the equipped hand item if there is no target.</p><p><b>Interact:</b> Tap a nearby NPC or object to interact. A yellow exclamation point appears when you face an interactable target. Tap anywhere on the screen to advance active dialogue.</p><p><b>Critter Index:</b> Tap the watch to open the Critter Index. Hold it until the arrows appear, then drag to reposition it. It fades out while walking or running.</p><p><b>Keyboard:</b> WASD or arrow keys to move, E / Enter / Space to interact, I for Index, Esc to close menus.</p></div>'
@@ -7689,8 +7689,16 @@ let fieldBagItem=null,fieldBagTarget=null,fieldBagResult='';
 function potionHealingAmount(p,version=STAT_FORMULA_VERSION){
  return version===2?Math.max(20,Math.floor((p?.maxHp||0)*.20)):20;
 }
+// Growth Capsules grant only the experience remaining for one level.
+function growthCapsuleXP(p){
+ if(!p||isEgg(p)||!Number.isInteger(p.level)||p.level<1||p.level>=MAX_CRITTER_LEVEL)return 0;
+ const threshold=experienceToNextLevel(p);
+ const progress=Math.max(0,Math.min(threshold-1,Number.isFinite(p.xp)?Math.floor(p.xp):0));
+ return threshold-progress;
+}
 function fieldBagItemUsable(name){
  if(!s||battle||!s.inventory?.[name])return false;
+ if(name==='Growth Capsule')return fieldBagTargets(name).length>0;
  if(name==='Potion')return s.party.some(p=>p.hp>0&&p.hp<p.maxHp);
  if(name==='Revive')return s.party.some(p=>p.hp===0);
  if(name==='PP Potion')return s.party.some(p=>{
@@ -7705,6 +7713,7 @@ function fieldBagItemUsable(name){
 function fieldBagTargets(name){
  return s.party.map((p,i)=>({p,i})).filter(({p})=>{
   if(!p||isEgg(p)||!s.inventory?.[name])return false;
+  if(name==='Growth Capsule')return growthCapsuleXP(p)>0;
   if(name==='Potion')return p.hp>0&&p.hp<p.maxHp;
   if(name==='Revive')return p.hp===0;
   if(name==='PP Potion')return p.hp>0&&p.moves.some(id=>(p.movePP?.[id]??getMove(p,id).pp)<getMove(p,id).pp);
@@ -7717,6 +7726,21 @@ function useFieldBagItem(name,target,moveId=null){
  if(battle||!s||!Number.isInteger(target)||!s.inventory?.[name])return false;
  const p=s.party[target];
  if(!p||!fieldBagTargets(name).some(candidate=>candidate.i===target))return false;
+ if(name==='Growth Capsule'){
+  const xp=growthCapsuleXP(p),level=p.level,originalName=p.name||p.type;
+  if(!xp)return false;
+  // Normalize malformed legacy XP before granting exactly one level.
+  p.xp=experienceToNextLevel(p)-xp;
+  const events=awardExperience(p,xp);
+  if(p.level!==level+1)return false;
+  s.inventory[name]--;
+  fieldBagItem=null;fieldBagTarget=null;
+  save();
+  indexNotice('Used Growth Capsule on '+originalName+'. Gained '+xp+' XP.');
+  for(const event of events)if(!event.includes(' evolved into '))indexNotice(event);
+  routeEvolutionNotices(); // evolution announcements are queued only once
+  return true;
+ }
  if(name==='Potion')p.hp=Math.min(p.maxHp,p.hp+potionHealingAmount(p));
  else if(name==='Revive')p.hp=Math.max(1,Math.floor(p.maxHp/2));
  else if(name==='PP Potion'){
@@ -7748,7 +7772,7 @@ function fieldBagUI(){
  const name=fieldBagItem;
  if(!s.inventory?.[name]){fieldBagItem=null;fieldBagTarget=null;return ''}
  const targets=fieldBagTargets(name);
- const header='<div class="watchSectionTitle">Use '+escapeHtml(name)+' on which Critter?</div>'+(trainingItemDefinition(name)?'<p class="muted">'+escapeHtml(trainingItemDescription(name))+' · '+(STAT_FORMULA_VERSION===2?'Permanent training.':'Training saved now; combat effects pending stat overhaul.')+'</p>':'');
+ const header='<div class="watchSectionTitle">Use '+escapeHtml(name)+' on which Critter?</div>'+(name==='Growth Capsule'?'<p class="muted">Grants exactly the XP needed for one level. Cannot be used on eggs or Lv 100 Critters.</p>':trainingItemDefinition(name)?'<p class="muted">'+escapeHtml(trainingItemDescription(name))+' · '+(STAT_FORMULA_VERSION===2?'Permanent training.':'Training saved now; combat effects pending stat overhaul.')+'</p>':'');
  const back='<button type="button" class="btn watchMinor" id="fieldItemCancel">Back to bag</button>';
  if(name==='PP Potion'&&Number.isInteger(fieldBagTarget)){
   const p=s.party[fieldBagTarget];
@@ -7761,7 +7785,7 @@ function fieldBagUI(){
   return '<div class="watchSectionTitle">Restore PP to '+escapeHtml(p.name||p.type)+'</div><div class="fieldBagTargets">'+moves+'</div>'+back;
  }
  return header+'<div class="fieldBagTargets">'+(targets.length?targets.map(({p,i})=>
-  '<button type="button" class="btn" data-field-target="'+i+'">'+escapeHtml(p.name||p.type)+critterGenderLabel(p)+' · Lv '+p.level+' · '+escapeHtml(statusRemedy(name)?statusLabel(p):trainingTargetDescription(p,name))+'</button>').join('')
+  '<button type="button" class="btn" data-field-target="'+i+'">'+escapeHtml(p.name||p.type)+critterGenderLabel(p)+' · Lv '+p.level+' · '+escapeHtml(name==='Growth Capsule'?'+'+growthCapsuleXP(p)+' XP → Lv '+(p.level+1):statusRemedy(name)?statusLabel(p):trainingTargetDescription(p,name))+'</button>').join('')
   :'<div class="watchEmpty">No eligible Critters.</div>')+'</div>'+back;
 }
 
@@ -7790,15 +7814,15 @@ function indexItems(){
  if(battleIndexActive())return battleTools;
  const fieldList=items.length?items.map(([name,count])=>{
   const usable=fieldBagItemUsable(name);
-  return '<div class="watchRow fieldBagRow"><span>'+escapeHtml(name)+' ×'+count+(trainingItemDefinition(name)?' · '+escapeHtml(trainingItemDescription(name)):statusRemedy(name)?' · '+escapeHtml(statusRemedy(name).description):'')+'</span>'
+  return '<div class="watchRow fieldBagRow"><span>'+escapeHtml(name)+' ×'+count+(name==='Growth Capsule'?' · Gain one level':trainingItemDefinition(name)?' · '+escapeHtml(trainingItemDescription(name)):statusRemedy(name)?' · '+escapeHtml(statusRemedy(name).description):'')+'</span>'
    +(usable?'<button type="button" class="btn watchMinor" data-field-item="'+escapeHtml(name)+'">Use</button>':
-    '<small>'+((name==='Potion'||name==='Revive'||name==='PP Potion'||EVOLUTION_STONES[name]||trainingItemDefinition(name)||statusRemedy(name))?'No eligible Critter':'Not usable in the field')+'</small>')+'</div>';
+    '<small>'+((name==='Potion'||name==='Revive'||name==='PP Potion'||name==='Growth Capsule'||EVOLUTION_STONES[name]||trainingItemDefinition(name)||statusRemedy(name))?'No eligible Critter':'Not usable in the field')+'</small>')+'</div>';
  }).join(''):'<div class="watchEmpty">Your bag is empty.</div>';
  return '<div class="watchSectionTitle">Bag</div>'
    +''
   +(fieldBagItem?fieldBagUI():fieldList)
   +'<div class="watchSectionTitle">Available modules</div>'+(owned||'<div class="watchEmpty">No uninstalled modules owned.</div>')
-  +'<div class="watchReadOnly">Use healing supplies, status remedies, PP Potions, Revives, evolution stones and training items from the bag. Vitamins add EVs; tonics remove EVs. Training items are field-only. Capture Beam is available during wild battles; modules are installed at Critter Centers.</div>';
+  +'<div class="watchReadOnly">Use healing supplies, status remedies, PP Potions, Revives, Growth Capsules, evolution stones and training items from the bag. Growth Capsules grant one level outside battle. Vitamins add EVs; tonics remove EVs. Training items are field-only. Capture Beam is available during wild battles; modules are installed at Critter Centers.</div>';
 }
 
 // Collection phase: species IDs are the permanent keys, not editable names.
@@ -10208,18 +10232,19 @@ function shop(){
   return;
  }
  const supplies=[['Potion',30],['PP Potion',45],['Revive',90]];
+ const growth=[['Growth Capsule',1200]];
  const modules=[['Power Coil',120],['Guard Plate',120],['Weakening Field',150]];
  // Shops sell stones directly into the Critter Index bag, not module sockets.
  const stones=EVOLUTION_STONE_TYPES.map(type=>[type+' Stone',220]);
  const training=Object.entries(TRAINING_ITEMS).map(([name,item])=>[name,item.price]);
  const remedies=Object.entries(STATUS_REMEDIES).map(([name,item])=>[name,item.price]);
- const goods=[...supplies,...remedies,...modules,...stones,...training];
+ const goods=[...supplies,...remedies,...modules,...stones,...training,...growth];
  const section=(title,items)=>'<h3>'+title+'</h3><div class="options">'
   +items.map(([name,price])=>'<button class="btn" data-buy="'+escapeHtml(name)+'" '+(s.money<price?'disabled':'')+'>'
-   +escapeHtml(name)+' — '+price+' ◇'+(EVOLUTION_STONES[name]||trainingItemDefinition(name)||statusRemedy(name)?' · Owned '+(s.inventory[name]||0):'')+(trainingItemDefinition(name)?' · '+escapeHtml(trainingItemDescription(name)):statusRemedy(name)?' · '+escapeHtml(statusRemedy(name).description):'')+'</button>').join('')+'</div>';
+   +escapeHtml(name)+' — '+price+' ◇'+(name==='Growth Capsule'||EVOLUTION_STONES[name]||trainingItemDefinition(name)||statusRemedy(name)?' · Owned '+(s.inventory[name]||0):'')+(trainingItemDefinition(name)?' · '+escapeHtml(trainingItemDescription(name)):statusRemedy(name)?' · '+escapeHtml(statusRemedy(name).description):'')+'</button>').join('')+'</div>';
  open('Critter Shop','<p>Open 07:00–20:00 · Money: '+s.money+' ◇</p>'
   +beamShopHTML()+'<h3>Critter Index watch designs</h3><p>Permanent cosmetic unlocks. Equip owned designs here or in Index Tools.</p>'+watchDesignCards(true)+section('Healing items',supplies)+section('Status remedies',remedies)+section('Index modules',modules)
-  +section('Evolution stones',stones)+section('Training vitamins',training.filter(([name])=>TRAINING_ITEMS[name].delta>0))+section('Training tonics',training.filter(([name])=>TRAINING_ITEMS[name].delta<0))
+  +section('Growth items',growth)+section('Evolution stones',stones)+section('Training vitamins',training.filter(([name])=>TRAINING_ITEMS[name].delta>0))+section('Training tonics',training.filter(([name])=>TRAINING_ITEMS[name].delta<0))
   +'<p class="muted">Evolution stones are used from the Critter Index Party screen after the required level is reached. Each successful stone evolution consumes one stone. Modules are installed at a Critter Center.</p>');
  const recharge=$('beamRecharge');if(recharge)recharge.onclick=()=>{if(rechargeBeam(s)){save();indexNotice('Capture Beam fully recharged.');shop()}};
  const upgrade=$('beamUpgrade');if(upgrade)upgrade.onclick=()=>{if(upgradeBeam(s,beamStatus().tier+1)){save();indexNotice('Installed '+beamStatus().name+' — fully charged.');shop()}};

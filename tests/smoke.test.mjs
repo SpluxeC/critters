@@ -2807,3 +2807,26 @@ test('closed battle and Index overlays cannot override their hidden state',()=>{
  assert.match(html,/#shade\.show:has\(\.combatTop\),#shade\.show:has\(\.battleIndexShell\)\{/);
  assert.match(html,/#shade:not\(\.show\)\{display:none!important;pointer-events:none!important\}/);
 });
+
+test('Growth Capsule grants precisely one level and respects existing XP, eggs and level cap',()=>{
+ const a={level:5,xp:53,hp:20,maxHp:40,name:'Test'},b={level:99,xp:0,hp:0,maxHp:90,name:'Fainted'},c={level:100,xp:0,hp:1,maxHp:100},egg={isEgg:true};
+ const state={party:[a,b,c,egg],inventory:{'Growth Capsule':3}};
+ let saves=0;const notices=[];
+ const ctx=extract('function experienceToNextLevel(','function endBattle(',{MAX_CRITTER_LEVEL:100,STAT_FORMULA_VERSION:1,isEgg:p=>!!p?.isEgg,geneticValue:()=>0,gainLevelMoves:()=>['New move'],tryEvolveChain:()=>[],s:state,battle:null,save:()=>saves++,indexNotice:msg=>notices.push(msg),routeEvolutionNotices:()=>{}});
+ vm.runInContext(game.slice(game.indexOf('let fieldBagItem='),game.indexOf('function fieldBagUI(')),ctx);
+ assert.equal(ctx.growthCapsuleXP(a),7);
+ assert.deepEqual(Array.from(ctx.fieldBagTargets('Growth Capsule'),q=>q.i),[0,1]);
+ assert.equal(ctx.useFieldBagItem('Growth Capsule',2),false);
+ assert.equal(ctx.useFieldBagItem('Growth Capsule',3),false);
+ ctx.battle={};assert.equal(ctx.useFieldBagItem('Growth Capsule',0),false);ctx.battle=null;
+ assert.equal(state.inventory['Growth Capsule'],3);
+ assert.equal(ctx.useFieldBagItem('Growth Capsule',0),true);
+ assert.equal(a.level,6);assert.equal(a.xp,0);assert.equal(a.maxHp,44);
+ assert.equal(state.inventory['Growth Capsule'],2);assert.ok(notices.some(n=>n.includes('learned New move')));
+ assert.equal(ctx.useFieldBagItem('Growth Capsule',1),true);
+ assert.equal(b.level,100);assert.equal(b.xp,0);assert.equal(b.hp,0);
+ assert.equal(state.inventory['Growth Capsule'],1);assert.equal(saves,2);
+ assert.equal(ctx.useFieldBagItem('Growth Capsule',1),false);
+ assert.match(game,/const growth=\[\['Growth Capsule',1200\]\]/);
+ assert.match(game,/section\('Growth items',growth\)/);
+});
