@@ -5223,7 +5223,7 @@
       "name": "Plumehop",
       "types": [
         "Flying",
-        "Ghost"
+        "Venom"
       ],
       "role": "defender",
       "baseStats": {
@@ -5309,7 +5309,7 @@
       "name": "Skylarkit",
       "types": [
         "Flying",
-        "Ghost"
+        "Normal"
       ],
       "role": "support",
       "baseStats": {
