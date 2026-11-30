@@ -1976,7 +1976,7 @@ async function loadCritterMoveData(){
   moveDataReady=true;
  }catch(err){moveDataReady=false;console.warn('Critter move database unavailable',err)}
  try{
-  const res=await fetch('data/critters.json?v=2.16-sprite-batch',{cache:'no-store'});
+  const res=await fetch('data/critters.json?v=2.31-sprite-batch',{cache:'no-store'});
   if(!res.ok)throw Error('species HTTP '+res.status);
   const data=await res.json();
   const validated=validateActiveStatCatalog(data);
@@ -6663,7 +6663,7 @@ function safeBaseStat(v,defaultValue){
  return Number.isFinite(v)&&v>0?Math.min(250,Math.max(1,v)):defaultValue;
 }
 function validateActiveStatCatalog(data){
- if(data?.baseStatBalanceVersion!==2||!Array.isArray(data.species)||data.species.length!==209)return null;
+ if(data?.baseStatBalanceVersion!==2||!Array.isArray(data.species)||data.species.length!==211)return null;
  const ids=new Set();
  for(const sp of data.species){
   if(typeof sp?.speciesId!=='string'||!sp.speciesId||ids.has(sp.speciesId)||!Array.isArray(sp.types)||!sp.types.length||!sp.types.every(isKnownType))return null;
@@ -6747,8 +6747,8 @@ const EFFORT_YIELD_GROUPS=Object.freeze({
  "hp:1":["cr-013-toxidot","cr-015-scruffin","cr-018-mossplate","cr-022-pebblusk","cr-026-emberpuff","cr-027-sludgip","cr-030-thornix","cr-033-mindwink","cr-038-brinefin","cr-039-coraloo","cr-040-driftkip","cr-041-glintgill","cr-042-wavetail","cr-043-icicleaf","cr-044-kiteclaw","cr-048-dusklet","cr-051-crepuskit","cr-054-corrofin","cr-063-martialet","cr-066-cloverkin","cr-074-reedrill","cr-081-cloakmoth","cr-083-shadeleaf","cr-084-blacket","cr-085-veiloo","cr-087-hollowkin","cr-088-venomoss","cr-089-rotwhisk","cr-090-sludgekip","cr-105-ignifawn","cr-107-sparkmoth","cr-109-cliffmole","cr-114-wirewhisk","cr-119-rimesnout","cr-121-chillume","cr-127-aerobun","cr-134-lanternik","cr-154-thistlehop","cr-157-splashowl","cr-158-dewfin","cr-159-brookettle","cr-160-ashwhirl","cr-161-torchmink","cr-162-pyrelark","cr-163-thundrill","cr-164-circuitip","cr-170-fistip","cr-171-staticat","cr-180-emberling","cr-183-rockoon","cr-190-hailhorn","cr-192-geliduck","cr-193-umbrapip","cr-195-veilwhisk","cr-197-spectrill","cr-202-vialisk"],
  "hp:2":["cr-014-mothoxin","cr-016-ruffguard","cr-019-bramblevault","cr-023-mastolith","cr-028-toxotter","cr-045-soarwhisk","cr-049-shadepaw","cr-069-streamink","cr-079-plumehop","cr-095-leaflume","cr-097-etherfin","cr-098-echomind","cr-103-charhoof","cr-126-featherkin","cr-132-echomoth","cr-137-strikeling","cr-142-pummelkin","cr-145-ohmlet","cr-147-clouduck","cr-148-sootsprite","cr-149-rubblit","cr-151-midnibug","cr-166-acidillo","cr-176-spooklet","cr-181-glowpup","cr-196-darklilt","cr-200-toxipup","cr-206-kickquill","cr-207-comboon","cr-208-blizzlet"],
  "hp:3":["cr-017-barkwarden","cr-029-venomwake","cr-046-flitwing","cr-080-skylarkit","cr-118-sleetlet","cr-130-hauntlet","cr-138-knucklepup"],
- "specialAttack:1":["cr-001-starter-water-1","cr-047-skyfin","cr-052-sablefin","cr-056-thoughtip","cr-061-synapip","cr-065-feintling","cr-086-spiritick","cr-091-oracub","cr-093-prismew","cr-112-chargill","cr-125-zephip","cr-131-booquill","cr-141-jabmink","cr-169-mesmeric","cr-189-powderowl"],
- "specialAttack:2":["cr-002-starter-water-2","cr-034-seerclaw","cr-057-mindlet","cr-100-visifin","cr-117-glacibun","cr-155-barkling","cr-173-stinglet","cr-205-pallowl"],
+ "specialAttack:1":["cr-210-magmole","cr-001-starter-water-1","cr-047-skyfin","cr-052-sablefin","cr-056-thoughtip","cr-061-synapip","cr-065-feintling","cr-086-spiritick","cr-091-oracub","cr-093-prismew","cr-112-chargill","cr-125-zephip","cr-131-booquill","cr-141-jabmink","cr-169-mesmeric","cr-189-powderowl"],
+ "specialAttack:2":["cr-211-volcanmole","cr-002-starter-water-2","cr-034-seerclaw","cr-057-mindlet","cr-100-visifin","cr-117-glacibun","cr-155-barkling","cr-173-stinglet","cr-205-pallowl"],
  "specialAttack:3":["cr-003-starter-water-3","cr-179-coalbit","cr-186-voltrit","cr-209-drakoryn"],
  "specialDefense:1":["cr-059-starwhisp","cr-073-petaloor","cr-128-wispkin","cr-167-clairling","cr-168-astralkip","cr-191-polarip"],
  "specialDefense:2":["cr-072-miasmoth","cr-146-flurryfin","cr-203-noxmink"],
@@ -7079,6 +7079,8 @@ const SPECIES_ABILITY_GROUPS=Object.freeze({
   "cr-175-marshling"
  ],
  "Fire": [
+  "cr-210-magmole",
+  "cr-211-volcanmole",
   "cr-026-emberpuff",
   "cr-043-icicleaf",
   "cr-102-kindlisk",
@@ -7531,7 +7533,7 @@ function fastTravelToCenter(id){
 }
 
 function indexSettings(){
- return '<div class="watchSectionTitle">Game settings · v2.30</div>'
+ return '<div class="watchSectionTitle">Game settings · v2.31</div>'
    +''
   +'<div class="watchToolCard watchSettingsCard"><strong>Save game</strong><p>Save your adventure, party, inventory, and progress.</p><button type="button" class="btn primary" id="settingsSaveGame">Save Game</button></div>'
   +'<div class="watchToolCard watchSettingsCard"><strong>Controls</strong><p><b>Move:</b> Touch and slide anywhere on the overworld. Hold to keep moving; release to stop.</p><p><b>Double-tap:</b> Interact with the target you are facing, or use the equipped hand item if there is no target.</p><p><b>Interact:</b> Tap a nearby NPC or object to interact. A yellow exclamation point appears when you face an interactable target. Tap anywhere on the screen to advance active dialogue.</p><p><b>Critter Index:</b> Tap the watch to open the Critter Index. Hold it until the arrows appear, then drag to reposition it. It fades out while walking or running.</p><p><b>Keyboard:</b> WASD or arrow keys to move, E / Enter / Space to interact, I for Index, Esc to close menus.</p></div>'
