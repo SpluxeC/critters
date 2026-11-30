@@ -1354,16 +1354,16 @@ button:focus-visible{outline:2px solid #f6db91;outline-offset:2px}
 #shade .regionMapScroll{max-width:100%;overflow-x:auto;overflow-y:hidden;padding-bottom:8px;touch-action:pan-x;overscroll-behavior-x:contain}#shade .expandedRegionMap{width:1800px;min-width:1800px;aspect-ratio:1800/560}#shade .expandedRegionMap .regionMapPinName{font-size:11px;max-width:112px}#shade .expandedRegionMap .regionMapPin{min-width:60px}
 
 /* Phase 6: regional terrain placeholders behind battle participants. */
-.combatArena.biome-coast {background:linear-gradient(#86b9c8 0%,#d7e5d7 43%,#559cac 44%,#8fbab2 59%,#c8b697 60%,#94836d 100%)}
-.combatArena.biome-marsh {background:linear-gradient(#a4b4a7 0%,#718b72 44%,#577b70 45%,#789278 62%,#6a7552 63%,#435841 100%)}
-.combatArena.biome-canyon {background:linear-gradient(#aebac4 0%,#d4b49a 38%,#a76f53 39%,#be9878 60%,#9a765d 61%,#705346 100%)}
-.combatArena.biome-volcanic {background:linear-gradient(#9e9190 0%,#69585b 43%,#524547 44%,#78605a 61%,#574843 62%,#383334 100%)}
-.combatArena.biome-snow {background:linear-gradient(#a9c9dc 0%,#e0edf2 44%,#b5cbd7 45%,#f0f3f3 62%,#c8d6dd 63%,#91a7b6 100%)}
-.combatArena.biome-ancient {background:linear-gradient(#a5b8ac 0%,#8b9980 43%,#777b70 44%,#aaa38c 61%,#8d8a74 62%,#5c6254 100%)}
-.combatArena.biome-highland {background:linear-gradient(#9abbd0 0%,#829b9b 43%,#658478 44%,#9bad8b 61%,#78876a 62%,#4d6452 100%)}
+#shade:has(.combatTop) .combatArena.biome-coast,#shade .indexScene.combatArena.biome-coast {background:linear-gradient(#86b9c8 0%,#d7e5d7 43%,#559cac 44%,#8fbab2 59%,#c8b697 60%,#94836d 100%)}
+#shade:has(.combatTop) .combatArena.biome-marsh,#shade .indexScene.combatArena.biome-marsh {background:linear-gradient(#a4b4a7 0%,#718b72 44%,#577b70 45%,#789278 62%,#6a7552 63%,#435841 100%)}
+#shade:has(.combatTop) .combatArena.biome-canyon,#shade .indexScene.combatArena.biome-canyon {background:linear-gradient(#aebac4 0%,#d4b49a 38%,#a76f53 39%,#be9878 60%,#9a765d 61%,#705346 100%)}
+#shade:has(.combatTop) .combatArena.biome-volcanic,#shade .indexScene.combatArena.biome-volcanic {background:linear-gradient(#9e9190 0%,#69585b 43%,#524547 44%,#78605a 61%,#574843 62%,#383334 100%)}
+#shade:has(.combatTop) .combatArena.biome-snow,#shade .indexScene.combatArena.biome-snow {background:linear-gradient(#a9c9dc 0%,#e0edf2 44%,#b5cbd7 45%,#f0f3f3 62%,#c8d6dd 63%,#91a7b6 100%)}
+#shade:has(.combatTop) .combatArena.biome-ancient,#shade .indexScene.combatArena.biome-ancient {background:linear-gradient(#a5b8ac 0%,#8b9980 43%,#777b70 44%,#aaa38c 61%,#8d8a74 62%,#5c6254 100%)}
+#shade:has(.combatTop) .combatArena.biome-highland,#shade .indexScene.combatArena.biome-highland {background:linear-gradient(#9abbd0 0%,#829b9b 43%,#658478 44%,#9bad8b 61%,#78876a 62%,#4d6452 100%)}
 .combatArena[class*="biome-"] .sceneryCloud {opacity:.45}
 .combatArena.biome-canyon .sceneryTree,.combatArena.biome-volcanic .sceneryTree,.combatArena.biome-snow .sceneryTree {opacity:.15}
-.combatArena[class*="biome-"].phase-night {background-image:linear-gradient(#25354a99,#101c2c77),var(--regional-night-fallback,linear-gradient(#64798b,#414d4d))}
+#shade:has(.combatTop) .combatArena[class*="biome-"].phase-night,#shade .indexScene.combatArena[class*="biome-"].phase-night {background-image:linear-gradient(#25354a99,#101c2c77),var(--regional-night-fallback,linear-gradient(#64798b,#414d4d))}
 
 /* v2.00: approved fantasy UI artwork, embedded for offline use; labels remain accessible text. */
 :root{--fantasy-frame:url("data:image/webp;base64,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")}
@@ -1737,6 +1737,25 @@ button:focus-visible{outline:2px solid #f6db91;outline-offset:2px}
 @media(max-width:580px){#shade .watchShell .watchClockLayout{grid-template-columns:1fr;gap:8px}#shade .watchShell .watchClock{width:min(100%,355px)}#shade .watchShell .watchSelection{padding:9px}}
 @media(max-width:360px){#shade .indexDeviceStatus{gap:4px;padding:5px;font-size:10px}#shade .indexDeviceTitle{font-size:17px}#shade .indexDeviceTitle .indexMenuIcon{width:22px;height:22px}#shade .watchShell .watchTabs .watchTab{font-size:9px}}
 @media(max-height:500px) and (orientation:landscape){#shade .watchShell .watchClock{width:min(100%,300px)}#shade .watchShell .watchTabs .watchTab{min-height:40px;padding:3px}#shade .indexDeviceTitle{padding:4px 26px;margin:5px 0;font-size:19px}}
+
+
+#shade .watchShell,#shade .watchShell:is(.index-finish-jade,.index-finish-slate,.index-finish-explorer,.index-finish-industrial){
+ border-color:transparent;
+ background:linear-gradient(155deg,var(--ix-raised),var(--ix-deep) 19%,var(--ix-panel) 80%,var(--ix-deep)) padding-box,
+ linear-gradient(145deg,var(--ix-metal-light) 0%,var(--ix-metal) 9%,var(--ix-metal-dark) 22%,var(--ix-metal-light) 30%,var(--ix-metal) 43%,var(--ix-metal-dark) 62%,var(--ix-metal-light) 80%,var(--ix-metal) 93%,var(--ix-metal-dark) 100%) border-box;
+}
+#shade .watchShell{margin:16px auto;max-width:100%}
+#shade .watchShell::after{content:"";position:absolute;z-index:-1;left:34%;right:34%;top:-25px;bottom:-25px;border:2px solid #111720;border-radius:13px;background:linear-gradient(90deg,transparent 68%,var(--ix-accent) 68% 74%,transparent 74%),repeating-linear-gradient(0deg,var(--ix-strap) 0 6px,var(--ix-metal-dark) 6px 7px,var(--ix-strap) 7px 13px);clip-path:polygon(0 0,100% 0,100% 13px,0 13px,0 calc(100% - 13px),100% calc(100% - 13px),100% 100%,0 100%);pointer-events:none}
+#shade .watchShell .watchScreen{border-top:2px solid var(--ix-metal-dark)}
+#shade .watchShell .watchTab,#shade .watchShell .watchPosition{border-radius:10px}
+#shade .watchShell.index-finish-industrial :is(.watchTab,.watchPosition,.watchInnerTab){border-radius:5px}
+#shade .watchShell.index-finish-jade .indexDeviceTitle{border-image:linear-gradient(90deg,transparent,var(--ix-metal-light),var(--ix-accent),var(--ix-metal-light),transparent) 1}
+#shade .watchShell.index-finish-explorer .watchClock{background:repeating-radial-gradient(circle at 20% 80%,transparent 0 12px,#a7c85a0c 13px 14px,transparent 15px 22px),radial-gradient(circle,var(--ix-panel) 0 26%,var(--ix-deep) 27% 37%,var(--ix-dim) 37.5% 38%,var(--ix-deep) 38.5% 52%,var(--ix-panel) 53% 62%,var(--ix-deep) 63%)}
+#shade .watchShell.index-finish-industrial .indexDeviceFoot span{background:repeating-linear-gradient(125deg,var(--ix-accent) 0 6px,var(--ix-deep) 6px 12px);height:6px}
+#shade .watchShell.index-finish-jade .indexDeviceFoot .indexMenuIcon{background:var(--ix-deep);border:1px solid var(--ix-metal-light);border-radius:5px;padding:3px}
+#shade .watchShell .watchPosition{border-radius:21%}
+#shade .watchShell .watchTinyIcon .indexMenuIcon{max-width:100%;max-height:100%}
+#shade .watchShell .indexDeviceFoot{padding-top:6px;border-top:1px solid var(--ix-dim)}
 
 </style><script>
 // Suppress double-tap zoom on the game UI while preserving single-tap actions.

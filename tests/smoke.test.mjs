@@ -2740,3 +2740,10 @@ test('all five Index finishes theme the same live tabs, slots and screen',()=>{
  assert.match(game,/indexDeviceHeader\(battleViewing\)/);
  assert.match(game,/updateIndexBackdrop\(battleViewing\)/);
 });
+
+test('expanded biome battle and Index scenery share regional palettes',()=>{
+ const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+ for(const biome of ['coast','marsh','canyon','volcanic','snow','ancient','highland']){
+  assert.ok(html.includes('#shade:has(.combatTop) .combatArena.biome-'+biome+',#shade .indexScene.combatArena.biome-'+biome));
+ }
+});
