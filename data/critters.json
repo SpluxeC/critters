@@ -3299,8 +3299,9 @@
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/route-two-designs/corrofin-front.png",
+        "rearSpritePath": "assets/critters/route-two-designs/corrofin-back.png"
       },
       "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
       "legacySpeciesId": "cr-163-corrofin",
@@ -3674,8 +3675,9 @@
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/route-two-designs/starwhisp-front.png",
+        "rearSpritePath": "assets/critters/route-two-designs/starwhisp-back.png"
       },
       "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
       "legacySpeciesId": "cr-174-starwhisp",
@@ -3743,8 +3745,9 @@
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/route-two-designs/trancelot-front.png",
+        "rearSpritePath": "assets/critters/route-two-designs/trancelot-back.png"
       },
       "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
       "legacySpeciesId": "cr-175-trancelot",
@@ -3811,8 +3814,9 @@
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/route-two-designs/synapip-front.png",
+        "rearSpritePath": "assets/critters/route-two-designs/synapip-back.png"
       },
       "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
       "legacySpeciesId": "cr-177-synapip",
@@ -3822,7 +3826,7 @@
     },
     {
       "speciesId": "cr-062-parryfin",
-      "name": "Parryfin",
+      "name": "Ironknuck",
       "types": [
         "Steel",
         "Fighting"
@@ -3901,8 +3905,9 @@
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/route-two-designs/ironknuck-front.png",
+        "rearSpritePath": "assets/critters/route-two-designs/ironknuck-back.png"
       },
       "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves. v36: Steel typing and matching moves (editable).",
       "legacySpeciesId": "cr-193-parryfin",
@@ -3912,7 +3917,7 @@
     },
     {
       "speciesId": "cr-063-martialet",
-      "name": "Martialet",
+      "name": "Rooshido",
       "types": [
         "Fighting"
       ],
@@ -3976,8 +3981,9 @@
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/route-two-designs/rooshido-front.png",
+        "rearSpritePath": "assets/critters/route-two-designs/rooshido-back.png"
       },
       "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
       "legacySpeciesId": "cr-194-martialet",
@@ -4121,8 +4127,9 @@
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/route-two-designs/feintling-front.png",
+        "rearSpritePath": "assets/critters/route-two-designs/feintling-back.png"
       },
       "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
       "legacySpeciesId": "cr-197-feintling",
@@ -4189,8 +4196,9 @@
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/route-two-designs/ivory-dinosaur-stage-1-front.png",
+        "rearSpritePath": "assets/critters/route-two-designs/ivory-dinosaur-stage-1-back.png"
       },
       "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
       "evolvesTo": {
@@ -4272,8 +4280,9 @@
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/route-two-designs/ivory-dinosaur-stage-2-front.png",
+        "rearSpritePath": "assets/critters/route-two-designs/ivory-dinosaur-stage-2-back.png"
       },
       "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves. v36: Normal typing and matching moves (editable).",
       "evolvesFrom": "cr-066-cloverkin",
