@@ -2747,3 +2747,22 @@ test('expanded biome battle and Index scenery share regional palettes',()=>{
   assert.ok(html.includes('#shade:has(.combatTop) .combatArena.biome-'+biome+',#shade .indexScene.combatArena.biome-'+biome));
  }
 });
+
+test('victory closes the battle without a duplicate completion modal and preserves unique rewards',()=>{
+ const state={money:100,trainerProgress:{wins:0,losses:0},defeated:{},party:[]},notices=[],opened=[];
+ let closes=0,saves=0;
+ const c=extract('function endBattle(','function blackout(',{s:state,battle:{kind:'trainer',id:'route-test',award:75},clearCombatNarrator:()=>{},$:()=>({}),GYM_CHALLENGES:[],evolutionNotification:()=>'',save:()=>saves++,close:()=>closes++,notifyWorld:lines=>notices.push(...lines),open:(...args)=>opened.push(args)});
+ c.endBattle(true,'Victory!',true);
+ assert.equal(closes,1);assert.equal(saves,1);assert.equal(opened.length,0);
+ assert.equal(state.money,175);assert.equal(state.defeated['route-test'],true);assert.equal(state.trainerProgress.wins,1);
+ assert.deepEqual(notices,['You received 75 money.']);
+ assert.doesNotMatch(game,/open\(won\?'Battle Complete'/);
+});
+test('capture success is reported in the narrator instead of the victory modal',()=>{
+ const state={money:100,trainerProgress:{wins:0,losses:0},defeated:{},party:[]},notices=[];
+ let closes=0;
+ const c=extract('function endBattle(','function blackout(',{s:state,battle:{kind:'wild'},clearCombatNarrator:()=>{},$:()=>({}),evolutionNotification:()=>'',save:()=>{},close:()=>closes++,notifyWorld:lines=>notices.push(...lines),open:()=>assert.fail('Unexpected popup')});
+ c.endBattle(true,'Capture successful! Test Critter joined your party.',false);
+ assert.equal(closes,1);
+ assert.equal(notices[0],'Capture successful! Test Critter joined your party.');
+});

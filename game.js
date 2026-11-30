@@ -7490,7 +7490,7 @@ function fastTravelToCenter(id){
 }
 
 function indexSettings(){
- return '<div class="watchSectionTitle">Game settings · v2.24</div>'
+ return '<div class="watchSectionTitle">Game settings · v2.25</div>'
    +''
   +'<div class="watchToolCard watchSettingsCard"><strong>Save game</strong><p>Save your adventure, party, inventory, and progress.</p><button type="button" class="btn primary" id="settingsSaveGame">Save Game</button></div>'
   +'<div class="watchToolCard watchSettingsCard"><strong>Controls</strong><p><b>Move:</b> Touch and slide anywhere on the overworld. Hold to keep moving; release to stop.</p><p><b>Run / Walk:</b> Double-tap an empty part of the overworld to switch speed.</p><p><b>Interact:</b> Tap a nearby NPC or object to interact. A yellow exclamation point appears when you face an interactable target. Tap anywhere on the screen to advance active dialogue.</p><p><b>Critter Index:</b> Tap the watch to open the Critter Index. Hold it until the arrows appear, then drag to reposition it. It fades out while walking or running.</p><p><b>Keyboard:</b> WASD or arrow keys to move, E / Enter / Space to interact, I for Index, Esc to close menus.</p></div>'
@@ -9866,7 +9866,7 @@ async function resolveTeamTurn(){
  if(battle!==currentBattle)return;
  if(!s.party.some(p=>!isEgg(p)&&p.hp>0)&&battle.paragon)return blackout();
  if(!s.party.some(p=>!isEgg(p)&&p.hp>0)&&(battle.eclipseHQ||battle.eclipseOperation||battle.postgameRival))return blackout();
- if(!battle.enemies.some(p=>p.hp>0))return endBattle(true,log.join(' ')+' Victory!',true);
+ if(!battle.enemies.some(p=>p.hp>0)){await narrateCombatEvents(['Victory!'],null);if(battle===currentBattle)return endBattle(true,'Victory!',true);return}
  if(battle!==currentBattle)return;
  const beforeEffects=log.length;
  endOfTeamTurn(log);
@@ -9875,7 +9875,7 @@ async function resolveTeamTurn(){
  if(battle!==currentBattle)return;
  if(!s.party.some(p=>!isEgg(p)&&p.hp>0)&&battle.paragon)return blackout(); // A mutual knockout cannot earn a championship victory.
  if(!s.party.some(p=>!isEgg(p)&&p.hp>0)&&(battle.eclipseHQ||battle.eclipseOperation||battle.postgameRival))return blackout();
- if(!battle.enemies.some(p=>p.hp>0))return endBattle(true,log.join(' ')+' Victory!',true);
+ if(!battle.enemies.some(p=>p.hp>0)){await narrateCombatEvents(['Victory!'],null);if(battle===currentBattle)return endBattle(true,'Victory!',true);return}
  if(!s.party.some(p=>!isEgg(p)&&p.hp>0))return blackout();
  battle.enemySlots=battle.enemySlots.filter(i=>battle.enemies[i]?.hp>0);
  refillEnemyTeam();refillAllyTeam(log);
@@ -10024,7 +10024,7 @@ function awardExperience(p,xp){
  return events;
 }
 function endBattle(won,message,defeated){
- const b=battle;clearCombatNarrator();battle=null;$('close').hidden=false;
+ const b=battle,originalMessage=message,startingMoney=s.money;clearCombatNarrator();battle=null;$('close').hidden=false;
  if(b.kind==='trainer'&&won&&defeated)s.trainerProgress.wins++;else if(!won&&b.kind!=='tutorial')s.trainerProgress.losses++;
  if(b.kind==='tutorial'){s.introComplete=true;s.party.forEach(p=>{if(isEgg(p))return;p.hp=p.maxHp;cureMajorStatus(p);refillMovePP(p)})}
  else if(b.champion&&defeated&&won){if(recordChampionWin(s)){s.money+=b.award||0;s.defeated[b.id]=true;message+=' You defeated your childhood rival and won the championship battle!';build();}}
@@ -10037,11 +10037,23 @@ function endBattle(won,message,defeated){
   if(g&&awardGymBadge(g)){message+=g.number===1?' You earned your first badge! The Critter Index vegetation cutter is now unlocked.':' You earned the '+(g.badgeName||'regional badge '+g.number)+'!';}
  }
  else if(!won){s.money=Math.max(0,s.money-Math.floor(s.money*0.1));s.party.forEach(p=>{if(!isEgg(p)){p.hp=p.maxHp;cureMajorStatus(p)}});s.area='town';s.x=17;s.y=15;build()}
+ // Turn narration already reports attacks, XP, learned moves and evolutions.
  const evolveMessages=evolutionNotification();
- const captureVisual=won&&b.kind==='wild'&&message.startsWith('Capture successful!')
-  ?'<div class="captureCelebration" aria-label="Critter captured"><div class="captureWatch">INDEX</div><span class="captureBeam"></span><span class="captureSpark">✦</span><strong>CAPTURE REGISTERED</strong></div>':'';
- save();open(won?'Battle Complete':'Defeated',captureVisual+'<p>'+message+'</p>'+evolveMessages+(b.kind==='tutorial'?'<p>The researcher heals both starters. No money penalty applies.</p>':'')+'<button class="btn primary" id="battleDone">Continue</button>');
- $('battleDone').onclick=()=>{close();if(b.postgameRival&&won&&defeated)return say(['Rival: That was our best battle yet. Our journey is far from over.']);if(b.eclipseHQ&&won&&defeated)return say([ECLIPSE_HQ_OPPONENTS.find(q=>q.id===b.id).after]);if(b.beastLegend&&won){if(beastAlreadyCaptured(s)){build();return say(['Feralune is registered in your Critter Index. The Beast legend is complete.']);}return say(['Feralune retreats into the reeds. You may approach it again when you are ready.']);}if(b.primordialLegend&&won){if(primordialAlreadyCaptured(s)){build();return say(['Eonolith is registered in your Critter Index. The Primordial legend is complete.']);}return say(['Eonolith returns to the stone platform. You may approach it again when you are ready.']);}if(b.dragonLegend&&won){if(dragonAlreadyCaptured(s)){build();return say(['Drakoryn is registered in your Critter Index. The Dragon legend is complete.']);}return say(['Drakoryn withdraws to rest. You may approach it again when you are ready.']);}if(b.champion&&won&&defeated)return championCeremony();if(b.eclipseOperation&&won&&defeated)return say([ECLIPSE_OPERATIONS.find(q=>q.id===b.id).after]);if(b.rivalJourney&&won&&defeated)return say([RIVAL_JOURNEY.find(q=>q.id===b.id).after]);if(b.kind==='tutorial')say(['Researcher: Excellent! Your team is fully healed.','Travel east to Route 1 and walk in rice fields to find wild Critters.','Lower wild Critters’ HP before using the Index capture beam.']);if(b.id==='leader'){build();storyGrassBadgeScene()}}
+ const afterBattle=()=>{close();if(b.postgameRival&&won&&defeated)return say(['Rival: That was our best battle yet. Our journey is far from over.']);if(b.eclipseHQ&&won&&defeated)return say([ECLIPSE_HQ_OPPONENTS.find(q=>q.id===b.id).after]);if(b.beastLegend&&won){if(beastAlreadyCaptured(s)){build();return say(['Feralune is registered in your Critter Index. The Beast legend is complete.']);}return say(['Feralune retreats into the reeds. You may approach it again when you are ready.']);}if(b.primordialLegend&&won){if(primordialAlreadyCaptured(s)){build();return say(['Eonolith is registered in your Critter Index. The Primordial legend is complete.']);}return say(['Eonolith returns to the stone platform. You may approach it again when you are ready.']);}if(b.dragonLegend&&won){if(dragonAlreadyCaptured(s)){build();return say(['Drakoryn is registered in your Critter Index. The Dragon legend is complete.']);}return say(['Drakoryn withdraws to rest. You may approach it again when you are ready.']);}if(b.champion&&won&&defeated)return championCeremony();if(b.eclipseOperation&&won&&defeated)return say([ECLIPSE_OPERATIONS.find(q=>q.id===b.id).after]);if(b.rivalJourney&&won&&defeated)return say([RIVAL_JOURNEY.find(q=>q.id===b.id).after]);if(b.kind==='tutorial')say(['Researcher: Excellent! Your team is fully healed.','Travel east to Route 1 and walk in rice fields to find wild Critters.','Lower wild Critters’ HP before using the Index capture beam.']);if(b.id==='leader'){build();storyGrassBadgeScene()}};
+ save();
+ if(won){
+  // Capture success and newly awarded progression were not in the turn narrator.
+  const notices=[];
+  if(originalMessage.startsWith('Capture successful!'))notices.push(originalMessage);
+  if(s.money>startingMoney)notices.push('You received '+(s.money-startingMoney)+' money.');
+  const progression=message.slice(originalMessage.length).trim();if(progression)notices.push(progression);
+  afterBattle();
+  if(notices.length)notifyWorld(notices);
+  return;
+ }
+ // Keep the distinct defeat/recovery flow; only the redundant victory modal is removed.
+ open('Defeated','<p>'+message+'</p>'+evolveMessages+(b.kind==='tutorial'?'<p>The researcher heals both starters. No money penalty applies.</p>':'')+'<button class="btn primary" id="battleDone">Continue</button>');
+ $('battleDone').onclick=afterBattle;
 }
 function blackout(){
  const wasParagon=battle?.paragon===true,wasTutorial=battle?.kind==='tutorial';if(battle&&!wasTutorial)s.trainerProgress.losses++;clearCombatNarrator();battle=null;$('close').hidden=false;
