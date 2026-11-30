@@ -4447,13 +4447,14 @@ function bindWatchHUD(){
 }
 
 let lastWatchHUDKey='';
+function watchLocationLabel(){return TOWN_ROOMS[s.area]?.name||SECRET_AREAS[s.area]?.name||(s.area==='homestead'&&s.homestead?.owned?'Personal Home':REGION_MAP_PLACES.find(p=>p.id===s.area)?.name)
+  ||REGION_MAP_INTERIORS.find(p=>p.id===s.area)?.name||'The Valley'}
 function drawAtmosphereHUD(){
  const button=$('index2');if(!button||!s||!button.classList.contains('indexWatch'))return;
  syncWatchHUDPosition();
  setWatchHUDMoving(watchPlayerMoving(performance.now(),watchLastStep,visual,worldTransitionBusy||!!doorTransition,!!(stickActive&&stickDirection)||Object.values(held).some(Boolean)||!!snowSlideDirection,movementStepInterval()));
  const clock=watchClockLabel(s.worldMinutes),weather=watchWeatherKey(regionalWeather(),s.worldMinutes);
- const location=TOWN_ROOMS[s.area]?.name||SECRET_AREAS[s.area]?.name||(s.area==='homestead'&&s.homestead?.owned?'Personal Home':REGION_MAP_PLACES.find(p=>p.id===s.area)?.name)
-  ||REGION_MAP_INTERIORS.find(p=>p.id===s.area)?.name||'The Valley';
+ const location=watchLocationLabel();
  const design=activeWatchDesign(),key=[clock,weather,location,design].join('|');
  button.disabled=!!(modal||battle||narratorBlocking()||trainerApproachLocked());
  if(key===lastWatchHUDKey)return;
@@ -6600,7 +6601,7 @@ function rematchMenu(id){open('Trainer Rematch','<p>Challenge this trainer again
 function enterGym(){if(!s.rivalPassed)return rivalGardenScene();return region('gym',17,23,'Grass Gym — Find all three trainers in the hedge maze.')}
 function open(title,body){
  finishWatchGesture(false);suspendWorldNotice();releaseMovement();modal=true;
- const host=$('shade'),panel=host.querySelector('.modal'),watch=body.includes('class="watchShell"');
+ const host=$('shade'),panel=host.querySelector('.modal'),watch=/class="watchShell(?:\s|")/.test(body);
  const preserve=watch&&panel&&host.classList.contains('show')&&panel.dataset?.screenMode==='watch';
  const previous=preserve?panel.scrollTop:0;
  $('modalTitle').textContent=title;$('modalBody').innerHTML=body;host.classList.add('show');
@@ -7489,7 +7490,7 @@ function fastTravelToCenter(id){
 }
 
 function indexSettings(){
- return '<div class="watchSectionTitle">Game settings · v2.23</div>'
+ return '<div class="watchSectionTitle">Game settings · v2.24</div>'
    +''
   +'<div class="watchToolCard watchSettingsCard"><strong>Save game</strong><p>Save your adventure, party, inventory, and progress.</p><button type="button" class="btn primary" id="settingsSaveGame">Save Game</button></div>'
   +'<div class="watchToolCard watchSettingsCard"><strong>Controls</strong><p><b>Move:</b> Touch and slide anywhere on the overworld. Hold to keep moving; release to stop.</p><p><b>Run / Walk:</b> Double-tap an empty part of the overworld to switch speed.</p><p><b>Interact:</b> Tap a nearby NPC or object to interact. A yellow exclamation point appears when you face an interactable target. Tap anywhere on the screen to advance active dialogue.</p><p><b>Critter Index:</b> Tap the watch to open the Critter Index. Hold it until the arrows appear, then drag to reposition it. It fades out while walking or running.</p><p><b>Keyboard:</b> WASD or arrow keys to move, E / Enter / Space to interact, I for Index, Esc to close menus.</p></div>'
@@ -7533,14 +7534,16 @@ function indexProgressLabel(p){
 }
 function indexClock(){
  let clock='<div class="watchClock" role="group" aria-label="Critter Index 12 clock slots">'
-  +'<div class="watchDialInner"><span class="watchDialText">CRITTER INDEX</span><strong>'+s.party.length+' / 8</strong><small>ACTIVE PARTY</small>'
+  +'<div class="watchDialInner">'+indexMenuIcon('paw')+'<span class="watchDialText">CRITTER INDEX</span><strong>'+s.party.length+' / 8</strong><small>ACTIVE PARTY</small>'
   +'<span class="watchDialDivider"></span><span class="watchDialModules">MODULES '+s.installed.filter(Boolean).length+' / 4</span></div>';
  for(let i=0;i<12;i++){
   const angle=(i+1)*Math.PI/6-Math.PI/2;
   const x=50+39*Math.cos(angle),y=50+39*Math.sin(angle);
-  clock+='<button type="button" class="watchPosition '+(i>=8?'isModule ':'')+(indexSelection===i?'selected':'')+'" data-index-slot="'+i+'" '
-    +'style="left:'+x.toFixed(2)+'%;top:'+y.toFixed(2)+'%" aria-label="'+(i+1)+' o’clock slot">'
-    +'<span class="watchTime">'+(i+1)+'</span><span class="watchTinyIcon">'+(i<8?(s.party[i]?(isEgg(s.party[i])?'Egg':critterSpriteTag(s.party[i],'watchTinySprite'))||symbols[s.party[i].type]||'◇':'·'):'✧')+'</span></button>';
+  const party=s.party[i],module=s.installed[i-8],filled=i<8?!!party:!!module;
+  const slotName=i<8?(party?(isEgg(party)?'Egg':party.name||party.type):'Empty party position'):(module||'Empty module socket');
+  clock+='<button type="button" class="watchPosition '+(i>=8?'isModule ':'')+(filled?'filled ':'emptySlot ')+(indexSelection===i?'selected':'')+'" data-index-slot="'+i+'" '
+    +'style="left:'+x.toFixed(2)+'%;top:'+y.toFixed(2)+'%" aria-pressed="'+(indexSelection===i)+'" title="'+escapeHtml(slotName)+'" aria-label="'+(i+1)+' o’clock slot: '+escapeHtml(slotName)+'">'
+    +'<span class="watchTime">'+String(i+1).padStart(2,'0')+'</span><span class="watchTinyIcon">'+(i<8?(party?(isEgg(party)?indexMenuIcon('egg'):critterSpriteTag(party,'watchTinySprite'))||indexMenuIcon('paw'):indexMenuIcon('empty')):indexModuleIcon(module))+'</span></button>';
  }
  clock+='</div>';
  const i=indexSelection,p=s.party[i],mod=s.installed[i-8];
@@ -7989,6 +7992,43 @@ function indexTools(){
   +'<div class="watchSectionTitle">Watch designs</div><p>Purchase new designs at Critter Shops. Switch owned designs for free. Jade and Slate remain badge rewards. All designs are cosmetic.</p>'+watchDesignCards()+'<div class="watchSectionTitle">Module sockets</div>'+modules
   +'<div class="watchReadOnly">Your watch is read-only away from a Critter Center. Modules are automatic after installation.</div>';
 }
+// The same creature-free background classes used by battles are used behind the Index.
+function indexBackdropEnvironment(env,area,rooms,regional){
+ const room=rooms[area];
+ if(room&&room.kind!=='gym'&&area!=='eclipseHQ'&&area!=='championshipHall'){
+  const parent=room.parent;
+  if(regional[parent]||['village','town','garden','route1','route2','route3','forest','cave'].includes(parent))return {...env,area:parent};
+ }
+ if(area==='homesteadHome')return {...env,area:'home'};
+ if(area==='homestead')return {...env,area:'village'};
+ return env;
+}
+function updateIndexBackdrop(battleViewing){
+ const node=$('indexScene');if(!node)return;
+ const env=battleViewing&&battle?.environment?battle.environment:indexBackdropEnvironment(battleEnvironment(),s.area,TOWN_ROOMS,REGIONAL_EXPANSION);
+ node.className='indexScene combatArena '+battleEnvironmentClass(env);
+}
+function indexMenuIcon(name){
+ const shapes={
+  clock:'<path d="M3 5h7l2 2 2-2h7v14h-7l-2 2-2-2H3z"/><path d="M12 7v14M6 9h3m-3 4h3m6-4h3m-3 4h3"/>',
+  player:'<circle cx="12" cy="7" r="4"/><path d="M4 21v-3a8 8 0 0 1 16 0v3z"/>',
+  encyclopedia:'<path d="M5 3h15l-3 14H3zM3 17l2 4h14l1-4M8 7h8m-9 4h8"/>',
+  settings:'<path d="m9 2 6 0 1 4 4 1 2 5-3 3v4l-5 3-3-3-4 1-4-5 2-4-1-4 5-2z"/><circle cx="12" cy="12" r="3"/>',
+  paw:'<path d="M6 16c0-3 4-6 6-6s6 3 6 6-3 5-6 3c-3 2-6 0-6-3z" fill="currentColor" stroke="none"/><ellipse cx="5" cy="8" rx="2" ry="3" fill="currentColor" stroke="none"/><ellipse cx="10" cy="5" rx="2" ry="3" fill="currentColor" stroke="none"/><ellipse cx="15" cy="5" rx="2" ry="3" fill="currentColor" stroke="none"/><ellipse cx="20" cy="8" rx="2" ry="3" fill="currentColor" stroke="none"/>',
+  pin:'<path d="M12 22s7-8 7-13a7 7 0 0 0-14 0c0 5 7 13 7 13z"/><circle cx="12" cy="9" r="2.5"/>',
+  coil:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m13 6-5 7h4l-1 5 6-8h-5z"/>',
+  guard:'<path d="m12 3 8 3v6c0 4-4 8-8 10-4-2-8-6-8-10V6zM8 12l3 3 5-6"/>',
+  field:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 2v20M2 12h20"/>',
+  empty:'<path d="M8 3h8l5 5v8l-5 5H8l-5-5V8z" stroke-dasharray="2 3"/>',
+  egg:'<path d="M12 2c5 0 9 9 9 13a9 9 0 0 1-18 0c0-4 4-13 9-13zM6 12l5 3 5-3 4 2"/>'
+ };
+ return '<svg class="indexMenuIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(shapes[name]||shapes.empty)+'</svg>';
+}
+function indexModuleIcon(module){return indexMenuIcon({'Power Coil':'coil','Guard Plate':'guard','Weakening Field':'field'}[module]||(module?'coil':'empty'))}
+function indexDeviceHeader(battleViewing){
+ const clock=watchClockLabel(s.worldMinutes),weather=watchWeatherKey(regionalWeather(),s.worldMinutes),location=watchLocationLabel(),b=beamStatus();
+ return '<header class="indexDeviceHeader"><div class="indexDeviceStatus"><span class="indexDeviceTime">'+escapeHtml(clock)+'</span><span class="indexDeviceWeather" aria-label="'+escapeHtml(weather)+'">'+watchWeatherSVG(weather)+'</span><span class="indexDeviceLocation">'+indexMenuIcon('pin')+'<span>'+escapeHtml(location)+'</span></span><span class="indexDeviceBattery" aria-label="Capture Beam '+b.charge+' of '+b.capacity+' charges"><span class="indexBatteryCell"><i style="width:'+Math.round(100*b.charge/b.capacity)+'%"></i></span><small>'+b.charge+'/'+b.capacity+'</small></span></div><div class="indexDeviceTitle">'+indexMenuIcon('paw')+'<strong>Critter Index</strong>'+(battleViewing?'':'<button type="button" class="indexDeviceClose" id="watchClose" aria-label="Close Critter Index">×</button>')+'</div></header>';
+}
 function renderIndex(){
  if(!s||screen!=='game'||(battle&&!battleIndexActive()))return;
  const battleViewing=battleIndexActive();
@@ -8000,14 +8040,16 @@ function renderIndex(){
   if(indexTab==='moves'||indexTab==='critters'){encyclopediaSection=indexTab;indexTab='encyclopedia';}
   if(indexTab==='tools'){indexTab='clock';indexMainSection='tools';}
  }
- const tabs=battleViewing?'':INDEX_TABS.map(([key,label])=>'<button type="button" class="watchTab '+(indexTab===key?'selected':'')+'" data-watch-tab="'+key+'" aria-pressed="'+(indexTab===key)+'">'+(key==='player'?escapeHtml(s.name):label)+'</button>').join('');
+ const tabs=battleViewing?'':INDEX_TABS.map(([key,label])=>'<button type="button" class="watchTab '+(indexTab===key?'selected':'')+'" data-watch-tab="'+key+'" aria-pressed="'+(indexTab===key)+'">' +indexMenuIcon(key)+'<span>'+(key==='player'?escapeHtml(s.name):label)+'</span></button>').join('');
  let content=battleViewing?(indexTab==='items'?indexItems():indexClock()):
    indexTab==='player'?indexPlayer():indexTab==='clock'?indexMain():indexTab==='encyclopedia'?indexEncyclopedia():indexSettings();
  open('Critter Index','<div class="watchShell index-finish-'+activeWatchDesign()+' '+(battleViewing?'battleIndexShell battleQuickView':'')+'">'
-  +(battleViewing?'<div class="watchSectionTitle">'+(indexTab==='items'?'Use battle item':'Choose a Critter')+'</div>'
+   +indexDeviceHeader(battleViewing)+(battleViewing?'<div class="watchSectionTitle">'+(indexTab==='items'?'Use battle item':'Choose a Critter')+'</div>'
     :'<nav class="watchTabs" aria-label="Critter Index screens">'+tabs+'</nav>')
   +'<div class="watchScreen" role="region" aria-label="Critter Index '+escapeHtml(indexTab)+' screen">'+content+'</div>'
-  +(battleViewing?'<div class="watchFooter"><button type="button" class="btn primary" id="watchReturnBattle">Return to Battle</button></div>':'')+'</div>');
+  +(battleViewing?'<div class="watchFooter"><button type="button" class="btn primary" id="watchReturnBattle">Return to Battle</button></div>':'')+'<div class="indexDeviceFoot" aria-hidden="true"><span></span>'+indexMenuIcon('paw')+'<span></span></div></div>');
+ updateIndexBackdrop(battleViewing);
+ const watchClose=$('watchClose');if(watchClose)watchClose.onclick=close;
  document.querySelectorAll('[data-watch-tab]').forEach(b=>b.onclick=()=>{
   if(battleViewing||!INDEX_TABS.some(([key])=>key===b.dataset.watchTab))return;
   indexTab=b.dataset.watchTab;renderIndex();
@@ -8881,8 +8923,7 @@ const BATTLE_SCENE_ART={
  route3:'foothills',cave:'cave',town:'town',garden:'town',
  gym:'gym',lab:'laboratory'
 };
-function battleEnvironmentClass(){
- const env=battle?.environment||{area:'route1',terrain:'field',phase:'Day'};
+function battleEnvironmentClass(env=battle?.environment||{area:'route1',terrain:'field',phase:'Day'}){
  const art=BATTLE_SCENE_ART[env.area];
  return 'arena-'+env.area+' terrain-'+env.terrain+' phase-'+env.phase.toLowerCase()
   +(art?' scene-image scene-'+art:'')+(typeof REGIONAL_EXPANSION!=='undefined'&&REGIONAL_EXPANSION[env.area]?' biome-'+REGIONAL_EXPANSION[env.area].biome:'');

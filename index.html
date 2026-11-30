@@ -1506,6 +1506,238 @@ button:focus-visible{outline:2px solid #f6db91;outline-offset:2px}
 /* Blocking overworld dialogue captures taps across the entire world; modals remain separate. */
 #worldDialogueTap{display:none;position:absolute;inset:0;width:100%;height:100%;z-index:12;opacity:0;border:0;padding:0;background:transparent;touch-action:none;cursor:pointer}
 #game.dialogue-active #worldDialogueTap{display:block}
+
+/* v2.24 — five live device themes. Same layouts, data and navigation across finishes. */
+/* v53: Location-aware arenas. Environment is snapshotted at battle start. */
+/* Area defaults deliberately retain the existing classic arena as fallback. */
+#shade .indexScene.combatArena{
+ --sky-top:#8bbcf0;--sky-bottom:#d1ebde;--horizon:#88be9c;
+ --ground-a:#7bbf83;--ground-b:#5f9f6c;
+ background:linear-gradient(to bottom,var(--sky-top) 0%,var(--sky-bottom) 43%,var(--horizon) 48%,var(--ground-a) 69%,var(--ground-b) 100%);
+}
+#shade .indexScene .battleScenery .sceneDetail,
+#shade .indexScene .battleScenery .sceneStructure{position:absolute;pointer-events:none}
+#shade .indexScene.combatArena.arena-village,
+#shade .indexScene.combatArena.arena-route1{
+ --sky-top:#8bb9e9;--sky-bottom:#e3ecdc;--horizon:#96be81;--ground-a:#7db67b;--ground-b:#558e68;
+}
+.arena-village .sceneDetail,.arena-route1 .sceneDetail{bottom:7%;width:42%;height:19%;background:repeating-linear-gradient(105deg,#b9c86e 0 3px,#6c9c50 4px 8px,#80a95d 9px 12px);border-radius:10% 10% 25% 25%;opacity:.8;transform:skewX(-12deg)}
+.arena-village .detailA,.arena-route1 .detailA{left:4%}
+.arena-village .detailB,.arena-route1 .detailB{right:2%;bottom:30%;width:28%;height:10%;opacity:.65}
+.arena-route1.terrain-rice .sceneDetail,.arena-village.terrain-rice .sceneDetail{background:repeating-linear-gradient(105deg,#d9cd78 0 3px,#598b57 4px 9px,#8cb66a 10px 13px);box-shadow:0 8px 3px #7fb4ac77}
+#shade .indexScene.combatArena.arena-route2{
+ --sky-top:#a5ced9;--sky-bottom:#c4e2c3;--horizon:#5d9770;--ground-a:#659d67;--ground-b:#345c43;
+}
+.arena-route2 .sceneryTree{width:6%;height:60%;bottom:35%;background:linear-gradient(90deg,#356f55,#76a670,#2e634b);border-radius:45% 45% 6% 6%;filter:none;opacity:.8}
+.arena-route2 .sceneryTree:after{height:110%;width:20%;left:40%;bottom:-13%;background:#426b44}
+.arena-route2 .treeA{left:8%}.arena-route2 .treeB{left:48%;opacity:.45}.arena-route2 .treeC{right:12%}
+.arena-route2 .sceneDetail{bottom:32%;height:54%;width:2%;border-radius:10px;background:repeating-linear-gradient(0deg,#7fa369 0 15px,#4e8658 16px 18px);box-shadow:10px 0 0 #5a9561,17px 0 0 #356f50}
+.arena-route2 .detailA{left:23%}.arena-route2 .detailB{right:27%;height:64%;opacity:.6}
+#shade .indexScene.combatArena.arena-forest{
+ --sky-top:#628c87;--sky-bottom:#a9ccad;--horizon:#346c56;--ground-a:#447c5c;--ground-b:#234f3d;
+}
+.arena-forest .sceneryTree{opacity:.94;filter:blur(2px);height:62%;width:22%;bottom:32%;background:radial-gradient(ellipse at 40% 25%,#a5c681,#317b51 62%,#1b513b)}
+.arena-forest .sceneDetail{width:100%;height:27%;bottom:18%;background:repeating-linear-gradient(110deg,#286a4377 0 7px,#749e59a0 8px 11px,transparent 12px 20px);opacity:.6}
+.arena-forest .detailA{left:0}.arena-forest .detailB{display:none}
+#shade .indexScene.combatArena.arena-route3{
+ --sky-top:#84a9d2;--sky-bottom:#d3e2e1;--horizon:#839d99;--ground-a:#a4ae87;--ground-b:#727d62;
+}
+.arena-route3 .sceneDetail{width:65%;height:36%;bottom:36%;background:linear-gradient(140deg,transparent 49%,#7a8e89 50% 67%,transparent 68%),linear-gradient(35deg,transparent 40%,#9ea9a5 41% 62%,transparent 63%);opacity:.95}
+.arena-route3 .detailA{left:-7%}.arena-route3 .detailB{right:-7%;transform:scaleX(-1);opacity:.75}
+.arena-route3 .sceneryTree{opacity:.28}
+#shade .indexScene.combatArena.arena-cave{
+ --sky-top:#1b2938;--sky-bottom:#304352;--horizon:#475865;--ground-a:#737b7c;--ground-b:#414853;
+ background:radial-gradient(ellipse at 48% 15%,#5c77867d,transparent 70%),linear-gradient(to bottom,#152431 0%,#344553 45%,#505e66 46%,#777b7c 63%,#404750 100%);
+}
+.arena-cave .sceneryCloud,.arena-cave .sceneryTree{display:none}
+.arena-cave .sceneDetail{bottom:18%;width:21%;height:52%;clip-path:polygon(49% 0,100% 100%,0 100%);background:linear-gradient(105deg,#8fbbbd,#4b7281 50%,#314656);opacity:.82;filter:drop-shadow(0 0 10px #b9e9f066)}
+.arena-cave .detailA{left:6%}.arena-cave .detailB{right:9%;height:40%;width:15%}
+.arena-cave .sceneStructure{inset:0 0 auto;height:30%;background:repeating-linear-gradient(110deg,#0e202f 0 8%,#293b47 9% 16%,#122633 17% 24%);clip-path:polygon(0 0,100% 0,100% 48%,86% 62%,76% 38%,59% 75%,42% 39%,22% 65%,8% 44%,0 58%)}
+#shade .indexScene.combatArena.arena-town{
+ --sky-top:#a7c6e4;--sky-bottom:#e5e3d3;--horizon:#9ab2a0;--ground-a:#b1b9a5;--ground-b:#849c90;
+}
+.arena-town .sceneStructure,.arena-garden .sceneStructure{bottom:38%;left:3%;width:24%;height:32%;background:linear-gradient(#9a775c 0 18%,#ede0c5 19% 90%,#a78661 91%);clip-path:polygon(0 20%,50% 0,100% 20%,100% 100%,0 100%);opacity:.78}
+.arena-town .sceneDetail{bottom:4%;width:100%;height:25%;background:repeating-linear-gradient(95deg,#d5c5a6 0 22px,#b1a58c 23px 25px,#dad2bc 26px 50px);opacity:.58}
+.arena-town .detailA{left:0}.arena-town .detailB{display:none}
+#shade .indexScene.combatArena.arena-garden{
+ --sky-top:#a8c9dc;--sky-bottom:#f0e2d8;--horizon:#91b69a;--ground-a:#82b78b;--ground-b:#588f79;
+}
+.arena-garden .sceneDetail{bottom:13%;width:33%;height:16%;border-radius:50%;background:radial-gradient(ellipse,#86c4c1,#428d93 65%,#6ca88a 70%);box-shadow:0 0 0 6px #afd2a277}
+.arena-garden .detailA{left:4%}.arena-garden .detailB{right:5%;width:20%;bottom:22%}
+.arena-garden .sceneryTree{opacity:.45}
+#shade .indexScene.combatArena.arena-lab,
+#shade .indexScene.combatArena.arena-home,
+#shade .indexScene.combatArena.arena-neighbor,
+#shade .indexScene.combatArena.arena-gym{
+ background:linear-gradient(to bottom,#63798c 0%,#8496a1 57%,#c6b297 58%,#8c806e 100%);
+}
+.arena-lab .sceneryCloud,.arena-lab .sceneryTree,
+.arena-home .sceneryCloud,.arena-home .sceneryTree,
+.arena-neighbor .sceneryCloud,.arena-neighbor .sceneryTree,
+.arena-gym .sceneryCloud,.arena-gym .sceneryTree{display:none}
+.arena-lab .sceneStructure,.arena-home .sceneStructure,.arena-neighbor .sceneStructure,.arena-gym .sceneStructure{
+ top:0;left:6%;width:29%;height:49%;border:9px solid #4c5b67;
+ background:linear-gradient(180deg,#bbd4dc,#91bbba 80%,#c1ddd3);
+ box-shadow:0 8px 0 #526174,inset 0 0 0 3px #cfdbd4;
+}
+.arena-lab .sceneDetail{bottom:27%;height:23%;width:16%;background:linear-gradient(90deg,#6b8b94,#b6d3ca,#60828d);border:5px solid #526c75;border-radius:6px}
+.arena-lab .detailA{left:43%}.arena-lab .detailB{right:6%;width:11%;height:38%;background:linear-gradient(#d3dcd8,#7499a1)}
+#shade .indexScene.combatArena.arena-lab{background:linear-gradient(#7c96a1 0%,#a4b7b7 57%,#cbdad4 58%,#8da8a6 100%)}
+.arena-home .sceneDetail,.arena-neighbor .sceneDetail{bottom:27%;width:31%;height:16%;background:linear-gradient(#8d6044,#b98c61);border:5px solid #614b43;border-radius:5px}
+.arena-home .detailA,.arena-neighbor .detailA{left:44%}
+.arena-home .detailB,.arena-neighbor .detailB{display:none}
+#shade .indexScene.combatArena.arena-home,
+#shade .indexScene.combatArena.arena-neighbor{background:linear-gradient(#ad997e 0%,#d2c2a4 57%,#a27b58 58%,#654b3a 100%)}
+#shade .indexScene.combatArena.arena-gym{background:linear-gradient(#b8cba9 0%,#dce3bf 57%,#90bd84 58%,#628d5e 100%)}
+.arena-gym .sceneStructure{border-color:#59794b;background:linear-gradient(180deg,#d6e9ce,#b4d4a3);box-shadow:0 5px 0 #4e7e4e}
+.arena-gym .sceneDetail{bottom:26%;width:18%;height:36%;background:repeating-linear-gradient(90deg,#397e45 0 12px,#63a35c 13px 18px);border:3px solid #3c793e;border-radius:6px}
+.arena-gym .detailA{left:40%}.arena-gym .detailB{right:6%;height:42%}
+#shade .indexScene.combatArena.terrain-stone:not(.arena-cave):not(.arena-lab):not(.arena-gym):not(.arena-home):not(.arena-neighbor){
+ --ground-a:#a8ad9d;--ground-b:#7e8c83;
+}
+#shade .indexScene.combatArena.terrain-water:not(.arena-cave):not(.arena-lab):not(.arena-gym):not(.arena-home):not(.arena-neighbor){
+ --ground-a:#7fbdba;--ground-b:#448d96;
+}
+#shade .indexScene.combatArena.phase-dusk:not(.arena-lab):not(.arena-home):not(.arena-neighbor):not(.arena-gym){
+ box-shadow:inset 0 0 0 999px #f49c6230,inset 0 -16px 32px #44495d47;
+}
+#shade .indexScene.combatArena.phase-night:not(.arena-lab):not(.arena-home):not(.arena-neighbor):not(.arena-gym):not(.arena-cave){
+ box-shadow:inset 0 0 0 999px #111c485c,inset 0 -20px 40px #081a3d7a;
+}
+#shade .indexScene.combatArena.phase-dawn:not(.arena-lab):not(.arena-home):not(.arena-neighbor):not(.arena-gym){
+ box-shadow:inset 0 0 0 999px #ecb98c22,inset 0 -14px 24px #a3c9b74a;
+}
+#shade .indexScene.combatArena.arena-cave .combatFigure{filter:drop-shadow(0 5px 9px #d6f0f263)}
+
+
+/* v54 — The eight approved cinematic battle paintings. No Pokémon or discarded cave art. */
+/* Keep procedural scenery as a fallback in unillustrated home interiors only. */
+#shade .indexScene.combatArena.scene-image{
+ background-size:cover;
+ background-repeat:no-repeat;
+ background-position:center 54%;
+ background-color:#5c7867;
+}
+#shade .indexScene.combatArena.scene-image .battleScenery{display:none}
+#shade .indexScene.combatArena.scene-image.scene-rice{
+ background-image:url("assets/battle-scenes/rice-fields.svg"),linear-gradient(#9ebfd4,#7caf7a);
+ background-position:center 56%;
+ background-size:113% auto;
+}
+#shade .indexScene.combatArena.scene-image.scene-bamboo{
+ background-image:url("assets/battle-scenes/bamboo-forest.svg"),linear-gradient(#7eab8c,#4b7658);
+ background-position:center 51%;
+ background-size:112% auto;
+}
+#shade .indexScene.combatArena.scene-image.scene-hidden-forest{
+ background-image:url("assets/battle-scenes/hidden-forest.svg"),linear-gradient(#426b53,#263b2f);
+ background-position:center 55%;
+}
+#shade .indexScene.combatArena.scene-image.scene-foothills{
+ background-image:url("assets/battle-scenes/mountain-foothills.svg"),linear-gradient(#b3c6d4,#787e69);
+ background-position:center 54%;
+}
+#shade .indexScene.combatArena.scene-image.scene-cave{
+ /* Specifically the revised cave: natural rock, waterfall; no crystals/lantern posts. */
+ background-image:url("assets/battle-scenes/mountain-cave.svg"),linear-gradient(#6a7374,#252c32);
+ background-position:center 53%;
+}
+#shade .indexScene.combatArena.scene-image.scene-town{
+ background-image:url("assets/battle-scenes/town-garden.svg"),linear-gradient(#bfc6a5,#9d845f);
+ background-position:center 57%;
+}
+#shade .indexScene.combatArena.scene-image.scene-gym{
+ background-image:url("assets/battle-scenes/grass-gym.svg"),linear-gradient(#9bac8b,#5e7957);
+ background-position:center 56%;
+}
+#shade .indexScene.combatArena.scene-image.scene-laboratory{
+ background-image:url("assets/battle-scenes/research-lab.svg"),linear-gradient(#607d98,#263746);
+ background-position:center 51%;
+}
+
+#indexScene{display:none!important}
+#shade.show:has(.watchShell) #indexScene{display:block!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;margin:0!important;border:0!important;border-radius:0!important;pointer-events:none;z-index:0;background-size:cover,cover!important;background-position:center!important}
+#shade.show:has(.watchShell) #indexScene.scene-rice{background-position:center 55%!important}
+#shade.show:has(.watchShell) #indexScene.scene-bamboo{background-position:center 52%!important}
+#shade.show:has(.watchShell) #indexScene::after{content:"";position:absolute;inset:0;background:#06121b45;pointer-events:none}
+#shade.show:has(.watchShell){background:#101f2b;isolation:isolate;display:grid;place-items:center;padding:max(8px,env(safe-area-inset-top)) max(7px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(7px,env(safe-area-inset-left))!important}
+#shade.show:has(.watchShell) .modal{position:relative;z-index:1;width:min(96vw,740px);max-width:100%;max-height:calc(100dvh - 16px);background:transparent!important;border:0!important;border-radius:0!important;padding:7px!important;box-shadow:none!important;overflow:auto;scrollbar-width:thin}
+#shade.show:has(.watchShell) .modalHead{display:none!important}
+#shade.show:has(.battleIndexShell) #modalBody{background:transparent!important;padding:8px 10px!important}
+#shade.show:has(.battleIndexShell) .modal{position:fixed!important}
+#shade .watchShell{
+ --ix-accent:#5ce4ff;--ix-bright:#c8f8ff;--ix-dim:#22718d;--ix-panel:#10283d;--ix-deep:#071521;--ix-raised:#29465b;--ix-metal:#a8b9cc;--ix-metal-dark:#46576d;--ix-metal-light:#e4edf6;--ix-text:#edf8ff;--ix-muted:#b1c7d5;--ix-strap:#1d2939;
+ position:relative;isolation:isolate;min-width:0;max-width:100%;color:var(--ix-text);padding:clamp(10px,2vw,18px);
+ border:clamp(8px,2vw,14px) solid var(--ix-metal);border-radius:clamp(23px,5vw,40px);
+ background:linear-gradient(155deg,var(--ix-raised),var(--ix-deep) 19%,var(--ix-panel) 80%,var(--ix-deep));
+ box-shadow:0 0 0 2px #0a121b,0 0 0 4px var(--ix-metal-dark),inset 0 0 0 2px var(--ix-metal-light),inset 0 0 0 5px #101a25,0 14px 32px #000a;
+}
+#shade .watchShell.index-finish-slate{--ix-accent:#a8e1ff;--ix-bright:#e2f5ff;--ix-dim:#426f9a;--ix-panel:#142536;--ix-deep:#0a1724;--ix-raised:#35475c;--ix-metal:#a9c0d4;--ix-metal-dark:#465b77;--ix-metal-light:#e4f1ff;--ix-strap:#26364a}
+#shade .watchShell.index-finish-jade{--ix-accent:#62f6b0;--ix-bright:#d4ffe9;--ix-dim:#2c906d;--ix-panel:#10392f;--ix-deep:#061b16;--ix-raised:#245849;--ix-metal:#a4cbb7;--ix-metal-dark:#426f5a;--ix-metal-light:#edf1d5;--ix-strap:#184537}
+#shade .watchShell.index-finish-explorer{--ix-accent:#b4ee4f;--ix-bright:#e7ffae;--ix-dim:#648a38;--ix-panel:#243823;--ix-deep:#101e16;--ix-raised:#42563a;--ix-metal:#9ca88b;--ix-metal-dark:#525e48;--ix-metal-light:#e0dfc7;--ix-strap:#3c4830}
+#shade .watchShell.index-finish-industrial{--ix-accent:#ff9e38;--ix-bright:#ffe0aa;--ix-dim:#a65b26;--ix-panel:#292c31;--ix-deep:#15171b;--ix-raised:#45464b;--ix-metal:#aeb1b7;--ix-metal-dark:#4f505a;--ix-metal-light:#e0e3e8;--ix-strap:#24262c;border-radius:22px}
+#shade .watchShell:is(.index-finish-jade,.index-finish-slate,.index-finish-explorer,.index-finish-industrial){border-color:var(--ix-metal);box-shadow:0 0 0 2px #0a121b,0 0 0 4px var(--ix-metal-dark),inset 0 0 0 2px var(--ix-metal-light),inset 0 0 0 5px #101a25,0 14px 32px #000a}
+#shade .watchShell::before{content:"";position:absolute;top:-10px;left:34%;right:34%;height:9px;background:var(--ix-accent);border:2px solid #111d27;border-radius:4px;box-shadow:0 0 12px var(--ix-accent);pointer-events:none}
+#shade .indexDeviceHeader{margin:0 0 8px}
+#shade .indexDeviceStatus{display:grid;grid-template-columns:auto 32px minmax(0,1fr) auto;align-items:center;gap:7px;padding:7px 9px;background:linear-gradient(var(--ix-panel),var(--ix-deep));border:1px solid var(--ix-dim);border-radius:9px;color:var(--ix-bright);font-size:11px;min-height:37px}
+#shade .indexDeviceTime{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:clamp(12px,3vw,17px)}
+#shade .indexDeviceWeather{display:grid;place-items:center;border-left:1px solid var(--ix-dim);border-right:1px solid var(--ix-dim)}
+#shade .indexDeviceWeather svg{width:24px;height:24px}
+#shade .indexDeviceLocation{display:flex;align-items:center;min-width:0;gap:3px;color:var(--ix-text);line-height:1.15;font-weight:600}
+#shade .indexDeviceLocation span{overflow-wrap:anywhere}
+#shade .indexDeviceLocation .indexMenuIcon{width:15px;height:15px;flex:none}
+#shade .indexDeviceBattery{display:grid;justify-items:center;gap:1px;color:var(--ix-accent);font-variant-numeric:tabular-nums}
+#shade .indexBatteryCell{width:23px;height:11px;border:1px solid var(--ix-bright);padding:1px;position:relative;border-radius:2px}
+#shade .indexBatteryCell::after{content:"";position:absolute;right:-4px;top:2px;width:2px;height:5px;background:var(--ix-bright)}
+#shade .indexBatteryCell i{display:block;height:100%;background:var(--ix-accent)}
+#shade .indexDeviceBattery small{font-size:8px;line-height:1}
+#shade .indexDeviceTitle{display:flex;align-items:center;justify-content:center;gap:8px;position:relative;margin:8px 0 10px;padding:9px 26px;background:linear-gradient(90deg,var(--ix-deep),var(--ix-panel),var(--ix-deep));border-block:1px solid var(--ix-dim);color:var(--ix-bright);font-size:clamp(18px,4.5vw,28px);font-weight:850;letter-spacing:.5px;line-height:1.05;text-shadow:0 0 12px var(--ix-dim)}
+#shade .indexMenuIcon{display:block;width:24px;height:24px;color:var(--ix-accent);flex:none}
+#shade .indexDeviceTitle .indexMenuIcon{width:30px;height:30px}
+#shade .indexDeviceClose{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:32px;height:32px;padding:0;font-size:24px;line-height:1;border:1px solid var(--ix-metal);border-radius:7px;background:var(--ix-raised);color:var(--ix-text)}
+#shade .watchShell .watchTabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;overflow:visible;margin:0 0 10px;padding:0}
+#shade .watchShell .watchTabs .watchTab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;min-height:53px;white-space:normal;padding:7px 2px;font-size:clamp(10px,2.4vw,13px);line-height:1.1}
+#shade .watchTab .indexMenuIcon{width:20px;height:20px}
+#shade .watchShell .watchTabs .watchTab span{max-width:100%;overflow-wrap:anywhere}
+#shade .watchShell :is(.watchTab,.watchInnerTab,.watchTypeButton,.btn){border:1px solid var(--ix-metal);border-radius:8px;background:linear-gradient(var(--ix-raised),var(--ix-panel));color:var(--ix-text);box-shadow:inset 0 1px 0 #ffffff25,inset 0 -2px 0 #0005;font-weight:750}
+#shade .watchShell :is(.watchTab,.watchInnerTab,.watchTypeButton).selected,#shade .watchShell .btn.primary{background:linear-gradient(var(--ix-dim),var(--ix-deep));border-color:var(--ix-accent);color:var(--ix-bright);box-shadow:inset 0 0 0 1px var(--ix-bright),0 0 10px color-mix(in srgb,var(--ix-accent) 38%,transparent)}
+#shade .watchShell :is(button,input,select):focus-visible{outline:2px solid var(--ix-accent);outline-offset:2px}
+#shade .watchShell .watchInnerTabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+#shade .watchShell .watchInnerTab{flex:1 1 65px;min-height:37px;font-size:12px}
+#shade .watchShell .watchScreen{background:linear-gradient(145deg,var(--ix-deep),var(--ix-panel));border:1px solid var(--ix-dim);border-radius:13px;padding:clamp(8px,2vw,14px);box-shadow:inset 0 0 0 2px #0004;min-width:0}
+#shade .watchShell :is(.watchSelection,.watchPartyCard,.watchRow,.watchModuleRow,.watchMetrics>div,.watchToolCard,.watchMoveRow,.watchPlayerMoney,.watchEmpty,.watchReadOnly,.speciesTile,.speciesIdentity,.speciesStat,.speciesHabitats,.speciesMiniIcon,.geneticsStats,.fieldBagRow){background:linear-gradient(145deg,var(--ix-panel),var(--ix-deep));border-color:var(--ix-dim);color:var(--ix-text);border-radius:8px}
+#shade .watchShell :is(.watchSectionTitle,.watchEyebrow,.watchRow strong,.watchMetrics strong,.watchPlayerMoney strong,.speciesIdentity h3,.speciesNumber,.speciesStat strong,.speciesArrow,.watchMoveTop span){color:var(--ix-bright)}
+#shade .watchShell :is(.watchSelectionStats,.watchSelection p,.watchSelection small,.watchToolCard p,.watchReadOnly,.watchModuleRow span,.watchMetrics span,.speciesTile small,.speciesResults,.speciesIdentity p,.speciesStat span,.watchMoveStats,.muted){color:var(--ix-muted)}
+#shade .watchShell :is(input,select){background:var(--ix-deep);border-color:var(--ix-dim);color:var(--ix-text)}
+#shade .watchShell .watchMeter{background:var(--ix-deep);border-color:var(--ix-dim)}
+#shade .watchShell .watchMeter>div{background:linear-gradient(90deg,var(--ix-dim),var(--ix-accent))}
+#shade .watchShell .watchClockLayout{grid-template-columns:minmax(0,1.22fr) minmax(0,1fr);gap:15px;align-items:start;margin-top:10px}
+#shade .watchShell .watchClock{width:min(100%,390px);aspect-ratio:1;border:3px solid var(--ix-metal-dark);outline:1px solid var(--ix-dim);border-radius:50%;background:radial-gradient(circle,var(--ix-panel) 0 26%,var(--ix-deep) 27% 37%,var(--ix-dim) 37.5% 38%,var(--ix-deep) 38.5% 52%,var(--ix-panel) 53% 62%,var(--ix-deep) 63%);box-shadow:inset 0 0 0 3px var(--ix-metal),inset 0 0 23px var(--ix-dim);margin:12px auto}
+#shade .watchShell .watchClock::before{inset:11%;width:auto;height:auto;background:none;border:1px solid var(--ix-dim);border-radius:50%;z-index:0;pointer-events:none}
+#shade .watchShell .watchClock::after{inset:22%;width:auto;height:auto;background:none;border:2px dashed var(--ix-dim);border-radius:50%;z-index:0;pointer-events:none}
+#shade .watchShell .watchDialInner{inset:30%;gap:1px;z-index:1;background:radial-gradient(var(--ix-panel),var(--ix-deep));border:2px solid var(--ix-accent);box-shadow:0 0 0 4px var(--ix-metal-dark),0 0 12px var(--ix-dim)}
+#shade .watchShell .watchDialInner .indexMenuIcon{width:clamp(18px,5vw,30px);height:clamp(18px,5vw,30px)}
+#shade .watchShell .watchDialInner strong{font-size:clamp(17px,4vw,29px);color:var(--ix-bright)}
+#shade .watchShell .watchDialInner :is(.watchDialText,small,.watchDialModules){color:var(--ix-muted);font-size:clamp(6px,1.6vw,9px);letter-spacing:.2px}
+#shade .watchShell .watchDialDivider{background:var(--ix-dim);margin:2px}
+#shade .watchShell .watchPosition{z-index:2;width:19%;aspect-ratio:1;min-width:0;padding:2px;gap:0;border-radius:20%;border:2px solid var(--ix-metal);background:linear-gradient(var(--ix-raised),var(--ix-deep));box-shadow:inset 0 0 0 1px var(--ix-metal-dark),0 2px 4px #0008;color:var(--ix-text)}
+#shade .watchShell .watchPosition.isModule{background:linear-gradient(var(--ix-panel),var(--ix-deep));border-color:var(--ix-dim)}
+#shade .watchShell .watchPosition.emptySlot{border-style:dashed;opacity:.66}
+#shade .watchShell .watchPosition.selected{opacity:1;border-style:solid;border-color:var(--ix-accent);background:linear-gradient(var(--ix-dim),var(--ix-deep));box-shadow:inset 0 0 0 1px var(--ix-bright),0 0 9px var(--ix-accent)}
+#shade .watchShell .watchTime{font-size:clamp(8px,2.2vw,12px);line-height:1;color:var(--ix-bright);font-variant-numeric:tabular-nums}
+#shade .watchShell .watchTinyIcon{width:80%;height:70%;min-height:0;display:grid;place-items:center}
+#shade .watchShell .watchTinyIcon .indexMenuIcon{width:90%;height:90%}
+#shade .watchShell .watchTinySprite{object-fit:contain;image-rendering:pixelated;max-width:100%;max-height:100%}
+#shade .watchShell .watchSelection{padding:12px}
+#shade .watchShell .watchFooter{background:var(--ix-deep);border:1px solid var(--ix-dim)}
+#shade .indexDeviceFoot{display:flex;align-items:center;justify-content:center;gap:12px;margin:12px 0 0;color:var(--ix-accent)}
+#shade .indexDeviceFoot span{width:27%;height:4px;background:linear-gradient(90deg,transparent,var(--ix-accent));border-radius:4px}
+#shade .indexDeviceFoot span:last-child{transform:rotate(180deg)}
+#shade .indexDeviceFoot .indexMenuIcon{width:25px;height:25px}
+@media(max-width:580px){#shade .watchShell .watchClockLayout{grid-template-columns:1fr;gap:8px}#shade .watchShell .watchClock{width:min(100%,355px)}#shade .watchShell .watchSelection{padding:9px}}
+@media(max-width:360px){#shade .indexDeviceStatus{gap:4px;padding:5px;font-size:10px}#shade .indexDeviceTitle{font-size:17px}#shade .indexDeviceTitle .indexMenuIcon{width:22px;height:22px}#shade .watchShell .watchTabs .watchTab{font-size:9px}}
+@media(max-height:500px) and (orientation:landscape){#shade .watchShell .watchClock{width:min(100%,300px)}#shade .watchShell .watchTabs .watchTab{min-height:40px;padding:3px}#shade .indexDeviceTitle{padding:4px 26px;margin:5px 0;font-size:19px}}
+
 </style><script>
 // Suppress double-tap zoom on the game UI while preserving single-tap actions.
 document.addEventListener('dblclick',function(event){
@@ -1514,7 +1746,7 @@ document.addEventListener('dblclick',function(event){
 },{passive:false});
 </script>
 </head><body><main class="app">
-<section id="title" class="screen show"><div class="panel intro"><span class="menuCrest" aria-hidden="true"></span><h1>CRITTERS</h1><div class="menuSubtitle">THE BEGINNING</div><p>Explore a Japanese-inspired countryside, meet Critters, and begin your adventure with the Critter Index.</p><div class="menuActions"><button class="btn primary" id="new">New Adventure</button><button class="btn" id="continue" hidden>Continue</button></div><p class="muted" style="font-size:12px">v2.23 · Original game art</p></div></section>
+<section id="title" class="screen show"><div class="panel intro"><span class="menuCrest" aria-hidden="true"></span><h1>CRITTERS</h1><div class="menuSubtitle">THE BEGINNING</div><p>Explore a Japanese-inspired countryside, meet Critters, and begin your adventure with the Critter Index.</p><div class="menuActions"><button class="btn primary" id="new">New Adventure</button><button class="btn" id="continue" hidden>Continue</button></div><p class="muted" style="font-size:12px">v2.24 · Original game art</p></div></section>
 <section id="selection" class="screen"><div class="panel choose"><h2>Choose Your Adventurer</h2><p class="muted">Pick a character, then give them a name.</p><div class="characters"><button class="character selected" data-gender="male"><canvas class="portrait" width="110" height="136" id="malePreview"></canvas><b>Boy</b></button><button class="character" data-gender="female"><canvas class="portrait" width="110" height="136" id="femalePreview"></canvas><b>Girl</b></button></div><div class="name"><label for="playerName">Your name</label><input id="playerName" maxlength="16" placeholder="Enter a name" autocomplete="off"><div id="error" style="color:#f8bdaa"></div><button class="btn primary" id="begin">Begin Adventure</button></div></div></section>
 <section id="game" class="screen" aria-label="Critters game">
   <div class="frame" id="gameFrame">
@@ -1528,5 +1760,5 @@ document.addEventListener('dblclick',function(event){
     </div>
   </div>
 </section>
-<div id="shade" class="shade"><div class="panel modal"><div class="modalHead"><h2 id="modalTitle"></h2><button class="btn" id="close">Close</button></div><div id="modalBody"></div></div></div>
-<div id="worldFade" aria-hidden="true"></div></main><script src="game.js?v=2.23-watch-fade" defer></script></body></html>
+<div id="shade" class="shade"><div id="indexScene" class="indexScene combatArena" aria-hidden="true"><div class="battleScenery" aria-hidden="true"><span class="sceneryCloud cloudA"></span><span class="sceneryCloud cloudB"></span><span class="sceneryTree treeA"></span><span class="sceneryTree treeB"></span><span class="sceneryTree treeC"></span><span class="sceneDetail detailA"></span><span class="sceneDetail detailB"></span><span class="sceneStructure"></span></div></div><div class="panel modal"><div class="modalHead"><h2 id="modalTitle"></h2><button class="btn" id="close">Close</button></div><div id="modalBody"></div></div></div>
+<div id="worldFade" aria-hidden="true"></div></main><script src="game.js?v=2.24-index-themes" defer></script></body></html>

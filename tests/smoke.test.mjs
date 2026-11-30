@@ -2718,3 +2718,25 @@ test('full-screen narrator tap is limited to blocking overworld dialogue',()=>{
  assert.match(game,/classList\.toggle\('dialogue-active',!n\.notice\)/);
  assert.match(game,/classList\.remove\('narrating','dialogue-active'\)/);
 });
+
+test('Index scenery shares battle scene selection and uses suitable parent areas indoors',()=>{
+ const c=extract('function indexBackdropEnvironment(','function updateIndexBackdrop(',{});
+ const base={area:'route1',terrain:'field',phase:'Night'};
+ assert.equal(c.indexBackdropEnvironment(base,'snowTownShop',{snowTownShop:{parent:'snowTown',kind:'shop'}},{snowTown:{biome:'snow'}}).area,'snowTown');
+ assert.equal(c.indexBackdropEnvironment(base,'homesteadHome',{},{}).area,'home');
+ assert.equal(c.indexBackdropEnvironment(base,'homestead',{},{}).area,'village');
+ assert.equal(c.indexBackdropEnvironment(base,'route1',{},{}),base);
+ const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+ assert.match(html,/id="indexScene" class="indexScene combatArena"/);
+ assert.match(game,/node\.className='indexScene combatArena '\+battleEnvironmentClass\(env\)/);
+ for(const id of ['rice','bamboo','hidden-forest','foothills','cave','town','gym','laboratory'])assert.ok(html.includes('#shade .indexScene.combatArena.scene-image.scene-'+id));
+});
+test('all five Index finishes theme the same live tabs, slots and screen',()=>{
+ const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+ for(const id of ['slate','jade','explorer','industrial'])assert.ok(html.includes('.watchShell.index-finish-'+id+'{--ix-accent:'));
+ assert.match(game,/for\(let i=0;i<12;i\+\+\)/);
+ assert.match(game,/const party=s\.party\[i\],module=s\.installed\[i-8\]/);
+ assert.match(game,/indexModuleIcon\(module\)/);
+ assert.match(game,/indexDeviceHeader\(battleViewing\)/);
+ assert.match(game,/updateIndexBackdrop\(battleViewing\)/);
+});

@@ -97,7 +97,19 @@ try{
   await page.waitForFunction(()=>!document.querySelector('#index2').classList.contains('watchMoving'));
   await watch.tap();
   await page.locator('#shade.show').waitFor();
+  await page.locator('.indexDeviceHeader').waitFor();
+  assert.equal(await page.locator('[data-index-slot]').count(),12);
+  assert.equal(await page.locator('[data-watch-tab]').count(),4);
+  assert.ok(await page.locator('#indexScene').evaluate(el=>getComputedStyle(el).display!=='none'));
   await page.screenshot({path:output+'/'+label+'-index.png'});
+  await page.locator('[data-index-section="tools"]').tap();
+  await page.locator('[data-index-style="classic"]').waitFor();
+  for(const key of ['player','encyclopedia','settings','clock']){
+   await page.locator('[data-watch-tab="'+key+'"]').tap();
+   assert.equal(await page.locator('.watchTabs .selected').count(),1);
+  }
+  await page.locator('#watchClose').tap();
+  await page.locator('#shade.show').waitFor({state:'hidden'});
   await context.close();
  }
  assert.deepEqual(errors,[],'Browser errors or failed assets');
