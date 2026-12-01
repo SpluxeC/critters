@@ -58,6 +58,7 @@ window.createCrittersMapEditor=function(api){
  const LAYERS=[['terrain','Terrain'],['elevation','Elevation'],['buildings','Buildings'],['scenery','Scenery / furniture'],['animated','Animated placed assets'],['interactables','Interactables'],['npcs','NPCs'],['encounters','Encounter overlay'],['collision','Collision overlay']];
  const layerState=Object.fromEntries(LAYERS.map(([id])=>[id,{visible:!['encounters','collision'].includes(id),locked:false}]));
  const PREF=STORE+'-layers',JOURNAL=STORE+'-history',CHECKPOINT=STORE+'-checkpoint',HISTORY_BUDGET=600000;
+ const BOOKMARK_STORE=STORE+'-bookmarks',BOOKMARK_LIMIT=100,NAV_LIMIT=30;
  let saveState='Local edits ready',journalWarning='',active=false,area='',camera={x:0,y:0,z:32},tool='pan',selected=null,moveFrom=null,undo=[],redo=[],root,canvas,ctx,filter='',category='All',page=0,placeType='decoration',drag=null,pointers=new Map(),lastDraw=0,dirty=true,session=null,previewImages=[],lastPreview=-Infinity,desktopMedia=null,desktopMode=false,desktopCleanup=null,inputCleanup=null,hoverPoint=null,spacePan=false,previewArt=null,previewArtPath='',contextCell=null,stroke=null,variantItems=[],region=null,regionDrag=null,regionCache=null,clipboard=null,transfer=null,transferPreview=null,revision=0,bookmarks=[],navBack=[],navForward=[],overviewCache=null,overviewLast=-Infinity,overviewDrag=null,overviewSignature='',navFilter='';
  const apiEditor={get active(){return active},get layout(){return data.layout},layerVisible:id=>layerState[id]?.visible!==false,get data(){return data},get nativeData(){return data.areas},enter,exit,tick,areaPatch,patchList,nativeChange,added,applyTilePatch,hasEdits};
  function areaPatch(id,create=false){return data.areas[id]||(create?(data.areas[id]={tiles:{},native:{},added:[]}):{tiles:{},native:{},added:[]})}
@@ -92,13 +93,13 @@ window.createCrittersMapEditor=function(api){
  }
  function change(action,msg){
   const previous=JSON.stringify(data),oldLayout=data.layout;try{action();if(geometryChanged(oldLayout,data.layout)&&!layoutFitsPlayer(data.layout))throw Error('Move the player onto original land before shrinking or restoring world dimensions.')}catch(e){data=JSON.parse(previous);throw e}if(previous===JSON.stringify(data))return;
-  if(geometryChanged(oldLayout,data.layout))clearGeometrySelections();
+  if(geometryChanged(oldLayout,data.layout)){clearGeometrySelections();markStripBookmarks(changedLayoutAreas(oldLayout,data.layout))}
   undo.push({snapshot:previous,label:msg||'Edit',at:Date.now()});if(undo.length>60)undo.shift();redo=[];refresh();const ok=persist();sync();if(ok)status(msg||'Edit saved locally.');
  }
  function history(from,to){
   cancelStroke();cancelTransfer();if(!from.length)return;
   const entry=from[from.length-1];let restored;try{restored=sanitize(JSON.parse(entry.snapshot))}catch(e){status('Invalid history entry.');return}
-  if(geometryChanged(data.layout,restored.layout)){if(!layoutFitsPlayer(restored.layout))return status('Move the player onto original land before undoing world dimensions.');clearGeometrySelections()}
+  if(geometryChanged(data.layout,restored.layout)){if(!layoutFitsPlayer(restored.layout))return status('Move the player onto original land before undoing world dimensions.');clearGeometrySelections();markStripBookmarks(changedLayoutAreas(data.layout,restored.layout))}
   to.push({snapshot:JSON.stringify(data),label:entry.label,at:entry.at});from.pop();data=restored;moveFrom=null;refresh();if(canvas)clampCamera();const ok=persist();sync();if(ok)status('History restored: '+entry.label);
  }
  loadEditorPreferences();loadBookmarks();
@@ -282,7 +283,7 @@ window.createCrittersMapEditor=function(api){
   camera.x=clamp(camera.x,w,vw);camera.y=clamp(camera.y,h,vh);
  }
  function fit(all){resize();const {w,h}=api.size(area);camera.z=all?Math.max(.25,Math.min(96,Math.min(canvas.width/w,canvas.height/h))):32;camera.x=(w-canvas.width/camera.z)/2;camera.y=(h-canvas.height/camera.z)/2;clampCamera();dirty=true;sync()}
- function zoomAt(factor,x,y){const wx=camera.x+x/camera.z,wy=camera.y+y/camera.z;camera.z=Math.max(.25,Math.min(96,camera.z*factor));camera.x=wx-x/camera.z;camera.y=wy-y/camera.z;clampCamera();dirty=true;sync()}
+ function zoomAt(factor,x,y){const wx=camera.x+x/camera.z,wy=camera.y+y/camera.z;camera.z=Math.max(.05,Math.min(96,camera.z*factor));camera.x=wx-x/camera.z;camera.y=wy-y/camera.z;clampCamera();dirty=true;sync()}
  function screenPoint(e){const r=canvas.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top}}
  function cell(p){return {x:Math.floor(camera.x+p.x/camera.z),y:Math.floor(camera.y+p.y/camera.z)}}
  function onDown(e){
@@ -896,6 +897,7 @@ window.createCrittersMapEditor=function(api){
    if(ask&&!confirm(msg+' Apply as one undoable edit?'))return false;
    let anchor=null,oldOrigin=null;if(canvas&&area===WORLD){anchor=api.resolve(Math.floor(camera.x+canvas.width/(2*camera.z)),Math.floor(camera.y+canvas.height/(2*camera.z)));if(anchor)oldOrigin=api.origin(anchor.area)}
    clearGeometrySelections();change(()=>{data=plan.next},'World resize: '+msg);
+   markStripBookmarks(plan.band.areas);
    if(anchor&&oldOrigin){const now=api.origin(anchor.area);camera.x+=now.x-oldOrigin.x;camera.y+=now.y-oldOrigin.y}
    if(canvas)clampCamera();dirty=true;sync();return true;
   }catch(e){status('Resize failed: '+e.message);return false}
@@ -930,14 +932,15 @@ window.createCrittersMapEditor=function(api){
  }
  // Navigation preferences are local to the editor, not adventure or map
  // patch data. Area-local anchors keep bookmarks stable when other bands grow.
- const BOOKMARK_STORE=STORE+'-bookmarks',BOOKMARK_LIMIT=100,NAV_LIMIT=30;
  function validBookmark(b){
-  return !!b&&typeof b.id==='string'&&/^bm-[a-z0-9-]+$/.test(b.id)&&typeof b.name==='string'&&b.name.trim()&&b.name.length<=64&&areaNames.has(b.area)&&Number.isFinite(b.x)&&Number.isFinite(b.y)&&b.x>=0&&b.y>=0&&b.x<10000&&b.y<10000&&Number.isFinite(b.z)&&b.z>=.25&&b.z<=96;
+  return !!b&&typeof b.id==='string'&&/^bm-[a-z0-9-]+$/.test(b.id)&&typeof b.name==='string'&&b.name.trim()&&b.name.length<=64&&areaNames.has(b.area)&&Number.isFinite(b.x)&&Number.isFinite(b.y)&&b.x>=0&&b.y>=0&&b.x<10000&&b.y<10000&&Number.isFinite(b.z)&&b.z>=.05&&b.z<=96;
  }
  function loadBookmarks(){
   try{const raw=JSON.parse(localStorage.getItem(BOOKMARK_STORE)||'[]');if(Array.isArray(raw)){const ids=new Set();bookmarks=raw.filter(b=>validBookmark(b)&&!ids.has(b.id)&&ids.add(b.id)).slice(0,BOOKMARK_LIMIT)}}catch{}
  }
- function saveBookmarks(){try{localStorage.setItem(BOOKMARK_STORE,JSON.stringify(bookmarks));return true}catch{status('Bookmarks could not be saved in browser storage; retained for this session.');return false}}
+ function changedLayoutAreas(before,after){if(!api.sizeForLayout)return [];return [...areaNames].filter(id=>{const a=api.sizeForLayout(id,before),b=api.sizeForLayout(id,after);return a.w!==b.w||a.h!==b.h})}
+ function markStripBookmarks(affected){let changed=false;for(const b of bookmarks){if(affected&&!affected.includes(b.area))continue;const base=api.sizeForLayout?.(b.area,api.layoutBase?.())||api.size(b.area);if((b.x>=base.w||b.y>=base.h)&&!b.stripReview){b.stripReview=true;changed=true}}if(changed)saveBookmarks()}
+ function saveBookmarks(){overviewSignature='';try{localStorage.setItem(BOOKMARK_STORE,JSON.stringify(bookmarks));return true}catch{status('Bookmarks could not be saved in browser storage; retained for this session.');return false}}
  function localAnchor(view,x,y,z){
   if(view===WORLD){const q=api.resolve(Math.floor(x),Math.floor(y));if(!q)return null;const o=api.origin(q.area);return {area:q.area,x:x-o.x,y:y-o.y,z,world:true}}
   if(!areaNames.has(view))return null;const b=api.size(view);return {area:view,x:Math.max(0,Math.min(b.w-.01,x)),y:Math.max(0,Math.min(b.h-.01,y)),z,world:false}
@@ -947,7 +950,7 @@ window.createCrittersMapEditor=function(api){
   if(!areaNames.has(b.area))return 'missing';
   const size=api.size(b.area);if(b.x>=size.w||b.y>=size.h)return 'outside';
   const base=api.sizeForLayout?.(b.area,api.layoutBase?.())||size;
-  if((b.x>=base.w||b.y>=base.h)&&(b.w!==size.w||b.h!==size.h))return 'review';
+  if((b.x>=base.w||b.y>=base.h)&&(b.w!==size.w||b.h!==size.h||b.stripReview))return 'review';
   return 'ready';
  }
  function addBookmark(name,anchor=currentAnchor()){
@@ -972,7 +975,7 @@ window.createCrittersMapEditor=function(api){
   if(stroke||regionDrag){status('Finish or cancel the current edit before navigating.');return false}
   if(record){pushNavigation(navBack,navState());navForward=[]}
   if(view!==area){cancelStroke();cancelRegionDrag();cancelTransfer();region=null;regionCache=null;moveFrom=null;hoverPoint=null;dismissContext();area=view;el('meArea').value=area}
-  camera.z=Math.max(.25,Math.min(96,z));camera.x=x-canvas.width/(2*camera.z);camera.y=y-canvas.height/(2*camera.z);clampCamera();
+  camera.z=Math.max(.05,Math.min(96,z));camera.x=x-canvas.width/(2*camera.z);camera.y=y-canvas.height/(2*camera.z);clampCamera();
   if(api.layoutBand?.(view,'x')&&el('meResizeArea'))el('meResizeArea').value=view;
   dirty=true;sync();if(!overviewDrag)canvas.focus({preventScroll:true});return true;
  }
