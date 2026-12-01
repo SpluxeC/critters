@@ -1796,6 +1796,17 @@ html:has(#crittersMapEditor),body:has(#crittersMapEditor){touch-action:auto!impo
 @media(max-width:700px) and (orientation:portrait){#crittersMapEditor .meSidebar{width:100%;height:auto;max-height:32%;display:flex;flex-direction:column}#crittersMapEditor .meSidebar.meCollapsed{display:none}#crittersMapEditor .meOptions{grid-template-columns:1fr 1fr}#crittersMapEditor .meBrowser .meLibrary{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}}
 @media(max-height:450px) and (orientation:landscape){#crittersMapEditor .meBrowser{gap:4px;padding:5px 8px}#crittersMapEditor .meBrowser .meAsset img{height:70px}#crittersMapEditor .meBrowser .meAsset{min-height:98px}}
 
+
+/* Live artwork previews for grouped animation presets. */
+#crittersMapEditor .meAnimatedPreview{position:relative;display:flex;justify-content:center;align-items:center;width:100%;height:80px;overflow:hidden;background:#1d3028;border-radius:3px}
+#crittersMapEditor .meAnimatedPreview img{background:transparent;object-fit:contain;transform-origin:50% 95%}
+#crittersMapEditor .meAnim-sway img{animation:meAssetSway 2.6s ease-in-out infinite alternate}
+@keyframes meAssetSway{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+#crittersMapEditor .meAnim-water:after{content:'';position:absolute;inset:12% 10%;background:repeating-linear-gradient(165deg,transparent 0 13px,#d8f8f363 14px 15px,transparent 16px 29px);background-size:150% 150%;animation:meWaterPreview 2s linear infinite;pointer-events:none;opacity:.6}
+@keyframes meWaterPreview{from{background-position:0 0}to{background-position:100% 100%}}
+@media(prefers-reduced-motion:reduce){#crittersMapEditor .meAnimatedPreview img,#crittersMapEditor .meAnim-water:after{animation:none}}
+@media(max-height:450px) and (orientation:landscape){#crittersMapEditor .meAnimatedPreview{height:70px}}
+
 </style><script>
 // Suppress double-tap zoom on the game UI while preserving single-tap actions.
 document.addEventListener('dblclick',function(event){
@@ -1804,7 +1815,7 @@ document.addEventListener('dblclick',function(event){
 },{passive:false});
 </script>
 </head><body><main class="app">
-<section id="title" class="screen show"><div class="panel intro"><span class="menuCrest" aria-hidden="true"></span><h1>CRITTERS</h1><div class="menuSubtitle">THE BEGINNING</div><p>Explore a Japanese-inspired countryside, meet Critters, and begin your adventure with the Critter Index.</p><div class="menuActions"><button class="btn primary" id="new">New Adventure</button><button class="btn" id="continue" hidden>Continue</button></div><p class="muted" style="font-size:12px">v2.35 · Terrain editor</p></div></section>
+<section id="title" class="screen show"><div class="panel intro"><span class="menuCrest" aria-hidden="true"></span><h1>CRITTERS</h1><div class="menuSubtitle">THE BEGINNING</div><p>Explore a Japanese-inspired countryside, meet Critters, and begin your adventure with the Critter Index.</p><div class="menuActions"><button class="btn primary" id="new">New Adventure</button><button class="btn" id="continue" hidden>Continue</button></div><p class="muted" style="font-size:12px">v2.36 · Animated assets</p></div></section>
 <section id="selection" class="screen"><div class="panel choose"><h2>Choose Your Adventurer</h2><p class="muted">Pick a character, then give them a name.</p><div class="characters"><button class="character selected" data-gender="male"><canvas class="portrait" width="110" height="136" id="malePreview"></canvas><b>Boy</b></button><button class="character" data-gender="female"><canvas class="portrait" width="110" height="136" id="femalePreview"></canvas><b>Girl</b></button></div><div class="name"><label for="playerName">Your name</label><input id="playerName" maxlength="16" placeholder="Enter a name" autocomplete="off"><div id="error" style="color:#f8bdaa"></div><button class="btn primary" id="begin">Begin Adventure</button></div></div></section>
 <section id="game" class="screen" aria-label="Critters game">
   <div class="frame" id="gameFrame">
@@ -1819,4 +1830,4 @@ document.addEventListener('dblclick',function(event){
   </div>
 </section>
 <div id="shade" class="shade"><div id="indexScene" class="indexScene combatArena" aria-hidden="true"><div class="battleScenery" aria-hidden="true"><span class="sceneryCloud cloudA"></span><span class="sceneryCloud cloudB"></span><span class="sceneryTree treeA"></span><span class="sceneryTree treeB"></span><span class="sceneryTree treeC"></span><span class="sceneDetail detailA"></span><span class="sceneDetail detailB"></span><span class="sceneStructure"></span></div></div><div class="panel modal"><div class="modalHead"><h2 id="modalTitle"></h2><button class="btn" id="close">Close</button></div><div id="modalBody"></div></div></div>
-<div id="worldFade" aria-hidden="true"></div></main><script src="data/map-editor-assets.js?v=2.35" defer></script><script src="map-editor.js?v=2.35" defer></script><script src="game.js?v=2.35-terrain-editor" defer></script></body></html>
+<div id="worldFade" aria-hidden="true"></div></main><script src="data/map-editor-assets.js?v=2.36" defer></script><script src="map-editor.js?v=2.36" defer></script><script src="game.js?v=2.36-animated-assets" defer></script></body></html>
