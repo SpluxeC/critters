@@ -43,7 +43,7 @@ window.createCrittersMapEditor=function(api){
  const LAYERS=[['terrain','Terrain'],['elevation','Elevation'],['buildings','Buildings'],['scenery','Scenery / furniture'],['animated','Animated placed assets'],['interactables','Interactables'],['npcs','NPCs'],['encounters','Encounter overlay'],['collision','Collision overlay']];
  const layerState=Object.fromEntries(LAYERS.map(([id])=>[id,{visible:!['encounters','collision'].includes(id),locked:false}]));
  const PREF=STORE+'-layers',JOURNAL=STORE+'-history',CHECKPOINT=STORE+'-checkpoint',HISTORY_BUDGET=600000;
- let saveState='Local edits ready',journalWarning='',active=false,area='',camera={x:0,y:0,z:32},tool='pan',selected=null,moveFrom=null,undo=[],redo=[],root,canvas,ctx,filter='',category='All',page=0,placeType='decoration',drag=null,pointers=new Map(),lastDraw=0,dirty=true,session=null,previewImages=[],lastPreview=-Infinity,desktopMedia=null,desktopMode=false,desktopCleanup=null,inputCleanup=null,hoverPoint=null,spacePan=false,previewArt=null,previewArtPath='',contextCell=null,stroke=null,variantItems=[];
+ let saveState='Local edits ready',journalWarning='',active=false,area='',camera={x:0,y:0,z:32},tool='pan',selected=null,moveFrom=null,undo=[],redo=[],root,canvas,ctx,filter='',category='All',page=0,placeType='decoration',drag=null,pointers=new Map(),lastDraw=0,dirty=true,session=null,previewImages=[],lastPreview=-Infinity,desktopMedia=null,desktopMode=false,desktopCleanup=null,inputCleanup=null,hoverPoint=null,spacePan=false,previewArt=null,previewArtPath='',contextCell=null,stroke=null,variantItems=[],region=null,regionDrag=null,regionCache=null;
  const apiEditor={get active(){return active},layerVisible:id=>layerState[id]?.visible!==false,get data(){return data},get nativeData(){return data.areas},enter,exit,tick,areaPatch,patchList,nativeChange,added,applyTilePatch,hasEdits};
  function areaPatch(id,create=false){return data.areas[id]||(create?(data.areas[id]={tiles:{},native:{},added:[]}):{tiles:{},native:{},added:[]})}
  function hasEdits(id){const p=data.areas[id];return !!p&&(Object.keys(p.tiles).length||Object.keys(p.native).length||p.added.length)}
@@ -53,7 +53,7 @@ window.createCrittersMapEditor=function(api){
  function applyTilePatch(id,tiles){for(const [k,v] of Object.entries(areaPatch(id).tiles)){const [x,y]=k.split(',').map(Number);if(tiles[y]&&x<tiles[y].length)tiles[y][x]=v}}
  function el(id){return root?.querySelector('#'+id)}
  function status(text){if(root)el('meStatus').textContent=text}
- function refresh(){api.refresh();dirty=true}
+ function refresh(){api.refresh();regionCache=null;dirty=true}
  function checksum(v){let h=2166136261;for(let i=0;i<v.length;i++)h=Math.imul(h^v.charCodeAt(i),16777619);return (h>>>0).toString(36)+':'+v.length}
  function loadEditorPreferences(){
   try{const prefs=JSON.parse(localStorage.getItem(PREF)||'null');for(const [id] of LAYERS){if(typeof prefs?.[id]?.visible==='boolean')layerState[id].visible=prefs[id].visible;if(typeof prefs?.[id]?.locked==='boolean'&&!['collision','encounters'].includes(id))layerState[id].locked=prefs[id].locked}}catch{}
@@ -112,7 +112,7 @@ window.createCrittersMapEditor=function(api){
  function setupLayers(){
   const panel=document.createElement('section');panel.className='meLayerPanel';panel.innerHTML='<details open><summary>Layers</summary><div id="meLayerRows"></div><button id="meShowAll" type="button">Show all</button> <button id="meUnlockAll" type="button">Unlock all</button></details><details><summary>Editing history</summary><small id="meHistoryCount"></small><ol id="meHistoryList"></ol><small id="meSaveState" role="status"></small><div><button id="meCheckpoint" type="button">Save checkpoint</button> <button id="meRestoreCheckpoint" type="button">Restore checkpoint</button></div></details>';el('meSidebar').append(panel);
   const style=document.createElement('style');style.textContent='#crittersMapEditor .meLayerPanel{display:grid;gap:8px;border-top:1px solid #628775;padding-top:8px}#crittersMapEditor .meLayerPanel details{padding:5px;background:#1a322a;border-radius:5px}#crittersMapEditor .meLayerPanel summary{cursor:pointer;font-weight:700;margin-bottom:5px}#crittersMapEditor .meLayerRow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:4px;padding:3px 0;font-size:11px}#crittersMapEditor .meLayerRow button{font-size:10px;min-height:26px;padding:3px 5px}#crittersMapEditor #meHistoryList{padding-left:18px;font-size:11px;overflow-wrap:anywhere}#crittersMapEditor #meSaveState{display:block;margin:5px 0}';root.append(style);
-  const redraw=()=>{cancelStroke();moveFrom=null;savePreferences();dirty=true;renderRows();syncHistory()};
+  const redraw=()=>{cancelStroke();cancelRegionDrag();moveFrom=null;regionCache=null;savePreferences();dirty=true;renderRows();syncHistory();syncRegion()};
   function renderRows(){
    const rows=el('meLayerRows');rows.replaceChildren();
    for(const [id,label] of LAYERS){
@@ -128,16 +128,16 @@ window.createCrittersMapEditor=function(api){
   el('meRestoreCheckpoint').onclick=()=>{if(anyLocked())return status('Unlock layers before restoring a whole-world checkpoint.');try{const raw=localStorage.getItem(CHECKPOINT);if(!raw)return status('No checkpoint saved.');const next=sanitize(JSON.parse(raw));if(confirm('Restore the saved checkpoint? This replaces current edits and can be undone.'))change(()=>{data=next},'Checkpoint restored.')}catch(e){status('Checkpoint unavailable: '+e.message)}};
   renderRows();syncHistory();
  }
- function selectTool(t){cancelStroke();tool=t;moveFrom=null;sync();dirty=true;updateCursor();status(t==='move'?'Tap an object or tile, then its destination.':t==='swap'?'Select an asset or tile, then tap what you want to replace.':t==='delete'?'Tap an object or tile to delete.':t==='pick'?'Tap a tile or object to sample its appearance.':t==='place'?'Click or drag to paint. Middle mouse or Space+drag pans.':'Drag to pan. Pinch or scroll to zoom.')}
- function choose(item){cancelStroke();selected=item;moveFrom=null;const a=animations.get(item.animation);if(a&&tool!=='swap'){placeType=a.defaultType;el('meType').value=placeType;el('meW').value=String(a.w);el('meH').value=String(a.h);}if(item.kind==='art'&&/\/npc-[^/]+\.png$/.test(item.art)){placeType='npc';el('meType').value=placeType}if(tool!=='swap')tool='place';sync();renderLibrary();closeBrowser();dirty=true;status('Selected: '+item.label+' — click or drag to paint.')}
- function clearSelection(){cancelStroke();selected=null;moveFrom=null;tool='pan';sync();renderLibrary();dirty=true;status('Selection cleared.')}
+ function selectTool(t){cancelStroke();cancelRegionDrag();tool=t;moveFrom=null;sync();dirty=true;updateCursor();status(t==='region'?'Drag a rectangle to select a region. Use the Region panel for bulk edits.':t==='move'?'Tap an object or tile, then its destination.':t==='swap'?'Select an asset or tile, then tap what you want to replace.':t==='delete'?'Tap an object or tile to delete.':t==='pick'?'Tap a tile or object to sample its appearance.':t==='place'?'Click or drag to paint. Middle mouse or Space+drag pans.':'Drag to pan. Pinch or scroll to zoom.')}
+ function choose(item){cancelStroke();selected=item;moveFrom=null;const a=animations.get(item.animation);if(a&&tool!=='swap'){placeType=a.defaultType;el('meType').value=placeType;el('meW').value=String(a.w);el('meH').value=String(a.h);}if(item.kind==='art'&&/\/npc-[^/]+\.png$/.test(item.art)){placeType='npc';el('meType').value=placeType}if(tool!=='swap'&&tool!=='region')tool='place';sync();renderLibrary();closeBrowser();dirty=true;status('Selected: '+item.label+(tool==='region'?' — available for bulk edits.':' — click or drag to paint.'))}
+ function clearSelection(){cancelStroke();cancelRegionDrag();region=null;regionCache=null;selected=null;moveFrom=null;tool='pan';sync();renderLibrary();dirty=true;status('Selection cleared.')}
  function sync(){
   if(!root)return;
   root.querySelectorAll('[data-me-tool]').forEach(b=>{b.classList.toggle('active',b.dataset.meTool===tool);b.setAttribute('aria-pressed',String(b.dataset.meTool===tool))});
   el('meSelected').textContent=selected?'Selected: '+selected.label:'No asset selected';
   el('meUndo').disabled=!undo.length;el('meRedo').disabled=!redo.length;
   el('meZoomText').textContent=(camera.z<1?camera.z.toFixed(2):Math.round(camera.z))+' px/tile';
-  updateCursor();syncBrush();syncHistory();
+  updateCursor();syncBrush();syncHistory();syncRegion();
   el('meAreaName').textContent=(area===WORLD?'Entire overworld':area)+' · '+api.size(area).w+' × '+api.size(area).h;
  }
  function renderLibrary(){
@@ -231,11 +231,11 @@ window.createCrittersMapEditor=function(api){
   desktopCleanup=()=>{desktopMedia?.removeEventListener('change',layout);document.removeEventListener('fullscreenchange',fullscreenChanged);if(document.fullscreenElement===root)document.exitFullscreen().catch(()=>{});desktopMode=false;desktopMedia=null;desktopCleanup=null};
  }
  function buildUI(){
-  root=document.createElement('section');root.id='crittersMapEditor';root.setAttribute('aria-label','Temporary map editor');root.innerHTML='<header class="meHeader"><strong>MAP EDITOR <small>DEV</small></strong><select id="meArea" aria-label="Map area"></select><button id="meUndo">Undo</button><button id="meRedo">Redo</button><button id="meExport">Export JSON</button><button id="meImport">Import</button><input id="meFile" type="file" accept=".json,application/json" hidden><button id="meExit" class="meExit">Exit editor</button></header><div class="meBody"><div class="meView"><canvas id="meCanvas" tabindex="0" aria-label="Editable map"></canvas><div class="meMapControls"><button id="meMinus" aria-label="Zoom out">−</button><span id="meZoomText"></span><button id="mePlus" aria-label="Zoom in">+</button><button id="meFit">Fit</button><label><input id="meGrid" type="checkbox" checked> Grid</label><button id="meLibraryToggle">Tools</button><button id="meBrowse">Browse assets</button></div><div class="meCoords" id="meCoords"></div></div><aside class="meSidebar" id="meSidebar"><div class="meTools"><button data-me-tool="pan">Pan</button><button data-me-tool="place">Place</button><button data-me-tool="delete">Delete</button><button data-me-tool="move">Move</button><button data-me-tool="swap">Swap</button><button data-me-tool="pick">Pick</button></div><div class="meSelected"><span id="meSelected"></span><button id="meClear">Clear</button></div><div class="meOptions"><label>Brush shape <select id="meShape"><option value="square">Square / single tile</option><option value="circle">Circle</option><option value="line">Line</option><option value="rect">Rectangle fill</option><option value="bucket">Bucket fill</option></select></label><label>Brush size <select id="meBrush"><option value="1">1 × 1</option><option value="3">3 × 3</option><option value="5">5 × 5</option><option value="7">7 × 7</option><option value="9">9 × 9</option><option value="11">11 × 11</option><option value="13">13 × 13</option><option value="15">15 × 15</option><option value="17">17 × 17</option><option value="19">19 × 19</option><option value="21">21 × 21</option><option value="23">23 × 23</option><option value="25">25 × 25</option><option value="27">27 × 27</option><option value="29">29 × 29</option><option value="31">31 × 31</option></select></label><label>Paint mode <select id="mePaintMode"><option value="normal">Paint / place</option><option value="replace">Replace matching terrain</option><option value="erase">Erase terrain</option></select></label><label id="meSpacingLabel">Asset spacing <input id="meSpacing" type="number" min="1" max="32" value="1" aria-label="Minimum spacing in tiles"></label><div id="meVariantControls"><label><input id="meRandom" type="checkbox"> Random asset palette</label><button id="meVariantAdd" type="button">Add selected asset</button><button id="meVariantClear" type="button">Clear palette</button><small id="meVariantCount"></small></div><label>Place as <select id="meType"><option value="decoration">Scenery (walkable)</option><option value="solid">Solid object</option><option value="sign">Interactable / sign</option><option value="chest">Supply chest (Potion)</option><option value="npc">NPC (dialogue)</option></select></label><label>Size <input id="meW" type="number" value="1" min="1" max="16" aria-label="Width in tiles"> × <input id="meH" type="number" value="1" min="1" max="16" aria-label="Height in tiles"></label><label>Dialogue <input id="meText" maxlength="400" placeholder="Optional interaction text"></label></div><button id="meBrowseSide" class="meBrowsePrimary">Browse asset library</button></aside></div><section id="meBrowser" class="meBrowser" hidden aria-label="Asset library"><div class="meBrowserHead"><strong>MASTER ASSET LIBRARY</strong><button id="meBrowserClose">Back to map</button></div><div class="meFilters"><input id="meSearch" placeholder="Search all assets" aria-label="Search asset library"><select id="meCategory" aria-label="Asset category"></select></div><div class="mePager"><button id="mePrev">‹</button><span id="mePage"></span><button id="meNext">›</button></div><div class="meLibrary" id="meLibrary"></div></section><footer><span id="meAreaName"></span><span id="meStatus" role="status"></span><button id="meReset">Reset area</button></footer>';
+  root=document.createElement('section');root.id='crittersMapEditor';root.setAttribute('aria-label','Temporary map editor');root.innerHTML='<header class="meHeader"><strong>MAP EDITOR <small>DEV</small></strong><select id="meArea" aria-label="Map area"></select><button id="meUndo">Undo</button><button id="meRedo">Redo</button><button id="meExport">Export JSON</button><button id="meImport">Import</button><input id="meFile" type="file" accept=".json,application/json" hidden><button id="meExit" class="meExit">Exit editor</button></header><div class="meBody"><div class="meView"><canvas id="meCanvas" tabindex="0" aria-label="Editable map"></canvas><div class="meMapControls"><button id="meMinus" aria-label="Zoom out">−</button><span id="meZoomText"></span><button id="mePlus" aria-label="Zoom in">+</button><button id="meFit">Fit</button><label><input id="meGrid" type="checkbox" checked> Grid</label><button id="meLibraryToggle">Tools</button><button id="meBrowse">Browse assets</button></div><div class="meCoords" id="meCoords"></div></div><aside class="meSidebar" id="meSidebar"><div class="meTools"><button data-me-tool="pan">Pan</button><button data-me-tool="place">Place</button><button data-me-tool="delete">Delete</button><button data-me-tool="move">Move</button><button data-me-tool="swap">Swap</button><button data-me-tool="pick">Pick</button><button data-me-tool="region">Region</button></div><div class="meSelected"><span id="meSelected"></span><button id="meClear">Clear</button></div><div class="meOptions"><label>Brush shape <select id="meShape"><option value="square">Square / single tile</option><option value="circle">Circle</option><option value="line">Line</option><option value="rect">Rectangle fill</option><option value="bucket">Bucket fill</option></select></label><label>Brush size <select id="meBrush"><option value="1">1 × 1</option><option value="3">3 × 3</option><option value="5">5 × 5</option><option value="7">7 × 7</option><option value="9">9 × 9</option><option value="11">11 × 11</option><option value="13">13 × 13</option><option value="15">15 × 15</option><option value="17">17 × 17</option><option value="19">19 × 19</option><option value="21">21 × 21</option><option value="23">23 × 23</option><option value="25">25 × 25</option><option value="27">27 × 27</option><option value="29">29 × 29</option><option value="31">31 × 31</option></select></label><label>Paint mode <select id="mePaintMode"><option value="normal">Paint / place</option><option value="replace">Replace matching terrain</option><option value="erase">Erase terrain</option></select></label><label id="meSpacingLabel">Asset spacing <input id="meSpacing" type="number" min="1" max="32" value="1" aria-label="Minimum spacing in tiles"></label><div id="meVariantControls"><label><input id="meRandom" type="checkbox"> Random asset palette</label><button id="meVariantAdd" type="button">Add selected asset</button><button id="meVariantClear" type="button">Clear palette</button><small id="meVariantCount"></small></div><label>Place as <select id="meType"><option value="decoration">Scenery (walkable)</option><option value="solid">Solid object</option><option value="sign">Interactable / sign</option><option value="chest">Supply chest (Potion)</option><option value="npc">NPC (dialogue)</option></select></label><label>Size <input id="meW" type="number" value="1" min="1" max="16" aria-label="Width in tiles"> × <input id="meH" type="number" value="1" min="1" max="16" aria-label="Height in tiles"></label><label>Dialogue <input id="meText" maxlength="400" placeholder="Optional interaction text"></label></div><button id="meBrowseSide" class="meBrowsePrimary">Browse asset library</button></aside></div><section id="meBrowser" class="meBrowser" hidden aria-label="Asset library"><div class="meBrowserHead"><strong>MASTER ASSET LIBRARY</strong><button id="meBrowserClose">Back to map</button></div><div class="meFilters"><input id="meSearch" placeholder="Search all assets" aria-label="Search asset library"><select id="meCategory" aria-label="Asset category"></select></div><div class="mePager"><button id="mePrev">‹</button><span id="mePage"></span><button id="meNext">›</button></div><div class="meLibrary" id="meLibrary"></div></section><footer><span id="meAreaName"></span><span id="meStatus" role="status"></span><button id="meReset">Reset area</button></footer>';
   document.body.append(root);canvas=el('meCanvas');ctx=canvas.getContext('2d');
   for(const a of api.areas()){const opt=document.createElement('option');opt.value=a.id;opt.textContent=a.label;el('meArea').append(opt)}
   for(const c of ['All','Animated Assets','Tiles','Elevation tiles',...new Set(artItems.map(o=>o.category))]){const opt=document.createElement('option');opt.value=c;opt.textContent=c;el('meCategory').append(opt)}
-  el('meArea').onchange=()=>{cancelStroke();area=el('meArea').value;moveFrom=null;hoverPoint=null;dismissContext();fit(false);dirty=true;sync()};
+  el('meArea').onchange=()=>{cancelStroke();cancelRegionDrag();region=null;regionCache=null;area=el('meArea').value;moveFrom=null;hoverPoint=null;dismissContext();fit(false);dirty=true;sync()};
   root.querySelectorAll('[data-me-tool]').forEach(b=>b.onclick=()=>selectTool(b.dataset.meTool));
   el('meUndo').onclick=()=>history(undo,redo);el('meRedo').onclick=()=>history(redo,undo);
   el('meClear').onclick=clearSelection;el('meExit').onclick=exit;
@@ -254,10 +254,10 @@ window.createCrittersMapEditor=function(api){
   el('meFit').onclick=()=>fit(true);el('meGrid').onchange=()=>{dirty=true};
   el('meLibraryToggle').onclick=()=>{el('meSidebar').classList.toggle('meCollapsed');dirty=true};el('meBrowse').onclick=openBrowser;el('meBrowseSide').onclick=openBrowser;el('meBrowserClose').onclick=()=>closeBrowser(true);
   canvas.addEventListener('pointerdown',onDown);canvas.addEventListener('pointermove',onMove);canvas.addEventListener('pointerup',onUp);
-  canvas.addEventListener('pointercancel',()=>{cancelStroke();pointers.clear();drag=null});canvas.addEventListener('lostpointercapture',e=>{pointers.delete(e.pointerId);if(!pointers.size){cancelStroke();drag=null}});
-  canvas.addEventListener('wheel',e=>{e.preventDefault();if(stroke)return;const p=screenPoint(e);zoomAt(e.deltaY<0?1.15:1/1.15,p.x,p.y)},{passive:false});
+  canvas.addEventListener('pointercancel',()=>{cancelStroke();cancelRegionDrag();pointers.clear();drag=null});canvas.addEventListener('lostpointercapture',e=>{pointers.delete(e.pointerId);if(!pointers.size){cancelStroke();cancelRegionDrag();drag=null}});
+  canvas.addEventListener('wheel',e=>{e.preventDefault();if(stroke||regionDrag)return;const p=screenPoint(e);zoomAt(e.deltaY<0?1.15:1/1.15,p.x,p.y)},{passive:false});
   root.addEventListener('keydown',onEditorKey);
-  setupDesktop();setupDesktopInput();setupLayers();
+  setupDesktop();setupDesktopInput();setupLayers();setupRegion();
  }
  function resize(){const r=canvas.getBoundingClientRect(),w=Math.max(1,Math.round(r.width)),h=Math.max(1,Math.round(r.height));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;dirty=true;clampCamera()}}
  function clampCamera(){const {w,h}=api.size(area),vw=canvas.width/camera.z,vh=canvas.height/camera.z;
@@ -273,30 +273,32 @@ window.createCrittersMapEditor=function(api){
   if(e.button!==undefined&&e.button!==0&&!middle)return;
   dismissContext();e.preventDefault();canvas.focus({preventScroll:true});canvas.setPointerCapture(e.pointerId);
   const p=screenPoint(e);pointers.set(e.pointerId,p);
-  if(pointers.size===1){drag={start:p,last:p,moved:false,panOnly:middle||(mouse&&spacePan)};if(mouse&&!drag.panOnly&&tool==='place'&&brushReady()){startStroke(cell(p));if(!stroke)drag.moved=true;}}
-  else if(drag){cancelStroke();drag.moved=true;}
+  if(pointers.size===1){drag={start:p,last:p,moved:false,panOnly:middle||(mouse&&spacePan)};if(!drag.panOnly&&tool==='region'){beginRegion(cell(p));}else if(mouse&&!drag.panOnly&&tool==='place'&&brushReady()){startStroke(cell(p));if(!stroke)drag.moved=true;}}
+  else if(drag){cancelStroke();cancelRegionDrag();drag.moved=true;}
   if(mouse)hoverPoint=p;dirty=true;updateCursor();
  }
  function onMove(e){const p=screenPoint(e);if(desktopMode&&e.pointerType==='mouse'){hoverPoint=p;dirty=true}if(!pointers.has(e.pointerId)){const c=cell(p);el('meCoords').textContent=c.x+', '+c.y;return}
   const before=pointers.get(e.pointerId);if(pointers.size===2){const other=[...pointers.entries()].find(([id])=>id!==e.pointerId)[1];const d0=Math.hypot(before.x-other.x,before.y-other.y),d1=Math.hypot(p.x-other.x,p.y-other.y);if(d0>4)zoomAt(d1/d0,(p.x+other.x)/2,(p.y+other.y)/2);if(drag)drag.moved=true}
-  else if(pointers.size===1&&drag){if(stroke){extendStroke(cell(p));dirty=true}else{if(Math.hypot(p.x-drag.start.x,p.y-drag.start.y)>5)drag.moved=true;if(drag.moved){camera.x-=(p.x-before.x)/camera.z;camera.y-=(p.y-before.y)/camera.z;clampCamera();dirty=true;updateCursor()}}}
+  else if(pointers.size===1&&drag){if(regionDrag){regionDrag.end=clampRegionPoint(cell(p));dirty=true}else if(stroke){extendStroke(cell(p));dirty=true}else{if(Math.hypot(p.x-drag.start.x,p.y-drag.start.y)>5)drag.moved=true;if(drag.moved){camera.x-=(p.x-before.x)/camera.z;camera.y-=(p.y-before.y)/camera.z;clampCamera();dirty=true;updateCursor()}}}
   pointers.set(e.pointerId,p);const c=cell(p);el('meCoords').textContent=c.x+', '+c.y;
  }
- function onUp(e){if(!pointers.has(e.pointerId))return;const single=pointers.size===1,was=drag;pointers.delete(e.pointerId);if(single){drag=null;if(stroke){extendStroke(cell(screenPoint(e)));finishStroke()}else if(was&&!was.moved&&!was.panOnly)tap(cell(screenPoint(e)))}else if(was)was.moved=true;dirty=true;updateCursor()}
- function updateCursor(){if(!canvas)return;canvas.style.cursor=desktopMode?(!stroke&&(drag?.moved||drag?.panOnly)?'grabbing':spacePan||tool==='pan'?'grab':'crosshair'):''}
+ function onUp(e){if(!pointers.has(e.pointerId))return;const single=pointers.size===1,was=drag;pointers.delete(e.pointerId);if(single){drag=null;if(regionDrag){regionDrag.end=clampRegionPoint(cell(screenPoint(e)));finishRegion()}else if(stroke){extendStroke(cell(screenPoint(e)));finishStroke()}else if(was&&!was.moved&&!was.panOnly)tap(cell(screenPoint(e)))}else if(was)was.moved=true;dirty=true;updateCursor()}
+ function updateCursor(){if(!canvas)return;canvas.style.cursor=desktopMode?(!stroke&&!regionDrag&&(drag?.moved||drag?.panOnly)?'grabbing':spacePan||tool==='pan'?'grab':'crosshair'):''}
  function dismissContext(){const m=el('meContext');if(m)m.hidden=true;contextCell=null}
  function onEditorKey(e){
   if(e.defaultPrevented||e.isComposing)return;
   const typing=e.target?.closest?.('input,textarea,select,[contenteditable="true"]'),key=e.key.toLowerCase(),mod=e.ctrlKey||e.metaKey;
   if(typing)return;
   const handled=()=>{e.preventDefault();e.stopPropagation()};
-  if(key==='escape'){handled();if(stroke){cancelStroke();pointers.clear();drag=null;status('Stroke cancelled.')}else if(contextCell)dismissContext();else if(!desktopMode&&!el('meBrowser').hidden)closeBrowser(true);else clearSelection();return}
+  if(key==='escape'){handled();if(regionDrag){cancelRegionDrag();pointers.clear();drag=null;status('Region selection cancelled.')}else if(region){region=null;regionCache=null;syncRegion();dirty=true;status('Region cleared.')}else if(stroke){cancelStroke();pointers.clear();drag=null;status('Stroke cancelled.')}else if(contextCell)dismissContext();else if(!desktopMode&&!el('meBrowser').hidden)closeBrowser(true);else clearSelection();return}
+  if(regionDrag)return;
   if(stroke){if(!mod||key!=='z')return;cancelStroke();pointers.clear();drag=null;}
   if(mod&&key==='z'){handled();e.shiftKey?history(redo,undo):history(undo,redo);return}
   if(!desktopMode){if(['arrowleft','arrowright','arrowup','arrowdown'].includes(key)){handled();const d={arrowleft:[-1,0],arrowright:[1,0],arrowup:[0,-1],arrowdown:[0,1]}[key];camera.x+=d[0]*4;camera.y+=d[1]*4;clampCamera();dirty=true}return}
   if(e.altKey)return;
   if(mod){
-   if(key==='y'){handled();history(redo,undo)}
+   if(key==='a'&&tool==='region'){handled();selectWholeSection()}
+   else if(key==='y'){handled();history(redo,undo)}
    else if(key==='s'){handled();if(persist())status('Map edits saved locally. Export JSON for a portable backup.')}
    else if(key==='f'){handled();openBrowser();el('meSearch').focus();el('meSearch').select()}
    return;
@@ -305,7 +307,7 @@ window.createCrittersMapEditor=function(api){
   const dirs={arrowleft:[-1,0],arrowright:[1,0],arrowup:[0,-1],arrowdown:[0,1],a:[-1,0],d:[1,0],w:[0,-1],s:[0,1]};
   if(dirs[key]){handled();const step=(e.shiftKey?320:96)/camera.z;camera.x+=dirs[key][0]*step;camera.y+=dirs[key][1]*step;clampCamera();dirty=true;return}
   if(e.repeat)return;
-  const tools={p:'pan',b:'place',e:'delete',m:'move',t:'swap',i:'pick'};
+  const tools={p:'pan',b:'place',e:'delete',m:'move',t:'swap',i:'pick',q:'region'};
   if(tools[key]){handled();selectTool(tools[key]);canvas.focus({preventScroll:true})}
   else if(key==='['||key===']'){handled();const b=el('meBrush');b.selectedIndex=Math.max(0,Math.min(b.options.length-1,b.selectedIndex+(key===']'?1:-1)));dirty=true}
   else if(key==='g'){handled();el('meGrid').checked=!el('meGrid').checked;dirty=true}
@@ -327,10 +329,10 @@ window.createCrittersMapEditor=function(api){
   const commands=[['Pick asset here','pick'],['Start move here','move'],['Delete here','delete']];
   for(const [label,mode] of commands){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>{const c=contextCell;dismissContext();if(!c)return;selectTool(mode);tap(c);canvas.focus({preventScroll:true})};menu.append(b)}
   const helpButton=document.createElement('button');helpButton.type='button';helpButton.className='meDesktopOnly';helpButton.textContent='Shortcuts';root.querySelector('.meToolbar').append(helpButton);
-  const help=document.createElement('div');help.className='meShortcutHelp';help.hidden=true;help.innerHTML='<strong>Desktop shortcuts</strong>WASD / arrows: pan (Shift: faster)<br>Middle mouse / Space + drag: pan<br>Scroll: zoom at cursor<br>Right-click: cell actions<br>P: pan · B: place · E: erase<br>M: move · T: swap · I: eyedropper<br>G: grid · F: fit map · + / −: zoom<br>[ / ]: brush size · drag: paint · Esc: cancel stroke<br>/ or Ctrl+F: search assets<br>Ctrl+Z: undo · Ctrl+Y / Shift+Ctrl+Z: redo<br>Ctrl+S: save local edits · Esc: cancel';root.append(help);
+  const help=document.createElement('div');help.className='meShortcutHelp';help.hidden=true;help.innerHTML='<strong>Desktop shortcuts</strong>WASD / arrows: pan (Shift: faster)<br>Middle mouse / Space + drag: pan<br>Scroll: zoom at cursor<br>Right-click: cell actions<br>P: pan · B: place · E: erase<br>M: move · T: swap · I: eyedropper<br>Q: region select · Ctrl+A: select section<br>G: grid · F: fit map · + / −: zoom<br>[ / ]: brush size · drag: paint · Esc: cancel stroke<br>/ or Ctrl+F: search assets<br>Ctrl+Z: undo · Ctrl+Y / Shift+Ctrl+Z: redo<br>Ctrl+S: save local edits · Esc: cancel';root.append(help);
   helpButton.onclick=()=>{help.hidden=!help.hidden;helpButton.setAttribute('aria-expanded',String(!help.hidden))};
-  root.querySelectorAll('[data-me-tool]').forEach(b=>{const shortcuts={pan:'P',place:'B',delete:'E',move:'M',swap:'T',pick:'I'};b.title=b.textContent+' ('+shortcuts[b.dataset.meTool]+')'});
-  const clearTransient=()=>{cancelStroke();spacePan=false;hoverPoint=null;pointers.clear();drag=null;dismissContext();dirty=true;updateCursor()};
+  root.querySelectorAll('[data-me-tool]').forEach(b=>{const shortcuts={pan:'P',place:'B',delete:'E',move:'M',swap:'T',pick:'I',region:'Q'};b.title=b.textContent+' ('+shortcuts[b.dataset.meTool]+')'});
+  const clearTransient=()=>{cancelStroke();cancelRegionDrag();spacePan=false;hoverPoint=null;pointers.clear();drag=null;dismissContext();dirty=true;updateCursor()};
   const release=e=>{if(e.code==='Space'||e.key===' '){spacePan=false;dirty=true;updateCursor()}};
   const outside=e=>{if(!menu.contains(e.target))dismissContext();if(!help.contains(e.target)&&e.target!==helpButton)help.hidden=true};
   const onContext=e=>{
@@ -518,8 +520,120 @@ window.createCrittersMapEditor=function(api){
    }
   }catch(e){status('Edit failed: '+e.message);console.warn('Map editor',e)}
  }
+ // Selection is expressed in the current view's tile coordinates. Each selected
+ // cell and fully contained entity is resolved to its own authored map section.
+ const REGION_LIMIT=16000;
+ function clampRegionPoint(c){const b=api.size(area);return {x:Math.max(0,Math.min(b.w-1,c.x)),y:Math.max(0,Math.min(b.h-1,c.y))}}
+ function regionBounds(a,b,view=area){return {view,x0:Math.min(a.x,b.x),y0:Math.min(a.y,b.y),x1:Math.max(a.x,b.x),y1:Math.max(a.y,b.y)}}
+ function regionSize(r){return {w:r.x1-r.x0+1,h:r.y1-r.y0+1}}
+ function beginRegion(c){regionDrag={start:clampRegionPoint(c),end:clampRegionPoint(c)};dirty=true}
+ function cancelRegionDrag(){if(regionDrag){regionDrag=null;if(drag)drag.moved=true;dirty=true}}
+ function setRegion(r){
+  const {w,h}=regionSize(r);if(w*h>REGION_LIMIT){status('Selection exceeds '+REGION_LIMIT.toLocaleString()+' cells. Select a smaller region.');dirty=true;return false}
+  region=r;regionCache=null;dirty=true;syncRegion();status('Selected '+w+' × '+h+' tiles. Choose a bulk operation in the Region panel.');return true;
+ }
+ function finishRegion(){if(!regionDrag)return;const r=regionBounds(regionDrag.start,regionDrag.end);regionDrag=null;setRegion(r)}
+ function selectWholeSection(){
+  let id=area,o={x:0,y:0};if(area===WORLD){const c=hoverPoint?cell(hoverPoint):cell({x:canvas.width/2,y:canvas.height/2}),q=api.resolve(c.x,c.y);if(!q)return status('Point at a map section first.');id=q.area;o=api.origin(id)}
+  const b=api.size(id);setRegion(regionBounds(o,{x:o.x+b.w-1,y:o.y+b.h-1}));
+ }
+ function collectRegion(r){
+  const {w,h}=regionSize(r);if(w*h>REGION_LIMIT)throw Error('Region too large.');
+  const sections=new Map(),tiles=[],objects=[];let blockedTiles=0,blockedObjects=0,partial=0,outside=0;
+  for(let y=r.y0;y<=r.y1;y++)for(let x=r.x0;x<=r.x1;x++){
+   const q=strokeTarget(r.view,x,y);if(!q){outside++;continue}
+   if(!sections.has(q.area))sections.set(q.area,{snap:api.snapshot(q.area),origin:r.view===WORLD?api.origin(q.area):{x:0,y:0}});
+   const value=sections.get(q.area).snap.tiles[q.y]?.[q.x];
+   if(value===undefined||!editableTile(value,value)||api.protected(q.area,q.x,q.y,1,1)){blockedTiles++;continue}
+   tiles.push({area:q.area,x:q.x,y:q.y,viewX:x,viewY:y,value});
+  }
+  for(const [id,{snap,origin:o}] of sections)for(const entity of snap.entities){
+   const x=entity.x+o.x,y=entity.y+o.y,ew=entity.w||1,eh=entity.h||1;
+   if(x>r.x1||y>r.y1||x+ew-1<r.x0||y+eh-1<r.y0)continue;
+   if(!visibleObject(entity)||!editableObject(entity)||entity.locked||api.protected(id,entity.x,entity.y,ew,eh)){blockedObjects++;continue}
+   if(x<r.x0||y<r.y0||x+ew-1>r.x1||y+eh-1>r.y1){partial++;continue}
+   objects.push({...entity,area:id,viewX:x,viewY:y});
+  }
+  return {tiles,objects,blockedTiles,blockedObjects,partial,outside,sections:sections.size};
+ }
+ function regionContents(){if(!region||region.view!==area)return null;if(!regionCache)regionCache=collectRegion(region);return regionCache}
+ function scopeAllows(kind){const value=el('meRegionScope')?.value||'both';return value==='both'||value===kind}
+ function syncRegion(){
+  if(!el('meRegionInfo'))return;
+  const panel=el('meRegionPanel'),info=el('meRegionInfo'),r=regionContents();panel.open=panel.open||tool==='region';
+  if(!r){info.textContent='Drag with the Region tool to select a rectangle.';for(const id of ['meRegionFill','meRegionReplace','meRegionSwap','meRegionDialogue','meRegionSolid','meRegionZoom','meRegionClear'])el(id).disabled=true;return}
+  const {w,h}=regionSize(region);info.textContent=w+' × '+h+' · '+r.sections+' section(s) · '+r.tiles.length+' editable tiles · '+r.objects.length+' editable objects. Skipped: '+r.blockedTiles+' cells, '+r.blockedObjects+' protected/hidden/locked objects, '+r.partial+' partial objects'+(r.outside?', '+r.outside+' outside':'')+'.';
+  const source=el('meRegionTileSource'),prior=source.value;source.replaceChildren();
+  for(const value of [...new Set(r.tiles.map(t=>t.value))].sort((a,b)=>a-b)){const option=document.createElement('option');option.value=String(value);option.textContent=tileItems.find(t=>t.value===value)?.label||String(value);source.append(option)}
+  if([...source.options].some(o=>o.value===prior))source.value=prior;
+  const art=el('meRegionArtSource'),prev=art.value;art.replaceChildren();
+  for(const path of [...new Set(r.objects.map(o=>o.art).filter(Boolean))].sort()){const option=document.createElement('option');option.value=path;option.textContent=title(path);art.append(option)}
+  if([...art.options].some(o=>o.value===prev))art.value=prev;
+  const tileReady=scopeAllows('tiles')&&selected?.kind==='tile'&&r.tiles.length>0;
+  el('meRegionFill').disabled=!tileReady;el('meRegionReplace').disabled=!tileReady||!source.options.length;
+  el('meRegionSwap').disabled=!scopeAllows('objects')||selected?.kind!=='art'||!art.options.length;
+  el('meRegionDialogue').disabled=!scopeAllows('objects')||!r.objects.some(o=>o.kind==='added'&&['npc','sign','chest'].includes(o.type));
+  el('meRegionSolid').disabled=!scopeAllows('objects')||!r.objects.some(o=>o.kind==='added'&&['decoration','solid'].includes(o.type));
+  el('meRegionZoom').disabled=false;el('meRegionClear').disabled=false;
+ }
+ function runRegionEdit(mode,opts={}){
+  if(!region||region.view!==area)return status('Select a region first.');
+  // Re-read live snapshots before applying any change. Selection is not an authorization cache.
+  regionCache=null;const r=regionContents(),ops=[];let skipped=0;
+  if(mode==='fill'||mode==='replace'){
+   if(!scopeAllows('tiles')||selected?.kind!=='tile')return status('Choose a terrain tile from the library.');
+   for(const t of r.tiles){if(mode==='replace'&&t.value!==opts.source)continue;if(t.value===selected.value)continue;if(!editableTile(t.value,selected.value)){skipped++;continue}ops.push(()=>{areaPatch(t.area,true).tiles[t.x+','+t.y]=selected.value})}
+  }else{
+   if(!scopeAllows('objects'))return status('Enable object selection.');
+   for(const o of r.objects){
+    const patch=areaPatch(o.area),added=o.kind==='added'?patch.added.find(p=>p.id===o.id):null;
+    if(mode==='swap'){
+     if(selected?.kind!=='art'||o.art!==opts.source)continue;
+     if(!allowed.has(selected.art)||selected.animation&&(!added||!editableLayer('animated')||added.type==='npc')){skipped++;continue}
+     if(added){const next={...added,art:selected.art};delete next.animation;if(selected.animation)next.animation=selected.animation;
+      if(!editableObject(next)){skipped++;continue}if(next.art===added.art&&next.animation===added.animation)continue;
+      ops.push(()=>{const a=areaPatch(o.area,true);a.added[a.added.findIndex(p=>p.id===o.id)]=next});
+     }else{if(o.art===selected.art)continue;ops.push(()=>{const a=areaPatch(o.area,true);a.native[o.ref]={...a.native[o.ref],art:selected.art}})}
+    }else if(mode==='dialogue'){
+     if(!added||!['npc','sign','chest'].includes(added.type))continue;const value=String(opts.text??'').slice(0,400);if(added.text===value)continue;
+     ops.push(()=>{added.text=value});
+    }else if(mode==='solid'){
+     if(!added||!['decoration','solid'].includes(added.type)||added.type===opts.type)continue;
+     if(!['decoration','solid'].includes(opts.type)||!editableObject({...added,type:opts.type})){skipped++;continue}
+     ops.push(()=>{added.type=opts.type});
+    }
+   }
+  }
+  if(!ops.length){syncRegion();return status('No eligible changes in this region.'+(skipped?' '+skipped+' incompatible.':''))}
+  if(opts.confirm&&!opts.confirm(ops.length))return;
+  change(()=>{for(const op of ops)op()},'Region '+mode+': '+ops.length+' change(s).'+(skipped?' '+skipped+' incompatible skipped.':'')+' One undo restores the edit.');
+ }
+ function zoomRegion(){
+  if(!region)return;const {w,h}=regionSize(region);resize();camera.z=Math.max(.25,Math.min(96,Math.min(canvas.width/(w+4),canvas.height/(h+4))));camera.x=(region.x0+region.x1+1)/2-canvas.width/camera.z/2;camera.y=(region.y0+region.y1+1)/2-canvas.height/camera.z/2;clampCamera();dirty=true;sync();
+ }
+ function setupRegion(){
+  const panel=document.createElement('details');panel.id='meRegionPanel';panel.className='meRegionPanel';panel.innerHTML='<summary>Region selection & bulk editing</summary><small id="meRegionInfo"></small><div class="meRegionActions"><button id="meRegionAll">Select section</button><button id="meRegionZoom">Zoom to region</button><button id="meRegionClear">Clear region</button></div><label>Selection scope <select id="meRegionScope"><option value="both">Terrain + objects</option><option value="tiles">Tiles only</option><option value="objects">Objects only</option></select></label><small>Choose a replacement from the asset library.</small><button id="meRegionFill">Fill with selected tile</button><label>Replace tile type <select id="meRegionTileSource"></select></label><button id="meRegionReplace">Replace matching tiles</button><label>Replace asset <select id="meRegionArtSource"></select></label><button id="meRegionSwap">Swap matching assets</button><label>Placed object dialogue <textarea id="meRegionText" maxlength="400" rows="2"></textarea></label><button id="meRegionDialogue">Apply dialogue to placed NPCs / signs / chests</button><label>Placed scenery collision <select id="meRegionSolidType"><option value="decoration">Walkable</option><option value="solid">Solid</option></select></label><button id="meRegionSolid">Apply scenery collision</button>';
+  el('meSidebar').insertBefore(panel,el('meSidebar').querySelector('.meLayerPanel'));
+  const css=document.createElement('style');css.textContent='#crittersMapEditor .meRegionPanel{display:flex;flex-direction:column;gap:6px;padding:7px;background:#1a322a;border:1px solid #628775;border-radius:5px}#crittersMapEditor .meRegionPanel:not([open])>*:not(summary){display:none!important}#crittersMapEditor .meRegionPanel summary{font-weight:700;cursor:pointer}#crittersMapEditor .meRegionPanel label{display:grid;gap:3px;min-width:0;font-size:11px}#crittersMapEditor .meRegionPanel select,#crittersMapEditor .meRegionPanel textarea{width:100%;min-width:0}#crittersMapEditor .meRegionPanel textarea{background:#29443a;color:#edf3eb;border:1px solid #668577;border-radius:5px;resize:vertical}#crittersMapEditor .meRegionActions{display:flex;flex-wrap:wrap;gap:4px}#crittersMapEditor .meRegionPanel button{white-space:normal;text-align:left;font-size:11px}#crittersMapEditor.meDesktop .meToolbar{flex-wrap:wrap}';root.append(css);
+  el('meRegionAll').onclick=()=>{selectTool('region');selectWholeSection()};el('meRegionZoom').onclick=zoomRegion;
+  el('meRegionClear').onclick=()=>{region=null;regionCache=null;syncRegion();dirty=true};
+  el('meRegionScope').onchange=()=>{syncRegion();dirty=true};
+  const approval=n=>confirm('Apply '+n+' change(s) to the selected region? This is one undoable action.');
+  const run=(mode,options={})=>{try{runRegionEdit(mode,{...options,confirm:approval})}catch(e){status('Region edit failed: '+e.message)}};
+  el('meRegionFill').onclick=()=>run('fill');el('meRegionReplace').onclick=()=>run('replace',{source:Number(el('meRegionTileSource').value)});
+  el('meRegionSwap').onclick=()=>run('swap',{source:el('meRegionArtSource').value});
+  el('meRegionDialogue').onclick=()=>run('dialogue',{text:el('meRegionText').value});
+  el('meRegionSolid').onclick=()=>run('solid',{type:el('meRegionSolidType').value});syncRegion();
+ }
+ function drawRegionOverlay(){
+  const r=regionDrag?regionBounds(regionDrag.start,regionDrag.end):region;if(!r||r.view!==area)return;
+  const z=camera.z,{w,h}=regionSize(r),px=(r.x0-camera.x)*z,py=(r.y0-camera.y)*z,oversize=w*h>REGION_LIMIT;
+  ctx.save();ctx.fillStyle=oversize?'#fa6d6833':'#65bfff28';ctx.fillRect(px,py,w*z,h*z);ctx.strokeStyle=oversize?'#ff9a91':'#9bdcff';ctx.lineWidth=2;ctx.setLineDash([6,4]);ctx.strokeRect(px+.5,py+.5,w*z,h*z);ctx.setLineDash([]);
+  if(!regionDrag&&z>=8){const contents=regionContents();if(contents&&scopeAllows('objects')){ctx.strokeStyle='#e1d68a';ctx.lineWidth=1.5;for(const o of contents.objects){const x=(o.viewX-camera.x)*z,y=(o.viewY-camera.y)*z;if(x+o.w*z<0||y+o.h*z<0||x>canvas.width||y>canvas.height)continue;ctx.strokeRect(x+1,y+1,Math.max(0,o.w*z-2),Math.max(0,o.h*z-2))}}}
+  ctx.font='bold 12px system-ui';const label=w+' × '+h+(oversize?' · too large':'');const lx=Math.max(3,Math.min(canvas.width-ctx.measureText(label).width-12,px)),ly=Math.max(5,Math.min(canvas.height-24,py-23));ctx.fillStyle='#172822ed';ctx.fillRect(lx,ly,ctx.measureText(label).width+10,20);ctx.fillStyle='#ffffff';ctx.fillText(label,lx+5,ly+14);ctx.restore();
+ }
  function drawPlacementPreview(){
-  if(!desktopMode||!hoverPoint||stroke||drag?.moved||spacePan||contextCell||tool==='pan')return;
+  if(tool==='region'||!desktopMode||!hoverPoint||stroke||drag?.moved||spacePan||contextCell||tool==='pan')return;
   const c=cell(hoverPoint),z=camera.z,target=area===WORLD?api.resolve(c.x,c.y):{area,x:c.x,y:c.y};
   const pixel=(x,y)=>[(x-camera.x)*z,(y-camera.y)*z];
   const paint=(x,y,w,h,valid,art=null)=>{const [px,py]=pixel(x,y);ctx.save();ctx.globalAlpha=.55;
@@ -549,16 +663,16 @@ window.createCrittersMapEditor=function(api){
    for(let x=(Math.ceil(camera.x)-camera.x)*z;x<canvas.width;x+=z){ctx.moveTo(x,0);ctx.lineTo(x,canvas.height)}
    for(let y=(Math.ceil(camera.y)-camera.y)*z;y<canvas.height;y+=z){ctx.moveTo(0,y);ctx.lineTo(canvas.width,y)}ctx.stroke()}
   if(moveFrom){const o=area===WORLD?api.origin(moveFrom.area):{x:0,y:0};ctx.strokeStyle='#fce16d';ctx.lineWidth=3;ctx.strokeRect((o.x+moveFrom.x-camera.x)*z,(o.y+moveFrom.y-camera.y)*z,moveFrom.w*z,moveFrom.h*z)}
-  if(stroke){const z=camera.z;ctx.save();ctx.globalAlpha=.48;for(const p of stroke.points.values()){const px=(p.x-camera.x)*z,py=(p.y-camera.y)*z;if(px+p.w*z<0||py+p.h*z<0||px>canvas.width||py>canvas.height)continue;ctx.fillStyle=stroke.art?'#79e9b1':api.tileColor(p.value)||'#79e9b1';ctx.fillRect(px,py,p.w*z,p.h*z);if(z>=8){ctx.strokeStyle='#a7ffd0';ctx.lineWidth=1;ctx.strokeRect(px+.5,py+.5,Math.max(0,p.w*z-1),Math.max(0,p.h*z-1))}}ctx.restore()}else drawPlacementPreview();ctx.restore();
+  if(stroke){const z=camera.z;ctx.save();ctx.globalAlpha=.48;for(const p of stroke.points.values()){const px=(p.x-camera.x)*z,py=(p.y-camera.y)*z;if(px+p.w*z<0||py+p.h*z<0||px>canvas.width||py>canvas.height)continue;ctx.fillStyle=stroke.art?'#79e9b1':api.tileColor(p.value)||'#79e9b1';ctx.fillRect(px,py,p.w*z,p.h*z);if(z>=8){ctx.strokeStyle='#a7ffd0';ctx.lineWidth=1;ctx.strokeRect(px+.5,py+.5,Math.max(0,p.w*z-1),Math.max(0,p.h*z-1))}}ctx.restore()}else drawPlacementPreview();drawRegionOverlay();ctx.restore();
  }
  function tick(now){if(!active||!root)return;if(!el('meBrowser').hidden){if(now-lastPreview>=70){lastPreview=now;for(const p of previewImages){const a=p.a,step=Math.floor(now/a.ms),i=window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches?0:a.kind==='door'||a.kind==='open'?[0,0,1,2,3,3,2,1][step%8]:step%a.frames.length;if(i!==p.index){p.index=i;p.img.src=a.frames[i]}}}if(!desktopMode)return}resize();if(!dirty&&now-lastDraw<(camera.z>=8?48:140))return;lastDraw=now;dirty=false;
   try{api.render(area,canvas,camera);drawOverlay()}catch(e){status('Preview unavailable: '+e.message);console.warn('Map preview',e);dirty=false}
  }
  function enter(){
   if(active||!api.canEnter())return false;
-  session=api.begin();if(!session)return false;active=true;area=api.isOutdoor(session.area)?WORLD:session.area;camera={x:0,y:0,z:32};tool='pan';selected=null;moveFrom=null;category='All';page=0;filter='';placeType='decoration';variantItems=[];cancelStroke();pointers.clear();drag=null;
+  session=api.begin();if(!session)return false;active=true;area=api.isOutdoor(session.area)?WORLD:session.area;camera={x:0,y:0,z:32};tool='pan';selected=null;moveFrom=null;category='All';page=0;filter='';placeType='decoration';variantItems=[];cancelStroke();cancelRegionDrag();region=null;regionCache=null;pointers.clear();drag=null;
   try{buildUI();el('meArea').value=area;resize();const o=area===WORLD?api.origin(session.area):{x:0,y:0};camera.x=o.x+session.x+.5-canvas.width/camera.z/2;camera.y=o.y+session.y+.5-canvas.height/camera.z/2;clampCamera();renderLibrary();sync();canvas.focus({preventScroll:true});status(loadError||(desktopMode?'Edits save locally. Middle mouse or Space+drag to pan; right-click for actions. Shortcuts in toolbar.':'Edits save locally. Drag to pan, pinch/scroll to zoom.'));dirty=true;return true}catch(e){exit();console.error(e);return false}
  }
- function exit(){if(!active)return;cancelStroke();persist();active=false;inputCleanup?.();desktopCleanup?.();root?.remove();root=null;canvas=null;ctx=null;previewImages=[];pointers.clear();drag=null;moveFrom=null;api.end(session);session=null}
+ function exit(){if(!active)return;cancelStroke();cancelRegionDrag();region=null;regionCache=null;persist();active=false;inputCleanup?.();desktopCleanup?.();root?.remove();root=null;canvas=null;ctx=null;previewImages=[];pointers.clear();drag=null;moveFrom=null;api.end(session);session=null}
  return apiEditor;
 };
