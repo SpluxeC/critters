@@ -6492,7 +6492,7 @@ function move(d,sliding=false){
  if(swimmableWater(s.area,tiles[y]?.[x])&&!canSwim()){if(!ownsSaddle())notifyWorld('You need a Saddle from a Critter Shop to cross water.');else if(!waterMount())notifyWorld('You need a Water-type Critter in your active party to cross water.');return;}
  if(npcs.some(p=>(p.x===x&&p.y===y)||(p.walking&&p.fromX===x&&p.fromY===y))||solidAt(x,y,true))return;
  const t=tiles[y][x];
- beginStep(x,y);if(hop){visual.hop=true;visual.duration=Math.max(movementStepInterval(),220)}s.x=x;s.y=y;frame=(frame+1)%4;recordWalkingStep();
+ beginStep(x,y);if(hop){visual.hop=true;visual.duration=Math.max(movementStepInterval(),220)}s.x=x;s.y=y;frame=(frame+1)%4;recordWalkingStep();tickEditorTriggers(performance.now(),true);
  if(s.area==='snowTownGym'){snowSlideDirection=snowIceAt(x,y)?d:null;visitSnowBeacon();}
  if(checkTrainerSight())return;
  if(s.area==='garden'&&!s.rivalPassed&&Math.abs(s.x-24)+Math.abs(s.y-11)<=3)return rivalGardenScene();
@@ -10814,7 +10814,7 @@ function renderWorldFrame(now){
  if(renderCostAverage>19)renderInterval=1000/30;
  else if(renderCostAverage<10)renderInterval=1000/60;
 }
-function loop(now=performance.now()){if(mapEditor?.active){mapEditor.tick(now);requestAnimationFrame(loop);return}tickAmbient();if(screen==='game'&&!document.hidden){tickStoryScenes();finishDoorAnimation();tickNpcRoutines();if(snowSlideTick(now)){}else if(stickActive&&stickDirection&&!modal&&!narratorBlocking()&&Date.now()>=stickRepeatAt){move(stickDirection);stickRepeatAt=Date.now()+movementStepInterval();last=Date.now()}else if(!stickActive){for(const d of ['up','down','left','right'])if(held[d]&&Date.now()-last>movementStepInterval()){move(d);last=Date.now();break}}if(!battle)renderWorldFrame(now);else{atmospherePreviousFrame=0;lastWorldRender=-Infinity}}else{atmospherePreviousFrame=0;lastWorldRender=-Infinity}requestAnimationFrame(loop)}
+function loop(now=performance.now()){if(mapEditor?.active){mapEditor.tick(now);requestAnimationFrame(loop);return}tickAmbient();if(screen==='game'&&!document.hidden){tickStoryScenes();finishDoorAnimation();tickNpcRoutines();tickEditorTriggers(now);if(snowSlideTick(now)){}else if(stickActive&&stickDirection&&!modal&&!narratorBlocking()&&Date.now()>=stickRepeatAt){move(stickDirection);stickRepeatAt=Date.now()+movementStepInterval();last=Date.now()}else if(!stickActive){for(const d of ['up','down','left','right'])if(held[d]&&Date.now()-last>movementStepInterval()){move(d);last=Date.now();break}}if(!battle)renderWorldFrame(now);else{atmospherePreviousFrame=0;lastWorldRender=-Infinity}}else{atmospherePreviousFrame=0;lastWorldRender=-Infinity}requestAnimationFrame(loop)}
 // --- Temporary map editor bridge (remove UI separately from map patches) ---
 const editorChunks=new Map();
 const editorBaseObjects=EXPLORATION_OBJECTS.map(o=>({...o})),editorBaseRouteSites=ROUTE1_SITES.map(o=>({...o}));
@@ -10824,7 +10824,69 @@ const editorSolidTiles=new Set(Object.values(T).filter(terrainSolid));
 
 // Editor animation presets use the same uploaded artwork and wind field as the world.
 const editorAnimationDefs=new Map((window.CRITTERS_EDITOR_ANIMATIONS||[]).map(a=>[a.id,a]));
-const editorAnimationStarts=new Map();
+const editorAnimationStarts=new Map(),editorTriggerStates=new Map();
+let editorTriggerLast=-Infinity,editorTriggerArea=null;
+function editorRule(o){
+ const a=editorAnimationFor(o);if(!a||!o.animRule)return null;
+ const r=o.animRule;return {...r,ms:Math.max(50,Math.min(2000,Math.round(a.ms/(r.speed||1))))};
+}
+function editorTriggerCondition(r,state=s){
+ if(r.trigger==='conditional'){const phase=worldPhase().toLowerCase();return r.condition==='night'?phase==='night':r.condition==='day'?phase==='day':r.condition==='dusk'?phase==='dusk':phase==='dawn'}
+ if(r.trigger==='event')return r.condition==='champion'?!!state.paragonProgress?.championDefeated:r.condition==='badge'?state.badges>=1:!!state.introComplete;
+ return false;
+}
+function editorTriggerKey(area,o){return area+':'+o.id}
+function editorTriggerState(area,o,now){
+ const k=editorTriggerKey(area,o);let st=editorTriggerStates.get(k);
+ if(!st){st={start:null,active:false,inside:false,opened:false,closeAt:0};editorTriggerStates.set(k,st)}
+ return st;
+}
+function editorTriggerDuration(a,r){return Math.max(2,a.frames.length)*r.ms}
+function editorTriggerDistance(o,x,y){return Math.max(o.x-x,0,x-(o.x+o.w-1))+Math.max(o.y-y,0,y-(o.y+o.h-1))}
+function editorDoorOpen(o,area=s.area,now=performance.now()){
+ const r=editorRule(o),a=editorAnimationFor(o);if(!r?.passable||a?.kind!=='door'||o.type!=='sign')return false;
+ const st=editorTriggerStates.get(editorTriggerKey(area,o));return !!st?.opened&&now-st.start>=editorTriggerDuration(a,r);
+}
+function tickEditorTriggers(now=performance.now(),force=false){
+ if(!s||!mapEditor||mapEditor.active||screen!=='game')return;
+ if(editorTriggerArea!==s.area){editorTriggerStates.clear();editorTriggerArea=s.area;editorTriggerLast=-Infinity}
+ if(!force&&now-editorTriggerLast<80)return;editorTriggerLast=now;
+ let persist=false;
+ for(const o of mapEditor.added(s.area)){
+  const r=editorRule(o),a=editorAnimationFor(o);if(!r||!a||o.type==='chest'||['continuous','ambient'].includes(r.trigger))continue;
+  const st=editorTriggerState(s.area,o,now),dist=editorTriggerDistance(o,s.x,s.y),saved=!!s.editorAnimationEvents?.[o.id];
+  if(r.trigger==='interaction'){
+   if(st.opened&&r.passable&&r.autoClose&&now>=st.closeAt&&dist>0&&!npcs.some(p=>!p.indoors&&editorTriggerDistance(o,p.x,p.y)===0)){
+    st.opened=false;st.start=now;st.closing=true;
+   }
+   continue;
+  }
+  const active=r.trigger==='contact'?dist===0:r.trigger==='proximity'?dist<=r.radius:editorTriggerCondition(r);
+  if(active&&!st.inside){
+   if(!(r.trigger==='event'&&r.persistent&&saved)){st.start=now;st.active=true;st.closing=false;if(r.trigger==='event'&&r.persistent){(s.editorAnimationEvents||(s.editorAnimationEvents={}))[o.id]=true;persist=true}}
+  }
+  if(!active&&st.inside&&r.playback==='loop'){st.active=false;st.start=null}
+  st.inside=active;
+ }
+ if(persist)save();
+}
+function editorRuleFrame(o,a,r,now,area,preview=false,reduce=false){
+ const n=a.frames.length,offset=(o.x*83+o.y*47)%1000,st=editorTriggerStates.get(editorTriggerKey(area,o));
+ if(preview||['continuous','ambient'].includes(r.trigger)){const time=reduce?0:now+(r.trigger==='ambient'?offset:0);return {i:n>1?Math.floor(time/r.ms)%n:0,motion:true,time}}
+ if(o.type==='chest')return null;
+ if(r.passable&&a.kind==='door'){
+  const i=!st?0:st.closing?Math.max(0,n-1-Math.floor((now-st.start)/r.ms)):st.opened?Math.min(n-1,Math.floor((now-st.start)/r.ms)):0;
+  return {i:reduce?(st?.opened?n-1:0):i,motion:false,time:0}
+ }
+ if(r.trigger==='event'&&r.persistent&&s.editorAnimationEvents?.[o.id]&&!st?.active)return {i:r.playback==='hold'?n-1:0,motion:false,time:0};
+ if(!st?.active||st.start===null)return {i:0,motion:false,time:0};
+ const elapsed=Math.max(0,now-st.start),step=Math.floor(elapsed/r.ms),duration=Math.max(2,n),ended=step>=duration;
+ let i=0,motion=true;
+ if(r.playback==='loop'){i=step%n}
+ else if(r.playback==='reverse'){const cycle=Math.max(2,2*(n-1));i=step>=cycle?0:step<n?step:cycle-step;motion=step<cycle}
+ else{i=ended?(r.playback==='hold'?n-1:0):Math.min(n-1,step);motion=!ended}
+ return {i:reduce?0:Math.max(0,i),motion,time:elapsed};
+}
 function editorAnimationFor(o){const a=editorAnimationDefs.get(o.animation);return a&&a.frames[0]===o.art?a:null}
 function editorAnimationFrame(a,now,offset=0,preview=false,opened=false,transition=null,reduce=false){
  if(a.frames.length<=1)return 0;
@@ -10840,20 +10902,20 @@ function editorToggleAnimation(o,open){
  const a=editorAnimationFor(o);if(!a||!['door','open'].includes(a.kind))return;
  warmFrames(a.frames);editorAnimationStarts.set(s.area+':'+o.id,{start:performance.now(),open});
 }
-function editorDrawAnimated(o,x,y,w,h,now){
+function editorDrawAnimated(o,x,y,w,h,now,area=s.area){
  const a=editorAnimationFor(o);if(!a)return drawUploadedFit(o.art,x,y,w,h);
  const offset=(o.x*83+o.y*47)%1000,preview=!!mapEditor?.active,reduce=reducedWorldMotion();
- const key=s.area+':'+o.id;let transition=editorAnimationStarts.get(key);
+ const key=area+':'+o.id;let transition=editorAnimationStarts.get(key);
  if(transition&&now-transition.start>=a.ms*4){editorAnimationStarts.delete(key);transition=null}
- const opened=!!s.discoveries?.[o.id],i=editorAnimationFrame(a,now,offset,preview,opened,transition,reduce);
+ const opened=!!s.discoveries?.[o.id],r=editorRule(o),custom=r&&editorRuleFrame(o,a,r,now,area,preview,reduce),i=custom?custom.i:editorAnimationFrame(a,now,offset,preview,opened,transition,reduce);
  if(a.kind==='sway'){
-  const bend=reduce?0:windAt(o.x,o.y,now)*.028;
+  const bend=reduce||custom&&!custom.motion?0:custom&&!['continuous','ambient'].includes(r.trigger)&&!preview?Math.sin(custom.time/Math.max(50,r.ms)*Math.PI)*.18:windAt(o.x,o.y,custom?custom.time:now)*.028;
   ctx.save();ctx.translate(x+w/2,y+h);ctx.rotate(bend);const ok=drawUploadedFit(o.art,-w/2,-h,w,h);ctx.restore();return ok;
  }
  if(a.kind==='water'){
   const ok=drawUploadedArt(o.art,x,y,w,h);if(!ok)return false;
   ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();ctx.strokeStyle='rgba(208,242,235,.35)';ctx.lineWidth=1.1;
-  const phase=reduce?0:((now*.019+offset)%S+S)%S;
+  const phase=reduce||custom&&!custom.motion?0:(((custom?custom.time:now)*.019+offset)%S+S)%S;
   for(let yy=5;yy<h;yy+=15)for(let xx=-S;xx<w;xx+=S){const px=x+xx+phase,py=y+yy;ctx.beginPath();ctx.moveTo(px,py);ctx.quadraticCurveTo(px+5,py-2,px+11,py);ctx.stroke()}
   ctx.restore();return true;
  }
@@ -10862,7 +10924,7 @@ function editorDrawAnimated(o,x,y,w,h,now){
 
 function editorPlacedAt(area,x,y,solidOnly){
  if(!mapEditor)return null;
- return mapEditor.added(area).find(o=>o.type!=='npc'&&(solidOnly?o.type!=='decoration':['sign','chest'].includes(o.type))&&x>=o.x&&y>=o.y&&x<o.x+o.w&&y<o.y+o.h)||null;
+ return mapEditor.added(area).find(o=>o.type!=='npc'&&(solidOnly?o.type!=='decoration'&&!editorDoorOpen(o,area):['sign','chest'].includes(o.type))&&x>=o.x&&y>=o.y&&x<o.x+o.w&&y<o.y+o.h)||null;
 }
 function inspectEditorPlaced(o){
  const a=editorAnimationFor(o);
@@ -10871,6 +10933,9 @@ function inspectEditorPlaced(o){
   editorToggleAnimation(o,true);s.discoveries=s.discoveries||{};s.discoveries[o.id]=true;s.inventory.Potion=(s.inventory.Potion||0)+1;save();
   return notifyWorld([o.text||'You open the supply chest.','Found Potion ×1!']);
  }
+ const r=editorRule(o);
+ if(r?.trigger==='interaction'&&a){const now=performance.now(),st=editorTriggerState(s.area,o,now);warmFrames(a.frames);if(r.passable&&a.kind==='door'){if(st.opened)return notifyWorld('The door is open.');st.opened=true;st.closing=false;st.start=now;st.closeAt=now+editorTriggerDuration(a,r)+1800;return notifyWorld(o.text||'The door opens.')}st.active=true;st.start=now;return notifyWorld(o.text||'You activate it.');}
+ if(r)return notifyWorld(o.text||'An interesting object.');
  if(a&&['door','open'].includes(a.kind)){
   s.discoveries=s.discoveries||{};const opened=!s.discoveries[o.id];editorToggleAnimation(o,opened);s.discoveries[o.id]=opened;save();
   return notifyWorld(o.text||(opened?'You open it.':'You close it.'));
@@ -10981,11 +11046,11 @@ function drawEditorInteriorTiles(ox,oy,vw,vh){
 }
 function drawEditorPlaced(ox,oy,vw,vh){
  if(!mapEditor)return;
- const now=performance.now();for(const o of mapEditor.added(s.area)){
+ const now=performance.now(),area=s.area;for(const o of mapEditor.added(area)){
   if(o.type==='npc'||!editorLayerVisible(editorPlacedLayer(o))||(o.animation&&!editorLayerVisible('animated')))continue;
   const x=o.x*S-ox,y=o.y*S-oy,w=o.w*S,h=o.h*S;
   if(x+w<0||y+h<0||x>vw||y>vh)continue;
-  const draw=()=>{if(!editorDrawAnimated(o,x,y,w,h,now)){ctx.fillStyle='#897862';ctx.fillRect(x+2,y+2,w-4,h-4)}};
+  const draw=()=>{if(!editorDrawAnimated(o,x,y,w,h,now,area)){ctx.fillStyle='#897862';ctx.fillRect(x+2,y+2,w-4,h-4)}};
   if(o.type==='decoration')draw();else{queueSolarShadow(x+w/2,y+h,w,Math.min(h,45));queueWorldActor(y+h,draw)}
  }
 }
@@ -11026,7 +11091,7 @@ function refreshEditorLandGrid(){
 }
 
 function editorRefresh(){
- refreshEditorLandGrid();
+ editorTriggerStates.clear();editorTriggerArea=null;editorAnimationStarts.clear();refreshEditorLandGrid();
  for(const p of REGION_MAP_PLACES)Object.assign(p,atlasPlacePoint(p.id));
  // Keep existing interactable lookup, drawing, reward IDs and actions in sync.
  EXPLORATION_OBJECTS.splice(0,EXPLORATION_OBJECTS.length,...editorBaseObjects.flatMap(o=>mapEditor.patchList(o.area,[o],p=>'object:'+p.id)));
@@ -11090,7 +11155,7 @@ function editorSnapshot(area){
   const core=area==='village'?VILLAGE_HOUSES:TOWN_EXTERIORS[area]||[];
   for(const b of core){const ref=editorBuildingRef(b),art=mapEditor.nativeChange(area,ref)?.art||b.art||VILLAGE_EXTERIOR_ART[b.kind]||(b.label==='GRASS GYM'?'grass-gym-closed':'critter-center-closed');add({...b,h:b.h+2},'native',ref,b.label||b.kind||'Building',art,2,{locked:true})}
   for(const b of editorExtendedBuildings(area))add({...b,h:b.h+2},'native',b.editorRef||editorBuildingRef(b,true),'Neighborhood house',b.editorArt||b.art,2);
-  for(const o of mapEditor.added(area))add(o,'added',o.id,o.type+': '+o.art.split('/').pop(),o.art,11,{id:o.id,type:o.type,layer:editorPlacedLayer(o),solid:o.type!=='decoration',animation:o.animation});
+  for(const o of mapEditor.added(area))add(o,'added',o.id,o.type+': '+o.art.split('/').pop(),o.art,11,{id:o.id,type:o.type,layer:editorPlacedLayer(o),solid:o.type!=='decoration',animation:o.animation,animRule:o.animRule});
   return {w:W,h:H,tiles:chunk.tiles,entities};
  });
 }
