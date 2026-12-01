@@ -29,7 +29,7 @@ window.createCrittersMapEditor=function(api){
  function layoutFor(raw){return raw||api.layoutBase?.()}
  function layoutFitsPlayer(raw){const p=api.layoutPlayer?.();if(!p||!api.sizeForLayout)return true;const b=api.sizeForLayout(p.area,raw);return p.x>=0&&p.y>=0&&p.x<b.w&&p.y<b.h}
  function geometryChanged(a,b){return JSON.stringify(a||null)!==JSON.stringify(b||null)}
- function clearGeometrySelections(){cancelElevation();cancelLinear();cancelScenery();cancelStroke();cancelRegionDrag();cancelTransfer();clipboard=null;region=null;regionCache=null;moveFrom=null;hoverPoint=null;}
+ function clearGeometrySelections(){routeStart=null;routeEnd=null;routeResult=null;cancelElevation();cancelLinear();cancelScenery();cancelStroke();cancelRegionDrag();cancelTransfer();clipboard=null;region=null;regionCache=null;moveFrom=null;hoverPoint=null;}
  const clone=x=>JSON.parse(JSON.stringify(x));
  const isInt=(n,lo,hi)=>Number.isInteger(n)&&n>=lo&&n<=hi;
  const WORLD='@world',areaNames=new Set(api.areas().map(a=>a.id).filter(id=>id!==WORLD));
@@ -171,7 +171,7 @@ window.createCrittersMapEditor=function(api){
   el('meSelected').textContent=selected?'Selected: '+selected.label:'No asset selected';
   el('meUndo').disabled=!undo.length;el('meRedo').disabled=!redo.length;
   el('meZoomText').textContent=(camera.z<1?camera.z.toFixed(2):Math.round(camera.z))+' px/tile';
-  updateCursor();syncBrush();syncHistory();syncRegion();syncResize();syncNavigation();syncPrefabs();syncScenery();syncLinear();syncElevation();syncAreaGenerator();syncEncounters();syncAnimationPanel();
+  updateCursor();syncBrush();syncHistory();syncRegion();syncResize();syncNavigation();syncPrefabs();syncScenery();syncLinear();syncElevation();syncAreaGenerator();syncEncounters();syncAnimationPanel();syncRoutePanel();
   el('meAreaName').textContent=(area===WORLD?'Entire overworld':area)+' · '+api.size(area).w+' × '+api.size(area).h;
  }
  function renderLibrary(){
@@ -293,7 +293,7 @@ window.createCrittersMapEditor=function(api){
   canvas.addEventListener('pointercancel',()=>{cancelLinear();cancelStroke();cancelRegionDrag();pointers.clear();drag=null});canvas.addEventListener('lostpointercapture',e=>{pointers.delete(e.pointerId);if(!pointers.size){cancelLinear();cancelStroke();cancelRegionDrag();drag=null}});
   canvas.addEventListener('wheel',e=>{e.preventDefault();if(stroke||regionDrag||linearStroke)return;const p=screenPoint(e);zoomAt(e.deltaY<0?1.15:1/1.15,p.x,p.y)},{passive:false});
   root.addEventListener('keydown',onEditorKey);
-  setupDesktop();setupDesktopInput();setupLayers();setupRegion();setupResize();setupNavigation();setupPrefabs();setupScenery();setupLinear();setupElevation();setupAreaGenerator();setupEncounters();setupAnimationPanel();setupMapAudit();
+  setupDesktop();setupDesktopInput();setupLayers();setupRegion();setupResize();setupNavigation();setupPrefabs();setupScenery();setupLinear();setupElevation();setupAreaGenerator();setupEncounters();setupAnimationPanel();setupMapAudit();setupMapRoute();
  }
  function resize(){const r=canvas.getBoundingClientRect(),w=Math.max(1,Math.round(r.width)),h=Math.max(1,Math.round(r.height));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;dirty=true;clampCamera()}}
  function clampCamera(){const {w,h}=api.size(area),vw=canvas.width/camera.z,vh=canvas.height/camera.z;
@@ -531,6 +531,7 @@ window.createCrittersMapEditor=function(api){
   const snap=api.snapshot(area);for(let yy=y;yy<y+h;yy++)for(let xx=x;xx<x+w;xx++)if(snap.tiles[yy]?.[xx]===api.tileTypes.void&&!editableTile(api.tileTypes.void,api.tileTypes.grass))return status('Terrain is locked or hidden.');change(()=>{for(let yy=y;yy<y+h;yy++)for(let xx=x;xx<x+w;xx++)if(snap.tiles[yy]?.[xx]===api.tileTypes.void)setTile(xx,yy,api.tileTypes.grass);areaPatch(area,true).added.push({id,type:placeType,art:selected.art,x,y,w,h,text,reward:placeType==='chest'?'Potion':null,...(selected.animation&&placeType!=='npc'?{animation:selected.animation,...animFields(placementAnimationRule,selected.animation,placeType)}:{})})},'Asset placed. Tap again to place another.');
  }
  function tap({x,y}){
+  if(tool==='route')return selectRoutePoint(x,y);
   if(area!==WORLD)return tapLocal({x,y});
   const target=api.resolve(x,y);if(!target)return status('Outside the editor construction boundary.');
   area=target.area;try{return tapLocal({x:target.x,y:target.y})}finally{area=WORLD;sync()}
@@ -1855,6 +1856,73 @@ window.createCrittersMapEditor=function(api){
   el('meAuditArea').onclick=()=>scan(false);el('meAuditWorld').onclick=()=>scan(true);
   el('meAuditExport').onclick=()=>{if(!report||report.revision!==revision){el('meAuditStatus').textContent='Map changed; rescan before exporting.';return}const url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='critters-map-diagnostics.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
  }
+
+ // Phase 18: shortest directed route, in movement steps (ledge hops cost one).
+ function shortestMapRoute(graph,start,end){
+  const {w,h,walkable,edges}=graph,n=w*h;
+  const valid=p=>Number.isInteger(p.x)&&Number.isInteger(p.y)&&p.x>=0&&p.y>=0&&p.x<w&&p.y<h;
+  if(!valid(start)||!valid(end))return {path:null,reason:'Endpoint is outside the area.'};
+  const a=start.y*w+start.x,b=end.y*w+end.x;
+  if(!walkable[a]||!walkable[b])return {path:null,reason:'Start or destination is blocked.'};
+  const prev=new Int32Array(n);prev.fill(-1);prev[a]=a;
+  const queue=new Int32Array(n);let head=0,tail=1;queue[0]=a;
+  const dx=[0,1,0,-1],dy=[-1,0,1,0];
+  while(head<tail){
+   const i=queue[head++];if(i===b)break;
+   const x=i%w,y=Math.floor(i/w),mask=edges[i];
+   for(let d=0;d<4;d++)for(let hop=0;hop<2;hop++){
+    if(!(mask&(1<<(d+4*hop))))continue;
+    const nx=x+dx[d]*(hop+1),ny=y+dy[d]*(hop+1);if(nx<0||ny<0||nx>=w||ny>=h)continue;
+    const j=ny*w+nx;if(!walkable[j]||prev[j]!==-1)continue;prev[j]=i;queue[tail++]=j;
+   }
+  }
+  if(prev[b]===-1)return {path:null,reason:'No route under the selected traversal rules.',visited:tail};
+  const path=[];for(let i=b;;i=prev[i]){path.push({x:i%w,y:Math.floor(i/w)});if(i===a)break}
+  return {path:path.reverse(),visited:tail};
+ }
+ let routeStart=null,routeEnd=null,routeResult=null,routePick='start';
+ function syncRoutePanel(){
+  if(!el('meRoutePanel'))return;
+  const label=p=>p?areaLabel(p.area)+' ('+p.x+', '+p.y+')':'Not selected';
+  el('meRoutePoints').textContent='Start: '+label(routeStart)+' · Destination: '+label(routeEnd);
+  el('meRouteRun').disabled=!routeStart||!routeEnd||routeStart.area!==routeEnd.area;
+  el('meRouteReverse').disabled=!routeStart||!routeEnd;
+  if(routeResult&&routeResult.revision!==revision){routeResult=null;el('meRouteStatus').textContent='Map changed. Run the route check again.';dirty=true}
+ }
+ function selectRoutePoint(x,y){
+  const q=strokeTarget(area,x,y);if(!q)return status('Choose a tile inside a map section.');
+  if(routePick==='start')routeStart=q;else routeEnd=q;
+  routeResult=null;el('meRouteStatus').textContent=routeStart&&routeEnd&&routeStart.area!==routeEnd.area?'Choose both points in the same map section.':'Endpoints updated. Run the route check.';
+  selectTool('pan');syncRoutePanel();dirty=true;
+ }
+ function runMapRoute(){
+  if(!routeStart||!routeEnd||routeStart.area!==routeEnd.area)return;
+  try{
+   const swim=el('meRouteSwim').checked,g=api.traversal(routeStart.area,swim),result=shortestMapRoute(g,routeStart,routeEnd);
+   routeResult={...result,area:routeStart.area,revision};
+   el('meRouteStatus').textContent=result.path?'Route found: '+(result.path.length-1)+' movement steps. '+(swim?'Swimming permitted.':'Land traversal only.'):(result.reason+' '+(result.visited!==undefined?result.visited+' tiles reached.':''));
+   dirty=true;
+  }catch(e){routeResult=null;el('meRouteStatus').textContent='Route check failed: '+e.message;dirty=true}
+ }
+ function setupMapRoute(){
+  if(!api.traversal)return;
+  const panel=document.createElement('details');panel.className='meRegionPanel';panel.id='meRoutePanel';
+  panel.innerHTML='<summary>Traversal route checker</summary><small>Pick two tiles in the same map section, then test a route without moving the player or changing the map.</small><div class="meRegionActions"><button id="meRouteStart">Pick start</button><button id="meRouteEnd">Pick destination</button></div><small id="meRoutePoints"></small><label><input id="meRouteSwim" type="checkbox"> Assume Saddle + Water-type party member</label><div class="meRegionActions"><button id="meRouteRun">Check route</button><button id="meRouteReverse">Reverse endpoints</button><button id="meRouteClear">Clear</button></div><small id="meRouteStatus" role="status">Choose endpoints.</small><small>Static collision and elevation only. NPCs, scripted transitions, interactive doors, story gates and ice sliding may affect actual travel. No cross-section routes.</small>';
+  el('meSidebar').insertBefore(panel,el('meSidebar').querySelector('.meLayerPanel'));
+  for(const [id,which] of [['meRouteStart','start'],['meRouteEnd','end']])el(id).onclick=()=>{routePick=which;selectTool('route');status('Click the '+which+' tile on the map.')};
+  el('meRouteRun').onclick=runMapRoute;el('meRouteReverse').onclick=()=>{[routeStart,routeEnd]=[routeEnd,routeStart];runMapRoute();syncRoutePanel();dirty=true};
+  el('meRouteSwim').onchange=()=>{routeResult=null;el('meRouteStatus').textContent='Traversal mode changed. Run the route check.';dirty=true};
+  el('meRouteClear').onclick=()=>{routeStart=null;routeEnd=null;routeResult=null;if(tool==='route')selectTool('pan');el('meRouteStatus').textContent='Choose endpoints.';syncRoutePanel();dirty=true};
+  syncRoutePanel();
+ }
+ function drawRouteOverlay(){
+  if(!el('meRoutePanel'))return;const z=camera.z;
+  const point=p=>{if(!p||(area!==WORLD&&area!==p.area)||(area===WORLD&&!api.isOutdoor(p.area)))return null;const o=area===WORLD?api.origin(p.area):{x:0,y:0};return [(p.x+o.x+.5-camera.x)*z,(p.y+o.y+.5-camera.y)*z]};
+  ctx.save();const path=routeResult?.revision===revision?routeResult.path:null;
+  if(path?.length){const points=path.map(p=>point({...p,area:routeResult.area}));if(points[0]){ctx.beginPath();for(let i=0;i<points.length;i++){const [x,y]=points[i];if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)}ctx.lineWidth=Math.max(2,Math.min(6,z*.18));ctx.strokeStyle='#152c26';ctx.stroke();ctx.lineWidth=Math.max(1,Math.min(4,z*.12));ctx.strokeStyle='#a5ffb7';ctx.stroke()}}
+  for(const [p,color,label] of [[routeStart,'#83eac0','S'],[routeEnd,'#ffd788','D']]){const xy=point(p);if(!xy)continue;const [x,y]=xy,r=Math.max(4,Math.min(12,z*.35));ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();ctx.strokeStyle='#173129';ctx.lineWidth=2;ctx.stroke();if(z>=12){ctx.fillStyle='#173129';ctx.font='bold 10px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label,x,y)}}
+  ctx.restore();
+ }
  function drawRegionOverlay(){
   drawSceneryOverlay();drawTransferOverlay();drawElevationPreview();drawAreaPreview();
   const r=regionDrag?regionBounds(regionDrag.start,regionDrag.end):region;if(!r||r.view!==area)return;
@@ -1894,7 +1962,7 @@ window.createCrittersMapEditor=function(api){
    for(let x=(Math.ceil(camera.x)-camera.x)*z;x<canvas.width;x+=z){ctx.moveTo(x,0);ctx.lineTo(x,canvas.height)}
    for(let y=(Math.ceil(camera.y)-camera.y)*z;y<canvas.height;y+=z){ctx.moveTo(0,y);ctx.lineTo(canvas.width,y)}ctx.stroke()}
   if(moveFrom){const o=area===WORLD?api.origin(moveFrom.area):{x:0,y:0};ctx.strokeStyle='#fce16d';ctx.lineWidth=3;ctx.strokeRect((o.x+moveFrom.x-camera.x)*z,(o.y+moveFrom.y-camera.y)*z,moveFrom.w*z,moveFrom.h*z)}
-  if(stroke){const z=camera.z;ctx.save();ctx.globalAlpha=.48;for(const p of stroke.points.values()){const px=(p.x-camera.x)*z,py=(p.y-camera.y)*z;if(px+p.w*z<0||py+p.h*z<0||px>canvas.width||py>canvas.height)continue;ctx.fillStyle=stroke.art?'#79e9b1':api.tileColor(p.value)||'#79e9b1';ctx.fillRect(px,py,p.w*z,p.h*z);if(z>=8){ctx.strokeStyle='#a7ffd0';ctx.lineWidth=1;ctx.strokeRect(px+.5,py+.5,Math.max(0,p.w*z-1),Math.max(0,p.h*z-1))}}ctx.restore()}else drawPlacementPreview();drawRegionOverlay();drawLinearOverlay();ctx.restore();
+  if(stroke){const z=camera.z;ctx.save();ctx.globalAlpha=.48;for(const p of stroke.points.values()){const px=(p.x-camera.x)*z,py=(p.y-camera.y)*z;if(px+p.w*z<0||py+p.h*z<0||px>canvas.width||py>canvas.height)continue;ctx.fillStyle=stroke.art?'#79e9b1':api.tileColor(p.value)||'#79e9b1';ctx.fillRect(px,py,p.w*z,p.h*z);if(z>=8){ctx.strokeStyle='#a7ffd0';ctx.lineWidth=1;ctx.strokeRect(px+.5,py+.5,Math.max(0,p.w*z-1),Math.max(0,p.h*z-1))}}ctx.restore()}else drawPlacementPreview();drawRegionOverlay();drawLinearOverlay();drawRouteOverlay();ctx.restore();
  }
  function tick(now){if(!active||!root)return;if(!el('meBrowser').hidden){if(now-lastPreview>=70){lastPreview=now;for(const p of previewImages){const a=p.a,step=Math.floor(now/a.ms),i=window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches?0:a.kind==='door'||a.kind==='open'?[0,0,1,2,3,3,2,1][step%8]:step%a.frames.length;if(i!==p.index){p.index=i;p.img.src=a.frames[i]}}}if(!desktopMode)return}resize();if(!dirty&&now-lastDraw<(camera.z>=8?48:140))return;lastDraw=now;dirty=false;
   try{api.render(area,canvas,camera);drawOverlay()}catch(e){status('Preview unavailable: '+e.message);console.warn('Map preview',e);dirty=false}
@@ -1905,6 +1973,6 @@ window.createCrittersMapEditor=function(api){
   session=api.begin();if(!session)return false;navBack=[];navForward=[];overviewCache=null;overviewSignature='';overviewLast=-Infinity;overviewDrag=null;navFilter='';active=true;area=api.isOutdoor(session.area)?WORLD:session.area;camera={x:0,y:0,z:32};tool='pan';selected=null;moveFrom=null;category='All';page=0;filter='';placeType='decoration';variantItems=[];cancelStroke();cancelRegionDrag();cancelTransfer();clipboard=null;region=null;regionCache=null;pointers.clear();drag=null;
   try{buildUI();el('meArea').value=area;resize();const o=area===WORLD?api.origin(session.area):{x:0,y:0};camera.x=o.x+session.x+.5-canvas.width/camera.z/2;camera.y=o.y+session.y+.5-canvas.height/camera.z/2;clampCamera();renderLibrary();sync();canvas.focus({preventScroll:true});status(loadError||(desktopMode?'Edits save locally. Middle mouse or Space+drag to pan; right-click for actions. Shortcuts in toolbar.':'Edits save locally. Drag to pan, pinch/scroll to zoom.'));dirty=true;return true}catch(e){exit();console.error(e);return false}
  }
- function exit(){if(!active)return;animationTarget=null;placementAnimationRule=null;cancelElevation();cancelLinear();cancelScenery();sceneryImages.clear();cancelStroke();cancelRegionDrag();cancelTransfer();clipboard=null;region=null;regionCache=null;persist();active=false;overviewCache=null;overviewDrag=null;inputCleanup?.();desktopCleanup?.();root?.remove();root=null;canvas=null;ctx=null;previewImages=[];pointers.clear();drag=null;moveFrom=null;api.end(session);session=null}
+ function exit(){if(!active)return;routeStart=null;routeEnd=null;routeResult=null;animationTarget=null;placementAnimationRule=null;cancelElevation();cancelLinear();cancelScenery();sceneryImages.clear();cancelStroke();cancelRegionDrag();cancelTransfer();clipboard=null;region=null;regionCache=null;persist();active=false;overviewCache=null;overviewDrag=null;inputCleanup?.();desktopCleanup?.();root?.remove();root=null;canvas=null;ctx=null;previewImages=[];pointers.clear();drag=null;moveFrom=null;api.end(session);session=null}
  return apiEditor;
 };
