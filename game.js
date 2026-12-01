@@ -11096,7 +11096,7 @@ function legacyEncounterTile(area,t){
 }
 function wildZoneAt(area,x,y,t){
  const rule=mapEditor?.encounterAt?.(area,x,y),parent=SECRET_AREAS[area]?.parent||area;
- if(rule){if(rule.off||terrainSolid(t)||t===T.door)return null;const pool=rule.pool||parent;if(!WILD_AREA_BALANCE[pool])return null;return {...rule,pool};}
+ if(rule){if(rule.off||terrainSolid(t)||t===T.door)return null;const pool=rule.pool||parent;if(!Object.hasOwn(WILD_AREA_BALANCE,pool))return null;return {...rule,pool};}
  return legacyEncounterTile(area,t)?{pool:parent,legacy:true}:null;
 }
 function editorEncounterPools(){return Object.entries(WILD_AREA_BALANCE).map(([id,c])=>({id,rate:c.stepRate,levels:c.levels,species:[...speciesRegistry.values()].filter(sp=>![DRAGON_LEGEND.speciesId,PRIMORDIAL_LEGEND.speciesId,BEAST_LEGEND.speciesId].includes(sp.speciesId)&&sp.habitats?.some(h=>h.areaId===id)).map(sp=>({id:sp.speciesId,name:sp.name}))}));}
@@ -11195,7 +11195,7 @@ function editorEnd(session){
 if(typeof window.createCrittersMapEditor==='function'){
  mapEditor=window.createCrittersMapEditor({
   tileTypes:T,tileColor:t=>palette[t],artPath:uploadedArtPath,areas:editorAreas,size:editorAreaSize,resolve:editorResolveWorld,origin:outdoorOrigin,isOutdoor:area=>!!OUTDOOR_GRID[area],floorTile:area=>editorLandSlot(area)?T.void:isInterior(area)?T.wood:T.grass,solidTile:t=>editorSolidTiles.has(t),
-  encounterPools:editorEncounterPools,encounterDefaultPool:editorEncounterDefaultPool,overviewAreas:editorOverviewAreas,overviewThumbnail:editorOverviewThumbnail,layoutBase:editorBaseLayout,layoutBand:editorLayoutBand,sizeForLayout:editorSizeForLayout,layoutPortal:editorExtensionPortalCell,layoutPlayer:()=>s?{area:s.area,x:s.x,y:s.y}:null,
+  encounterPools:editorEncounterPools,encounterDefaultPool:editorEncounterDefaultPool,encounterPoolValid:id=>Object.hasOwn(WILD_AREA_BALANCE,id),overviewAreas:editorOverviewAreas,overviewThumbnail:editorOverviewThumbnail,layoutBase:editorBaseLayout,layoutBand:editorLayoutBand,sizeForLayout:editorSizeForLayout,layoutPortal:editorExtensionPortalCell,layoutPlayer:()=>s?{area:s.area,x:s.x,y:s.y}:null,
   protected:editorProtected,canReset:area=>!(editorLandSlot(area)&&s?.area===area),refresh:editorRefresh,snapshot:editorSnapshot,render:editorRender,canEnter:()=>!!s&&screen==='game'&&!battle&&!doorTransition&&!worldTransitionBusy&&!trainerApproachLocked(),begin:editorBegin,end:editorEnd
  });
  editorRefresh();
