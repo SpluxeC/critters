@@ -11142,12 +11142,55 @@ function editorOverviewThumbnail(area){
  return canvas;
 }
 // Static traversal graph: reuse gameplay terrain, object and elevation rules.
+
+ // Phase 19: authored directional transitions, with gates evaluated against the
+ // current adventure. Previewing never enters a region or advances the story.
+ function editorWorldConnections(){
+  const links=[],point=(area,x,y)=>({area,x,y});
+  const link=(from,to,kind,label,gate='',direction=null)=>links.push({from,to,kind,label,gate,direction});
+  const sidePoint=(area,side,n)=>{const b=outdoorSize(area);return point(area,side==='left'?0:side==='right'?b.w-1:n,side==='up'?0:side==='down'?b.h-1:n)};
+  const opposite={left:'right',right:'left',up:'down',down:'up'};
+  function borderGate(from,to){
+   if((to==='victoryRoad'||to==='leagueGrounds')&&!leagueEligible()&&(to==='leagueGrounds'||!['leagueGrounds','victoryRoad'].includes(from)))return 'Eight Gym badges required';
+   if(from==='garden'&&to==='coastRoute'&&s.badges<1)return 'First Gym badge required';
+   if(from==='village'&&!s.introComplete)return 'Laboratory tutorial required';
+   if((to==='cave'||from==='forest'&&to==='route2'||from==='route2'&&to==='forest')&&!s.cut)return 'Vegetation cutter required';
+   return '';
+  }
+  for(const [area,grid] of Object.entries(OUTDOOR_GRID)){
+   const b=outdoorSize(area),origin=outdoorOrigin(area);
+   for(const side of ['up','right','down','left']){
+    const authored=OUTDOOR_LINKS[area]?.[side];
+    if(authored){const [dest,lo,hi]=authored;for(let n=lo;n<=hi;n++){const from=sidePoint(area,side,n),to=dest==='cave'?point(dest,17,23):sidePoint(dest,opposite[side],n);link(from,to,'border',area+' → '+dest,borderGate(area,dest),side)}continue}
+    const count=side==='up'||side==='down'?b.w:b.h;
+    for(let n=0;n<count;n++){const from=sidePoint(area,side,n),v=dirs[side],q=editorResolveWorld(origin.x+from.x+v[0],origin.y+from.y+v[1]);
+     if(!q||!OUTDOOR_GRID[q.area]||q.area===area||!editorLandSlot(area)&&!editorLandSlot(q.area)||editorLandAnchor(area)!==editorLandAnchor(q.area))continue;
+     link(from,q,'land',area+' → '+q.area,borderGate(area,q.area),side);
+    }
+   }
+  }
+  function door(parent,cell,room,spawn,exit,returnAt,gate='',interactionOnly=false){
+   link(point(parent,...cell),point(room,...spawn),interactionOnly?'interact':'door',parent+' → '+room,gate);
+   link(point(room,...exit),point(parent,...returnAt),'door',room+' → '+parent);
+  }
+  for(const [id,d] of Object.entries(TOWN_ROOMS)){
+   const [x,y]=roomExit(id),gate=d.kind==='championship'&&!leagueEligible()?'Eight Gym badges required':d.kind==='eclipse'&&!eclipseHQPrerequisites(s)?'Eclipse story prerequisites required':'';
+   door(d.parent,d.door,id,[x,y-2],[x,y],[d.door[0],d.door[1]+1],gate);
+  }
+  for(const h of VILLAGE_HOUSES)door('village',[h.door,h.y+h.h+1],h.kind,[17,23],[17,25],[h.door,h.y+h.h+2]);
+  door('homestead',[9,9],'homesteadHome',[17,23],[17,25],[9,10],s.homestead?.owned?'':'Homestead ownership required');
+  door('garden',[24,10],'gym',[17,23],[17,25],[24,12],s.rivalPassed?'':'Rival encounter required');
+  for(const [id,d] of Object.entries(SECRET_AREAS))door(d.parent,d.entrance,id,d.spawn,[17,25],d.returnAt,!s.introComplete?'Laboratory tutorial required':s.badges<d.badge?d.badge+' Gym badge(s) required':'',true);
+  const cave=outdoorSize('cave');for(let x=15;x<=18;x++)link(point('cave',x,cave.h-2),point('route3',20,2),'step','cave → route3','','down');
+  return links;
+ }
+
 function editorTraversal(area,swim=false){
  return editorWithArea(area,chunk=>{
-  const w=chunk.w,h=chunk.h,n=w*h,walkable=new Uint8Array(n),edges=new Uint8Array(n);
+  const w=chunk.w,h=chunk.h,n=w*h,walkable=new Uint8Array(n),edges=new Uint8Array(n),terrain=new Uint8Array(n);
   const directions=[['up',0,-1],['right',1,0],['down',0,1],['left',-1,0]];
   const inside=(x,y)=>x>=0&&y>=0&&x<w&&y<h;
-  for(let y=0;y<h;y++)for(let x=0;x<w;x++)walkable[y*w+x]=!solidAt(x,y,false,swim);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){walkable[y*w+x]=!solidAt(x,y,false,swim);terrain[y*w+x]=tiles[y][x]}
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){
    const i=y*w+x,from=tiles[y][x];if(!walkable[i])continue;
    for(let d=0;d<4;d++){
@@ -11160,7 +11203,7 @@ function editorTraversal(area,swim=false){
     }else if(walkable[ny*w+nx]&&elevationStepAllowed(from,to,dir))edges[i]|=1<<d;
    }
   }
-  return {w,h,walkable,edges};
+  return {w,h,walkable,edges,terrain};
  });
 }
 function editorSnapshot(area){
@@ -11304,7 +11347,7 @@ if(typeof window.createCrittersMapEditor==='function'){
  mapEditor=window.createCrittersMapEditor({
   tileTypes:T,tileColor:t=>palette[t],artPath:uploadedArtPath,areas:editorAreas,size:editorAreaSize,resolve:editorResolveWorld,origin:outdoorOrigin,isOutdoor:area=>!!OUTDOOR_GRID[area],floorTile:area=>editorLandSlot(area)?T.void:isInterior(area)?T.wood:T.grass,solidTile:t=>editorSolidTiles.has(t),
   encounterPools:editorEncounterPools,encounterDefaultPool:editorEncounterDefaultPool,encounterWaterPool:aquaticPool,encounterWaterAllowed:area=>swimmableWater(area,T.water),encounterPoolValid:id=>Object.hasOwn(WILD_AREA_BALANCE,id),overviewAreas:editorOverviewAreas,overviewThumbnail:editorOverviewThumbnail,layoutBase:editorBaseLayout,layoutBand:editorLayoutBand,sizeForLayout:editorSizeForLayout,layoutPortal:editorExtensionPortalCell,layoutPlayer:()=>s?{area:s.area,x:s.x,y:s.y}:null,
-  protected:editorProtected,canReset:area=>!(editorLandSlot(area)&&s?.area===area),refresh:editorRefresh,snapshot:editorSnapshot,traversal:editorTraversal,render:editorRender,canEnter:()=>!!s&&screen==='game'&&!battle&&!doorTransition&&!worldTransitionBusy&&!trainerApproachLocked(),begin:editorBegin,end:editorEnd
+  protected:editorProtected,canReset:area=>!(editorLandSlot(area)&&s?.area===area),refresh:editorRefresh,snapshot:editorSnapshot,traversal:editorTraversal,worldConnections:editorWorldConnections,render:editorRender,canEnter:()=>!!s&&screen==='game'&&!battle&&!doorTransition&&!worldTransitionBusy&&!trainerApproachLocked(),begin:editorBegin,end:editorEnd
  });
  editorRefresh();
 }
