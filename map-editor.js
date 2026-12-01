@@ -10,15 +10,30 @@ window.createCrittersMapEditor=function(api){
  const tileItems=Object.entries(api.tileTypes).map(([name,value])=>({kind:'tile',value,label:name==='void'?'Empty space / erase land':name.replace(/([a-z])([A-Z])/g,'$1 $2'),art:api.artPath(tileArt[value]),category:value>=17&&value<=28?'Elevation tiles':'Tiles'}));
  const artItems=assets.filter(path=>!path.startsWith('assets/editor-terrain/')).map(path=>({kind:'art',art:path,label:title(path),category:path.startsWith('assets2/')?path.split('/')[1]:path.includes('/outdoor-scenery/')?'outdoor scenery':path.includes('/residential-furniture/')?'furniture':/\/npc-/.test(path)?'NPC sprites':'terrain and buildings'}));
  const blank=()=>({version:1,areas:{}});
+ const LAYOUT_EXTRA=64,LAYOUT_STEP=32;
+ function normalizeLayout(raw){
+  if(raw==null)return undefined;
+  if(!api.layoutBase)throw Error('World dimensions require the updated game renderer.');
+  const base=api.layoutBase(),out={};
+  for(const key of ['cols','rows']){
+   const v=raw[key];if(!Array.isArray(v)||v.length!==base[key].length||v.some((n,i)=>!Number.isInteger(n)||n<base[key][i]||n>base[key][i]+LAYOUT_EXTRA))throw Error('Invalid world dimensions.');
+   out[key]=v.slice();
+  }
+  return ['cols','rows'].every(k=>out[k].every((n,i)=>n===base[k][i]))?undefined:out;
+ }
+ function layoutFor(raw){return raw||api.layoutBase?.()}
+ function layoutFitsPlayer(raw){const p=api.layoutPlayer?.();if(!p||!api.sizeForLayout)return true;const b=api.sizeForLayout(p.area,raw);return p.x>=0&&p.y>=0&&p.x<b.w&&p.y<b.h}
+ function geometryChanged(a,b){return JSON.stringify(a||null)!==JSON.stringify(b||null)}
+ function clearGeometrySelections(){cancelStroke();cancelRegionDrag();cancelTransfer();clipboard=null;region=null;regionCache=null;moveFrom=null;hoverPoint=null;}
  const clone=x=>JSON.parse(JSON.stringify(x));
  const isInt=(n,lo,hi)=>Number.isInteger(n)&&n>=lo&&n<=hi;
  const WORLD='@world',areaNames=new Set(api.areas().map(a=>a.id).filter(id=>id!==WORLD));
  function sanitize(raw){
   if(!raw||raw.version!==1||!raw.areas||typeof raw.areas!=='object'||Array.isArray(raw.areas))throw Error('Unsupported map patch file.');
-  const out=blank();
+  const out=blank(),layout=normalizeLayout(raw.layout);if(layout)out.layout=layout;
   for(const [area,src] of Object.entries(raw.areas)){
    if(!areaNames.has(area)||!src||typeof src!=='object')continue;
-   const {w,h}=api.size(area),a={tiles:{},native:{},added:[]};
+   const {w,h}=api.sizeForLayout?api.sizeForLayout(area,out.layout):api.size(area),a={tiles:{},native:{},added:[]};
    for(const [key,t] of Object.entries(src.tiles||{})){
     if(!/^\d+,\d+$/.test(key))continue;const [x,y]=key.split(',').map(Number);
     if(isInt(x,0,w-1)&&isInt(y,0,h-1)&&isInt(t,0,Math.max(...Object.values(api.tileTypes))))a.tiles[key]=t;
@@ -44,7 +59,7 @@ window.createCrittersMapEditor=function(api){
  const layerState=Object.fromEntries(LAYERS.map(([id])=>[id,{visible:!['encounters','collision'].includes(id),locked:false}]));
  const PREF=STORE+'-layers',JOURNAL=STORE+'-history',CHECKPOINT=STORE+'-checkpoint',HISTORY_BUDGET=600000;
  let saveState='Local edits ready',journalWarning='',active=false,area='',camera={x:0,y:0,z:32},tool='pan',selected=null,moveFrom=null,undo=[],redo=[],root,canvas,ctx,filter='',category='All',page=0,placeType='decoration',drag=null,pointers=new Map(),lastDraw=0,dirty=true,session=null,previewImages=[],lastPreview=-Infinity,desktopMedia=null,desktopMode=false,desktopCleanup=null,inputCleanup=null,hoverPoint=null,spacePan=false,previewArt=null,previewArtPath='',contextCell=null,stroke=null,variantItems=[],region=null,regionDrag=null,regionCache=null,clipboard=null,transfer=null,transferPreview=null,revision=0;
- const apiEditor={get active(){return active},layerVisible:id=>layerState[id]?.visible!==false,get data(){return data},get nativeData(){return data.areas},enter,exit,tick,areaPatch,patchList,nativeChange,added,applyTilePatch,hasEdits};
+ const apiEditor={get active(){return active},get layout(){return data.layout},layerVisible:id=>layerState[id]?.visible!==false,get data(){return data},get nativeData(){return data.areas},enter,exit,tick,areaPatch,patchList,nativeChange,added,applyTilePatch,hasEdits};
  function areaPatch(id,create=false){return data.areas[id]||(create?(data.areas[id]={tiles:{},native:{},added:[]}):{tiles:{},native:{},added:[]})}
  function hasEdits(id){const p=data.areas[id];return !!p&&(Object.keys(p.tiles).length||Object.keys(p.native).length||p.added.length)}
  function nativeChange(id,ref){return areaPatch(id).native[ref]||null}
@@ -76,13 +91,15 @@ window.createCrittersMapEditor=function(api){
   syncHistory();return true;
  }
  function change(action,msg){
-  const previous=JSON.stringify(data);try{action()}catch(e){data=JSON.parse(previous);throw e}if(previous===JSON.stringify(data))return;
+  const previous=JSON.stringify(data),oldLayout=data.layout;try{action();if(geometryChanged(oldLayout,data.layout)&&!layoutFitsPlayer(data.layout))throw Error('Move the player onto original land before shrinking or restoring world dimensions.')}catch(e){data=JSON.parse(previous);throw e}if(previous===JSON.stringify(data))return;
+  if(geometryChanged(oldLayout,data.layout))clearGeometrySelections();
   undo.push({snapshot:previous,label:msg||'Edit',at:Date.now()});if(undo.length>60)undo.shift();redo=[];refresh();const ok=persist();sync();if(ok)status(msg||'Edit saved locally.');
  }
  function history(from,to){
   cancelStroke();cancelTransfer();if(!from.length)return;
   const entry=from[from.length-1];let restored;try{restored=sanitize(JSON.parse(entry.snapshot))}catch(e){status('Invalid history entry.');return}
-  to.push({snapshot:JSON.stringify(data),label:entry.label,at:entry.at});from.pop();data=restored;moveFrom=null;refresh();const ok=persist();sync();if(ok)status('History restored: '+entry.label);
+  if(geometryChanged(data.layout,restored.layout)){if(!layoutFitsPlayer(restored.layout))return status('Move the player onto original land before undoing world dimensions.');clearGeometrySelections()}
+  to.push({snapshot:JSON.stringify(data),label:entry.label,at:entry.at});from.pop();data=restored;moveFrom=null;refresh();if(canvas)clampCamera();const ok=persist();sync();if(ok)status('History restored: '+entry.label);
  }
  loadEditorPreferences();
  function tileLayer(t){
@@ -112,7 +129,7 @@ window.createCrittersMapEditor=function(api){
  function setupLayers(){
   const panel=document.createElement('section');panel.className='meLayerPanel';panel.innerHTML='<details open><summary>Layers</summary><div id="meLayerRows"></div><button id="meShowAll" type="button">Show all</button> <button id="meUnlockAll" type="button">Unlock all</button></details><details><summary>Editing history</summary><small id="meHistoryCount"></small><ol id="meHistoryList"></ol><small id="meSaveState" role="status"></small><div><button id="meCheckpoint" type="button">Save checkpoint</button> <button id="meRestoreCheckpoint" type="button">Restore checkpoint</button></div></details>';el('meSidebar').append(panel);
   const style=document.createElement('style');style.textContent='#crittersMapEditor .meLayerPanel{display:grid;gap:8px;border-top:1px solid #628775;padding-top:8px}#crittersMapEditor .meLayerPanel details{padding:5px;background:#1a322a;border-radius:5px}#crittersMapEditor .meLayerPanel summary{cursor:pointer;font-weight:700;margin-bottom:5px}#crittersMapEditor .meLayerRow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:4px;padding:3px 0;font-size:11px}#crittersMapEditor .meLayerRow button{font-size:10px;min-height:26px;padding:3px 5px}#crittersMapEditor #meHistoryList{padding-left:18px;font-size:11px;overflow-wrap:anywhere}#crittersMapEditor #meSaveState{display:block;margin:5px 0}';root.append(style);
-  const redraw=()=>{cancelStroke();cancelRegionDrag();cancelTransfer();moveFrom=null;regionCache=null;savePreferences();dirty=true;renderRows();syncHistory();syncRegion()};
+  const redraw=()=>{cancelStroke();cancelRegionDrag();cancelTransfer();moveFrom=null;regionCache=null;savePreferences();dirty=true;renderRows();syncHistory();syncRegion();syncResize()};
   function renderRows(){
    const rows=el('meLayerRows');rows.replaceChildren();
    for(const [id,label] of LAYERS){
@@ -137,7 +154,7 @@ window.createCrittersMapEditor=function(api){
   el('meSelected').textContent=selected?'Selected: '+selected.label:'No asset selected';
   el('meUndo').disabled=!undo.length;el('meRedo').disabled=!redo.length;
   el('meZoomText').textContent=(camera.z<1?camera.z.toFixed(2):Math.round(camera.z))+' px/tile';
-  updateCursor();syncBrush();syncHistory();syncRegion();
+  updateCursor();syncBrush();syncHistory();syncRegion();syncResize();
   el('meAreaName').textContent=(area===WORLD?'Entire overworld':area)+' · '+api.size(area).w+' × '+api.size(area).h;
  }
  function renderLibrary(){
@@ -235,7 +252,7 @@ window.createCrittersMapEditor=function(api){
   document.body.append(root);canvas=el('meCanvas');ctx=canvas.getContext('2d');
   for(const a of api.areas()){const opt=document.createElement('option');opt.value=a.id;opt.textContent=a.label;el('meArea').append(opt)}
   for(const c of ['All','Animated Assets','Tiles','Elevation tiles',...new Set(artItems.map(o=>o.category))]){const opt=document.createElement('option');opt.value=c;opt.textContent=c;el('meCategory').append(opt)}
-  el('meArea').onchange=()=>{cancelStroke();cancelRegionDrag();cancelTransfer();region=null;regionCache=null;area=el('meArea').value;moveFrom=null;hoverPoint=null;dismissContext();fit(false);dirty=true;sync()};
+  el('meArea').onchange=()=>{cancelStroke();cancelRegionDrag();cancelTransfer();region=null;regionCache=null;area=el('meArea').value;moveFrom=null;hoverPoint=null;dismissContext();if(api.layoutBand?.(area,'x')&&el('meResizeArea'))el('meResizeArea').value=area;fit(false);dirty=true;sync()};
   root.querySelectorAll('[data-me-tool]').forEach(b=>b.onclick=()=>selectTool(b.dataset.meTool));
   el('meUndo').onclick=()=>history(undo,redo);el('meRedo').onclick=()=>history(redo,undo);
   el('meClear').onclick=clearSelection;el('meExit').onclick=exit;
@@ -257,7 +274,7 @@ window.createCrittersMapEditor=function(api){
   canvas.addEventListener('pointercancel',()=>{cancelStroke();cancelRegionDrag();pointers.clear();drag=null});canvas.addEventListener('lostpointercapture',e=>{pointers.delete(e.pointerId);if(!pointers.size){cancelStroke();cancelRegionDrag();drag=null}});
   canvas.addEventListener('wheel',e=>{e.preventDefault();if(stroke||regionDrag)return;const p=screenPoint(e);zoomAt(e.deltaY<0?1.15:1/1.15,p.x,p.y)},{passive:false});
   root.addEventListener('keydown',onEditorKey);
-  setupDesktop();setupDesktopInput();setupLayers();setupRegion();
+  setupDesktop();setupDesktopInput();setupLayers();setupRegion();setupResize();
  }
  function resize(){const r=canvas.getBoundingClientRect(),w=Math.max(1,Math.round(r.width)),h=Math.max(1,Math.round(r.height));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;dirty=true;clampCamera()}}
  function clampCamera(){const {w,h}=api.size(area),vw=canvas.width/camera.z,vh=canvas.height/camera.z;
@@ -807,6 +824,107 @@ window.createCrittersMapEditor=function(api){
   for(const t of plan.tiles){ctx.fillStyle=api.tileColor(t.value)||'#81c496';ctx.fillRect((t.x-camera.x)*z,(t.y-camera.y)*z,z,z)}
   for(const o of plan.objects){ctx.fillStyle='#e9db8f';ctx.fillRect((o.x-camera.x)*z,(o.y-camera.y)*z,o.w*z,o.h*z)}
   ctx.globalAlpha=1;ctx.strokeStyle=plan.valid?'#9affc9':'#ff9991';ctx.lineWidth=2;ctx.setLineDash([5,3]);ctx.strokeRect(x,y,sz.w*z,sz.h*z);ctx.setLineDash([]);ctx.font='bold 12px system-ui';ctx.fillStyle=ctx.strokeStyle;ctx.fillText(plan.valid?'Click to place region':(plan.problems[0]||'Invalid destination'),Math.max(4,x),Math.max(14,y-5));ctx.restore();
+ }
+ // The authored world is a rectangular grid of shared column/row bands.
+ // New space is appended to a band, preserving local authored coordinates.
+ // Insert/remove may rearrange only the extension, not story-critical land.
+ function resizeBandInfo(id,axis,layout=layoutFor(data.layout)){
+  const band=api.layoutBand?.(id,axis);if(!band||!layout)throw Error('Choose an overworld map section.');
+  const key=axis==='x'?'cols':'rows',base=api.layoutBase()[key][band.index],length=layout[key][band.index];
+  return {...band,key,base,length};
+ }
+ function shiftCoordinate(v,index,delta){
+  if(delta>0)return v>=index?v+delta:v;
+  if(v>=index&&v<index-delta)return null;
+  return v>=index-delta?v+delta:v;
+ }
+ function planResize({id,axis,mode,index,count,fill,all=false}){
+  if(!api.layoutBase||!api.sizeForLayout)throw Error('World resizing is unavailable.');
+  if(anyLocked()||!editableLayer('terrain'))throw Error('Unlock all layers and show terrain before resizing world geometry.');
+  if(!['x','y'].includes(axis)||!['expand','insert','remove'].includes(mode)||!isInt(count,1,LAYOUT_STEP))throw Error('Choose a valid operation and 1–'+LAYOUT_STEP+' tiles.');
+  const old=layoutFor(data.layout),band=resizeBandInfo(id,axis,old),delta=mode==='remove'?-count:count,dim=axis==='x'?'w':'h';
+  if(mode==='expand')index=band.length;
+  if(!isInt(index,band.base,band.length)||mode==='remove'&&index+count>band.length)throw Error('Only new terrain strips beyond the original '+band.base+' tiles may be inserted or removed.');
+  if(band.length+delta<band.base||band.length+delta>band.base+LAYOUT_EXTRA)throw Error('A band may grow up to '+LAYOUT_EXTRA+' tiles beyond its original size.');
+  const layout=clone(old);layout[band.key][band.index]+=delta;
+  const next=clone(data);const normalized=normalizeLayout(layout);if(normalized)next.layout=normalized;else delete next.layout;
+  const player=api.layoutPlayer?.(),affected=new Set(band.areas),fillValues=[api.tileTypes.grass,api.tileTypes.path,api.tileTypes.stone,api.tileTypes.water,api.tileTypes.tall,api.tileTypes.rice,api.tileTypes.void];
+  if(delta>0&&!fillValues.includes(fill))throw Error('Choose a valid fill terrain.');
+  if(player&&affected.has(player.area)&&(axis==='x'?player.x:player.y)>=index)throw Error('This would shift or remove the player location. Exit the editor and move the player onto unchanged land first.');
+  let shiftedTiles=0,removedTiles=0,shiftedObjects=0,filled=0,portalCells=0;
+  for(const name of band.areas){
+   const previous=next.areas[name],patch=previous||{tiles:{},native:{},added:[]},newTiles={};
+   const newSize=api.sizeForLayout(name,layout);
+   for(const [k,t] of Object.entries(patch.tiles)){
+    const [x,y]=k.split(',').map(Number),v=axis==='x'?x:y,n=shiftCoordinate(v,index,delta);
+    if(n===null){removedTiles++;continue}
+    if(n!==v)shiftedTiles++;
+    newTiles[(axis==='x'?n:x)+','+(axis==='y'?n:y)]=t;
+   }
+   for(const o of patch.added){
+    const start=axis==='x'?o.x:o.y,end=start+(axis==='x'?o.w:o.h);
+    if(delta>0&&start<index&&end>index)throw Error('Insertion cuts through a placed asset in '+name+'. Move it first.');
+    if(delta<0&&start<index+count&&end>index)throw Error('Removal intersects a placed asset in '+name+'. Move or delete it first.');
+    const n=shiftCoordinate(start,index,delta);if(n!==start){if(axis==='x')o.x=n;else o.y=n;shiftedObjects++}
+    if(o.x+o.w>newSize.w||o.y+o.h>newSize.h)throw Error('A placed asset would leave '+name+'.');
+   }
+   // Generated scenery overrides have coordinate-derived references; do not
+   // rewrite them blindly. Story/native reference migration is a later phase.
+   for(const [ref,p] of Object.entries(patch.native)){
+    const match=ref.match(/^public:natural:(\d+),(\d+)$/),v=axis==='x'?p.x:p.y,origin=match?Number(match[axis==='x'?1:2]):undefined;
+    if(v!==undefined&&v>=index||origin!==undefined&&origin>=index)throw Error('A native object override in '+name+' would shift. Move/reset that override before resizing.');
+   }
+   if(delta>0&&(all||name===id)&&fill!==api.tileTypes.void){
+    const x0=axis==='x'?index:0,x1=axis==='x'?index+count:newSize.w,y0=axis==='y'?index:0,y1=axis==='y'?index+count:newSize.h;
+    for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){
+     if(api.layoutPortal?.(name,x,y,layout)){portalCells++;continue}
+     newTiles[x+','+y]=fill;filled++;
+    }
+   }
+   patch.tiles=newTiles;
+   if(Object.keys(patch.tiles).length||Object.keys(patch.native).length||patch.added.length)next.areas[name]=patch;else delete next.areas[name];
+  }
+  if(!layoutFitsPlayer(next.layout))throw Error('Resize would put the player outside the map.');
+  return {next,id,axis,mode,index,count,band,newLength:band.length+delta,shiftedTiles,removedTiles,shiftedObjects,filled,portalCells};
+ }
+ function applyResize(options,ask=false){
+  try{
+   const plan=planResize(options),dim=plan.axis==='x'?'width':'height';
+   const msg=plan.mode+' '+plan.count+' '+(plan.axis==='x'?'column(s)':'row(s)')+'; shared band '+dim+' '+plan.band.length+' → '+plan.newLength+'. '+plan.band.areas.length+' map sections affected. '+plan.shiftedTiles+' terrain edits and '+plan.shiftedObjects+' assets shifted; '+plan.removedTiles+' terrain edits removed; '+plan.filled+' new tiles filled. Original land and authored portals are preserved.';
+   if(ask&&!confirm(msg+' Apply as one undoable edit?'))return false;
+   let anchor=null,oldOrigin=null;if(canvas&&area===WORLD){anchor=api.resolve(Math.floor(camera.x+canvas.width/(2*camera.z)),Math.floor(camera.y+canvas.height/(2*camera.z)));if(anchor)oldOrigin=api.origin(anchor.area)}
+   clearGeometrySelections();change(()=>{data=plan.next},'World resize: '+msg);
+   if(anchor&&oldOrigin){const now=api.origin(anchor.area);camera.x+=now.x-oldOrigin.x;camera.y+=now.y-oldOrigin.y}
+   if(canvas)clampCamera();dirty=true;sync();return true;
+  }catch(e){status('Resize failed: '+e.message);return false}
+ }
+ function resizeOptions(){
+  return {id:el('meResizeArea').value,axis:el('meResizeAxis').value,mode:el('meResizeMode').value,index:Number(el('meResizeIndex').value),count:Number(el('meResizeCount').value),fill:Number(el('meResizeFill').value),all:el('meResizeAll').checked};
+ }
+ function syncResize(resetIndex=false){
+  if(!el('meResizeInfo'))return;
+  try{
+   const opt=resizeOptions(),band=resizeBandInfo(opt.id,opt.axis),index=el('meResizeIndex'),count=el('meResizeCount'),remove=opt.mode==='remove';
+   index.min=String(band.base);index.max=String(Math.max(band.base,band.length-(remove?Math.max(1,opt.count||1):0)));index.disabled=opt.mode==='expand';
+   if(resetIndex||Number(index.value)<Number(index.min)||Number(index.value)>Number(index.max))index.value=String(opt.mode==='expand'?band.length:band.base);
+   const max=Math.min(LAYOUT_STEP,remove?band.length-band.base:band.base+LAYOUT_EXTRA-band.length);count.max=String(Math.max(1,max));if(Number(count.value)>max&&max>0)count.value=String(max);
+   el('meResizeFill').disabled=remove;el('meResizeAll').disabled=remove;
+   el('meResizeInfo').textContent='Original '+(opt.axis==='x'?'width':'height')+': '+band.base+' · Current: '+band.length+' · Extra: '+(band.length-band.base)+' / '+LAYOUT_EXTRA+' tiles. '+band.areas.length+' aligned sections share this band.';
+   el('meResizeApply').disabled=max<1||anyLocked()||!editableLayer('terrain');
+  }catch(e){el('meResizeInfo').textContent=e.message;el('meResizeApply').disabled=true}
+ }
+ function setupResize(){
+  if(!api.layoutBase||!api.layoutBand)return;
+  const panel=document.createElement('details');panel.className='meRegionPanel';panel.innerHTML='<summary>Map expansion & terrain insertion</summary><small id="meResizeInfo"></small><label>Map section <select id="meResizeArea"></select></label><label>Direction / axis <select id="meResizeAxis"><option value="x">East / columns</option><option value="y">South / rows</option></select></label><label>Operation <select id="meResizeMode"><option value="expand">Expand outer edge</option><option value="insert">Insert into added strip</option><option value="remove">Remove from added strip</option></select></label><label>Insert / remove before local tile (0-based) <input id="meResizeIndex" type="number" min="0" value="0"></label><label>Number of tiles <input id="meResizeCount" type="number" min="1" max="32" value="8"></label><label>New terrain <select id="meResizeFill"></select></label><label><input id="meResizeAll" type="checkbox"> Fill all affected sections</label><button id="meResizeApply">Apply world resize</button><button id="meResizeUse">Use selected region / map center</button><small>Other sections in the same column or row expand together. Unfilled new space is empty. Original authored land, entrances and story coordinates cannot be shifted yet.</small>';
+  el('meSidebar').insertBefore(panel,el('meSidebar').querySelector('.meLayerPanel'));
+  const list=el('meResizeArea');for(const item of api.areas())if(api.layoutBand(item.id,'x')){const opt=document.createElement('option');opt.value=item.id;opt.textContent=item.label;list.append(opt)}
+  if(session&&api.layoutBand(session.area,'x'))list.value=session.area;
+  const fills=[['grass','Grass'],['path','Dirt path'],['stone','Stone path'],['water','Water'],['tall','Tall grass'],['rice','Rice field'],['void','Empty space']];
+  for(const [key,label] of fills){if(api.tileTypes[key]===undefined)continue;const opt=document.createElement('option');opt.value=String(api.tileTypes[key]);opt.textContent=label;el('meResizeFill').append(opt)}
+  for(const id of ['meResizeArea','meResizeAxis','meResizeMode'])el(id).onchange=()=>syncResize(true);
+  el('meResizeCount').onchange=()=>syncResize();el('meResizeIndex').onchange=()=>syncResize();
+  el('meResizeUse').onclick=()=>{const c=region&&region.view===area?{x:region.x0,y:region.y0}:cell({x:canvas.width/2,y:canvas.height/2}),q=area===WORLD?api.resolve(c.x,c.y):{area};if(q&&api.layoutBand(q.area,'x')){list.value=q.area;syncResize(true)}else status('Choose an overworld map section.')};
+  el('meResizeApply').onclick=()=>applyResize(resizeOptions(),true);syncResize(true);
  }
  function drawRegionOverlay(){
   drawTransferOverlay();
