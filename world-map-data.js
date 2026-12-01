@@ -37,6 +37,7 @@ function createCodec(api){
   const condition=trigger==='conditional'?(['night','day','dawn','dusk'].includes(raw.condition)?raw.condition:'night'):trigger==='event'?(['intro','badge','champion'].includes(raw.condition)?raw.condition:'badge'):'';
   return {trigger,playback:passable?'hold':trigger==='continuous'||trigger==='ambient'?'loop':playback,speed:Number.isFinite(speed)?Math.max(.25,Math.min(4,speed)):1,radius:isInt(radius,1,8)?radius:2,condition,persistent:!passable&&trigger==='event'&&!!raw.persistent,passable,autoClose:passable&&raw.autoClose!==false};
  }
+ function animFields(raw,animation,type){const rule=normalizeAnimRule(raw,animation,type);return rule?{animRule:rule}:{}}
  function sanitize(raw){
   if(!raw||raw.version!==1||!raw.areas||typeof raw.areas!=='object'||Array.isArray(raw.areas))throw Error('Unsupported map patch file.');
   const out=blank(),layout=normalizeLayout(raw.layout);if(layout)out.layout=layout;
