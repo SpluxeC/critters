@@ -2,7 +2,7 @@
 'use strict';
 const $=id=>document.getElementById(id),C=$('world'),ctx=C.getContext('2d');ctx.imageSmoothingEnabled=false;
 const S=32;let W=34,H=26;
-let mapEditor=null; // temporary development mode; map-editor.js owns its UI and patches
+let mapEditor=null,playtestSession=null; // temporary development mode; map-editor.js owns its UI and patches
 const T={grass:0,path:1,tree:2,roof:3,wall:4,door:5,rice:6,flower:7,wood:8,desk:9,mat:10,tall:11,rock:12,water:13,hedge:14,gate:15,stone:16,stairsNorth:17,stairsEast:18,stairsSouth:19,stairsWest:20,cliffNorth:21,cliffEast:22,cliffSouth:23,cliffWest:24,ledgeNorth:25,ledgeEast:26,ledgeSouth:27,ledgeWest:28,void:29,fence:30,raisedGrass:31};
 const palette=['#75a65e','#c6ae82','#38683d','#88684f','#baa78a','#403127','#b7bd6a','#88a961','#b38c6d','#856348','#d9c595','#507e41','#867c6b','#5a9aa5','#397b3e','#7b5c39','#b6b1a0','#b5ab8c','#b5ab8c','#b5ab8c','#b5ab8c','#777265','#777265','#777265','#777265','#a19172','#a19172','#a19172','#a19172','#23342f','#8e6845','#91b477'];
 const strengths={Fire:['Grass','Ice','Steel'],Water:['Fire','Rock','Ground'],Grass:['Water','Shadow','Ground'],Rock:['Electric','Venom'],Electric:['Water','Flying'],Ice:['Dragon','Ghost','Ground'],Flying:['Beast','Fighting'],Shadow:['Ghost','Psychic'],Ghost:['Psychic','Primordial'],Dragon:['Electric','Primordial'],Venom:['Grass','Flying'],Beast:['Dragon','Shadow'],Primordial:['Beast','Fire'],Psychic:['Fighting','Venom'],Fighting:['Rock','Ice','Normal','Steel'],Normal:[],Steel:['Rock','Ice'],Ground:['Electric','Steel','Venom']};
@@ -7928,14 +7928,14 @@ function fastTravelToCenter(id){
 }
 
 function indexSettings(){
- return '<div class="watchSectionTitle">Game settings · v2.36</div>'
+ return '<div class="watchSectionTitle">Game settings · v2.57</div>'
    +''
-  +'<div class="watchToolCard watchSettingsCard"><strong>Save game</strong><p>Save your adventure, party, inventory, and progress.</p><button type="button" class="btn primary" id="settingsSaveGame">Save Game</button></div>'
+  +'<div class="watchToolCard watchSettingsCard"><strong>Save game</strong><p>'+ (playtestSession?'Playtest changes are temporary and cannot overwrite your adventure.':'Save your adventure, party, inventory, and progress.') +'</p><button type="button" class="btn primary" id="settingsSaveGame" '+(playtestSession?'disabled':'')+'>Save Game</button></div>'
   +'<div class="watchToolCard watchSettingsCard"><strong>Controls</strong><p><b>Move:</b> Touch and slide anywhere on the overworld. Hold to keep moving; release to stop.</p><p><b>Double-tap:</b> Interact with the target you are facing, or use the equipped hand item if there is no target.</p><p><b>Interact:</b> Tap a nearby NPC or object to interact. A yellow exclamation point appears when you face an interactable target. Tap anywhere on the screen to advance active dialogue.</p><p><b>Critter Index:</b> Tap the watch to open the Critter Index. Hold it until the arrows appear, then drag to reposition it. It fades out while walking or running.</p><p><b>Keyboard:</b> WASD or arrow keys to move, E / Enter / Space to interact, I for Index, Esc to close menus.</p></div>'
   +'<div class="watchToolCard watchSettingsCard"><strong>Movement speed</strong><p>Choose your preferred overworld movement speed.</p><label>Run / Walk <select id="settingsMovementMode"><option value="run" '+(s.movementMode!=='walk'?'selected':'')+'>Run</option><option value="walk" '+(s.movementMode==='walk'?'selected':'')+'>Walk</option></select></label></div>'
   +'<div class="watchToolCard watchSettingsCard"><strong>Environmental audio</strong><p>Ambient wind and weather sound.</p><label>Volume <input id="ambientVolume" type="range" min="0" max="100" value="'+Math.round(ambientVolume*100)+'"></label></div>'
-  +(mapEditor?'<div class="watchToolCard watchSettingsCard"><strong>Temporary map editor</strong><p>Development only · paint terrain, arrange assets and NPCs, and export your changes.</p><button type="button" class="btn primary" id="settingsMapEditor">Open Map Editor</button></div>':'')
-  +'<div class="watchToolCard watchSettingsCard"><strong>Main menu</strong><p>Save your progress and return to the title screen.</p><button type="button" class="btn" id="settingsReturnTitle">Save & Return to Title</button></div>';
+  +(mapEditor?'<div class="watchToolCard watchSettingsCard"><strong>Temporary map editor</strong><p>Development only · paint terrain, arrange assets and NPCs, and export your changes.</p><button type="button" class="btn primary" id="settingsMapEditor">'+(playtestSession?'Return to Map Editor':'Open Map Editor')+'</button></div>':'')
+  +'<div class="watchToolCard watchSettingsCard"><strong>Main menu</strong><p>'+ (playtestSession?'Discard this test and return to the editor.':'Save your progress and return to the title screen.') +'</p><button type="button" class="btn" id="settingsReturnTitle">'+(playtestSession?'Discard & Return to Editor':'Save & Return to Title')+'</button></div>';
 }
 let moveBookType='Water';
 let critterBookType='All',critterBookArea='all',critterBookPage=0,critterBookSelected=null,critterBookSearch='';
@@ -11337,7 +11337,6 @@ function editorProtected(area,x,y,w,h){
 }
 
  // Phase 20: in-memory adventure fork. Never write test progress to browser saves.
- let playtestSession=null;
  function playtestResetRuntime(){
   clearTimeout(worldFadeTimer);worldFadeTimer=null;worldTransitionBusy=false;$('worldFade')?.classList.remove('active');
   doorTransition=null;clearCombatNarrator();battle=null;finishWatchGesture(false);cancelTrainerApproach();
@@ -11353,7 +11352,7 @@ function editorProtected(area,x,y,w,h){
    s=test;playtestResetRuntime();
    if(options.swim){s.inventory=s.inventory||{};s.inventory[SADDLE_NAME]=Math.max(1,s.inventory[SADDLE_NAME]||0);
     if(!waterMount(s)){const id=[...speciesRegistry.values()].find(p=>p.types?.includes('Water')&&p.speciesId&&p.speciesId!==DRAGON_LEGEND.speciesId&&p.speciesId!==PRIMORDIAL_LEGEND.speciesId&&p.speciesId!==BEAST_LEGEND.speciesId)?.speciesId;
-     if(!id)throw Error('No Water-type species is available.');if(s.party.length>=12)s.party[11]=critter(id,5);else s.party.push(critter(id,5));}
+     if(!id)throw Error('No Water-type species is available.');if(s.party.length>=PARTY_LIMIT)s.party[PARTY_LIMIT-1]=critter(id,5);else s.party.push(critter(id,5));}
    }
    if(options.heal)for(const p of s.party||[])if(!isEgg(p)){p.hp=p.maxHp;cureMajorStatus(p);refillMovePP(p)}
    if(editorLandSlot(point.area)&&!OUTDOOR_GRID[point.area])throw Error('This construction area has no playable land.');
