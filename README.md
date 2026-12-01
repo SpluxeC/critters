@@ -306,3 +306,16 @@ The Index reads the 200-species registry and 312-move library, including habitat
 - Each of the nine existing service towns receives a distinct outer street, plaza, residential layout and regional feature; new neighborhood buildings are scenery, not additional interactive interiors.
 - Irregular forest, cliff and water margins shape the added walkable terrain. The rectangular internal chunk grid remains for seamless rendering; the illustrated Index atlas remains schematic rather than scale-accurate.
 - Syntax and isolated geometry checks are covered; full browser/mobile playtesting and live deployment verification remain necessary.
+
+
+## v2.34 — Temporary map editor
+
+Open the Critter Index, select Settings, and choose **Open Map Editor**. The adventure simulation pauses and the independent editor camera opens on the player. Use the area selector to switch between the entire overworld and individual areas/interiors; drag to pan, pinch or use the wheel or zoom buttons, and use Fit for an overview.
+
+The visual, searchable, paginated library includes 1,571 repository map-art files and the 17 terrain types. Select an asset once, then tap repeatedly to place it. Use Clear to deselect. The editor provides Place, Delete, Move (source then destination), Swap (select replacement first), Pick, and Pan. Choose whether a new asset is walkable scenery, a solid object, a dialogue sign, a one-time Potion chest, or a stationary dialogue NPC. Set its footprint and interaction text before placing. Existing registered NPCs and interactable objects retain their original IDs and functions when moved or reskinned; ordinary yard props, village fences/lanterns/stones, natural detail sprites and non-enterable neighborhood houses can also be rearranged.
+
+Map edits are stored in the browser separately from adventure saves, including undo/redo and area reset. Exit restores the player's original area, coordinates and facing. Export JSON saves **critters-map-edits.json**, which can be shared with collaborators and imported on another device. Export before clearing browser data or removing the editor. These edits are not automatically committed to the repository; a later integration can bake the exported patches into the authored map data. 
+
+For safety, structural service buildings retain their entrances/footprints and can be reskinned, but cannot yet be freely relocated or deleted. Certain hand-drawn architectural and story-specific elements are still authored directly in the game renderer, not independent assets. Native object relocation stays within its original map section; use a new placed asset to create an object in another section. Removing existing story NPCs/interactables can break progression, so use undo/reset and playtest after edits.
+
+Validation: syntax, manifest, isolated editor operations and coordinate checks. Full browser/mobile playtesting is still required.

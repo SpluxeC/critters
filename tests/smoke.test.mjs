@@ -2944,3 +2944,35 @@ test('v2.33 atlas uses exact tile coordinates and scaled area footprints',()=>{
  assert.match(game,/outdoorChunk\(area\)/);assert.match(game,/chunk\.tiles\[y\]\[x\]/);assert.match(game,/if\(s\.discoveredAreas\[area\]\)/);assert.match(game,/atlasPoint\(state\.area,state\.x\+\.5,state\.y\+\.5\)/);
  assert.match(game,/id="atlasLocate"/);assert.match(game,/id="atlasZoomIn"/);assert.match(game,/id="regionMapConfirm"/);
 });
+
+
+test('v2.34 temporary editor loads separately and applies portable map patches',()=>{
+ const html=readFileSync(new URL('../index.html',import.meta.url),'utf8'),editor=readFileSync(new URL('../map-editor.js',import.meta.url),'utf8');
+ assert.doesNotThrow(()=>new Function(editor));
+ assert.match(html,/map-editor-assets\.js/);assert.match(html,/map-editor\.js/);
+ assert.match(game,/if\(mapEditor\)applyEditorBuild\(s\.area\)/);
+ assert.match(game,/if\(mapEditor\?\.active\)\{mapEditor\.tick\(now\)/);
+ assert.match(game,/Object\.assign\(s,session\);snapVisual\(\)/);
+ assert.match(game,/editorPlacedAt\(s\.area,x,y,true\)/);
+ assert.match(editor,/critters-map-editor-v1/);assert.match(editor,/critters-map-edits\.json/);
+ assert.match(editor,/setPointerCapture/);assert.match(editor,/Selection retained/);
+ const manifest=readFileSync(new URL('../data/map-editor-assets.js',import.meta.url),'utf8'),context={window:{}};
+ vm.runInNewContext(manifest,context);assert.ok(context.window.CRITTERS_EDITOR_ASSETS.length>1000);
+ for(const path of context.window.CRITTERS_EDITOR_ASSETS)assert.ok(readFileSync(new URL('../'+path,import.meta.url)).length>0,path);
+});
+
+
+test('v2.34 editor patch validation, native object identity and tile writes are independent of the save',()=>{
+ const editor=readFileSync(new URL('../map-editor.js',import.meta.url),'utf8');
+ const initial={version:1,areas:{town:{tiles:{'3,4':1,'999,999':2},native:{'object:chest':{x:7,y:9,art:'assets/barrel.png'},'npc:guard':{deleted:true}},added:[{id:'editor-abc',type:'sign',art:'assets/barrel.png',x:3,y:6,w:1,h:1,text:'Hello'}]}}};
+ const window={CRITTERS_EDITOR_ASSETS:['assets/barrel.png']},storage={getItem:k=>k==='critters-map-editor-v1'?JSON.stringify(initial):null,setItem(){throw Error('Not used during validation')}};
+ vm.runInNewContext(editor,{window,localStorage:storage});
+ const e=window.createCrittersMapEditor({tileTypes:{grass:0,path:1},artPath:s=>s,areas:()=>[{id:'town'}],size:()=>({w:20,h:20})});
+ const tiles=Array.from({length:20},()=>Array(20).fill(0));e.applyTilePatch('town',tiles);assert.equal(tiles[4][3],1);
+ assert.equal(e.areaPatch('town').tiles['999,999'],undefined);
+ const objects=e.patchList('town',[{id:'chest',x:1,y:2,reward:'Potion'},{id:'guard',x:2,y:2}],o=>o.id==='guard'?'npc:guard':'object:chest');
+ assert.equal(objects.length,1);assert.equal(objects[0].x,7);assert.equal(objects[0].y,9);assert.equal(objects[0].reward,'Potion');assert.equal(objects[0].editorRef,'object:chest');
+ assert.equal(e.added('town')[0].text,'Hello');
+ assert.match(game,/function editorResolveWorld\(x,y\)/);
+ assert.match(game,/function editorVillageProps\(\)/);
+});
