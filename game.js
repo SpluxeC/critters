@@ -230,7 +230,7 @@ function drawUploadedFit(name,x,y,w,h){
 const NPC_DEDICATED_ROWS=Object.freeze({down:0,up:1,left:2,right:3});
 const npcFrameCache=new WeakMap();
 function uploadedNpcName(p,area){
- if(area==='home'&&(p.homeX??p.x)===14&&(p.homeY??p.y)===11)return 'npc-mother';
+ if(area==='home'&&(p.editorRef==='npc:14,11'||(p.homeX??p.x)===14&&(p.homeY??p.y)===11))return 'npc-mother';
  if(p.kind==='center')return 'npc-center-nurse';
  if(p.id==='farmer-fieldwork')return 'npc-rice-farmer';
  if(p.kind==='rival'||p.id==='rival'||p.id==='champion-rival')return 'npc-rival';
@@ -2140,7 +2140,7 @@ function rect(x,y,w,h,t){for(let a=x;a<x+w;a++)for(let b=y;b<y+h;b++)put(a,b,t)}
 // Explicit anchors preserve story roles when actors move.
 const EXPANSION_TRAINERS=Object.freeze({"exp-coastRoute-1":{"area":"coastRoute","name":"Coastal Scout","levels":[17,18],"types":["Water","Flying"],"award":90,"patrol":true,"doubles":false},"exp-coastRoute-2":{"area":"coastRoute","name":"Traveling Trainer","levels":[19,20],"types":["Water","Flying"],"award":105,"patrol":false,"doubles":false},"exp-marshRoute-1":{"area":"marshRoute","name":"Wetland Ranger","levels":[20,21],"types":["Venom","Water","Grass"],"award":115,"patrol":true,"doubles":false},"exp-marshRoute-2":{"area":"marshRoute","name":"Traveling Trainer","levels":[22,23],"types":["Venom","Water","Grass"],"award":130,"patrol":false,"doubles":false},"exp-canyonRoute-1":{"area":"canyonRoute","name":"Canyon Hiker","levels":[24,25,26],"types":["Rock","Ground","Steel","Fighting"],"award":140,"patrol":true,"doubles":false},"exp-canyonRoute-2":{"area":"canyonRoute","name":"Traveling Trainer","levels":[26,27,28],"types":["Rock","Ground","Steel","Fighting"],"award":155,"patrol":false,"doubles":true},"exp-volcanicRoute-1":{"area":"volcanicRoute","name":"Trail Surveyor","levels":[28,29,30],"types":["Fire","Ground","Rock"],"award":165,"patrol":true,"doubles":false},"exp-volcanicRoute-2":{"area":"volcanicRoute","name":"Traveling Trainer","levels":[30,31,32],"types":["Fire","Ground","Rock"],"award":180,"patrol":false,"doubles":false},"exp-ashPass-1":{"area":"ashPass","name":"Ash Pass Explorer","levels":[32,33,34],"types":["Fire","Shadow","Steel"],"award":190,"patrol":true,"doubles":false},"exp-ashPass-2":{"area":"ashPass","name":"Traveling Trainer","levels":[34,35,36],"types":["Fire","Shadow","Steel"],"award":205,"patrol":false,"doubles":false},"exp-snowRoute-1":{"area":"snowRoute","name":"Snowfield Guide","levels":[36,37,38,39],"types":["Ice","Steel"],"award":215,"patrol":true,"doubles":false},"exp-snowRoute-2":{"area":"snowRoute","name":"Traveling Trainer","levels":[38,39,40,41],"types":["Ice","Steel"],"award":230,"patrol":false,"doubles":true},"exp-ancientRoute-1":{"area":"ancientRoute","name":"Ruin Explorer","levels":[40,41,42,43],"types":["Ghost","Psychic","Rock"],"award":240,"patrol":true,"doubles":false},"exp-ancientRoute-2":{"area":"ancientRoute","name":"Traveling Trainer","levels":[42,43,44,45],"types":["Ghost","Psychic","Rock"],"award":255,"patrol":false,"doubles":false},"exp-victoryRoad-1":{"area":"victoryRoad","name":"Veteran Challenger","levels":[44,45,46,47],"types":["Fighting","Steel","Ground","Flying","Electric","Rock"],"award":265,"patrol":true,"doubles":false},"exp-victoryRoad-2":{"area":"victoryRoad","name":"Traveling Trainer","levels":[46,47,48,49],"types":["Fighting","Steel","Ground","Flying","Electric","Rock"],"award":280,"patrol":false,"doubles":false}});
 const NPC_PATROLS={rt2:[[24,13],[28,13]],rt3:[[12,13],[8,13]]};
-const NPC_STATIONARY=new Set(['leader','switch','property-sign','gymtrainer','rival','site-attendant']);
+const NPC_STATIONARY=new Set(['leader','switch','property-sign','gymtrainer','rival','site-attendant','editor-npc']);
 // Living world: keep essential staff and story actors available throughout the day.
 function shopIsOpen(hour=worldHour()){return hour>=7&&hour<20}
 // Phase 10: deterministic local personalities, staggered schedules and distinct route shapes.
@@ -6468,7 +6468,7 @@ function interact(){
  const p=target.kind==='npc'?target.p:null;
  const pasture=pastureGateAt(x,y);if(pasture>=0)return greetPasture(pasture);
  if(p)pauseNpcForInteraction(p);
- if(p){if(p.id==='postgame-rival')return postgameRivalDialogue();if(storyFlag('storyResolved')&&POSTGAME_SANCTUARIES.some(q=>q.npc===p.id))return postgameSanctuaryDialogue(p.id);if(ECLIPSE_HQ_OPPONENTS.some(q=>q.id===p.id))return eclipseHQOpponentDialogue(p.id);if(p.id==='eclipseSite-attendant-12'&&eclipseHQAvailable(s))return eclipseHQEntranceDialogue();if(p.id==='legendaryReserveB-attendant-12')return beastObserverDialogue();if(p.id==='beast-sanctuary-encounter')return beastEncounterDialogue();if(p.id==='legendaryReserveA-attendant-12')return primordialObserverDialogue();if(p.id==='primordial-sanctuary-encounter')return primordialEncounterDialogue();if(p.id==='legendaryReserveC-attendant-12')return dragonObserverDialogue();if(p.id==='dragon-sanctuary-encounter')return dragonEncounterDialogue();if(ECLIPSE_OPERATIONS.some(q=>q.id===p.id))return eclipseOperationDialogue(p.id);if(ECLIPSE_INTRO_SITES.some(q=>q.id===p.id)&&eclipseIntroAvailable())return eclipseContactDialogue(p.id);if(RIVAL_JOURNEY.some(q=>q.id===p.id))return rivalEncounterDialogue(p.id);if(p.id===CHAMPION_ID)return championDialogue();if(p.id==='championship-receptionist'||p.id==='championship-guide')return championshipReception();if(PARAGON_MEMBERS.some(m=>m.id===p.id)){const m=PARAGON_MEMBERS.find(m=>m.id===p.id);return paragonBattleReady(p.id,s)?say(m.dialogue||p.text,()=>startParagonBattle(p.id)):say(p.text);}if(p.kind==='property-sign')return talkPropertyAgent();if(s.area==='home'&&p.homeX===14&&p.homeY===11&&s.badges>=4)return talkMomProperty();if(p.kind==='sidequest')return questHub(p.id);
+ if(p){if(p.id==='postgame-rival')return postgameRivalDialogue();if(storyFlag('storyResolved')&&POSTGAME_SANCTUARIES.some(q=>q.npc===p.id))return postgameSanctuaryDialogue(p.id);if(ECLIPSE_HQ_OPPONENTS.some(q=>q.id===p.id))return eclipseHQOpponentDialogue(p.id);if(p.id==='eclipseSite-attendant-12'&&eclipseHQAvailable(s))return eclipseHQEntranceDialogue();if(p.id==='legendaryReserveB-attendant-12')return beastObserverDialogue();if(p.id==='beast-sanctuary-encounter')return beastEncounterDialogue();if(p.id==='legendaryReserveA-attendant-12')return primordialObserverDialogue();if(p.id==='primordial-sanctuary-encounter')return primordialEncounterDialogue();if(p.id==='legendaryReserveC-attendant-12')return dragonObserverDialogue();if(p.id==='dragon-sanctuary-encounter')return dragonEncounterDialogue();if(ECLIPSE_OPERATIONS.some(q=>q.id===p.id))return eclipseOperationDialogue(p.id);if(ECLIPSE_INTRO_SITES.some(q=>q.id===p.id)&&eclipseIntroAvailable())return eclipseContactDialogue(p.id);if(RIVAL_JOURNEY.some(q=>q.id===p.id))return rivalEncounterDialogue(p.id);if(p.id===CHAMPION_ID)return championDialogue();if(p.id==='championship-receptionist'||p.id==='championship-guide')return championshipReception();if(PARAGON_MEMBERS.some(m=>m.id===p.id)){const m=PARAGON_MEMBERS.find(m=>m.id===p.id);return paragonBattleReady(p.id,s)?say(m.dialogue||p.text,()=>startParagonBattle(p.id)):say(p.text);}if(p.kind==='property-sign')return talkPropertyAgent();if(s.area==='home'&&(p.editorRef==='npc:14,11'||p.homeX===14&&p.homeY===11)&&s.badges>=4)return talkMomProperty();if(p.kind==='sidequest')return questHub(p.id);
  if(p.kind==='researcher')return researcherStoryDialogue();
  if(p.kind==='center')return center();
  if(p.kind==='shop')return shop();
@@ -10708,14 +10708,14 @@ function applyEditorBuild(area){
    p.homeX=p.x;p.homeY=p.y;p.fromX=p.x;p.fromY=p.y;p.walking=false;
    if(p.patrol)p.patrol=p.patrol.map(([x,y])=>[x+dx,y+dy]);
    if(p.workPoints)p.workPoints=p.workPoints.map(([x,y])=>[x+dx,y+dy]);
-   if(p.residence)p.residence={...p.residence,x:p.residence.x+dx,y:p.residence.y+dy,doorY:p.residence.doorY+dy};
+   // Residence coordinates refer to real buildings, not to the NPC's starting position.
   }return p;
  });
  for(const o of interiorObjects){const b=interiorFootprint(o);for(let y=b.y;y<b.y+b.h;y++)for(let x=b.x;x<b.x+b.w;x++)interiorBlocked.delete(key(x,y))}
  interiorObjects=mapEditor.patchList(area,interiorObjects,o=>'interior:'+o.id);
  for(const o of interiorObjects){const b=interiorFootprint(o);for(let y=b.y;y<b.y+b.h;y++)for(let x=b.x;x<b.x+b.w;x++)interiorBlocked.add(key(x,y))}
  for(const o of patch.added)if(o.type==='npc'){
-  npc(o.x,o.y,[o.text||'Hello, traveler!'],'',o.id);const p=npcs[npcs.length-1];p.editorArt=o.art;p.editorRef='npc:'+o.id;p.editorAdded=true;
+  npc(o.x,o.y,[o.text||'Hello, traveler!'],'editor-npc',o.id);const p=npcs[npcs.length-1];p.editorArt=o.art;p.editorRef='npc:'+o.id;p.editorAdded=true;
  }
 }
 function drawEditorInteriorTiles(ox,oy,vw,vh){
@@ -10746,8 +10746,10 @@ function editorAreas(){
  const out=new Map(REGION_MAP_PLACES.map(p=>[p.id,{id:p.id,label:p.name}]));
  for(const p of REGION_MAP_INTERIORS)if(!out.has(p.id))out.set(p.id,{id:p.id,label:p.name+' (interior)'});
  for(const [id,d] of Object.entries(SECRET_AREAS))if(!out.has(id))out.set(id,{id,label:d.name+' (interior)'});
- return [...out.values()];
+ return [{id:'@world',label:'Entire overworld'},...out.values()];
 }
+function editorAreaSize(area){if(area==='@world'){const b=outdoorWorldBounds();return {w:b.width,h:b.height}}return outdoorSize(area)}
+function editorResolveWorld(x,y){for(const area of Object.keys(OUTDOOR_GRID)){const o=outdoorOrigin(area),b=outdoorSize(area);if(x>=o.x&&x<o.x+b.w&&y>=o.y&&y<o.y+b.h)return {area,x:x-o.x,y:y-o.y}}return null}
 function editorCaptureArea(area){
  if(editorChunks.has(area))return editorChunks.get(area);
  const original={area:s.area,x:s.x,y:s.y,tiles,npcs,villageObstacles,route1Blocked,interiorObjects,interiorBlocked,w:W,h:H};
@@ -10779,14 +10781,15 @@ function editorSnapshot(area){
   return {w:W,h:H,tiles:chunk.tiles,entities};
  });
 }
-function editorRender(area,canvas,camera){
+function editorRenderChunk(area,ox,oy,vw,vh,detail){
  editorWithArea(area,()=>{
-  // Use the actual game's renderer and assets, not a separate approximation.
-  if(C.width!==canvas.width||C.height!==canvas.height){C.width=canvas.width;C.height=canvas.height}
-  const zoom=camera.z/S,vw=C.width/zoom,vh=C.height/zoom,ox=camera.x*S,oy=camera.y*S;
-  ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#20352e';ctx.fillRect(0,0,C.width,C.height);ctx.setTransform(zoom,0,0,zoom,0,0);
+  const x0=Math.max(0,Math.floor(ox/S)),x1=Math.min(W,Math.ceil((ox+vw)/S)),y0=Math.max(0,Math.floor(oy/S)),y1=Math.min(H,Math.ceil((oy+vh)/S));
+  if(!detail){
+   for(let y=y0;y<y1;y++)for(let x=x0;x<x1;){const t=tiles[y][x];let n=x+1;while(n<x1&&tiles[y][n]===t)n++;ctx.fillStyle=atlasTerrainColor(area,t);ctx.fillRect(x*S-ox,y*S-oy,(n-x)*S,S);x=n}
+   for(const o of mapEditor.added(area)){ctx.fillStyle=o.type==='npc'?'#f4e5a0':'#c28a60';ctx.fillRect(o.x*S-ox,o.y*S-oy,o.w*S,o.h*S)}
+   return;
+  }
   startSceneryLayer(-10000,-10000);
-  const x0=Math.max(0,Math.floor(camera.x)),x1=Math.min(W,Math.ceil(camera.x+vw/S)),y0=Math.max(0,Math.floor(camera.y)),y1=Math.min(H,Math.ceil(camera.y+vh/S));
   if(!isInterior(area))for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++)drawTile(tiles[y][x],x*S-ox,y*S-oy,x,y);
   if(area==='village')drawVillageDetails(ox,oy,vw,vh);
   if(area==='route1')drawRoute1Details(ox,oy,vw,vh);
@@ -10798,9 +10801,23 @@ function editorRender(area,canvas,camera){
   if(area==='gym')drawGymDecor(ox,oy);
   drawCinematicTrees(ox,oy,vw,vh,performance.now());drawEnvironmentalDetails(ox,oy,vw,vh);drawExplorationSites(ox,oy);drawEditorPlaced(ox,oy,vw,vh);
   for(const p of npcs){const x=p.x*S+16-ox,y=p.y*S+32-oy;if(x< -45||y< -65||x>vw+45||y>vh+65)continue;queueWorldActor(y,()=>drawNpc(p,x,y,area))}
-  finishSceneryLayer();ctx.setTransform(1,0,0,1,0,0);
-  const preview=canvas.getContext('2d');preview.imageSmoothingEnabled=false;preview.clearRect(0,0,canvas.width,canvas.height);preview.drawImage(C,0,0);
+  finishSceneryLayer();
  });
+}
+function editorRender(area,canvas,camera){
+ // Use the actual game renderer at normal zoom, and live terrain at overview scale.
+ if(C.width!==canvas.width||C.height!==canvas.height){C.width=canvas.width;C.height=canvas.height}
+ const zoom=camera.z/S,vw=C.width/zoom,vh=C.height/zoom,ox=camera.x*S,oy=camera.y*S;
+ ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#20352e';ctx.fillRect(0,0,C.width,C.height);ctx.setTransform(zoom,0,0,zoom,0,0);
+ if(area==='@world'){
+  for(const id of Object.keys(OUTDOOR_GRID)){
+   const o=outdoorOrigin(id),b=outdoorSize(id),px=o.x*S,py=o.y*S;
+   if(px>ox+vw||py>oy+vh||px+b.w*S<ox||py+b.h*S<oy)continue;
+   ctx.save();try{ctx.beginPath();ctx.rect(px-ox,py-oy,b.w*S,b.h*S);ctx.clip();editorRenderChunk(id,ox-px,oy-py,vw,vh,camera.z>=8)}finally{ctx.restore()}
+  }
+ }else editorRenderChunk(area,ox,oy,vw,vh,camera.z>=8);
+ ctx.setTransform(1,0,0,1,0,0);
+ const preview=canvas.getContext('2d');preview.imageSmoothingEnabled=false;preview.clearRect(0,0,canvas.width,canvas.height);preview.drawImage(C,0,0);
 }
 function editorProtected(area,x,y,w,h){
  const inside=(a,b)=>a>=x&&a<x+w&&b>=y&&b<y+h;
@@ -10826,7 +10843,7 @@ function editorEnd(session){
 }
 if(typeof window.createCrittersMapEditor==='function'){
  mapEditor=window.createCrittersMapEditor({
-  tileTypes:T,tileColor:t=>palette[t],artPath:uploadedArtPath,areas:editorAreas,size:outdoorSize,floorTile:area=>isInterior(area)?T.wood:T.grass,solidTile:t=>editorSolidTiles.has(t),
+  tileTypes:T,tileColor:t=>palette[t],artPath:uploadedArtPath,areas:editorAreas,size:editorAreaSize,resolve:editorResolveWorld,origin:outdoorOrigin,isOutdoor:area=>!!OUTDOOR_GRID[area],floorTile:area=>isInterior(area)?T.wood:T.grass,solidTile:t=>editorSolidTiles.has(t),
   protected:editorProtected,refresh:editorRefresh,snapshot:editorSnapshot,render:editorRender,canEnter:()=>!!s&&screen==='game'&&!battle&&!doorTransition&&!worldTransitionBusy&&!trainerApproachLocked(),begin:editorBegin,end:editorEnd
  });
  editorRefresh();
