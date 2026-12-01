@@ -130,7 +130,7 @@ window.createCrittersMapEditor=function(api){
  function safe(x,y,w,h,solid){return within(x,y,w,h)&&(!solid||!api.protected(area,x,y,w,h))}
  function place(x,y){
   if(!selected)return status('Choose a tile or asset in the library first.');
-  if(selected.kind==='tile'){if(!safe(x,y,1,1,api.solidTile(selected.value)))return status('That cell is protected.');return change(()=>setTile(x,y,selected.value),'Tile painted. Selection retained.')}
+  if(selected.kind==='tile'){if(!safe(x,y,1,1,true))return status('That cell is protected.');return change(()=>setTile(x,y,selected.value),'Tile painted. Selection retained.')}
   const w=placeType==='npc'?1:Math.max(1,Math.min(16,Math.floor(+el('meW').value||1))),h=placeType==='npc'?1:Math.max(1,Math.min(16,Math.floor(+el('meH').value||1)));
   if(!safe(x,y,w,h,placeType!=='decoration'))return status('Outside the area or overlaps a protected cell.');
   const id='editor-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10),text=el('meText').value.trim();
@@ -153,25 +153,25 @@ window.createCrittersMapEditor=function(api){
    }
    if(tool==='delete'){
     if(o.locked)return status('Structural building: its entrance and footprint are protected.');
-    if(o.kind==='tile')return change(()=>setTile(x,y,api.floorTile(area)),'Tile cleared.');
+    if(o.kind==='tile'){if(api.protected(area,x,y,1,1))return status('That cell is protected.');return change(()=>setTile(x,y,api.floorTile(area)),'Tile cleared.')}
     if(o.kind==='added')return change(()=>{const a=areaPatch(area,true);a.added=a.added.filter(p=>p.id!==o.id)},'Placed asset removed.');
     return change(()=>setNative(o,{deleted:true}),'Object removed. Undo restores it.');
    }
    if(tool==='swap'){
     if(!selected)return status('Select the replacement tile or asset first.');
-    if(o.kind==='tile'&&selected.kind==='tile'){if(!safe(x,y,1,1,api.solidTile(selected.value)))return status('That cell is protected.');return change(()=>setTile(x,y,selected.value),'Tile replaced.')}
+    if(o.kind==='tile'&&selected.kind==='tile'){if(!safe(x,y,1,1,true))return status('That cell is protected.');return change(()=>setTile(x,y,selected.value),'Tile replaced.')}
     if(selected.kind!=='art'||o.kind==='tile')return status('Choose an art asset to replace an object, or a tile to replace terrain.');
     if(o.kind==='added')return change(()=>setAdded(o,{art:selected.art}),'Asset appearance replaced.');
     return change(()=>setNative(o,{art:selected.art}),'Appearance replaced; existing interaction retained.');
    }
    if(tool==='move'){
-    if(!moveFrom){if(o.locked)return status('Structural building: only its appearance can be replaced.');moveFrom={...o,area};dirty=true;return status('Selected '+o.label+'. Tap its destination.')}
+    if(!moveFrom){if(o.locked)return status('Structural building: only its appearance can be replaced.');if(o.kind==='tile'&&api.protected(area,x,y,1,1))return status('That cell is protected.');moveFrom={...o,area};dirty=true;return status('Selected '+o.label+'. Tap its destination.')}
     const from=moveFrom;moveFrom=null;
     if(from.area!==area){dirty=true;return status('Move within the same map section; place a new copy to transfer between sections.');}
-    if(!safe(x,y,from.w,from.h,from.kind==='tile'?api.solidTile(from.value):from.solid!==false)){dirty=true;return status('Destination is outside the area or protected.')}
+    if(!safe(x,y,from.w,from.h,from.kind==='tile'?true:from.solid!==false)){dirty=true;return status('Destination is outside the area or protected.')}
     if(from.kind==='tile')return change(()=>{setTile(from.x,from.y,o.kind==='tile'?o.value:api.floorTile(area));setTile(x,y,from.value)},'Tile moved; destination terrain exchanged.');
     if(from.kind==='added')return change(()=>setAdded(from,{x,y}),'Asset moved.');
-    return change(()=>setNative(from,{x,y}),'Object moved with its existing behavior.');
+    return change(()=>setNative(from,{x,y,...(from.ref.startsWith('public:natural:')&&from.art?{art:from.art}:{})}),'Object moved with its existing behavior.');
    }
   }catch(e){status('Edit failed: '+e.message);console.warn('Map editor',e)}
  }
