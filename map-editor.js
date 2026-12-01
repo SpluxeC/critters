@@ -5,7 +5,7 @@ window.createCrittersMapEditor=function(api){
  const STORE='critters-map-editor-v1',assets=Array.isArray(window.CRITTERS_EDITOR_ASSETS)?window.CRITTERS_EDITOR_ASSETS:[],allowed=new Set(assets);
  const animationDefs=Array.isArray(window.CRITTERS_EDITOR_ANIMATIONS)?window.CRITTERS_EDITOR_ANIMATIONS:[],animations=new Map(animationDefs.map(a=>[a.id,a]));
  const animatedItems=animationDefs.map(a=>({kind:'art',art:a.frames[0],label:a.label,category:'Animated Assets',animation:a.id}));
- const tileArt=['grass-plain','dirt-path','outdoor-tree-1-026','house-terracotta','wall-1','wooden-chest-closed','paddy-01','outdoor-flowers-grass-1-045','wood-floor-01','counter-straight','tatami-01','tall-grass-01','rock-small','water-01','hedge-horizontal','gate-lattice','stone-path-full',"assets/editor-terrain/stairs-north.svg","assets/editor-terrain/stairs-east.svg","assets/editor-terrain/stairs-south.svg","assets/editor-terrain/stairs-west.svg","assets/editor-terrain/cliff-north.svg","assets/editor-terrain/cliff-east.svg","assets/editor-terrain/cliff-south.svg","assets/editor-terrain/cliff-west.svg","assets/editor-terrain/ledge-north.svg","assets/editor-terrain/ledge-east.svg","assets/editor-terrain/ledge-south.svg","assets/editor-terrain/ledge-west.svg","assets/editor-terrain/void.svg"];
+ const tileArt=['grass-plain','dirt-path','outdoor-tree-1-026','house-terracotta','wall-1','wooden-chest-closed','paddy-01','outdoor-flowers-grass-1-045','wood-floor-01','counter-straight','tatami-01','tall-grass-01','rock-small','water-01','hedge-horizontal','gate-lattice','stone-path-full',"assets/editor-terrain/stairs-north.svg","assets/editor-terrain/stairs-east.svg","assets/editor-terrain/stairs-south.svg","assets/editor-terrain/stairs-west.svg","assets/editor-terrain/cliff-north.svg","assets/editor-terrain/cliff-east.svg","assets/editor-terrain/cliff-south.svg","assets/editor-terrain/cliff-west.svg","assets/editor-terrain/ledge-north.svg","assets/editor-terrain/ledge-east.svg","assets/editor-terrain/ledge-south.svg","assets/editor-terrain/ledge-west.svg","assets/editor-terrain/void.svg","assets/outdoor-scenery/outdoor-fence-1-082.png"];
  const title=p=>p.split('/').pop().replace(/\.[^.]+$/,'').replace(/-/g,' ');
  const tileItems=Object.entries(api.tileTypes).map(([name,value])=>({kind:'tile',value,label:name==='void'?'Empty space / erase land':name.replace(/([a-z])([A-Z])/g,'$1 $2'),art:api.artPath(tileArt[value]),category:value>=17&&value<=28?'Elevation tiles':'Tiles'}));
  const artItems=assets.filter(path=>!path.startsWith('assets/editor-terrain/')).map(path=>({kind:'art',art:path,label:title(path),category:path.startsWith('assets2/')?path.split('/')[1]:path.includes('/outdoor-scenery/')?'outdoor scenery':path.includes('/residential-furniture/')?'furniture':/\/npc-/.test(path)?'NPC sprites':'terrain and buildings'}));
@@ -24,7 +24,7 @@ window.createCrittersMapEditor=function(api){
  function layoutFor(raw){return raw||api.layoutBase?.()}
  function layoutFitsPlayer(raw){const p=api.layoutPlayer?.();if(!p||!api.sizeForLayout)return true;const b=api.sizeForLayout(p.area,raw);return p.x>=0&&p.y>=0&&p.x<b.w&&p.y<b.h}
  function geometryChanged(a,b){return JSON.stringify(a||null)!==JSON.stringify(b||null)}
- function clearGeometrySelections(){cancelScenery();cancelStroke();cancelRegionDrag();cancelTransfer();clipboard=null;region=null;regionCache=null;moveFrom=null;hoverPoint=null;}
+ function clearGeometrySelections(){cancelLinear();cancelScenery();cancelStroke();cancelRegionDrag();cancelTransfer();clipboard=null;region=null;regionCache=null;moveFrom=null;hoverPoint=null;}
  const clone=x=>JSON.parse(JSON.stringify(x));
  const isInt=(n,lo,hi)=>Number.isInteger(n)&&n>=lo&&n<=hi;
  const WORLD='@world',areaNames=new Set(api.areas().map(a=>a.id).filter(id=>id!==WORLD));
@@ -60,7 +60,7 @@ window.createCrittersMapEditor=function(api){
  const PREF=STORE+'-layers',JOURNAL=STORE+'-history',CHECKPOINT=STORE+'-checkpoint',HISTORY_BUDGET=600000;
  const BOOKMARK_STORE=STORE+'-bookmarks',BOOKMARK_LIMIT=100,NAV_LIMIT=30;
  const PREFAB_STORE=STORE+'-prefabs',PREFAB_LIMIT=100,PREFAB_BYTES=1500000,PREFAB_CELLS=16000,PREFAB_OBJECTS=2000;
- let saveState='Local edits ready',journalWarning='',active=false,area='',camera={x:0,y:0,z:32},tool='pan',selected=null,moveFrom=null,undo=[],redo=[],root,canvas,ctx,filter='',category='All',page=0,placeType='decoration',drag=null,pointers=new Map(),lastDraw=0,dirty=true,session=null,previewImages=[],lastPreview=-Infinity,desktopMedia=null,desktopMode=false,desktopCleanup=null,inputCleanup=null,hoverPoint=null,spacePan=false,previewArt=null,previewArtPath='',contextCell=null,stroke=null,variantItems=[],region=null,regionDrag=null,regionCache=null,clipboard=null,transfer=null,transferPreview=null,revision=0,bookmarks=[],navBack=[],navForward=[],overviewCache=null,overviewLast=-Infinity,overviewDrag=null,overviewSignature='',navFilter='',prefabs=[],prefabSelected=null,sceneryPlan=null,sceneryImages=new Map();
+ let saveState='Local edits ready',journalWarning='',active=false,area='',camera={x:0,y:0,z:32},tool='pan',selected=null,moveFrom=null,undo=[],redo=[],root,canvas,ctx,filter='',category='All',page=0,placeType='decoration',drag=null,pointers=new Map(),lastDraw=0,dirty=true,session=null,previewImages=[],lastPreview=-Infinity,desktopMedia=null,desktopMode=false,desktopCleanup=null,inputCleanup=null,hoverPoint=null,spacePan=false,previewArt=null,previewArtPath='',contextCell=null,stroke=null,variantItems=[],region=null,regionDrag=null,regionCache=null,clipboard=null,transfer=null,transferPreview=null,revision=0,bookmarks=[],navBack=[],navForward=[],overviewCache=null,overviewLast=-Infinity,overviewDrag=null,overviewSignature='',navFilter='',prefabs=[],prefabSelected=null,sceneryPlan=null,sceneryImages=new Map(),linearStroke=null,linearHover=null;
  const apiEditor={get active(){return active},get layout(){return data.layout},layerVisible:id=>layerState[id]?.visible!==false,get data(){return data},get nativeData(){return data.areas},enter,exit,tick,areaPatch,patchList,nativeChange,added,applyTilePatch,hasEdits};
  function areaPatch(id,create=false){return data.areas[id]||(create?(data.areas[id]={tiles:{},native:{},added:[]}):{tiles:{},native:{},added:[]})}
  function hasEdits(id){const p=data.areas[id];return !!p&&(Object.keys(p.tiles).length||Object.keys(p.native).length||p.added.length)}
@@ -70,7 +70,7 @@ window.createCrittersMapEditor=function(api){
  function applyTilePatch(id,tiles){for(const [k,v] of Object.entries(areaPatch(id).tiles)){const [x,y]=k.split(',').map(Number);if(tiles[y]&&x<tiles[y].length)tiles[y][x]=v}}
  function el(id){return root?.querySelector('#'+id)}
  function status(text){if(root)el('meStatus').textContent=text}
- function refresh(){api.refresh();cancelScenery();revision++;regionCache=null;transferPreview=null;overviewCache=null;overviewSignature='';dirty=true}
+ function refresh(){api.refresh();cancelLinear();cancelScenery();revision++;regionCache=null;transferPreview=null;overviewCache=null;overviewSignature='';dirty=true}
  function checksum(v){let h=2166136261;for(let i=0;i<v.length;i++)h=Math.imul(h^v.charCodeAt(i),16777619);return (h>>>0).toString(36)+':'+v.length}
  function loadEditorPreferences(){
   try{const prefs=JSON.parse(localStorage.getItem(PREF)||'null');for(const [id] of LAYERS){if(typeof prefs?.[id]?.visible==='boolean')layerState[id].visible=prefs[id].visible;if(typeof prefs?.[id]?.locked==='boolean'&&!['collision','encounters'].includes(id))layerState[id].locked=prefs[id].locked}}catch{}
@@ -107,7 +107,7 @@ window.createCrittersMapEditor=function(api){
  function tileLayer(t){
   const T=api.tileTypes;if(t>=17&&t<=28)return 'elevation';
   if([T.roof,T.wall,T.door].includes(t))return 'buildings';
-  if([T.tree,T.rock,T.hedge,T.gate,T.desk,T.mat].includes(t))return 'scenery';return 'terrain';
+  if([T.tree,T.rock,T.hedge,T.gate,T.desk,T.mat,T.fence].includes(t))return 'scenery';return 'terrain';
  }
  function objectLayer(o){
   if(o.layer)return o.layer;const ref=o.ref||'';
@@ -131,7 +131,7 @@ window.createCrittersMapEditor=function(api){
  function setupLayers(){
   const panel=document.createElement('section');panel.className='meLayerPanel';panel.innerHTML='<details open><summary>Layers</summary><div id="meLayerRows"></div><button id="meShowAll" type="button">Show all</button> <button id="meUnlockAll" type="button">Unlock all</button></details><details><summary>Editing history</summary><small id="meHistoryCount"></small><ol id="meHistoryList"></ol><small id="meSaveState" role="status"></small><div><button id="meCheckpoint" type="button">Save checkpoint</button> <button id="meRestoreCheckpoint" type="button">Restore checkpoint</button></div></details>';el('meSidebar').append(panel);
   const style=document.createElement('style');style.textContent='#crittersMapEditor .meLayerPanel{display:grid;gap:8px;border-top:1px solid #628775;padding-top:8px}#crittersMapEditor .meLayerPanel details{padding:5px;background:#1a322a;border-radius:5px}#crittersMapEditor .meLayerPanel summary{cursor:pointer;font-weight:700;margin-bottom:5px}#crittersMapEditor .meLayerRow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:4px;padding:3px 0;font-size:11px}#crittersMapEditor .meLayerRow button{font-size:10px;min-height:26px;padding:3px 5px}#crittersMapEditor #meHistoryList{padding-left:18px;font-size:11px;overflow-wrap:anywhere}#crittersMapEditor #meSaveState{display:block;margin:5px 0}';root.append(style);
-  const redraw=()=>{cancelScenery();cancelStroke();cancelRegionDrag();cancelTransfer();moveFrom=null;regionCache=null;savePreferences();dirty=true;renderRows();syncHistory();syncRegion();syncResize();syncScenery()};
+  const redraw=()=>{cancelLinear();cancelScenery();cancelStroke();cancelRegionDrag();cancelTransfer();moveFrom=null;regionCache=null;savePreferences();dirty=true;renderRows();syncHistory();syncRegion();syncResize();syncScenery();syncLinear()};
   function renderRows(){
    const rows=el('meLayerRows');rows.replaceChildren();
    for(const [id,label] of LAYERS){
@@ -147,16 +147,16 @@ window.createCrittersMapEditor=function(api){
   el('meRestoreCheckpoint').onclick=()=>{if(anyLocked())return status('Unlock layers before restoring a whole-world checkpoint.');try{const raw=localStorage.getItem(CHECKPOINT);if(!raw)return status('No checkpoint saved.');const next=sanitize(JSON.parse(raw));if(confirm('Restore the saved checkpoint? This replaces current edits and can be undone.'))change(()=>{data=next},'Checkpoint restored.')}catch(e){status('Checkpoint unavailable: '+e.message)}};
   renderRows();syncHistory();
  }
- function selectTool(t){cancelScenery();cancelStroke();cancelRegionDrag();if(t!=='region')cancelTransfer();tool=t;moveFrom=null;sync();dirty=true;updateCursor();status(t==='region'?'Drag a rectangle to select a region. Use the Region panel for bulk edits.':t==='move'?'Tap an object or tile, then its destination.':t==='swap'?'Select an asset or tile, then tap what you want to replace.':t==='delete'?'Tap an object or tile to delete.':t==='pick'?'Tap a tile or object to sample its appearance.':t==='place'?'Click or drag to paint. Middle mouse or Space+drag pans.':'Drag to pan. Pinch or scroll to zoom.')}
- function choose(item){cancelScenery();if(item.kind==='prefab'){activatePrefab(item.prefab);return}cancelStroke();if(transfer?.prefabId)cancelTransfer();prefabSelected=null;selected=item;moveFrom=null;const a=animations.get(item.animation);if(a&&tool!=='swap'){placeType=a.defaultType;el('meType').value=placeType;el('meW').value=String(a.w);el('meH').value=String(a.h);}if(item.kind==='art'&&/\/npc-[^/]+\.png$/.test(item.art)){placeType='npc';el('meType').value=placeType}if(tool!=='swap'&&tool!=='region')tool='place';sync();renderLibrary();closeBrowser();dirty=true;status('Selected: '+item.label+(tool==='region'?' — available for bulk edits.':' — click or drag to paint.'))}
- function clearSelection(){cancelScenery();cancelStroke();cancelRegionDrag();cancelTransfer();region=null;regionCache=null;selected=null;moveFrom=null;tool='pan';sync();renderLibrary();dirty=true;status('Selection cleared.')}
+ function selectTool(t){cancelLinear();cancelScenery();cancelStroke();cancelRegionDrag();if(t!=='region')cancelTransfer();tool=t;moveFrom=null;sync();dirty=true;updateCursor();status(t==='linear'?'Drag to draw connected terrain. Red cells block the entire stroke.':t==='region'?'Drag a rectangle to select a region. Use the Region panel for bulk edits.':t==='move'?'Tap an object or tile, then its destination.':t==='swap'?'Select an asset or tile, then tap what you want to replace.':t==='delete'?'Tap an object or tile to delete.':t==='pick'?'Tap a tile or object to sample its appearance.':t==='place'?'Click or drag to paint. Middle mouse or Space+drag pans.':'Drag to pan. Pinch or scroll to zoom.')}
+ function choose(item){cancelLinear();cancelScenery();if(item.kind==='prefab'){activatePrefab(item.prefab);return}cancelStroke();if(transfer?.prefabId)cancelTransfer();prefabSelected=null;selected=item;moveFrom=null;const a=animations.get(item.animation);if(a&&tool!=='swap'){placeType=a.defaultType;el('meType').value=placeType;el('meW').value=String(a.w);el('meH').value=String(a.h);}if(item.kind==='art'&&/\/npc-[^/]+\.png$/.test(item.art)){placeType='npc';el('meType').value=placeType}if(tool!=='swap'&&tool!=='region')tool='place';sync();renderLibrary();closeBrowser();dirty=true;status('Selected: '+item.label+(tool==='region'?' — available for bulk edits.':' — click or drag to paint.'))}
+ function clearSelection(){cancelLinear();cancelScenery();cancelStroke();cancelRegionDrag();cancelTransfer();region=null;regionCache=null;selected=null;moveFrom=null;tool='pan';sync();renderLibrary();dirty=true;status('Selection cleared.')}
  function sync(){
   if(!root)return;
   root.querySelectorAll('[data-me-tool]').forEach(b=>{b.classList.toggle('active',b.dataset.meTool===tool);b.setAttribute('aria-pressed',String(b.dataset.meTool===tool))});
   el('meSelected').textContent=selected?'Selected: '+selected.label:'No asset selected';
   el('meUndo').disabled=!undo.length;el('meRedo').disabled=!redo.length;
   el('meZoomText').textContent=(camera.z<1?camera.z.toFixed(2):Math.round(camera.z))+' px/tile';
-  updateCursor();syncBrush();syncHistory();syncRegion();syncResize();syncNavigation();syncPrefabs();syncScenery();
+  updateCursor();syncBrush();syncHistory();syncRegion();syncResize();syncNavigation();syncPrefabs();syncScenery();syncLinear();
   el('meAreaName').textContent=(area===WORLD?'Entire overworld':area)+' · '+api.size(area).w+' × '+api.size(area).h;
  }
  function renderLibrary(){
@@ -252,7 +252,7 @@ window.createCrittersMapEditor=function(api){
   desktopCleanup=()=>{desktopMedia?.removeEventListener('change',layout);document.removeEventListener('fullscreenchange',fullscreenChanged);if(document.fullscreenElement===root)document.exitFullscreen().catch(()=>{});desktopMode=false;desktopMedia=null;desktopCleanup=null};
  }
  function buildUI(){
-  root=document.createElement('section');root.id='crittersMapEditor';root.setAttribute('aria-label','Temporary map editor');root.innerHTML='<header class="meHeader"><strong>MAP EDITOR <small>DEV</small></strong><select id="meArea" aria-label="Map area"></select><button id="meUndo">Undo</button><button id="meRedo">Redo</button><button id="meExport">Export JSON</button><button id="meImport">Import</button><input id="meFile" type="file" accept=".json,application/json" hidden><button id="meExit" class="meExit">Exit editor</button></header><div class="meBody"><div class="meView"><canvas id="meCanvas" tabindex="0" aria-label="Editable map"></canvas><div class="meMapControls"><button id="meMinus" aria-label="Zoom out">−</button><span id="meZoomText"></span><button id="mePlus" aria-label="Zoom in">+</button><button id="meFit">Fit</button><label><input id="meGrid" type="checkbox" checked> Grid</label><button id="meLibraryToggle">Tools</button><button id="meBrowse">Browse assets</button></div><div class="meCoords" id="meCoords"></div></div><aside class="meSidebar" id="meSidebar"><div class="meTools"><button data-me-tool="pan">Pan</button><button data-me-tool="place">Place</button><button data-me-tool="delete">Delete</button><button data-me-tool="move">Move</button><button data-me-tool="swap">Swap</button><button data-me-tool="pick">Pick</button><button data-me-tool="region">Region</button></div><div class="meSelected"><span id="meSelected"></span><button id="meClear">Clear</button></div><div class="meOptions"><label>Brush shape <select id="meShape"><option value="square">Square / single tile</option><option value="circle">Circle</option><option value="line">Line</option><option value="rect">Rectangle fill</option><option value="bucket">Bucket fill</option></select></label><label>Brush size <select id="meBrush"><option value="1">1 × 1</option><option value="3">3 × 3</option><option value="5">5 × 5</option><option value="7">7 × 7</option><option value="9">9 × 9</option><option value="11">11 × 11</option><option value="13">13 × 13</option><option value="15">15 × 15</option><option value="17">17 × 17</option><option value="19">19 × 19</option><option value="21">21 × 21</option><option value="23">23 × 23</option><option value="25">25 × 25</option><option value="27">27 × 27</option><option value="29">29 × 29</option><option value="31">31 × 31</option></select></label><label>Paint mode <select id="mePaintMode"><option value="normal">Paint / place</option><option value="replace">Replace matching terrain</option><option value="erase">Erase terrain</option></select></label><label id="meSpacingLabel">Asset spacing <input id="meSpacing" type="number" min="1" max="32" value="1" aria-label="Minimum spacing in tiles"></label><div id="meVariantControls"><label><input id="meRandom" type="checkbox"> Random asset palette</label><button id="meVariantAdd" type="button">Add selected asset</button><button id="meVariantClear" type="button">Clear palette</button><small id="meVariantCount"></small></div><label>Place as <select id="meType"><option value="decoration">Scenery (walkable)</option><option value="solid">Solid object</option><option value="sign">Interactable / sign</option><option value="chest">Supply chest (Potion)</option><option value="npc">NPC (dialogue)</option></select></label><label>Size <input id="meW" type="number" value="1" min="1" max="16" aria-label="Width in tiles"> × <input id="meH" type="number" value="1" min="1" max="16" aria-label="Height in tiles"></label><label>Dialogue <input id="meText" maxlength="400" placeholder="Optional interaction text"></label></div><button id="meBrowseSide" class="meBrowsePrimary">Browse asset library</button></aside></div><section id="meBrowser" class="meBrowser" hidden aria-label="Asset library"><div class="meBrowserHead"><strong>MASTER ASSET LIBRARY</strong><button id="meBrowserClose">Back to map</button></div><div class="meFilters"><input id="meSearch" placeholder="Search all assets" aria-label="Search asset library"><select id="meCategory" aria-label="Asset category"></select></div><div class="mePager"><button id="mePrev">‹</button><span id="mePage"></span><button id="meNext">›</button></div><div class="meLibrary" id="meLibrary"></div></section><footer><span id="meAreaName"></span><span id="meStatus" role="status"></span><button id="meReset">Reset area</button></footer>';
+  root=document.createElement('section');root.id='crittersMapEditor';root.setAttribute('aria-label','Temporary map editor');root.innerHTML='<header class="meHeader"><strong>MAP EDITOR <small>DEV</small></strong><select id="meArea" aria-label="Map area"></select><button id="meUndo">Undo</button><button id="meRedo">Redo</button><button id="meExport">Export JSON</button><button id="meImport">Import</button><input id="meFile" type="file" accept=".json,application/json" hidden><button id="meExit" class="meExit">Exit editor</button></header><div class="meBody"><div class="meView"><canvas id="meCanvas" tabindex="0" aria-label="Editable map"></canvas><div class="meMapControls"><button id="meMinus" aria-label="Zoom out">−</button><span id="meZoomText"></span><button id="mePlus" aria-label="Zoom in">+</button><button id="meFit">Fit</button><label><input id="meGrid" type="checkbox" checked> Grid</label><button id="meLibraryToggle">Tools</button><button id="meBrowse">Browse assets</button></div><div class="meCoords" id="meCoords"></div></div><aside class="meSidebar" id="meSidebar"><div class="meTools"><button data-me-tool="pan">Pan</button><button data-me-tool="place">Place</button><button data-me-tool="delete">Delete</button><button data-me-tool="move">Move</button><button data-me-tool="swap">Swap</button><button data-me-tool="pick">Pick</button><button data-me-tool="region">Region</button><button data-me-tool="linear">Draw</button></div><div class="meSelected"><span id="meSelected"></span><button id="meClear">Clear</button></div><div class="meOptions"><label>Brush shape <select id="meShape"><option value="square">Square / single tile</option><option value="circle">Circle</option><option value="line">Line</option><option value="rect">Rectangle fill</option><option value="bucket">Bucket fill</option></select></label><label>Brush size <select id="meBrush"><option value="1">1 × 1</option><option value="3">3 × 3</option><option value="5">5 × 5</option><option value="7">7 × 7</option><option value="9">9 × 9</option><option value="11">11 × 11</option><option value="13">13 × 13</option><option value="15">15 × 15</option><option value="17">17 × 17</option><option value="19">19 × 19</option><option value="21">21 × 21</option><option value="23">23 × 23</option><option value="25">25 × 25</option><option value="27">27 × 27</option><option value="29">29 × 29</option><option value="31">31 × 31</option></select></label><label>Paint mode <select id="mePaintMode"><option value="normal">Paint / place</option><option value="replace">Replace matching terrain</option><option value="erase">Erase terrain</option></select></label><label id="meSpacingLabel">Asset spacing <input id="meSpacing" type="number" min="1" max="32" value="1" aria-label="Minimum spacing in tiles"></label><div id="meVariantControls"><label><input id="meRandom" type="checkbox"> Random asset palette</label><button id="meVariantAdd" type="button">Add selected asset</button><button id="meVariantClear" type="button">Clear palette</button><small id="meVariantCount"></small></div><label>Place as <select id="meType"><option value="decoration">Scenery (walkable)</option><option value="solid">Solid object</option><option value="sign">Interactable / sign</option><option value="chest">Supply chest (Potion)</option><option value="npc">NPC (dialogue)</option></select></label><label>Size <input id="meW" type="number" value="1" min="1" max="16" aria-label="Width in tiles"> × <input id="meH" type="number" value="1" min="1" max="16" aria-label="Height in tiles"></label><label>Dialogue <input id="meText" maxlength="400" placeholder="Optional interaction text"></label></div><button id="meBrowseSide" class="meBrowsePrimary">Browse asset library</button></aside></div><section id="meBrowser" class="meBrowser" hidden aria-label="Asset library"><div class="meBrowserHead"><strong>MASTER ASSET LIBRARY</strong><button id="meBrowserClose">Back to map</button></div><div class="meFilters"><input id="meSearch" placeholder="Search all assets" aria-label="Search asset library"><select id="meCategory" aria-label="Asset category"></select></div><div class="mePager"><button id="mePrev">‹</button><span id="mePage"></span><button id="meNext">›</button></div><div class="meLibrary" id="meLibrary"></div></section><footer><span id="meAreaName"></span><span id="meStatus" role="status"></span><button id="meReset">Reset area</button></footer>';
   document.body.append(root);canvas=el('meCanvas');ctx=canvas.getContext('2d');
   for(const a of api.areas()){const opt=document.createElement('option');opt.value=a.id;opt.textContent=a.label;el('meArea').append(opt)}
   for(const c of ['All','Animated Assets','Tiles','Elevation tiles','Prefabs',...new Set(artItems.map(o=>o.category))]){const opt=document.createElement('option');opt.value=c;opt.textContent=c;el('meCategory').append(opt)}
@@ -275,10 +275,10 @@ window.createCrittersMapEditor=function(api){
   el('meFit').onclick=()=>fit(true);el('meGrid').onchange=()=>{dirty=true};
   el('meLibraryToggle').onclick=()=>{el('meSidebar').classList.toggle('meCollapsed');dirty=true};el('meBrowse').onclick=openBrowser;el('meBrowseSide').onclick=openBrowser;el('meBrowserClose').onclick=()=>closeBrowser(true);
   canvas.addEventListener('pointerdown',onDown);canvas.addEventListener('pointermove',onMove);canvas.addEventListener('pointerup',onUp);
-  canvas.addEventListener('pointercancel',()=>{cancelStroke();cancelRegionDrag();pointers.clear();drag=null});canvas.addEventListener('lostpointercapture',e=>{pointers.delete(e.pointerId);if(!pointers.size){cancelStroke();cancelRegionDrag();drag=null}});
-  canvas.addEventListener('wheel',e=>{e.preventDefault();if(stroke||regionDrag)return;const p=screenPoint(e);zoomAt(e.deltaY<0?1.15:1/1.15,p.x,p.y)},{passive:false});
+  canvas.addEventListener('pointercancel',()=>{cancelLinear();cancelStroke();cancelRegionDrag();pointers.clear();drag=null});canvas.addEventListener('lostpointercapture',e=>{pointers.delete(e.pointerId);if(!pointers.size){cancelLinear();cancelStroke();cancelRegionDrag();drag=null}});
+  canvas.addEventListener('wheel',e=>{e.preventDefault();if(stroke||regionDrag||linearStroke)return;const p=screenPoint(e);zoomAt(e.deltaY<0?1.15:1/1.15,p.x,p.y)},{passive:false});
   root.addEventListener('keydown',onEditorKey);
-  setupDesktop();setupDesktopInput();setupLayers();setupRegion();setupResize();setupNavigation();setupPrefabs();setupScenery();
+  setupDesktop();setupDesktopInput();setupLayers();setupRegion();setupResize();setupNavigation();setupPrefabs();setupScenery();setupLinear();
  }
  function resize(){const r=canvas.getBoundingClientRect(),w=Math.max(1,Math.round(r.width)),h=Math.max(1,Math.round(r.height));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;dirty=true;clampCamera()}}
  function clampCamera(){const {w,h}=api.size(area),vw=canvas.width/camera.z,vh=canvas.height/camera.z;
@@ -294,25 +294,25 @@ window.createCrittersMapEditor=function(api){
   if(e.button!==undefined&&e.button!==0&&!middle)return;
   dismissContext();e.preventDefault();canvas.focus({preventScroll:true});canvas.setPointerCapture(e.pointerId);
   const p=screenPoint(e);pointers.set(e.pointerId,p);
-  if(pointers.size===1){drag={start:p,last:p,moved:false,panOnly:middle||(mouse&&spacePan)};if(!drag.panOnly&&tool==='region'){if(transfer){drag.transfer=true}else beginRegion(cell(p));}else if(mouse&&!drag.panOnly&&tool==='place'&&brushReady()){startStroke(cell(p));if(!stroke)drag.moved=true;}}
-  else if(drag){cancelStroke();cancelRegionDrag();drag.moved=true;}
+  if(pointers.size===1){drag={start:p,last:p,moved:false,panOnly:middle||(mouse&&spacePan)};if(!drag.panOnly&&tool==='linear'){startLinear(cell(p));if(!linearStroke)drag.moved=true;}else if(!drag.panOnly&&tool==='region'){if(transfer){drag.transfer=true}else beginRegion(cell(p));}else if(mouse&&!drag.panOnly&&tool==='place'&&brushReady()){startStroke(cell(p));if(!stroke)drag.moved=true;}}
+  else if(drag){cancelLinear();cancelStroke();cancelRegionDrag();drag.moved=true;}
   if(mouse)hoverPoint=p;dirty=true;updateCursor();
  }
  function onMove(e){const p=screenPoint(e);if(desktopMode&&e.pointerType==='mouse'){hoverPoint=p;dirty=true}if(!pointers.has(e.pointerId)){const c=cell(p);el('meCoords').textContent=c.x+', '+c.y;return}
   const before=pointers.get(e.pointerId);if(pointers.size===2){const other=[...pointers.entries()].find(([id])=>id!==e.pointerId)[1];const d0=Math.hypot(before.x-other.x,before.y-other.y),d1=Math.hypot(p.x-other.x,p.y-other.y);if(d0>4)zoomAt(d1/d0,(p.x+other.x)/2,(p.y+other.y)/2);if(drag)drag.moved=true}
-  else if(pointers.size===1&&drag){if(drag.transfer){dirty=true}else if(regionDrag){regionDrag.end=clampRegionPoint(cell(p));dirty=true}else if(stroke){extendStroke(cell(p));dirty=true}else{if(Math.hypot(p.x-drag.start.x,p.y-drag.start.y)>5)drag.moved=true;if(drag.moved){camera.x-=(p.x-before.x)/camera.z;camera.y-=(p.y-before.y)/camera.z;clampCamera();dirty=true;updateCursor()}}}
+  else if(pointers.size===1&&drag){if(linearStroke){extendLinear(cell(p));dirty=true}else if(drag.transfer){dirty=true}else if(regionDrag){regionDrag.end=clampRegionPoint(cell(p));dirty=true}else if(stroke){extendStroke(cell(p));dirty=true}else{if(Math.hypot(p.x-drag.start.x,p.y-drag.start.y)>5)drag.moved=true;if(drag.moved){camera.x-=(p.x-before.x)/camera.z;camera.y-=(p.y-before.y)/camera.z;clampCamera();dirty=true;updateCursor()}}}
   pointers.set(e.pointerId,p);const c=cell(p);el('meCoords').textContent=c.x+', '+c.y;
  }
- function onUp(e){if(!pointers.has(e.pointerId))return;const single=pointers.size===1,was=drag;pointers.delete(e.pointerId);if(single){drag=null;if(was?.transfer&&transfer&&!was.moved){applyTransferAt(cell(screenPoint(e)),true)}else if(regionDrag){regionDrag.end=clampRegionPoint(cell(screenPoint(e)));finishRegion()}else if(stroke){extendStroke(cell(screenPoint(e)));finishStroke()}else if(was&&!was.moved&&!was.panOnly)tap(cell(screenPoint(e)))}else if(was)was.moved=true;dirty=true;updateCursor()}
- function updateCursor(){if(!canvas)return;canvas.style.cursor=desktopMode?(!stroke&&!regionDrag&&(drag?.moved||drag?.panOnly)?'grabbing':spacePan||tool==='pan'?'grab':'crosshair'):''}
+ function onUp(e){if(!pointers.has(e.pointerId))return;const single=pointers.size===1,was=drag;pointers.delete(e.pointerId);if(single){drag=null;if(linearStroke){extendLinear(cell(screenPoint(e)));finishLinear()}else if(was?.transfer&&transfer&&!was.moved){applyTransferAt(cell(screenPoint(e)),true)}else if(regionDrag){regionDrag.end=clampRegionPoint(cell(screenPoint(e)));finishRegion()}else if(stroke){extendStroke(cell(screenPoint(e)));finishStroke()}else if(was&&!was.moved&&!was.panOnly)tap(cell(screenPoint(e)))}else if(was)was.moved=true;dirty=true;updateCursor()}
+ function updateCursor(){if(!canvas)return;canvas.style.cursor=desktopMode?(!stroke&&!regionDrag&&!linearStroke&&(drag?.moved||drag?.panOnly)?'grabbing':spacePan||tool==='pan'?'grab':'crosshair'):''}
  function dismissContext(){const m=el('meContext');if(m)m.hidden=true;contextCell=null}
  function onEditorKey(e){
   if(e.defaultPrevented||e.isComposing)return;
   const typing=e.target?.closest?.('input,textarea,select,[contenteditable="true"]'),key=e.key.toLowerCase(),mod=e.ctrlKey||e.metaKey;
   if(typing)return;
   const handled=()=>{e.preventDefault();e.stopPropagation()};
-  if(key==='escape'){handled();if(sceneryPlan){cancelScenery();syncScenery();status('Scenery preview discarded.')}else if(transfer){cancelTransfer();pointers.clear();drag=null;syncTransfer();syncPrefabs();renderLibrary();status('Region transfer cancelled.')}else if(regionDrag){cancelRegionDrag();pointers.clear();drag=null;status('Region selection cancelled.')}else if(region){region=null;regionCache=null;syncRegion();syncScenery();dirty=true;status('Region cleared.')}else if(stroke){cancelStroke();pointers.clear();drag=null;status('Stroke cancelled.')}else if(contextCell)dismissContext();else if(!desktopMode&&!el('meBrowser').hidden)closeBrowser(true);else clearSelection();return}
-  if(regionDrag)return;
+  if(key==='escape'){handled();if(linearStroke){cancelLinear();pointers.clear();drag=null;syncLinear();status('Drawing cancelled.')}else if(sceneryPlan){cancelScenery();syncScenery();status('Scenery preview discarded.')}else if(transfer){cancelTransfer();pointers.clear();drag=null;syncTransfer();syncPrefabs();renderLibrary();status('Region transfer cancelled.')}else if(regionDrag){cancelRegionDrag();pointers.clear();drag=null;status('Region selection cancelled.')}else if(region){region=null;regionCache=null;syncRegion();syncScenery();dirty=true;status('Region cleared.')}else if(stroke){cancelStroke();pointers.clear();drag=null;status('Stroke cancelled.')}else if(contextCell)dismissContext();else if(!desktopMode&&!el('meBrowser').hidden)closeBrowser(true);else clearSelection();return}
+  if(regionDrag||linearStroke)return;
   if(stroke){if(!mod||key!=='z')return;cancelStroke();pointers.clear();drag=null;}
   if(mod&&key==='z'){handled();e.shiftKey?history(redo,undo):history(undo,redo);return}
   if(!desktopMode){if(['arrowleft','arrowright','arrowup','arrowdown'].includes(key)){handled();const d={arrowleft:[-1,0],arrowright:[1,0],arrowup:[0,-1],arrowdown:[0,1]}[key];camera.x+=d[0]*4;camera.y+=d[1]*4;clampCamera();dirty=true}return}
@@ -334,7 +334,7 @@ window.createCrittersMapEditor=function(api){
   if(e.repeat)return;
   if((key==='delete'||key==='backspace')&&tool==='region'&&region){handled();deleteRegion(true);return}
   if(transfer&&key==='r'){handled();turnTransfer(1);return}
-  const tools={p:'pan',b:'place',e:'delete',m:'move',t:'swap',i:'pick',q:'region'};
+  const tools={p:'pan',b:'place',e:'delete',m:'move',t:'swap',i:'pick',q:'region',l:'linear'};
   if(tools[key]){handled();selectTool(tools[key]);canvas.focus({preventScroll:true})}
   else if(key==='['||key===']'){handled();const b=el('meBrush');b.selectedIndex=Math.max(0,Math.min(b.options.length-1,b.selectedIndex+(key===']'?1:-1)));dirty=true}
   else if(key==='g'){handled();el('meGrid').checked=!el('meGrid').checked;dirty=true}
@@ -360,10 +360,10 @@ window.createCrittersMapEditor=function(api){
   const commands=[['Pick asset here','pick'],['Start move here','move'],['Delete here','delete']];
   for(const [label,mode] of commands){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>{const c=contextCell;dismissContext();if(!c)return;selectTool(mode);tap(c);canvas.focus({preventScroll:true})};menu.append(b)}
   const helpButton=document.createElement('button');helpButton.type='button';helpButton.className='meDesktopOnly';helpButton.textContent='Shortcuts';root.querySelector('.meToolbar').append(helpButton);
-  const help=document.createElement('div');help.className='meShortcutHelp';help.hidden=true;help.innerHTML='<strong>Desktop shortcuts</strong>WASD / arrows: pan (Shift: faster)<br>Middle mouse / Space + drag: pan<br>Scroll: zoom at cursor<br>Right-click: cell actions<br>P: pan · B: place · E: erase<br>M: move · T: swap · I: eyedropper<br>O: whole-world overview · K: bookmark name · U: prefabs · J: scenery generator<br>Q: region select · Ctrl+A: select section<br>Ctrl+C / X / V: copy / cut / paste region<br>Ctrl+D: duplicate · Delete: remove region · R: rotate pending region<br>G: grid · F: fit map · + / −: zoom<br>[ / ]: brush size · drag: paint · Esc: cancel stroke<br>/ or Ctrl+F: search assets<br>Ctrl+Z: undo · Ctrl+Y / Shift+Ctrl+Z: redo<br>Ctrl+S: save local edits · Esc: cancel';root.append(help);
+  const help=document.createElement('div');help.className='meShortcutHelp';help.hidden=true;help.innerHTML='<strong>Desktop shortcuts</strong>WASD / arrows: pan (Shift: faster)<br>Middle mouse / Space + drag: pan<br>Scroll: zoom at cursor<br>Right-click: cell actions<br>P: pan · B: place · E: erase<br>M: move · T: swap · I: eyedropper<br>O: whole-world overview · K: bookmark name · U: prefabs · J: scenery generator · L: connected drawing<br>Q: region select · Ctrl+A: select section<br>Ctrl+C / X / V: copy / cut / paste region<br>Ctrl+D: duplicate · Delete: remove region · R: rotate pending region<br>G: grid · F: fit map · + / −: zoom<br>[ / ]: brush size · drag: paint · Esc: cancel stroke<br>/ or Ctrl+F: search assets<br>Ctrl+Z: undo · Ctrl+Y / Shift+Ctrl+Z: redo<br>Ctrl+S: save local edits · Esc: cancel';root.append(help);
   helpButton.onclick=()=>{help.hidden=!help.hidden;helpButton.setAttribute('aria-expanded',String(!help.hidden))};
-  root.querySelectorAll('[data-me-tool]').forEach(b=>{const shortcuts={pan:'P',place:'B',delete:'E',move:'M',swap:'T',pick:'I',region:'Q'};b.title=b.textContent+' ('+shortcuts[b.dataset.meTool]+')'});
-  const clearTransient=()=>{cancelStroke();cancelRegionDrag();spacePan=false;hoverPoint=null;pointers.clear();drag=null;dismissContext();dirty=true;updateCursor()};
+  root.querySelectorAll('[data-me-tool]').forEach(b=>{const shortcuts={pan:'P',place:'B',delete:'E',move:'M',swap:'T',pick:'I',region:'Q',linear:'L'};b.title=b.textContent+' ('+shortcuts[b.dataset.meTool]+')'});
+  const clearTransient=()=>{cancelLinear();cancelStroke();cancelRegionDrag();spacePan=false;hoverPoint=null;pointers.clear();drag=null;dismissContext();dirty=true;updateCursor()};
   const release=e=>{if(e.code==='Space'||e.key===' '){spacePan=false;dirty=true;updateCursor()}};
   const outside=e=>{if(!menu.contains(e.target))dismissContext();if(!help.contains(e.target)&&e.target!==helpButton)help.hidden=true};
   const onContext=e=>{
@@ -716,7 +716,7 @@ window.createCrittersMapEditor=function(api){
   catch(e){status(e.message)}
  }
  function beginTransfer(mode){
-  cancelScenery();cancelTransfer();try{
+  cancelLinear();cancelScenery();cancelTransfer();try{
    if(mode==='copy'||mode==='cut'){if(!clipboard)throw Error('Copy or cut a region first.');if(clipboard.mode==='cut'&&clipboard.revision!==revision)throw Error('The cut source changed. Cut the region again.');transfer={...clipboard,mode:clipboard.mode==='cut'?'cut':'copy'}}
    else transfer={...captureRegion('move'),mode:'move'};
    tool='region';moveFrom=null;transferPreview=null;dirty=true;sync();status('Click a destination to '+(transfer.mode==='copy'?'paste':'move')+'. R rotates; Esc cancels. Source is unchanged until confirmation.');
@@ -980,9 +980,9 @@ window.createCrittersMapEditor=function(api){
  function navigate(view,x,y,z,record=true){
   if(view!==WORLD&&!areaNames.has(view))return false;
   if(!Number.isFinite(x)||!Number.isFinite(y)||!Number.isFinite(z))return false;
-  if(stroke||regionDrag){status('Finish or cancel the current edit before navigating.');return false}
+  if(stroke||regionDrag||linearStroke){status('Finish or cancel the current edit before navigating.');return false}
   if(record){pushNavigation(navBack,navState());navForward=[]}
-  if(view!==area){cancelScenery();cancelStroke();cancelRegionDrag();if(!transfer?.prefabId)cancelTransfer();else transferPreview=null;region=null;regionCache=null;moveFrom=null;hoverPoint=null;dismissContext();area=view;el('meArea').value=area}
+  if(view!==area){cancelLinear();cancelScenery();cancelStroke();cancelRegionDrag();if(!transfer?.prefabId)cancelTransfer();else transferPreview=null;region=null;regionCache=null;moveFrom=null;hoverPoint=null;dismissContext();area=view;el('meArea').value=area}
   camera.z=Math.max(.05,Math.min(96,z));camera.x=x-canvas.width/(2*camera.z);camera.y=y-canvas.height/(2*camera.z);clampCamera();
   if(api.layoutBand?.(view,'x')&&el('meResizeArea'))el('meResizeArea').value=view;
   dirty=true;sync();if(!overviewDrag)canvas.focus({preventScroll:true});return true;
@@ -1143,7 +1143,7 @@ window.createCrittersMapEditor=function(api){
   return {mode:'copy',prefabId:p.id,prefabName:p.name,context:p.context,w:p.w,h:p.h,turn:0,mirror:false,flipY:false,revision,skipped:0,tiles:clone(p.tiles),objects:p.objects.map(o=>({kind:'added',rx:o.rx,ry:o.ry,w:o.w,h:o.h,art:o.art,type:o.type,animation:o.animation,solid:o.type!=='decoration',source:{type:o.type,art:o.art,text:o.text,reward:o.reward,...(o.animation?{animation:o.animation}:{})}}))};
  }
  function activatePrefab(p){
-  if(!p)return;cancelScenery();
+  if(!p)return;cancelLinear();cancelScenery();
   cancelStroke();cancelRegionDrag();cancelTransfer();region=null;regionCache=null;moveFrom=null;selected=null;
   transfer=prefabTransfer(p);prefabSelected=p.id;tool='region';dirty=true;sync();renderLibrary();closeBrowser();status('Stamp '+p.name+': click a valid destination. R rotates; Esc cancels.');
  }
@@ -1282,7 +1282,7 @@ window.createCrittersMapEditor=function(api){
  }
  function cancelScenery(){if(sceneryPlan){sceneryPlan=null;dirty=true}}
  function generateScenery(opt=sceneryOptions()){
-  if(!region||region.view!==area)throw Error('Select an outdoor region using Q first.');
+  cancelLinear();if(!region||region.view!==area)throw Error('Select an outdoor region using Q first.');
   cancelTransfer();cancelScenery();sceneryPlan=planScenery(region,opt);dirty=true;syncScenery();return sceneryPlan;
  }
  function commitScenery(ask=false){
@@ -1326,6 +1326,112 @@ window.createCrittersMapEditor=function(api){
    if(z>=6){ctx.strokeStyle=o.type==='solid'?'#f8d994':'#c5ffcf';ctx.lineWidth=1;ctx.strokeRect(x+.5,y+.5,Math.max(0,w-1),Math.max(0,h-1))}
   }ctx.restore();
  }
+  // Connected drawing operates on the same tile data as gameplay. A stroke
+ // is staged, four-connected (including diagonal gestures), and all-or-nothing.
+ const LINEAR_TYPES=[['path','Dirt path / trail',false],['stone','Stone road / sidewalk',false],['water','River / irrigation channel',true],['fence','Wooden fence',true],['hedge','Hedge',true],['wall','Stone wall',true]];
+ const LINEAR_LIMIT=16000;
+ function linearOptions(){
+  return {kind:el('meLinearKind').value,width:Number(el('meLinearWidth').value),shape:el('meLinearShape').value,empty:el('meLinearEmpty').checked};
+ }
+ function linearConfig(opt){
+  const d=LINEAR_TYPES.find(a=>a[0]===opt.kind);
+  if(!d||!Number.isInteger(api.tileTypes[d[0]])||!isInt(opt.width,1,15)||!['free','straight','rect'].includes(opt.shape))throw Error('Invalid connected drawing settings.');
+  return {value:api.tileTypes[d[0]],label:d[1],solid:d[2],width:opt.width,shape:opt.shape,empty:!!opt.empty,kind:d[0]};
+ }
+ // Orthogonal rasterization: diagonal input produces a stair-step line,
+ // never a chain of corner-touching tiles. Tie-breaking is deterministic.
+ function connectedLine(a,b,visit){
+  let x=a.x,y=a.y,dx=Math.abs(b.x-x),dy=Math.abs(b.y-y),sx=x<b.x?1:-1,sy=y<b.y?1:-1,ix=0,iy=0;
+  visit(x,y);for(let n=0;n<LINEAR_LIMIT&&(ix<dx||iy<dy);n++){
+   if(ix<dx&&(iy>=dy||(2*ix+1)*dy<=(2*iy+1)*dx)){x+=sx;ix++}else{y+=sy;iy++}visit(x,y);
+  }
+  return ix===dx&&iy===dy;
+ }
+ function newLinear(view,c,opt){
+  const cfg=linearConfig(opt);return {view,start:{...c},last:{...c},cfg,revision,points:new Map(),sections:new Map(),blocked:0,unchanged:0,limit:false};
+ }
+ function linearSection(st,id){
+  if(!st.sections.has(id)){
+   const snap=api.snapshot(id),occupied=new Set();
+   for(const o of snap.entities)for(let y=o.y;y<o.y+(o.h||1);y++)for(let x=o.x;x<o.x+(o.w||1);x++)occupied.add(x+','+y);
+   st.sections.set(id,{snap,occupied});
+  }return st.sections.get(id);
+ }
+ function linearCell(st,x,y){
+  const k=x+','+y;if(st.points.has(k))return;
+  if(st.points.size>=LINEAR_LIMIT){st.limit=true;return}
+  const q=strokeTarget(st.view,x,y),T=api.tileTypes;let reason='',old;
+  if(!q)reason='Outside map';
+  else{
+   const sec=linearSection(st,q.area);old=sec.snap.tiles[q.y]?.[q.x];
+   const outdoor=!!(api.layoutBand?.(q.area,'x')||api.isOutdoor?.(q.area));
+   const natural=old===T.grass||old===T.flower||old===T.tall||old===T.rice||(!outdoor&&old===T.wood);
+   const same=old===st.cfg.value,roads=[T.path,T.stone].includes(old)&&[T.path,T.stone].includes(st.cfg.value);
+   if(old===undefined)reason='Outside map';
+   else if(!editableTile(old,st.cfg.value))reason='Hidden or locked layer';
+   else if(!same&&api.protected(q.area,q.x,q.y,1,1))reason='Protected location';
+   else if(!same&&sec.occupied.has(q.x+','+q.y))reason='Existing object';
+   else if(!same&&!natural&&!roads&&!(st.cfg.empty&&outdoor&&old===T.void))reason='Incompatible terrain';
+   else if((st.cfg.kind==='water'||st.cfg.kind==='fence')&&!outdoor)reason='Outdoor tool only';
+   // Authored walls may be touched to join, but are never converted.
+  }
+  if(reason)st.blocked++;else if(old===st.cfg.value)st.unchanged++;
+  st.points.set(k,{x,y,q,old,reason,value:st.cfg.value});
+ }
+ function linearStamp(st,x,y){
+  const lo=-Math.floor((st.cfg.width-1)/2),hi=lo+st.cfg.width-1;
+  for(let dy=lo;dy<=hi&&!st.limit;dy++)for(let dx=lo;dx<=hi&&!st.limit;dx++)linearCell(st,x+dx,y+dy);
+ }
+ function drawLinearSegment(st,a,b){if(!connectedLine(a,b,(x,y)=>{if(!st.limit)linearStamp(st,x,y)}))st.limit=true}
+ function extendLinearTo(st,c){
+  if(st.cfg.shape!=='free'){st.points.clear();st.blocked=0;st.unchanged=0;st.limit=false}
+  if(st.cfg.shape==='rect'){
+   const a=st.start,b={x:c.x,y:a.y},d={x:a.x,y:c.y};
+   drawLinearSegment(st,a,b);drawLinearSegment(st,b,c);drawLinearSegment(st,c,d);drawLinearSegment(st,d,a);
+  }else drawLinearSegment(st,st.cfg.shape==='free'?st.last:st.start,c);
+  st.last={...c};return st;
+ }
+ function startLinear(c){
+  try{cancelLinear();linearStroke=newLinear(area,c,linearOptions());extendLinearTo(linearStroke,c);syncLinear();dirty=true}catch(e){cancelLinear();status(e.message)}
+ }
+ function extendLinear(c){if(!linearStroke||linearStroke.last.x===c.x&&linearStroke.last.y===c.y)return;extendLinearTo(linearStroke,c);syncLinear();dirty=true}
+ function cancelLinear(){linearHover=null;if(linearStroke){linearStroke=null;if(drag)drag.moved=true;dirty=true}}
+ function commitLinear(st){
+  if(!st||st.view!==area||st.revision!==revision){status('Drawing expired. Draw again.');return false}
+  if(st.blocked||st.limit){const reason=[...st.points.values()].find(p=>p.reason)?.reason;status(st.limit?'Drawing too large. Use shorter strokes.':'Drawing not applied: '+st.blocked+' blocked tile(s). '+(reason||'Choose a clear route')+'.');return false}
+  // Revalidate from fresh snapshots and current locks immediately before edit.
+  const check={...st,points:new Map(),sections:new Map(),blocked:0,unchanged:0,limit:false};
+  for(const p of st.points.values())linearCell(check,p.x,p.y);
+  if(check.blocked||check.limit){status('Drawing conditions changed. No terrain was modified.');return false}
+  const changes=[...check.points.values()].filter(p=>p.old!==p.value);
+  if(!changes.length){status('Already connected; no changes needed.');return false}
+  change(()=>{for(const p of changes)areaPatch(p.q.area,true).tiles[p.q.x+','+p.q.y]=p.value},st.cfg.label+': '+changes.length+' tile(s). One undo restores the drawing.');
+  return true;
+ }
+ function finishLinear(){const st=linearStroke;linearStroke=null;dirty=true;try{commitLinear(st)}catch(e){status('Drawing failed: '+e.message)}syncLinear()}
+ function syncLinear(){
+  if(!el('meLinearPanel'))return;const p=linearStroke;el('meLinearPanel').open=el('meLinearPanel').open||tool==='linear';
+  el('meLinearInfo').textContent=p?p.points.size+' tiles · '+p.blocked+' blocked · '+p.unchanged+' already matching'+(p.limit?' · limit reached':''):'Choose a material and drag on the map. Red cells prevent committing the entire drawing.';
+  el('meLinearActivate').disabled=tool==='linear';
+ }
+ function setupLinear(){
+  const panel=document.createElement('details');panel.id='meLinearPanel';panel.className='meRegionPanel';
+  panel.innerHTML='<summary>Connected path & barrier drawing</summary><label>Material <select id="meLinearKind"></select></label><label>Stroke shape <select id="meLinearShape"><option value="free">Freehand connected line</option><option value="straight">Straight line</option><option value="rect">Rectangle outline</option></select></label><label>Width in tiles <input id="meLinearWidth" type="number" min="1" max="15" value="1"></label><label><input id="meLinearEmpty" type="checkbox"> Allow drawing onto empty construction land</label><button id="meLinearActivate">Activate drawing tool (L)</button><small id="meLinearInfo"></small><small>Draw with the left mouse button. Existing objects, protected locations and incompatible terrain are preserved. Middle mouse / Space drag pans. Esc cancels.</small>';
+  el('meSidebar').insertBefore(panel,el('meSidebar').querySelector('.meLayerPanel'));
+  for(const [kind,label] of LINEAR_TYPES){if(!Number.isInteger(api.tileTypes[kind]))continue;const o=document.createElement('option');o.value=kind;o.textContent=label;el('meLinearKind').append(o)}
+  el('meLinearActivate').onclick=()=>{selectTool('linear');canvas.focus({preventScroll:true})};
+  for(const id of ['meLinearKind','meLinearShape','meLinearWidth','meLinearEmpty'])el(id).onchange=()=>{cancelLinear();if(tool!=='linear')selectTool('linear');syncLinear();dirty=true};
+  syncLinear();
+ }
+ function drawLinearOverlay(){
+  if(tool!=='linear')return;let p=linearStroke;
+  if(!p&&desktopMode&&hoverPoint&&!spacePan&&!drag?.panOnly){try{const c=cell(hoverPoint),opt=linearOptions(),key=JSON.stringify([area,c,opt,revision]);if(linearHover?.key!==key){const plan=newLinear(area,c,opt);extendLinearTo(plan,c);linearHover={key,plan}}p=linearHover.plan}catch{return}}
+  if(!p)return;const z=camera.z;ctx.save();ctx.globalAlpha=.60;
+  for(const t of p.points.values()){const x=(t.x-camera.x)*z,y=(t.y-camera.y)*z;if(x+z<0||y+z<0||x>canvas.width||y>canvas.height)continue;
+   ctx.fillStyle=t.reason?'#f16a64':api.tileColor(t.value)||'#8cd5a0';ctx.fillRect(x,y,z,z);
+   if(z>=6){ctx.strokeStyle=t.reason?'#ffb1a8':'#b2ffcf';ctx.lineWidth=1;ctx.strokeRect(x+.5,y+.5,Math.max(0,z-1),Math.max(0,z-1))}
+  }ctx.restore();
+ }
  function drawRegionOverlay(){
   drawSceneryOverlay();drawTransferOverlay();
   const r=regionDrag?regionBounds(regionDrag.start,regionDrag.end):region;if(!r||r.view!==area)return;
@@ -1335,7 +1441,7 @@ window.createCrittersMapEditor=function(api){
   ctx.font='bold 12px system-ui';const label=w+' × '+h+(oversize?' · too large':'');const lx=Math.max(3,Math.min(canvas.width-ctx.measureText(label).width-12,px)),ly=Math.max(5,Math.min(canvas.height-24,py-23));ctx.fillStyle='#172822ed';ctx.fillRect(lx,ly,ctx.measureText(label).width+10,20);ctx.fillStyle='#ffffff';ctx.fillText(label,lx+5,ly+14);ctx.restore();
  }
  function drawPlacementPreview(){
-  if(tool==='region'||!desktopMode||!hoverPoint||stroke||drag?.moved||spacePan||contextCell||tool==='pan')return;
+  if(tool==='region'||tool==='linear'||!desktopMode||!hoverPoint||stroke||drag?.moved||spacePan||contextCell||tool==='pan')return;
   const c=cell(hoverPoint),z=camera.z,target=area===WORLD?api.resolve(c.x,c.y):{area,x:c.x,y:c.y};
   const pixel=(x,y)=>[(x-camera.x)*z,(y-camera.y)*z];
   const paint=(x,y,w,h,valid,art=null)=>{const [px,py]=pixel(x,y);ctx.save();ctx.globalAlpha=.55;
@@ -1365,7 +1471,7 @@ window.createCrittersMapEditor=function(api){
    for(let x=(Math.ceil(camera.x)-camera.x)*z;x<canvas.width;x+=z){ctx.moveTo(x,0);ctx.lineTo(x,canvas.height)}
    for(let y=(Math.ceil(camera.y)-camera.y)*z;y<canvas.height;y+=z){ctx.moveTo(0,y);ctx.lineTo(canvas.width,y)}ctx.stroke()}
   if(moveFrom){const o=area===WORLD?api.origin(moveFrom.area):{x:0,y:0};ctx.strokeStyle='#fce16d';ctx.lineWidth=3;ctx.strokeRect((o.x+moveFrom.x-camera.x)*z,(o.y+moveFrom.y-camera.y)*z,moveFrom.w*z,moveFrom.h*z)}
-  if(stroke){const z=camera.z;ctx.save();ctx.globalAlpha=.48;for(const p of stroke.points.values()){const px=(p.x-camera.x)*z,py=(p.y-camera.y)*z;if(px+p.w*z<0||py+p.h*z<0||px>canvas.width||py>canvas.height)continue;ctx.fillStyle=stroke.art?'#79e9b1':api.tileColor(p.value)||'#79e9b1';ctx.fillRect(px,py,p.w*z,p.h*z);if(z>=8){ctx.strokeStyle='#a7ffd0';ctx.lineWidth=1;ctx.strokeRect(px+.5,py+.5,Math.max(0,p.w*z-1),Math.max(0,p.h*z-1))}}ctx.restore()}else drawPlacementPreview();drawRegionOverlay();ctx.restore();
+  if(stroke){const z=camera.z;ctx.save();ctx.globalAlpha=.48;for(const p of stroke.points.values()){const px=(p.x-camera.x)*z,py=(p.y-camera.y)*z;if(px+p.w*z<0||py+p.h*z<0||px>canvas.width||py>canvas.height)continue;ctx.fillStyle=stroke.art?'#79e9b1':api.tileColor(p.value)||'#79e9b1';ctx.fillRect(px,py,p.w*z,p.h*z);if(z>=8){ctx.strokeStyle='#a7ffd0';ctx.lineWidth=1;ctx.strokeRect(px+.5,py+.5,Math.max(0,p.w*z-1),Math.max(0,p.h*z-1))}}ctx.restore()}else drawPlacementPreview();drawRegionOverlay();drawLinearOverlay();ctx.restore();
  }
  function tick(now){if(!active||!root)return;if(!el('meBrowser').hidden){if(now-lastPreview>=70){lastPreview=now;for(const p of previewImages){const a=p.a,step=Math.floor(now/a.ms),i=window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches?0:a.kind==='door'||a.kind==='open'?[0,0,1,2,3,3,2,1][step%8]:step%a.frames.length;if(i!==p.index){p.index=i;p.img.src=a.frames[i]}}}if(!desktopMode)return}resize();if(!dirty&&now-lastDraw<(camera.z>=8?48:140))return;lastDraw=now;dirty=false;
   try{api.render(area,canvas,camera);drawOverlay()}catch(e){status('Preview unavailable: '+e.message);console.warn('Map preview',e);dirty=false}
@@ -1376,6 +1482,6 @@ window.createCrittersMapEditor=function(api){
   session=api.begin();if(!session)return false;navBack=[];navForward=[];overviewCache=null;overviewSignature='';overviewLast=-Infinity;overviewDrag=null;navFilter='';active=true;area=api.isOutdoor(session.area)?WORLD:session.area;camera={x:0,y:0,z:32};tool='pan';selected=null;moveFrom=null;category='All';page=0;filter='';placeType='decoration';variantItems=[];cancelStroke();cancelRegionDrag();cancelTransfer();clipboard=null;region=null;regionCache=null;pointers.clear();drag=null;
   try{buildUI();el('meArea').value=area;resize();const o=area===WORLD?api.origin(session.area):{x:0,y:0};camera.x=o.x+session.x+.5-canvas.width/camera.z/2;camera.y=o.y+session.y+.5-canvas.height/camera.z/2;clampCamera();renderLibrary();sync();canvas.focus({preventScroll:true});status(loadError||(desktopMode?'Edits save locally. Middle mouse or Space+drag to pan; right-click for actions. Shortcuts in toolbar.':'Edits save locally. Drag to pan, pinch/scroll to zoom.'));dirty=true;return true}catch(e){exit();console.error(e);return false}
  }
- function exit(){if(!active)return;cancelScenery();sceneryImages.clear();cancelStroke();cancelRegionDrag();cancelTransfer();clipboard=null;region=null;regionCache=null;persist();active=false;overviewCache=null;overviewDrag=null;inputCleanup?.();desktopCleanup?.();root?.remove();root=null;canvas=null;ctx=null;previewImages=[];pointers.clear();drag=null;moveFrom=null;api.end(session);session=null}
+ function exit(){if(!active)return;cancelLinear();cancelScenery();sceneryImages.clear();cancelStroke();cancelRegionDrag();cancelTransfer();clipboard=null;region=null;regionCache=null;persist();active=false;overviewCache=null;overviewDrag=null;inputCleanup?.();desktopCleanup?.();root?.remove();root=null;canvas=null;ctx=null;previewImages=[];pointers.clear();drag=null;moveFrom=null;api.end(session);session=null}
  return apiEditor;
 };
