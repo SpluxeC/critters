@@ -1217,16 +1217,16 @@ window.createCrittersMapEditor=function(api){
  function planScenery(r,opt){
   if(!r||!isInt(r.x0,0,100000)||!isInt(r.y0,0,100000)||r.x1<r.x0||r.y1<r.y0||regionSize(r).w*regionSize(r).h>REGION_LIMIT)throw Error('Select a valid outdoor region first.');
   if(!isInt(opt.density,1,100)||!isInt(opt.spacing,0,8)||!isInt(opt.pathBuffer,0,5)||!isInt(opt.seed,0,4294967295)||!Array.isArray(opt.groups))throw Error('Invalid scenery settings.');
-  if(!editableLayer('terrain'))throw Error('Show and unlock terrain before generating scenery.');
+  if(!editableLayer('terrain')||!editableLayer('scenery'))throw Error('Show and unlock terrain and scenery before generating scenery.');
   const pools=sceneryPool(opt);if(!pools.length)throw Error('Choose at least one available, unlocked scenery category.');
   const random=sceneryRandom(opt.seed),T=api.tileTypes,sections=new Map(),candidates=[],placed=[],counts={},used=new Set();
   const coords=(x,y)=>x+','+y,ground=t=>t===T.grass||t===T.flower,paths=new Set([T.path,T.stone,T.wood,T.door,T.roof,T.wall,T.gate,17,18,19,20,21,22,23,24,25,26,27,28]);
   let eligible=0,outside=0,blocked=0,covered=0,limited=false;
   function section(q){
    if(sections.has(q.area))return sections.get(q.area);
-   const b=api.size(q.area),snap=api.snapshot(q.area),occupied=new Set(),protect=new Map();
-   for(const o of snap.entities)for(let yy=o.y;yy<o.y+(o.h||1);yy++)for(let xx=o.x;xx<o.x+(o.w||1);xx++)occupied.add(coords(xx,yy));
-   const sec={b,snap,occupied,protect,count:areaPatch(q.area).added.length};sections.set(q.area,sec);return sec;
+   const b=api.size(q.area),snap=api.snapshot(q.area),occupied=new Set(),architecture=new Set(),protect=new Map();
+   for(const o of snap.entities)for(let yy=o.y;yy<o.y+(o.h||1);yy++)for(let xx=o.x;xx<o.x+(o.w||1);xx++){const k=coords(xx,yy);occupied.add(k);if(objectLayer(o)==='buildings'||(o.kind==='added'&&o.type==='solid'&&/house|building|barn|center|shop|gym/i.test(o.art||'')))architecture.add(k)}
+   const sec={b,snap,occupied,architecture,protect,count:areaPatch(q.area).added.length};sections.set(q.area,sec);return sec;
   }
   function protectedCell(sec,id,x,y){
    const k=coords(x,y);if(!sec.protect.has(k))sec.protect.set(k,api.protected(id,x,y,1,1));return sec.protect.get(k);
@@ -1263,7 +1263,7 @@ window.createCrittersMapEditor=function(api){
     const px=q.x+xx,py=q.y+yy;let other=q.area,localX=px,localY=py;
     if(px<0||py<0||px>=b.w||py>=b.h){const a=api.resolve(wx+xx,wy+yy);if(!a)continue;other=a.area;localX=a.x;localY=a.y}
     const neighbor=section({area:other}),t=neighbor.snap.tiles[localY]?.[localX];
-    if(paths.has(t)||protectedCell(neighbor,other,localX,localY))return false;
+    if(paths.has(t)||neighbor.architecture.has(coords(localX,localY))||protectedCell(neighbor,other,localX,localY))return false;
    }
    return true;
   }
@@ -1300,7 +1300,7 @@ window.createCrittersMapEditor=function(api){
  function syncScenery(){
   if(!el('meSceneryPanel'))return;
   const p=sceneryPlan,r=region&&region.view===area;el('meSceneryDensityText').textContent=el('meSceneryDensity').value+'%';
-  el('meSceneryGenerate').disabled=!r;el('meSceneryApply').disabled=!p?.placed.length;el('meSceneryDiscard').disabled=!p;
+  el('meSceneryGenerate').disabled=!r||!editableLayer('terrain')||!editableLayer('scenery');el('meSceneryApply').disabled=!p?.placed.length||!editableLayer('terrain')||!editableLayer('scenery');el('meSceneryDiscard').disabled=!p;
   el('meSceneryInfo').textContent=p?p.placed.length+' assets · '+p.covered+' / '+p.eligible+' eligible ground cells covered ('+(p.eligible?Math.round(p.covered/p.eligible*100):0)+'%). '+SCENERY_GROUPS.filter(([id])=>p.counts[id]).map(([id,label])=>label+': '+p.counts[id]).join(' · ')+(p.limited?' · Preview limit reached.':'')+(p.outside?' · '+p.outside+' cells outside outdoor land.':''):r?'Selection: '+regionSize(region).w+' × '+regionSize(region).h+'. Generate a preview to see the layout.':'Use Q and drag to select an outdoor region.';
  }
  function setupScenery(){
