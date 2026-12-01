@@ -1604,8 +1604,8 @@ window.createCrittersMapEditor=function(api){
   }
   const houseArt=['assets/house-terracotta.png','assets/house-sage-porch.png','assets/house-slate.png'].filter(p=>allowed.has(p)),out='assets/outdoor-scenery/';
   let houses=0,fields=0,plaza=0;
-  if(opt.template!=='forest'&&opt.houses&&houseArt.length){
-   const rows=[cy+lo-5];if(h>=21&&opt.template!=='farm')rows.push(h-7);
+  if(opt.template!=='forest'&&opt.houses&&houseArt.length&&editableLayer('buildings')){
+   const rows=[cy+lo-5];if(h>=21&&opt.template==='neighborhood')rows.push(h-7);
    for(const hy of rows)for(let hx=1;hx+4<w-1&&houses<opt.houses;hx+=6){
     if(hy<1||!clearFootprint(hx,hy,4,4))continue;
     const front=hx+1,from=hy+4,mainY=cy+lo,approach=[];
