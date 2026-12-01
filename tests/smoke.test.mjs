@@ -509,7 +509,7 @@ test('v81 regional atlas and discovered-center travel are connected to Index',()
 test('v82 continuous branching outdoor region with interior and battle fades',()=>{
  const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
  const atlas=readFileSync(new URL('../assets/region-map.svg',import.meta.url),'utf8');
- assert.match(game,/const OUTDOOR_GRID=Object\.freeze/);
+ assert.match(game,/const AUTHORED_OUTDOOR_GRID=Object\.freeze/);
  assert.match(game,/const OUTDOOR_LINKS=/);
  assert.match(game,/function drawOutdoorWorld\(\)/);
  assert.match(game,/function outdoorChunk\(area\)/);
@@ -2952,7 +2952,7 @@ test('v2.34 temporary editor loads separately and applies portable map patches',
  assert.match(html,/map-editor-assets\.js/);assert.match(html,/map-editor\.js/);
  assert.match(game,/if\(mapEditor\)applyEditorBuild\(s\.area\)/);
  assert.match(game,/if\(mapEditor\?\.active\)\{mapEditor\.tick\(now\)/);
- assert.match(game,/Object\.assign\(s,session\);snapVisual\(\)/);
+ assert.match(game,/Object\.assign\(s,session\);.*snapVisual\(\)/);
  assert.match(game,/editorPlacedAt\(s\.area,x,y,true\)/);
  assert.match(editor,/critters-map-editor-v1/);assert.match(editor,/critters-map-edits\.json/);
  assert.match(editor,/setPointerCapture/);assert.match(editor,/Selection retained/);
@@ -2975,4 +2975,18 @@ test('v2.34 editor patch validation, native object identity and tile writes are 
  assert.equal(e.added('town')[0].text,'Hello');
  assert.match(game,/function editorResolveWorld\(x,y\)/);
  assert.match(game,/function editorVillageProps\(\)/);
+});
+
+
+test('v2.35 all elevation tiles have four orientations and enforce traversal',()=>{
+ const c=extract('const ELEVATION_DIRECTIONS=','function drawTile(',{T:{void:29,tree:2,roof:3,wall:4,desk:9,rock:12,water:13,hedge:14,gate:15}});
+ const result=vm.runInContext(`(()=>{const rows=[];for(let i=0;i<4;i++){const d=ELEVATION_DIRECTIONS[i],reverse=ELEVATION_DIRECTIONS[(i+2)%4],side=ELEVATION_DIRECTIONS[(i+1)%4];rows.push([stairAllows(17+i,d),stairAllows(17+i,reverse),!stairAllows(17+i,side),terrainSolid(21+i),terrainSolid(25+i),ledgeAllows(25+i,d),!ledgeAllows(25+i,reverse),!ledgeAllows(25+i,side)])}return rows})()`,c);
+ assert.ok(result.every(row=>row.every(Boolean)));assert.equal(vm.runInContext('terrainSolid(29)',c),true);
+ for(let n=17;n<=29;n++){const path=vm.runInContext('terrainArtPath('+n+')',c);assert.match(readFileSync(new URL('../'+path,import.meta.url),'utf8'),/<svg/)}
+});
+test('v2.35 blank land fills vacant sectors without moving authored map origins',()=>{
+ const c=extract('const REGIONAL_EXPANSION=','const outdoorChunks=',{TOWN_ROOMS:{}});
+ const info=vm.runInContext(`(()=>{const ids=Object.keys(EDITOR_LAND_SLOTS),first=ids[0],a=outdoorOrigin(first),size=outdoorSize(first);return {count:ids.length,first,origin:a,size,anchor:editorLandAnchor(first),existing:Object.keys(OUTDOOR_GRID).length}})()`,c);
+ assert.equal(info.count,12);assert.equal(info.existing,30);assert.ok(info.size.w>0&&info.size.h>0);assert.ok(info.anchor);
+ assert.match(game,/Array\(w\)\.fill\(T\.void\)/);assert.match(game,/editorLandAnchor\(from\)!==editorLandAnchor\(q\.area\)/);
 });

@@ -1782,6 +1782,20 @@ html:has(#crittersMapEditor),body:has(#crittersMapEditor){touch-action:auto!impo
 #crittersMapEditor footer{display:flex;align-items:center;gap:8px;padding:5px 8px;background:#203a30;border-top:1px solid #628775;min-height:39px}#crittersMapEditor footer #meAreaName{white-space:nowrap;font-weight:700}#crittersMapEditor footer #meStatus{flex:1;font-size:11px;overflow-wrap:anywhere}
 @media(max-width:700px) and (orientation:portrait){#crittersMapEditor .meBody{flex-direction:column}#crittersMapEditor .meSidebar{width:100%;height:42%;border-left:0;border-top:1px solid #628775;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto minmax(0,1fr);gap:4px}#crittersMapEditor .meSidebar.meCollapsed{display:none}#crittersMapEditor .meTools{grid-column:1}#crittersMapEditor .meSelected{grid-column:2}#crittersMapEditor .meOptions{grid-column:1;grid-row:2/5;align-content:start}#crittersMapEditor .meFilters{grid-column:2;grid-row:2}#crittersMapEditor .mePager{grid-column:2;grid-row:3}#crittersMapEditor .meLibrary{grid-column:2;grid-row:4;min-height:0;grid-template-columns:repeat(2,minmax(0,1fr))}#crittersMapEditor .meHeader button{font-size:11px;padding:4px 6px}#crittersMapEditor footer{flex-wrap:wrap}}
 
+
+/* v2.35: dedicated full-screen, image-first asset picker, independent of canvas. */
+#crittersMapEditor .meBrowser[hidden]{display:none!important}
+#crittersMapEditor .meBrowser{position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;gap:8px;padding:12px max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));background:#172822;min-height:0;touch-action:pan-y}
+#crittersMapEditor .meBrowserHead{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;flex-shrink:0}
+#crittersMapEditor .meBrowser .meFilters{display:flex;gap:8px;flex-shrink:0}#crittersMapEditor .meBrowser .meFilters input{flex:1;min-width:0;font-size:16px}#crittersMapEditor .meBrowser .meFilters select{max-width:45%}
+#crittersMapEditor .meBrowser .mePager{flex-shrink:0}#crittersMapEditor .meBrowser .mePager button{min-width:48px}
+#crittersMapEditor .meBrowser .meLibrary{flex:1 1 0!important;min-height:0!important;display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px;overflow-y:auto;overflow-x:hidden;align-content:start;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+#crittersMapEditor .meBrowser .meAsset{min-height:114px;padding:6px}#crittersMapEditor .meBrowser .meAsset img{height:80px}#crittersMapEditor .meBrowser .meAsset span{font-size:12px;line-height:1.2}
+#crittersMapEditor .meBrowsePrimary,#crittersMapEditor #meBrowse{background:#b8d7ab;color:#183629;font-weight:750}
+#crittersMapEditor .meSidebar{width:clamp(190px,27vw,310px);overflow:auto!important;flex-shrink:0}
+@media(max-width:700px) and (orientation:portrait){#crittersMapEditor .meSidebar{width:100%;height:auto;max-height:32%;display:flex;flex-direction:column}#crittersMapEditor .meSidebar.meCollapsed{display:none}#crittersMapEditor .meOptions{grid-template-columns:1fr 1fr}#crittersMapEditor .meBrowser .meLibrary{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}}
+@media(max-height:450px) and (orientation:landscape){#crittersMapEditor .meBrowser{gap:4px;padding:5px 8px}#crittersMapEditor .meBrowser .meAsset img{height:70px}#crittersMapEditor .meBrowser .meAsset{min-height:98px}}
+
 </style><script>
 // Suppress double-tap zoom on the game UI while preserving single-tap actions.
 document.addEventListener('dblclick',function(event){
@@ -1790,7 +1804,7 @@ document.addEventListener('dblclick',function(event){
 },{passive:false});
 </script>
 </head><body><main class="app">
-<section id="title" class="screen show"><div class="panel intro"><span class="menuCrest" aria-hidden="true"></span><h1>CRITTERS</h1><div class="menuSubtitle">THE BEGINNING</div><p>Explore a Japanese-inspired countryside, meet Critters, and begin your adventure with the Critter Index.</p><div class="menuActions"><button class="btn primary" id="new">New Adventure</button><button class="btn" id="continue" hidden>Continue</button></div><p class="muted" style="font-size:12px">v2.34 · Temporary map editor</p></div></section>
+<section id="title" class="screen show"><div class="panel intro"><span class="menuCrest" aria-hidden="true"></span><h1>CRITTERS</h1><div class="menuSubtitle">THE BEGINNING</div><p>Explore a Japanese-inspired countryside, meet Critters, and begin your adventure with the Critter Index.</p><div class="menuActions"><button class="btn primary" id="new">New Adventure</button><button class="btn" id="continue" hidden>Continue</button></div><p class="muted" style="font-size:12px">v2.35 · Terrain editor</p></div></section>
 <section id="selection" class="screen"><div class="panel choose"><h2>Choose Your Adventurer</h2><p class="muted">Pick a character, then give them a name.</p><div class="characters"><button class="character selected" data-gender="male"><canvas class="portrait" width="110" height="136" id="malePreview"></canvas><b>Boy</b></button><button class="character" data-gender="female"><canvas class="portrait" width="110" height="136" id="femalePreview"></canvas><b>Girl</b></button></div><div class="name"><label for="playerName">Your name</label><input id="playerName" maxlength="16" placeholder="Enter a name" autocomplete="off"><div id="error" style="color:#f8bdaa"></div><button class="btn primary" id="begin">Begin Adventure</button></div></div></section>
 <section id="game" class="screen" aria-label="Critters game">
   <div class="frame" id="gameFrame">
@@ -1805,4 +1819,4 @@ document.addEventListener('dblclick',function(event){
   </div>
 </section>
 <div id="shade" class="shade"><div id="indexScene" class="indexScene combatArena" aria-hidden="true"><div class="battleScenery" aria-hidden="true"><span class="sceneryCloud cloudA"></span><span class="sceneryCloud cloudB"></span><span class="sceneryTree treeA"></span><span class="sceneryTree treeB"></span><span class="sceneryTree treeC"></span><span class="sceneDetail detailA"></span><span class="sceneDetail detailB"></span><span class="sceneStructure"></span></div></div><div class="panel modal"><div class="modalHead"><h2 id="modalTitle"></h2><button class="btn" id="close">Close</button></div><div id="modalBody"></div></div></div>
-<div id="worldFade" aria-hidden="true"></div></main><script src="data/map-editor-assets.js?v=2.34" defer></script><script src="map-editor.js?v=2.34" defer></script><script src="game.js?v=2.34-map-editor" defer></script></body></html>
+<div id="worldFade" aria-hidden="true"></div></main><script src="data/map-editor-assets.js?v=2.35" defer></script><script src="map-editor.js?v=2.35" defer></script><script src="game.js?v=2.35-terrain-editor" defer></script></body></html>
