@@ -2988,5 +2988,5 @@ test('v2.35 blank land fills vacant sectors without moving authored map origins'
  const c=extract('const REGIONAL_EXPANSION=','const outdoorChunks=',{TOWN_ROOMS:{}});
  const info=vm.runInContext(`(()=>{const ids=Object.keys(EDITOR_LAND_SLOTS),first=ids[0],a=outdoorOrigin(first),size=outdoorSize(first);return {count:ids.length,first,origin:a,size,anchor:editorLandAnchor(first),existing:Object.keys(OUTDOOR_GRID).length}})()`,c);
  assert.equal(info.count,12);assert.equal(info.existing,30);assert.ok(info.size.w>0&&info.size.h>0);assert.ok(info.anchor);
- assert.match(game,/Array\\(w\\)\\.fill\\(T\\.void\\)/);assert.match(game,/editorLandAnchor\\(from\\)!==editorLandAnchor\\(q\\.area\\)/);
+ assert.match(game,/Array\(w\)\.fill\(T\.void\)/);assert.match(game,/editorLandAnchor\(from\)!==editorLandAnchor\(q\.area\)/);
 });
