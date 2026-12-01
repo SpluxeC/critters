@@ -79,7 +79,7 @@ window.createCrittersMapEditor=function(api){
    const img=document.createElement('img');img.loading='lazy';img.alt=item.label;img.src=item.art||'';
    if(item.kind==='tile'){img.style.background=api.tileColor(item.value);img.onerror=()=>{img.style.visibility='hidden';b.style.background=api.tileColor(item.value)}}
    else img.onerror=()=>{img.alt='Preview unavailable';img.removeAttribute('src')};
-   const a=animations.get(item.animation);if(a){const preview=document.createElement('div');preview.className='meAnimatedPreview meAnim-'+a.kind;preview.append(img);if(a.frames.length>1){for(const path of a.frames){const frame=new Image();frame.src=path}previewImages.push({img,a,index:0})}b.append(preview)}else b.append(img);
+   const a=animations.get(item.animation)||(item.kind==='tile'&&[2,6,11,13].includes(item.value)?{kind:item.value===13?'water':'sway',frames:[item.art]}:null);if(a){const preview=document.createElement('div');preview.className='meAnimatedPreview meAnim-'+a.kind;preview.append(img);if(a.frames.length>1){for(const path of a.frames){const frame=new Image();frame.src=path}previewImages.push({img,a,index:0})}b.append(preview)}else b.append(img);
    const label=document.createElement('span');label.textContent=item.label+(item.kind==='tile'?' (tile)':a?' · animated':'');b.append(label);b.onclick=()=>choose(item);grid.append(b);
   }
   el('mePage').textContent=(page+1)+' / '+pages+' · '+entries.length;el('mePrev').disabled=page===0;el('meNext').disabled=page>=pages-1;
