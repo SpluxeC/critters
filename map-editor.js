@@ -293,7 +293,7 @@ window.createCrittersMapEditor=function(api){
   canvas.addEventListener('pointercancel',()=>{cancelLinear();cancelStroke();cancelRegionDrag();pointers.clear();drag=null});canvas.addEventListener('lostpointercapture',e=>{pointers.delete(e.pointerId);if(!pointers.size){cancelLinear();cancelStroke();cancelRegionDrag();drag=null}});
   canvas.addEventListener('wheel',e=>{e.preventDefault();if(stroke||regionDrag||linearStroke)return;const p=screenPoint(e);zoomAt(e.deltaY<0?1.15:1/1.15,p.x,p.y)},{passive:false});
   root.addEventListener('keydown',onEditorKey);
-  setupDesktop();setupDesktopInput();setupLayers();setupRegion();setupResize();setupNavigation();setupPrefabs();setupScenery();setupLinear();setupElevation();setupAreaGenerator();setupEncounters();setupAnimationPanel();
+  setupDesktop();setupDesktopInput();setupLayers();setupRegion();setupResize();setupNavigation();setupPrefabs();setupScenery();setupLinear();setupElevation();setupAreaGenerator();setupEncounters();setupAnimationPanel();setupMapAudit();
  }
  function resize(){const r=canvas.getBoundingClientRect(),w=Math.max(1,Math.round(r.width)),h=Math.max(1,Math.round(r.height));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;dirty=true;clampCamera()}}
  function clampCamera(){const {w,h}=api.size(area),vw=canvas.width/camera.z,vh=canvas.height/camera.z;
@@ -1810,6 +1810,50 @@ window.createCrittersMapEditor=function(api){
   el('meAnimSave').onclick=()=>{try{saveAnimationRule(animationControls())}catch(e){status(e.message)}};
   for(const input of panel.querySelectorAll('input,select'))input.addEventListener('input',syncAnimationPanel);
   syncAnimationPanel();
+ }
+
+ // Phase 17: non-destructive map diagnostics for authored edits.
+ function auditMap(ids){
+  const findings=[],T=api.tileTypes,pools=new Map((api.encounterPools?.()||[]).map(p=>[p.id,p]));
+  const add=(id,x,y,level,message)=>findings.push({area:id,x,y,level,message});
+  for(const id of ids){
+   const p=areaPatch(id),snap=api.snapshot(id),solid=new Map(),b=api.size(id);
+   for(const o of snap.entities){if(o.solid===false)continue;for(let y=Math.max(0,o.y);y<Math.min(b.h,o.y+(o.h||1));y++)for(let x=Math.max(0,o.x);x<Math.min(b.w,o.x+(o.w||1));x++){const k=x+','+y;solid.set(k,(solid.get(k)||0)+1)}}
+   for(const o of p.added){
+    let empty=false,overlap=false;
+    for(let y=o.y;y<o.y+o.h;y++)for(let x=o.x;x<o.x+o.w;x++){if(snap.tiles[y]?.[x]===T.void)empty=true;if(o.type!=='decoration'&&(solid.get(x+','+y)||0)>1)overlap=true}
+    if(empty)add(id,o.x,o.y,'Warning','Placed '+o.type+' extends over empty terrain.');
+    if(overlap)add(id,o.x,o.y,'Warning','Solid footprints overlap; inspect collision.');
+    if(o.type!=='decoration'&&api.protected(id,o.x,o.y,o.w,o.h))add(id,o.x,o.y,'Warning','Placed object overlaps a protected location.');
+   }
+   for(const [key,raw] of Object.entries(p.encounters||{})){
+    if(raw==='off')continue;const [x,y]=key.split(',').map(Number),t=snap.tiles[y]?.[x];
+    if(!encounterEligible(id,t,raw)){add(id,x,y,'Error','Encounter zone has invalid terrain or population.');continue}
+    if(solid.has(key))add(id,x,y,'Warning','Encounter zone is covered by a solid object.');
+    const rule=JSON.parse(raw),water=t===T.water,pool=pools.get(rule.pool||(water?api.encounterWaterPool?.(id):api.encounterDefaultPool?.(id)));
+    if(pool&&!pool.species.some(sp=>(!water||sp.water)&&(!rule.species?.length||rule.species.includes(sp.id))))add(id,x,y,'Error','Encounter population has no eligible species.');
+   }
+   for(const [key,edit] of Object.entries(p.native))if(edit.deleted||edit.x!==undefined){
+    const x=edit.x??null,y=edit.y??null;add(id,x,y,'Review',(edit.deleted?'Removed ':'Moved ')+key+'; verify original gameplay function.');
+   }
+   for(const [key,t] of Object.entries(p.tiles)){const [x,y]=key.split(',').map(Number);if(t===T.void&&solid.has(key))add(id,x,y,'Warning','Empty terrain beneath solid scenery.')}
+  }
+  return findings;
+ }
+ function setupMapAudit(){
+  const panel=document.createElement('details');panel.className='meRegionPanel';panel.id='meAuditPanel';
+  panel.innerHTML='<summary>Map diagnostics</summary><small>Review edited terrain, encounter zones, collision overlaps and native object changes. This does not modify your map.</small><div class="meRegionActions"><button id="meAuditArea">Scan current area</button><button id="meAuditWorld">Scan all edited areas</button><button id="meAuditExport" disabled>Export report</button></div><small id="meAuditStatus" role="status">No scan yet.</small><div id="meAuditResults" style="max-height:300px;overflow:auto"></div>';
+  el('meSidebar').insertBefore(panel,el('meSidebar').querySelector('.meLayerPanel'));
+  let report=null;
+  const scan=all=>{try{
+   const ids=all||area===WORLD?Object.keys(data.areas):[area],findings=auditMap(ids);
+   report={version:1,revision,areas:ids,findings};const results=el('meAuditResults');results.replaceChildren();
+   const errors=findings.filter(f=>f.level==='Error').length;el('meAuditStatus').textContent=ids.length+' areas checked · '+errors+' errors · '+(findings.length-errors)+' warnings/reviews. '+(findings.length>300?'First 300 shown; export for all.':'');
+   for(const f of findings.slice(0,300)){const button=document.createElement('button');button.type='button';button.style.cssText='display:block;width:100%;text-align:left;margin:3px 0;white-space:normal';button.textContent=f.level+' · '+areaLabel(f.area)+(f.x===null?'':' ('+f.x+', '+f.y+')')+' — '+f.message;button.onclick=()=>{if(report.revision!==revision){el('meAuditStatus').textContent='Map changed; rescan before using results.';return}if(f.x===null)jumpArea(f.area);else navigate(f.area,f.x+.5,f.y+.5,32);status(f.message)};results.append(button)}
+   el('meAuditExport').disabled=false;
+  }catch(e){report=null;el('meAuditResults').replaceChildren();el('meAuditExport').disabled=true;el('meAuditStatus').textContent='Scan failed: '+e.message}};
+  el('meAuditArea').onclick=()=>scan(false);el('meAuditWorld').onclick=()=>scan(true);
+  el('meAuditExport').onclick=()=>{if(!report||report.revision!==revision){el('meAuditStatus').textContent='Map changed; rescan before exporting.';return}const url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='critters-map-diagnostics.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
  }
  function drawRegionOverlay(){
   drawSceneryOverlay();drawTransferOverlay();drawElevationPreview();drawAreaPreview();
