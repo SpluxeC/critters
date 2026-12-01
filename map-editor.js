@@ -40,7 +40,7 @@ window.createCrittersMapEditor=function(api){
  }
  let data=blank(),loadError='';
  try{const stored=localStorage.getItem(STORE);if(stored)data=sanitize(JSON.parse(stored))}catch(e){loadError='Stored edits could not be loaded: '+e.message}
- let active=false,area='',camera={x:0,y:0,z:32},tool='pan',selected=null,moveFrom=null,undo=[],redo=[],root,canvas,ctx,filter='',category='All',page=0,placeType='decoration',drag=null,pointers=new Map(),lastDraw=0,dirty=true,session=null,previewImages=[],lastPreview=-Infinity,desktopMedia=null,desktopMode=false,desktopCleanup=null;
+ let active=false,area='',camera={x:0,y:0,z:32},tool='pan',selected=null,moveFrom=null,undo=[],redo=[],root,canvas,ctx,filter='',category='All',page=0,placeType='decoration',drag=null,pointers=new Map(),lastDraw=0,dirty=true,session=null,previewImages=[],lastPreview=-Infinity,desktopMedia=null,desktopMode=false,desktopCleanup=null,inputCleanup=null,hoverPoint=null,spacePan=false,previewArt=null,previewArtPath='',contextCell=null;
  const apiEditor={get active(){return active},get data(){return data},get nativeData(){return data.areas},enter,exit,tick,areaPatch,patchList,nativeChange,added,applyTilePatch,hasEdits};
  function areaPatch(id,create=false){return data.areas[id]||(create?(data.areas[id]={tiles:{},native:{},added:[]}):{tiles:{},native:{},added:[]})}
  function hasEdits(id){const p=data.areas[id];return !!p&&(Object.keys(p.tiles).length||Object.keys(p.native).length||p.added.length)}
@@ -57,7 +57,7 @@ window.createCrittersMapEditor=function(api){
   undo.push(previous);if(undo.length>60)undo.shift();redo=[];refresh();const ok=persist();sync();if(ok)status(msg||'Edit saved locally.');
  }
  function history(from,to){if(!from.length)return;to.push(JSON.stringify(data));data=JSON.parse(from.pop());moveFrom=null;refresh();persist();sync();status('History restored.')}
- function selectTool(t){tool=t;moveFrom=null;sync();dirty=true;status(t==='move'?'Tap an object or tile, then its destination.':t==='swap'?'Select an asset or tile, then tap what you want to replace.':t==='delete'?'Tap an object or tile to delete.':t==='pick'?'Tap a tile or object to sample its appearance.':t==='place'?'Tap repeatedly to place the selected asset. Drag to pan.':'Drag to pan. Pinch or scroll to zoom.')}
+ function selectTool(t){tool=t;moveFrom=null;sync();dirty=true;updateCursor();status(t==='move'?'Tap an object or tile, then its destination.':t==='swap'?'Select an asset or tile, then tap what you want to replace.':t==='delete'?'Tap an object or tile to delete.':t==='pick'?'Tap a tile or object to sample its appearance.':t==='place'?'Tap repeatedly to place the selected asset. Drag to pan.':'Drag to pan. Pinch or scroll to zoom.')}
  function choose(item){selected=item;moveFrom=null;const a=animations.get(item.animation);if(a&&tool!=='swap'){placeType=a.defaultType;el('meType').value=placeType;el('meW').value=String(a.w);el('meH').value=String(a.h);}if(item.kind==='art'&&/\/npc-[^/]+\.png$/.test(item.art)){placeType='npc';el('meType').value=placeType}if(tool!=='swap')tool='place';sync();renderLibrary();closeBrowser();dirty=true;status('Selected: '+item.label+' — tap to place repeatedly.')}
  function clearSelection(){selected=null;moveFrom=null;tool='pan';sync();renderLibrary();dirty=true;status('Selection cleared.')}
  function sync(){
@@ -66,6 +66,7 @@ window.createCrittersMapEditor=function(api){
   el('meSelected').textContent=selected?'Selected: '+selected.label:'No asset selected';
   el('meUndo').disabled=!undo.length;el('meRedo').disabled=!redo.length;
   el('meZoomText').textContent=(camera.z<1?camera.z.toFixed(2):Math.round(camera.z))+' px/tile';
+  updateCursor();
   el('meAreaName').textContent=(area===WORLD?'Entire overworld':area)+' · '+api.size(area).w+' × '+api.size(area).h;
  }
  function renderLibrary(){
@@ -163,7 +164,7 @@ window.createCrittersMapEditor=function(api){
   document.body.append(root);canvas=el('meCanvas');ctx=canvas.getContext('2d');
   for(const a of api.areas()){const opt=document.createElement('option');opt.value=a.id;opt.textContent=a.label;el('meArea').append(opt)}
   for(const c of ['All','Animated Assets','Tiles','Elevation tiles',...new Set(artItems.map(o=>o.category))]){const opt=document.createElement('option');opt.value=c;opt.textContent=c;el('meCategory').append(opt)}
-  el('meArea').onchange=()=>{area=el('meArea').value;moveFrom=null;fit(false);dirty=true;sync()};
+  el('meArea').onchange=()=>{area=el('meArea').value;moveFrom=null;hoverPoint=null;dismissContext();fit(false);dirty=true;sync()};
   root.querySelectorAll('[data-me-tool]').forEach(b=>b.onclick=()=>selectTool(b.dataset.meTool));
   el('meUndo').onclick=()=>history(undo,redo);el('meRedo').onclick=()=>history(redo,undo);
   el('meClear').onclick=clearSelection;el('meExit').onclick=exit;
@@ -181,8 +182,8 @@ window.createCrittersMapEditor=function(api){
   canvas.addEventListener('pointerdown',onDown);canvas.addEventListener('pointermove',onMove);canvas.addEventListener('pointerup',onUp);
   canvas.addEventListener('pointercancel',()=>{pointers.clear();drag=null});canvas.addEventListener('lostpointercapture',e=>{pointers.delete(e.pointerId);if(!pointers.size)drag=null});
   canvas.addEventListener('wheel',e=>{e.preventDefault();const p=screenPoint(e);zoomAt(e.deltaY<0?1.15:1/1.15,p.x,p.y)},{passive:false});
-  root.addEventListener('keydown',e=>{if(['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return;if(e.key==='Escape'){e.preventDefault();if(!desktopMode&&!el('meBrowser').hidden)closeBrowser(true);else clearSelection()}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?history(redo,undo):history(undo,redo)}else if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];camera.x+=d[0]*4;camera.y+=d[1]*4;clampCamera();dirty=true}});
-  setupDesktop();
+  root.addEventListener('keydown',onEditorKey);
+  setupDesktop();setupDesktopInput();
  }
  function resize(){const r=canvas.getBoundingClientRect(),w=Math.max(1,Math.round(r.width)),h=Math.max(1,Math.round(r.height));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;dirty=true;clampCamera()}}
  function clampCamera(){const {w,h}=api.size(area),vw=canvas.width/camera.z,vh=canvas.height/camera.z;
@@ -193,23 +194,94 @@ window.createCrittersMapEditor=function(api){
  function zoomAt(factor,x,y){const wx=camera.x+x/camera.z,wy=camera.y+y/camera.z;camera.z=Math.max(.25,Math.min(96,camera.z*factor));camera.x=wx-x/camera.z;camera.y=wy-y/camera.z;clampCamera();dirty=true;sync()}
  function screenPoint(e){const r=canvas.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top}}
  function cell(p){return {x:Math.floor(camera.x+p.x/camera.z),y:Math.floor(camera.y+p.y/camera.z)}}
- function onDown(e){if(e.button!==undefined&&e.button!==0)return;e.preventDefault();canvas.focus({preventScroll:true});canvas.setPointerCapture(e.pointerId);const p=screenPoint(e);pointers.set(e.pointerId,p);if(pointers.size===1)drag={start:p,last:p,moved:false};else if(drag)drag.moved=true}
- function onMove(e){const p=screenPoint(e);if(!pointers.has(e.pointerId)){const c=cell(p);el('meCoords').textContent=c.x+', '+c.y;return}
+ function onDown(e){
+  const mouse=e.pointerType==='mouse'&&desktopMode,middle=mouse&&e.button===1;
+  if(e.button!==undefined&&e.button!==0&&!middle)return;
+  dismissContext();e.preventDefault();canvas.focus({preventScroll:true});canvas.setPointerCapture(e.pointerId);
+  const p=screenPoint(e);pointers.set(e.pointerId,p);
+  if(pointers.size===1)drag={start:p,last:p,moved:false,panOnly:middle||(mouse&&spacePan)};
+  else if(drag)drag.moved=true;
+  if(mouse)hoverPoint=p;dirty=true;updateCursor();
+ }
+ function onMove(e){const p=screenPoint(e);if(desktopMode&&e.pointerType==='mouse'){hoverPoint=p;dirty=true}if(!pointers.has(e.pointerId)){const c=cell(p);el('meCoords').textContent=c.x+', '+c.y;return}
   const before=pointers.get(e.pointerId);if(pointers.size===2){const other=[...pointers.entries()].find(([id])=>id!==e.pointerId)[1];const d0=Math.hypot(before.x-other.x,before.y-other.y),d1=Math.hypot(p.x-other.x,p.y-other.y);if(d0>4)zoomAt(d1/d0,(p.x+other.x)/2,(p.y+other.y)/2);if(drag)drag.moved=true}
-  else if(pointers.size===1&&drag){if(Math.hypot(p.x-drag.start.x,p.y-drag.start.y)>5)drag.moved=true;if(drag.moved){camera.x-=(p.x-before.x)/camera.z;camera.y-=(p.y-before.y)/camera.z;clampCamera();dirty=true}}
+  else if(pointers.size===1&&drag){if(Math.hypot(p.x-drag.start.x,p.y-drag.start.y)>5)drag.moved=true;if(drag.moved){camera.x-=(p.x-before.x)/camera.z;camera.y-=(p.y-before.y)/camera.z;clampCamera();dirty=true;updateCursor()}}
   pointers.set(e.pointerId,p);const c=cell(p);el('meCoords').textContent=c.x+', '+c.y;
  }
- function onUp(e){if(!pointers.has(e.pointerId))return;const single=pointers.size===1,was=drag;pointers.delete(e.pointerId);if(single){drag=null;if(was&&!was.moved)tap(cell(screenPoint(e)))}else if(was)was.moved=true}
+ function onUp(e){if(!pointers.has(e.pointerId))return;const single=pointers.size===1,was=drag;pointers.delete(e.pointerId);if(single){drag=null;if(was&&!was.moved&&!was.panOnly)tap(cell(screenPoint(e)))}else if(was)was.moved=true;dirty=true;updateCursor()}
+ function updateCursor(){if(!canvas)return;canvas.style.cursor=desktopMode?(drag?.moved||drag?.panOnly?'grabbing':spacePan||tool==='pan'?'grab':'crosshair'):''}
+ function dismissContext(){const m=el('meContext');if(m)m.hidden=true;contextCell=null}
+ function onEditorKey(e){
+  if(e.defaultPrevented||e.isComposing)return;
+  const typing=e.target?.closest?.('input,textarea,select,[contenteditable="true"]'),key=e.key.toLowerCase(),mod=e.ctrlKey||e.metaKey;
+  if(typing)return;
+  const handled=()=>{e.preventDefault();e.stopPropagation()};
+  if(key==='escape'){handled();if(contextCell)dismissContext();else if(!desktopMode&&!el('meBrowser').hidden)closeBrowser(true);else clearSelection();return}
+  if(mod&&key==='z'){handled();e.shiftKey?history(redo,undo):history(undo,redo);return}
+  if(!desktopMode){if(['arrowleft','arrowright','arrowup','arrowdown'].includes(key)){handled();const d={arrowleft:[-1,0],arrowright:[1,0],arrowup:[0,-1],arrowdown:[0,1]}[key];camera.x+=d[0]*4;camera.y+=d[1]*4;clampCamera();dirty=true}return}
+  if(e.altKey)return;
+  if(mod){
+   if(key==='y'){handled();history(redo,undo)}
+   else if(key==='s'){handled();if(persist())status('Map edits saved locally. Export JSON for a portable backup.')}
+   else if(key==='f'){handled();openBrowser();el('meSearch').focus();el('meSearch').select()}
+   return;
+  }
+  if(key===' '&&e.target===canvas){handled();spacePan=true;dirty=true;updateCursor();return}
+  const dirs={arrowleft:[-1,0],arrowright:[1,0],arrowup:[0,-1],arrowdown:[0,1],a:[-1,0],d:[1,0],w:[0,-1],s:[0,1]};
+  if(dirs[key]){handled();const step=(e.shiftKey?320:96)/camera.z;camera.x+=dirs[key][0]*step;camera.y+=dirs[key][1]*step;clampCamera();dirty=true;return}
+  if(e.repeat)return;
+  const tools={p:'pan',b:'place',e:'delete',m:'move',t:'swap',i:'pick'};
+  if(tools[key]){handled();selectTool(tools[key]);canvas.focus({preventScroll:true})}
+  else if(key==='g'){handled();el('meGrid').checked=!el('meGrid').checked;dirty=true}
+  else if(key==='f'){handled();fit(true)}
+  else if(key==='+'||key==='='){handled();zoomAt(1.3,canvas.width/2,canvas.height/2)}
+  else if(key==='-'){handled();zoomAt(1/1.3,canvas.width/2,canvas.height/2)}
+  else if(key==='/'){handled();openBrowser();el('meSearch').focus()}
+ }
+ function setupDesktopInput(){
+  const style=document.createElement('style');style.textContent=`
+#crittersMapEditor .meContext[hidden]{display:none!important}
+#crittersMapEditor .meContext{position:absolute;z-index:20;min-width:150px;padding:5px;display:grid;gap:4px;background:#1a332b;border:1px solid #8aa894;border-radius:6px;box-shadow:0 6px 18px #0006}
+#crittersMapEditor .meContext button{text-align:left}
+#crittersMapEditor .meShortcutHelp[hidden]{display:none!important}
+#crittersMapEditor .meShortcutHelp{position:absolute;right:10px;top:48px;z-index:25;max-width:min(380px,95%);max-height:80%;overflow:auto;background:#203a30;border:1px solid #8aa894;border-radius:8px;padding:12px;line-height:1.6;box-shadow:0 6px 18px #0008}
+#crittersMapEditor .meShortcutHelp strong{display:block;margin-bottom:6px}
+`;root.append(style);
+  const view=root.querySelector('.meView'),menu=document.createElement('div');menu.id='meContext';menu.className='meContext';menu.hidden=true;menu.setAttribute('aria-label','Map cell actions');view.append(menu);
+  const commands=[['Pick asset here','pick'],['Start move here','move'],['Delete here','delete']];
+  for(const [label,mode] of commands){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>{const c=contextCell;dismissContext();if(!c)return;selectTool(mode);tap(c);canvas.focus({preventScroll:true})};menu.append(b)}
+  const helpButton=document.createElement('button');helpButton.type='button';helpButton.className='meDesktopOnly';helpButton.textContent='Shortcuts';root.querySelector('.meToolbar').append(helpButton);
+  const help=document.createElement('div');help.className='meShortcutHelp';help.hidden=true;help.innerHTML='<strong>Desktop shortcuts</strong>WASD / arrows: pan (Shift: faster)<br>Middle mouse / Space + drag: pan<br>Scroll: zoom at cursor<br>Right-click: cell actions<br>P: pan · B: place · E: erase<br>M: move · T: swap · I: eyedropper<br>G: grid · F: fit map · + / −: zoom<br>/ or Ctrl+F: search assets<br>Ctrl+Z: undo · Ctrl+Y / Shift+Ctrl+Z: redo<br>Ctrl+S: save local edits · Esc: cancel';root.append(help);
+  helpButton.onclick=()=>{help.hidden=!help.hidden;helpButton.setAttribute('aria-expanded',String(!help.hidden))};
+  root.querySelectorAll('[data-me-tool]').forEach(b=>{const shortcuts={pan:'P',place:'B',delete:'E',move:'M',swap:'T',pick:'I'};b.title=b.textContent+' ('+shortcuts[b.dataset.meTool]+')'});
+  const clearTransient=()=>{spacePan=false;hoverPoint=null;pointers.clear();drag=null;dismissContext();dirty=true;updateCursor()};
+  const release=e=>{if(e.code==='Space'||e.key===' '){spacePan=false;dirty=true;updateCursor()}};
+  const outside=e=>{if(!menu.contains(e.target))dismissContext();if(!help.contains(e.target)&&e.target!==helpButton)help.hidden=true};
+  const onContext=e=>{
+   if(!desktopMode)return;e.preventDefault();const p=screenPoint(e),c=cell(p);
+   if(area===WORLD?!api.resolve(c.x,c.y):!within(c.x,c.y,1,1))return;
+   contextCell=c;menu.hidden=false;menu.style.left=Math.max(0,Math.min(p.x,view.clientWidth-menu.offsetWidth))+'px';menu.style.top=Math.max(0,Math.min(p.y,view.clientHeight-menu.offsetHeight))+'px';menu.firstElementChild.focus({preventScroll:true});
+  };
+  canvas.addEventListener('contextmenu',onContext);canvas.addEventListener('auxclick',e=>{if(desktopMode&&e.button===1)e.preventDefault()});
+  canvas.addEventListener('pointerleave',()=>{hoverPoint=null;dirty=true});
+  canvas.addEventListener('pointercancel',()=>{hoverPoint=null;dirty=true;updateCursor()});
+  canvas.addEventListener('lostpointercapture',()=>updateCursor());
+  root.addEventListener('pointerdown',outside,true);
+  window.addEventListener('keyup',release);window.addEventListener('blur',clearTransient);document.addEventListener('visibilitychange',clearTransient);
+  root.querySelector('.meOptions').addEventListener('input',()=>{dirty=true});
+  inputCleanup=()=>{window.removeEventListener('keyup',release);window.removeEventListener('blur',clearTransient);document.removeEventListener('visibilitychange',clearTransient);spacePan=false;hoverPoint=null;previewArt=null;previewArtPath='';contextCell=null;inputCleanup=null};
+ }
  function getTarget(x,y,snapshot){const hits=snapshot.entities.filter(o=>x>=o.x&&x<o.x+o.w&&y>=o.y&&y<o.y+o.h);return hits.sort((a,b)=>(b.priority||0)-(a.priority||0)||a.w*a.h-b.w*b.h)[0]||{kind:'tile',x,y,w:1,h:1,value:snapshot.tiles[y][x],label:tileItems.find(t=>t.value===snapshot.tiles[y][x])?.label||'tile'}}
  const setTile=(x,y,v)=>{areaPatch(area,true).tiles[x+','+y]=v};
  function setNative(o,p){const a=areaPatch(area,true);a.native[o.ref]={...(a.native[o.ref]||{}),...p}}
  function setAdded(o,p){const a=areaPatch(area,true);const i=a.added.findIndex(x=>x.id===o.id);if(i>=0)a.added[i]={...a.added[i],...p}}
  function within(x,y,w,h){const b=api.size(area);return x>=0&&y>=0&&x+w<=b.w&&y+h<=b.h}
  function safe(x,y,w,h,solid){return within(x,y,w,h)&&(!solid||!api.protected(area,x,y,w,h))}
+ function placementSize(){return {w:placeType==='npc'?1:Math.max(1,Math.min(16,Math.floor(+el('meW').value||1))),h:placeType==='npc'?1:Math.max(1,Math.min(16,Math.floor(+el('meH').value||1)))}}
  function place(x,y){
   if(!selected)return status('Choose a tile or asset in the library first.');
   if(selected.kind==='tile'){const brush=Number(el('meBrush').value)||1,r=Math.floor(brush/2),cells=[];for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++)if(safe(x+dx,y+dy,1,1,true))cells.push([x+dx,y+dy]);if(!cells.length)return status('Those cells are protected.');return change(()=>{for(const [xx,yy] of cells)setTile(xx,yy,selected.value)},cells.length+' tile(s) painted. Selection retained.')}
-  const w=placeType==='npc'?1:Math.max(1,Math.min(16,Math.floor(+el('meW').value||1))),h=placeType==='npc'?1:Math.max(1,Math.min(16,Math.floor(+el('meH').value||1)));
+  const {w,h}=placementSize();
   if(!safe(x,y,w,h,placeType!=='decoration'))return status('Outside the area or overlaps a protected cell.');
   const id='editor-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10),text=el('meText').value.trim();
   const snap=api.snapshot(area);change(()=>{for(let yy=y;yy<y+h;yy++)for(let xx=x;xx<x+w;xx++)if(snap.tiles[yy]?.[xx]===api.tileTypes.void)setTile(xx,yy,api.tileTypes.grass);areaPatch(area,true).added.push({id,type:placeType,art:selected.art,x,y,w,h,text,reward:placeType==='chest'?'Potion':null,...(selected.animation&&placeType!=='npc'?{animation:selected.animation}:{})})},'Asset placed. Tap again to place another.');
@@ -254,13 +326,36 @@ window.createCrittersMapEditor=function(api){
    }
   }catch(e){status('Edit failed: '+e.message);console.warn('Map editor',e)}
  }
+ function drawPlacementPreview(){
+  if(!desktopMode||!hoverPoint||drag?.moved||spacePan||contextCell||tool==='pan')return;
+  const c=cell(hoverPoint),z=camera.z,target=area===WORLD?api.resolve(c.x,c.y):{area,x:c.x,y:c.y};
+  const pixel=(x,y)=>[(x-camera.x)*z,(y-camera.y)*z];
+  const paint=(x,y,w,h,valid,art=null)=>{const [px,py]=pixel(x,y);ctx.save();ctx.globalAlpha=.55;
+   if(art&&valid){
+    if(previewArtPath!==art){previewArtPath=art;previewArt=new Image();previewArt.onload=()=>{dirty=true};previewArt.src=art}
+    if(previewArt?.complete&&previewArt.naturalWidth){ctx.imageSmoothingEnabled=false;ctx.drawImage(previewArt,px,py,w*z,h*z)}
+   }
+   ctx.fillStyle=valid?'#75e6a4':'#fa6d68';ctx.globalAlpha=.22;ctx.fillRect(px,py,w*z,h*z);ctx.globalAlpha=.95;ctx.strokeStyle=valid?'#a7ffd0':'#ff9a91';ctx.lineWidth=1.5;ctx.strokeRect(px+.5,py+.5,Math.max(0,w*z-1),Math.max(0,h*z-1));ctx.restore()};
+  const valid=(x,y,w,h,solid)=>{if(!target)return false;const b=api.size(target.area);return x>=0&&y>=0&&x+w<=b.w&&y+h<=b.h&&(!solid||!api.protected(target.area,x,y,w,h))};
+  if(tool==='place'&&selected?.kind==='tile'){
+   const r=Math.floor((Number(el('meBrush').value)||1)/2);
+   for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++)paint(c.x+dx,c.y+dy,1,1,valid((target?.x??0)+dx,(target?.y??0)+dy,1,1,true),selected.art);
+  }else if(tool==='place'&&selected?.kind==='art'){
+   const {w,h}=placementSize();paint(c.x,c.y,w,h,valid(target?.x,target?.y,w,h,placeType!=='decoration'),selected.art);
+  }else if(tool==='move'&&moveFrom){
+   paint(c.x,c.y,moveFrom.w,moveFrom.h,target?.area===moveFrom.area&&valid(target.x,target.y,moveFrom.w,moveFrom.h,moveFrom.kind==='tile'||moveFrom.solid!==false),moveFrom.art);
+  }else{
+   // Neutral cursor for target-selection tools; their actual validation happens on click.
+   const [px,py]=pixel(c.x,c.y);ctx.strokeStyle='#fce16d';ctx.lineWidth=1.5;ctx.strokeRect(px+.5,py+.5,Math.max(0,z-1),Math.max(0,z-1));
+  }
+ }
  function drawOverlay(){
   ctx.save();const z=camera.z;
   if(el('meGrid').checked&&z>=10){ctx.strokeStyle='#ffffff30';ctx.lineWidth=1;ctx.beginPath();
    for(let x=(Math.ceil(camera.x)-camera.x)*z;x<canvas.width;x+=z){ctx.moveTo(x,0);ctx.lineTo(x,canvas.height)}
    for(let y=(Math.ceil(camera.y)-camera.y)*z;y<canvas.height;y+=z){ctx.moveTo(0,y);ctx.lineTo(canvas.width,y)}ctx.stroke()}
   if(moveFrom){const o=area===WORLD?api.origin(moveFrom.area):{x:0,y:0};ctx.strokeStyle='#fce16d';ctx.lineWidth=3;ctx.strokeRect((o.x+moveFrom.x-camera.x)*z,(o.y+moveFrom.y-camera.y)*z,moveFrom.w*z,moveFrom.h*z)}
-  ctx.restore();
+  drawPlacementPreview();ctx.restore();
  }
  function tick(now){if(!active||!root)return;if(!el('meBrowser').hidden){if(now-lastPreview>=70){lastPreview=now;for(const p of previewImages){const a=p.a,step=Math.floor(now/a.ms),i=window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches?0:a.kind==='door'||a.kind==='open'?[0,0,1,2,3,3,2,1][step%8]:step%a.frames.length;if(i!==p.index){p.index=i;p.img.src=a.frames[i]}}}if(!desktopMode)return}resize();if(!dirty&&now-lastDraw<(camera.z>=8?48:140))return;lastDraw=now;dirty=false;
   try{api.render(area,canvas,camera);drawOverlay()}catch(e){status('Preview unavailable: '+e.message);console.warn('Map preview',e);dirty=false}
@@ -268,8 +363,8 @@ window.createCrittersMapEditor=function(api){
  function enter(){
   if(active||!api.canEnter())return false;
   session=api.begin();if(!session)return false;active=true;area=api.isOutdoor(session.area)?WORLD:session.area;camera={x:0,y:0,z:32};tool='pan';selected=null;moveFrom=null;category='All';page=0;filter='';placeType='decoration';pointers.clear();drag=null;
-  try{buildUI();el('meArea').value=area;resize();const o=area===WORLD?api.origin(session.area):{x:0,y:0};camera.x=o.x+session.x+.5-canvas.width/camera.z/2;camera.y=o.y+session.y+.5-canvas.height/camera.z/2;clampCamera();renderLibrary();sync();canvas.focus({preventScroll:true});status(loadError||(desktopMode?'Edits save locally. Choose an asset, then click the map repeatedly. Scroll to zoom.':'Edits save locally. Drag to pan, pinch/scroll to zoom.'));dirty=true;return true}catch(e){exit();console.error(e);return false}
+  try{buildUI();el('meArea').value=area;resize();const o=area===WORLD?api.origin(session.area):{x:0,y:0};camera.x=o.x+session.x+.5-canvas.width/camera.z/2;camera.y=o.y+session.y+.5-canvas.height/camera.z/2;clampCamera();renderLibrary();sync();canvas.focus({preventScroll:true});status(loadError||(desktopMode?'Edits save locally. Middle mouse or Space+drag to pan; right-click for actions. Shortcuts in toolbar.':'Edits save locally. Drag to pan, pinch/scroll to zoom.'));dirty=true;return true}catch(e){exit();console.error(e);return false}
  }
- function exit(){if(!active)return;persist();active=false;desktopCleanup?.();root?.remove();root=null;canvas=null;ctx=null;previewImages=[];pointers.clear();drag=null;moveFrom=null;api.end(session);session=null}
+ function exit(){if(!active)return;persist();active=false;inputCleanup?.();desktopCleanup?.();root?.remove();root=null;canvas=null;ctx=null;previewImages=[];pointers.clear();drag=null;moveFrom=null;api.end(session);session=null}
  return apiEditor;
 };
