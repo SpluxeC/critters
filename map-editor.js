@@ -58,7 +58,7 @@ window.createCrittersMapEditor=function(api){
  const LAYERS=[['terrain','Terrain'],['elevation','Elevation'],['buildings','Buildings'],['scenery','Scenery / furniture'],['animated','Animated placed assets'],['interactables','Interactables'],['npcs','NPCs'],['encounters','Encounter overlay'],['collision','Collision overlay']];
  const layerState=Object.fromEntries(LAYERS.map(([id])=>[id,{visible:!['encounters','collision'].includes(id),locked:false}]));
  const PREF=STORE+'-layers',JOURNAL=STORE+'-history',CHECKPOINT=STORE+'-checkpoint',HISTORY_BUDGET=600000;
- let saveState='Local edits ready',journalWarning='',active=false,area='',camera={x:0,y:0,z:32},tool='pan',selected=null,moveFrom=null,undo=[],redo=[],root,canvas,ctx,filter='',category='All',page=0,placeType='decoration',drag=null,pointers=new Map(),lastDraw=0,dirty=true,session=null,previewImages=[],lastPreview=-Infinity,desktopMedia=null,desktopMode=false,desktopCleanup=null,inputCleanup=null,hoverPoint=null,spacePan=false,previewArt=null,previewArtPath='',contextCell=null,stroke=null,variantItems=[],region=null,regionDrag=null,regionCache=null,clipboard=null,transfer=null,transferPreview=null,revision=0;
+ let saveState='Local edits ready',journalWarning='',active=false,area='',camera={x:0,y:0,z:32},tool='pan',selected=null,moveFrom=null,undo=[],redo=[],root,canvas,ctx,filter='',category='All',page=0,placeType='decoration',drag=null,pointers=new Map(),lastDraw=0,dirty=true,session=null,previewImages=[],lastPreview=-Infinity,desktopMedia=null,desktopMode=false,desktopCleanup=null,inputCleanup=null,hoverPoint=null,spacePan=false,previewArt=null,previewArtPath='',contextCell=null,stroke=null,variantItems=[],region=null,regionDrag=null,regionCache=null,clipboard=null,transfer=null,transferPreview=null,revision=0,bookmarks=[],navBack=[],navForward=[],overviewCache=null,overviewLast=-Infinity,overviewDrag=null,overviewSignature='',navFilter='';
  const apiEditor={get active(){return active},get layout(){return data.layout},layerVisible:id=>layerState[id]?.visible!==false,get data(){return data},get nativeData(){return data.areas},enter,exit,tick,areaPatch,patchList,nativeChange,added,applyTilePatch,hasEdits};
  function areaPatch(id,create=false){return data.areas[id]||(create?(data.areas[id]={tiles:{},native:{},added:[]}):{tiles:{},native:{},added:[]})}
  function hasEdits(id){const p=data.areas[id];return !!p&&(Object.keys(p.tiles).length||Object.keys(p.native).length||p.added.length)}
@@ -68,7 +68,7 @@ window.createCrittersMapEditor=function(api){
  function applyTilePatch(id,tiles){for(const [k,v] of Object.entries(areaPatch(id).tiles)){const [x,y]=k.split(',').map(Number);if(tiles[y]&&x<tiles[y].length)tiles[y][x]=v}}
  function el(id){return root?.querySelector('#'+id)}
  function status(text){if(root)el('meStatus').textContent=text}
- function refresh(){api.refresh();revision++;regionCache=null;transferPreview=null;dirty=true}
+ function refresh(){api.refresh();revision++;regionCache=null;transferPreview=null;overviewCache=null;overviewSignature='';dirty=true}
  function checksum(v){let h=2166136261;for(let i=0;i<v.length;i++)h=Math.imul(h^v.charCodeAt(i),16777619);return (h>>>0).toString(36)+':'+v.length}
  function loadEditorPreferences(){
   try{const prefs=JSON.parse(localStorage.getItem(PREF)||'null');for(const [id] of LAYERS){if(typeof prefs?.[id]?.visible==='boolean')layerState[id].visible=prefs[id].visible;if(typeof prefs?.[id]?.locked==='boolean'&&!['collision','encounters'].includes(id))layerState[id].locked=prefs[id].locked}}catch{}
@@ -101,7 +101,7 @@ window.createCrittersMapEditor=function(api){
   if(geometryChanged(data.layout,restored.layout)){if(!layoutFitsPlayer(restored.layout))return status('Move the player onto original land before undoing world dimensions.');clearGeometrySelections()}
   to.push({snapshot:JSON.stringify(data),label:entry.label,at:entry.at});from.pop();data=restored;moveFrom=null;refresh();if(canvas)clampCamera();const ok=persist();sync();if(ok)status('History restored: '+entry.label);
  }
- loadEditorPreferences();
+ loadEditorPreferences();loadBookmarks();
  function tileLayer(t){
   const T=api.tileTypes;if(t>=17&&t<=28)return 'elevation';
   if([T.roof,T.wall,T.door].includes(t))return 'buildings';
@@ -154,7 +154,7 @@ window.createCrittersMapEditor=function(api){
   el('meSelected').textContent=selected?'Selected: '+selected.label:'No asset selected';
   el('meUndo').disabled=!undo.length;el('meRedo').disabled=!redo.length;
   el('meZoomText').textContent=(camera.z<1?camera.z.toFixed(2):Math.round(camera.z))+' px/tile';
-  updateCursor();syncBrush();syncHistory();syncRegion();syncResize();
+  updateCursor();syncBrush();syncHistory();syncRegion();syncResize();syncNavigation();
   el('meAreaName').textContent=(area===WORLD?'Entire overworld':area)+' · '+api.size(area).w+' × '+api.size(area).h;
  }
  function renderLibrary(){
@@ -252,7 +252,7 @@ window.createCrittersMapEditor=function(api){
   document.body.append(root);canvas=el('meCanvas');ctx=canvas.getContext('2d');
   for(const a of api.areas()){const opt=document.createElement('option');opt.value=a.id;opt.textContent=a.label;el('meArea').append(opt)}
   for(const c of ['All','Animated Assets','Tiles','Elevation tiles',...new Set(artItems.map(o=>o.category))]){const opt=document.createElement('option');opt.value=c;opt.textContent=c;el('meCategory').append(opt)}
-  el('meArea').onchange=()=>{cancelStroke();cancelRegionDrag();cancelTransfer();region=null;regionCache=null;area=el('meArea').value;moveFrom=null;hoverPoint=null;dismissContext();if(api.layoutBand?.(area,'x')&&el('meResizeArea'))el('meResizeArea').value=area;fit(false);dirty=true;sync()};
+  el('meArea').onchange=()=>jumpArea(el('meArea').value);
   root.querySelectorAll('[data-me-tool]').forEach(b=>b.onclick=()=>selectTool(b.dataset.meTool));
   el('meUndo').onclick=()=>history(undo,redo);el('meRedo').onclick=()=>history(redo,undo);
   el('meClear').onclick=clearSelection;el('meExit').onclick=exit;
@@ -274,7 +274,7 @@ window.createCrittersMapEditor=function(api){
   canvas.addEventListener('pointercancel',()=>{cancelStroke();cancelRegionDrag();pointers.clear();drag=null});canvas.addEventListener('lostpointercapture',e=>{pointers.delete(e.pointerId);if(!pointers.size){cancelStroke();cancelRegionDrag();drag=null}});
   canvas.addEventListener('wheel',e=>{e.preventDefault();if(stroke||regionDrag)return;const p=screenPoint(e);zoomAt(e.deltaY<0?1.15:1/1.15,p.x,p.y)},{passive:false});
   root.addEventListener('keydown',onEditorKey);
-  setupDesktop();setupDesktopInput();setupLayers();setupRegion();setupResize();
+  setupDesktop();setupDesktopInput();setupLayers();setupRegion();setupResize();setupNavigation();
  }
  function resize(){const r=canvas.getBoundingClientRect(),w=Math.max(1,Math.round(r.width)),h=Math.max(1,Math.round(r.height));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;dirty=true;clampCamera()}}
  function clampCamera(){const {w,h}=api.size(area),vw=canvas.width/camera.z,vh=canvas.height/camera.z;
@@ -334,6 +334,8 @@ window.createCrittersMapEditor=function(api){
   if(tools[key]){handled();selectTool(tools[key]);canvas.focus({preventScroll:true})}
   else if(key==='['||key===']'){handled();const b=el('meBrush');b.selectedIndex=Math.max(0,Math.min(b.options.length-1,b.selectedIndex+(key===']'?1:-1)));dirty=true}
   else if(key==='g'){handled();el('meGrid').checked=!el('meGrid').checked;dirty=true}
+  else if(key==='o'){handled();jumpWorldOverview()}
+  else if(key==='k'){handled();const panel=el('meNavPanel');if(panel){panel.open=true;el('meBookmarkName').focus()}}
   else if(key==='f'){handled();fit(true)}
   else if(key==='+'||key==='='){handled();zoomAt(1.3,canvas.width/2,canvas.height/2)}
   else if(key==='-'){handled();zoomAt(1/1.3,canvas.width/2,canvas.height/2)}
@@ -352,7 +354,7 @@ window.createCrittersMapEditor=function(api){
   const commands=[['Pick asset here','pick'],['Start move here','move'],['Delete here','delete']];
   for(const [label,mode] of commands){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>{const c=contextCell;dismissContext();if(!c)return;selectTool(mode);tap(c);canvas.focus({preventScroll:true})};menu.append(b)}
   const helpButton=document.createElement('button');helpButton.type='button';helpButton.className='meDesktopOnly';helpButton.textContent='Shortcuts';root.querySelector('.meToolbar').append(helpButton);
-  const help=document.createElement('div');help.className='meShortcutHelp';help.hidden=true;help.innerHTML='<strong>Desktop shortcuts</strong>WASD / arrows: pan (Shift: faster)<br>Middle mouse / Space + drag: pan<br>Scroll: zoom at cursor<br>Right-click: cell actions<br>P: pan · B: place · E: erase<br>M: move · T: swap · I: eyedropper<br>Q: region select · Ctrl+A: select section<br>Ctrl+C / X / V: copy / cut / paste region<br>Ctrl+D: duplicate · Delete: remove region · R: rotate pending region<br>G: grid · F: fit map · + / −: zoom<br>[ / ]: brush size · drag: paint · Esc: cancel stroke<br>/ or Ctrl+F: search assets<br>Ctrl+Z: undo · Ctrl+Y / Shift+Ctrl+Z: redo<br>Ctrl+S: save local edits · Esc: cancel';root.append(help);
+  const help=document.createElement('div');help.className='meShortcutHelp';help.hidden=true;help.innerHTML='<strong>Desktop shortcuts</strong>WASD / arrows: pan (Shift: faster)<br>Middle mouse / Space + drag: pan<br>Scroll: zoom at cursor<br>Right-click: cell actions<br>P: pan · B: place · E: erase<br>M: move · T: swap · I: eyedropper<br>O: whole-world overview · K: bookmark name<br>Q: region select · Ctrl+A: select section<br>Ctrl+C / X / V: copy / cut / paste region<br>Ctrl+D: duplicate · Delete: remove region · R: rotate pending region<br>G: grid · F: fit map · + / −: zoom<br>[ / ]: brush size · drag: paint · Esc: cancel stroke<br>/ or Ctrl+F: search assets<br>Ctrl+Z: undo · Ctrl+Y / Shift+Ctrl+Z: redo<br>Ctrl+S: save local edits · Esc: cancel';root.append(help);
   helpButton.onclick=()=>{help.hidden=!help.hidden;helpButton.setAttribute('aria-expanded',String(!help.hidden))};
   root.querySelectorAll('[data-me-tool]').forEach(b=>{const shortcuts={pan:'P',place:'B',delete:'E',move:'M',swap:'T',pick:'I',region:'Q'};b.title=b.textContent+' ('+shortcuts[b.dataset.meTool]+')'});
   const clearTransient=()=>{cancelStroke();cancelRegionDrag();spacePan=false;hoverPoint=null;pointers.clear();drag=null;dismissContext();dirty=true;updateCursor()};
@@ -926,6 +928,140 @@ window.createCrittersMapEditor=function(api){
   el('meResizeUse').onclick=()=>{const c=region&&region.view===area?{x:region.x0,y:region.y0}:cell({x:canvas.width/2,y:canvas.height/2}),q=area===WORLD?api.resolve(c.x,c.y):{area};if(q&&api.layoutBand(q.area,'x')){list.value=q.area;syncResize(true)}else status('Choose an overworld map section.')};
   el('meResizeApply').onclick=()=>applyResize(resizeOptions(),true);syncResize(true);
  }
+ // Navigation preferences are local to the editor, not adventure or map
+ // patch data. Area-local anchors keep bookmarks stable when other bands grow.
+ const BOOKMARK_STORE=STORE+'-bookmarks',BOOKMARK_LIMIT=100,NAV_LIMIT=30;
+ function validBookmark(b){
+  return !!b&&typeof b.id==='string'&&/^bm-[a-z0-9-]+$/.test(b.id)&&typeof b.name==='string'&&b.name.trim()&&b.name.length<=64&&areaNames.has(b.area)&&Number.isFinite(b.x)&&Number.isFinite(b.y)&&b.x>=0&&b.y>=0&&b.x<10000&&b.y<10000&&Number.isFinite(b.z)&&b.z>=.25&&b.z<=96;
+ }
+ function loadBookmarks(){
+  try{const raw=JSON.parse(localStorage.getItem(BOOKMARK_STORE)||'[]');if(Array.isArray(raw)){const ids=new Set();bookmarks=raw.filter(b=>validBookmark(b)&&!ids.has(b.id)&&ids.add(b.id)).slice(0,BOOKMARK_LIMIT)}}catch{}
+ }
+ function saveBookmarks(){try{localStorage.setItem(BOOKMARK_STORE,JSON.stringify(bookmarks));return true}catch{status('Bookmarks could not be saved in browser storage; retained for this session.');return false}}
+ function localAnchor(view,x,y,z){
+  if(view===WORLD){const q=api.resolve(Math.floor(x),Math.floor(y));if(!q)return null;const o=api.origin(q.area);return {area:q.area,x:x-o.x,y:y-o.y,z,world:true}}
+  if(!areaNames.has(view))return null;const b=api.size(view);return {area:view,x:Math.max(0,Math.min(b.w-.01,x)),y:Math.max(0,Math.min(b.h-.01,y)),z,world:false}
+ }
+ function currentAnchor(){return localAnchor(area,camera.x+canvas.width/(camera.z*2),camera.y+canvas.height/(camera.z*2),camera.z)}
+ function bookmarkState(b){
+  if(!areaNames.has(b.area))return 'missing';
+  const size=api.size(b.area);if(b.x>=size.w||b.y>=size.h)return 'outside';
+  const base=api.sizeForLayout?.(b.area,api.layoutBase?.())||size;
+  if((b.x>=base.w||b.y>=base.h)&&(b.w!==size.w||b.h!==size.h))return 'review';
+  return 'ready';
+ }
+ function addBookmark(name,anchor=currentAnchor()){
+  name=String(name||'').trim().slice(0,64);
+  if(!anchor||!name)throw Error('Enter a bookmark name and center the map on a valid tile.');
+  if(bookmarks.length>=BOOKMARK_LIMIT)throw Error('Bookmark limit reached; delete an old bookmark first.');
+  const size=api.size(anchor.area),b={id:'bm-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,9),name,...anchor,w:size.w,h:size.h};
+  bookmarks.push(b);const ok=saveBookmarks();syncNavigation();if(ok)status('Bookmark saved: '+b.name);return b;
+ }
+ function navState(){
+  const a=currentAnchor();
+  return a?{...a,view:area}:{view:area,cx:camera.x+canvas.width/(2*camera.z),cy:camera.y+canvas.height/(2*camera.z),z:camera.z}
+ }
+ function pushNavigation(list,state){if(!state)return;const last=list[list.length-1];if(last&&JSON.stringify(last)===JSON.stringify(state))return;list.push(state);if(list.length>NAV_LIMIT)list.shift()}
+ function anchorPosition(a,view){
+  const b=api.size(a.area);if(a.x<0||a.y<0||a.x>=b.w||a.y>=b.h)return null;
+  const o=view===WORLD?api.origin(a.area):{x:0,y:0};return {x:a.x+o.x,y:a.y+o.y};
+ }
+ function navigate(view,x,y,z,record=true){
+  if(view!==WORLD&&!areaNames.has(view))return false;
+  if(!Number.isFinite(x)||!Number.isFinite(y)||!Number.isFinite(z))return false;
+  if(stroke||regionDrag){status('Finish or cancel the current edit before navigating.');return false}
+  if(record){pushNavigation(navBack,navState());navForward=[]}
+  if(view!==area){cancelStroke();cancelRegionDrag();cancelTransfer();region=null;regionCache=null;moveFrom=null;hoverPoint=null;dismissContext();area=view;el('meArea').value=area}
+  camera.z=Math.max(.25,Math.min(96,z));camera.x=x-canvas.width/(2*camera.z);camera.y=y-canvas.height/(2*camera.z);clampCamera();
+  if(api.layoutBand?.(view,'x')&&el('meResizeArea'))el('meResizeArea').value=view;
+  dirty=true;sync();if(!overviewDrag)canvas.focus({preventScroll:true});return true;
+ }
+ function jumpArea(id,world=false){
+  if(id===WORLD)return jumpWorldOverview();
+  if(!areaNames.has(id))return;
+  const b=api.size(id),isOutdoor=!!api.layoutBand?.(id,'x'),view=world&&isOutdoor?WORLD:id,o=view===WORLD?api.origin(id):{x:0,y:0};
+  const zoom=Math.max(.25,Math.min(32,Math.min(canvas.width/(b.w+4),canvas.height/(b.h+4))));
+  navigate(view,o.x+b.w/2,o.y+b.h/2,zoom);status('Viewing '+areaLabel(id)+'.');
+ }
+ function jumpWorldOverview(){const b=api.size(WORLD);navigate(WORLD,b.w/2,b.h/2,Math.min(canvas.width/b.w,canvas.height/b.h));status('Whole-world overview. Click the minimap to jump to a location.')}
+ function jumpBookmark(b){
+  const state=bookmarkState(b);if(state==='outside'||state==='missing')return status('Bookmark is outside the current map. Expand the area or delete this bookmark.');
+  if(state==='review'&&!confirm('This bookmark is on an extension that changed size. Its saved local coordinate may have shifted. Jump to that coordinate anyway?'))return;
+  const view=b.world&&api.layoutBand?.(b.area,'x')?WORLD:b.area,pos=anchorPosition(b,view);
+  if(pos&&navigate(view,pos.x,pos.y,b.z))status('Bookmark: '+b.name);
+ }
+ function goNavigation(from,to){
+  while(from.length){const a=from.pop(),view=a.view===WORLD?WORLD:a.view;
+   if(view!==WORLD&&!areaNames.has(view))continue;
+   const pos=a.area?anchorPosition(a,view):{x:a.cx,y:a.cy};if(!pos)continue;
+   pushNavigation(to,navState());navigate(view,pos.x,pos.y,a.z,false);return;
+  }syncNavigation();
+ }
+ function areaLabel(id){return api.areas().find(a=>a.id===id)?.label||id}
+ function syncNavigation(){
+  if(!el('meNavPanel'))return;
+  el('meNavBack').disabled=!navBack.length;el('meNavForward').disabled=!navForward.length;
+  const list=el('meNavAreas'),entries=api.areas().filter(a=>a.id!==WORLD),search=navFilter.toLowerCase();
+  const matches=entries.filter(a=>(a.label+' '+a.id).toLowerCase().includes(search));
+  const sig=JSON.stringify(matches);if(list.dataset.sig!==sig){
+   const old=list.value;list.replaceChildren();for(const a of matches){const opt=document.createElement('option');opt.value=a.id;opt.textContent=a.label;list.append(opt)}list.dataset.sig=sig;
+   if(matches.some(a=>a.id===old))list.value=old;else if(matches.some(a=>a.id===area))list.value=area;
+  }
+  el('meNavOpen').disabled=!matches.length;el('meNavLocate').disabled=!matches.length||!api.layoutBand?.(list.value,'x');
+  const bm=el('meBookmarkList'),bs=JSON.stringify(bookmarks.map(b=>[b.id,b.name,bookmarkState(b)]));
+  if(bm.dataset.sig!==bs){bm.dataset.sig=bs;bm.replaceChildren();
+   if(!bookmarks.length){const empty=document.createElement('small');empty.textContent='No saved locations yet.';bm.append(empty)}
+   for(const b of bookmarks){
+    const row=document.createElement('div');row.className='meBookmarkRow';const button=document.createElement('button');button.textContent=b.name;button.title=areaLabel(b.area)+' · '+Math.floor(b.x)+', '+Math.floor(b.y);const state=bookmarkState(b);button.disabled=state==='outside'||state==='missing';if(state==='review')button.textContent+=' (review)';if(button.disabled)button.textContent+=' (outside)';button.onclick=()=>jumpBookmark(b);
+    const rename=document.createElement('button');rename.textContent='Rename';rename.onclick=()=>{const name=prompt('Bookmark name',b.name);if(name===null||!name.trim())return;b.name=name.trim().slice(0,64);saveBookmarks();syncNavigation()};
+    const del=document.createElement('button');del.textContent='Delete';del.onclick=()=>{bookmarks=bookmarks.filter(v=>v.id!==b.id);saveBookmarks();syncNavigation()};row.append(button,rename,del);bm.append(row);
+   }
+  }
+  const a=currentAnchor();el('meNavPosition').textContent=a?areaLabel(a.area)+' · '+Math.floor(a.x)+', '+Math.floor(a.y):'Outside map';
+ }
+ function setupNavigation(){
+  const panel=document.createElement('details');panel.id='meNavPanel';panel.className='meRegionPanel meNavPanel';panel.open=desktopMode;panel.innerHTML='<summary>World overview & bookmarks</summary><canvas id="meOverview" tabindex="0" aria-label="World overview; use area list for keyboard navigation"></canvas><small id="meNavPosition"></small><div class="meRegionActions"><button id="meNavWorld">Whole world</button><button id="meNavBack" title="Previous view">Back</button><button id="meNavForward" title="Next view">Forward</button></div><label>Find map or interior <input id="meNavSearch" placeholder="Search areas" aria-label="Search areas"></label><select id="meNavAreas" size="5" aria-label="Matching map areas"></select><div class="meRegionActions"><button id="meNavOpen">Open area</button><button id="meNavLocate">Locate in world</button></div><label>Bookmark current view <input id="meBookmarkName" placeholder="Location name" maxlength="64"></label><button id="meBookmarkAdd">Save bookmark</button><div id="meBookmarkList"></div>';
+  const sidebar=el('meSidebar');sidebar.prepend(panel);
+  const style=document.createElement('style');style.textContent='#crittersMapEditor .meNavPanel{flex-shrink:0}#crittersMapEditor #meOverview{display:block;width:100%;height:132px;border:1px solid #759580;border-radius:4px;background:#14241e;cursor:crosshair;touch-action:none}#crittersMapEditor #meNavAreas{min-height:90px;font-size:11px}#crittersMapEditor #meNavSearch,#crittersMapEditor #meBookmarkName{width:100%;min-width:0;box-sizing:border-box}#crittersMapEditor #meBookmarkList{display:grid;gap:4px;max-height:210px;overflow:auto}#crittersMapEditor .meBookmarkRow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:3px}#crittersMapEditor .meBookmarkRow button{overflow-wrap:anywhere;min-width:0;padding:4px;font-size:10px}';root.append(style);
+  el('meNavWorld').onclick=jumpWorldOverview;el('meNavBack').onclick=()=>goNavigation(navBack,navForward);el('meNavForward').onclick=()=>goNavigation(navForward,navBack);
+  el('meNavSearch').oninput=()=>{navFilter=el('meNavSearch').value;syncNavigation()};
+  el('meNavAreas').onchange=syncNavigation;el('meNavAreas').ondblclick=()=>jumpArea(el('meNavAreas').value);
+  el('meNavOpen').onclick=()=>jumpArea(el('meNavAreas').value);el('meNavLocate').onclick=()=>jumpArea(el('meNavAreas').value,true);
+  const add=()=>{try{addBookmark(el('meBookmarkName').value);el('meBookmarkName').value=''}catch(e){status(e.message)}};
+  el('meBookmarkAdd').onclick=add;el('meBookmarkName').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();add()}};
+  const mini=el('meOverview');
+  const point=e=>{const r=mini.getBoundingClientRect(),b=api.size(WORLD),scale=Math.min(mini.width/b.w,mini.height/b.h),ox=(mini.width-b.w*scale)/2,oy=(mini.height-b.h*scale)/2;
+   return {x:Math.max(0,Math.min(b.w-.01,((e.clientX-r.left)*mini.width/r.width-ox)/scale)),y:Math.max(0,Math.min(b.h-.01,((e.clientY-r.top)*mini.height/r.height-oy)/scale))}};
+  mini.onpointerdown=e=>{if(e.button!==0)return;e.preventDefault();mini.setPointerCapture(e.pointerId);overviewDrag={id:e.pointerId};const p=point(e);navigate(WORLD,p.x,p.y,area===WORLD?Math.max(camera.z,8):16);};
+  mini.onpointermove=e=>{if(overviewDrag?.id!==e.pointerId)return;const p=point(e);navigate(WORLD,p.x,p.y,camera.z,false)};
+  mini.onpointerup=mini.onpointercancel=mini.onlostpointercapture=()=>{overviewDrag=null};
+  mini.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();jumpWorldOverview()}};
+  panel.ontoggle=()=>{overviewSignature='';dirty=true};syncNavigation();
+ }
+ function tickOverview(now){
+  const mini=el('meOverview');if(!mini||!el('meNavPanel').open||!mini.clientWidth||now-overviewLast<100)return;overviewLast=now;
+  try{
+   const b=api.size(WORLD),w=Math.max(1,Math.round(mini.clientWidth)),h=Math.max(1,Math.round(mini.clientHeight));
+   if(mini.width!==w||mini.height!==h){mini.width=w;mini.height=h;overviewSignature=''}
+   if(!overviewCache){const areas=api.overviewAreas?.()||[];overviewCache={areas,thumbs:new Map(),pending:areas.filter(a=>a.developed).map(a=>a.id)};overviewSignature=''}
+   const cache=overviewCache;
+   // One thumbnail per tick avoids building every chunk in the first frame.
+   if(cache.pending.length){const id=cache.pending.shift();try{cache.thumbs.set(id,api.overviewThumbnail?.(id)||null)}catch{cache.thumbs.set(id,null)}overviewSignature=''}
+   const sig=[w,h,area,camera.x,camera.y,camera.z,canvas.width,canvas.height,bookmarks.map(v=>v.id).join(','),revision].join(':');
+   if(sig===overviewSignature)return;overviewSignature=sig;
+   const c=mini.getContext('2d'),scale=Math.min(w/b.w,h/b.h),ox=(w-b.w*scale)/2,oy=(h-b.h*scale)/2;
+   c.imageSmoothingEnabled=false;c.fillStyle='#14241e';c.fillRect(0,0,w,h);
+   for(const a of cache.areas){const x=ox+a.x*scale,y=oy+a.y*scale,aw=a.w*scale,ah=a.h*scale;
+    const thumb=cache.thumbs.get(a.id);c.fillStyle=a.developed?'#587754':'#263c33';c.fillRect(x,y,aw,ah);if(thumb)c.drawImage(thumb,x,y,aw,ah);
+    c.strokeStyle=a.developed?'#adc4a055':'#78958166';c.lineWidth=.7;c.strokeRect(x,y,aw,ah);
+    if(aw>=45&&ah>=13){c.font='8px system-ui';c.fillStyle='#172822cc';c.fillRect(x,y,aw,11);c.fillStyle='#eef3e8';c.save();c.beginPath();c.rect(x,y,aw,11);c.clip();c.fillText(a.label,x+2,y+8);c.restore()}
+   }
+   for(const m of bookmarks){if(!api.layoutBand?.(m.area,'x')||bookmarkState(m)==='outside')continue;const o=api.origin(m.area);c.fillStyle=bookmarkState(m)==='review'?'#f4b76a':'#f6df87';c.beginPath();c.arc(ox+(o.x+m.x)*scale,oy+(o.y+m.y)*scale,2.6,0,Math.PI*2);c.fill()}
+   const anchor=area===WORLD?{x:0,y:0}:api.layoutBand?.(area,'x')?api.origin(area):null;
+   if(anchor){const x=ox+(anchor.x+camera.x)*scale,y=oy+(anchor.y+camera.y)*scale,vw=canvas.width/camera.z*scale,vh=canvas.height/camera.z*scale;c.save();c.beginPath();c.rect(ox,oy,b.w*scale,b.h*scale);c.clip();c.fillStyle='#ffffff14';c.fillRect(x,y,vw,vh);c.strokeStyle='#ffffff';c.lineWidth=1.5;c.strokeRect(x,y,vw,vh);c.restore()}
+   const a=currentAnchor();el('meNavPosition').textContent=a?areaLabel(a.area)+' · '+Math.floor(a.x)+', '+Math.floor(a.y):'Outside map';
+  }catch(e){console.warn('Editor overview',e)}
+ }
  function drawRegionOverlay(){
   drawTransferOverlay();
   const r=regionDrag?regionBounds(regionDrag.start,regionDrag.end):region;if(!r||r.view!==area)return;
@@ -969,12 +1105,13 @@ window.createCrittersMapEditor=function(api){
  }
  function tick(now){if(!active||!root)return;if(!el('meBrowser').hidden){if(now-lastPreview>=70){lastPreview=now;for(const p of previewImages){const a=p.a,step=Math.floor(now/a.ms),i=window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches?0:a.kind==='door'||a.kind==='open'?[0,0,1,2,3,3,2,1][step%8]:step%a.frames.length;if(i!==p.index){p.index=i;p.img.src=a.frames[i]}}}if(!desktopMode)return}resize();if(!dirty&&now-lastDraw<(camera.z>=8?48:140))return;lastDraw=now;dirty=false;
   try{api.render(area,canvas,camera);drawOverlay()}catch(e){status('Preview unavailable: '+e.message);console.warn('Map preview',e);dirty=false}
+  tickOverview(now);
  }
  function enter(){
   if(active||!api.canEnter())return false;
-  session=api.begin();if(!session)return false;active=true;area=api.isOutdoor(session.area)?WORLD:session.area;camera={x:0,y:0,z:32};tool='pan';selected=null;moveFrom=null;category='All';page=0;filter='';placeType='decoration';variantItems=[];cancelStroke();cancelRegionDrag();cancelTransfer();clipboard=null;region=null;regionCache=null;pointers.clear();drag=null;
+  session=api.begin();if(!session)return false;navBack=[];navForward=[];overviewCache=null;overviewSignature='';overviewLast=-Infinity;overviewDrag=null;navFilter='';active=true;area=api.isOutdoor(session.area)?WORLD:session.area;camera={x:0,y:0,z:32};tool='pan';selected=null;moveFrom=null;category='All';page=0;filter='';placeType='decoration';variantItems=[];cancelStroke();cancelRegionDrag();cancelTransfer();clipboard=null;region=null;regionCache=null;pointers.clear();drag=null;
   try{buildUI();el('meArea').value=area;resize();const o=area===WORLD?api.origin(session.area):{x:0,y:0};camera.x=o.x+session.x+.5-canvas.width/camera.z/2;camera.y=o.y+session.y+.5-canvas.height/camera.z/2;clampCamera();renderLibrary();sync();canvas.focus({preventScroll:true});status(loadError||(desktopMode?'Edits save locally. Middle mouse or Space+drag to pan; right-click for actions. Shortcuts in toolbar.':'Edits save locally. Drag to pan, pinch/scroll to zoom.'));dirty=true;return true}catch(e){exit();console.error(e);return false}
  }
- function exit(){if(!active)return;cancelStroke();cancelRegionDrag();cancelTransfer();clipboard=null;region=null;regionCache=null;persist();active=false;inputCleanup?.();desktopCleanup?.();root?.remove();root=null;canvas=null;ctx=null;previewImages=[];pointers.clear();drag=null;moveFrom=null;api.end(session);session=null}
+ function exit(){if(!active)return;cancelStroke();cancelRegionDrag();cancelTransfer();clipboard=null;region=null;regionCache=null;persist();active=false;overviewCache=null;overviewDrag=null;inputCleanup?.();desktopCleanup?.();root?.remove();root=null;canvas=null;ctx=null;previewImages=[];pointers.clear();drag=null;moveFrom=null;api.end(session);session=null}
  return apiEditor;
 };
