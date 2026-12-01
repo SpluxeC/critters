@@ -319,3 +319,10 @@ Map edits are stored in the browser separately from adventure saves, including u
 For safety, structural service buildings retain their entrances/footprints and can be reskinned, but cannot yet be freely relocated or deleted. Certain hand-drawn architectural and story-specific elements are still authored directly in the game renderer, not independent assets. Native object relocation stays within its original map section; use a new placed asset to create an object in another section. Removing existing story NPCs/interactables can break progression, so use undo/reset and playtest after edits.
 
 Validation: syntax, manifest, isolated editor operations and coordinate checks. Full browser/mobile playtesting is still required.
+
+
+## v2.35 — Terrain construction and improved asset browser
+
+Open **Browse assets** for a dedicated full-screen image library. Select a tile or asset and return to the map with the selection retained. The terrain brush supports 1×1, 3×3, 5×5 and 9×9 painting. Empty sectors in the existing world grid are buildable: choose grass or path to create real walkable land, and use Empty space / erase land to remove it. Newly painted land is stored in the existing local JSON map patch and appears in the Index atlas. To connect it to gameplay, paint matching walkable cells on both sides of a boundary with the sector's assigned neighboring region. New sectors have a single authored gateway region to preserve story gates; this does not expand the outer world grid or add arbitrary shortcuts.
+
+The **Elevation tiles** category contains four directions each of stairs, solid cliff walls and one-way low ledges. Stairs can be traversed both ways along their axis; cliff walls are impassable; ledges can be jumped over only in the named downhill direction, with a clear, walkable landing tile. This is tile-based traversal rather than a separate multi-level elevation simulation. Existing maps are not automatically redesigned.
