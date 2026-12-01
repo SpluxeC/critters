@@ -337,3 +337,14 @@ Selecting a preset returns to the map and retains it for repeated placement. Eac
 Newly placed door facades are interactive scenery, not automatically connected to a building interior. Decorative sprite variants do not add wild encounter rules; use the natural terrain tiles for those. Native quest objects retain their authored animations and functionality, and are not converted by the animated preset swap tool. The editor uses live motion at detailed zoom and a simplified map overview at low zoom. Reduced-motion preferences are respected by the new presets.
 
 Validation: repository frame references, animation frame selection, simulated library previews, repeated placement, persistence, chest rewards and door toggling passed. Full mobile/browser playtesting is outstanding.
+
+
+## v2.59 — Permanent map integration (Phase 22)
+
+1. In the editor, keep a backup using **Export JSON**.
+2. Open **Production map publishing**, enter a unique release ID (for example, `world-v1`), then select **Validate draft**. Fix errors and review warnings. Also run connectivity checks and playtest the candidate.
+3. Select **Export published-world.js**. Review the downloaded file and replace `data/published-world.js` in the repository with it. This is a complete replacement of the published patch, not an incremental merge.
+4. To ship without the development UI, set `window.CRITTERS_ENABLE_MAP_EDITOR = false;` in a script loaded before game.js (for example at the top of data/published-world.js), or remove the map-editor.js script tag. Keep the shared world-map-data.js, published-world.js, map-editor-assets.js, and game.js scripts. The production reader applies the published patch and ignores browser-local editor drafts.
+5. Update the published-world.js cache query when releasing a new map. Keep the preceding release in Git for rollback and verify both a fresh adventure and an existing save.
+
+The editor remains enabled in this build. A fresh editor uses the published baseline; an existing local draft is retained and never silently merged. The **Load published baseline** action replaces the current draft after confirmation. Publishing is not automatic: the export needs to be committed manually. The checked-in baseline is empty until a creator publishes their actual map. The release fingerprint detects accidental corruption or incompatible normalization; it is not a cryptographic signature. Validation is static and cannot guarantee every story path or save compatibility after map changes. Existing adventure saves and editor drafts use separate keys.
