@@ -1759,7 +1759,7 @@ function playerWaterPassable(area,t,state=s){return swimmableWater(area,t)&&canS
 function swimmingNow(){return !!s&&playerWaterPassable(s.area,tiles?.[s.y]?.[s.x])}
  function drawPlayerTravel(x,y,frame){if(!swimmingNow())return sprite(s.gender,x,y,s.face,frame,1.25);const p=waterMount(),bob=Math.sin(performance.now()/180)*1.7,base=y+bob;ctx.save();ctx.strokeStyle='rgba(212,245,250,.78)';ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(x,base-2,19,5,0,0,Math.PI*2);ctx.stroke();const im=pastureImage(p);if(im){const k=35/Math.max(im.naturalWidth,im.naturalHeight),w=im.naturalWidth*k,h=im.naturalHeight*k;ctx.drawImage(im,x-w/2,base-h+3,w,h)}else{ctx.fillStyle='#387f9b';ctx.beginPath();ctx.ellipse(x,base-7,15,9,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#86c8d7';ctx.beginPath();ctx.ellipse(x,base-9,10,5,0,0,Math.PI*2);ctx.fill()}ctx.fillStyle='#8c6749';ctx.fillRect(x-6,base-15,12,4);ctx.restore();sprite(s.gender,x,base-14,s.face,0,1.05)}
 function purchaseSaddle(state=s){if(!state||ownsSaddle(state)||!Number.isFinite(state.money)||state.money<SADDLE_PRICE)return false;state.inventory=state.inventory||{};state.money-=SADDLE_PRICE;state.inventory[SADDLE_NAME]=1;return true}
-function solidAt(x,y,player=false){
+function solidAt(x,y,player=false,previewSwim=false){
  if(x<0||y<0||x>=W||y>=H)return true;
  if(editorPlacedAt(s.area,x,y,true))return true;
  const buildings=s.area==='village'?VILLAGE_HOUSES:TOWN_EXTERIORS[s.area]||[];
@@ -1771,7 +1771,7 @@ function solidAt(x,y,player=false){
  if(s.area==='route1'&&route1Blocked.has(key(x,y)))return true;
  if(explorationBlocked(s.area,x,y))return true;
  if(yardFootprint(s.area).solid.has(key(x,y)))return true;
- return terrainSolid(tiles[y][x])&&!(player&&playerWaterPassable(s.area,tiles[y][x]));
+ return terrainSolid(tiles[y][x])&&!(player&&playerWaterPassable(s.area,tiles[y][x]))&&!(previewSwim&&swimmableWater(s.area,tiles[y][x]));
 }
 // Visual-only movement: collision, saves, encounters, and interactions remain on the existing grid.
 let visual={x:0,y:0,fromX:0,fromY:0,toX:0,toY:0,start:0,duration:130,ready:false};
@@ -11141,6 +11141,28 @@ function editorOverviewThumbnail(area){
  for(const o of mapEditor.added(area)){c.fillStyle=o.type==='npc'?'#ffe1a4':'#be8a66';c.fillRect(o.x,o.y,o.w,o.h)}
  return canvas;
 }
+// Static traversal graph: reuse gameplay terrain, object and elevation rules.
+function editorTraversal(area,swim=false){
+ return editorWithArea(area,chunk=>{
+  const w=chunk.w,h=chunk.h,n=w*h,walkable=new Uint8Array(n),edges=new Uint8Array(n);
+  const directions=[['up',0,-1],['right',1,0],['down',0,1],['left',-1,0]];
+  const inside=(x,y)=>x>=0&&y>=0&&x<w&&y<h;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++)walkable[y*w+x]=!solidAt(x,y,false,swim);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+   const i=y*w+x,from=tiles[y][x];if(!walkable[i])continue;
+   for(let d=0;d<4;d++){
+    const [dir,dx,dy]=directions[d],nx=x+dx,ny=y+dy;if(!inside(nx,ny)||!stairAllows(from,dir))continue;
+    const to=tiles[ny][nx];
+    if(terrainIsLedge(to)){
+     const lx=nx+dx,ly=ny+dy;if(!ledgeAllows(to,dir)||!inside(lx,ly))continue;
+     const landing=tiles[ly][lx];if(!elevationHopAllowed(from,landing)||landing===T.door||!stairAllows(landing,dir)||solidAt(lx,ly))continue;
+     edges[i]|=1<<(d+4);
+    }else if(walkable[ny*w+nx]&&elevationStepAllowed(from,to,dir))edges[i]|=1<<d;
+   }
+  }
+  return {w,h,walkable,edges};
+ });
+}
 function editorSnapshot(area){
  return editorWithArea(area,chunk=>{
   const entities=[],add=(o,kind,ref,label,art,priority=3,extra={})=>entities.push({kind,ref,label,art:art?uploadedArtPath(art):null,x:o.x,y:o.y,w:o.w||1,h:o.h||1,priority,solid:o.solid!==false,...extra});
@@ -11282,7 +11304,7 @@ if(typeof window.createCrittersMapEditor==='function'){
  mapEditor=window.createCrittersMapEditor({
   tileTypes:T,tileColor:t=>palette[t],artPath:uploadedArtPath,areas:editorAreas,size:editorAreaSize,resolve:editorResolveWorld,origin:outdoorOrigin,isOutdoor:area=>!!OUTDOOR_GRID[area],floorTile:area=>editorLandSlot(area)?T.void:isInterior(area)?T.wood:T.grass,solidTile:t=>editorSolidTiles.has(t),
   encounterPools:editorEncounterPools,encounterDefaultPool:editorEncounterDefaultPool,encounterWaterPool:aquaticPool,encounterWaterAllowed:area=>swimmableWater(area,T.water),encounterPoolValid:id=>Object.hasOwn(WILD_AREA_BALANCE,id),overviewAreas:editorOverviewAreas,overviewThumbnail:editorOverviewThumbnail,layoutBase:editorBaseLayout,layoutBand:editorLayoutBand,sizeForLayout:editorSizeForLayout,layoutPortal:editorExtensionPortalCell,layoutPlayer:()=>s?{area:s.area,x:s.x,y:s.y}:null,
-  protected:editorProtected,canReset:area=>!(editorLandSlot(area)&&s?.area===area),refresh:editorRefresh,snapshot:editorSnapshot,render:editorRender,canEnter:()=>!!s&&screen==='game'&&!battle&&!doorTransition&&!worldTransitionBusy&&!trainerApproachLocked(),begin:editorBegin,end:editorEnd
+  protected:editorProtected,canReset:area=>!(editorLandSlot(area)&&s?.area===area),refresh:editorRefresh,snapshot:editorSnapshot,traversal:editorTraversal,render:editorRender,canEnter:()=>!!s&&screen==='game'&&!battle&&!doorTransition&&!worldTransitionBusy&&!trainerApproachLocked(),begin:editorBegin,end:editorEnd
  });
  editorRefresh();
 }
