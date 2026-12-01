@@ -1,0 +1,190 @@
+/* Temporary developer map editor. All edits are portable, versioned map patches,
+   separate from the adventure save. Remove the UI without discarding the exported data. */
+window.createCrittersMapEditor=function(api){
+ 'use strict';
+ const STORE='critters-map-editor-v1',assets=Array.isArray(window.CRITTERS_EDITOR_ASSETS)?window.CRITTERS_EDITOR_ASSETS:[],allowed=new Set(assets);
+ const tileArt=['grass-plain','dirt-path','outdoor-tree-1-026','house-terracotta','wall-1','wooden-chest-closed','paddy-01','outdoor-flowers-grass-1-045','wood-floor-01','counter-straight','tatami-01','tall-grass-01','rock-small','water-01','hedge-horizontal','gate-lattice','stone-path-full'];
+ const title=p=>p.split('/').pop().replace(/\.[^.]+$/,'').replace(/-/g,' ');
+ const tileItems=Object.entries(api.tileTypes).map(([name,value])=>({kind:'tile',value,label:name.replace(/([a-z])([A-Z])/g,'$1 $2'),art:api.artPath(tileArt[value])}));
+ const artItems=assets.map(path=>({kind:'art',art:path,label:title(path),category:path.startsWith('assets2/')?path.split('/')[1]:path.includes('/outdoor-scenery/')?'outdoor scenery':path.includes('/residential-furniture/')?'furniture':/\/npc-/.test(path)?'NPC sprites':'terrain and buildings'}));
+ const blank=()=>({version:1,areas:{}});
+ const clone=x=>JSON.parse(JSON.stringify(x));
+ const isInt=(n,lo,hi)=>Number.isInteger(n)&&n>=lo&&n<=hi;
+ const areaNames=new Set(api.areas().map(a=>a.id));
+ function sanitize(raw){
+  if(!raw||raw.version!==1||!raw.areas||typeof raw.areas!=='object'||Array.isArray(raw.areas))throw Error('Unsupported map patch file.');
+  const out=blank();
+  for(const [area,src] of Object.entries(raw.areas)){
+   if(!areaNames.has(area)||!src||typeof src!=='object')continue;
+   const {w,h}=api.size(area),a={tiles:{},native:{},added:[]};
+   for(const [key,t] of Object.entries(src.tiles||{})){
+    if(!/^\d+,\d+$/.test(key))continue;const [x,y]=key.split(',').map(Number);
+    if(isInt(x,0,w-1)&&isInt(y,0,h-1)&&isInt(t,0,16))a.tiles[key]=t;
+   }
+   for(const [key,p] of Object.entries(src.native||{})){
+    if(!/^(npc|interior|object|route|yard|public|building):[a-zA-Z0-9_ ,.:/-]+$/.test(key)||key.length>220||!p||typeof p!=='object')continue;
+    const change={};if(p.deleted===true)change.deleted=true;
+    if(isInt(p.x,0,w-1)&&isInt(p.y,0,h-1)){change.x=p.x;change.y=p.y}
+    if(allowed.has(p.art))change.art=p.art;
+    if(Object.keys(change).length)a.native[key]=change;
+   }
+   for(const p of Array.isArray(src.added)?src.added.slice(0,10000):[]){
+    if(!p||typeof p.id!=='string'||!/^editor-[a-zA-Z0-9-]+$/.test(p.id)||!allowed.has(p.art)||!['decoration','solid','sign','chest','npc'].includes(p.type))continue;
+    if(!isInt(p.x,0,w-1)||!isInt(p.y,0,h-1)||!isInt(p.w,1,16)||!isInt(p.h,1,16)||p.x+p.w>w||p.y+p.h>h||a.added.some(o=>o.id===p.id))continue;
+    a.added.push({id:p.id,type:p.type,art:p.art,x:p.x,y:p.y,w:p.w,h:p.h,text:String(p.text||'').slice(0,400),reward:p.type==='chest'?'Potion':null});
+   }
+   if(Object.keys(a.tiles).length||Object.keys(a.native).length||a.added.length)out.areas[area]=a;
+  }return out;
+ }
+ let data=blank(),loadError='';
+ try{const stored=localStorage.getItem(STORE);if(stored)data=sanitize(JSON.parse(stored))}catch(e){loadError='Stored edits could not be loaded: '+e.message}
+ let active=false,area='',camera={x:0,y:0,z:32},tool='pan',selected=null,moveFrom=null,undo=[],redo=[],root,canvas,ctx,filter='',category='All',page=0,placeType='decoration',drag=null,pointers=new Map(),lastDraw=0,dirty=true,session=null;
+ const apiEditor={get active(){return active},get data(){return data},get nativeData(){return data.areas},enter,exit,tick,areaPatch,patchList,nativeChange,added,applyTilePatch,hasEdits};
+ function areaPatch(id,create=false){return data.areas[id]||(create?(data.areas[id]={tiles:{},native:{},added:[]}):{tiles:{},native:{},added:[]})}
+ function hasEdits(id){const p=data.areas[id];return !!p&&(Object.keys(p.tiles).length||Object.keys(p.native).length||p.added.length)}
+ function nativeChange(id,ref){return areaPatch(id).native[ref]||null}
+ function added(id){return areaPatch(id).added}
+ function patchList(id,items,refOf){return items.flatMap((o,i)=>{const ref=refOf(o,i),p=nativeChange(id,ref);if(p?.deleted)return [];return [{...o,...(p?.x!==undefined?{x:p.x,y:p.y}:{}),...(p?.art?{art:p.art,name:p.art,editorArt:p.art}:{}),editorRef:ref}]})}
+ function applyTilePatch(id,tiles){for(const [k,v] of Object.entries(areaPatch(id).tiles)){const [x,y]=k.split(',').map(Number);if(tiles[y]&&x<tiles[y].length)tiles[y][x]=v}}
+ function el(id){return root?.querySelector('#'+id)}
+ function status(text){if(root)el('meStatus').textContent=text}
+ function refresh(){api.refresh();dirty=true}
+ function persist(){try{localStorage.setItem(STORE,JSON.stringify(data));return true}catch(e){status('Local storage is unavailable. Export JSON to preserve these edits.');return false}}
+ function change(action,msg){
+  const previous=JSON.stringify(data);action();if(previous===JSON.stringify(data))return;
+  undo.push(previous);if(undo.length>60)undo.shift();redo=[];refresh();const ok=persist();sync();if(ok)status(msg||'Edit saved locally.');
+ }
+ function history(from,to){if(!from.length)return;to.push(JSON.stringify(data));data=JSON.parse(from.pop());moveFrom=null;refresh();persist();sync();status('History restored.')}
+ function selectTool(t){tool=t;moveFrom=null;sync();dirty=true;status(t==='move'?'Tap an object or tile, then its destination.':t==='swap'?'Select an asset or tile, then tap what you want to replace.':t==='delete'?'Tap an object or tile to delete.':t==='pick'?'Tap a tile or object to sample its appearance.':t==='place'?'Tap repeatedly to place the selected asset. Drag to pan.':'Drag to pan. Pinch or scroll to zoom.')}
+ function choose(item){selected=item;moveFrom=null;if(item.kind==='art'&&/\/npc-[^/]+\.png$/.test(item.art)){placeType='npc';el('meType').value=placeType}if(tool!=='swap')tool='place';sync();renderLibrary();dirty=true;status('Selected: '+item.label+' — tap to place repeatedly.')}
+ function clearSelection(){selected=null;moveFrom=null;tool='pan';sync();renderLibrary();dirty=true;status('Selection cleared.')}
+ function sync(){
+  if(!root)return;
+  root.querySelectorAll('[data-me-tool]').forEach(b=>{b.classList.toggle('active',b.dataset.meTool===tool);b.setAttribute('aria-pressed',String(b.dataset.meTool===tool))});
+  el('meSelected').textContent=selected?'Selected: '+selected.label:'No asset selected';
+  el('meUndo').disabled=!undo.length;el('meRedo').disabled=!redo.length;
+  el('meZoomText').textContent=Math.round(camera.z)+' px/tile';
+  el('meAreaName').textContent=area+' · '+api.size(area).w+' × '+api.size(area).h;
+ }
+ function renderLibrary(){
+  const source=category==='Tiles'?tileItems:category==='All'?[...tileItems,...artItems]:artItems.filter(p=>p.category===category);
+  const entries=source.filter(p=>(p.label+' '+(p.art||'')).toLowerCase().includes(filter.toLowerCase()));
+  const pages=Math.max(1,Math.ceil(entries.length/60));page=Math.max(0,Math.min(pages-1,page));
+  const grid=el('meLibrary');grid.replaceChildren();
+  for(const item of entries.slice(page*60,page*60+60)){
+   const b=document.createElement('button');b.type='button';b.className='meAsset';b.title=item.art||item.label;
+   if(selected&&selected.kind===item.kind&&(item.kind==='tile'?selected.value===item.value:selected.art===item.art))b.classList.add('active');
+   const img=document.createElement('img');img.loading='lazy';img.alt=item.label;img.src=item.art||'';
+   if(item.kind==='tile'){img.style.background=api.tileColor(item.value);img.onerror=()=>{img.style.visibility='hidden';b.style.background=api.tileColor(item.value)}}
+   else img.onerror=()=>{img.alt='Preview unavailable';img.removeAttribute('src')};
+   const label=document.createElement('span');label.textContent=item.label+(item.kind==='tile'?' (tile)':'');b.append(img,label);b.onclick=()=>choose(item);grid.append(b);
+  }
+  el('mePage').textContent=(page+1)+' / '+pages+' · '+entries.length;el('mePrev').disabled=page===0;el('meNext').disabled=page>=pages-1;
+ }
+ function buildUI(){
+  root=document.createElement('section');root.id='crittersMapEditor';root.setAttribute('aria-label','Temporary map editor');root.innerHTML='<header class="meHeader"><strong>MAP EDITOR <small>DEV</small></strong><select id="meArea" aria-label="Map area"></select><button id="meUndo">Undo</button><button id="meRedo">Redo</button><button id="meExport">Export JSON</button><button id="meImport">Import</button><input id="meFile" type="file" accept=".json,application/json" hidden><button id="meExit" class="meExit">Exit editor</button></header><div class="meBody"><div class="meView"><canvas id="meCanvas" aria-label="Editable map"></canvas><div class="meMapControls"><button id="meMinus" aria-label="Zoom out">−</button><span id="meZoomText"></span><button id="mePlus" aria-label="Zoom in">+</button><button id="meFit">Fit</button><label><input id="meGrid" type="checkbox" checked> Grid</label><button id="meLibraryToggle">Assets</button></div><div class="meCoords" id="meCoords"></div></div><aside class="meSidebar" id="meSidebar"><div class="meTools"><button data-me-tool="pan">Pan</button><button data-me-tool="place">Place</button><button data-me-tool="delete">Delete</button><button data-me-tool="move">Move</button><button data-me-tool="swap">Swap</button><button data-me-tool="pick">Pick</button></div><div class="meSelected"><span id="meSelected"></span><button id="meClear">Clear</button></div><div class="meOptions"><label>Place as <select id="meType"><option value="decoration">Scenery (walkable)</option><option value="solid">Solid object</option><option value="sign">Interactable / sign</option><option value="chest">Supply chest (Potion)</option><option value="npc">NPC (dialogue)</option></select></label><label>Size <input id="meW" type="number" value="1" min="1" max="16" aria-label="Width in tiles"> × <input id="meH" type="number" value="1" min="1" max="16" aria-label="Height in tiles"></label><label>Dialogue <input id="meText" maxlength="400" placeholder="Optional interaction text"></label></div><div class="meFilters"><input id="meSearch" placeholder="Search all assets" aria-label="Search asset library"><select id="meCategory" aria-label="Asset category"></select></div><div class="mePager"><button id="mePrev">‹</button><span id="mePage"></span><button id="meNext">›</button></div><div class="meLibrary" id="meLibrary"></div></aside></div><footer><span id="meAreaName"></span><span id="meStatus" role="status"></span><button id="meReset">Reset area</button></footer>';
+  document.body.append(root);canvas=el('meCanvas');ctx=canvas.getContext('2d');
+  for(const a of api.areas()){const opt=document.createElement('option');opt.value=a.id;opt.textContent=a.label;el('meArea').append(opt)}
+  for(const c of ['All','Tiles',...new Set(artItems.map(o=>o.category))]){const opt=document.createElement('option');opt.value=c;opt.textContent=c;el('meCategory').append(opt)}
+  el('meArea').onchange=()=>{area=el('meArea').value;moveFrom=null;fit(false);dirty=true;sync()};
+  root.querySelectorAll('[data-me-tool]').forEach(b=>b.onclick=()=>selectTool(b.dataset.meTool));
+  el('meUndo').onclick=()=>history(undo,redo);el('meRedo').onclick=()=>history(redo,undo);
+  el('meClear').onclick=clearSelection;el('meExit').onclick=exit;
+  el('meExport').onclick=()=>{const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='critters-map-edits.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);status('Exported all map edits. Keep this file to integrate the changes permanently.')};
+  el('meImport').onclick=()=>el('meFile').click();
+  el('meFile').onchange=async()=>{const file=el('meFile').files[0];if(!file)return;try{if(file.size>8*1024*1024)throw Error('File exceeds 8 MB.');const incoming=sanitize(JSON.parse(await file.text()));if(!active)return;if(!confirm('Replace your current local map edits with this file?'))return;change(()=>{data=incoming},'Map edits imported.')}catch(e){status('Import failed: '+e.message)}finally{if(active)el('meFile').value=''}};
+  el('meReset').onclick=()=>{if(confirm('Reset all edits for '+area+'? Other areas will be kept.'))change(()=>{delete data.areas[area]},'Area reset to original map.')};
+  el('meType').onchange=()=>{placeType=el('meType').value;dirty=true};
+  el('meSearch').oninput=()=>{filter=el('meSearch').value;page=0;renderLibrary()};
+  el('meCategory').onchange=()=>{category=el('meCategory').value;page=0;renderLibrary()};
+  el('mePrev').onclick=()=>{page--;renderLibrary()};el('meNext').onclick=()=>{page++;renderLibrary()};
+  el('mePlus').onclick=()=>zoomAt(1.3,canvas.width/2,canvas.height/2);el('meMinus').onclick=()=>zoomAt(1/1.3,canvas.width/2,canvas.height/2);
+  el('meFit').onclick=()=>fit(true);el('meGrid').onchange=()=>{dirty=true};
+  el('meLibraryToggle').onclick=()=>{el('meSidebar').classList.toggle('meCollapsed');dirty=true};
+  canvas.addEventListener('pointerdown',onDown);canvas.addEventListener('pointermove',onMove);canvas.addEventListener('pointerup',onUp);
+  canvas.addEventListener('pointercancel',()=>{pointers.clear();drag=null});canvas.addEventListener('lostpointercapture',e=>{pointers.delete(e.pointerId);if(!pointers.size)drag=null});
+  canvas.addEventListener('wheel',e=>{e.preventDefault();const p=screenPoint(e);zoomAt(e.deltaY<0?1.15:1/1.15,p.x,p.y)},{passive:false});
+  root.addEventListener('keydown',e=>{if(['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return;if(e.key==='Escape'){e.preventDefault();clearSelection()}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?history(redo,undo):history(undo,redo)}else if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];camera.x+=d[0]*4;camera.y+=d[1]*4;clampCamera();dirty=true}});
+ }
+ function resize(){const r=canvas.getBoundingClientRect(),w=Math.max(1,Math.round(r.width)),h=Math.max(1,Math.round(r.height));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;dirty=true;clampCamera()}}
+ function clampCamera(){const {w,h}=api.size(area),vw=canvas.width/camera.z,vh=canvas.height/camera.z;
+  const clamp=(v,n,view)=>view>=n?(n-view)/2:Math.max(-2,Math.min(n-view+2,v));
+  camera.x=clamp(camera.x,w,vw);camera.y=clamp(camera.y,h,vh);
+ }
+ function fit(all){resize();const {w,h}=api.size(area);camera.z=all?Math.max(3,Math.min(96,Math.min(canvas.width/w,canvas.height/h))):32;camera.x=(w-canvas.width/camera.z)/2;camera.y=(h-canvas.height/camera.z)/2;clampCamera();dirty=true;sync()}
+ function zoomAt(factor,x,y){const wx=camera.x+x/camera.z,wy=camera.y+y/camera.z;camera.z=Math.max(3,Math.min(96,camera.z*factor));camera.x=wx-x/camera.z;camera.y=wy-y/camera.z;clampCamera();dirty=true;sync()}
+ function screenPoint(e){const r=canvas.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top}}
+ function cell(p){return {x:Math.floor(camera.x+p.x/camera.z),y:Math.floor(camera.y+p.y/camera.z)}}
+ function onDown(e){if(e.button!==undefined&&e.button!==0)return;e.preventDefault();canvas.setPointerCapture(e.pointerId);const p=screenPoint(e);pointers.set(e.pointerId,p);if(pointers.size===1)drag={start:p,last:p,moved:false};else if(drag)drag.moved=true}
+ function onMove(e){const p=screenPoint(e);if(!pointers.has(e.pointerId)){const c=cell(p);el('meCoords').textContent=c.x+', '+c.y;return}
+  const before=pointers.get(e.pointerId);if(pointers.size===2){const other=[...pointers.entries()].find(([id])=>id!==e.pointerId)[1];const d0=Math.hypot(before.x-other.x,before.y-other.y),d1=Math.hypot(p.x-other.x,p.y-other.y);if(d0>4)zoomAt(d1/d0,(p.x+other.x)/2,(p.y+other.y)/2);if(drag)drag.moved=true}
+  else if(pointers.size===1&&drag){if(Math.hypot(p.x-drag.start.x,p.y-drag.start.y)>5)drag.moved=true;if(drag.moved){camera.x-=(p.x-before.x)/camera.z;camera.y-=(p.y-before.y)/camera.z;clampCamera();dirty=true}}
+  pointers.set(e.pointerId,p);const c=cell(p);el('meCoords').textContent=c.x+', '+c.y;
+ }
+ function onUp(e){if(!pointers.has(e.pointerId))return;const single=pointers.size===1,was=drag;pointers.delete(e.pointerId);if(single){drag=null;if(was&&!was.moved)tap(cell(screenPoint(e)))}else if(was)was.moved=true}
+ function getTarget(x,y,snapshot){const hits=snapshot.entities.filter(o=>x>=o.x&&x<o.x+o.w&&y>=o.y&&y<o.y+o.h);return hits.sort((a,b)=>(b.priority||0)-(a.priority||0)||a.w*a.h-b.w*b.h)[0]||{kind:'tile',x,y,w:1,h:1,value:snapshot.tiles[y][x],label:tileItems.find(t=>t.value===snapshot.tiles[y][x])?.label||'tile'}}
+ const setTile=(x,y,v)=>{areaPatch(area,true).tiles[x+','+y]=v};
+ function setNative(o,p){const a=areaPatch(area,true);a.native[o.ref]={...(a.native[o.ref]||{}),...p}}
+ function setAdded(o,p){const a=areaPatch(area,true);const i=a.added.findIndex(x=>x.id===o.id);if(i>=0)a.added[i]={...a.added[i],...p}}
+ function within(x,y,w,h){const b=api.size(area);return x>=0&&y>=0&&x+w<=b.w&&y+h<=b.h}
+ function safe(x,y,w,h,solid){return within(x,y,w,h)&&(!solid||!api.protected(area,x,y,w,h))}
+ function place(x,y){
+  if(!selected)return status('Choose a tile or asset in the library first.');
+  if(selected.kind==='tile'){if(!safe(x,y,1,1,api.solidTile(selected.value)))return status('That cell is protected.');return change(()=>setTile(x,y,selected.value),'Tile painted. Selection retained.')}
+  const w=placeType==='npc'?1:Math.max(1,Math.min(16,Math.floor(+el('meW').value||1))),h=placeType==='npc'?1:Math.max(1,Math.min(16,Math.floor(+el('meH').value||1)));
+  if(!safe(x,y,w,h,placeType!=='decoration'))return status('Outside the area or overlaps a protected cell.');
+  const id='editor-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10),text=el('meText').value.trim();
+  change(()=>areaPatch(area,true).added.push({id,type:placeType,art:selected.art,x,y,w,h,text,reward:placeType==='chest'?'Potion':null}),'Asset placed. Tap again to place another.');
+ }
+ function tap({x,y}){
+  if(tool==='pan'||!within(x,y,1,1))return;
+  try{
+   const snapshot=api.snapshot(area),o=getTarget(x,y,snapshot);
+   if(tool==='place')return place(x,y);
+   if(tool==='pick'){
+    if(o.kind==='tile'){const t=tileItems.find(t=>t.value===o.value);if(t)choose(t)}
+    else if(o.art&&allowed.has(o.art))choose({kind:'art',art:o.art,label:title(o.art)});
+    else status('This object uses generated art. Select an asset from the library to replace it.');return;
+   }
+   if(tool==='delete'){
+    if(o.locked)return status('Structural building: its entrance and footprint are protected.');
+    if(o.kind==='tile')return change(()=>setTile(x,y,api.floorTile(area)),'Tile cleared.');
+    if(o.kind==='added')return change(()=>{const a=areaPatch(area,true);a.added=a.added.filter(p=>p.id!==o.id)},'Placed asset removed.');
+    return change(()=>setNative(o,{deleted:true}),'Object removed. Undo restores it.');
+   }
+   if(tool==='swap'){
+    if(!selected)return status('Select the replacement tile or asset first.');
+    if(o.kind==='tile'&&selected.kind==='tile'){if(!safe(x,y,1,1,api.solidTile(selected.value)))return status('That cell is protected.');return change(()=>setTile(x,y,selected.value),'Tile replaced.')}
+    if(selected.kind!=='art'||o.kind==='tile')return status('Choose an art asset to replace an object, or a tile to replace terrain.');
+    if(o.kind==='added')return change(()=>setAdded(o,{art:selected.art}),'Asset appearance replaced.');
+    return change(()=>setNative(o,{art:selected.art}),'Appearance replaced; existing interaction retained.');
+   }
+   if(tool==='move'){
+    if(!moveFrom){if(o.locked)return status('Structural building: only its appearance can be replaced.');moveFrom={...o};dirty=true;return status('Selected '+o.label+'. Tap its destination.')}
+    const from=moveFrom;moveFrom=null;
+    if(!safe(x,y,from.w,from.h,from.kind==='tile'?api.solidTile(from.value):from.solid!==false)){dirty=true;return status('Destination is outside the area or protected.')}
+    if(from.kind==='tile')return change(()=>{setTile(from.x,from.y,o.kind==='tile'?o.value:api.floorTile(area));setTile(x,y,from.value)},'Tile moved; destination terrain exchanged.');
+    if(from.kind==='added')return change(()=>setAdded(from,{x,y}),'Asset moved.');
+    return change(()=>setNative(from,{x,y}),'Object moved with its existing behavior.');
+   }
+  }catch(e){status('Edit failed: '+e.message);console.warn('Map editor',e)}
+ }
+ function drawOverlay(){
+  ctx.save();const z=camera.z;
+  if(el('meGrid').checked&&z>=10){ctx.strokeStyle='#ffffff30';ctx.lineWidth=1;ctx.beginPath();
+   for(let x=(Math.ceil(camera.x)-camera.x)*z;x<canvas.width;x+=z){ctx.moveTo(x,0);ctx.lineTo(x,canvas.height)}
+   for(let y=(Math.ceil(camera.y)-camera.y)*z;y<canvas.height;y+=z){ctx.moveTo(0,y);ctx.lineTo(canvas.width,y)}ctx.stroke()}
+  if(moveFrom){ctx.strokeStyle='#fce16d';ctx.lineWidth=3;ctx.strokeRect((moveFrom.x-camera.x)*z,(moveFrom.y-camera.y)*z,moveFrom.w*z,moveFrom.h*z)}
+  ctx.restore();
+ }
+ function tick(now){if(!active||!root)return;resize();if(!dirty&&now-lastDraw<140)return;lastDraw=now;dirty=false;
+  try{api.render(area,canvas,camera);drawOverlay()}catch(e){status('Preview unavailable: '+e.message);console.warn('Map preview',e);dirty=false}
+ }
+ function enter(){
+  if(active||!api.canEnter())return false;
+  session=api.begin();if(!session)return false;active=true;area=session.area;camera={x:0,y:0,z:32};tool='pan';selected=null;moveFrom=null;category='All';page=0;filter='';placeType='decoration';pointers.clear();drag=null;
+  try{buildUI();el('meArea').value=area;resize();camera.x=session.x+.5-canvas.width/camera.z/2;camera.y=session.y+.5-canvas.height/camera.z/2;clampCamera();renderLibrary();sync();status(loadError||'Edits save locally. Drag to pan, pinch/scroll to zoom.');dirty=true;return true}catch(e){exit();console.error(e);return false}
+ }
+ function exit(){if(!active)return;persist();active=false;root?.remove();root=null;canvas=null;ctx=null;pointers.clear();drag=null;moveFrom=null;api.end(session);session=null}
+ return apiEditor;
+};
