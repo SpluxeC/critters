@@ -40,8 +40,11 @@ window.createCrittersMapEditor=function(api){
  }
  let data=blank(),loadError='';
  try{const stored=localStorage.getItem(STORE);if(stored)data=sanitize(JSON.parse(stored))}catch(e){loadError='Stored edits could not be loaded: '+e.message}
- let active=false,area='',camera={x:0,y:0,z:32},tool='pan',selected=null,moveFrom=null,undo=[],redo=[],root,canvas,ctx,filter='',category='All',page=0,placeType='decoration',drag=null,pointers=new Map(),lastDraw=0,dirty=true,session=null,previewImages=[],lastPreview=-Infinity,desktopMedia=null,desktopMode=false,desktopCleanup=null,inputCleanup=null,hoverPoint=null,spacePan=false,previewArt=null,previewArtPath='',contextCell=null,stroke=null,variantItems=[];
- const apiEditor={get active(){return active},get data(){return data},get nativeData(){return data.areas},enter,exit,tick,areaPatch,patchList,nativeChange,added,applyTilePatch,hasEdits};
+ const LAYERS=[['terrain','Terrain'],['elevation','Elevation'],['buildings','Buildings'],['scenery','Scenery / furniture'],['animated','Animated placed assets'],['interactables','Interactables'],['npcs','NPCs'],['encounters','Encounter overlay'],['collision','Collision overlay']];
+ const layerState=Object.fromEntries(LAYERS.map(([id])=>[id,{visible:!['encounters','collision'].includes(id),locked:false}]));
+ const PREF=STORE+'-layers',JOURNAL=STORE+'-history',CHECKPOINT=STORE+'-checkpoint',HISTORY_BUDGET=600000;
+ let saveState='Local edits ready',journalWarning='',active=false,area='',camera={x:0,y:0,z:32},tool='pan',selected=null,moveFrom=null,undo=[],redo=[],root,canvas,ctx,filter='',category='All',page=0,placeType='decoration',drag=null,pointers=new Map(),lastDraw=0,dirty=true,session=null,previewImages=[],lastPreview=-Infinity,desktopMedia=null,desktopMode=false,desktopCleanup=null,inputCleanup=null,hoverPoint=null,spacePan=false,previewArt=null,previewArtPath='',contextCell=null,stroke=null,variantItems=[];
+ const apiEditor={get active(){return active},layerVisible:id=>layerState[id]?.visible!==false,get data(){return data},get nativeData(){return data.areas},enter,exit,tick,areaPatch,patchList,nativeChange,added,applyTilePatch,hasEdits};
  function areaPatch(id,create=false){return data.areas[id]||(create?(data.areas[id]={tiles:{},native:{},added:[]}):{tiles:{},native:{},added:[]})}
  function hasEdits(id){const p=data.areas[id];return !!p&&(Object.keys(p.tiles).length||Object.keys(p.native).length||p.added.length)}
  function nativeChange(id,ref){return areaPatch(id).native[ref]||null}
@@ -51,12 +54,80 @@ window.createCrittersMapEditor=function(api){
  function el(id){return root?.querySelector('#'+id)}
  function status(text){if(root)el('meStatus').textContent=text}
  function refresh(){api.refresh();dirty=true}
- function persist(){try{localStorage.setItem(STORE,JSON.stringify(data));return true}catch(e){status('Local storage is unavailable. Export JSON to preserve these edits.');return false}}
- function change(action,msg){
-  const previous=JSON.stringify(data);action();if(previous===JSON.stringify(data))return;
-  undo.push(previous);if(undo.length>60)undo.shift();redo=[];refresh();const ok=persist();sync();if(ok)status(msg||'Edit saved locally.');
+ function checksum(v){let h=2166136261;for(let i=0;i<v.length;i++)h=Math.imul(h^v.charCodeAt(i),16777619);return (h>>>0).toString(36)+':'+v.length}
+ function loadEditorPreferences(){
+  try{const prefs=JSON.parse(localStorage.getItem(PREF)||'null');for(const [id] of LAYERS){if(typeof prefs?.[id]?.visible==='boolean')layerState[id].visible=prefs[id].visible;if(typeof prefs?.[id]?.locked==='boolean'&&!['collision','encounters'].includes(id))layerState[id].locked=prefs[id].locked}}catch{}
+  try{const j=JSON.parse(localStorage.getItem(JOURNAL)||'null');if(j?.version===1&&j.signature===checksum(JSON.stringify(data))){const valid=e=>e&&typeof e.snapshot==='string'&&e.snapshot.length<=HISTORY_BUDGET&&typeof e.label==='string';undo=(Array.isArray(j.undo)?j.undo:[]).filter(valid).slice(-60);redo=(Array.isArray(j.redo)?j.redo:[]).filter(valid).slice(-60)}}catch{}
  }
- function history(from,to){cancelStroke();if(!from.length)return;to.push(JSON.stringify(data));data=JSON.parse(from.pop());moveFrom=null;refresh();persist();sync();status('History restored.')}
+ function savePreferences(){try{localStorage.setItem(PREF,JSON.stringify(layerState))}catch{}}
+ function persist(){
+  const serialized=JSON.stringify(data);journalWarning='';
+  try{localStorage.setItem(STORE,serialized)}catch(e){
+   try{localStorage.removeItem(JOURNAL);localStorage.setItem(STORE,serialized)}catch{saveState='Unsaved — export JSON';syncHistory();status('Local storage is unavailable. Export JSON to preserve these edits.');return false}
+  }
+  saveState='Saved locally';
+  try{
+   let u=[],r=[],budget=HISTORY_BUDGET;
+   for(let i=undo.length-1;i>=0;i--){const n=undo[i].snapshot.length+undo[i].label.length+100;if(n>budget)break;budget-=n;u.unshift(undo[i])}
+   for(let i=redo.length-1;i>=0;i--){const n=redo[i].snapshot.length+redo[i].label.length+100;if(n>budget)break;budget-=n;r.unshift(redo[i])}
+   localStorage.setItem(JOURNAL,JSON.stringify({version:1,signature:checksum(serialized),undo:u,redo:r}));
+   if(u.length<undo.length||r.length<redo.length)journalWarning='Older history is session-only.';
+  }catch{journalWarning='History is session-only (storage limit).';try{localStorage.removeItem(JOURNAL)}catch{}}
+  syncHistory();return true;
+ }
+ function change(action,msg){
+  const previous=JSON.stringify(data);try{action()}catch(e){data=JSON.parse(previous);throw e}if(previous===JSON.stringify(data))return;
+  undo.push({snapshot:previous,label:msg||'Edit',at:Date.now()});if(undo.length>60)undo.shift();redo=[];refresh();const ok=persist();sync();if(ok)status(msg||'Edit saved locally.');
+ }
+ function history(from,to){
+  cancelStroke();if(!from.length)return;
+  const entry=from[from.length-1];let restored;try{restored=sanitize(JSON.parse(entry.snapshot))}catch(e){status('Invalid history entry.');return}
+  to.push({snapshot:JSON.stringify(data),label:entry.label,at:entry.at});from.pop();data=restored;moveFrom=null;refresh();const ok=persist();sync();if(ok)status('History restored: '+entry.label);
+ }
+ loadEditorPreferences();
+ function tileLayer(t){
+  const T=api.tileTypes;if(t>=17&&t<=28)return 'elevation';
+  if([T.roof,T.wall,T.door].includes(t))return 'buildings';
+  if([T.tree,T.rock,T.hedge,T.gate,T.desk,T.mat].includes(t))return 'scenery';return 'terrain';
+ }
+ function objectLayer(o){
+  if(o.layer)return o.layer;const ref=o.ref||'';
+  if(o.type==='npc'||ref.startsWith('npc:'))return 'npcs';
+  if(['sign','chest'].includes(o.type)||/^(object|route):/.test(ref))return 'interactables';
+  if(ref.startsWith('building:'))return 'buildings';if(o.animation)return 'animated';return 'scenery';
+ }
+ function editableLayer(id){return layerState[id]?.visible!==false&&!layerState[id]?.locked}
+ function editableTile(old,next){return editableLayer('terrain')&&editableLayer(tileLayer(old))&&editableLayer(tileLayer(next))}
+ function editableObject(o){return editableLayer(objectLayer(o))&&(!o.animation||editableLayer('animated'))}
+ function visibleObject(o){return layerState[objectLayer(o)]?.visible!==false&&(!o.animation||layerState.animated.visible)}
+ function anyLocked(){return LAYERS.some(([id])=>layerState[id].locked)}
+ function syncHistory(){
+  if(!el('meHistoryList'))return;
+  el('meSaveState').textContent=saveState+(journalWarning?' · '+journalWarning:'');
+  el('meHistoryCount').textContent=undo.length+' undo / '+redo.length+' redo';
+  const list=el('meHistoryList');list.replaceChildren();
+  for(const e of undo.slice(-8).reverse()){const li=document.createElement('li');li.textContent=e.label;list.append(li)}
+  if(!undo.length){const li=document.createElement('li');li.textContent='No edits in history';list.append(li)}
+ }
+ function setupLayers(){
+  const panel=document.createElement('section');panel.className='meLayerPanel';panel.innerHTML='<details open><summary>Layers</summary><div id="meLayerRows"></div><button id="meShowAll" type="button">Show all</button> <button id="meUnlockAll" type="button">Unlock all</button></details><details><summary>Editing history</summary><small id="meHistoryCount"></small><ol id="meHistoryList"></ol><small id="meSaveState" role="status"></small><div><button id="meCheckpoint" type="button">Save checkpoint</button> <button id="meRestoreCheckpoint" type="button">Restore checkpoint</button></div></details>';el('meSidebar').append(panel);
+  const style=document.createElement('style');style.textContent='#crittersMapEditor .meLayerPanel{display:grid;gap:8px;border-top:1px solid #628775;padding-top:8px}#crittersMapEditor .meLayerPanel details{padding:5px;background:#1a322a;border-radius:5px}#crittersMapEditor .meLayerPanel summary{cursor:pointer;font-weight:700;margin-bottom:5px}#crittersMapEditor .meLayerRow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:4px;padding:3px 0;font-size:11px}#crittersMapEditor .meLayerRow button{font-size:10px;min-height:26px;padding:3px 5px}#crittersMapEditor #meHistoryList{padding-left:18px;font-size:11px;overflow-wrap:anywhere}#crittersMapEditor #meSaveState{display:block;margin:5px 0}';root.append(style);
+  const redraw=()=>{cancelStroke();moveFrom=null;savePreferences();dirty=true;renderRows();syncHistory()};
+  function renderRows(){
+   const rows=el('meLayerRows');rows.replaceChildren();
+   for(const [id,label] of LAYERS){
+    const row=document.createElement('div');row.className='meLayerRow';const name=document.createElement('span');name.textContent=label;row.append(name);
+    const show=document.createElement('button');show.type='button';show.textContent=layerState[id].visible?'Hide':'Show';show.setAttribute('aria-label',show.textContent+' '+label);show.setAttribute('aria-pressed',String(layerState[id].visible));show.onclick=()=>{layerState[id].visible=!layerState[id].visible;redraw()};row.append(show);
+    if(!['collision','encounters'].includes(id)){const lock=document.createElement('button');lock.type='button';lock.textContent=layerState[id].locked?'Locked':'Unlocked';lock.setAttribute('aria-label',lock.textContent+' '+label);lock.setAttribute('aria-pressed',String(layerState[id].locked));lock.classList.toggle('active',layerState[id].locked);lock.onclick=()=>{layerState[id].locked=!layerState[id].locked;redraw()};row.append(lock)}
+    rows.append(row);
+   }
+  }
+  el('meShowAll').onclick=()=>{for(const [id] of LAYERS)if(!['collision','encounters'].includes(id))layerState[id].visible=true;redraw()};
+  el('meUnlockAll').onclick=()=>{for(const [id] of LAYERS)layerState[id].locked=false;redraw()};
+  el('meCheckpoint').onclick=()=>{try{localStorage.setItem(CHECKPOINT,JSON.stringify(data));status('Checkpoint saved locally.')}catch{status('Not enough storage for checkpoint. Use Export JSON instead.')}};
+  el('meRestoreCheckpoint').onclick=()=>{if(anyLocked())return status('Unlock layers before restoring a whole-world checkpoint.');try{const raw=localStorage.getItem(CHECKPOINT);if(!raw)return status('No checkpoint saved.');const next=sanitize(JSON.parse(raw));if(confirm('Restore the saved checkpoint? This replaces current edits and can be undone.'))change(()=>{data=next},'Checkpoint restored.')}catch(e){status('Checkpoint unavailable: '+e.message)}};
+  renderRows();syncHistory();
+ }
  function selectTool(t){cancelStroke();tool=t;moveFrom=null;sync();dirty=true;updateCursor();status(t==='move'?'Tap an object or tile, then its destination.':t==='swap'?'Select an asset or tile, then tap what you want to replace.':t==='delete'?'Tap an object or tile to delete.':t==='pick'?'Tap a tile or object to sample its appearance.':t==='place'?'Click or drag to paint. Middle mouse or Space+drag pans.':'Drag to pan. Pinch or scroll to zoom.')}
  function choose(item){cancelStroke();selected=item;moveFrom=null;const a=animations.get(item.animation);if(a&&tool!=='swap'){placeType=a.defaultType;el('meType').value=placeType;el('meW').value=String(a.w);el('meH').value=String(a.h);}if(item.kind==='art'&&/\/npc-[^/]+\.png$/.test(item.art)){placeType='npc';el('meType').value=placeType}if(tool!=='swap')tool='place';sync();renderLibrary();closeBrowser();dirty=true;status('Selected: '+item.label+' — click or drag to paint.')}
  function clearSelection(){cancelStroke();selected=null;moveFrom=null;tool='pan';sync();renderLibrary();dirty=true;status('Selection cleared.')}
@@ -66,7 +137,7 @@ window.createCrittersMapEditor=function(api){
   el('meSelected').textContent=selected?'Selected: '+selected.label:'No asset selected';
   el('meUndo').disabled=!undo.length;el('meRedo').disabled=!redo.length;
   el('meZoomText').textContent=(camera.z<1?camera.z.toFixed(2):Math.round(camera.z))+' px/tile';
-  updateCursor();syncBrush();
+  updateCursor();syncBrush();syncHistory();
   el('meAreaName').textContent=(area===WORLD?'Entire overworld':area)+' · '+api.size(area).w+' × '+api.size(area).h;
  }
  function renderLibrary(){
@@ -170,8 +241,8 @@ window.createCrittersMapEditor=function(api){
   el('meClear').onclick=clearSelection;el('meExit').onclick=exit;
   el('meExport').onclick=()=>{const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='critters-map-edits.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);status('Exported all map edits. Keep this file to integrate the changes permanently.')};
   el('meImport').onclick=()=>el('meFile').click();
-  el('meFile').onchange=async()=>{const file=el('meFile').files[0];if(!file)return;try{if(file.size>8*1024*1024)throw Error('File exceeds 8 MB.');const incoming=sanitize(JSON.parse(await file.text()));if(!active)return;if(!confirm('Replace your current local map edits with this file?'))return;change(()=>{data=incoming},'Map edits imported.')}catch(e){status('Import failed: '+e.message)}finally{if(active)el('meFile').value=''}};
-  el('meReset').onclick=()=>{if(area===WORLD)return status('Choose a specific area to reset.');if(api.canReset&&!api.canReset(area))return status('Leave this new land area in gameplay before resetting it.');if(confirm('Reset all edits for '+area+'? Other areas will be kept.'))change(()=>{delete data.areas[area]},'Area reset to original map.')};
+  el('meFile').onchange=async()=>{const file=el('meFile').files[0];if(!file)return;try{if(file.size>8*1024*1024)throw Error('File exceeds 8 MB.');const incoming=sanitize(JSON.parse(await file.text()));if(!active)return;if(anyLocked())return status('Unlock layers before importing a whole-world patch.');if(!confirm('Replace your current local map edits with this file?'))return;change(()=>{data=incoming},'Map edits imported.')}catch(e){status('Import failed: '+e.message)}finally{if(active)el('meFile').value=''}};
+  el('meReset').onclick=()=>{if(anyLocked())return status('Unlock layers before resetting an area.');if(area===WORLD)return status('Choose a specific area to reset.');if(api.canReset&&!api.canReset(area))return status('Leave this new land area in gameplay before resetting it.');if(confirm('Reset all edits for '+area+'? Other areas will be kept.'))change(()=>{delete data.areas[area]},'Area reset to original map.')};
   el('meType').onchange=()=>{cancelStroke();placeType=el('meType').value;syncBrush();dirty=true};
   for(const id of ['meShape','meBrush','mePaintMode','meSpacing','meRandom'])el(id).onchange=()=>{cancelStroke();syncBrush();dirty=true};
   el('meVariantAdd').onclick=()=>{if(selected?.kind!=='art')return status('Select an art asset first.');if(!variantItems.some(v=>v.art===selected.art&&v.animation===selected.animation))variantItems.push({...selected});syncBrush();status('Random palette: '+variantItems.length+' asset(s).')};
@@ -186,7 +257,7 @@ window.createCrittersMapEditor=function(api){
   canvas.addEventListener('pointercancel',()=>{cancelStroke();pointers.clear();drag=null});canvas.addEventListener('lostpointercapture',e=>{pointers.delete(e.pointerId);if(!pointers.size){cancelStroke();drag=null}});
   canvas.addEventListener('wheel',e=>{e.preventDefault();if(stroke)return;const p=screenPoint(e);zoomAt(e.deltaY<0?1.15:1/1.15,p.x,p.y)},{passive:false});
   root.addEventListener('keydown',onEditorKey);
-  setupDesktop();setupDesktopInput();
+  setupDesktop();setupDesktopInput();setupLayers();
  }
  function resize(){const r=canvas.getBoundingClientRect(),w=Math.max(1,Math.round(r.width)),h=Math.max(1,Math.round(r.height));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;dirty=true;clampCamera()}}
  function clampCamera(){const {w,h}=api.size(area),vw=canvas.width/camera.z,vh=canvas.height/camera.z;
@@ -276,7 +347,7 @@ window.createCrittersMapEditor=function(api){
   root.querySelector('.meOptions').addEventListener('input',()=>{dirty=true});
   inputCleanup=()=>{window.removeEventListener('keyup',release);window.removeEventListener('blur',clearTransient);document.removeEventListener('visibilitychange',clearTransient);spacePan=false;hoverPoint=null;previewArt=null;previewArtPath='';contextCell=null;inputCleanup=null};
  }
- function getTarget(x,y,snapshot){const hits=snapshot.entities.filter(o=>x>=o.x&&x<o.x+o.w&&y>=o.y&&y<o.y+o.h);return hits.sort((a,b)=>(b.priority||0)-(a.priority||0)||a.w*a.h-b.w*b.h)[0]||{kind:'tile',x,y,w:1,h:1,value:snapshot.tiles[y][x],label:tileItems.find(t=>t.value===snapshot.tiles[y][x])?.label||'tile'}}
+ function getTarget(x,y,snapshot){const hits=snapshot.entities.filter(o=>visibleObject(o)&&x>=o.x&&x<o.x+o.w&&y>=o.y&&y<o.y+o.h);return hits.sort((a,b)=>(b.priority||0)-(a.priority||0)||a.w*a.h-b.w*b.h)[0]||{kind:'tile',x,y,w:1,h:1,value:snapshot.tiles[y][x],label:tileItems.find(t=>t.value===snapshot.tiles[y][x])?.label||'tile'}}
  const setTile=(x,y,v)=>{areaPatch(area,true).tiles[x+','+y]=v};
  function setNative(o,p){const a=areaPatch(area,true);a.native[o.ref]={...(a.native[o.ref]||{}),...p}}
  function setAdded(o,p){const a=areaPatch(area,true);const i=a.added.findIndex(x=>x.id===o.id);if(i>=0)a.added[i]={...a.added[i],...p}}
@@ -326,7 +397,7 @@ window.createCrittersMapEditor=function(api){
   const q=strokeTarget(st.view,x,y);if(!q){st.skipped++;return}
   if(st.art){
    const {w,h}=st.size,b=api.size(q.area);
-   if(q.x+w>b.w||q.y+h>b.h||api.protected(q.area,q.x,q.y,w,h)){st.skipped++;return}
+   if(q.x+w>b.w||q.y+h>b.h||api.protected(q.area,q.x,q.y,w,h)||!editableObject({type:st.type,animation:variantAt(st,x,y)?.animation})){st.skipped++;return}
    const snap=strokeSnapshot(st,q.area);
    if(!st.occupied.has(q.area))st.occupied.set(q.area,new Set());
    const occupied=st.occupied.get(q.area),gap=st.spacing-1;
@@ -334,6 +405,7 @@ window.createCrittersMapEditor=function(api){
    if(!st.existing.has(q.area)){const cells=new Set();for(const o of snap.entities)for(let yy=o.y;yy<o.y+o.h;yy++)for(let xx=o.x;xx<o.x+o.w;xx++)cells.add(xx+','+yy);st.existing.set(q.area,cells)}
    const existing=st.existing.get(q.area);for(let yy=q.y;yy<q.y+h;yy++)for(let xx=q.x;xx<q.x+w;xx++)if(existing.has(xx+','+yy)){st.skipped++;return}
    for(let yy=q.y-gap;yy<q.y+h+gap;yy++)for(let xx=q.x-gap;xx<q.x+w+gap;xx++)if(occupied.has(xx+','+yy)){st.skipped++;return}
+   for(let yy=q.y;yy<q.y+h;yy++)for(let xx=q.x;xx<q.x+w;xx++)if(snap.tiles[yy]?.[xx]===api.tileTypes.void&&!editableTile(api.tileTypes.void,api.tileTypes.grass)){st.skipped++;return}
    const count=st.assetCounts.get(q.area)||0;
    if(areaPatch(q.area).added.length+count>=ASSET_LIMIT){st.truncated=true;return}
    st.assetCounts.set(q.area,count+1);
@@ -343,6 +415,7 @@ window.createCrittersMapEditor=function(api){
    if(api.protected(q.area,q.x,q.y,1,1)){st.skipped++;return}
    if(st.mode==='replace'&&strokeSnapshot(st,q.area).tiles[q.y]?.[q.x]!==st.source){st.skipped++;return}
    const value=st.mode==='erase'?api.floorTile(q.area):st.selected.value;
+   if(!editableTile(strokeSnapshot(st,q.area).tiles[q.y]?.[q.x],value)){st.skipped++;return}
    st.points.set(key,{x,y,q,w:1,h:1,value});
   }
  }
@@ -356,7 +429,7 @@ window.createCrittersMapEditor=function(api){
   const queue=[[first.x,first.y]],seen=new Set([first.x+','+first.y]);
   for(let i=0;i<queue.length;i++){
    if(st.points.size>=STROKE_LIMIT){st.truncated=true;break}
-   const [x,y]=queue[i];if(snap.tiles[y]?.[x]!==st.source||api.protected(first.area,x,y,1,1))continue;
+   const [x,y]=queue[i];if(snap.tiles[y]?.[x]!==st.source||api.protected(first.area,x,y,1,1)||!editableTile(st.source,st.mode==='erase'?api.floorTile(first.area):st.selected.value))continue;
    stageCell(st,x+o.x,y+o.y);
    for(const [dx,dy] of [[0,-1],[1,0],[0,1],[-1,0]]){const xx=x+dx,yy=y+dy,k=xx+','+yy;if(xx>=0&&yy>=0&&xx<snap.w&&yy<snap.h&&!seen.has(k)){seen.add(k);queue.push([xx,yy])}}
   }
@@ -397,9 +470,10 @@ window.createCrittersMapEditor=function(api){
   if(!brushReady())return status('Choose a tile or asset in the library first.');
   if(selected?.kind==='tile'||el('mePaintMode').value!=='normal'){startStroke({x,y});finishStroke();return}
   const {w,h}=placementSize();
+  if(!editableObject({type:placeType,animation:selected.animation}))return status('Target layer is hidden or locked.');
   if(!safe(x,y,w,h,placeType!=='decoration'))return status('Outside the area or overlaps a protected cell.');
   const id='editor-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10),text=el('meText').value.trim();
-  const snap=api.snapshot(area);change(()=>{for(let yy=y;yy<y+h;yy++)for(let xx=x;xx<x+w;xx++)if(snap.tiles[yy]?.[xx]===api.tileTypes.void)setTile(xx,yy,api.tileTypes.grass);areaPatch(area,true).added.push({id,type:placeType,art:selected.art,x,y,w,h,text,reward:placeType==='chest'?'Potion':null,...(selected.animation&&placeType!=='npc'?{animation:selected.animation}:{})})},'Asset placed. Tap again to place another.');
+  const snap=api.snapshot(area);for(let yy=y;yy<y+h;yy++)for(let xx=x;xx<x+w;xx++)if(snap.tiles[yy]?.[xx]===api.tileTypes.void&&!editableTile(api.tileTypes.void,api.tileTypes.grass))return status('Terrain is locked or hidden.');change(()=>{for(let yy=y;yy<y+h;yy++)for(let xx=x;xx<x+w;xx++)if(snap.tiles[yy]?.[xx]===api.tileTypes.void)setTile(xx,yy,api.tileTypes.grass);areaPatch(area,true).added.push({id,type:placeType,art:selected.art,x,y,w,h,text,reward:placeType==='chest'?'Potion':null,...(selected.animation&&placeType!=='npc'?{animation:selected.animation}:{})})},'Asset placed. Tap again to place another.');
  }
  function tap({x,y}){
   if(area!==WORLD)return tapLocal({x,y});
@@ -412,11 +486,12 @@ window.createCrittersMapEditor=function(api){
    const snapshot=api.snapshot(area),o=getTarget(x,y,snapshot);
    if(tool==='place')return place(x,y);
    if(tool==='pick'){
-    if(o.kind==='tile'){const t=tileItems.find(t=>t.value===o.value);if(t)choose(t)}
+    if(o.kind==='tile'){if(!editableLayer(tileLayer(o.value))&&!layerState[tileLayer(o.value)].visible)return status('This tile layer is hidden.');const t=tileItems.find(t=>t.value===o.value);if(t)choose(t)}
     else if(o.art&&allowed.has(o.art))choose(animatedItems.find(a=>a.animation===o.animation)||{kind:'art',art:o.art,label:title(o.art)});
     else status('This object uses generated art. Select an asset from the library to replace it.');return;
    }
    if(tool==='delete'){
+    if(o.kind==='tile'?!editableTile(o.value,api.floorTile(area)):!editableObject(o))return status('Target layer is hidden or locked.');
     if(o.locked)return status('Structural building: its entrance and footprint are protected.');
     if(o.kind==='tile'){if(api.protected(area,x,y,1,1))return status('That cell is protected.');return change(()=>setTile(x,y,api.floorTile(area)),'Tile cleared.')}
     if(o.kind==='added')return change(()=>{const a=areaPatch(area,true);a.added=a.added.filter(p=>p.id!==o.id)},'Placed asset removed.');
@@ -424,16 +499,18 @@ window.createCrittersMapEditor=function(api){
    }
    if(tool==='swap'){
     if(!selected)return status('Select the replacement tile or asset first.');
-    if(o.kind==='tile'&&selected.kind==='tile'){if(!safe(x,y,1,1,true))return status('That cell is protected.');return change(()=>setTile(x,y,selected.value),'Tile replaced.')}
+    if(o.kind==='tile'&&selected.kind==='tile'){if(!editableTile(o.value,selected.value))return status('Target layer is hidden or locked.');if(!safe(x,y,1,1,true))return status('That cell is protected.');return change(()=>setTile(x,y,selected.value),'Tile replaced.')}
     if(selected.kind!=='art'||o.kind==='tile')return status('Choose an art asset to replace an object, or a tile to replace terrain.');
+    if(!editableObject(o)||(selected.animation&&!editableLayer('animated')))return status('Target layer is hidden or locked.');
     if(o.kind==='added')return change(()=>setAdded(o,{art:selected.art,animation:selected.animation||null}),'Asset appearance replaced.');
     if(selected.animation)return status('Animated presets are placeable objects. Delete the old object and place an animated copy if appropriate; native quest objects retain their authored behavior.');
     return change(()=>setNative(o,{art:selected.art}),'Appearance replaced; existing interaction retained.');
    }
    if(tool==='move'){
-    if(!moveFrom){if(o.kind==='tile'&&o.value===api.tileTypes.void)return status('Choose a real tile to move.');if(o.locked)return status('Structural building: only its appearance can be replaced.');if(o.kind==='tile'&&api.protected(area,x,y,1,1))return status('That cell is protected.');moveFrom={...o,area};dirty=true;return status('Selected '+o.label+'. Tap its destination.')}
+    if(!moveFrom){if(o.kind==='tile'?!editableTile(o.value,o.value):!editableObject(o))return status('Target layer is hidden or locked.');if(o.kind==='tile'&&o.value===api.tileTypes.void)return status('Choose a real tile to move.');if(o.locked)return status('Structural building: only its appearance can be replaced.');if(o.kind==='tile'&&api.protected(area,x,y,1,1))return status('That cell is protected.');moveFrom={...o,area};dirty=true;return status('Selected '+o.label+'. Tap its destination.')}
     const from=moveFrom;moveFrom=null;
     if(from.area!==area){dirty=true;return status('Move within the same map section; place a new copy to transfer between sections.');}
+    if(from.kind==='tile'?!editableTile(from.value,o.kind==='tile'?o.value:api.floorTile(area))||!editableTile(snapshot.tiles[y][x],from.value):!editableObject(from))return status('Target layer is hidden or locked.');
     if(!safe(x,y,from.w,from.h,from.kind==='tile'?true:from.solid!==false)){dirty=true;return status('Destination is outside the area or protected.')}
     if(from.kind==='tile')return change(()=>{setTile(from.x,from.y,o.kind==='tile'?o.value:api.floorTile(area));setTile(x,y,from.value)},'Tile moved; destination terrain exchanged.');
     if(from.kind==='added')return change(()=>setAdded(from,{x,y}),'Asset moved.');
@@ -452,12 +529,13 @@ window.createCrittersMapEditor=function(api){
    }
    ctx.fillStyle=valid?'#75e6a4':'#fa6d68';ctx.globalAlpha=.22;ctx.fillRect(px,py,w*z,h*z);ctx.globalAlpha=.95;ctx.strokeStyle=valid?'#a7ffd0':'#ff9a91';ctx.lineWidth=1.5;ctx.strokeRect(px+.5,py+.5,Math.max(0,w*z-1),Math.max(0,h*z-1));ctx.restore()};
   const valid=(x,y,w,h,solid)=>{if(!target)return false;const b=api.size(target.area);return x>=0&&y>=0&&x+w<=b.w&&y+h<=b.h&&(!solid||!api.protected(target.area,x,y,w,h))};
+  const hoverSnapshots=new Map(),hoverTile=q=>{if(!hoverSnapshots.has(q.area))hoverSnapshots.set(q.area,api.snapshot(q.area));return hoverSnapshots.get(q.area).tiles[q.y]?.[q.x]};
   if(tool==='place'&&(selected?.kind==='tile'||el('mePaintMode').value==='erase')){
    const r=['rect','bucket'].includes(brushShape())?0:brushRadius();
-   for(const [dx,dy] of brushOffsets(r,brushShape()==='circle')){const q=strokeTarget(area,c.x+dx,c.y+dy);paint(c.x+dx,c.y+dy,1,1,!!q&&!api.protected(q.area,q.x,q.y,1,1),el('mePaintMode').value==='erase'?null:selected?.art)}
+   for(const [dx,dy] of brushOffsets(r,brushShape()==='circle')){const q=strokeTarget(area,c.x+dx,c.y+dy);paint(c.x+dx,c.y+dy,1,1,!!q&&!api.protected(q.area,q.x,q.y,1,1)&&editableTile(hoverTile(q),el('mePaintMode').value==='erase'?api.floorTile(q.area):selected?.value),el('mePaintMode').value==='erase'?null:selected?.art)}
   }else if(tool==='place'&&selected?.kind==='art'){
    const {w,h}=placementSize(),r=brushShape()==='rect'?0:brushRadius();
-   for(const [dx,dy] of brushOffsets(r,brushShape()==='circle')){const q=strokeTarget(area,c.x+dx,c.y+dy),b=q&&api.size(q.area);paint(c.x+dx,c.y+dy,w,h,!!q&&q.x+w<=b.w&&q.y+h<=b.h&&!api.protected(q.area,q.x,q.y,w,h),r===0?selected.art:null)}
+   for(const [dx,dy] of brushOffsets(r,brushShape()==='circle')){const q=strokeTarget(area,c.x+dx,c.y+dy),b=q&&api.size(q.area);paint(c.x+dx,c.y+dy,w,h,!!q&&q.x+w<=b.w&&q.y+h<=b.h&&!api.protected(q.area,q.x,q.y,w,h)&&editableObject({type:placeType,animation:selected.animation}),r===0?selected.art:null)}
   }else if(tool==='move'&&moveFrom){
    paint(c.x,c.y,moveFrom.w,moveFrom.h,target?.area===moveFrom.area&&valid(target.x,target.y,moveFrom.w,moveFrom.h,moveFrom.kind==='tile'||moveFrom.solid!==false),moveFrom.art);
   }else{
