@@ -1830,8 +1830,8 @@ function backUpStatSaveBeforeMigration(storage=localStorage){
  }catch(err){console.warn('Could not back up pre-stat save',err);return false;}
 }
 let saveWarningShown=false;
-function save(){if(!s||!speciesDataReady||!moveDataReady)return false;try{normalizeStoryState(s);s.version=4;s.statSchema=STAT_FORMULA_VERSION;localStorage.setItem('critters-v1',JSON.stringify(s));$('continue').hidden=false;saveWarningShown=false;return true}catch(err){console.warn('Save unavailable',err);if(!saveWarningShown&&screen==='game'){saveWarningShown=true;notifyWorld('Save unavailable. Check browser storage before leaving the game.')}return false}}
-function show(page){finishWatchGesture(false);watchLastStep=-Infinity;watchLayoutKey='';setWatchHUDMoving(false);cancelTrainerApproach();clearWorldNarrator();releaseMovement();if(page==='title'){outdoorChunks.clear();pastureActors.clear();}document.querySelectorAll('.screen').forEach(p=>p.classList.toggle('show',p.id===page));screen=page;if(page==='game'){resetOutdoorCamera();snapVisual();resizeGameCanvas();syncMovementToggle()}}
+function save(){if(!s||!speciesDataReady||!moveDataReady)return false;try{normalizeStoryState(s);s.version=4;s.statSchema=STAT_FORMULA_VERSION;if(playtestSession)return true;localStorage.setItem('critters-v1',JSON.stringify(s));$('continue').hidden=false;saveWarningShown=false;return true}catch(err){console.warn('Save unavailable',err);if(!saveWarningShown&&screen==='game'){saveWarningShown=true;notifyWorld('Save unavailable. Check browser storage before leaving the game.')}return false}}
+function show(page){if(page==='title'&&playtestSession){finishPlaytest();return}finishWatchGesture(false);watchLastStep=-Infinity;watchLayoutKey='';setWatchHUDMoving(false);cancelTrainerApproach();clearWorldNarrator();releaseMovement();if(page==='title'){outdoorChunks.clear();pastureActors.clear();}document.querySelectorAll('.screen').forEach(p=>p.classList.toggle('show',p.id===page));screen=page;if(page==='game'){resetOutdoorCamera();snapVisual();resizeGameCanvas();syncMovementToggle()}}
 
 // Editable Critter moves and species: authored in data/moves.json and data/critters.json.
 // Missing/retired IDs fall back to safe basic moves instead of breaking old saves.
@@ -8632,12 +8632,12 @@ function renderIndex(){
   document.querySelectorAll('[data-outfit]').forEach(b=>b.onclick=()=>{if(s.trainerProgress.outfits.includes(b.dataset.outfit)){s.trainerProgress.outfit=b.dataset.outfit;save();renderIndex()}});
   document.querySelectorAll('[data-index-style]').forEach(b=>b.onclick=()=>{if(equipWatchDesign(b.dataset.indexStyle)){save();drawAtmosphereHUD();renderIndex()}});
   const movement=$('settingsMovementMode');if(movement)movement.onchange=()=>{s.movementMode=movement.value==='walk'?'walk':'run';syncMovementToggle();save()};
-  const volume=$('ambientVolume');if(volume)volume.oninput=()=>{ambientVolume=Number(volume.value)/100;try{localStorage.setItem('critters-ambient-volume',String(ambientVolume))}catch{}unlockAmbient()};
+  const volume=$('ambientVolume');if(volume)volume.oninput=()=>{ambientVolume=Number(volume.value)/100;try{if(!playtestSession)localStorage.setItem('critters-ambient-volume',String(ambientVolume))}catch{}unlockAmbient()};
   const saveButton=$('settingsSaveGame');
-  if(saveButton)saveButton.onclick=()=>{if(save()){indexNotice('Game saved successfully.');close()}else{close();notifyWorld('Game could not be saved.')}};
-  const editorButton=$('settingsMapEditor');if(editorButton)editorButton.onclick=()=>mapEditor?.enter();
+  if(saveButton)saveButton.onclick=()=>{if(save()){indexNotice(playtestSession?'Playtest progress stays in memory only.':'Game saved successfully.');close()}else{close();notifyWorld('Game could not be saved.')}};
+  const editorButton=$('settingsMapEditor');if(editorButton)editorButton.onclick=()=>playtestSession?finishPlaytest():mapEditor?.enter();
   const titleButton=$('settingsReturnTitle');
-  if(titleButton)titleButton.onclick=()=>{if(save()){close();show('title')}else{close();notifyWorld('Game could not be saved. You are still in your adventure.')}};
+  if(titleButton)titleButton.onclick=()=>{if(playtestSession)return finishPlaytest();if(save()){close();show('title')}else{close();notifyWorld('Game could not be saved. You are still in your adventure.')}};
  }
 }
 function inventoryText(){return Object.entries(s.inventory).filter(([,v])=>v>0).map(([k,v])=>k+' ×'+v).join(', ')||'Empty'}
@@ -9485,15 +9485,16 @@ function narrateCombatLine(text,moveEffect=null){
  });
 }
 async function narrateCombatEvents(entries,moveEffect){
+ const owner=battle;
  for(let n=0;n<entries.length;n++){
-  if(!battle)return;
+  if(!battle||battle!==owner)return;
   // A move's attack animation runs with its "uses" announcement.
   const line=entries[n];
   const moveAnnouncement=/\suses\s.+\.$/.test(line)||/\sused\s.+\.$/.test(line);
   await narrateCombatLine(line,moveEffect&&moveAnnouncement?moveEffect:null);
-  if(!battle)return;
+  if(!battle||battle!==owner)return;
  }
- if(battle){battle.lastVfx=null;battle.impact='';battle.lastTarget=null;}
+ if(battle===owner&&battle){battle.lastVfx=null;battle.impact='';battle.lastTarget=null;}
 }
 
 function battleMessage(msg){return '<div class="combatMessage" role="status">'+escapeHtml(msg||battle.feedback||'Choose your actions.')+'</div>'}
@@ -10722,7 +10723,7 @@ function bindWorldDialogueTap(){
  });
 }
 bindWorldDialogueTap();bindWatchHUD();if($('talk'))$('talk').onclick=interact;$('dialog').onclick=advance;$('close').onclick=close;
-window.addEventListener('keydown',e=>{if(mapEditor?.active)return;if((document.activeElement===$('index2')||document.activeElement===$('worldDialogueTap'))&&['Enter','Space'].includes(e.code))return;if(['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName)||document.activeElement?.isContentEditable)return;const d={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right'}[e.code];if(d){e.preventDefault();held[d]=true;if(Date.now()-last>movementStepInterval()){move(d);last=Date.now()}}else if(['KeyE','Enter','Space'].includes(e.code)&&!modal){e.preventDefault();interact()}else if(e.code==='KeyI'&&!modal)index();else if(e.code==='Escape'&&modal&&!battle)close()});
+window.addEventListener('keydown',e=>{if(playtestSession&&e.code==='F9'){e.preventDefault();finishPlaytest();return}if(mapEditor?.active)return;if((document.activeElement===$('index2')||document.activeElement===$('worldDialogueTap'))&&['Enter','Space'].includes(e.code))return;if(['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName)||document.activeElement?.isContentEditable)return;const d={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right'}[e.code];if(d){e.preventDefault();held[d]=true;if(Date.now()-last>movementStepInterval()){move(d);last=Date.now()}}else if(['KeyE','Enter','Space'].includes(e.code)&&!modal){e.preventDefault();interact()}else if(e.code==='KeyI'&&!modal)index();else if(e.code==='Escape'&&modal&&!battle)close()});
 window.addEventListener('keyup',e=>{const d={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right'}[e.code];if(d)held[d]=false});// Mobile joystick uses a pointer captured by the joystick base; keyboard controls stay unchanged.
 // Invisible, floating touch origin: each drag starts wherever the player touches.
 const stick=C;
@@ -11334,6 +11335,48 @@ function editorProtected(area,x,y,w,h){
  if(!OUTDOOR_GRID[area]&&!editorLandSlot(area)){const [ex,ey]=TOWN_ROOMS[area]?roomExit(area):[17,25];if(inside(ex,ey))return true}
  return false;
 }
+
+ // Phase 20: in-memory adventure fork. Never write test progress to browser saves.
+ let playtestSession=null;
+ function playtestResetRuntime(){
+  clearTimeout(worldFadeTimer);worldFadeTimer=null;worldTransitionBusy=false;$('worldFade')?.classList.remove('active');
+  doorTransition=null;clearCombatNarrator();battle=null;finishWatchGesture(false);cancelTrainerApproach();
+  clearWorldNarrator();close();releaseMovement();snowSlideDirection=null;npcResidenceDoor=null;
+  editorChunks.clear();outdoorChunks.clear();atlasTerrainCache.clear();pastureActors.clear();propAnimations.clear();
+  editorTriggerStates.clear();editorAnimationStarts.clear();editorTriggerArea=null;editorTriggerLast=-Infinity;
+ }
+ function playtestSpawn(point,options={}){
+  if(playtestSession||!s||!mapEditor?.active||battle||worldTransitionBusy||doorTransition||!point||!editorAreas().some(a=>a.id===point.area&&a.id!=='@world'))return {ok:false,reason:'Playtest is not available right now.'};
+  const original=s,volume=ambientVolume,originalContinue=$('continue').hidden;
+  try{
+   const test=JSON.parse(JSON.stringify(original));playtestSession={original,volume,originalContinue};
+   s=test;playtestResetRuntime();
+   if(options.swim){s.inventory=s.inventory||{};s.inventory[SADDLE_NAME]=Math.max(1,s.inventory[SADDLE_NAME]||0);
+    if(!waterMount(s)){const id=[...speciesRegistry.values()].find(p=>p.types?.includes('Water')&&p.speciesId&&p.speciesId!==DRAGON_LEGEND.speciesId&&p.speciesId!==PRIMORDIAL_LEGEND.speciesId&&p.speciesId!==BEAST_LEGEND.speciesId)?.speciesId;
+     if(!id)throw Error('No Water-type species is available.');if(s.party.length>=12)s.party[11]=critter(id,5);else s.party.push(critter(id,5));}
+   }
+   if(options.heal)for(const p of s.party||[])if(!isEgg(p)){p.hp=p.maxHp;cureMajorStatus(p);refillMovePP(p)}
+   if(editorLandSlot(point.area)&&!OUTDOOR_GRID[point.area])throw Error('This construction area has no playable land.');
+   s.area=point.area;s.x=point.x;s.y=point.y;s.face='down';build(true);
+   if(!Number.isInteger(point.x)||!Number.isInteger(point.y)||solidAt(point.x,point.y,true)||npcs.some(p=>!p.indoors&&p.x===point.x&&p.y===point.y))throw Error('Choose an unoccupied, walkable spawn tile. Water also requires a completed tutorial.');
+   s.x=point.x;s.y=point.y;show('game');ensureMapDiscovery();
+   const bar=document.createElement('div');bar.id='crittersPlaytestBar';bar.style.cssText='position:fixed;z-index:2147483000;top:max(6px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;gap:8px;align-items:center;background:#1b3029;color:#fff;border:1px solid #e9c774;border-radius:8px;padding:5px 8px;font:12px system-ui;white-space:nowrap;box-shadow:0 2px 8px #0008;touch-action:manipulation';
+   const label=document.createElement('strong');label.textContent='PLAYTEST · NOT SAVED';const button=document.createElement('button');button.type='button';button.textContent='Return to editor';button.style.cssText='background:#e9c774;color:#15221d;border:0;border-radius:5px;padding:8px;font:600 12px system-ui;cursor:pointer';button.onclick=finishPlaytest;bar.append(label,button);document.body.append(bar);
+   return {ok:true};
+  }catch(e){restorePlaytestAdventure();return {ok:false,reason:e.message}}
+ }
+ function restorePlaytestAdventure(){
+  const p=playtestSession;if(!p)return false;
+  playtestResetRuntime();$('crittersPlaytestBar')?.remove();s=p.original;ambientVolume=p.volume;$('continue').hidden=p.originalContinue;
+  // Rebuild only in preview mode; do not normalize or save the real adventure.
+  try{build(true);show('game')}finally{playtestSession=null}
+  return true;
+ }
+ function finishPlaytest(){
+  if(!playtestSession)return;
+  try{restorePlaytestAdventure()}finally{mapEditor?.resumePlaytest?.()}
+ }
+
 function editorBegin(){
  if(!s||screen!=='game'||battle||doorTransition||worldTransitionBusy||trainerApproachLocked())return null;
  const session={area:s.area,x:s.x,y:s.y,face:s.face};close();releaseMovement();editorChunks.clear();return session;
@@ -11347,7 +11390,7 @@ if(typeof window.createCrittersMapEditor==='function'){
  mapEditor=window.createCrittersMapEditor({
   tileTypes:T,tileColor:t=>palette[t],artPath:uploadedArtPath,areas:editorAreas,size:editorAreaSize,resolve:editorResolveWorld,origin:outdoorOrigin,isOutdoor:area=>!!OUTDOOR_GRID[area],floorTile:area=>editorLandSlot(area)?T.void:isInterior(area)?T.wood:T.grass,solidTile:t=>editorSolidTiles.has(t),
   encounterPools:editorEncounterPools,encounterDefaultPool:editorEncounterDefaultPool,encounterWaterPool:aquaticPool,encounterWaterAllowed:area=>swimmableWater(area,T.water),encounterPoolValid:id=>Object.hasOwn(WILD_AREA_BALANCE,id),overviewAreas:editorOverviewAreas,overviewThumbnail:editorOverviewThumbnail,layoutBase:editorBaseLayout,layoutBand:editorLayoutBand,sizeForLayout:editorSizeForLayout,layoutPortal:editorExtensionPortalCell,layoutPlayer:()=>s?{area:s.area,x:s.x,y:s.y}:null,
-  protected:editorProtected,canReset:area=>!(editorLandSlot(area)&&s?.area===area),refresh:editorRefresh,snapshot:editorSnapshot,traversal:editorTraversal,worldConnections:editorWorldConnections,render:editorRender,canEnter:()=>!!s&&screen==='game'&&!battle&&!doorTransition&&!worldTransitionBusy&&!trainerApproachLocked(),begin:editorBegin,end:editorEnd
+  protected:editorProtected,canReset:area=>!(editorLandSlot(area)&&s?.area===area),refresh:editorRefresh,snapshot:editorSnapshot,traversal:editorTraversal,worldConnections:editorWorldConnections,render:editorRender,canEnter:()=>!playtestSession&&!!s&&screen==='game'&&!battle&&!doorTransition&&!worldTransitionBusy&&!trainerApproachLocked(),begin:editorBegin,end:editorEnd,playtest:playtestSpawn
  });
  editorRefresh();
 }
