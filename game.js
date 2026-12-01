@@ -2695,7 +2695,9 @@ function build(preview=false){
   for(let xx=dx-1;xx<=dx+1;xx++)for(let yy=dy+1;yy<=dy+2;yy++)if(tiles[yy]?.[xx]!==T.roof&&tiles[yy]?.[xx]!==T.wall)put(xx,yy,T.path);
  }
  expandPlayableOutdoor(s.area);
+ extendEditorOutdoor(s.area);
  if(mapEditor)applyEditorBuild(s.area);
+ restoreEditorExtensionPortals(s.area);
  // Reconstruct overnight occupancy from saved time, including preview chunks.
  assignNpcLifestyles(s.area,npcs);
  for(const p of npcs){if(npcResidence(s.area,p)&&npcResidenceRest(p)){p.indoors=true;p.x=-100;p.y=-100;npcFinishWalk(p);p.task='Resting'}}
@@ -5036,19 +5038,27 @@ function editorLandName(area){const g=EDITOR_LAND_SLOTS[area];return g?'New land
 function legacyOutdoorSize(area){
  const g=OUTDOOR_GRID[area];return g?{w:LEGACY_OUTDOOR_COL_WIDTHS[g[0]],h:LEGACY_OUTDOOR_ROW_HEIGHTS[g[1]]}:roomSize(area);
 }
-function outdoorSize(area){
- const grid=OUTDOOR_GRID[area]||EDITOR_LAND_SLOTS[area];
- return grid?{w:OUTDOOR_COL_WIDTHS[grid[0]],h:OUTDOOR_ROW_HEIGHTS[grid[1]]}:roomSize(area);
+function editorBaseLayout(){return {cols:[...OUTDOOR_COL_WIDTHS],rows:[...OUTDOOR_ROW_HEIGHTS]}}
+function editorGridPosition(area){return AUTHORED_OUTDOOR_GRID[area]||EDITOR_LAND_SLOTS[area]||null}
+function editorLayoutBand(area,axis){
+ const g=editorGridPosition(area);if(!g)return null;const i=axis==='x'?0:1,index=g[i];
+ return {index,areas:[...Object.keys(AUTHORED_OUTDOOR_GRID),...Object.keys(EDITOR_LAND_SLOTS)].filter(id=>editorGridPosition(id)[i]===index)};
 }
+function editorSizeForLayout(area,layout){
+ const cols=layout?.cols||OUTDOOR_COL_WIDTHS,rows=layout?.rows||OUTDOOR_ROW_HEIGHTS;
+ if(area==='@world')return {w:cols.reduce((a,b)=>a+b,0),h:rows.reduce((a,b)=>a+b,0)};
+ const grid=editorGridPosition(area);return grid?{w:cols[grid[0]],h:rows[grid[1]]}:roomSize(area);
+}
+function baseOutdoorSize(area){return editorSizeForLayout(area,null)}
+function outdoorSize(area){return editorSizeForLayout(area,mapEditor?.layout)}
 function outdoorOrigin(area){
  const grid=OUTDOOR_GRID[area]||EDITOR_LAND_SLOTS[area];
  if(!grid)return {x:0,y:0};
- return {x:OUTDOOR_COL_WIDTHS.slice(0,grid[0]).reduce((a,b)=>a+b,0),
-         y:OUTDOOR_ROW_HEIGHTS.slice(0,grid[1]).reduce((a,b)=>a+b,0)};
+ const cols=mapEditor?.layout?.cols||OUTDOOR_COL_WIDTHS,rows=mapEditor?.layout?.rows||OUTDOOR_ROW_HEIGHTS;
+ return {x:cols.slice(0,grid[0]).reduce((a,b)=>a+b,0),y:rows.slice(0,grid[1]).reduce((a,b)=>a+b,0)};
 }
 function outdoorWorldBounds(){
- return {width:OUTDOOR_COL_WIDTHS.reduce((a,b)=>a+b,0),
-         height:OUTDOOR_ROW_HEIGHTS.reduce((a,b)=>a+b,0)};
+ const b=editorSizeForLayout('@world',mapEditor?.layout);return {width:b.w,height:b.h};
 }
 function applyAreaSize(area){
  const size=legacyOutdoorSize(area);W=size.w;H=size.h;
@@ -5098,7 +5108,7 @@ const WORLD_TOWN_LAYOUTS=Object.freeze({
 });
 function extendedTownLots(area){
  const p=WORLD_TOWN_LAYOUTS[area];if(!p)return [];
- const a=legacyOutdoorSize(area),b=outdoorSize(area),lots=[];
+ const a=legacyOutdoorSize(area),b=baseOutdoorSize(area),lots=[];
  function add(x,y,i){
   const w=5+i%3,h=3+i%2;x=Math.round(x);y=Math.round(y);
   if(x<3||y<3||x+w>=b.w-3||y+h+2>=b.h-3)return;
@@ -5111,7 +5121,7 @@ function extendedTownLots(area){
 }
 function expandPlayableOutdoor(area){
  if(!OUTDOOR_GRID[area])return;
- const oldW=W,oldH=H,{w,h}=outdoorSize(area),old=tiles,links=OUTDOOR_LINKS[area]||{};
+ const oldW=W,oldH=H,{w,h}=baseOutdoorSize(area),old=tiles,links=OUTDOOR_LINKS[area]||{};
  if(w===oldW&&h===oldH)return;
  const town=WORLD_TOWN_LAYOUTS[area],biome=REGIONAL_EXPANSION[area]?.biome||area;
  const ridge=['canyon','volcanic','snow','highland','ancient','route3','ridge'].includes(biome);
@@ -10958,6 +10968,7 @@ function refreshEditorLandGrid(){
 
 function editorRefresh(){
  refreshEditorLandGrid();
+ for(const p of REGION_MAP_PLACES)Object.assign(p,atlasPlacePoint(p.id));
  // Keep existing interactable lookup, drawing, reward IDs and actions in sync.
  EXPLORATION_OBJECTS.splice(0,EXPLORATION_OBJECTS.length,...editorBaseObjects.flatMap(o=>mapEditor.patchList(o.area,[o],p=>'object:'+p.id)));
  ROUTE1_SITES.splice(0,ROUTE1_SITES.length,...mapEditor.patchList('route1',editorBaseRouteSites,o=>'route:'+o.id));
@@ -11067,7 +11078,27 @@ function editorRender(area,canvas,camera){
  ctx.setTransform(1,0,0,1,0,0);
  const preview=canvas.getContext('2d');preview.imageSmoothingEnabled=false;preview.clearRect(0,0,canvas.width,canvas.height);preview.drawImage(C,0,0);
 }
+// Preserve the original generated geometry and add only the explicit editor strips.
+function extendEditorOutdoor(area){
+ if(!AUTHORED_OUTDOOR_GRID[area])return;
+ const {w,h}=outdoorSize(area);if(w===W&&h===H)return;
+ const old=tiles,oldW=W,oldH=H;W=w;H=h;
+ tiles=Array.from({length:h},(_,y)=>Array.from({length:w},(_,x)=>x<oldW&&y<oldH?old[y][x]:T.void));
+}
+function editorExtensionPortalCell(area,x,y,layout=mapEditor?.layout){
+ const base=baseOutdoorSize(area),size=editorSizeForLayout(area,layout),links=OUTDOOR_LINKS[area]||{};
+ const right=links.right,down=links.down;
+ return !!((right&&size.w>base.w&&x>=base.w-1&&x<size.w&&y>=right[1]&&y<=right[2])||(down&&size.h>base.h&&y>=base.h-1&&y<size.h&&x>=down[1]&&x<=down[2]));
+}
+function restoreEditorExtensionPortals(area){
+ if(!AUTHORED_OUTDOOR_GRID[area])return;
+ const base=baseOutdoorSize(area),links=OUTDOOR_LINKS[area]||{};
+ const right=links.right,down=links.down;
+ if(right&&W>base.w)for(let y=right[1];y<=right[2];y++)for(let x=base.w-1;x<W;x++){tiles[y][x]=T.path;villageObstacles.delete(key(x,y));route1Blocked.delete(key(x,y))}
+ if(down&&H>base.h)for(let x=down[1];x<=down[2];x++)for(let y=base.h-1;y<H;y++){tiles[y][x]=T.path;villageObstacles.delete(key(x,y));route1Blocked.delete(key(x,y))}
+}
 function editorProtected(area,x,y,w,h){
+ for(let yy=y;yy<y+h;yy++)for(let xx=x;xx<x+w;xx++)if(editorExtensionPortalCell(area,xx,yy))return true;
  const inside=(a,b)=>a>=x&&a<x+w&&b>=y&&b<y+h;
  if(area===s.area&&inside(s.x,s.y))return true;
  for(const d of Object.values(TOWN_ROOMS))if(d.parent===area&&inside(...d.door))return true;
@@ -11092,6 +11123,7 @@ function editorEnd(session){
 if(typeof window.createCrittersMapEditor==='function'){
  mapEditor=window.createCrittersMapEditor({
   tileTypes:T,tileColor:t=>palette[t],artPath:uploadedArtPath,areas:editorAreas,size:editorAreaSize,resolve:editorResolveWorld,origin:outdoorOrigin,isOutdoor:area=>!!OUTDOOR_GRID[area],floorTile:area=>editorLandSlot(area)?T.void:isInterior(area)?T.wood:T.grass,solidTile:t=>editorSolidTiles.has(t),
+  layoutBase:editorBaseLayout,layoutBand:editorLayoutBand,sizeForLayout:editorSizeForLayout,layoutPortal:editorExtensionPortalCell,layoutPlayer:()=>s?{area:s.area,x:s.x,y:s.y}:null,
   protected:editorProtected,canReset:area=>!(editorLandSlot(area)&&s?.area===area),refresh:editorRefresh,snapshot:editorSnapshot,render:editorRender,canEnter:()=>!!s&&screen==='game'&&!battle&&!doorTransition&&!worldTransitionBusy&&!trainerApproachLocked(),begin:editorBegin,end:editorEnd
  });
  editorRefresh();
