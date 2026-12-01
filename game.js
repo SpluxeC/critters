@@ -10998,6 +10998,23 @@ function editorWithArea(area,fn){
  try{s.area=area;({tiles,npcs,villageObstacles,route1Blocked,interiorObjects,interiorBlocked}=chunk);W=chunk.w;H=chunk.h;return fn(chunk)}
  finally{s.area=original.area;({tiles,npcs,villageObstacles,route1Blocked,interiorObjects,interiorBlocked}=original);W=original.w;H=original.h}
 }
+// Independent one-pixel-per-tile navigation thumbnails. Never resize the
+// gameplay canvas or alter active layer settings while building the minimap.
+function editorOverviewAreas(){
+ const names=new Map(editorAreas().map(a=>[a.id,a.label]));
+ return [...Object.keys(AUTHORED_OUTDOOR_GRID),...Object.keys(EDITOR_LAND_SLOTS)].map(id=>({id,label:names.get(id)||id,...outdoorOrigin(id),...outdoorSize(id),developed:!!OUTDOOR_GRID[id]}));
+}
+function editorOverviewThumbnail(area){
+ if(!editorGridPosition(area)||!OUTDOOR_GRID[area])return null;
+ const chunk=editorCaptureArea(area),canvas=document.createElement('canvas');
+ canvas.width=chunk.w;canvas.height=chunk.h;const c=canvas.getContext('2d');if(!c)return null;
+ for(let y=0;y<chunk.h;y++)for(let x=0;x<chunk.w;){
+  const t=chunk.tiles[y][x];let end=x+1;while(end<chunk.w&&chunk.tiles[y][end]===t)end++;
+  c.fillStyle=atlasTerrainColor(area,t);c.fillRect(x,y,end-x,1);x=end;
+ }
+ for(const o of mapEditor.added(area)){c.fillStyle=o.type==='npc'?'#ffe1a4':'#be8a66';c.fillRect(o.x,o.y,o.w,o.h)}
+ return canvas;
+}
 function editorSnapshot(area){
  return editorWithArea(area,chunk=>{
   const entities=[],add=(o,kind,ref,label,art,priority=3,extra={})=>entities.push({kind,ref,label,art:art?uploadedArtPath(art):null,x:o.x,y:o.y,w:o.w||1,h:o.h||1,priority,solid:o.solid!==false,...extra});
@@ -11123,7 +11140,7 @@ function editorEnd(session){
 if(typeof window.createCrittersMapEditor==='function'){
  mapEditor=window.createCrittersMapEditor({
   tileTypes:T,tileColor:t=>palette[t],artPath:uploadedArtPath,areas:editorAreas,size:editorAreaSize,resolve:editorResolveWorld,origin:outdoorOrigin,isOutdoor:area=>!!OUTDOOR_GRID[area],floorTile:area=>editorLandSlot(area)?T.void:isInterior(area)?T.wood:T.grass,solidTile:t=>editorSolidTiles.has(t),
-  layoutBase:editorBaseLayout,layoutBand:editorLayoutBand,sizeForLayout:editorSizeForLayout,layoutPortal:editorExtensionPortalCell,layoutPlayer:()=>s?{area:s.area,x:s.x,y:s.y}:null,
+  overviewAreas:editorOverviewAreas,overviewThumbnail:editorOverviewThumbnail,layoutBase:editorBaseLayout,layoutBand:editorLayoutBand,sizeForLayout:editorSizeForLayout,layoutPortal:editorExtensionPortalCell,layoutPlayer:()=>s?{area:s.area,x:s.x,y:s.y}:null,
   protected:editorProtected,canReset:area=>!(editorLandSlot(area)&&s?.area===area),refresh:editorRefresh,snapshot:editorSnapshot,render:editorRender,canEnter:()=>!!s&&screen==='game'&&!battle&&!doorTransition&&!worldTransitionBusy&&!trainerApproachLocked(),begin:editorBegin,end:editorEnd
  });
  editorRefresh();
