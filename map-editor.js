@@ -29,7 +29,7 @@ window.createCrittersMapEditor=function(api){
  function layoutFor(raw){return raw||api.layoutBase?.()}
  function layoutFitsPlayer(raw){const p=api.layoutPlayer?.();if(!p||!api.sizeForLayout)return true;const b=api.sizeForLayout(p.area,raw);return p.x>=0&&p.y>=0&&p.x<b.w&&p.y<b.h}
  function geometryChanged(a,b){return JSON.stringify(a||null)!==JSON.stringify(b||null)}
- function clearGeometrySelections(){routeStart=null;routeEnd=null;routeResult=null;cancelElevation();cancelLinear();cancelScenery();cancelStroke();cancelRegionDrag();cancelTransfer();clipboard=null;region=null;regionCache=null;moveFrom=null;hoverPoint=null;}
+ function clearGeometrySelections(){playtestPoint=null;syncPlaytest();routeStart=null;routeEnd=null;routeResult=null;cancelElevation();cancelLinear();cancelScenery();cancelStroke();cancelRegionDrag();cancelTransfer();clipboard=null;region=null;regionCache=null;moveFrom=null;hoverPoint=null;}
  const clone=x=>JSON.parse(JSON.stringify(x));
  const isInt=(n,lo,hi)=>Number.isInteger(n)&&n>=lo&&n<=hi;
  const WORLD='@world',areaNames=new Set(api.areas().map(a=>a.id).filter(id=>id!==WORLD));
@@ -76,7 +76,7 @@ window.createCrittersMapEditor=function(api){
  const BOOKMARK_STORE=STORE+'-bookmarks',BOOKMARK_LIMIT=100,NAV_LIMIT=30;
  const PREFAB_STORE=STORE+'-prefabs',PREFAB_LIMIT=100,PREFAB_BYTES=1500000,PREFAB_CELLS=16000,PREFAB_OBJECTS=2000;
  let saveState='Local edits ready',journalWarning='',active=false,area='',camera={x:0,y:0,z:32},tool='pan',selected=null,moveFrom=null,undo=[],redo=[],root,canvas,ctx,filter='',category='All',page=0,placeType='decoration',drag=null,pointers=new Map(),lastDraw=0,dirty=true,session=null,previewImages=[],lastPreview=-Infinity,desktopMedia=null,desktopMode=false,desktopCleanup=null,inputCleanup=null,hoverPoint=null,spacePan=false,previewArt=null,previewArtPath='',contextCell=null,stroke=null,variantItems=[],region=null,regionDrag=null,regionCache=null,clipboard=null,transfer=null,transferPreview=null,revision=0,bookmarks=[],navBack=[],navForward=[],overviewCache=null,overviewLast=-Infinity,overviewDrag=null,overviewSignature='',navFilter='',prefabs=[],prefabSelected=null,sceneryPlan=null,sceneryImages=new Map(),linearStroke=null,linearHover=null,elevationPlan=null,areaPlan=null,animationTarget=null,placementAnimationRule=null;
- const apiEditor={get active(){return active},get layout(){return data.layout},layerVisible:id=>layerState[id]?.visible!==false,get data(){return data},get nativeData(){return data.areas},enter,exit,tick,encounterAt,areaPatch,patchList,nativeChange,added,applyTilePatch,hasEdits};
+ const apiEditor={get active(){return active},get layout(){return data.layout},layerVisible:id=>layerState[id]?.visible!==false,get data(){return data},get nativeData(){return data.areas},enter,exit,tick,resumePlaytest,encounterAt,areaPatch,patchList,nativeChange,added,applyTilePatch,hasEdits};
  function areaPatch(id,create=false){return data.areas[id]||(create?(data.areas[id]={tiles:{},native:{},added:[]}):{tiles:{},native:{},added:[]})}
  function hasEdits(id){const p=data.areas[id];return !!p&&(Object.keys(p.tiles).length||Object.keys(p.native).length||p.added.length||Object.keys(p.encounters||{}).length)}
  function nativeChange(id,ref){return areaPatch(id).native[ref]||null}
@@ -293,7 +293,7 @@ window.createCrittersMapEditor=function(api){
   canvas.addEventListener('pointercancel',()=>{cancelLinear();cancelStroke();cancelRegionDrag();pointers.clear();drag=null});canvas.addEventListener('lostpointercapture',e=>{pointers.delete(e.pointerId);if(!pointers.size){cancelLinear();cancelStroke();cancelRegionDrag();drag=null}});
   canvas.addEventListener('wheel',e=>{e.preventDefault();if(stroke||regionDrag||linearStroke)return;const p=screenPoint(e);zoomAt(e.deltaY<0?1.15:1/1.15,p.x,p.y)},{passive:false});
   root.addEventListener('keydown',onEditorKey);
-  setupDesktop();setupDesktopInput();setupLayers();setupRegion();setupResize();setupNavigation();setupPrefabs();setupScenery();setupLinear();setupElevation();setupAreaGenerator();setupEncounters();setupAnimationPanel();setupMapAudit();setupMapRoute();setupWorldConnections();
+  setupDesktop();setupDesktopInput();setupLayers();setupRegion();setupResize();setupNavigation();setupPrefabs();setupScenery();setupLinear();setupElevation();setupAreaGenerator();setupEncounters();setupAnimationPanel();setupMapAudit();setupMapRoute();setupWorldConnections();setupPlaytest();
  }
  function resize(){const r=canvas.getBoundingClientRect(),w=Math.max(1,Math.round(r.width)),h=Math.max(1,Math.round(r.height));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;dirty=true;clampCamera()}}
  function clampCamera(){const {w,h}=api.size(area),vw=canvas.width/camera.z,vh=canvas.height/camera.z;
@@ -531,6 +531,7 @@ window.createCrittersMapEditor=function(api){
   const snap=api.snapshot(area);for(let yy=y;yy<y+h;yy++)for(let xx=x;xx<x+w;xx++)if(snap.tiles[yy]?.[xx]===api.tileTypes.void&&!editableTile(api.tileTypes.void,api.tileTypes.grass))return status('Terrain is locked or hidden.');change(()=>{for(let yy=y;yy<y+h;yy++)for(let xx=x;xx<x+w;xx++)if(snap.tiles[yy]?.[xx]===api.tileTypes.void)setTile(xx,yy,api.tileTypes.grass);areaPatch(area,true).added.push({id,type:placeType,art:selected.art,x,y,w,h,text,reward:placeType==='chest'?'Potion':null,...(selected.animation&&placeType!=='npc'?{animation:selected.animation,...animFields(placementAnimationRule,selected.animation,placeType)}:{})})},'Asset placed. Tap again to place another.');
  }
  function tap({x,y}){
+  if(tool==='playtest')return pickPlaytestPoint(x,y);
   if(tool==='route')return selectRoutePoint(x,y);
   if(area!==WORLD)return tapLocal({x,y});
   const target=api.resolve(x,y);if(!target)return status('Outside the editor construction boundary.');
@@ -2011,6 +2012,48 @@ window.createCrittersMapEditor=function(api){
   for(const [p,color,label] of [[routeStart,'#83eac0','S'],[routeEnd,'#ffd788','D']]){const xy=point(p);if(!xy)continue;const [x,y]=xy,r=Math.max(4,Math.min(12,z*.35));ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();ctx.strokeStyle='#173129';ctx.lineWidth=2;ctx.stroke();if(z>=12){ctx.fillStyle='#173129';ctx.font='bold 10px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label,x,y)}}
   ctx.restore();
  }
+
+ // Phase 20: retain the live editor DOM and camera while the game runs a
+ // disposable copy of the adventure. No map edit is made by selecting a spawn.
+ let playtestPoint=null,playtestSuspended=false;
+ function syncPlaytest(){
+  if(!el('mePlaytestPanel'))return;
+  el('mePlaytestPoint').textContent=playtestPoint?'Spawn: '+areaLabel(playtestPoint.area)+' ('+playtestPoint.x+', '+playtestPoint.y+')':'Pick a spawn tile on the map.';
+  el('mePlaytestStart').disabled=!playtestPoint;
+ }
+ function pickPlaytestPoint(x,y){
+  const p=strokeTarget(area,x,y);if(!p)return status('Choose a spawn within a map section.');
+  playtestPoint=p;selectTool('pan');syncPlaytest();dirty=true;status('Spawn selected. Start playtest when ready.');
+ }
+ function startPlaytest(){
+  if(!active||!playtestPoint||playtestSuspended||!api.playtest)return;
+  if(!persist())return status('Export your map edits before playtesting; local storage is unavailable.');
+  cancelStroke();cancelRegionDrag();cancelTransfer();dismissContext();pointers.clear();drag=null;spacePan=false;
+  const result=api.playtest(playtestPoint,{swim:el('mePlaytestSwim').checked,heal:el('mePlaytestHeal').checked});
+  if(!result?.ok){dirty=true;status(result?.reason||'Unable to start playtest.');return}
+  playtestSuspended=true;active=false;root.remove();
+ }
+ function resumePlaytest(){
+  if(!playtestSuspended||!root)return false;
+  playtestSuspended=false;active=true;document.body.append(root);pointers.clear();drag=null;spacePan=false;hoverPoint=null;
+  overviewCache=null;overviewSignature='';regionCache=null;routeResult=null;dirty=true;resize();sync();canvas.focus({preventScroll:true});
+  status('Playtest ended. Adventure changes discarded; map edits retained.');return true;
+ }
+ function setupPlaytest(){
+  if(!api.playtest)return;
+  const panel=document.createElement('details');panel.id='mePlaytestPanel';panel.className='meRegionPanel';
+  panel.innerHTML='<summary>Integrated playtest</summary><small>Test the actual game from a chosen tile. Your current adventure is copied into memory; captures, battles, inventory, story progress and travel during testing will be discarded.</small><button id="mePlaytestPick" type="button">Pick spawn tile</button><small id="mePlaytestPoint"></small><label><input id="mePlaytestHeal" type="checkbox" checked> Heal existing party for this test</label><label><input id="mePlaytestSwim" type="checkbox"> Loan a Saddle and Water-type Critter if needed</label><small>Story gates still use your adventure progression. Use Return to editor or F9 even during battle. Reloading discards the test.</small><button id="mePlaytestStart" type="button">Start playtest</button>';
+  el('meSidebar').insertBefore(panel,el('meSidebar').querySelector('.meLayerPanel'));
+  el('mePlaytestPick').onclick=()=>{selectTool('playtest');status('Click an unoccupied spawn tile.')};
+  el('mePlaytestStart').onclick=startPlaytest;
+  const quick=document.createElement('button');quick.type='button';quick.textContent='Playtest';quick.onclick=()=>{panel.open=true;panel.scrollIntoView({block:'nearest'});selectTool('playtest');status('Click a spawn tile, then Start playtest.')};root.querySelector('.meHeader').insertBefore(quick,el('meExit'));
+  syncPlaytest();
+ }
+ function drawPlaytestPoint(){
+  const p=playtestPoint;if(!p||area!==WORLD&&area!==p.area||area===WORLD&&!api.isOutdoor(p.area))return;
+  const o=area===WORLD?api.origin(p.area):{x:0,y:0},z=camera.z,x=(o.x+p.x+.5-camera.x)*z,y=(o.y+p.y+.5-camera.y)*z,r=Math.max(5,Math.min(14,z*.4));
+  ctx.save();ctx.fillStyle='#eac975';ctx.strokeStyle='#1c3029';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle='#1c3029';ctx.font='bold 10px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('P',x,y);ctx.restore();
+ }
  function drawRegionOverlay(){
   drawSceneryOverlay();drawTransferOverlay();drawElevationPreview();drawAreaPreview();
   const r=regionDrag?regionBounds(regionDrag.start,regionDrag.end):region;if(!r||r.view!==area)return;
@@ -2050,17 +2093,17 @@ window.createCrittersMapEditor=function(api){
    for(let x=(Math.ceil(camera.x)-camera.x)*z;x<canvas.width;x+=z){ctx.moveTo(x,0);ctx.lineTo(x,canvas.height)}
    for(let y=(Math.ceil(camera.y)-camera.y)*z;y<canvas.height;y+=z){ctx.moveTo(0,y);ctx.lineTo(canvas.width,y)}ctx.stroke()}
   if(moveFrom){const o=area===WORLD?api.origin(moveFrom.area):{x:0,y:0};ctx.strokeStyle='#fce16d';ctx.lineWidth=3;ctx.strokeRect((o.x+moveFrom.x-camera.x)*z,(o.y+moveFrom.y-camera.y)*z,moveFrom.w*z,moveFrom.h*z)}
-  if(stroke){const z=camera.z;ctx.save();ctx.globalAlpha=.48;for(const p of stroke.points.values()){const px=(p.x-camera.x)*z,py=(p.y-camera.y)*z;if(px+p.w*z<0||py+p.h*z<0||px>canvas.width||py>canvas.height)continue;ctx.fillStyle=stroke.art?'#79e9b1':api.tileColor(p.value)||'#79e9b1';ctx.fillRect(px,py,p.w*z,p.h*z);if(z>=8){ctx.strokeStyle='#a7ffd0';ctx.lineWidth=1;ctx.strokeRect(px+.5,py+.5,Math.max(0,p.w*z-1),Math.max(0,p.h*z-1))}}ctx.restore()}else drawPlacementPreview();drawRegionOverlay();drawLinearOverlay();drawRouteOverlay();ctx.restore();
+  if(stroke){const z=camera.z;ctx.save();ctx.globalAlpha=.48;for(const p of stroke.points.values()){const px=(p.x-camera.x)*z,py=(p.y-camera.y)*z;if(px+p.w*z<0||py+p.h*z<0||px>canvas.width||py>canvas.height)continue;ctx.fillStyle=stroke.art?'#79e9b1':api.tileColor(p.value)||'#79e9b1';ctx.fillRect(px,py,p.w*z,p.h*z);if(z>=8){ctx.strokeStyle='#a7ffd0';ctx.lineWidth=1;ctx.strokeRect(px+.5,py+.5,Math.max(0,p.w*z-1),Math.max(0,p.h*z-1))}}ctx.restore()}else drawPlacementPreview();drawRegionOverlay();drawLinearOverlay();drawRouteOverlay();drawPlaytestPoint();ctx.restore();
  }
  function tick(now){if(!active||!root)return;if(!el('meBrowser').hidden){if(now-lastPreview>=70){lastPreview=now;for(const p of previewImages){const a=p.a,step=Math.floor(now/a.ms),i=window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches?0:a.kind==='door'||a.kind==='open'?[0,0,1,2,3,3,2,1][step%8]:step%a.frames.length;if(i!==p.index){p.index=i;p.img.src=a.frames[i]}}}if(!desktopMode)return}resize();if(!dirty&&now-lastDraw<(camera.z>=8?48:140))return;lastDraw=now;dirty=false;
   try{api.render(area,canvas,camera);drawOverlay()}catch(e){status('Preview unavailable: '+e.message);console.warn('Map preview',e);dirty=false}
   tickOverview(now);
  }
  function enter(){
-  if(active||!api.canEnter())return false;
+  if(active||playtestSuspended||!api.canEnter())return false;
   session=api.begin();if(!session)return false;navBack=[];navForward=[];overviewCache=null;overviewSignature='';overviewLast=-Infinity;overviewDrag=null;navFilter='';active=true;area=api.isOutdoor(session.area)?WORLD:session.area;camera={x:0,y:0,z:32};tool='pan';selected=null;moveFrom=null;category='All';page=0;filter='';placeType='decoration';variantItems=[];cancelStroke();cancelRegionDrag();cancelTransfer();clipboard=null;region=null;regionCache=null;pointers.clear();drag=null;
   try{buildUI();el('meArea').value=area;resize();const o=area===WORLD?api.origin(session.area):{x:0,y:0};camera.x=o.x+session.x+.5-canvas.width/camera.z/2;camera.y=o.y+session.y+.5-canvas.height/camera.z/2;clampCamera();renderLibrary();sync();canvas.focus({preventScroll:true});status(loadError||(desktopMode?'Edits save locally. Middle mouse or Space+drag to pan; right-click for actions. Shortcuts in toolbar.':'Edits save locally. Drag to pan, pinch/scroll to zoom.'));dirty=true;return true}catch(e){exit();console.error(e);return false}
  }
- function exit(){if(!active)return;routeStart=null;routeEnd=null;routeResult=null;animationTarget=null;placementAnimationRule=null;cancelElevation();cancelLinear();cancelScenery();sceneryImages.clear();cancelStroke();cancelRegionDrag();cancelTransfer();clipboard=null;region=null;regionCache=null;persist();active=false;overviewCache=null;overviewDrag=null;inputCleanup?.();desktopCleanup?.();root?.remove();root=null;canvas=null;ctx=null;previewImages=[];pointers.clear();drag=null;moveFrom=null;api.end(session);session=null}
+ function exit(){if(!active)return;playtestPoint=null;routeStart=null;routeEnd=null;routeResult=null;animationTarget=null;placementAnimationRule=null;cancelElevation();cancelLinear();cancelScenery();sceneryImages.clear();cancelStroke();cancelRegionDrag();cancelTransfer();clipboard=null;region=null;regionCache=null;persist();active=false;overviewCache=null;overviewDrag=null;inputCleanup?.();desktopCleanup?.();root?.remove();root=null;canvas=null;ctx=null;previewImages=[];pointers.clear();drag=null;moveFrom=null;api.end(session);session=null}
  return apiEditor;
 };
