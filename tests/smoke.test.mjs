@@ -2990,3 +2990,34 @@ test('v2.35 blank land fills vacant sectors without moving authored map origins'
  assert.equal(info.count,12);assert.equal(info.existing,30);assert.ok(info.size.w>0&&info.size.h>0);assert.ok(info.anchor);
  assert.match(game,/Array\(w\)\.fill\(T\.void\)/);assert.match(game,/editorLandAnchor\(from\)!==editorLandAnchor\(q\.area\)/);
 });
+
+
+test('v2.36 animated asset presets have stable IDs and existing frames',()=>{
+ const manifest=readFileSync(new URL('../data/map-editor-assets.js',import.meta.url),'utf8'),context={window:{}};
+ vm.runInNewContext(manifest,context);
+ const defs=context.window.CRITTERS_EDITOR_ANIMATIONS,paths=new Set(context.window.CRITTERS_EDITOR_ASSETS);
+ assert.ok(defs.length>=100);assert.equal(new Set(defs.map(a=>a.id)).size,defs.length);
+ for(const a of defs){assert.ok(a.frames.length);for(const path of a.frames){assert.ok(paths.has(path));assert.ok(readFileSync(new URL('../'+path,import.meta.url)).length>0,path)}}
+ for(const kind of ['sway','water','loop','door','open'])assert.ok(defs.some(a=>a.kind===kind));
+ const code=game.slice(game.indexOf('function editorAnimationFrame('),game.indexOf('function editorToggleAnimation('));
+ const c={};vm.createContext(c);vm.runInContext(code,c);
+ const frame=(a,now,preview,opened,transition,reduce)=>{c.a=a;c.now=now;c.preview=preview;c.opened=opened;c.transition=transition;c.reduce=reduce;return vm.runInContext('editorAnimationFrame(a,now,0,preview,opened,transition,reduce)',c)};
+ const door=defs.find(a=>a.kind==='door'),loop=defs.find(a=>a.kind==='loop');
+ assert.equal(frame(door,0,false,false,null,false),0);assert.equal(frame(door,0,false,true,null,false),3);
+ assert.equal(frame(door,door.ms*2,false,true,{start:0,open:true},false),2);
+ assert.equal(frame(door,door.ms*2,false,false,{start:0,open:false},false),1);
+ assert.equal(frame(door,door.ms*4,true,false,null,false),3);
+ assert.equal(frame(loop,loop.ms*2,false,false,null,false),2);
+ assert.equal(frame(loop,loop.ms*2,false,false,null,true),0);
+ assert.match(game,/drawAtmosphericMotion\(ox,oy,vw,vh,performance\.now\(\)\)/);
+});
+test('v2.36 animation selection is persisted and untrusted IDs are rejected',()=>{
+ const editor=readFileSync(new URL('../map-editor.js',import.meta.url),'utf8'),manifest=readFileSync(new URL('../data/map-editor-assets.js',import.meta.url),'utf8');
+ const context={window:{},localStorage:{getItem:()=>null}};vm.runInNewContext(manifest,context);
+ const a=context.window.CRITTERS_EDITOR_ANIMATIONS.find(a=>a.kind==='door');
+ const base={id:'editor-a',type:'sign',art:a.frames[0],x:2,y:2,w:1,h:1,text:''};
+ context.localStorage.getItem=()=>JSON.stringify({version:1,areas:{town:{added:[{...base,animation:a.id},{...base,id:'editor-b',animation:'bogus'}]}}});
+ vm.runInNewContext(editor,context);
+ const e=context.window.createCrittersMapEditor({tileTypes:{grass:0},artPath:s=>s,areas:()=>[{id:'town'}],size:()=>({w:20,h:20})});
+ assert.equal(e.added('town')[0].animation,a.id);assert.equal(e.added('town')[1].animation,undefined);
+});
