@@ -3458,7 +3458,7 @@ function elevationStepAllowed(from,to,d){
  if(highTo&&terrainIsStairs(from))return d===ELEVATION_DIRECTIONS[from-17];
  return false;
 }
-function elevationHopAllowed(from,landing){return landing!==T.raisedGrass&&(from===T.raisedGrass||!terrainIsStairs(from));}
+function elevationHopAllowed(from,landing){return landing!==T.raisedGrass;}
 function elevationDirection(dx,dy){return dx===0&&dy===-1?'up':dx===1&&dy===0?'right':dx===0&&dy===1?'down':dx===-1&&dy===0?'left':null;}
 function terrainArtPath(t){
  if(t===T.void)return 'assets/editor-terrain/void.svg';
