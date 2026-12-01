@@ -1758,7 +1758,7 @@ function swimmableWater(area,t){return t===T.water&&!!(OUTDOOR_GRID[area]||edito
 function playerWaterPassable(area,t,state=s){return swimmableWater(area,t)&&canSwim(state)}
 function swimmingNow(){return !!s&&playerWaterPassable(s.area,tiles?.[s.y]?.[s.x])}
  function drawPlayerTravel(x,y,frame){if(!swimmingNow())return sprite(s.gender,x,y,s.face,frame,1.25);const p=waterMount(),bob=Math.sin(performance.now()/180)*1.7,base=y+bob;ctx.save();ctx.strokeStyle='rgba(212,245,250,.78)';ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(x,base-2,19,5,0,0,Math.PI*2);ctx.stroke();const im=pastureImage(p);if(im){const k=35/Math.max(im.naturalWidth,im.naturalHeight),w=im.naturalWidth*k,h=im.naturalHeight*k;ctx.drawImage(im,x-w/2,base-h+3,w,h)}else{ctx.fillStyle='#387f9b';ctx.beginPath();ctx.ellipse(x,base-7,15,9,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#86c8d7';ctx.beginPath();ctx.ellipse(x,base-9,10,5,0,0,Math.PI*2);ctx.fill()}ctx.fillStyle='#8c6749';ctx.fillRect(x-6,base-15,12,4);ctx.restore();sprite(s.gender,x,base-14,s.face,0,1.05)}
-function purchaseSaddle(state=s){if(!state||ownsSaddle(state)||state.money<SADDLE_PRICE)return false;state.inventory=state.inventory||{};state.money-=SADDLE_PRICE;state.inventory[SADDLE_NAME]=1;return true}
+function purchaseSaddle(state=s){if(!state||ownsSaddle(state)||!Number.isFinite(state.money)||state.money<SADDLE_PRICE)return false;state.inventory=state.inventory||{};state.money-=SADDLE_PRICE;state.inventory[SADDLE_NAME]=1;return true}
 function solidAt(x,y,player=false){
  if(x<0||y<0||x>=W||y>=H)return true;
  if(editorPlacedAt(s.area,x,y,true))return true;
@@ -11105,13 +11105,12 @@ function editorPlacedLayer(o){return o.type==='npc'?'npcs':['sign','chest'].incl
 function legacyEncounterTile(area,t){
  return (['route1','route2','route3','forest','cave','grotto','cavern'].includes(area)&&[T.tall,T.rice,T.stone].includes(t))||(area==='garden'&&t===T.flower)||!!(REGIONAL_EXPANSION[area]&&WILD_AREA_BALANCE[area]&&t===T.tall);
 }
+const aquaticPoolCache=new Map();let aquaticPoolStamp='';
 function aquaticPool(area){
- const parent=SECRET_AREAS[area]?.parent||editorLandAnchor(area)||area;
+ const stamp=speciesRegistry.size+':'+(s?.badges||0);if(stamp!==aquaticPoolStamp){aquaticPoolCache.clear();aquaticPoolStamp=stamp}
+ const parent=SECRET_AREAS[area]?.parent||editorLandAnchor(area)||area;if(aquaticPoolCache.has(parent))return aquaticPoolCache.get(parent);
  const eligible=id=>Object.hasOwn(WILD_AREA_BALANCE,id)&&[...speciesRegistry.values()].some(sp=>sp.types?.includes('Water')&&![DRAGON_LEGEND.speciesId,PRIMORDIAL_LEGEND.speciesId,BEAST_LEGEND.speciesId].includes(sp.speciesId)&&effectiveWildHabitat(sp,id));
- if(eligible(parent))return parent;
- // Early lakes use an early-game Water population rather than coastal levels.
- for(const id of ['route1','route2','coastRoute','marshRoute'])if(eligible(id))return id;
- return 'route1';
+ const pool=eligible(parent)?parent:['route1','route2','coastRoute','marshRoute'].find(eligible)||'route1';aquaticPoolCache.set(parent,pool);return pool;
 }
 function wildZoneAt(area,x,y,t){
  const rule=mapEditor?.encounterAt?.(area,x,y),parent=SECRET_AREAS[area]?.parent||area,aquatic=swimmableWater(area,t);
