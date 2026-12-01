@@ -10,7 +10,7 @@ window.createCrittersMapEditor=function(api){
  const blank=()=>({version:1,areas:{}});
  const clone=x=>JSON.parse(JSON.stringify(x));
  const isInt=(n,lo,hi)=>Number.isInteger(n)&&n>=lo&&n<=hi;
- const areaNames=new Set(api.areas().map(a=>a.id));
+ const WORLD='@world',areaNames=new Set(api.areas().map(a=>a.id).filter(id=>id!==WORLD));
  function sanitize(raw){
   if(!raw||raw.version!==1||!raw.areas||typeof raw.areas!=='object'||Array.isArray(raw.areas))throw Error('Unsupported map patch file.');
   const out=blank();
@@ -44,7 +44,7 @@ window.createCrittersMapEditor=function(api){
  function hasEdits(id){const p=data.areas[id];return !!p&&(Object.keys(p.tiles).length||Object.keys(p.native).length||p.added.length)}
  function nativeChange(id,ref){return areaPatch(id).native[ref]||null}
  function added(id){return areaPatch(id).added}
- function patchList(id,items,refOf){return items.flatMap((o,i)=>{const ref=refOf(o,i),p=nativeChange(id,ref);if(p?.deleted)return [];return [{...o,...(p?.x!==undefined?{x:p.x,y:p.y}:{}),...(p?.art?{art:p.art,name:p.art,editorArt:p.art}:{}),editorRef:ref}]})}
+ function patchList(id,items,refOf){const changes=data.areas[id]?.native;if(!changes||!Object.keys(changes).length)return items;return items.flatMap((o,i)=>{const ref=refOf(o,i),p=changes[ref];if(p?.deleted)return [];return [{...o,...(p?.x!==undefined?{x:p.x,y:p.y}:{}),...(p?.art?{art:p.art,name:p.art,editorArt:p.art}:{}),editorRef:ref}]})}
  function applyTilePatch(id,tiles){for(const [k,v] of Object.entries(areaPatch(id).tiles)){const [x,y]=k.split(',').map(Number);if(tiles[y]&&x<tiles[y].length)tiles[y][x]=v}}
  function el(id){return root?.querySelector('#'+id)}
  function status(text){if(root)el('meStatus').textContent=text}
@@ -64,7 +64,7 @@ window.createCrittersMapEditor=function(api){
   el('meSelected').textContent=selected?'Selected: '+selected.label:'No asset selected';
   el('meUndo').disabled=!undo.length;el('meRedo').disabled=!redo.length;
   el('meZoomText').textContent=Math.round(camera.z)+' px/tile';
-  el('meAreaName').textContent=area+' · '+api.size(area).w+' × '+api.size(area).h;
+  el('meAreaName').textContent=(area===WORLD?'Entire overworld':area)+' · '+api.size(area).w+' × '+api.size(area).h;
  }
  function renderLibrary(){
   const source=category==='Tiles'?tileItems:category==='All'?[...tileItems,...artItems]:artItems.filter(p=>p.category===category);
@@ -82,7 +82,7 @@ window.createCrittersMapEditor=function(api){
   el('mePage').textContent=(page+1)+' / '+pages+' · '+entries.length;el('mePrev').disabled=page===0;el('meNext').disabled=page>=pages-1;
  }
  function buildUI(){
-  root=document.createElement('section');root.id='crittersMapEditor';root.setAttribute('aria-label','Temporary map editor');root.innerHTML='<header class="meHeader"><strong>MAP EDITOR <small>DEV</small></strong><select id="meArea" aria-label="Map area"></select><button id="meUndo">Undo</button><button id="meRedo">Redo</button><button id="meExport">Export JSON</button><button id="meImport">Import</button><input id="meFile" type="file" accept=".json,application/json" hidden><button id="meExit" class="meExit">Exit editor</button></header><div class="meBody"><div class="meView"><canvas id="meCanvas" aria-label="Editable map"></canvas><div class="meMapControls"><button id="meMinus" aria-label="Zoom out">−</button><span id="meZoomText"></span><button id="mePlus" aria-label="Zoom in">+</button><button id="meFit">Fit</button><label><input id="meGrid" type="checkbox" checked> Grid</label><button id="meLibraryToggle">Assets</button></div><div class="meCoords" id="meCoords"></div></div><aside class="meSidebar" id="meSidebar"><div class="meTools"><button data-me-tool="pan">Pan</button><button data-me-tool="place">Place</button><button data-me-tool="delete">Delete</button><button data-me-tool="move">Move</button><button data-me-tool="swap">Swap</button><button data-me-tool="pick">Pick</button></div><div class="meSelected"><span id="meSelected"></span><button id="meClear">Clear</button></div><div class="meOptions"><label>Place as <select id="meType"><option value="decoration">Scenery (walkable)</option><option value="solid">Solid object</option><option value="sign">Interactable / sign</option><option value="chest">Supply chest (Potion)</option><option value="npc">NPC (dialogue)</option></select></label><label>Size <input id="meW" type="number" value="1" min="1" max="16" aria-label="Width in tiles"> × <input id="meH" type="number" value="1" min="1" max="16" aria-label="Height in tiles"></label><label>Dialogue <input id="meText" maxlength="400" placeholder="Optional interaction text"></label></div><div class="meFilters"><input id="meSearch" placeholder="Search all assets" aria-label="Search asset library"><select id="meCategory" aria-label="Asset category"></select></div><div class="mePager"><button id="mePrev">‹</button><span id="mePage"></span><button id="meNext">›</button></div><div class="meLibrary" id="meLibrary"></div></aside></div><footer><span id="meAreaName"></span><span id="meStatus" role="status"></span><button id="meReset">Reset area</button></footer>';
+  root=document.createElement('section');root.id='crittersMapEditor';root.setAttribute('aria-label','Temporary map editor');root.innerHTML='<header class="meHeader"><strong>MAP EDITOR <small>DEV</small></strong><select id="meArea" aria-label="Map area"></select><button id="meUndo">Undo</button><button id="meRedo">Redo</button><button id="meExport">Export JSON</button><button id="meImport">Import</button><input id="meFile" type="file" accept=".json,application/json" hidden><button id="meExit" class="meExit">Exit editor</button></header><div class="meBody"><div class="meView"><canvas id="meCanvas" tabindex="0" aria-label="Editable map"></canvas><div class="meMapControls"><button id="meMinus" aria-label="Zoom out">−</button><span id="meZoomText"></span><button id="mePlus" aria-label="Zoom in">+</button><button id="meFit">Fit</button><label><input id="meGrid" type="checkbox" checked> Grid</label><button id="meLibraryToggle">Assets</button></div><div class="meCoords" id="meCoords"></div></div><aside class="meSidebar" id="meSidebar"><div class="meTools"><button data-me-tool="pan">Pan</button><button data-me-tool="place">Place</button><button data-me-tool="delete">Delete</button><button data-me-tool="move">Move</button><button data-me-tool="swap">Swap</button><button data-me-tool="pick">Pick</button></div><div class="meSelected"><span id="meSelected"></span><button id="meClear">Clear</button></div><div class="meOptions"><label>Place as <select id="meType"><option value="decoration">Scenery (walkable)</option><option value="solid">Solid object</option><option value="sign">Interactable / sign</option><option value="chest">Supply chest (Potion)</option><option value="npc">NPC (dialogue)</option></select></label><label>Size <input id="meW" type="number" value="1" min="1" max="16" aria-label="Width in tiles"> × <input id="meH" type="number" value="1" min="1" max="16" aria-label="Height in tiles"></label><label>Dialogue <input id="meText" maxlength="400" placeholder="Optional interaction text"></label></div><div class="meFilters"><input id="meSearch" placeholder="Search all assets" aria-label="Search asset library"><select id="meCategory" aria-label="Asset category"></select></div><div class="mePager"><button id="mePrev">‹</button><span id="mePage"></span><button id="meNext">›</button></div><div class="meLibrary" id="meLibrary"></div></aside></div><footer><span id="meAreaName"></span><span id="meStatus" role="status"></span><button id="meReset">Reset area</button></footer>';
   document.body.append(root);canvas=el('meCanvas');ctx=canvas.getContext('2d');
   for(const a of api.areas()){const opt=document.createElement('option');opt.value=a.id;opt.textContent=a.label;el('meArea').append(opt)}
   for(const c of ['All','Tiles',...new Set(artItems.map(o=>o.category))]){const opt=document.createElement('option');opt.value=c;opt.textContent=c;el('meCategory').append(opt)}
@@ -93,7 +93,7 @@ window.createCrittersMapEditor=function(api){
   el('meExport').onclick=()=>{const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='critters-map-edits.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);status('Exported all map edits. Keep this file to integrate the changes permanently.')};
   el('meImport').onclick=()=>el('meFile').click();
   el('meFile').onchange=async()=>{const file=el('meFile').files[0];if(!file)return;try{if(file.size>8*1024*1024)throw Error('File exceeds 8 MB.');const incoming=sanitize(JSON.parse(await file.text()));if(!active)return;if(!confirm('Replace your current local map edits with this file?'))return;change(()=>{data=incoming},'Map edits imported.')}catch(e){status('Import failed: '+e.message)}finally{if(active)el('meFile').value=''}};
-  el('meReset').onclick=()=>{if(confirm('Reset all edits for '+area+'? Other areas will be kept.'))change(()=>{delete data.areas[area]},'Area reset to original map.')};
+  el('meReset').onclick=()=>{if(area===WORLD)return status('Choose a specific area to reset.');if(confirm('Reset all edits for '+area+'? Other areas will be kept.'))change(()=>{delete data.areas[area]},'Area reset to original map.')};
   el('meType').onchange=()=>{placeType=el('meType').value;dirty=true};
   el('meSearch').oninput=()=>{filter=el('meSearch').value;page=0;renderLibrary()};
   el('meCategory').onchange=()=>{category=el('meCategory').value;page=0;renderLibrary()};
@@ -111,11 +111,11 @@ window.createCrittersMapEditor=function(api){
   const clamp=(v,n,view)=>view>=n?(n-view)/2:Math.max(-2,Math.min(n-view+2,v));
   camera.x=clamp(camera.x,w,vw);camera.y=clamp(camera.y,h,vh);
  }
- function fit(all){resize();const {w,h}=api.size(area);camera.z=all?Math.max(3,Math.min(96,Math.min(canvas.width/w,canvas.height/h))):32;camera.x=(w-canvas.width/camera.z)/2;camera.y=(h-canvas.height/camera.z)/2;clampCamera();dirty=true;sync()}
- function zoomAt(factor,x,y){const wx=camera.x+x/camera.z,wy=camera.y+y/camera.z;camera.z=Math.max(3,Math.min(96,camera.z*factor));camera.x=wx-x/camera.z;camera.y=wy-y/camera.z;clampCamera();dirty=true;sync()}
+ function fit(all){resize();const {w,h}=api.size(area);camera.z=all?Math.max(.25,Math.min(96,Math.min(canvas.width/w,canvas.height/h))):32;camera.x=(w-canvas.width/camera.z)/2;camera.y=(h-canvas.height/camera.z)/2;clampCamera();dirty=true;sync()}
+ function zoomAt(factor,x,y){const wx=camera.x+x/camera.z,wy=camera.y+y/camera.z;camera.z=Math.max(.25,Math.min(96,camera.z*factor));camera.x=wx-x/camera.z;camera.y=wy-y/camera.z;clampCamera();dirty=true;sync()}
  function screenPoint(e){const r=canvas.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top}}
  function cell(p){return {x:Math.floor(camera.x+p.x/camera.z),y:Math.floor(camera.y+p.y/camera.z)}}
- function onDown(e){if(e.button!==undefined&&e.button!==0)return;e.preventDefault();canvas.setPointerCapture(e.pointerId);const p=screenPoint(e);pointers.set(e.pointerId,p);if(pointers.size===1)drag={start:p,last:p,moved:false};else if(drag)drag.moved=true}
+ function onDown(e){if(e.button!==undefined&&e.button!==0)return;e.preventDefault();canvas.focus({preventScroll:true});canvas.setPointerCapture(e.pointerId);const p=screenPoint(e);pointers.set(e.pointerId,p);if(pointers.size===1)drag={start:p,last:p,moved:false};else if(drag)drag.moved=true}
  function onMove(e){const p=screenPoint(e);if(!pointers.has(e.pointerId)){const c=cell(p);el('meCoords').textContent=c.x+', '+c.y;return}
   const before=pointers.get(e.pointerId);if(pointers.size===2){const other=[...pointers.entries()].find(([id])=>id!==e.pointerId)[1];const d0=Math.hypot(before.x-other.x,before.y-other.y),d1=Math.hypot(p.x-other.x,p.y-other.y);if(d0>4)zoomAt(d1/d0,(p.x+other.x)/2,(p.y+other.y)/2);if(drag)drag.moved=true}
   else if(pointers.size===1&&drag){if(Math.hypot(p.x-drag.start.x,p.y-drag.start.y)>5)drag.moved=true;if(drag.moved){camera.x-=(p.x-before.x)/camera.z;camera.y-=(p.y-before.y)/camera.z;clampCamera();dirty=true}}
@@ -137,6 +137,11 @@ window.createCrittersMapEditor=function(api){
   change(()=>areaPatch(area,true).added.push({id,type:placeType,art:selected.art,x,y,w,h,text,reward:placeType==='chest'?'Potion':null}),'Asset placed. Tap again to place another.');
  }
  function tap({x,y}){
+  if(area!==WORLD)return tapLocal({x,y});
+  const target=api.resolve(x,y);if(!target)return status('There is no editable map section here.');
+  area=target.area;try{return tapLocal({x:target.x,y:target.y})}finally{area=WORLD;sync()}
+ }
+ function tapLocal({x,y}){
   if(tool==='pan'||!within(x,y,1,1))return;
   try{
    const snapshot=api.snapshot(area),o=getTarget(x,y,snapshot);
@@ -160,8 +165,9 @@ window.createCrittersMapEditor=function(api){
     return change(()=>setNative(o,{art:selected.art}),'Appearance replaced; existing interaction retained.');
    }
    if(tool==='move'){
-    if(!moveFrom){if(o.locked)return status('Structural building: only its appearance can be replaced.');moveFrom={...o};dirty=true;return status('Selected '+o.label+'. Tap its destination.')}
+    if(!moveFrom){if(o.locked)return status('Structural building: only its appearance can be replaced.');moveFrom={...o,area};dirty=true;return status('Selected '+o.label+'. Tap its destination.')}
     const from=moveFrom;moveFrom=null;
+    if(from.area!==area){dirty=true;return status('Move within the same map section; place a new copy to transfer between sections.');}
     if(!safe(x,y,from.w,from.h,from.kind==='tile'?api.solidTile(from.value):from.solid!==false)){dirty=true;return status('Destination is outside the area or protected.')}
     if(from.kind==='tile')return change(()=>{setTile(from.x,from.y,o.kind==='tile'?o.value:api.floorTile(area));setTile(x,y,from.value)},'Tile moved; destination terrain exchanged.');
     if(from.kind==='added')return change(()=>setAdded(from,{x,y}),'Asset moved.');
@@ -174,7 +180,7 @@ window.createCrittersMapEditor=function(api){
   if(el('meGrid').checked&&z>=10){ctx.strokeStyle='#ffffff30';ctx.lineWidth=1;ctx.beginPath();
    for(let x=(Math.ceil(camera.x)-camera.x)*z;x<canvas.width;x+=z){ctx.moveTo(x,0);ctx.lineTo(x,canvas.height)}
    for(let y=(Math.ceil(camera.y)-camera.y)*z;y<canvas.height;y+=z){ctx.moveTo(0,y);ctx.lineTo(canvas.width,y)}ctx.stroke()}
-  if(moveFrom){ctx.strokeStyle='#fce16d';ctx.lineWidth=3;ctx.strokeRect((moveFrom.x-camera.x)*z,(moveFrom.y-camera.y)*z,moveFrom.w*z,moveFrom.h*z)}
+  if(moveFrom){const o=area===WORLD?api.origin(moveFrom.area):{x:0,y:0};ctx.strokeStyle='#fce16d';ctx.lineWidth=3;ctx.strokeRect((o.x+moveFrom.x-camera.x)*z,(o.y+moveFrom.y-camera.y)*z,moveFrom.w*z,moveFrom.h*z)}
   ctx.restore();
  }
  function tick(now){if(!active||!root)return;resize();if(!dirty&&now-lastDraw<140)return;lastDraw=now;dirty=false;
@@ -182,8 +188,8 @@ window.createCrittersMapEditor=function(api){
  }
  function enter(){
   if(active||!api.canEnter())return false;
-  session=api.begin();if(!session)return false;active=true;area=session.area;camera={x:0,y:0,z:32};tool='pan';selected=null;moveFrom=null;category='All';page=0;filter='';placeType='decoration';pointers.clear();drag=null;
-  try{buildUI();el('meArea').value=area;resize();camera.x=session.x+.5-canvas.width/camera.z/2;camera.y=session.y+.5-canvas.height/camera.z/2;clampCamera();renderLibrary();sync();status(loadError||'Edits save locally. Drag to pan, pinch/scroll to zoom.');dirty=true;return true}catch(e){exit();console.error(e);return false}
+  session=api.begin();if(!session)return false;active=true;area=api.isOutdoor(session.area)?WORLD:session.area;camera={x:0,y:0,z:32};tool='pan';selected=null;moveFrom=null;category='All';page=0;filter='';placeType='decoration';pointers.clear();drag=null;
+  try{buildUI();el('meArea').value=area;resize();const o=area===WORLD?api.origin(session.area):{x:0,y:0};camera.x=o.x+session.x+.5-canvas.width/camera.z/2;camera.y=o.y+session.y+.5-canvas.height/camera.z/2;clampCamera();renderLibrary();sync();canvas.focus({preventScroll:true});status(loadError||'Edits save locally. Drag to pan, pinch/scroll to zoom.');dirty=true;return true}catch(e){exit();console.error(e);return false}
  }
  function exit(){if(!active)return;persist();active=false;root?.remove();root=null;canvas=null;ctx=null;pointers.clear();drag=null;moveFrom=null;api.end(session);session=null}
  return apiEditor;
