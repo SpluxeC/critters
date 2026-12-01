@@ -7928,13 +7928,13 @@ function fastTravelToCenter(id){
 }
 
 function indexSettings(){
- return '<div class="watchSectionTitle">Game settings · v2.58</div>'
+ return '<div class="watchSectionTitle">Game settings · v2.59</div>'
    +''
   +'<div class="watchToolCard watchSettingsCard"><strong>Save game</strong><p>'+ (playtestSession?'Playtest changes are temporary and cannot overwrite your adventure.':'Save your adventure, party, inventory, and progress.') +'</p><button type="button" class="btn primary" id="settingsSaveGame" '+(playtestSession?'disabled':'')+'>Save Game</button></div>'
   +'<div class="watchToolCard watchSettingsCard"><strong>Controls</strong><p><b>Move:</b> Touch and slide anywhere on the overworld. Hold to keep moving; release to stop.</p><p><b>Double-tap:</b> Interact with the target you are facing, or use the equipped hand item if there is no target.</p><p><b>Interact:</b> Tap a nearby NPC or object to interact. A yellow exclamation point appears when you face an interactable target. Tap anywhere on the screen to advance active dialogue.</p><p><b>Critter Index:</b> Tap the watch to open the Critter Index. Hold it until the arrows appear, then drag to reposition it. It fades out while walking or running.</p><p><b>Keyboard:</b> WASD or arrow keys to move, E / Enter / Space to interact, I for Index, Esc to close menus.</p></div>'
   +'<div class="watchToolCard watchSettingsCard"><strong>Movement speed</strong><p>Choose your preferred overworld movement speed.</p><label>Run / Walk <select id="settingsMovementMode"><option value="run" '+(s.movementMode!=='walk'?'selected':'')+'>Run</option><option value="walk" '+(s.movementMode==='walk'?'selected':'')+'>Walk</option></select></label></div>'
   +'<div class="watchToolCard watchSettingsCard"><strong>Environmental audio</strong><p>Ambient wind and weather sound.</p><label>Volume <input id="ambientVolume" type="range" min="0" max="100" value="'+Math.round(ambientVolume*100)+'"></label></div>'
-  +(mapEditor?'<div class="watchToolCard watchSettingsCard"><strong>Temporary map editor</strong><p>Development only · paint terrain, arrange assets and NPCs, and export your changes.</p><button type="button" class="btn primary" id="settingsMapEditor">'+(playtestSession?'Return to Map Editor':'Open Map Editor')+'</button></div>':'')
+  +(mapEditor?.enter?'<div class="watchToolCard watchSettingsCard"><strong>Temporary map editor</strong><p>Development only · paint terrain, arrange assets and NPCs, and export your changes.</p><button type="button" class="btn primary" id="settingsMapEditor">'+(playtestSession?'Return to Map Editor':'Open Map Editor')+'</button></div>':'')
   +'<div class="watchToolCard watchSettingsCard"><strong>Main menu</strong><p>'+ (playtestSession?'Discard this test and return to the editor.':'Save your progress and return to the title screen.') +'</p><button type="button" class="btn" id="settingsReturnTitle">'+(playtestSession?'Discard & Return to Editor':'Save & Return to Title')+'</button></div>';
 }
 let moveBookType='Water';
@@ -8635,7 +8635,7 @@ function renderIndex(){
   const volume=$('ambientVolume');if(volume)volume.oninput=()=>{ambientVolume=Number(volume.value)/100;try{if(!playtestSession)localStorage.setItem('critters-ambient-volume',String(ambientVolume))}catch{}unlockAmbient()};
   const saveButton=$('settingsSaveGame');
   if(saveButton)saveButton.onclick=()=>{if(save()){indexNotice(playtestSession?'Playtest progress stays in memory only.':'Game saved successfully.');close()}else{close();notifyWorld('Game could not be saved.')}};
-  const editorButton=$('settingsMapEditor');if(editorButton)editorButton.onclick=()=>playtestSession?finishPlaytest():mapEditor?.enter();
+  const editorButton=$('settingsMapEditor');if(editorButton)editorButton.onclick=()=>playtestSession?finishPlaytest():mapEditor?.enter?.();
   const titleButton=$('settingsReturnTitle');
   if(titleButton)titleButton.onclick=()=>{if(playtestSession)return finishPlaytest();if(save()){close();show('title')}else{close();notifyWorld('Game could not be saved. You are still in your adventure.')}};
  }
@@ -11445,13 +11445,26 @@ function editorEnd(session){
  build(true);Object.assign(s,session);if(editorLandSlot(s.area)&&solidAt(s.x,s.y,true))buildEditorLand(false);snapVisual();resetOutdoorCamera();canvasSizeDirty=true;atmospherePreviousFrame=0;lastWorldRender=-Infinity;
  if(OUTDOOR_GRID[s.area])rememberOutdoorChunk(s.area,{tiles,npcs,villageObstacles,route1Blocked,interiorObjects,interiorBlocked,w:W,h:H,constructionKey:s.area==='homestead'?homesteadGeometryKey():null});
 }
-if(typeof window.createCrittersMapEditor==='function'){
- mapEditor=window.createCrittersMapEditor({
+{
+ const mapApi={
   tileTypes:T,tileColor:t=>palette[t],artPath:uploadedArtPath,areas:editorAreas,size:editorAreaSize,resolve:editorResolveWorld,origin:outdoorOrigin,isOutdoor:area=>!!OUTDOOR_GRID[area],floorTile:area=>editorLandSlot(area)?T.void:isInterior(area)?T.wood:T.grass,solidTile:t=>editorSolidTiles.has(t),
   encounterPools:editorEncounterPools,encounterDefaultPool:editorEncounterDefaultPool,encounterWaterPool:aquaticPool,encounterWaterAllowed:area=>swimmableWater(area,T.water),encounterPoolValid:id=>Object.hasOwn(WILD_AREA_BALANCE,id),overviewAreas:editorOverviewAreas,overviewThumbnail:editorOverviewThumbnail,layoutBase:editorBaseLayout,layoutBand:editorLayoutBand,sizeForLayout:editorSizeForLayout,layoutPortal:editorExtensionPortalCell,layoutPlayer:()=>s?{area:s.area,x:s.x,y:s.y}:null,
   protected:editorProtected,canReset:area=>!(editorLandSlot(area)&&s?.area===area),refresh:editorRefresh,snapshot:editorSnapshot,traversal:editorTraversal,worldConnections:editorWorldConnections,render:editorRender,canEnter:()=>!playtestSession&&!!s&&screen==='game'&&!battle&&!doorTransition&&!worldTransitionBusy&&!trainerApproachLocked(),begin:editorBegin,end:editorEnd,playtest:playtestSpawn
- });
- editorRefresh();
+ };
+ if(window.CRITTERS_WORLD_MAP){
+  const codec=window.CRITTERS_WORLD_MAP.createCodec(mapApi);
+  if(window.CRITTERS_ENABLE_MAP_EDITOR!==false&&typeof window.createCrittersMapEditor==='function'){
+   try{mapEditor=window.createCrittersMapEditor(mapApi)}catch(e){console.error('Map editor initialization failed; using published map.',e)}
+  }
+  if(!mapEditor){
+   let patch=codec.blank();
+   try{patch=codec.published().patch}catch(e){console.error('Published map rejected; original authored map loaded.',e)}
+   mapEditor=window.CRITTERS_WORLD_MAP.reader(()=>patch);
+  }
+ }else if(typeof window.createCrittersMapEditor==='function'&&window.CRITTERS_ENABLE_MAP_EDITOR!==false){
+  try{mapEditor=window.createCrittersMapEditor(mapApi)}catch(e){console.error('Map data module unavailable.',e)}
+ }
+ if(mapEditor)editorRefresh();
 }
 // --- End temporary editor bridge ---
 
