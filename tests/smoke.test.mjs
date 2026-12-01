@@ -530,7 +530,7 @@ test('v82 outer route graph has two loops and a cave fade',()=>{
  assert.match(game,/region\('cave',17,23/);
  assert.match(game,/\['forest',15,18\]/);
  assert.match(game,/\['garden',12,14\]/);
- assert.match(game,/regionMapArt" src="assets\/region-map-expanded.svg\?v=1"/);
+ assert.match(game,/id="regionAtlasCanvas"/);
 });
 
 test('v83 region sections have distinct dimensions, asymmetric borders, area HUD and longer fade',()=>{
@@ -2932,4 +2932,15 @@ test('v2.32 extended route discoveries are reachable on optional trails',()=>{
   const result=vm.runInContext(`(()=>{const area=site.area,old=legacyOutdoorSize(area);W=old.w;H=old.h;tiles=Array.from({length:H},()=>Array(W).fill(T.tree));for(let x=1;x<W;x++)tiles[13][x]=T.path;expandPlayableOutdoor(area);const seen=new Set(['1,13']),q=[[1,13]];for(let i=0;i<q.length;i++){const [x,y]=q[i];for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const xx=x+dx,yy=y+dy,k=xx+','+yy;if(tiles[yy]?.[xx]===T.path&&!seen.has(k)){seen.add(k);q.push([xx,yy]);}}}return site.x>=old.w&&seen.has(site.x+','+site.y)})()`,sandbox);
   assert.equal(result,true,site.area+' landmark is not connected');
  }
+});
+
+
+test('v2.33 atlas uses exact tile coordinates and scaled area footprints',()=>{
+ const ctx=extract('const REGIONAL_EXPANSION=','const outdoorChunks=',{TOWN_ROOMS:{}});
+ const start=game.indexOf('const ATLAS_PADDING='),end=game.indexOf('for(const p of REGION_MAP_PLACES)Object.assign',start);
+ vm.runInContext(game.slice(start,end),ctx);
+ const data=vm.runInContext(`(()=>{const b=atlasBounds(),a=atlasPoint('route1',0,0),z=atlasPoint('route1',outdoorSize('route1').w,0),next=atlasPoint('town',0,0),c=atlasPlacePoint('cave');return {b,a,z,next,c,areas:Object.keys(OUTDOOR_GRID).length}})()`,ctx);
+ assert.equal(data.areas,30);assert.ok(Math.abs(data.z.x-data.next.x)<1e-10);assert.ok(data.a.x<data.z.x);assert.ok(data.c.y>0);assert.ok(data.c.y<data.a.y);
+ assert.match(game,/outdoorChunk\(area\)/);assert.match(game,/chunk\.tiles\[y\]\[x\]/);assert.match(game,/if\(s\.discoveredAreas\[area\]\)/);assert.match(game,/atlasPoint\(state\.area,state\.x\+\.5,state\.y\+\.5\)/);
+ assert.match(game,/id="atlasLocate"/);assert.match(game,/id="atlasZoomIn"/);assert.match(game,/id="regionMapConfirm"/);
 });
