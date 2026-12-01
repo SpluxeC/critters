@@ -6489,13 +6489,14 @@ function move(d,sliding=false){
  
  const exploration=explorationSiteAt(s.area,s.x,s.y);
  if(exploration&&discoverExplorationSite(exploration))return;
- if((['route1','route2','route3','forest','cave','grotto','cavern'].includes(s.area)&&[T.tall,T.rice,T.stone].includes(t)||s.area==='garden'&&t===T.flower||REGIONAL_EXPANSION[s.area]&&WILD_AREA_BALANCE[s.area]&&t===T.tall)&&s.introComplete){
- const first=s.area==='route1'&&!s.earlyJourney?.firstEncounter;
+ const zone=wildZoneAt(s.area,s.x,s.y,t);
+ if(zone&&s.introComplete&&encounterConditionsAllow({times:zone.times},s.area)){
+ const first=zone.legacy&&s.area==='route1'&&!s.earlyJourney?.firstEncounter;
  if(first){s.earlyJourney=s.earlyJourney||{};s.earlyJourney.fieldSteps=(s.earlyJourney.fieldSteps||0)+1}
  // Give a short recovery window after a battle and cap long dry spells.
  s.wildStepsSinceEncounter=(s.wildStepsSinceEncounter||0)+1;
  const guaranteed=first&&s.earlyJourney.fieldSteps>=5;
- if(guaranteed||shouldStartWildEncounter(s.wildStepsSinceEncounter,wildEncounterChance(s.area)))startWild();
+ if(guaranteed||shouldStartWildEncounter(s.wildStepsSinceEncounter,zone.rate??wildEncounterChance(zone.pool)))startWild(zone.legacy?null:zone);
 }
 }
 
@@ -9147,8 +9148,8 @@ function encounterWeight(sp,area){
  else if(known==='captured')weight*=.9;
  return Math.max(0,weight);
 }
-function chooseWildSpecies(area,roll=Math.random()){
- const pool=encounterSpeciesFor(area),weights=pool.map(sp=>{const weight=encounterWeight(sp,area);const rarity=wildHabitat(sp,area)?.rarity;return SECRET_AREAS[s?.area]?.parent===area&&['grotto','cavern'].includes(s.area)&&rarity==='rare'?weight*1.5:weight});
+function chooseWildSpecies(area,roll=Math.random(),zone=null){
+ const pool=encounterSpeciesFor(area).filter(sp=>!zone?.species?.length||zone.species.includes(sp.speciesId)),weights=pool.map(sp=>{const weight=encounterWeight(sp,area);const rarity=wildHabitat(sp,area)?.rarity;return SECRET_AREAS[s?.area]?.parent===area&&['grotto','cavern'].includes(s.area)&&rarity==='rare'?weight*1.5:weight});
  const total=weights.reduce((a,b)=>a+b,0);if(total<=0)return null;
  let target=Math.max(0,Math.min(.999999999,roll))*total;
  for(let i=0;i<pool.length;i++){target-=weights[i];if(target<0)return pool[i]}
@@ -9163,19 +9164,19 @@ function shouldStartWildEncounter(steps,rate,roll=Math.random()){
 }
 function wildEncounterChance(area){return WILD_AREA_BALANCE[SECRET_AREAS[area]?.parent||area]?.stepRate||0}
 function areaTypes(){return {coastRoute:["Water","Flying"],marshRoute:["Venom","Water","Grass"],canyonRoute:["Rock","Ground","Steel","Fighting"],volcanicRoute:["Fire","Ground","Rock"],ashPass:["Fire","Shadow","Steel"],snowRoute:["Ice","Steel"],ancientRoute:["Ghost","Psychic","Rock"],victoryRoad:["Fighting","Steel","Ground","Flying","Electric","Rock"],route1:['Grass','Water','Flying'],route2:['Grass','Flying','Venom'],forest:['Grass','Ghost','Shadow'],route3:['Rock','Electric','Fighting'],cave:['Rock','Ghost','Ice'],garden:['Grass','Water','Psychic']}[s.area]||['Grass']}
-function startWild(){
+function startWild(zone=null){
  if(firstAlive()<0)return blackout();
  s.wildStepsSinceEncounter=0;
- const encounterArea=SECRET_AREAS[s.area]?.parent||s.area;
- const choice=chooseWildSpecies(encounterArea);
+ const encounterArea=zone?.pool||SECRET_AREAS[s.area]?.parent||s.area;
+ const choice=chooseWildSpecies(encounterArea,Math.random(),zone);
  if(choice){
   const h=wildHabitat(choice,encounterArea);
-  const min=Math.max(1,Math.floor(h.minLevel)),max=Math.max(min,Math.floor(h.maxLevel));
+  const min=zone?.min??Math.max(1,Math.floor(h.minLevel)),max=zone?.max??Math.max(min,Math.floor(h.maxLevel));
   const level=min+Math.floor(Math.random()*(max-min+1));
   const foe=critter(choice.speciesId,level);
   return startBattle({kind:'wild',enemies:[foe],name:'Wild Critter',award:0},'A wild '+choice.name+' appeared!');
  }
- if(speciesRegistry.size)return; // Never bypass authored conditions with a placeholder.
+ if(speciesRegistry.size||zone)return; // Never bypass authored conditions or custom pools with a placeholder.
  // If the registry is unavailable (for example while offline), preserve the
  // original placeholder encounter behavior rather than silently removing battles.
  const types=areaTypes(),type=types[Math.floor(Math.random()*types.length)];
@@ -11090,9 +11091,16 @@ function editorTileLayer(t){
  if([T.tree,T.rock,T.hedge,T.gate,T.desk,T.mat,T.fence].includes(t))return 'scenery';return 'terrain';
 }
 function editorPlacedLayer(o){return o.type==='npc'?'npcs':['sign','chest'].includes(o.type)?'interactables':o.animation?'animated':'scenery'}
-function editorEncounterTile(area,t){
+function legacyEncounterTile(area,t){
  return (['route1','route2','route3','forest','cave','grotto','cavern'].includes(area)&&[T.tall,T.rice,T.stone].includes(t))||(area==='garden'&&t===T.flower)||!!(REGIONAL_EXPANSION[area]&&WILD_AREA_BALANCE[area]&&t===T.tall);
 }
+function wildZoneAt(area,x,y,t){
+ const rule=mapEditor?.encounterAt?.(area,x,y),parent=SECRET_AREAS[area]?.parent||area;
+ if(rule){if(rule.off||terrainSolid(t)||t===T.door)return null;const pool=rule.pool||parent;if(!WILD_AREA_BALANCE[pool])return null;return {...rule,pool};}
+ return legacyEncounterTile(area,t)?{pool:parent,legacy:true}:null;
+}
+function editorEncounterPools(){return Object.entries(WILD_AREA_BALANCE).map(([id,c])=>({id,rate:c.stepRate,levels:c.levels,species:[...speciesRegistry.values()].filter(sp=>![DRAGON_LEGEND.speciesId,PRIMORDIAL_LEGEND.speciesId,BEAST_LEGEND.speciesId].includes(sp.speciesId)&&sp.habitats?.some(h=>h.areaId===id)).map(sp=>({id:sp.speciesId,name:sp.name}))}));}
+function editorEncounterDefaultPool(area){const id=SECRET_AREAS[area]?.parent||area;return WILD_AREA_BALANCE[id]?id:null;}
 function editorRenderChunk(area,ox,oy,vw,vh,detail){
  editorWithArea(area,()=>{
   const x0=Math.max(0,Math.floor(ox/S)),x1=Math.min(W,Math.ceil((ox+vw)/S)),y0=Math.max(0,Math.floor(oy/S)),y1=Math.min(H,Math.ceil((oy+vh)/S));
@@ -11119,7 +11127,7 @@ function editorRenderChunk(area,ox,oy,vw,vh,detail){
    const showCollision=editorLayerVisible('collision'),showEncounters=editorLayerVisible('encounters');ctx.save();
    for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){
     const px=x*S-ox,py=y*S-oy,t=tiles[y]?.[x];
-    if(showEncounters&&editorEncounterTile(area,t)){ctx.fillStyle='#ffe05b55';ctx.fillRect(px,py,S,S);ctx.strokeStyle='#ffe05b99';ctx.lineWidth=1;ctx.strokeRect(px+.5,py+.5,S-1,S-1)}
+    if(showEncounters){const rule=mapEditor?.encounterAt?.(area,x,y),zone=wildZoneAt(area,x,y,t);if(rule||zone){ctx.fillStyle=rule?.off?'#a77bce55':zone?rule?'#68d9ae66':'#ffe05b55':'#ed777755';ctx.fillRect(px,py,S,S);ctx.strokeStyle=rule?.off?'#cba5ee99':zone?rule?'#9beec799':'#ffe05b99':'#ffaaa099';ctx.lineWidth=1;ctx.strokeRect(px+.5,py+.5,S-1,S-1)}}
     if(showCollision&&(solidAt(x,y)||npcs.some(p=>!p.indoors&&p.x===x&&p.y===y))){ctx.fillStyle='#f5686855';ctx.fillRect(px,py,S,S);ctx.strokeStyle='#ff979799';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(px+6,py+6);ctx.lineTo(px+S-6,py+S-6);ctx.moveTo(px+S-6,py+6);ctx.lineTo(px+6,py+S-6);ctx.stroke()}
    }ctx.restore();
   }
@@ -11187,7 +11195,7 @@ function editorEnd(session){
 if(typeof window.createCrittersMapEditor==='function'){
  mapEditor=window.createCrittersMapEditor({
   tileTypes:T,tileColor:t=>palette[t],artPath:uploadedArtPath,areas:editorAreas,size:editorAreaSize,resolve:editorResolveWorld,origin:outdoorOrigin,isOutdoor:area=>!!OUTDOOR_GRID[area],floorTile:area=>editorLandSlot(area)?T.void:isInterior(area)?T.wood:T.grass,solidTile:t=>editorSolidTiles.has(t),
-  overviewAreas:editorOverviewAreas,overviewThumbnail:editorOverviewThumbnail,layoutBase:editorBaseLayout,layoutBand:editorLayoutBand,sizeForLayout:editorSizeForLayout,layoutPortal:editorExtensionPortalCell,layoutPlayer:()=>s?{area:s.area,x:s.x,y:s.y}:null,
+  encounterPools:editorEncounterPools,encounterDefaultPool:editorEncounterDefaultPool,overviewAreas:editorOverviewAreas,overviewThumbnail:editorOverviewThumbnail,layoutBase:editorBaseLayout,layoutBand:editorLayoutBand,sizeForLayout:editorSizeForLayout,layoutPortal:editorExtensionPortalCell,layoutPlayer:()=>s?{area:s.area,x:s.x,y:s.y}:null,
   protected:editorProtected,canReset:area=>!(editorLandSlot(area)&&s?.area===area),refresh:editorRefresh,snapshot:editorSnapshot,render:editorRender,canEnter:()=>!!s&&screen==='game'&&!battle&&!doorTransition&&!worldTransitionBusy&&!trainerApproachLocked(),begin:editorBegin,end:editorEnd
  });
  editorRefresh();
