@@ -4196,7 +4196,7 @@ function tickAtmosphere(now=performance.now()){
  if(!atmospherePreviousFrame){atmospherePreviousFrame=now;return}
  const seconds=Math.max(0,Math.min((now-atmospherePreviousFrame)/1000,0.15));
  atmospherePreviousFrame=now;
- if(screen!=='game'||modal||battle||document.hidden)return;
+ if(screen!=='game'||modal||battle||document.hidden||playtestSession?.freezeTime)return;
  const m=(s.worldMinutes||0)+seconds;
  if(m>=1440){s.worldMinutes=m%1440;s.worldDay=(s.worldDay||1)+1}
  else s.worldMinutes=m;
@@ -4214,7 +4214,7 @@ const WEATHER_LABELS={clear:'Clear',rain:'Rain',storm:'Thunderstorm',fog:'Fog',s
 const weatherCache=new Map();
 let weatherCachePeriod='';
 function regionalWeather(area=s?.area,day=s?.worldDay||1,minutes=s?.worldMinutes??480){
- const profile=WEATHER_PROFILES[area];if(!profile)return 'sheltered';
+ const profile=WEATHER_PROFILES[area];if(!profile)return 'sheltered';if(playtestSession?.weather)return playtestSession.weather;
  const period=day+':'+Math.floor(minutes/180);if(period!==weatherCachePeriod){weatherCache.clear();weatherCachePeriod=period}
  if(weatherCache.has(area))return weatherCache.get(area);
  const zone=['village','town','route1','homestead'].includes(area)?'valley':area;
@@ -6501,13 +6501,13 @@ function move(d,sliding=false){
  const exploration=explorationSiteAt(s.area,s.x,s.y);
  if(exploration&&discoverExplorationSite(exploration))return;
  const zone=wildZoneAt(s.area,s.x,s.y,t);
- if(zone&&s.introComplete&&encounterConditionsAllow({times:zone.times},s.area)){
+ if(zone&&s.introComplete&&playtestSession?.encounters!=='off'&&encounterConditionsAllow({times:zone.times},s.area)){ 
  const first=zone.legacy&&!zone.aquatic&&s.area==='route1'&&!s.earlyJourney?.firstEncounter;
  if(first){s.earlyJourney=s.earlyJourney||{};s.earlyJourney.fieldSteps=(s.earlyJourney.fieldSteps||0)+1}
  // Give a short recovery window after a battle and cap long dry spells.
  s.wildStepsSinceEncounter=(s.wildStepsSinceEncounter||0)+1;
  const guaranteed=first&&s.earlyJourney.fieldSteps>=5;
- if(guaranteed||shouldStartWildEncounter(s.wildStepsSinceEncounter,zone.rate??wildEncounterChance(zone.pool)))startWild(zone.legacy&&!zone.aquatic?null:zone);
+ if(playtestSession?.encounters==='force'||guaranteed||shouldStartWildEncounter(s.wildStepsSinceEncounter,zone.rate??wildEncounterChance(zone.pool)))startWild(zone.legacy&&!zone.aquatic?null:zone);
 }
 }
 
@@ -7928,7 +7928,7 @@ function fastTravelToCenter(id){
 }
 
 function indexSettings(){
- return '<div class="watchSectionTitle">Game settings · v2.57</div>'
+ return '<div class="watchSectionTitle">Game settings · v2.58</div>'
    +''
   +'<div class="watchToolCard watchSettingsCard"><strong>Save game</strong><p>'+ (playtestSession?'Playtest changes are temporary and cannot overwrite your adventure.':'Save your adventure, party, inventory, and progress.') +'</p><button type="button" class="btn primary" id="settingsSaveGame" '+(playtestSession?'disabled':'')+'>Save Game</button></div>'
   +'<div class="watchToolCard watchSettingsCard"><strong>Controls</strong><p><b>Move:</b> Touch and slide anywhere on the overworld. Hold to keep moving; release to stop.</p><p><b>Double-tap:</b> Interact with the target you are facing, or use the equipped hand item if there is no target.</p><p><b>Interact:</b> Tap a nearby NPC or object to interact. A yellow exclamation point appears when you face an interactable target. Tap anywhere on the screen to advance active dialogue.</p><p><b>Critter Index:</b> Tap the watch to open the Critter Index. Hold it until the arrows appear, then drag to reposition it. It fades out while walking or running.</p><p><b>Keyboard:</b> WASD or arrow keys to move, E / Enter / Space to interact, I for Index, Esc to close menus.</p></div>'
@@ -10723,7 +10723,7 @@ function bindWorldDialogueTap(){
  });
 }
 bindWorldDialogueTap();bindWatchHUD();if($('talk'))$('talk').onclick=interact;$('dialog').onclick=advance;$('close').onclick=close;
-window.addEventListener('keydown',e=>{if(playtestSession&&e.code==='F9'){e.preventDefault();finishPlaytest();return}if(mapEditor?.active)return;if((document.activeElement===$('index2')||document.activeElement===$('worldDialogueTap'))&&['Enter','Space'].includes(e.code))return;if(['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName)||document.activeElement?.isContentEditable)return;const d={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right'}[e.code];if(d){e.preventDefault();held[d]=true;if(Date.now()-last>movementStepInterval()){move(d);last=Date.now()}}else if(['KeyE','Enter','Space'].includes(e.code)&&!modal){e.preventDefault();interact()}else if(e.code==='KeyI'&&!modal)index();else if(e.code==='Escape'&&modal&&!battle)close()});
+window.addEventListener('keydown',e=>{if(playtestSession&&e.code==='F8'){e.preventDefault();playtestTools();return}if(playtestSession&&e.code==='F9'){e.preventDefault();finishPlaytest();return}if(mapEditor?.active)return;if((document.activeElement===$('index2')||document.activeElement===$('worldDialogueTap'))&&['Enter','Space'].includes(e.code))return;if(['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName)||document.activeElement?.isContentEditable)return;const d={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right'}[e.code];if(d){e.preventDefault();held[d]=true;if(Date.now()-last>movementStepInterval()){move(d);last=Date.now()}}else if(['KeyE','Enter','Space'].includes(e.code)&&!modal){e.preventDefault();interact()}else if(e.code==='KeyI'&&!modal)index();else if(e.code==='Escape'&&modal&&!battle)close()});
 window.addEventListener('keyup',e=>{const d={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right'}[e.code];if(d)held[d]=false});// Mobile joystick uses a pointer captured by the joystick base; keyboard controls stay unchanged.
 // Invisible, floating touch origin: each drag starts wherever the player touches.
 const stick=C;
@@ -11337,6 +11337,66 @@ function editorProtected(area,x,y,w,h){
 }
 
  // Phase 20: in-memory adventure fork. Never write test progress to browser saves.
+
+ // Phase 21: live developer controls are available only inside the save-isolated fork.
+ function playtestInteger(value,min,max,label){
+  if(String(value).trim()===''||!Number.isInteger(Number(value))||Number(value)<min||Number(value)>max)throw Error(label+' must be a whole number from '+min+' to '+max+'.');
+  return Number(value);
+ }
+ function playtestProgress(state,minBadges,stage){
+  if(!playtestSession||state!==s)throw Error('Playtest only.');
+  if(stage!=='current'){state.introComplete=true;state.rivalPassed=true;}
+  const count=Math.max(state.badges||0,minBadges,stage==='eclipse'?6:stage==='league'?8:0);
+  state.badges=count;normalizeGymProgress(state);
+  state.defeated=state.defeated||{};
+  for(const g of GYM_CHALLENGES)if(g.number<=count){
+   state.gymProgress.earned[g.id]=true;state.defeated[g.leaderId]=true;
+   for(const id of g.trainerIds)state.defeated[id]=true;
+   if(g.number===1)state.puzzles.gate=true;else state.gymProgress.puzzles[g.id]=true;
+  }
+  normalizeStoryState(state);
+  if(stage==='eclipse'){
+   // Explicit synthetic prerequisites, not actual legendary captures.
+   for(const id of ['eclipseIntroduced','eclipseOperationsComplete','regionalHistoryRevealed','dragonStoryComplete','primordialStoryComplete','beastStoryComplete'])state.story.flags[id]=true;
+  }
+  normalizeStoryState(state);
+ }
+ function playtestLevel(p,level){
+  if(!playtestSession||!s.party.includes(p)||isEgg(p))throw Error('Select a regular party Critter.');
+  p.level=level;p.xp=0;refreshSpeciesMetadata(p);normalizeMoves(p);p.hp=p.maxHp;cureMajorStatus(p);refillMovePP(p);
+ }
+ function playtestTools(){
+  if(!playtestSession)return;
+  if(battle||worldTransitionBusy||doorTransition||trainerApproachLocked()||narratorBlocking()||modal){if(!battle&&!modal)notifyWorld('Finish the current interaction before opening playtest tools.');return;}
+  const p=playtestSession,options=(list,selected)=>list.map(([v,l])=>'<option value="'+escapeHtml(v)+'" '+(String(v)===String(selected)?'selected':'')+'>'+escapeHtml(l)+'</option>').join('');
+  const items=[...new Set(['Potion','PP Potion','Revive','Bloom Berry',SADDLE_NAME,...Object.keys(STATUS_REMEDIES),...Object.keys(EVOLUTION_STONES),...Object.keys(TRAINING_ITEMS)])];
+  const party=s.party.map((q,i)=>[i,(i+1)+'. '+q.name+' · Lv '+q.level]).filter(([i])=>!isEgg(s.party[i]));
+  const species=[...speciesRegistry.values()].filter(q=>q.speciesId).sort((a,b)=>a.name.localeCompare(b.name)).map(q=>[q.speciesId,q.name+' · '+q.types.join('/')]);
+  open('Playtest tools — temporary',
+   '<p>Changes apply to this test only. Return to the editor to discard them.</p><p id="ptMessage" role="status"></p>'+
+   '<h3>Environment</h3><label>Time <input id="ptTime" type="time" value="'+String(Math.floor(worldHour())).padStart(2,'0')+':'+String(Math.floor(s.worldMinutes||0)%60).padStart(2,'0')+'"></label><label> <input id="ptFreeze" type="checkbox" '+(p.freezeTime?'checked':'')+'> Freeze clock</label><label>Weather <select id="ptWeather">'+options([['','Regional default'],...WEATHER_NAMES.map(v=>[v,WEATHER_LABELS[v]])],p.weather||'')+'</select></label><button class="btn" id="ptEnvironment">Apply environment</button>'+
+   '<h3>Progression</h3><label>Minimum badges <input id="ptBadges" type="number" min="0" max="8" value="'+s.badges+'"></label><label>Preset <select id="ptStage">'+options([['current','Keep story'],['tutorial','Tutorial + garden rival cleared'],['league','League access (8 badges)'],['eclipse','Eclipse HQ prerequisites (synthetic)']],'current')+'</select></label><p>Progression only adds unlocks; earned Gyms count as cleared. Presets do not replay or complete the actual story.</p><button class="btn" id="ptProgress">Apply progression</button>'+
+   '<h3>Inventory</h3><label>Item <select id="ptItem">'+options(items.map(v=>[v,v+' ('+(s.inventory[v]||0)+')']),'Potion')+'</select></label><label>Quantity <input id="ptQty" type="number" min="0" max="999" value="10"></label><button class="btn" id="ptInventory">Set quantity</button><label>Money <input id="ptMoney" type="number" min="0" max="9999999" value="'+s.money+'"></label><button class="btn" id="ptCash">Set money</button><button class="btn" id="ptBeam">Recharge capture beam</button>'+
+   '<h3>Party</h3><label>Critter <select id="ptParty">'+options(party,party[0]?.[0])+'</select></label><label>Level <input id="ptLevel" type="number" min="1" max="100" value="'+(party.length?s.party[party[0][0]].level:1)+'"></label><button class="btn" id="ptSetLevel" '+(!party.length?'disabled':'')+'>Set level + heal</button><button class="btn" id="ptHeal">Heal party</button>'+
+   '<h3>Encounters</h3><label>Natural encounters <select id="ptEncounterMode">'+options([['normal','Normal'],['force','Every eligible step'],['off','Disabled']],p.encounters||'normal')+'</select></label><button class="btn" id="ptEncounterModeApply">Apply encounter mode</button><button class="btn" id="ptLocalWild">Test current tile encounter</button><label>Species <select id="ptSpecies">'+options(species,species[0]?.[0])+'</select></label><label>Opponent level <input id="ptWildLevel" type="number" min="1" max="100" value="5"></label><button class="btn" id="ptCustomWild">Start custom wild battle</button><p>Custom battles bypass habitat and story encounter rules; they do not test legendary story scripts.</p>');
+  const msg=t=>{$('ptMessage').textContent=t};
+  const action=(id,fn)=>{$(id).onclick=()=>{if(playtestSession!==p||battle||!modal)return;try{fn()}catch(e){msg(e.message)}}};
+  action('ptEnvironment',()=>{const [h,m]=$('ptTime').value.split(':').map(Number);if(!Number.isInteger(h)||h<0||h>23||!Number.isInteger(m)||m<0||m>59)throw Error('Choose a valid time.');s.worldMinutes=h*60+m;p.freezeTime=$('ptFreeze').checked;p.weather=WEATHER_NAMES.includes($('ptWeather').value)?$('ptWeather').value:'';weatherCache.clear();outdoorChunks.clear();editorChunks.clear();drawAtmosphereHUD();msg('Environment applied.')});
+  action('ptProgress',()=>{const n=playtestInteger($('ptBadges').value,0,8,'Badges'),stage=$('ptStage').value,backup=JSON.parse(JSON.stringify(s));if(!['current','tutorial','league','eclipse'].includes(stage))throw Error('Unknown preset.');
+   try{playtestProgress(s,n,stage);editorChunks.clear();outdoorChunks.clear();atlasTerrainCache.clear();build(true);if(solidAt(s.x,s.y,true)||npcs.some(q=>!q.indoors&&q.x===s.x&&q.y===s.y))throw Error('New progression blocks your tile. Move elsewhere and retry.');snapVisual();msg('Progression applied · '+s.badges+' badges.');$('ptBadges').value=s.badges}
+   catch(e){s=backup;editorChunks.clear();outdoorChunks.clear();build(true);throw e}
+  });
+  action('ptInventory',()=>{const item=$('ptItem').value;if(!items.includes(item))throw Error('Unknown item.');const n=playtestInteger($('ptQty').value,0,item===SADDLE_NAME?1:999,'Quantity');if(item===SADDLE_NAME&&n===0&&swimmingNow())throw Error('Return to land before removing the Saddle.');s.inventory[item]=n;const o=$('ptItem').selectedOptions[0];o.textContent=item+' ('+n+')';msg(item+' ×'+n+' set.')});
+  action('ptCash',()=>{s.money=playtestInteger($('ptMoney').value,0,9999999,'Money');msg('Money set.')});
+  action('ptBeam',()=>{const b=normalizeBeamBattery(s);b.charge=BEAM_BATTERIES[b.tier].capacity;msg('Capture beam recharged.')});
+  $('ptParty').onchange=()=>{const q=s.party[Number($('ptParty').value)];if(q)$('ptLevel').value=q.level};
+  action('ptSetLevel',()=>{const i=playtestInteger($('ptParty').value,0,PARTY_LIMIT-1,'Party slot'),q=s.party[i];playtestLevel(q,playtestInteger($('ptLevel').value,1,100,'Level'));$('ptParty').selectedOptions[0].textContent=(i+1)+'. '+q.name+' · Lv '+q.level;msg('Level updated; HP and PP restored. Evolution is not forced.')});
+  action('ptHeal',()=>{for(const q of s.party)if(!isEgg(q)){q.hp=q.maxHp;cureMajorStatus(q);refillMovePP(q)}msg('Party healed.')});
+  action('ptEncounterModeApply',()=>{p.encounters=['normal','force','off'].includes($('ptEncounterMode').value)?$('ptEncounterMode').value:'normal';msg('Encounter mode applied.')});
+  action('ptLocalWild',()=>{if(firstAlive()<0)throw Error('A healthy party Critter is required.');const zone=wildZoneAt(s.area,s.x,s.y,tiles[s.y]?.[s.x]);if(!s.introComplete||!zone||!encounterConditionsAllow({times:zone.times},s.area)||!chooseWildSpecies(zone.pool,.5,zone))throw Error('No eligible encounter on this tile at the current time/weather.');close();startWild(zone.legacy&&!zone.aquatic?null:zone)});
+  action('ptCustomWild',()=>{if(firstAlive()<0)throw Error('A healthy party Critter is required.');const sp=speciesRegistry.get($('ptSpecies').value);if(!sp)throw Error('Choose a registered species.');const level=playtestInteger($('ptWildLevel').value,1,100,'Opponent level');close();startBattle({kind:'wild',enemies:[critter(sp.speciesId,level)],name:'Playtest Wild Critter',award:0},'A wild '+sp.name+' appeared!')});
+ }
+
  function playtestResetRuntime(){
   clearTimeout(worldFadeTimer);worldFadeTimer=null;worldTransitionBusy=false;$('worldFade')?.classList.remove('active');
   doorTransition=null;clearCombatNarrator();battle=null;finishWatchGesture(false);cancelTrainerApproach();
@@ -11360,7 +11420,7 @@ function editorProtected(area,x,y,w,h){
    if(!Number.isInteger(point.x)||!Number.isInteger(point.y)||solidAt(point.x,point.y,true)||npcs.some(p=>!p.indoors&&p.x===point.x&&p.y===point.y))throw Error('Choose an unoccupied, walkable spawn tile. Water also requires a completed tutorial.');
    s.x=point.x;s.y=point.y;show('game');ensureMapDiscovery();
    const bar=document.createElement('div');bar.id='crittersPlaytestBar';bar.style.cssText='position:fixed;z-index:2147483000;top:max(6px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;gap:8px;align-items:center;background:#1b3029;color:#fff;border:1px solid #e9c774;border-radius:8px;padding:5px 8px;font:12px system-ui;white-space:nowrap;box-shadow:0 2px 8px #0008;touch-action:manipulation';
-   const label=document.createElement('strong');label.textContent='PLAYTEST · NOT SAVED';const button=document.createElement('button');button.type='button';button.textContent='Return to editor';button.style.cssText='background:#e9c774;color:#15221d;border:0;border-radius:5px;padding:8px;font:600 12px system-ui;cursor:pointer';button.onclick=finishPlaytest;bar.append(label,button);document.body.append(bar);
+   const label=document.createElement('strong');label.textContent='PLAYTEST · NOT SAVED';const button=document.createElement('button');button.type='button';button.textContent='Return to editor';button.style.cssText='background:#e9c774;color:#15221d;border:0;border-radius:5px;padding:8px;font:600 12px system-ui;cursor:pointer';button.onclick=finishPlaytest;const tools=document.createElement('button');tools.type='button';tools.textContent='Tools';tools.style.cssText=button.style.cssText;tools.onclick=playtestTools;bar.append(label,tools,button);document.body.append(bar);
    return {ok:true};
   }catch(e){restorePlaytestAdventure();return {ok:false,reason:e.message}}
  }
