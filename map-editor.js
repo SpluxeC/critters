@@ -33,6 +33,15 @@ window.createCrittersMapEditor=function(api){
  const clone=x=>JSON.parse(JSON.stringify(x));
  const isInt=(n,lo,hi)=>Number.isInteger(n)&&n>=lo&&n<=hi;
  const WORLD='@world',areaNames=new Set(api.areas().map(a=>a.id).filter(id=>id!==WORLD));
+ function normalizeAnimRule(raw,animation,type){
+  const a=animations.get(animation);if(!a||type==='npc'||type==='chest'||!raw||typeof raw!=='object'||!['continuous','ambient','contact','proximity','interaction','conditional','event'].includes(raw.trigger))return null;
+  let trigger=raw.trigger;if(trigger==='contact'&&type!=='decoration')return null;if(trigger==='interaction'&&type!=='sign')return null;
+  const playback=['once','loop','reverse','hold'].includes(raw.playback)?raw.playback:'once',speed=Number(raw.speed),radius=Number(raw.radius);
+  const passable=!!raw.passable&&trigger==='interaction'&&a.kind==='door'&&type==='sign';
+  const condition=trigger==='conditional'?(['night','day','dawn','dusk'].includes(raw.condition)?raw.condition:'night'):trigger==='event'?(['intro','badge','champion'].includes(raw.condition)?raw.condition:'badge'):'';
+  return {trigger,playback:passable?'hold':trigger==='continuous'||trigger==='ambient'?'loop':playback,speed:Number.isFinite(speed)?Math.max(.25,Math.min(4,speed)):1,radius:isInt(radius,1,8)?radius:2,condition,persistent:!passable&&trigger==='event'&&!!raw.persistent,passable,autoClose:passable&&raw.autoClose!==false};
+ }
+ function animFields(raw,animation,type){const rule=normalizeAnimRule(raw,animation,type);return rule?{animRule:rule}:{}}
  function sanitize(raw){
   if(!raw||raw.version!==1||!raw.areas||typeof raw.areas!=='object'||Array.isArray(raw.areas))throw Error('Unsupported map patch file.');
   const out=blank(),layout=normalizeLayout(raw.layout);if(layout)out.layout=layout;
@@ -53,7 +62,7 @@ window.createCrittersMapEditor=function(api){
    for(const p of Array.isArray(src.added)?src.added.slice(0,10000):[]){
     if(!p||typeof p.id!=='string'||!/^editor-[a-zA-Z0-9-]+$/.test(p.id)||!allowed.has(p.art)||!['decoration','solid','sign','chest','npc'].includes(p.type))continue;
     if(!isInt(p.x,0,w-1)||!isInt(p.y,0,h-1)||!isInt(p.w,1,16)||!isInt(p.h,1,16)||p.x+p.w>w||p.y+p.h>h||a.added.some(o=>o.id===p.id))continue;
-    a.added.push({id:p.id,type:p.type,art:p.art,x:p.x,y:p.y,w:p.w,h:p.h,text:String(p.text||'').slice(0,400),reward:p.type==='chest'?'Potion':null,...(animations.get(p.animation)?.frames[0]===p.art?{animation:p.animation}:{})});
+    a.added.push({id:p.id,type:p.type,art:p.art,x:p.x,y:p.y,w:p.w,h:p.h,text:String(p.text||'').slice(0,400),reward:p.type==='chest'?'Potion':null,...(animations.get(p.animation)?.frames[0]===p.art?{animation:p.animation,...animFields(p.animRule,p.animation,p.type)}:{})});
    }
    for(const [k,v] of Object.entries(src.encounters||{})){if(!/^\d+,\d+$/.test(k))continue;const [x,y]=k.split(',').map(Number),rule=normalizeEncounter(v);if(rule&&isInt(x,0,w-1)&&isInt(y,0,h-1))(a.encounters||(a.encounters={}))[k]=rule}
    if(Object.keys(a.tiles).length||Object.keys(a.native).length||a.added.length||Object.keys(a.encounters||{}).length)out.areas[area]=a;
@@ -66,7 +75,7 @@ window.createCrittersMapEditor=function(api){
  const PREF=STORE+'-layers',JOURNAL=STORE+'-history',CHECKPOINT=STORE+'-checkpoint',HISTORY_BUDGET=600000;
  const BOOKMARK_STORE=STORE+'-bookmarks',BOOKMARK_LIMIT=100,NAV_LIMIT=30;
  const PREFAB_STORE=STORE+'-prefabs',PREFAB_LIMIT=100,PREFAB_BYTES=1500000,PREFAB_CELLS=16000,PREFAB_OBJECTS=2000;
- let saveState='Local edits ready',journalWarning='',active=false,area='',camera={x:0,y:0,z:32},tool='pan',selected=null,moveFrom=null,undo=[],redo=[],root,canvas,ctx,filter='',category='All',page=0,placeType='decoration',drag=null,pointers=new Map(),lastDraw=0,dirty=true,session=null,previewImages=[],lastPreview=-Infinity,desktopMedia=null,desktopMode=false,desktopCleanup=null,inputCleanup=null,hoverPoint=null,spacePan=false,previewArt=null,previewArtPath='',contextCell=null,stroke=null,variantItems=[],region=null,regionDrag=null,regionCache=null,clipboard=null,transfer=null,transferPreview=null,revision=0,bookmarks=[],navBack=[],navForward=[],overviewCache=null,overviewLast=-Infinity,overviewDrag=null,overviewSignature='',navFilter='',prefabs=[],prefabSelected=null,sceneryPlan=null,sceneryImages=new Map(),linearStroke=null,linearHover=null,elevationPlan=null,areaPlan=null;
+ let saveState='Local edits ready',journalWarning='',active=false,area='',camera={x:0,y:0,z:32},tool='pan',selected=null,moveFrom=null,undo=[],redo=[],root,canvas,ctx,filter='',category='All',page=0,placeType='decoration',drag=null,pointers=new Map(),lastDraw=0,dirty=true,session=null,previewImages=[],lastPreview=-Infinity,desktopMedia=null,desktopMode=false,desktopCleanup=null,inputCleanup=null,hoverPoint=null,spacePan=false,previewArt=null,previewArtPath='',contextCell=null,stroke=null,variantItems=[],region=null,regionDrag=null,regionCache=null,clipboard=null,transfer=null,transferPreview=null,revision=0,bookmarks=[],navBack=[],navForward=[],overviewCache=null,overviewLast=-Infinity,overviewDrag=null,overviewSignature='',navFilter='',prefabs=[],prefabSelected=null,sceneryPlan=null,sceneryImages=new Map(),linearStroke=null,linearHover=null,elevationPlan=null,areaPlan=null,animationTarget=null,placementAnimationRule=null;
  const apiEditor={get active(){return active},get layout(){return data.layout},layerVisible:id=>layerState[id]?.visible!==false,get data(){return data},get nativeData(){return data.areas},enter,exit,tick,encounterAt,areaPatch,patchList,nativeChange,added,applyTilePatch,hasEdits};
  function areaPatch(id,create=false){return data.areas[id]||(create?(data.areas[id]={tiles:{},native:{},added:[]}):{tiles:{},native:{},added:[]})}
  function hasEdits(id){const p=data.areas[id];return !!p&&(Object.keys(p.tiles).length||Object.keys(p.native).length||p.added.length||Object.keys(p.encounters||{}).length)}
@@ -137,7 +146,7 @@ window.createCrittersMapEditor=function(api){
  function setupLayers(){
   const panel=document.createElement('section');panel.className='meLayerPanel';panel.innerHTML='<details open><summary>Layers</summary><div id="meLayerRows"></div><button id="meShowAll" type="button">Show all</button> <button id="meUnlockAll" type="button">Unlock all</button></details><details><summary>Editing history</summary><small id="meHistoryCount"></small><ol id="meHistoryList"></ol><small id="meSaveState" role="status"></small><div><button id="meCheckpoint" type="button">Save checkpoint</button> <button id="meRestoreCheckpoint" type="button">Restore checkpoint</button></div></details>';el('meSidebar').append(panel);
   const style=document.createElement('style');style.textContent='#crittersMapEditor .meLayerPanel{display:grid;gap:8px;border-top:1px solid #628775;padding-top:8px}#crittersMapEditor .meLayerPanel details{padding:5px;background:#1a322a;border-radius:5px}#crittersMapEditor .meLayerPanel summary{cursor:pointer;font-weight:700;margin-bottom:5px}#crittersMapEditor .meLayerRow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:4px;padding:3px 0;font-size:11px}#crittersMapEditor .meLayerRow button{font-size:10px;min-height:26px;padding:3px 5px}#crittersMapEditor #meHistoryList{padding-left:18px;font-size:11px;overflow-wrap:anywhere}#crittersMapEditor #meSaveState{display:block;margin:5px 0}';root.append(style);
-  const redraw=()=>{cancelElevation();cancelLinear();cancelScenery();cancelStroke();cancelRegionDrag();cancelTransfer();moveFrom=null;regionCache=null;savePreferences();dirty=true;renderRows();syncHistory();syncRegion();syncResize();syncScenery();syncLinear();syncElevation();syncAreaGenerator();syncEncounters()};
+  const redraw=()=>{cancelElevation();cancelLinear();cancelScenery();cancelStroke();cancelRegionDrag();cancelTransfer();moveFrom=null;regionCache=null;savePreferences();dirty=true;renderRows();syncHistory();syncRegion();syncResize();syncScenery();syncLinear();syncElevation();syncAreaGenerator();syncEncounters();syncAnimationPanel()};
   function renderRows(){
    const rows=el('meLayerRows');rows.replaceChildren();
    for(const [id,label] of LAYERS){
@@ -153,16 +162,16 @@ window.createCrittersMapEditor=function(api){
   el('meRestoreCheckpoint').onclick=()=>{if(anyLocked())return status('Unlock layers before restoring a whole-world checkpoint.');try{const raw=localStorage.getItem(CHECKPOINT);if(!raw)return status('No checkpoint saved.');const next=sanitize(JSON.parse(raw));if(confirm('Restore the saved checkpoint? This replaces current edits and can be undone.'))change(()=>{data=next},'Checkpoint restored.')}catch(e){status('Checkpoint unavailable: '+e.message)}};
   renderRows();syncHistory();
  }
- function selectTool(t){cancelElevation();cancelLinear();cancelScenery();cancelStroke();cancelRegionDrag();if(t!=='region')cancelTransfer();tool=t;moveFrom=null;sync();dirty=true;updateCursor();status(t==='linear'?'Drag to draw connected terrain. Red cells block the entire stroke.':t==='region'?'Drag a rectangle to select a region. Use the Region panel for bulk edits.':t==='move'?'Tap an object or tile, then its destination.':t==='swap'?'Select an asset or tile, then tap what you want to replace.':t==='delete'?'Tap an object or tile to delete.':t==='pick'?'Tap a tile or object to sample its appearance.':t==='place'?'Click or drag to paint. Middle mouse or Space+drag pans.':'Drag to pan. Pinch or scroll to zoom.')}
- function choose(item){cancelElevation();cancelLinear();cancelScenery();if(item.kind==='prefab'){activatePrefab(item.prefab);return}cancelStroke();if(transfer?.prefabId)cancelTransfer();prefabSelected=null;selected=item;moveFrom=null;const a=animations.get(item.animation);if(a&&tool!=='swap'){placeType=a.defaultType;el('meType').value=placeType;el('meW').value=String(a.w);el('meH').value=String(a.h);}if(item.kind==='art'&&/\/npc-[^/]+\.png$/.test(item.art)){placeType='npc';el('meType').value=placeType}if(item.wild){tool='place';el('mePaintMode').value='normal';if(!layerState.encounters.visible)root?.querySelector('[aria-label="Show Wild encounters"]')?.click();if(el('meEncounterPanel'))el('meEncounterPanel').open=true}else if(tool!=='swap'&&tool!=='region')tool='place';sync();renderLibrary();closeBrowser();dirty=true;status('Selected: '+item.label+(tool==='region'?' — available for bulk edits.':' — click or drag to paint.'))}
- function clearSelection(){cancelElevation();cancelLinear();cancelScenery();cancelStroke();cancelRegionDrag();cancelTransfer();region=null;regionCache=null;selected=null;moveFrom=null;tool='pan';sync();renderLibrary();dirty=true;status('Selection cleared.')}
+ function selectTool(t){if(t!=='anim')animationTarget=null;cancelElevation();cancelLinear();cancelScenery();cancelStroke();cancelRegionDrag();if(t!=='region')cancelTransfer();tool=t;moveFrom=null;sync();dirty=true;updateCursor();status(t==='anim'?'Click an existing placed animated object to edit its trigger.':t==='linear'?'Drag to draw connected terrain. Red cells block the entire stroke.':t==='region'?'Drag a rectangle to select a region. Use the Region panel for bulk edits.':t==='move'?'Tap an object or tile, then its destination.':t==='swap'?'Select an asset or tile, then tap what you want to replace.':t==='delete'?'Tap an object or tile to delete.':t==='pick'?'Tap a tile or object to sample its appearance.':t==='place'?'Click or drag to paint. Middle mouse or Space+drag pans.':'Drag to pan. Pinch or scroll to zoom.')}
+ function choose(item){cancelElevation();cancelLinear();cancelScenery();if(item.kind==='prefab'){activatePrefab(item.prefab);return}cancelStroke();if(transfer?.prefabId)cancelTransfer();prefabSelected=null;selected=item;moveFrom=null;animationTarget=null;placementAnimationRule=null;loadAnimationControls(null);const a=animations.get(item.animation);if(a&&tool!=='swap'){placeType=a.defaultType;el('meType').value=placeType;el('meW').value=String(a.w);el('meH').value=String(a.h);}if(item.kind==='art'&&/\/npc-[^/]+\.png$/.test(item.art)){placeType='npc';el('meType').value=placeType}if(item.wild){tool='place';el('mePaintMode').value='normal';if(!layerState.encounters.visible)root?.querySelector('[aria-label="Show Wild encounters"]')?.click();if(el('meEncounterPanel'))el('meEncounterPanel').open=true}else if(tool!=='swap'&&tool!=='region')tool='place';sync();renderLibrary();closeBrowser();dirty=true;status('Selected: '+item.label+(tool==='region'?' — available for bulk edits.':' — click or drag to paint.'))}
+ function clearSelection(){animationTarget=null;placementAnimationRule=null;cancelElevation();cancelLinear();cancelScenery();cancelStroke();cancelRegionDrag();cancelTransfer();region=null;regionCache=null;selected=null;moveFrom=null;tool='pan';sync();renderLibrary();dirty=true;status('Selection cleared.')}
  function sync(){
   if(!root)return;
   root.querySelectorAll('[data-me-tool]').forEach(b=>{b.classList.toggle('active',b.dataset.meTool===tool);b.setAttribute('aria-pressed',String(b.dataset.meTool===tool))});
   el('meSelected').textContent=selected?'Selected: '+selected.label:'No asset selected';
   el('meUndo').disabled=!undo.length;el('meRedo').disabled=!redo.length;
   el('meZoomText').textContent=(camera.z<1?camera.z.toFixed(2):Math.round(camera.z))+' px/tile';
-  updateCursor();syncBrush();syncHistory();syncRegion();syncResize();syncNavigation();syncPrefabs();syncScenery();syncLinear();syncElevation();syncAreaGenerator();syncEncounters();
+  updateCursor();syncBrush();syncHistory();syncRegion();syncResize();syncNavigation();syncPrefabs();syncScenery();syncLinear();syncElevation();syncAreaGenerator();syncEncounters();syncAnimationPanel();
   el('meAreaName').textContent=(area===WORLD?'Entire overworld':area)+' · '+api.size(area).w+' × '+api.size(area).h;
  }
  function renderLibrary(){
@@ -284,7 +293,7 @@ window.createCrittersMapEditor=function(api){
   canvas.addEventListener('pointercancel',()=>{cancelLinear();cancelStroke();cancelRegionDrag();pointers.clear();drag=null});canvas.addEventListener('lostpointercapture',e=>{pointers.delete(e.pointerId);if(!pointers.size){cancelLinear();cancelStroke();cancelRegionDrag();drag=null}});
   canvas.addEventListener('wheel',e=>{e.preventDefault();if(stroke||regionDrag||linearStroke)return;const p=screenPoint(e);zoomAt(e.deltaY<0?1.15:1/1.15,p.x,p.y)},{passive:false});
   root.addEventListener('keydown',onEditorKey);
-  setupDesktop();setupDesktopInput();setupLayers();setupRegion();setupResize();setupNavigation();setupPrefabs();setupScenery();setupLinear();setupElevation();setupAreaGenerator();setupEncounters();
+  setupDesktop();setupDesktopInput();setupLayers();setupRegion();setupResize();setupNavigation();setupPrefabs();setupScenery();setupLinear();setupElevation();setupAreaGenerator();setupEncounters();setupAnimationPanel();
  }
  function resize(){const r=canvas.getBoundingClientRect(),w=Math.max(1,Math.round(r.width)),h=Math.max(1,Math.round(r.height));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;dirty=true;clampCamera()}}
  function clampCamera(){const {w,h}=api.size(area),vw=canvas.width/camera.z,vh=canvas.height/camera.z;
@@ -346,6 +355,7 @@ window.createCrittersMapEditor=function(api){
   else if(key==='g'){handled();el('meGrid').checked=!el('meGrid').checked;dirty=true}
   else if(key==='o'){handled();jumpWorldOverview()}
   else if(key==='w'&&e.altKey){handled();const panel=el('meEncounterPanel');if(panel){panel.open=true;el('meEncounterPool').focus()}}
+  else if(key==='v'){handled();const panel=el('meAnimPanel');if(panel){panel.open=true;el('meAnimTrigger').focus()}}
   else if(key==='n'){handled();const panel=el('meAreaGenerator');if(panel){panel.open=true;el('meAreaTemplate').focus()}}
   else if(key==='h'){handled();const panel=el('meElevationPanel');if(panel){panel.open=true;el('meElevationMode').focus()}}
   else if(key==='j'){handled();const panel=el('meSceneryPanel');if(panel){panel.open=true;el('meSceneryDensity').focus()}}
@@ -426,6 +436,7 @@ window.createCrittersMapEditor=function(api){
   if(!art&&mode!=='erase'&&selected?.kind!=='tile'){status('Choose a terrain tile for this paint mode.');return null}
   const first=strokeTarget(area,c.x,c.y);if(!first){status('Outside the construction boundary.');return null}
   const st={view:area,mode,art,shape,radius,size,selected:selected?{...selected}:null,type:placeType,text:el('meText').value.trim(),spacing:Math.max(1,Math.min(32,Math.floor(+el('meSpacing').value||1))),palette:art&&placeType==='decoration'&&el('meRandom').checked?[...variantItems]:[],start:c,last:c,points:new Map(),snapshots:new Map(),occupied:new Map(),existing:new Map(),assetCounts:new Map(),attempted:new Set(),skipped:0,truncated:false,seed:Math.floor(Math.random()*0x7fffffff)};
+  if(art&&selected?.animation)st.animRule=normalizeAnimRule(placementAnimationRule,selected.animation,st.type);
   if(selected?.wild&&mode!=='erase'){if(layerState.encounters.locked)throw Error('Unlock wild encounters first.');st.encounter=encounterSettings();}
   if(mode==='replace'||shape==='bucket')st.source=strokeSnapshot(st,first.area).tiles[first.y]?.[first.x];
   return st;
@@ -506,7 +517,7 @@ window.createCrittersMapEditor=function(api){
     if(!st.art){patch.tiles[q.x+','+q.y]=p.value;if(st.encounter)writeEncounter(q.area,q.x,q.y,st.encounter);continue}
     const snap=strokeSnapshot(st,q.area);
     for(let y=q.y;y<q.y+p.h;y++)for(let x=q.x;x<q.x+p.w;x++)if(snap.tiles[y]?.[x]===api.tileTypes.void&&(patch.tiles[x+','+y]===undefined||patch.tiles[x+','+y]===api.tileTypes.void))patch.tiles[x+','+y]=api.tileTypes.grass;
-    patch.added.push({id:'editor-'+base+'-'+(++serial),type:st.type,art:p.item.art,x:q.x,y:q.y,w:p.w,h:p.h,text:st.text,reward:st.type==='chest'?'Potion':null,...(p.item.animation&&st.type!=='npc'?{animation:p.item.animation}:{})});
+    patch.added.push({id:'editor-'+base+'-'+(++serial),type:st.type,art:p.item.art,x:q.x,y:q.y,w:p.w,h:p.h,text:st.text,reward:st.type==='chest'?'Potion':null,...(p.item.animation&&st.type!=='npc'?{animation:p.item.animation,...animFields(st.animRule,p.item.animation,st.type)}:{})});
    }
   },st.points.size+(st.art?' asset(s) placed.':' terrain cell(s) painted.')+(st.skipped?' '+st.skipped+' blocked/mismatched.':'')+(st.truncated?' Stroke limit reached.':'')+' One undo restores the stroke.')}catch(e){status('Brush failed: '+e.message)}
  }
@@ -517,7 +528,7 @@ window.createCrittersMapEditor=function(api){
   if(!editableObject({type:placeType,animation:selected.animation}))return status('Target layer is hidden or locked.');
   if(!safe(x,y,w,h,placeType!=='decoration'))return status('Outside the area or overlaps a protected cell.');
   const id='editor-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10),text=el('meText').value.trim();
-  const snap=api.snapshot(area);for(let yy=y;yy<y+h;yy++)for(let xx=x;xx<x+w;xx++)if(snap.tiles[yy]?.[xx]===api.tileTypes.void&&!editableTile(api.tileTypes.void,api.tileTypes.grass))return status('Terrain is locked or hidden.');change(()=>{for(let yy=y;yy<y+h;yy++)for(let xx=x;xx<x+w;xx++)if(snap.tiles[yy]?.[xx]===api.tileTypes.void)setTile(xx,yy,api.tileTypes.grass);areaPatch(area,true).added.push({id,type:placeType,art:selected.art,x,y,w,h,text,reward:placeType==='chest'?'Potion':null,...(selected.animation&&placeType!=='npc'?{animation:selected.animation}:{})})},'Asset placed. Tap again to place another.');
+  const snap=api.snapshot(area);for(let yy=y;yy<y+h;yy++)for(let xx=x;xx<x+w;xx++)if(snap.tiles[yy]?.[xx]===api.tileTypes.void&&!editableTile(api.tileTypes.void,api.tileTypes.grass))return status('Terrain is locked or hidden.');change(()=>{for(let yy=y;yy<y+h;yy++)for(let xx=x;xx<x+w;xx++)if(snap.tiles[yy]?.[xx]===api.tileTypes.void)setTile(xx,yy,api.tileTypes.grass);areaPatch(area,true).added.push({id,type:placeType,art:selected.art,x,y,w,h,text,reward:placeType==='chest'?'Potion':null,...(selected.animation&&placeType!=='npc'?{animation:selected.animation,...animFields(placementAnimationRule,selected.animation,placeType)}:{})})},'Asset placed. Tap again to place another.');
  }
  function tap({x,y}){
   if(area!==WORLD)return tapLocal({x,y});
@@ -528,6 +539,7 @@ window.createCrittersMapEditor=function(api){
   if(tool==='pan'||!within(x,y,1,1))return;
   try{
    const snapshot=api.snapshot(area),o=getTarget(x,y,snapshot);
+   if(tool==='anim'){if(o.kind!=='added'||!o.animation)return status('Choose a placed animated asset, not an authored story object.');if(!editableObject(o))return status('Target layer is hidden or locked.');animationTarget={area,id:o.id};loadAnimationControls(o.animRule);if(el('meAnimPanel'))el('meAnimPanel').open=true;syncAnimationPanel();dirty=true;return status('Editing animation: '+o.label);}
    if(tool==='place')return place(x,y);
    if(tool==='pick'){
     if(o.kind==='tile'){if(!editableLayer(tileLayer(o.value))&&!layerState[tileLayer(o.value)].visible)return status('This tile layer is hidden.');const t=tileItems.find(t=>t.value===o.value);if(t)choose(t)}
@@ -546,7 +558,7 @@ window.createCrittersMapEditor=function(api){
     if(o.kind==='tile'&&selected.kind==='tile'){if(!editableTile(o.value,selected.value))return status('Target layer is hidden or locked.');if(!safe(x,y,1,1,true))return status('That cell is protected.');return change(()=>setTile(x,y,selected.value),'Tile replaced.')}
     if(selected.kind!=='art'||o.kind==='tile')return status('Choose an art asset to replace an object, or a tile to replace terrain.');
     if(!editableObject(o)||(selected.animation&&!editableLayer('animated')))return status('Target layer is hidden or locked.');
-    if(o.kind==='added')return change(()=>setAdded(o,{art:selected.art,animation:selected.animation||null}),'Asset appearance replaced.');
+    if(o.kind==='added')return change(()=>setAdded(o,{art:selected.art,animation:selected.animation||null,animRule:normalizeAnimRule(placementAnimationRule,selected.animation,o.type)}),'Asset appearance replaced.');
     if(selected.animation)return status('Animated presets are placeable objects. Delete the old object and place an animated copy if appropriate; native quest objects retain their authored behavior.');
     return change(()=>setNative(o,{art:selected.art}),'Appearance replaced; existing interaction retained.');
    }
@@ -633,7 +645,7 @@ window.createCrittersMapEditor=function(api){
     if(mode==='swap'){
      if(selected?.kind!=='art'||o.art!==opts.source)continue;
      if(!allowed.has(selected.art)||selected.animation&&(!added||!editableLayer('animated')||added.type==='npc')){skipped++;continue}
-     if(added){const next={...added,art:selected.art};delete next.animation;if(selected.animation)next.animation=selected.animation;
+     if(added){const next={...added,art:selected.art};delete next.animation;delete next.animRule;if(selected.animation){next.animation=selected.animation;Object.assign(next,animFields(placementAnimationRule,selected.animation,next.type))}
       if(!editableObject(next)){skipped++;continue}if(next.art===added.art&&next.animation===added.animation)continue;
       ops.push(()=>{const a=areaPatch(o.area,true);a.added[a.added.findIndex(p=>p.id===o.id)]=next});
      }else{if(o.art===selected.art)continue;ops.push(()=>{const a=areaPatch(o.area,true);a.native[o.ref]={...a.native[o.ref],art:selected.art}})}
@@ -997,7 +1009,7 @@ window.createCrittersMapEditor=function(api){
   if(!Number.isFinite(x)||!Number.isFinite(y)||!Number.isFinite(z))return false;
   if(stroke||regionDrag||linearStroke){status('Finish or cancel the current edit before navigating.');return false}
   if(record){pushNavigation(navBack,navState());navForward=[]}
-  if(view!==area){cancelElevation();cancelLinear();cancelScenery();cancelStroke();cancelRegionDrag();if(!transfer?.prefabId)cancelTransfer();else transferPreview=null;region=null;regionCache=null;moveFrom=null;hoverPoint=null;dismissContext();area=view;el('meArea').value=area}
+  if(view!==area){animationTarget=null;cancelElevation();cancelLinear();cancelScenery();cancelStroke();cancelRegionDrag();if(!transfer?.prefabId)cancelTransfer();else transferPreview=null;region=null;regionCache=null;moveFrom=null;hoverPoint=null;dismissContext();area=view;el('meArea').value=area}
   camera.z=Math.max(.05,Math.min(96,z));camera.x=x-canvas.width/(2*camera.z);camera.y=y-canvas.height/(2*camera.z);clampCamera();
   if(api.layoutBand?.(view,'x')&&el('meResizeArea'))el('meResizeArea').value=view;
   dirty=true;sync();if(!overviewDrag)canvas.focus({preventScroll:true});return true;
@@ -1104,7 +1116,7 @@ window.createCrittersMapEditor=function(api){
    if(!o||!isInt(o.rx,0,raw.w-1)||!isInt(o.ry,0,raw.h-1)||!isInt(o.w,1,16)||!isInt(o.h,1,16)||o.rx+o.w>raw.w||o.ry+o.h>raw.h||!allowed.has(o.art)||!['decoration','solid','sign','chest','npc'].includes(o.type))throw Error('Invalid prefab asset or missing artwork.');
    if(o.type==='npc'&&(o.w!==1||o.h!==1))throw Error('NPC prefab footprints must be one tile.');
    if(o.animation&&(o.type==='npc'||animations.get(o.animation)?.frames[0]!==o.art))throw Error('Invalid prefab animation.');
-   objects.push({rx:o.rx,ry:o.ry,w:o.w,h:o.h,art:o.art,type:o.type,text:String(o.text||'').slice(0,400),reward:o.type==='chest'?'Potion':null,...(o.animation?{animation:o.animation}:{})});
+   objects.push({rx:o.rx,ry:o.ry,w:o.w,h:o.h,art:o.art,type:o.type,text:String(o.text||'').slice(0,400),reward:o.type==='chest'?'Potion':null,...(o.animation?{animation:o.animation,...animFields(o.animRule,o.animation,o.type)}:{})});
   }
   if(!tiles.length&&!objects.length)throw Error('Empty prefab.');
   return {id:typeof raw.id==='string'&&/^pf-[a-zA-Z0-9-]+$/.test(raw.id)&&raw.id.length<=100?raw.id:'pf-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10),name,group,context,w:raw.w,h:raw.h,tiles,objects};
@@ -1155,7 +1167,7 @@ window.createCrittersMapEditor=function(api){
   replacePrefabs([...prefabs,prefab]);prefabSelected=prefab.id;syncPrefabs();if(root)renderLibrary();status('Saved prefab: '+prefab.name+' ('+prefab.tiles.length+' tiles, '+prefab.objects.length+' objects).');return prefab;
  }
  function prefabTransfer(p){
-  return {mode:'copy',prefabId:p.id,prefabName:p.name,context:p.context,w:p.w,h:p.h,turn:0,mirror:false,flipY:false,revision,skipped:0,tiles:clone(p.tiles),objects:p.objects.map(o=>({kind:'added',rx:o.rx,ry:o.ry,w:o.w,h:o.h,art:o.art,type:o.type,animation:o.animation,solid:o.type!=='decoration',source:{type:o.type,art:o.art,text:o.text,reward:o.reward,...(o.animation?{animation:o.animation}:{})}}))};
+  return {mode:'copy',prefabId:p.id,prefabName:p.name,context:p.context,w:p.w,h:p.h,turn:0,mirror:false,flipY:false,revision,skipped:0,tiles:clone(p.tiles),objects:p.objects.map(o=>({kind:'added',rx:o.rx,ry:o.ry,w:o.w,h:o.h,art:o.art,type:o.type,animation:o.animation,solid:o.type!=='decoration',source:{type:o.type,art:o.art,text:o.text,reward:o.reward,...(o.animation?{animation:o.animation,...animFields(o.animRule,o.animation,o.type)}:{})}}))};
  }
  function activatePrefab(p){
   if(!p)return;cancelElevation();cancelLinear();cancelScenery();
@@ -1764,6 +1776,41 @@ window.createCrittersMapEditor=function(api){
   el('meEncounterOverlay').onclick=()=>{root?.querySelector('[aria-label="'+(layerState.encounters.visible?'Hide':'Show')+' Wild encounters"]')?.click();status('Encounter overlay '+(layerState.encounters.visible?'shown':'hidden')+'.')};
   syncEncounterSpecies();syncEncounters();
  }
+ // Animation configuration is separate from runtime event state. Only
+ // editor-placed objects are changed; native quest objects retain their logic.
+ function currentAnimationTarget(){
+  if(!animationTarget)return null;return areaPatch(animationTarget.area).added.find(o=>o.id===animationTarget.id)||null;
+ }
+ function animationContext(){const o=currentAnimationTarget();return o?{o,animation:o.animation,type:o.type}:selected?.animation?{o:null,animation:selected.animation,type:placeType}:null}
+ function loadAnimationControls(r){
+  if(!el('meAnimPanel'))return;el('meAnimTrigger').value=r?.trigger||'preset';el('meAnimPlayback').value=r?.playback||'once';el('meAnimSpeed').value=String(r?.speed||1);el('meAnimRadius').value=String(r?.radius||2);el('meAnimTime').value=r?.trigger==='conditional'?r.condition:'night';el('meAnimEvent').value=r?.trigger==='event'?r.condition:'badge';el('meAnimPersist').checked=!!r?.persistent;el('meAnimPassable').checked=!!r?.passable;el('meAnimAutoClose').checked=r?.autoClose!==false;
+ }
+ function animationControls(){const trigger=el('meAnimTrigger').value;return trigger==='preset'?null:{trigger,playback:el('meAnimPlayback').value,speed:Number(el('meAnimSpeed').value),radius:Number(el('meAnimRadius').value),condition:trigger==='event'?el('meAnimEvent').value:el('meAnimTime').value,persistent:el('meAnimPersist').checked,passable:el('meAnimPassable').checked,autoClose:el('meAnimAutoClose').checked}}
+ function saveAnimationRule(raw){
+  const c=animationContext();if(!c)throw Error('Select an animated asset or pick a placed animated object.');
+  if(c.type==='chest')throw Error('Chests always use their one-time persistent opening animation.');
+  if(!editableLayer('animated')||!editableObject({type:c.type,animation:c.animation}))throw Error('Unlock and show the target layers.');
+  const rule=normalizeAnimRule(raw,c.animation,c.type);
+  if(raw&&!rule)throw Error('Contact requires a walkable decoration; interaction requires a Sign / interactable.');
+  if(c.o){const target={...animationTarget};change(()=>{const p=areaPatch(target.area,true).added.find(o=>o.id===target.id);if(!p)throw Error('Object no longer exists.');if(rule)p.animRule=rule;else delete p.animRule},'Animation settings updated. One undo restores the previous behavior.')}
+  else{placementAnimationRule=rule;status('Animation settings saved for subsequent placements.')}
+  syncAnimationPanel();return rule;
+ }
+ function syncAnimationPanel(){
+  if(!el('meAnimPanel'))return;const c=animationContext(),a=animations.get(c?.animation),trigger=el('meAnimTrigger').value,chest=c?.type==='chest',locked=!editableLayer('animated')||c&&!editableObject({type:c.type,animation:c.animation}),passable=trigger==='interaction'&&a?.kind==='door'&&c?.type==='sign';
+  el('meAnimInfo').textContent=c?(c.o?'Placed object: ':'Next placements: ')+(a?.label||c.animation)+(chest?' · Chest stays open after loot.':''):'Select an Animated Asset from the library, or pick an existing placed object.';
+  for(const id of ['meAnimTrigger','meAnimPlayback','meAnimSpeed','meAnimRadius','meAnimTime','meAnimEvent','meAnimPersist','meAnimPassable','meAnimAutoClose','meAnimSave'])el(id).disabled=!c||chest||locked;
+  if(c&&!chest&&!locked){el('meAnimPlayback').disabled=['preset','continuous','ambient'].includes(trigger)||passable&&el('meAnimPassable').checked;el('meAnimSpeed').disabled=trigger==='preset';el('meAnimRadius').disabled=trigger!=='proximity';el('meAnimTime').disabled=trigger!=='conditional';el('meAnimEvent').disabled=trigger!=='event';el('meAnimPersist').disabled=trigger!=='event';el('meAnimPassable').disabled=!passable;el('meAnimAutoClose').disabled=!passable||!el('meAnimPassable').checked}
+  el('meAnimPick').textContent=tool==='anim'?'Click an animated object on map':'Pick placed animation';
+ }
+ function setupAnimationPanel(){
+  const panel=document.createElement('details');panel.id='meAnimPanel';panel.className='meRegionPanel';panel.innerHTML='<summary>Triggered asset animations</summary><small id="meAnimInfo"></small><button id="meAnimPick">Pick placed animation</button><label>Trigger <select id="meAnimTrigger"><option value="preset">Original preset behavior</option><option value="continuous">Continuous</option><option value="ambient">Ambient (randomized phase)</option><option value="contact">Contact / step onto tile</option><option value="proximity">Proximity</option><option value="interaction">Interaction</option><option value="conditional">Time of day</option><option value="event">Story milestone</option></select></label><label>Playback <select id="meAnimPlayback"><option value="once">Once, reset</option><option value="loop">Loop while active</option><option value="reverse">Play forward then reverse</option><option value="hold">Hold final frame</option></select></label><label>Playback speed <input id="meAnimSpeed" type="number" min="0.25" max="4" step="0.25" value="1"></label><label>Proximity radius (tiles) <input id="meAnimRadius" type="number" min="1" max="8" value="2"></label><label>Active time <select id="meAnimTime"><option>night</option><option>day</option><option>dawn</option><option>dusk</option></select></label><label>Story event <select id="meAnimEvent"><option value="intro">Tutorial completed</option><option value="badge">First Gym badge</option><option value="champion">Champion defeated</option></select></label><label><input type="checkbox" id="meAnimPersist"> Remember triggered event in player save</label><label><input type="checkbox" id="meAnimPassable"> Door becomes walkable when fully open</label><label><input type="checkbox" id="meAnimAutoClose" checked> Close door automatically when clear</label><button id="meAnimSave">Apply animation settings</button><small>Contact requires a walkable decoration; interaction requires an interactable (Sign). Chest rewards remain one-time. Collision changes only apply to opted-in doors, not native entrances. Use a doorway-sized footprint, not a whole building.</small>';
+  el('meSidebar').insertBefore(panel,el('meSidebar').querySelector('.meLayerPanel'));
+  el('meAnimPick').onclick=()=>{animationTarget=null;selectTool('anim');loadAnimationControls(null);syncAnimationPanel()};
+  el('meAnimSave').onclick=()=>{try{saveAnimationRule(animationControls())}catch(e){status(e.message)}};
+  for(const input of panel.querySelectorAll('input,select'))input.addEventListener('input',syncAnimationPanel);
+  syncAnimationPanel();
+ }
  function drawRegionOverlay(){
   drawSceneryOverlay();drawTransferOverlay();drawElevationPreview();drawAreaPreview();
   const r=regionDrag?regionBounds(regionDrag.start,regionDrag.end):region;if(!r||r.view!==area)return;
@@ -1814,6 +1861,6 @@ window.createCrittersMapEditor=function(api){
   session=api.begin();if(!session)return false;navBack=[];navForward=[];overviewCache=null;overviewSignature='';overviewLast=-Infinity;overviewDrag=null;navFilter='';active=true;area=api.isOutdoor(session.area)?WORLD:session.area;camera={x:0,y:0,z:32};tool='pan';selected=null;moveFrom=null;category='All';page=0;filter='';placeType='decoration';variantItems=[];cancelStroke();cancelRegionDrag();cancelTransfer();clipboard=null;region=null;regionCache=null;pointers.clear();drag=null;
   try{buildUI();el('meArea').value=area;resize();const o=area===WORLD?api.origin(session.area):{x:0,y:0};camera.x=o.x+session.x+.5-canvas.width/camera.z/2;camera.y=o.y+session.y+.5-canvas.height/camera.z/2;clampCamera();renderLibrary();sync();canvas.focus({preventScroll:true});status(loadError||(desktopMode?'Edits save locally. Middle mouse or Space+drag to pan; right-click for actions. Shortcuts in toolbar.':'Edits save locally. Drag to pan, pinch/scroll to zoom.'));dirty=true;return true}catch(e){exit();console.error(e);return false}
  }
- function exit(){if(!active)return;cancelElevation();cancelLinear();cancelScenery();sceneryImages.clear();cancelStroke();cancelRegionDrag();cancelTransfer();clipboard=null;region=null;regionCache=null;persist();active=false;overviewCache=null;overviewDrag=null;inputCleanup?.();desktopCleanup?.();root?.remove();root=null;canvas=null;ctx=null;previewImages=[];pointers.clear();drag=null;moveFrom=null;api.end(session);session=null}
+ function exit(){if(!active)return;animationTarget=null;placementAnimationRule=null;cancelElevation();cancelLinear();cancelScenery();sceneryImages.clear();cancelStroke();cancelRegionDrag();cancelTransfer();clipboard=null;region=null;regionCache=null;persist();active=false;overviewCache=null;overviewDrag=null;inputCleanup?.();desktopCleanup?.();root?.remove();root=null;canvas=null;ctx=null;previewImages=[];pointers.clear();drag=null;moveFrom=null;api.end(session);session=null}
  return apiEditor;
 };
