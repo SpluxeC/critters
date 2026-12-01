@@ -40,7 +40,7 @@ window.createCrittersMapEditor=function(api){
  }
  let data=blank(),loadError='';
  try{const stored=localStorage.getItem(STORE);if(stored)data=sanitize(JSON.parse(stored))}catch(e){loadError='Stored edits could not be loaded: '+e.message}
- let active=false,area='',camera={x:0,y:0,z:32},tool='pan',selected=null,moveFrom=null,undo=[],redo=[],root,canvas,ctx,filter='',category='All',page=0,placeType='decoration',drag=null,pointers=new Map(),lastDraw=0,dirty=true,session=null,previewImages=[],lastPreview=-Infinity;
+ let active=false,area='',camera={x:0,y:0,z:32},tool='pan',selected=null,moveFrom=null,undo=[],redo=[],root,canvas,ctx,filter='',category='All',page=0,placeType='decoration',drag=null,pointers=new Map(),lastDraw=0,dirty=true,session=null,previewImages=[],lastPreview=-Infinity,desktopMedia=null,desktopMode=false,desktopCleanup=null;
  const apiEditor={get active(){return active},get data(){return data},get nativeData(){return data.areas},enter,exit,tick,areaPatch,patchList,nativeChange,added,applyTilePatch,hasEdits};
  function areaPatch(id,create=false){return data.areas[id]||(create?(data.areas[id]={tiles:{},native:{},added:[]}):{tiles:{},native:{},added:[]})}
  function hasEdits(id){const p=data.areas[id];return !!p&&(Object.keys(p.tiles).length||Object.keys(p.native).length||p.added.length)}
@@ -84,8 +84,80 @@ window.createCrittersMapEditor=function(api){
   }
   el('mePage').textContent=(page+1)+' / '+pages+' · '+entries.length;el('mePrev').disabled=page===0;el('meNext').disabled=page>=pages-1;
  }
- function openBrowser(){el('meBrowser').hidden=false;renderLibrary();el('meLibrary').scrollTop=0}
- function closeBrowser(){if(el('meBrowser'))el('meBrowser').hidden=true;dirty=true;canvas?.focus({preventScroll:true})}
+ function openBrowser(){el('meBrowser').hidden=false;renderLibrary();el('meLibrary').scrollTop=0;dirty=true}
+ function closeBrowser(force=false){if(el('meBrowser')&&(!desktopMode||force))el('meBrowser').hidden=true;dirty=true;canvas?.focus({preventScroll:true})}
+ /* Desktop workspace is editor-only. Reuse the same live controls and patch store. */
+ function setupDesktop(){
+  const style=document.createElement('style');
+  style.textContent=`
+#crittersMapEditor .meDesktopOnly{display:none}
+#crittersMapEditor.meDesktop{--meAssets:272px;--meProps:240px;background:#172822}
+#crittersMapEditor.meDesktop .meDesktopOnly{display:flex}
+#crittersMapEditor.meDesktop .meHeader{flex-wrap:nowrap;min-height:47px;padding:7px 10px}
+#crittersMapEditor.meDesktop .meToolbar{flex:0 0 auto;align-items:center;gap:8px;padding:6px 10px;background:#203a30;border-bottom:1px solid #628775}
+#crittersMapEditor.meDesktop .meToolbar .meTools{display:flex;gap:5px}
+#crittersMapEditor.meDesktop .meToolbar .meTools button{min-width:58px}
+#crittersMapEditor.meDesktop .meBody{flex-direction:row}
+#crittersMapEditor.meDesktop .meBrowser{position:relative;inset:auto;z-index:auto;flex:0 0 var(--meAssets);width:var(--meAssets);min-width:0;padding:10px;border-right:1px solid #628775}
+#crittersMapEditor.meDesktop .meBrowserHead{font-size:12px;gap:6px}
+#crittersMapEditor.meDesktop .meBrowser .meFilters{display:grid;grid-template-columns:minmax(0,1fr)}
+#crittersMapEditor.meDesktop .meBrowser .meFilters select{max-width:none;width:100%}
+#crittersMapEditor.meDesktop .meBrowser .meFilters input{font-size:13px}
+#crittersMapEditor.meDesktop .meBrowser .meLibrary{min-height:0!important;flex:1 1 0!important;grid-template-columns:repeat(auto-fill,minmax(var(--meThumb,100px),1fr));gap:6px}
+#crittersMapEditor.meDesktop .meBrowser .meAsset{min-height:100px}
+#crittersMapEditor.meDesktop .meSidebar{width:var(--meProps);min-width:0;height:auto;max-height:none;display:flex;flex:0 0 var(--meProps);padding:10px;overflow-y:auto!important}
+#crittersMapEditor.meDesktop .meSidebar.meCollapsed{display:none}
+#crittersMapEditor.meDesktop .meView{min-width:0}
+#crittersMapEditor.meDesktop .meSplitter{display:block;flex:0 0 6px;background:#36564a;cursor:col-resize;touch-action:none;outline-offset:-2px}
+#crittersMapEditor.meDesktop .meSplitter:hover,#crittersMapEditor.meDesktop .meSplitter:focus-visible{background:#a4c797}
+#crittersMapEditor.meDesktop .meBrowser[hidden]+.meSplitter,#crittersMapEditor.meDesktop .meSplitter.meHidden{display:none}
+#crittersMapEditor.meDesktop .meThumbControl{display:flex;align-items:center;gap:6px;font-size:11px;flex-shrink:0}
+#crittersMapEditor.meDesktop .meThumbControl input{flex:1;min-width:0;width:100%;padding:0;min-height:24px}
+#crittersMapEditor.meDesktop #meBrowseSide{display:none}
+#crittersMapEditor.meDesktop .mePropertyHeading{font-weight:700;padding:4px 0}
+#crittersMapEditor.meDesktop .meCoords{font-variant-numeric:tabular-nums}
+#crittersMapEditor.meDesktop footer{flex-wrap:nowrap}
+`;
+  root.append(style);
+  const body=root.querySelector('.meBody'),browser=el('meBrowser'),sidebar=el('meSidebar'),tools=root.querySelector('.meTools');
+  const toolbar=document.createElement('div');toolbar.className='meToolbar meDesktopOnly';toolbar.setAttribute('aria-label','Editor tools');
+  root.querySelector('.meHeader').after(toolbar);
+  const heading=document.createElement('strong');heading.className='mePropertyHeading meDesktopOnly';heading.textContent='Placement properties';sidebar.prepend(heading);
+  const fullscreen=document.createElement('button');fullscreen.type='button';fullscreen.id='meFullscreen';fullscreen.textContent='Fullscreen';root.querySelector('.meHeader').insertBefore(fullscreen,el('meExit'));fullscreen.className='meDesktopOnly';
+  const thumb=document.createElement('label');thumb.className='meThumbControl meDesktopOnly';thumb.innerHTML='Thumbnail size <input type="range" min="80" max="150" value="100" aria-label="Asset thumbnail size">';
+  browser.querySelector('.meFilters').after(thumb);thumb.firstElementChild.oninput=e=>root.style.setProperty('--meThumb',e.target.value+'px');
+  const makeSplitter=(side)=>{
+   const bar=document.createElement('div');bar.className='meSplitter meDesktopOnly';bar.tabIndex=0;bar.setAttribute('role','separator');bar.setAttribute('aria-orientation','vertical');bar.setAttribute('aria-label','Resize '+side+' panel');
+   const panel=side==='assets'?browser:sidebar,other=side==='assets'?sidebar:browser,prop=side==='assets'?'--meAssets':'--meProps';
+   const setWidth=n=>{const max=Math.max(180,Math.min(460,body.clientWidth-(other.getBoundingClientRect().width||0)-300));const v=Math.round(Math.max(180,Math.min(max,n)));root.style.setProperty(prop,v+'px');bar.setAttribute('aria-valuenow',String(v));dirty=true};
+   bar.setAttribute('aria-valuemin','180');bar.setAttribute('aria-valuemax','460');bar.setAttribute('aria-valuenow',side==='assets'?'272':'240');
+   let start=null;
+   bar.onpointerdown=e=>{if(e.button!==0)return;e.preventDefault();start={x:e.clientX,w:panel.getBoundingClientRect().width};bar.setPointerCapture(e.pointerId)};
+   bar.onpointermove=e=>{if(start)setWidth(start.w+(e.clientX-start.x)*(side==='assets'?1:-1))};
+   bar.onpointerup=bar.onpointercancel=bar.onlostpointercapture=()=>{start=null};
+   bar.onkeydown=e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();e.stopPropagation();setWidth(panel.getBoundingClientRect().width+(e.key==='ArrowRight'?16:-16)*(side==='assets'?1:-1))};
+   return bar;
+  };
+  const left=makeSplitter('assets'),right=makeSplitter('properties');
+  const updateRight=()=>right.classList.toggle('meHidden',sidebar.classList.contains('meCollapsed'));
+  el('meLibraryToggle').onclick=()=>{sidebar.classList.toggle('meCollapsed');updateRight();dirty=true};
+  const fullscreenChanged=()=>{fullscreen.textContent=document.fullscreenElement===root?'Exit fullscreen':'Fullscreen';dirty=true};
+  fullscreen.disabled=typeof root.requestFullscreen!=='function';
+  fullscreen.onclick=async()=>{try{if(document.fullscreenElement===root)await document.exitFullscreen();else await root.requestFullscreen()}catch(e){status('Fullscreen unavailable. The editor still fills the browser window.')}};
+  document.addEventListener('fullscreenchange',fullscreenChanged);
+  desktopMedia=window.matchMedia('(min-width: 900px) and (any-pointer: fine)');
+  const layout=()=>{
+   desktopMode=desktopMedia.matches;
+   root.classList.toggle('meDesktop',desktopMode);
+   if(desktopMode){body.prepend(browser,left);body.insertBefore(right,sidebar);toolbar.append(tools);browser.hidden=false;el('meBrowserClose').textContent='Hide';el('meBrowse').textContent='Assets';el('meLibraryToggle').textContent='Properties';updateRight()}
+   else{root.insertBefore(browser,root.querySelector('footer'));left.remove();right.remove();sidebar.insertBefore(tools,el('meSelected').parentElement);browser.hidden=true;el('meBrowserClose').textContent='Back to map';el('meBrowse').textContent='Browse assets';el('meLibraryToggle').textContent='Tools'}
+   dirty=true;
+  };
+  el('meBrowserClose').onclick=()=>closeBrowser(true);
+  el('meBrowse').onclick=()=>{if(desktopMode&&!browser.hidden)closeBrowser(true);else openBrowser()};
+  desktopMedia.addEventListener('change',layout);layout();
+  desktopCleanup=()=>{desktopMedia?.removeEventListener('change',layout);document.removeEventListener('fullscreenchange',fullscreenChanged);if(document.fullscreenElement===root)document.exitFullscreen().catch(()=>{});desktopMode=false;desktopMedia=null;desktopCleanup=null};
+ }
  function buildUI(){
   root=document.createElement('section');root.id='crittersMapEditor';root.setAttribute('aria-label','Temporary map editor');root.innerHTML='<header class="meHeader"><strong>MAP EDITOR <small>DEV</small></strong><select id="meArea" aria-label="Map area"></select><button id="meUndo">Undo</button><button id="meRedo">Redo</button><button id="meExport">Export JSON</button><button id="meImport">Import</button><input id="meFile" type="file" accept=".json,application/json" hidden><button id="meExit" class="meExit">Exit editor</button></header><div class="meBody"><div class="meView"><canvas id="meCanvas" tabindex="0" aria-label="Editable map"></canvas><div class="meMapControls"><button id="meMinus" aria-label="Zoom out">−</button><span id="meZoomText"></span><button id="mePlus" aria-label="Zoom in">+</button><button id="meFit">Fit</button><label><input id="meGrid" type="checkbox" checked> Grid</label><button id="meLibraryToggle">Tools</button><button id="meBrowse">Browse assets</button></div><div class="meCoords" id="meCoords"></div></div><aside class="meSidebar" id="meSidebar"><div class="meTools"><button data-me-tool="pan">Pan</button><button data-me-tool="place">Place</button><button data-me-tool="delete">Delete</button><button data-me-tool="move">Move</button><button data-me-tool="swap">Swap</button><button data-me-tool="pick">Pick</button></div><div class="meSelected"><span id="meSelected"></span><button id="meClear">Clear</button></div><div class="meOptions"><label>Tile brush <select id="meBrush"><option value="1">1 × 1</option><option value="3">3 × 3</option><option value="5">5 × 5</option><option value="9">9 × 9</option></select></label><label>Place as <select id="meType"><option value="decoration">Scenery (walkable)</option><option value="solid">Solid object</option><option value="sign">Interactable / sign</option><option value="chest">Supply chest (Potion)</option><option value="npc">NPC (dialogue)</option></select></label><label>Size <input id="meW" type="number" value="1" min="1" max="16" aria-label="Width in tiles"> × <input id="meH" type="number" value="1" min="1" max="16" aria-label="Height in tiles"></label><label>Dialogue <input id="meText" maxlength="400" placeholder="Optional interaction text"></label></div><button id="meBrowseSide" class="meBrowsePrimary">Browse asset library</button></aside></div><section id="meBrowser" class="meBrowser" hidden aria-label="Asset library"><div class="meBrowserHead"><strong>MASTER ASSET LIBRARY</strong><button id="meBrowserClose">Back to map</button></div><div class="meFilters"><input id="meSearch" placeholder="Search all assets" aria-label="Search asset library"><select id="meCategory" aria-label="Asset category"></select></div><div class="mePager"><button id="mePrev">‹</button><span id="mePage"></span><button id="meNext">›</button></div><div class="meLibrary" id="meLibrary"></div></section><footer><span id="meAreaName"></span><span id="meStatus" role="status"></span><button id="meReset">Reset area</button></footer>';
   document.body.append(root);canvas=el('meCanvas');ctx=canvas.getContext('2d');
@@ -105,11 +177,12 @@ window.createCrittersMapEditor=function(api){
   el('mePrev').onclick=()=>{page--;renderLibrary()};el('meNext').onclick=()=>{page++;renderLibrary()};
   el('mePlus').onclick=()=>zoomAt(1.3,canvas.width/2,canvas.height/2);el('meMinus').onclick=()=>zoomAt(1/1.3,canvas.width/2,canvas.height/2);
   el('meFit').onclick=()=>fit(true);el('meGrid').onchange=()=>{dirty=true};
-  el('meLibraryToggle').onclick=()=>{el('meSidebar').classList.toggle('meCollapsed');dirty=true};el('meBrowse').onclick=openBrowser;el('meBrowseSide').onclick=openBrowser;el('meBrowserClose').onclick=closeBrowser;
+  el('meLibraryToggle').onclick=()=>{el('meSidebar').classList.toggle('meCollapsed');dirty=true};el('meBrowse').onclick=openBrowser;el('meBrowseSide').onclick=openBrowser;el('meBrowserClose').onclick=()=>closeBrowser(true);
   canvas.addEventListener('pointerdown',onDown);canvas.addEventListener('pointermove',onMove);canvas.addEventListener('pointerup',onUp);
   canvas.addEventListener('pointercancel',()=>{pointers.clear();drag=null});canvas.addEventListener('lostpointercapture',e=>{pointers.delete(e.pointerId);if(!pointers.size)drag=null});
   canvas.addEventListener('wheel',e=>{e.preventDefault();const p=screenPoint(e);zoomAt(e.deltaY<0?1.15:1/1.15,p.x,p.y)},{passive:false});
-  root.addEventListener('keydown',e=>{if(['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return;if(e.key==='Escape'){e.preventDefault();if(!el('meBrowser').hidden)closeBrowser();else clearSelection()}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?history(redo,undo):history(undo,redo)}else if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];camera.x+=d[0]*4;camera.y+=d[1]*4;clampCamera();dirty=true}});
+  root.addEventListener('keydown',e=>{if(['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return;if(e.key==='Escape'){e.preventDefault();if(!desktopMode&&!el('meBrowser').hidden)closeBrowser(true);else clearSelection()}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?history(redo,undo):history(undo,redo)}else if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];camera.x+=d[0]*4;camera.y+=d[1]*4;clampCamera();dirty=true}});
+  setupDesktop();
  }
  function resize(){const r=canvas.getBoundingClientRect(),w=Math.max(1,Math.round(r.width)),h=Math.max(1,Math.round(r.height));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;dirty=true;clampCamera()}}
  function clampCamera(){const {w,h}=api.size(area),vw=canvas.width/camera.z,vh=canvas.height/camera.z;
@@ -189,14 +262,14 @@ window.createCrittersMapEditor=function(api){
   if(moveFrom){const o=area===WORLD?api.origin(moveFrom.area):{x:0,y:0};ctx.strokeStyle='#fce16d';ctx.lineWidth=3;ctx.strokeRect((o.x+moveFrom.x-camera.x)*z,(o.y+moveFrom.y-camera.y)*z,moveFrom.w*z,moveFrom.h*z)}
   ctx.restore();
  }
- function tick(now){if(!active||!root)return;if(!el('meBrowser').hidden){if(now-lastPreview>=70){lastPreview=now;for(const p of previewImages){const a=p.a,step=Math.floor(now/a.ms),i=window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches?0:a.kind==='door'||a.kind==='open'?[0,0,1,2,3,3,2,1][step%8]:step%a.frames.length;if(i!==p.index){p.index=i;p.img.src=a.frames[i]}}}return}resize();if(!dirty&&now-lastDraw<(camera.z>=8?48:140))return;lastDraw=now;dirty=false;
+ function tick(now){if(!active||!root)return;if(!el('meBrowser').hidden){if(now-lastPreview>=70){lastPreview=now;for(const p of previewImages){const a=p.a,step=Math.floor(now/a.ms),i=window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches?0:a.kind==='door'||a.kind==='open'?[0,0,1,2,3,3,2,1][step%8]:step%a.frames.length;if(i!==p.index){p.index=i;p.img.src=a.frames[i]}}}if(!desktopMode)return}resize();if(!dirty&&now-lastDraw<(camera.z>=8?48:140))return;lastDraw=now;dirty=false;
   try{api.render(area,canvas,camera);drawOverlay()}catch(e){status('Preview unavailable: '+e.message);console.warn('Map preview',e);dirty=false}
  }
  function enter(){
   if(active||!api.canEnter())return false;
   session=api.begin();if(!session)return false;active=true;area=api.isOutdoor(session.area)?WORLD:session.area;camera={x:0,y:0,z:32};tool='pan';selected=null;moveFrom=null;category='All';page=0;filter='';placeType='decoration';pointers.clear();drag=null;
-  try{buildUI();el('meArea').value=area;resize();const o=area===WORLD?api.origin(session.area):{x:0,y:0};camera.x=o.x+session.x+.5-canvas.width/camera.z/2;camera.y=o.y+session.y+.5-canvas.height/camera.z/2;clampCamera();renderLibrary();sync();canvas.focus({preventScroll:true});status(loadError||'Edits save locally. Drag to pan, pinch/scroll to zoom.');dirty=true;return true}catch(e){exit();console.error(e);return false}
+  try{buildUI();el('meArea').value=area;resize();const o=area===WORLD?api.origin(session.area):{x:0,y:0};camera.x=o.x+session.x+.5-canvas.width/camera.z/2;camera.y=o.y+session.y+.5-canvas.height/camera.z/2;clampCamera();renderLibrary();sync();canvas.focus({preventScroll:true});status(loadError||(desktopMode?'Edits save locally. Choose an asset, then click the map repeatedly. Scroll to zoom.':'Edits save locally. Drag to pan, pinch/scroll to zoom.'));dirty=true;return true}catch(e){exit();console.error(e);return false}
  }
- function exit(){if(!active)return;persist();active=false;root?.remove();root=null;canvas=null;ctx=null;previewImages=[];pointers.clear();drag=null;moveFrom=null;api.end(session);session=null}
+ function exit(){if(!active)return;persist();active=false;desktopCleanup?.();root?.remove();root=null;canvas=null;ctx=null;previewImages=[];pointers.clear();drag=null;moveFrom=null;api.end(session);session=null}
  return apiEditor;
 };
