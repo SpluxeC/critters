@@ -293,7 +293,7 @@ window.createCrittersMapEditor=function(api){
   canvas.addEventListener('pointercancel',()=>{cancelLinear();cancelStroke();cancelRegionDrag();pointers.clear();drag=null});canvas.addEventListener('lostpointercapture',e=>{pointers.delete(e.pointerId);if(!pointers.size){cancelLinear();cancelStroke();cancelRegionDrag();drag=null}});
   canvas.addEventListener('wheel',e=>{e.preventDefault();if(stroke||regionDrag||linearStroke)return;const p=screenPoint(e);zoomAt(e.deltaY<0?1.15:1/1.15,p.x,p.y)},{passive:false});
   root.addEventListener('keydown',onEditorKey);
-  setupDesktop();setupDesktopInput();setupLayers();setupRegion();setupResize();setupNavigation();setupPrefabs();setupScenery();setupLinear();setupElevation();setupAreaGenerator();setupEncounters();setupAnimationPanel();setupMapAudit();setupMapRoute();
+  setupDesktop();setupDesktopInput();setupLayers();setupRegion();setupResize();setupNavigation();setupPrefabs();setupScenery();setupLinear();setupElevation();setupAreaGenerator();setupEncounters();setupAnimationPanel();setupMapAudit();setupMapRoute();setupWorldConnections();
  }
  function resize(){const r=canvas.getBoundingClientRect(),w=Math.max(1,Math.round(r.width)),h=Math.max(1,Math.round(r.height));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;dirty=true;clampCamera()}}
  function clampCamera(){const {w,h}=api.size(area),vw=canvas.width/camera.z,vh=canvas.height/camera.z;
@@ -1880,38 +1880,126 @@ window.createCrittersMapEditor=function(api){
   const path=[];for(let i=b;;i=prev[i]){path.push({x:i%w,y:Math.floor(i/w)});if(i===a)break}
   return {path:path.reverse(),visited:tail};
  }
+
+ // Phase 19: directional world graph built from actual authored transitions.
+ function worldRouteGraph(getGraph,connections,T,ignoreGates=false){
+  const groups=new Map(),outgoing=new Map(),terminals=new Map(),cache=new Map(),loaded=new Set(),dx=[0,1,0,-1],dy=[-1,0,1,0],dirs=['up','right','down','left'];
+  const key=p=>p.area+':'+p.x+','+p.y;
+  const graph=id=>{if(!cache.has(id))cache.set(id,getGraph(id));return cache.get(id)};
+  const index=(g,p)=>p.x>=0&&p.y>=0&&p.x<g.w&&p.y<g.h?p.y*g.w+p.x:-1;
+  const tile=(g,p)=>g.terrain[index(g,p)],walk=(g,p)=>index(g,p)>=0&&!!g.walkable[index(g,p)];
+  const stair=(t,d)=>t<17||t>20||d===t-17||d===(t-17+2)%4;
+  const elevation=(a,b,d)=>stair(a,d)&&stair(b,d)&&((a===T.raisedGrass)===(b===T.raisedGrass)||a===T.raisedGrass&&b>=17&&b<=20&&d===(b-17+2)%4||b===T.raisedGrass&&a>=17&&a<=20&&d===a-17);
+  for(const c of connections){
+   if(!groups.has(c.from.area))groups.set(c.from.area,[]);groups.get(c.from.area).push(c);
+   if(c.kind==='door'||c.kind==='step'){const k=key(c.from);if(!terminals.has(k))terminals.set(k,[]);terminals.get(k).push(c)}
+  }
+  function candidates(c){
+   const g=graph(c.from.area),h=graph(c.to.area);if(!walk(h,c.to)||index(g,c.from)<0)return [];
+   if(c.kind==='border'||c.kind==='land'){
+    const d=dirs.indexOf(c.direction),a=tile(g,c.from),b=tile(h,c.to);
+    if(d<0||!walk(g,c.from)||a===T.raisedGrass||!stair(a,d)||c.kind==='land'&&!elevation(a,b,d))return [];
+    return [c.from];
+   }
+   if(tile(g,c.from)===T.void)return [];
+   const points=[];
+   for(let d=0;d<4;d++){
+    const p={area:c.from.area,x:c.from.x-dx[d],y:c.from.y-dy[d]};
+    if(!walk(g,p)||c.kind==='step'&&(dirs[d]!==c.direction||!elevation(tile(g,p),tile(g,c.from),d)))continue;
+    points.push(p);
+   }
+   return points;
+  }
+  function load(area){
+   if(loaded.has(area))return;loaded.add(area);
+   for(const c of groups.get(area)||[]){if(c.gate&&!ignoreGates)continue;for(const p of candidates(c)){const k=key(p);if(!outgoing.has(k))outgoing.set(k,[]);outgoing.get(k).push(c.to)}}
+  }
+  function neighbors(p){
+   load(p.area);const g=graph(p.area),i=index(g,p),result=[...(outgoing.get(key(p))||[])];if(i<0)return result;
+   for(let d=0;d<4;d++)for(let hop=0;hop<2;hop++){
+    if(!(g.edges[i]&(1<<(d+hop*4))))continue;
+    const q={area:p.area,x:p.x+dx[d]*(hop+1),y:p.y+dy[d]*(hop+1)};
+    if(walk(g,q)&&!(terminals.get(key(q))||[]).some(c=>c.kind==='door'||c.direction===dirs[d]))result.push(q);
+   }
+   return result;
+  }
+  return {graph,walk,neighbors,candidates,key};
+ }
+ function shortestWorldRoute(model,start,end){
+  if(!model.walk(model.graph(start.area),start)||!model.walk(model.graph(end.area),end))return {path:null,reason:'Start or destination is blocked.'};
+  const a=model.key(start),b=model.key(end),queue=[start],prev=new Map([[a,-1]]);let head=0,found=-1;
+  while(head<queue.length){
+   const i=head++,p=queue[i];if(model.key(p)===b){found=i;break}
+   for(const q of model.neighbors(p)){const k=model.key(q);if(prev.has(k))continue;prev.set(k,i);queue.push(q)}
+  }
+  if(found<0)return {path:null,reason:'No connected route under the selected rules.',visited:queue.length};
+  const path=[];for(let i=found;i>=0;i=prev.get(model.key(queue[i])))path.push(queue[i]);
+  return {path:path.reverse(),visited:queue.length};
+ }
+ function checkWorldConnections(model,connections){
+  const groups=new Map();
+  for(const c of connections){
+   const k=c.from.area+'|'+c.to.area+'|'+c.kind+'|'+(c.direction||'');
+   if(!groups.has(k))groups.set(k,{from:c.from,to:c.to,label:c.label,kind:c.kind,gate:c.gate,total:0,usable:0});
+   const g=groups.get(k);g.total++;if(model.candidates(c).length){if(!g.usable){g.from=c.from;g.to=c.to}g.usable++}
+  }
+  return [...groups.values()].map(g=>({...g,status:!g.usable?'Blocked':g.gate?'Story gated':'Open'}));
+ }
+ function setupWorldConnections(){
+  if(!api.worldConnections||!api.traversal)return;
+  const panel=document.createElement('details');panel.id='meConnectivityPanel';panel.className='meRegionPanel';
+  panel.innerHTML='<summary>World connectivity</summary><small>Inspect directed crossings, authored doors, secret entrances and return points. Uses current adventure gates and static geometry.</small><div class="meRegionActions"><button id="meConnectivityArea">Scan current area</button><button id="meConnectivityAll">Scan world</button><button id="meConnectivityExport" disabled>Export</button></div><small id="meConnectivityStatus" role="status">No scan yet.</small><div id="meConnectivityResults" style="max-height:320px;overflow:auto"></div>';
+  el('meSidebar').insertBefore(panel,el('meSidebar').querySelector('.meLayerPanel'));
+  let report=null;
+  const scan=all=>{try{
+   const connections=api.worldConnections().filter(c=>all||area===WORLD||c.from.area===area||c.to.area===area);
+   const swim=!!el('meRouteSwim')?.checked,model=worldRouteGraph(id=>api.traversal(id,swim),connections,api.tileTypes),results=checkWorldConnections(model,connections);
+   report={version:1,revision,swim,connections:results};
+   const list=el('meConnectivityResults');list.replaceChildren();const count=v=>results.filter(r=>r.status===v).length;
+   el('meConnectivityStatus').textContent=results.length+' directed links · '+count('Open')+' open · '+count('Story gated')+' story gated · '+count('Blocked')+' blocked.';
+   for(const r of results.sort((a,b)=>Number(b.status==='Blocked')-Number(a.status==='Blocked')||Number(b.status==='Story gated')-Number(a.status==='Story gated'))){
+    const button=document.createElement('button');button.type='button';button.style.cssText='display:block;width:100%;text-align:left;white-space:normal;margin:3px 0';
+    button.textContent=r.status+' · '+areaLabel(r.from.area)+' → '+areaLabel(r.to.area)+' · '+r.usable+'/'+r.total+' crossing tiles'+(r.gate?' · '+r.gate:'');
+    button.onclick=()=>{if(report.revision!==revision||report.swim!==!!el('meRouteSwim')?.checked){el('meConnectivityStatus').textContent='Map or traversal mode changed; rescan.';return}navigate(r.from.area,r.from.x+.5,r.from.y+.5,32);status(r.status+' — '+r.label)};list.append(button);
+   }
+   el('meConnectivityExport').disabled=false;
+  }catch(e){report=null;el('meConnectivityResults').replaceChildren();el('meConnectivityExport').disabled=true;el('meConnectivityStatus').textContent='Scan failed: '+e.message}};
+  el('meConnectivityArea').onclick=()=>scan(false);el('meConnectivityAll').onclick=()=>scan(true);
+  el('meConnectivityExport').onclick=()=>{if(!report||report.revision!==revision||report.swim!==!!el('meRouteSwim')?.checked){el('meConnectivityStatus').textContent='Map or traversal mode changed; rescan.';return}const url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='critters-world-connectivity.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+ }
+
  let routeStart=null,routeEnd=null,routeResult=null,routePick='start';
  function syncRoutePanel(){
   if(!el('meRoutePanel'))return;
   const label=p=>p?areaLabel(p.area)+' ('+p.x+', '+p.y+')':'Not selected';
   el('meRoutePoints').textContent='Start: '+label(routeStart)+' · Destination: '+label(routeEnd);
-  el('meRouteRun').disabled=!routeStart||!routeEnd||routeStart.area!==routeEnd.area;
+  el('meRouteRun').disabled=!routeStart||!routeEnd;
   el('meRouteReverse').disabled=!routeStart||!routeEnd;
   if(routeResult&&routeResult.revision!==revision){routeResult=null;el('meRouteStatus').textContent='Map changed. Run the route check again.';dirty=true}
  }
  function selectRoutePoint(x,y){
   const q=strokeTarget(area,x,y);if(!q)return status('Choose a tile inside a map section.');
   if(routePick==='start')routeStart=q;else routeEnd=q;
-  routeResult=null;el('meRouteStatus').textContent=routeStart&&routeEnd&&routeStart.area!==routeEnd.area?'Choose both points in the same map section.':'Endpoints updated. Run the route check.';
+  routeResult=null;el('meRouteStatus').textContent='Endpoints updated. Run the route check.';
   selectTool('pan');syncRoutePanel();dirty=true;
  }
  function runMapRoute(){
-  if(!routeStart||!routeEnd||routeStart.area!==routeEnd.area)return;
+  if(!routeStart||!routeEnd)return;
   try{
-   const swim=el('meRouteSwim').checked,g=api.traversal(routeStart.area,swim),result=shortestMapRoute(g,routeStart,routeEnd);
+   const swim=el('meRouteSwim').checked,world=!!api.worldConnections,result=world?shortestWorldRoute(worldRouteGraph(id=>api.traversal(id,swim),api.worldConnections(),api.tileTypes,el('meRouteGates').checked),routeStart,routeEnd):shortestMapRoute(api.traversal(routeStart.area,swim),routeStart,routeEnd);
    routeResult={...result,area:routeStart.area,revision};
-   el('meRouteStatus').textContent=result.path?'Route found: '+(result.path.length-1)+' movement steps. '+(swim?'Swimming permitted.':'Land traversal only.'):(result.reason+' '+(result.visited!==undefined?result.visited+' tiles reached.':''));
+   el('meRouteStatus').textContent=result.path?'Route found: '+(result.path.length-1)+' steps / transitions · '+new Set(result.path.map(p=>p.area||routeStart.area)).size+' area(s). '+(swim?'Swimming permitted.':'Land traversal only.'):(result.reason+' '+(result.visited!==undefined?result.visited+' tiles reached.':''));
    dirty=true;
   }catch(e){routeResult=null;el('meRouteStatus').textContent='Route check failed: '+e.message;dirty=true}
  }
  function setupMapRoute(){
   if(!api.traversal)return;
   const panel=document.createElement('details');panel.className='meRegionPanel';panel.id='meRoutePanel';
-  panel.innerHTML='<summary>Traversal route checker</summary><small>Pick two tiles in the same map section, then test a route without moving the player or changing the map.</small><div class="meRegionActions"><button id="meRouteStart">Pick start</button><button id="meRouteEnd">Pick destination</button></div><small id="meRoutePoints"></small><label><input id="meRouteSwim" type="checkbox"> Assume Saddle + Water-type party member</label><div class="meRegionActions"><button id="meRouteRun">Check route</button><button id="meRouteReverse">Reverse endpoints</button><button id="meRouteClear">Clear</button></div><small id="meRouteStatus" role="status">Choose endpoints.</small><small>Static collision and elevation only. NPCs, scripted transitions, interactive doors, story gates and ice sliding may affect actual travel. No cross-section routes.</small>';
+  panel.innerHTML='<summary>Traversal route checker</summary><small>Pick two tiles in any map sections, then test a route without moving the player or changing the map.</small><div class="meRegionActions"><button id="meRouteStart">Pick start</button><button id="meRouteEnd">Pick destination</button></div><small id="meRoutePoints"></small><label><input id="meRouteSwim" type="checkbox"> Assume Saddle + Water-type party member</label><label><input id="meRouteGates" type="checkbox"> Ignore explicit story gates (planning preview)</label><div class="meRegionActions"><button id="meRouteRun">Check route</button><button id="meRouteReverse">Reverse endpoints</button><button id="meRouteClear">Clear</button></div><small id="meRouteStatus" role="status">Choose endpoints.</small><small>Supports authored crossings and room transitions. NPCs, puzzle state, interactive placed doors and ice sliding may affect actual travel. Ignoring explicit gates does not change puzzle terrain.</small>';
   el('meSidebar').insertBefore(panel,el('meSidebar').querySelector('.meLayerPanel'));
   for(const [id,which] of [['meRouteStart','start'],['meRouteEnd','end']])el(id).onclick=()=>{routePick=which;selectTool('route');status('Click the '+which+' tile on the map.')};
   el('meRouteRun').onclick=runMapRoute;el('meRouteReverse').onclick=()=>{[routeStart,routeEnd]=[routeEnd,routeStart];runMapRoute();syncRoutePanel();dirty=true};
-  el('meRouteSwim').onchange=()=>{routeResult=null;el('meRouteStatus').textContent='Traversal mode changed. Run the route check.';dirty=true};
+  el('meRouteSwim').onchange=el('meRouteGates').onchange=()=>{routeResult=null;el('meRouteStatus').textContent='Traversal mode changed. Run the route check.';dirty=true};
   el('meRouteClear').onclick=()=>{routeStart=null;routeEnd=null;routeResult=null;if(tool==='route')selectTool('pan');el('meRouteStatus').textContent='Choose endpoints.';syncRoutePanel();dirty=true};
   syncRoutePanel();
  }
@@ -1919,7 +2007,7 @@ window.createCrittersMapEditor=function(api){
   if(!el('meRoutePanel'))return;const z=camera.z;
   const point=p=>{if(!p||(area!==WORLD&&area!==p.area)||(area===WORLD&&!api.isOutdoor(p.area)))return null;const o=area===WORLD?api.origin(p.area):{x:0,y:0};return [(p.x+o.x+.5-camera.x)*z,(p.y+o.y+.5-camera.y)*z]};
   ctx.save();const path=routeResult?.revision===revision?routeResult.path:null;
-  if(path?.length){const points=path.map(p=>point({...p,area:routeResult.area}));if(points[0]){ctx.beginPath();for(let i=0;i<points.length;i++){const [x,y]=points[i];if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)}ctx.lineWidth=Math.max(2,Math.min(6,z*.18));ctx.strokeStyle='#152c26';ctx.stroke();ctx.lineWidth=Math.max(1,Math.min(4,z*.12));ctx.strokeStyle='#a5ffb7';ctx.stroke()}}
+  if(path?.length){const points=path.map(p=>point({...p,area:p.area||routeResult.area}));if(points.some(Boolean)){ctx.beginPath();for(let i=0;i<points.length;i++){if(!points[i])continue;const [x,y]=points[i];if(i===0||!points[i-1]||(path[i].area||routeResult.area)!==(path[i-1].area||routeResult.area))ctx.moveTo(x,y);else ctx.lineTo(x,y)}ctx.lineWidth=Math.max(2,Math.min(6,z*.18));ctx.strokeStyle='#152c26';ctx.stroke();ctx.lineWidth=Math.max(1,Math.min(4,z*.12));ctx.strokeStyle='#a5ffb7';ctx.stroke()}}
   for(const [p,color,label] of [[routeStart,'#83eac0','S'],[routeEnd,'#ffd788','D']]){const xy=point(p);if(!xy)continue;const [x,y]=xy,r=Math.max(4,Math.min(12,z*.35));ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();ctx.strokeStyle='#173129';ctx.lineWidth=2;ctx.stroke();if(z>=12){ctx.fillStyle='#173129';ctx.font='bold 10px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label,x,y)}}
   ctx.restore();
  }
