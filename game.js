@@ -7597,8 +7597,18 @@ const REGION_MAP_PLACES=[
  {id:'garden',name:'Garden Town',x:84,y:73,kind:'center',spawn:[14,14]},
  ...Object.entries(REGIONAL_EXPANSION).map(([id,d])=>({id,name:d.name,kind:d.kind==='town'?'center':d.kind==='route'?'route':'wild',...(d.kind==='town'?{spawn:[18,13]}:{})}))
 ];
-// Map positions follow actual chunk geography, including the original valley.
-for(const p of REGION_MAP_PLACES){const g=OUTDOOR_GRID[p.id]||[5,0];p.x=3.8+g[0]*6.9;p.y=17+g[1]*32;if(p.id==='cave'){p.x-=2.2;p.y-=10}}
+// Live atlas: coordinates are derived from the same tile grid and portals as movement.
+const ATLAS_PADDING=18,ATLAS_SCALES=[2,3,5,8];
+function atlasBounds(){const b=outdoorWorldBounds();return {w:b.width+ATLAS_PADDING*2,h:b.height+ATLAS_PADDING*2}}
+function atlasPoint(area,x,y){
+ const b=atlasBounds(),o=outdoorOrigin(area);
+ return {x:100*(o.x+x+ATLAS_PADDING)/b.w,y:100*(o.y+y+ATLAS_PADDING)/b.h};
+}
+function atlasPlacePoint(id){
+ if(id==='cave'){const o=OUTDOOR_LINKS.route3.up;return atlasPoint('route3',(o[1]+o[2])/2,-9)}
+ const {w,h}=outdoorSize(id);return atlasPoint(id,w/2,h*.23);
+}
+for(const p of REGION_MAP_PLACES)Object.assign(p,atlasPlacePoint(p.id));
 const REGION_MAP_INTERIORS=[
  ...Object.entries(TOWN_ROOMS).map(([id,d])=>({id,name:d.name,parent:d.parent})),
  {id:'home',name:'Family Home',parent:'village'},
@@ -7609,7 +7619,8 @@ const REGION_MAP_INTERIORS=[
  {id:'grotto',name:'Bamboo Grotto',parent:'route2'},
  {id:'willowHollow',name:'Willow Hollow',parent:'route4'},
  {id:'ruins',name:'Forgotten Ruins',parent:'forest'},
- {id:'cavern',name:'Crystal Cavern',parent:'cave'}
+ {id:'cavern',name:'Crystal Cavern',parent:'cave'},
+ ...Object.entries(SECRET_AREAS).filter(([id])=>!['grotto','willowHollow','ruins','cavern'].includes(id)).map(([id,d])=>({id,name:d.name,parent:d.parent}))
 ];
 // Shared destination resolver: only authored Center interiors are eligible.
 function centerArrival(id){
@@ -7634,10 +7645,73 @@ function mapCanFastTravel(id){
 }
 function regionalPlaceName(p){return p.id==='homestead'&&s?.homestead?.owned?'Personal Home':p.name}
 function regionalPlaceUnlocked(p){return p.id==='homestead'?!!s.homestead?.owned:p.kind==='center'&&!!s.discoveredCenters?.[p.id]}
-let mapTravelSelection=null;
+let mapTravelSelection=null,atlasZoom=1;
+const atlasTerrainCache=new Map();
+function atlasPlayerPoint(state=s){
+ if(OUTDOOR_GRID[state.area])return atlasPoint(state.area,state.x+.5,state.y+.5);
+ const room=TOWN_ROOMS[state.area];if(room&&OUTDOOR_GRID[room.parent])return atlasPoint(room.parent,room.door[0]+.5,room.door[1]+.5);
+ const secret=SECRET_AREAS[state.area];if(secret&&OUTDOOR_GRID[secret.parent])return atlasPoint(secret.parent,secret.entrance[0]+.5,secret.entrance[1]+.5);
+ if(state.area==='cave'||state.area==='cavern')return atlasPlacePoint('cave');
+ const house=VILLAGE_HOUSES.find(b=>b.kind===state.area);
+ if(house)return atlasPoint('village',house.door+.5,house.y+house.h+1.5);
+ if(state.area==='homesteadHome')return atlasPoint('homestead',9.5,9.5);
+ if(state.area==='gym')return atlasPoint('garden',24.5,10.5);
+ return null;
+}
+function atlasTerrainColor(area,t){
+ const biome=REGIONAL_EXPANSION[area]?.biome||area;
+ const base={coast:'#b2ba87',marsh:'#779b76',canyon:'#bb9a72',volcanic:'#89807a',snow:'#d9e7e5',highland:'#96aa8a',ancient:'#9ba78a',forest:'#799e70',route2:'#88a772',route3:'#9ba584',ridge:'#a7a78c'}[biome]||'#a3b985';
+ const forest=biome==='snow'?'#769491':biome==='volcanic'?'#5b625e':'#477958';
+ const rock=biome==='snow'?'#9faeb3':biome==='volcanic'?'#5d5551':biome==='canyon'?'#927353':'#858d84';
+ return [base,'#e9d0a2',forest,'#a05d4d','#c2aa91','#fff2c9','#83a7a4','#d7a8bd','#b49772','#675f58','#9d8e77','#72964d',rock,'#548ea9','#52734e','#b06f46','#b8b8a7'][t]||base;
+}
+function atlasTerrain(area){
+ const key=area==='homestead'?homesteadGeometryKey():'terrain';
+ const old=atlasTerrainCache.get(area);if(old&&old.key===key)return old.canvas;
+ const chunk=area===s.area&&OUTDOOR_GRID[area]?{tiles,w:W,h:H}:outdoorChunk(area);
+ const canvas=document.createElement('canvas');canvas.width=chunk.w;canvas.height=chunk.h;const c=canvas.getContext('2d');
+ if(!c)return canvas;
+ for(let y=0;y<chunk.h;y++)for(let x=0;x<chunk.w;){
+  const tile=chunk.tiles[y][x];let end=x+1;while(end<chunk.w&&chunk.tiles[y][end]===tile)end++;
+  c.fillStyle=atlasTerrainColor(area,tile);c.fillRect(x,y,end-x,1);x=end;
+ }
+ atlasTerrainCache.set(area,{key,canvas});return canvas;
+}
+function atlasDraw(canvas){
+ const c=canvas.getContext('2d');if(!c)return;
+ const {w,h}=atlasBounds();canvas.width=w*2;canvas.height=h*2;c.scale(2,2);c.imageSmoothingEnabled=false;
+ c.fillStyle='#233e40';c.fillRect(0,0,w,h);
+ for(const area of Object.keys(OUTDOOR_GRID)){
+  const {x,y}=outdoorOrigin(area),{w:aw,h:ah}=outdoorSize(area),px=x+ATLAS_PADDING,py=y+ATLAS_PADDING;
+  if(s.discoveredAreas[area]){
+   try{c.drawImage(atlasTerrain(area),px,py,aw,ah)}catch(e){c.fillStyle='#779182';c.fillRect(px,py,aw,ah);console.warn('Atlas preview unavailable',area,e)}
+   // Draw authored services at their actual outdoor door coordinates.
+   for(const d of Object.values(TOWN_ROOMS))if(d.parent===area&&['center','shop','gym'].includes(d.kind)){
+    c.fillStyle={center:'#e8f3e6',shop:'#72b4e5',gym:'#e9b46a'}[d.kind];c.fillRect(px+d.door[0]-1,py+d.door[1]-1,3,3);
+    c.strokeStyle='#263e38';c.lineWidth=.45;c.strokeRect(px+d.door[0]-1,py+d.door[1]-1,3,3);
+   }
+   if(area==='garden'){c.fillStyle='#e9b46a';c.fillRect(px+23,py+9,3,3)}
+  }else{
+   c.fillStyle='#3f5855';c.fillRect(px+1,py+1,aw-2,ah-2);
+   c.strokeStyle='#56706a';c.lineWidth=.45;c.strokeRect(px+1,py+1,aw-2,ah-2);
+  }
+ }
+ // The Mountain Cave is an interior, connected to the actual north portal.
+ if(s.discoveredAreas.route3){const o=outdoorOrigin('route3'),x=o.x+ATLAS_PADDING+20,y=o.y+ATLAS_PADDING;c.strokeStyle=s.cut?'#e9d0a2':'#a9956a';c.lineWidth=1.4;c.setLineDash(s.cut?[]:[1.5,1.5]);c.beginPath();c.moveTo(x,y);c.lineTo(x,y-9);c.stroke();c.setLineDash([])}
+}
+function atlasMount(previous){
+ const scroll=$('regionMapScroll'),board=$('regionMapBoard'),canvas=$('regionAtlasCanvas');if(!scroll||!board||!canvas)return;
+ const b=atlasBounds(),player=atlasPlayerPoint();
+ atlasDraw(canvas);
+ function size(){const scale=ATLAS_SCALES[atlasZoom];board.style.width=b.w*scale+'px';board.style.height=b.h*scale+'px';const label=$('atlasScale');if(label)label.textContent=scale+' px / tile';const minus=$('atlasZoomOut'),plus=$('atlasZoomIn');if(minus)minus.disabled=atlasZoom===0;if(plus)plus.disabled=atlasZoom===ATLAS_SCALES.length-1}
+ function center(p){if(!p)return;scroll.scrollLeft=board.offsetWidth*p.x/100-scroll.clientWidth/2;scroll.scrollTop=board.offsetHeight*p.y/100-scroll.clientHeight/2}
+ function zoom(delta){const p={x:100*(scroll.scrollLeft+scroll.clientWidth/2)/board.offsetWidth,y:100*(scroll.scrollTop+scroll.clientHeight/2)/board.offsetHeight};atlasZoom=Math.max(0,Math.min(ATLAS_SCALES.length-1,atlasZoom+delta));size();center(p)}
+ size();if(previous){scroll.scrollLeft=previous.x;scroll.scrollTop=previous.y}else center(player);
+ $('atlasZoomOut').onclick=()=>zoom(-1);$('atlasZoomIn').onclick=()=>zoom(1);$('atlasLocate').onclick=()=>center(player);
+}
 function indexRegionMap(){
  ensureMapDiscovery();
- const destination=REGION_MAP_PLACES.find(p=>p.id===mapTravelSelection);
+ const destination=REGION_MAP_PLACES.find(p=>p.id===mapTravelSelection),player=atlasPlayerPoint(),bounds=atlasBounds();
  const nodes=REGION_MAP_PLACES.map(p=>{
   const seen=!!s.discoveredAreas[p.id],unlocked=regionalPlaceUnlocked(p);
   const selected=p.id===mapTravelSelection,here=p.id===s.area||p.id===(TOWN_ROOMS[s.area]?.parent||REGION_MAP_INTERIORS.find(q=>q.id===s.area)?.parent);
@@ -7653,10 +7727,12 @@ function indexRegionMap(){
   '<div class="regionMapLocation"><strong>'+escapeHtml(p.name)+'</strong><small>'+escapeHtml(REGION_MAP_PLACES.find(a=>a.id===p.parent)?.name||'Location')+'</small></div>').join('');
  const canTravel=destination&&mapCanFastTravel(destination.id);
  return '<div class="regionMapIntro"><strong>THE VALLEY REGION</strong><span>Locations appear as you explore · Centers unlock when visited</span></div>'
-  +'<div class="regionMapScroll"><div class="regionMapBoard expandedRegionMap" role="group" aria-label="Top-down regional map with locations and Critter Centers">'
-  +'<img class="regionMapArt" src="assets/region-map-expanded.svg?v=1" alt="Illustrated top-down map of the valley, rice paddies, forests, river, mountain cave, trails and towns">'
-  +nodes+'</div></div>'
-  +'<div class="regionMapLegend"><span>◆ Route</span><span>⌂ Town</span><span>▲ Landmark</span><span>✚ Center</span><span>● You</span></div>'
+  +'<div class="atlasControls"><button type="button" class="btn" id="atlasZoomOut" aria-label="Zoom out">−</button><span id="atlasScale"></span><button type="button" class="btn" id="atlasZoomIn" aria-label="Zoom in">+</button><button type="button" class="btn" id="atlasLocate">Locate me</button></div>'
+  +'<div class="regionMapScroll" id="regionMapScroll"><div class="regionMapBoard expandedRegionMap liveRegionAtlas" id="regionMapBoard" style="width:'+bounds.w*ATLAS_SCALES[atlasZoom]+'px;height:'+bounds.h*ATLAS_SCALES[atlasZoom]+'px" role="group" aria-label="Scale-accurate regional terrain and locations">'
+  +'<canvas class="regionMapArt" id="regionAtlasCanvas" aria-label="Actual explored overworld terrain"></canvas>'
+  +nodes+(player?'<span class="atlasPlayer" role="img" aria-label="Your current position" style="left:'+player.x+'%;top:'+player.y+'%"></span>':'')+'</div></div>'
+  +'<div class="regionMapLegend"><span>◆ Route</span><span>⌂ Town</span><span>▲ Landmark</span><span>✚ Fast travel</span><span><i class="atlasSwatch" style="background:#e9d0a2"></i> Trail</span><span><i class="atlasSwatch" style="background:#548ea9"></i> Water</span><span><i class="atlasSwatch" style="background:#477958"></i> Woodland</span><span><i class="atlasSwatch" style="background:#e8f3e6"></i> Center</span><span><i class="atlasSwatch" style="background:#72b4e5"></i> Shop</span><span><i class="atlasSwatch" style="background:#e9b46a"></i> Gym</span><span>● You</span></div>'
+  +'<p class="muted atlasHint">Drag to explore. Unvisited areas remain hidden. Building and terrain positions follow the overworld tile grid.</p>'
   +(destination?'<div class="regionMapTravel" role="status"><strong>'+escapeHtml(s.discoveredAreas[destination.id]?regionalPlaceName(destination):'Undiscovered location')+'</strong>'
     +'<p>'+(!s.discoveredAreas[destination.id]?'Explore this area to reveal it.':destination.id==='homestead'?(s.homestead?.owned?(canTravel?'Fast Travel home?':'You are already home.'):'Western grounds.'):destination.kind!=='center'?'Not a fast travel destination.':canTravel?'Fast Travel to this Critter Center?':'Find and speak to the Critter Center technician to unlock Fast Travel.')+'</p>'
     +(canTravel?'<button type="button" class="btn primary" id="regionMapConfirm">Confirm Fast Travel</button>':'')
@@ -7677,7 +7753,7 @@ function fastTravelToCenter(id){
 }
 
 function indexSettings(){
- return '<div class="watchSectionTitle">Game settings · v2.32</div>'
+ return '<div class="watchSectionTitle">Game settings · v2.33</div>'
    +''
   +'<div class="watchToolCard watchSettingsCard"><strong>Save game</strong><p>Save your adventure, party, inventory, and progress.</p><button type="button" class="btn primary" id="settingsSaveGame">Save Game</button></div>'
   +'<div class="watchToolCard watchSettingsCard"><strong>Controls</strong><p><b>Move:</b> Touch and slide anywhere on the overworld. Hold to keep moving; release to stop.</p><p><b>Double-tap:</b> Interact with the target you are facing, or use the equipped hand item if there is no target.</p><p><b>Interact:</b> Tap a nearby NPC or object to interact. A yellow exclamation point appears when you face an interactable target. Tap anywhere on the screen to advance active dialogue.</p><p><b>Critter Index:</b> Tap the watch to open the Critter Index. Hold it until the arrows appear, then drag to reposition it. It fades out while walking or running.</p><p><b>Keyboard:</b> WASD or arrow keys to move, E / Enter / Space to interact, I for Index, Esc to close menus.</p></div>'
@@ -7691,7 +7767,7 @@ let critterBookType='All',critterBookArea='all',critterBookPage=0,critterBookSel
 function index(){if(trainerApproachLocked())return;
  if(screen!=='game'||modal||battle||narratorBlocking())return;
  routeEvolutionNotices();
- indexTab='clock';indexMainSection='clock';mapTravelSelection=null;settingsSavedMessage=false;playerIndexSection='bag';fieldBagItem=null;fieldBagTarget=null;fieldBagResult='';indexSelection=0;renderIndex();
+ indexTab='clock';indexMainSection='clock';mapTravelSelection=null;atlasZoom=1;settingsSavedMessage=false;playerIndexSection='bag';fieldBagItem=null;fieldBagTarget=null;fieldBagResult='';indexSelection=0;renderIndex();
 }
 function indexSlotContent(i){
  if(i<8){
@@ -8244,6 +8320,7 @@ function indexDeviceHeader(battleViewing){
 }
 function renderIndex(){
  if(!s||screen!=='game'||(battle&&!battleIndexActive()))return;
+ const priorAtlas=$('regionMapScroll'),atlasScroll=priorAtlas?{x:priorAtlas.scrollLeft,y:priorAtlas.scrollTop}:null;
  const battleViewing=battleIndexActive();
  // Battle quick views remain strictly limited to the clock or battle-item screen.
  if(battleViewing)indexTab=indexTab==='items'?'items':'clock';
@@ -8262,6 +8339,7 @@ function renderIndex(){
   +'<div class="watchScreen" role="region" aria-label="Critter Index '+escapeHtml(indexTab)+' screen">'+content+'</div>'
   +(battleViewing?'<div class="watchFooter"><button type="button" class="btn primary" id="watchReturnBattle">Return to Battle</button></div>':'')+'<div class="indexDeviceFoot" aria-hidden="true"><span></span>'+indexMenuIcon('paw')+'<span></span></div></div>');
  updateIndexBackdrop(battleViewing);
+ if(!battleViewing&&indexTab==='clock'&&indexMainSection==='map')atlasMount(atlasScroll);
  const watchClose=$('watchClose');if(watchClose)watchClose.onclick=close;
  document.querySelectorAll('[data-watch-tab]').forEach(b=>b.onclick=()=>{
   if(battleViewing||!INDEX_TABS.some(([key])=>key===b.dataset.watchTab))return;

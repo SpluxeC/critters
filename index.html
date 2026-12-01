@@ -1759,6 +1759,9 @@ button:focus-visible{outline:2px solid #f6db91;outline-offset:2px}
 
 /* A closed modal must stay hidden even if stale battle markup exists. */
 #shade:not(.show){display:none!important;pointer-events:none!important}
+
+/* v2.33 live, tile-accurate atlas */
+#shade .atlasControls{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:6px 0 8px}#shade .atlasControls .btn{min-height:32px;padding:5px 10px}#shade #atlasScale{font:700 11px system-ui;color:#d6e5d5}#shade #regionMapScroll{overflow:auto;max-height:clamp(220px,48vh,490px);touch-action:pan-x pan-y;overscroll-behavior:contain;border:1px solid #afc59a;border-radius:10px;padding:0;background:#233e40}#shade .liveRegionAtlas{min-width:0;aspect-ratio:auto;border:0;border-radius:0;box-shadow:none;flex:none;background:#233e40}#shade .liveRegionAtlas .regionMapArt{image-rendering:pixelated}#shade .liveRegionAtlas .regionMapPin{min-width:0;max-width:118px;gap:2px}#shade .liveRegionAtlas .regionMapPinName{font-size:10px;white-space:normal;max-width:105px}#shade .liveRegionAtlas .regionMapPinSymbol{width:20px;height:20px;font-size:12px}#shade .atlasPlayer{position:absolute;z-index:3;pointer-events:none;width:11px;height:11px;border:2px solid #fff;border-radius:50%;background:#e96647;box-shadow:0 0 0 3px #603326a0;transform:translate(-50%,-50%)}#shade .atlasSwatch{display:inline-block;width:9px;height:9px;border:1px solid #d6e5d5;border-radius:2px;margin-right:3px}#shade .atlasHint{font-size:11px;margin:5px 0 12px}
 </style><script>
 // Suppress double-tap zoom on the game UI while preserving single-tap actions.
 document.addEventListener('dblclick',function(event){
@@ -1767,7 +1770,7 @@ document.addEventListener('dblclick',function(event){
 },{passive:false});
 </script>
 </head><body><main class="app">
-<section id="title" class="screen show"><div class="panel intro"><span class="menuCrest" aria-hidden="true"></span><h1>CRITTERS</h1><div class="menuSubtitle">THE BEGINNING</div><p>Explore a Japanese-inspired countryside, meet Critters, and begin your adventure with the Critter Index.</p><div class="menuActions"><button class="btn primary" id="new">New Adventure</button><button class="btn" id="continue" hidden>Continue</button></div><p class="muted" style="font-size:12px">v2.32 · Expanded world</p></div></section>
+<section id="title" class="screen show"><div class="panel intro"><span class="menuCrest" aria-hidden="true"></span><h1>CRITTERS</h1><div class="menuSubtitle">THE BEGINNING</div><p>Explore a Japanese-inspired countryside, meet Critters, and begin your adventure with the Critter Index.</p><div class="menuActions"><button class="btn primary" id="new">New Adventure</button><button class="btn" id="continue" hidden>Continue</button></div><p class="muted" style="font-size:12px">v2.33 · Live regional atlas</p></div></section>
 <section id="selection" class="screen"><div class="panel choose"><h2>Choose Your Adventurer</h2><p class="muted">Pick a character, then give them a name.</p><div class="characters"><button class="character selected" data-gender="male"><canvas class="portrait" width="110" height="136" id="malePreview"></canvas><b>Boy</b></button><button class="character" data-gender="female"><canvas class="portrait" width="110" height="136" id="femalePreview"></canvas><b>Girl</b></button></div><div class="name"><label for="playerName">Your name</label><input id="playerName" maxlength="16" placeholder="Enter a name" autocomplete="off"><div id="error" style="color:#f8bdaa"></div><button class="btn primary" id="begin">Begin Adventure</button></div></div></section>
 <section id="game" class="screen" aria-label="Critters game">
   <div class="frame" id="gameFrame">
@@ -1782,4 +1785,4 @@ document.addEventListener('dblclick',function(event){
   </div>
 </section>
 <div id="shade" class="shade"><div id="indexScene" class="indexScene combatArena" aria-hidden="true"><div class="battleScenery" aria-hidden="true"><span class="sceneryCloud cloudA"></span><span class="sceneryCloud cloudB"></span><span class="sceneryTree treeA"></span><span class="sceneryTree treeB"></span><span class="sceneryTree treeC"></span><span class="sceneDetail detailA"></span><span class="sceneDetail detailB"></span><span class="sceneStructure"></span></div></div><div class="panel modal"><div class="modalHead"><h2 id="modalTitle"></h2><button class="btn" id="close">Close</button></div><div id="modalBody"></div></div></div>
-<div id="worldFade" aria-hidden="true"></div></main><script src="game.js?v=2.32-expanded-world" defer></script></body></html>
+<div id="worldFade" aria-hidden="true"></div></main><script src="game.js?v=2.33-live-atlas" defer></script></body></html>
