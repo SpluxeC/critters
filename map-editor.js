@@ -202,7 +202,7 @@ window.createCrittersMapEditor=function(api){
   if(e.button!==undefined&&e.button!==0&&!middle)return;
   dismissContext();e.preventDefault();canvas.focus({preventScroll:true});canvas.setPointerCapture(e.pointerId);
   const p=screenPoint(e);pointers.set(e.pointerId,p);
-  if(pointers.size===1){drag={start:p,last:p,moved:false,panOnly:middle||(mouse&&spacePan)};if(mouse&&!drag.panOnly&&tool==='place'&&brushReady())startStroke(cell(p));}
+  if(pointers.size===1){drag={start:p,last:p,moved:false,panOnly:middle||(mouse&&spacePan)};if(mouse&&!drag.panOnly&&tool==='place'&&brushReady()){startStroke(cell(p));if(!stroke)drag.moved=true;}}
   else if(drag){cancelStroke();drag.moved=true;}
   if(mouse)hoverPoint=p;dirty=true;updateCursor();
  }
@@ -312,7 +312,7 @@ window.createCrittersMapEditor=function(api){
   const mode=el('mePaintMode').value,art=mode==='normal'&&selected?.kind==='art',shape=brushShape(),radius=brushRadius(),size=placementSize();
   if(!art&&mode!=='erase'&&selected?.kind!=='tile'){status('Choose a terrain tile for this paint mode.');return null}
   const first=strokeTarget(area,c.x,c.y);if(!first){status('Outside the construction boundary.');return null}
-  const st={view:area,mode,art,shape,radius,size,selected:selected?{...selected}:null,type:placeType,text:el('meText').value.trim(),spacing:Math.max(1,Math.min(32,Math.floor(+el('meSpacing').value||1))),palette:art&&placeType==='decoration'&&el('meRandom').checked?[...variantItems]:[],start:c,last:c,points:new Map(),snapshots:new Map(),occupied:new Map(),assetCounts:new Map(),attempted:new Set(),skipped:0,truncated:false,seed:Math.floor(Math.random()*0x7fffffff)};
+  const st={view:area,mode,art,shape,radius,size,selected:selected?{...selected}:null,type:placeType,text:el('meText').value.trim(),spacing:Math.max(1,Math.min(32,Math.floor(+el('meSpacing').value||1))),palette:art&&placeType==='decoration'&&el('meRandom').checked?[...variantItems]:[],start:c,last:c,points:new Map(),snapshots:new Map(),occupied:new Map(),existing:new Map(),assetCounts:new Map(),attempted:new Set(),skipped:0,truncated:false,seed:Math.floor(Math.random()*0x7fffffff)};
   if(mode==='replace'||shape==='bucket')st.source=strokeSnapshot(st,first.area).tiles[first.y]?.[first.x];
   return st;
  }
@@ -331,7 +331,8 @@ window.createCrittersMapEditor=function(api){
    if(!st.occupied.has(q.area))st.occupied.set(q.area,new Set());
    const occupied=st.occupied.get(q.area),gap=st.spacing-1;
    // Do not stack new art on an existing entity or another placement in this stroke.
-   if(snap.entities.some(o=>q.x<o.x+o.w&&q.x+w>o.x&&q.y<o.y+o.h&&q.y+h>o.y)){st.skipped++;return}
+   if(!st.existing.has(q.area)){const cells=new Set();for(const o of snap.entities)for(let yy=o.y;yy<o.y+o.h;yy++)for(let xx=o.x;xx<o.x+o.w;xx++)cells.add(xx+','+yy);st.existing.set(q.area,cells)}
+   const existing=st.existing.get(q.area);for(let yy=q.y;yy<q.y+h;yy++)for(let xx=q.x;xx<q.x+w;xx++)if(existing.has(xx+','+yy)){st.skipped++;return}
    for(let yy=q.y-gap;yy<q.y+h+gap;yy++)for(let xx=q.x-gap;xx<q.x+w+gap;xx++)if(occupied.has(xx+','+yy)){st.skipped++;return}
    const count=st.assetCounts.get(q.area)||0;
    if(areaPatch(q.area).added.length+count>=ASSET_LIMIT){st.truncated=true;return}
@@ -346,7 +347,6 @@ window.createCrittersMapEditor=function(api){
   }
  }
  function stampStroke(st,x,y){
-  if(st.art){stageCell(st,x,y);return}
   for(const [dx,dy] of (st.offsets||(st.offsets=brushOffsets(st.radius,st.shape==='circle')))){if(st.truncated)break;stageCell(st,x+dx,y+dy)}
  }
  function bucketStroke(st){
@@ -456,7 +456,8 @@ window.createCrittersMapEditor=function(api){
    const r=['rect','bucket'].includes(brushShape())?0:brushRadius();
    for(const [dx,dy] of brushOffsets(r,brushShape()==='circle')){const q=strokeTarget(area,c.x+dx,c.y+dy);paint(c.x+dx,c.y+dy,1,1,!!q&&!api.protected(q.area,q.x,q.y,1,1),el('mePaintMode').value==='erase'?null:selected?.art)}
   }else if(tool==='place'&&selected?.kind==='art'){
-   const {w,h}=placementSize();paint(c.x,c.y,w,h,valid(target?.x,target?.y,w,h,placeType!=='decoration'),selected.art);
+   const {w,h}=placementSize(),r=brushShape()==='rect'?0:brushRadius();
+   for(const [dx,dy] of brushOffsets(r,brushShape()==='circle')){const q=strokeTarget(area,c.x+dx,c.y+dy),b=q&&api.size(q.area);paint(c.x+dx,c.y+dy,w,h,!!q&&q.x+w<=b.w&&q.y+h<=b.h&&!api.protected(q.area,q.x,q.y,w,h),r===0?selected.art:null)}
   }else if(tool==='move'&&moveFrom){
    paint(c.x,c.y,moveFrom.w,moveFrom.h,target?.area===moveFrom.area&&valid(target.x,target.y,moveFrom.w,moveFrom.h,moveFrom.kind==='tile'||moveFrom.solid!==false),moveFrom.art);
   }else{
