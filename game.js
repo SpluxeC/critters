@@ -6360,13 +6360,14 @@ function move(d,sliding=false){
  if(snowSlideDirection&&!sliding)return;
  if(screen!=='game'||modal||doorTransition||worldTransitionBusy||narratorBlocking()||trainerApproachLocked())return;
  s.face=d;const v=dirs[d];let x=s.x+v[0],y=s.y+v[1],hop=false;
+ if(visual.hop&&performance.now()<visual.start+visual.duration)return;
  if(!stairAllows(tiles[s.y]?.[s.x],d))return;
  if(tryOutdoorExit(d,x,y))return;
  const nextTile=tiles[y]?.[x];if(!stairAllows(nextTile,d))return;
  if(terrainIsLedge(nextTile)){
   if(!ledgeAllows(nextTile,d))return;
   const lx=x+v[0],ly=y+v[1];
-  if(lx<0||ly<0||lx>=W||ly>=H||solidAt(lx,ly)||!stairAllows(tiles[ly]?.[lx],d)||npcs.some(p=>!p.indoors&&(p.x===x&&p.y===y||p.x===lx&&p.y===ly||p.walking&&p.fromX===lx&&p.fromY===ly)))return;
+  if(lx<0||ly<0||lx>=W||ly>=H||tiles[ly]?.[lx]===T.door||solidAt(lx,ly)||!stairAllows(tiles[ly]?.[lx],d)||npcs.some(p=>!p.indoors&&(p.x===x&&p.y===y||p.x===lx&&p.y===ly||p.walking&&p.fromX===lx&&p.fromY===ly)))return;
   x=lx;y=ly;hop=true;
  }
  const townRoom=townDoorAt(x,y);if(townRoom)return enterTownRoom(townRoom);
@@ -6385,7 +6386,7 @@ function move(d,sliding=false){
  if(door){recordWalkingStep();openVillageDoor(door);return}
  if(npcs.some(p=>(p.x===x&&p.y===y)||(p.walking&&p.fromX===x&&p.fromY===y))||solidAt(x,y))return;
  const t=tiles[y][x];
- beginStep(x,y);if(hop){visual.hop=true;visual.duration=Math.min(movementStepInterval(),220)}s.x=x;s.y=y;frame=(frame+1)%4;recordWalkingStep();
+ beginStep(x,y);if(hop){visual.hop=true;visual.duration=Math.max(movementStepInterval(),220)}s.x=x;s.y=y;frame=(frame+1)%4;recordWalkingStep();
  if(s.area==='snowTownGym'){snowSlideDirection=snowIceAt(x,y)?d:null;visitSnowBeacon();}
  if(checkTrainerSight())return;
  if(s.area==='garden'&&!s.rivalPassed&&Math.abs(s.x-24)+Math.abs(s.y-11)<=3)return rivalGardenScene();
@@ -10853,7 +10854,7 @@ function buildEditorLand(preview){
  }
 }
 function tryEditorLandExit(d,x,y){
- const origin=outdoorOrigin(s.area),v=dirs[d],worldX=origin.x+x,worldY=origin.y+y;
+ const origin=outdoorOrigin(s.area),worldX=origin.x+x,worldY=origin.y+y;
  const q=editorResolveWorld(worldX,worldY);if(!q||!OUTDOOR_GRID[q.area]||q.area===s.area)return true;
  const from=s.area,a=editorLandSlot(from),b=editorLandSlot(q.area);
  if(!a&&!b)return true; // authored transitions remain exclusively controlled by OUTDOOR_LINKS
@@ -10986,7 +10987,7 @@ function editorEnd(session){
 if(typeof window.createCrittersMapEditor==='function'){
  mapEditor=window.createCrittersMapEditor({
   tileTypes:T,tileColor:t=>palette[t],artPath:uploadedArtPath,areas:editorAreas,size:editorAreaSize,resolve:editorResolveWorld,origin:outdoorOrigin,isOutdoor:area=>!!OUTDOOR_GRID[area],floorTile:area=>editorLandSlot(area)?T.void:isInterior(area)?T.wood:T.grass,solidTile:t=>editorSolidTiles.has(t),
-  protected:editorProtected,refresh:editorRefresh,snapshot:editorSnapshot,render:editorRender,canEnter:()=>!!s&&screen==='game'&&!battle&&!doorTransition&&!worldTransitionBusy&&!trainerApproachLocked(),begin:editorBegin,end:editorEnd
+  protected:editorProtected,canReset:area=>!(editorLandSlot(area)&&s?.area===area),refresh:editorRefresh,snapshot:editorSnapshot,render:editorRender,canEnter:()=>!!s&&screen==='game'&&!battle&&!doorTransition&&!worldTransitionBusy&&!trainerApproachLocked(),begin:editorBegin,end:editorEnd
  });
  editorRefresh();
 }
