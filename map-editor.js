@@ -12,20 +12,10 @@ window.createCrittersMapEditor=function(api){
  const artItems=assets.filter(path=>!path.startsWith('assets/editor-terrain/')).map(path=>({kind:'art',art:path,label:title(path),category:path.startsWith('assets2/')?path.split('/')[1]:path.includes('/outdoor-scenery/')?'outdoor scenery':path.includes('/residential-furniture/')?'furniture':/\/npc-/.test(path)?'NPC sprites':'terrain and buildings'}));
  const blank=()=>({version:1,areas:{}});
  const encounterCache=new Map();
- function normalizeEncounter(raw){if(raw==='off'||raw?.off)return 'off';if(typeof raw==='string'){try{raw=JSON.parse(raw)}catch{return null}}if(!raw||typeof raw!=='object'||Array.isArray(raw))return null;if(raw.off===true)return 'off';if(raw.pool&&!(typeof raw.pool==='string'&&/^[a-zA-Z0-9_-]{1,64}$/.test(raw.pool)))return null;if(raw.rate!==undefined&&(!Number.isFinite(raw.rate)||raw.rate<.001||raw.rate>.35))return null;if((raw.min!==undefined||raw.max!==undefined)&&!(Number.isInteger(raw.min)&&Number.isInteger(raw.max)&&raw.min>=1&&raw.max<=100&&raw.min<=raw.max))return null;const rule={};if(typeof raw.pool==='string'&&/^[a-zA-Z0-9_-]{1,64}$/.test(raw.pool))rule.pool=raw.pool;if(Number.isFinite(raw.rate)&&raw.rate>=.001&&raw.rate<=.35)rule.rate=raw.rate;if(Number.isInteger(raw.min)&&Number.isInteger(raw.max)&&raw.min>=1&&raw.max<=100&&raw.min<=raw.max){rule.min=raw.min;rule.max=raw.max}if(Array.isArray(raw.times)){const times=[...new Set(raw.times.filter(t=>['dawn','day','dusk','night'].includes(t)))].sort();if(raw.times.length&&!times.length)return null;if(times.length)rule.times=times}if(Array.isArray(raw.species)){const ids=[...new Set(raw.species.filter(t=>typeof t==='string'&&/^[a-zA-Z0-9_.:-]{1,100}$/.test(t)))].slice(0,24).sort();if(raw.species.length&&!ids.length)return null;if(ids.length)rule.species=ids}return JSON.stringify(rule)}
+ const codec=window.CRITTERS_WORLD_MAP.createCodec(api),{sanitize,normalizeLayout,normalizeEncounter,normalizeAnimRule}=codec;
  function encounterAt(id,x,y){const raw=data.areas[id]?.encounters?.[x+','+y];if(!raw)return null;if(raw==='off')return {off:true};if(!encounterCache.has(raw)){if(encounterCache.size>=512)encounterCache.clear();try{encounterCache.set(raw,JSON.parse(raw))}catch{return null}}return encounterCache.get(raw)}
  function writeEncounter(id,x,y,rule){const p=areaPatch(id,true),k=x+','+y;if(rule)(p.encounters||(p.encounters={}))[k]=rule;else if(p.encounters){delete p.encounters[k];if(!Object.keys(p.encounters).length)delete p.encounters}}
  const LAYOUT_EXTRA=64,LAYOUT_STEP=32;
- function normalizeLayout(raw){
-  if(raw==null)return undefined;
-  if(!api.layoutBase)throw Error('World dimensions require the updated game renderer.');
-  const base=api.layoutBase(),out={};
-  for(const key of ['cols','rows']){
-   const v=raw[key];if(!Array.isArray(v)||v.length!==base[key].length||v.some((n,i)=>!Number.isInteger(n)||n<base[key][i]||n>base[key][i]+LAYOUT_EXTRA))throw Error('Invalid world dimensions.');
-   out[key]=v.slice();
-  }
-  return ['cols','rows'].every(k=>out[k].every((n,i)=>n===base[k][i]))?undefined:out;
- }
  function layoutFor(raw){return raw||api.layoutBase?.()}
  function layoutFitsPlayer(raw){const p=api.layoutPlayer?.();if(!p||!api.sizeForLayout)return true;const b=api.sizeForLayout(p.area,raw);return p.x>=0&&p.y>=0&&p.x<b.w&&p.y<b.h}
  function geometryChanged(a,b){return JSON.stringify(a||null)!==JSON.stringify(b||null)}
@@ -33,43 +23,10 @@ window.createCrittersMapEditor=function(api){
  const clone=x=>JSON.parse(JSON.stringify(x));
  const isInt=(n,lo,hi)=>Number.isInteger(n)&&n>=lo&&n<=hi;
  const WORLD='@world',areaNames=new Set(api.areas().map(a=>a.id).filter(id=>id!==WORLD));
- function normalizeAnimRule(raw,animation,type){
-  const a=animations.get(animation);if(!a||type==='npc'||type==='chest'||!raw||typeof raw!=='object'||!['continuous','ambient','contact','proximity','interaction','conditional','event'].includes(raw.trigger))return null;
-  let trigger=raw.trigger;if(trigger==='contact'&&type!=='decoration')return null;if(trigger==='interaction'&&type!=='sign')return null;
-  const playback=['once','loop','reverse','hold'].includes(raw.playback)?raw.playback:'once',speed=Number(raw.speed),radius=Number(raw.radius);
-  const passable=!!raw.passable&&trigger==='interaction'&&a.kind==='door'&&type==='sign';
-  const condition=trigger==='conditional'?(['night','day','dawn','dusk'].includes(raw.condition)?raw.condition:'night'):trigger==='event'?(['intro','badge','champion'].includes(raw.condition)?raw.condition:'badge'):'';
-  return {trigger,playback:passable?'hold':trigger==='continuous'||trigger==='ambient'?'loop':playback,speed:Number.isFinite(speed)?Math.max(.25,Math.min(4,speed)):1,radius:isInt(radius,1,8)?radius:2,condition,persistent:!passable&&trigger==='event'&&!!raw.persistent,passable,autoClose:passable&&raw.autoClose!==false};
- }
  function animFields(raw,animation,type){const rule=normalizeAnimRule(raw,animation,type);return rule?{animRule:rule}:{}}
- function sanitize(raw){
-  if(!raw||raw.version!==1||!raw.areas||typeof raw.areas!=='object'||Array.isArray(raw.areas))throw Error('Unsupported map patch file.');
-  const out=blank(),layout=normalizeLayout(raw.layout);if(layout)out.layout=layout;
-  for(const [area,src] of Object.entries(raw.areas)){
-   if(!areaNames.has(area)||!src||typeof src!=='object')continue;
-   const {w,h}=api.sizeForLayout?api.sizeForLayout(area,out.layout):api.size(area),a={tiles:{},native:{},added:[]};
-   for(const [key,t] of Object.entries(src.tiles||{})){
-    if(!/^\d+,\d+$/.test(key))continue;const [x,y]=key.split(',').map(Number);
-    if(isInt(x,0,w-1)&&isInt(y,0,h-1)&&isInt(t,0,Math.max(...Object.values(api.tileTypes))))a.tiles[key]=t;
-   }
-   for(const [key,p] of Object.entries(src.native||{})){
-    if(!/^(npc|interior|object|route|yard|public|building):[a-zA-Z0-9_ ,.:/-]+$/.test(key)||key.length>220||!p||typeof p!=='object')continue;
-    const change={};if(p.deleted===true)change.deleted=true;
-    if(isInt(p.x,0,w-1)&&isInt(p.y,0,h-1)){change.x=p.x;change.y=p.y}
-    if(allowed.has(p.art))change.art=p.art;
-    if(Object.keys(change).length)a.native[key]=change;
-   }
-   for(const p of Array.isArray(src.added)?src.added.slice(0,10000):[]){
-    if(!p||typeof p.id!=='string'||!/^editor-[a-zA-Z0-9-]+$/.test(p.id)||!allowed.has(p.art)||!['decoration','solid','sign','chest','npc'].includes(p.type))continue;
-    if(!isInt(p.x,0,w-1)||!isInt(p.y,0,h-1)||!isInt(p.w,1,16)||!isInt(p.h,1,16)||p.x+p.w>w||p.y+p.h>h||a.added.some(o=>o.id===p.id))continue;
-    a.added.push({id:p.id,type:p.type,art:p.art,x:p.x,y:p.y,w:p.w,h:p.h,text:String(p.text||'').slice(0,400),reward:p.type==='chest'?'Potion':null,...(animations.get(p.animation)?.frames[0]===p.art?{animation:p.animation,...animFields(p.animRule,p.animation,p.type)}:{})});
-   }
-   for(const [k,v] of Object.entries(src.encounters||{})){if(!/^\d+,\d+$/.test(k))continue;const [x,y]=k.split(',').map(Number),rule=normalizeEncounter(v);if(rule&&isInt(x,0,w-1)&&isInt(y,0,h-1))(a.encounters||(a.encounters={}))[k]=rule}
-   if(Object.keys(a.tiles).length||Object.keys(a.native).length||a.added.length||Object.keys(a.encounters||{}).length)out.areas[area]=a;
-  }return out;
- }
- let data=blank(),loadError='';
- try{const stored=localStorage.getItem(STORE);if(stored)data=sanitize(JSON.parse(stored))}catch(e){loadError='Stored edits could not be loaded: '+e.message}
+ let published={release:'unpublished',patch:blank()},data=blank(),loadError='',draftBase='';
+ try{published=codec.published();data=clone(published.patch);draftBase=codec.fingerprint(published.patch)}catch(e){loadError='Published map rejected: '+e.message}
+ try{const stored=localStorage.getItem(STORE);if(stored){data=sanitize(JSON.parse(stored));const savedBase=localStorage.getItem(STORE+'-base');if(savedBase)draftBase=savedBase;else if(published.release!=='unpublished')draftBase='legacy-draft';if(draftBase!==codec.fingerprint(published.patch))loadError='Local draft retained; it was created against another published release. Review or load the published baseline before exporting.'}}catch(e){loadError='Stored edits could not be loaded: '+e.message}
  const LAYERS=[['terrain','Terrain'],['elevation','Elevation'],['buildings','Buildings'],['scenery','Scenery / furniture'],['animated','Animated placed assets'],['interactables','Interactables'],['npcs','NPCs'],['encounters','Wild encounters'],['collision','Collision overlay']];
  const layerState=Object.fromEntries(LAYERS.map(([id])=>[id,{visible:!['encounters','collision'].includes(id),locked:false}]));
  const PREF=STORE+'-layers',JOURNAL=STORE+'-history',CHECKPOINT=STORE+'-checkpoint',HISTORY_BUDGET=600000;
@@ -97,7 +54,7 @@ window.createCrittersMapEditor=function(api){
   try{localStorage.setItem(STORE,serialized)}catch(e){
    try{localStorage.removeItem(JOURNAL);localStorage.setItem(STORE,serialized)}catch{saveState='Unsaved — export JSON';syncHistory();status('Local storage is unavailable. Export JSON to preserve these edits.');return false}
   }
-  saveState='Saved locally';
+  saveState='Saved locally';try{localStorage.setItem(STORE+'-base',draftBase)}catch{}
   try{
    let u=[],r=[],budget=HISTORY_BUDGET;
    for(let i=undo.length-1;i>=0;i--){const n=undo[i].snapshot.length+undo[i].label.length+100;if(n>budget)break;budget-=n;u.unshift(undo[i])}
@@ -293,7 +250,7 @@ window.createCrittersMapEditor=function(api){
   canvas.addEventListener('pointercancel',()=>{cancelLinear();cancelStroke();cancelRegionDrag();pointers.clear();drag=null});canvas.addEventListener('lostpointercapture',e=>{pointers.delete(e.pointerId);if(!pointers.size){cancelLinear();cancelStroke();cancelRegionDrag();drag=null}});
   canvas.addEventListener('wheel',e=>{e.preventDefault();if(stroke||regionDrag||linearStroke)return;const p=screenPoint(e);zoomAt(e.deltaY<0?1.15:1/1.15,p.x,p.y)},{passive:false});
   root.addEventListener('keydown',onEditorKey);
-  setupDesktop();setupDesktopInput();setupLayers();setupRegion();setupResize();setupNavigation();setupPrefabs();setupScenery();setupLinear();setupElevation();setupAreaGenerator();setupEncounters();setupAnimationPanel();setupMapAudit();setupMapRoute();setupWorldConnections();setupPlaytest();
+  setupDesktop();setupDesktopInput();setupLayers();setupRegion();setupResize();setupNavigation();setupPrefabs();setupScenery();setupLinear();setupElevation();setupAreaGenerator();setupEncounters();setupAnimationPanel();setupMapAudit();setupMapRoute();setupWorldConnections();setupPlaytest();setupPublishing();
  }
  function resize(){const r=canvas.getBoundingClientRect(),w=Math.max(1,Math.round(r.width)),h=Math.max(1,Math.round(r.height));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;dirty=true;clampCamera()}}
  function clampCamera(){const {w,h}=api.size(area),vw=canvas.width/camera.z,vh=canvas.height/camera.z;
@@ -2053,6 +2010,33 @@ window.createCrittersMapEditor=function(api){
   const p=playtestPoint;if(!p||area!==WORLD&&area!==p.area||area===WORLD&&!api.isOutdoor(p.area))return;
   const o=area===WORLD?api.origin(p.area):{x:0,y:0},z=camera.z,x=(o.x+p.x+.5-camera.x)*z,y=(o.y+p.y+.5-camera.y)*z,r=Math.max(5,Math.min(14,z*.4));
   ctx.save();ctx.fillStyle='#eac975';ctx.strokeStyle='#1c3029';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle='#1c3029';ctx.font='bold 10px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('P',x,y);ctx.restore();
+ }
+
+ // Phase 22: publishing is explicit and never uploads or replaces local edits.
+ function setupPublishing(){
+  const panel=document.createElement('details');panel.id='mePublishPanel';panel.className='meRegionPanel';
+  panel.innerHTML='<summary>Production map publishing</summary><small id="mePublishBase"></small><label>Release ID <input id="mePublishRelease" maxlength="80" placeholder="world-v1"></label><div class="meRegionActions"><button id="mePublishCheck">Validate draft</button><button id="mePublishExport">Export published-world.js</button><button id="mePublishRestore">Load published baseline</button></div><small id="mePublishStatus" role="status"></small><small>Export creates a complete replacement for data/published-world.js. Commit it only after review and playtesting. No automatic upload. Your current browser draft and adventure are unchanged.</small>';
+  el('meSidebar').insertBefore(panel,el('meSidebar').querySelector('.meLayerPanel'));
+  const baseline=()=>{el('mePublishBase').textContent='Published release: '+published.release+' · '+(draftBase===codec.fingerprint(published.patch)?'Draft based on this release.':'Draft predates this release; reconcile manually before publishing.')};
+  const check=()=>{const release=el('mePublishRelease').value.trim()||'draft-validation',pack=codec.packageWorld(data,release),findings=auditMap(Object.keys(pack.patch.areas)),errors=findings.filter(f=>f.level==='Error').length;el('mePublishStatus').textContent=Object.keys(pack.patch.areas).length+' edited areas · '+errors+' errors · '+(findings.length-errors)+' warnings/reviews · '+pack.fingerprint;return {pack,errors,warnings:findings.length-errors}};
+  const run=fn=>()=>{try{fn()}catch(e){el('mePublishStatus').textContent=e.message}};
+  el('mePublishCheck').onclick=run(check);
+  el('mePublishExport').onclick=run(()=>{
+   if(!el('mePublishRelease').value.trim())throw Error('Enter a release ID first.');
+   const {pack,errors,warnings}=check();if(errors)throw Error(errors+' diagnostic errors must be fixed before export.');
+   if(draftBase!==codec.fingerprint(published.patch)&&!confirm('This draft is based on a different release. Exporting it replaces the entire published patch, not a merge. Continue?'))return;
+   if(warnings&&!confirm(warnings+' warnings/reviews remain. Export a candidate anyway?'))return;
+   const source='/* Critters published map. Generated by the world editor. */\\nwindow.CRITTERS_PUBLISHED_WORLD = '+JSON.stringify(pack,null,2)+';\\n';
+   const url=URL.createObjectURL(new Blob([source],{type:'text/javascript'})),a=document.createElement('a');a.href=url;a.download='published-world.js';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+   el('mePublishStatus').textContent='Release '+pack.release+' exported. Commit the file to data/published-world.js after review.';
+  });
+  el('mePublishRestore').onclick=run(()=>{
+   if(anyLocked())throw Error('Unlock layers before replacing the draft.');
+   if(!layoutFitsPlayer(published.patch.layout))throw Error('Move the player onto original land before restoring the published dimensions.');
+   if(!confirm('Replace the local draft with the published baseline? Export a backup first. This change can be undone.'))return;
+   change(()=>{data=clone(published.patch)},'Published baseline loaded.');draftBase=codec.fingerprint(published.patch);persist();baseline();el('mePublishStatus').textContent='Published baseline loaded into local editor.';
+  });
+  baseline();
  }
  function drawRegionOverlay(){
   drawSceneryOverlay();drawTransferOverlay();drawElevationPreview();drawAreaPreview();
