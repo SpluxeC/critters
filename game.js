@@ -2124,6 +2124,7 @@ function migrate(){
  s.wildStepsSinceEncounter=Number.isInteger(s.wildStepsSinceEncounter)?Math.max(0,Math.min(100,s.wildStepsSinceEncounter)):4;
  s.regionalWildEncounters=s.regionalWildEncounters&&typeof s.regionalWildEncounters==='object'&&!Array.isArray(s.regionalWildEncounters)?s.regionalWildEncounters:{};
  s.captureCount=s.captureCount||0;s.captureLog=Array.isArray(s.captureLog)?s.captureLog.filter(q=>q&&typeof q.type==='string').slice(-80):[];collectionData();s.money=Number.isFinite(s.money)?s.money:250;
+ s.editorAnimationEvents=s.editorAnimationEvents&&typeof s.editorAnimationEvents==='object'&&!Array.isArray(s.editorAnimationEvents)?Object.fromEntries(Object.entries(s.editorAnimationEvents).filter(([id,v])=>/^editor-[a-zA-Z0-9-]+$/.test(id)&&v===true)):{};
  s.inventory=s.inventory||{Potion:4,Revive:1};if(ownsSaddle())s.inventory[SADDLE_NAME]=1;else delete s.inventory[SADDLE_NAME];migrateBloomBerryInventory(s.inventory);s.modules=Array.isArray(s.modules)?s.modules:[];s.installed=Array.isArray(s.installed)?s.installed:[];
  s.defeated=s.defeated||{};s.puzzles=s.puzzles||{};normalizeGymProgress(s);normalizeParagonProgress(s);
  migrateHomestead();
@@ -10684,6 +10685,7 @@ $('continue').onclick=async()=>{
   if(!await ensureStatCatalogReady())return;
   if(!backUpStatSaveBeforeMigration()){alert('Save backup could not be created. Your original save is unchanged. Free browser storage and try again.');return;}
   backUpLegacySaveBeforeMigration();s=read();if(!s)return;
+  editorTriggerStates.clear();editorTriggerArea=null;editorAnimationStarts.clear();
   migrate();save();build();show('game');
  }finally{openingSave=false;}
 };
@@ -10865,14 +10867,14 @@ function tickEditorTriggers(now=performance.now(),force=false){
   if(active&&!st.inside){
    if(!(r.trigger==='event'&&r.persistent&&saved)){st.start=now;st.active=true;st.closing=false;if(r.trigger==='event'&&r.persistent){(s.editorAnimationEvents||(s.editorAnimationEvents={}))[o.id]=true;persist=true}}
   }
-  if(!active&&st.inside&&r.playback==='loop'){st.active=false;st.start=null}
+  if(!active&&st.inside&&(r.playback==='loop'||r.trigger==='conditional')){st.active=false;st.start=null}
   st.inside=active;
  }
  if(persist)save();
 }
 function editorRuleFrame(o,a,r,now,area,preview=false,reduce=false){
  const n=a.frames.length,offset=(o.x*83+o.y*47)%1000,st=editorTriggerStates.get(editorTriggerKey(area,o));
- if(preview||['continuous','ambient'].includes(r.trigger)){const time=reduce?0:now+(r.trigger==='ambient'?offset:0);return {i:n>1?Math.floor(time/r.ms)%n:0,motion:true,time}}
+ if(preview||['continuous','ambient'].includes(r.trigger)){const time=reduce?0:now+(r.trigger==='ambient'?offset:0);return {i:n>1?Math.floor(time/r.ms)%n:0,motion:true,time:time*(r.speed||1)}}
  if(o.type==='chest')return null;
  if(r.passable&&a.kind==='door'){
   const i=!st?0:st.closing?Math.max(0,n-1-Math.floor((now-st.start)/r.ms)):st.opened?Math.min(n-1,Math.floor((now-st.start)/r.ms)):0;
@@ -10915,7 +10917,7 @@ function editorDrawAnimated(o,x,y,w,h,now,area=s.area){
  if(a.kind==='water'){
   const ok=drawUploadedArt(o.art,x,y,w,h);if(!ok)return false;
   ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();ctx.strokeStyle='rgba(208,242,235,.35)';ctx.lineWidth=1.1;
-  const phase=reduce||custom&&!custom.motion?0:(((custom?custom.time:now)*.019+offset)%S+S)%S;
+  const phase=reduce||custom&&!custom.motion?0:(((custom?custom.time*(['continuous','ambient'].includes(r.trigger)?1:r.speed||1):now)*.019+offset)%S+S)%S;
   for(let yy=5;yy<h;yy+=15)for(let xx=-S;xx<w;xx+=S){const px=x+xx+phase,py=y+yy;ctx.beginPath();ctx.moveTo(px,py);ctx.quadraticCurveTo(px+5,py-2,px+11,py);ctx.stroke()}
   ctx.restore();return true;
  }
@@ -10934,7 +10936,7 @@ function inspectEditorPlaced(o){
   return notifyWorld([o.text||'You open the supply chest.','Found Potion ×1!']);
  }
  const r=editorRule(o);
- if(r?.trigger==='interaction'&&a){const now=performance.now(),st=editorTriggerState(s.area,o,now);warmFrames(a.frames);if(r.passable&&a.kind==='door'){if(st.opened)return notifyWorld('The door is open.');st.opened=true;st.closing=false;st.start=now;st.closeAt=now+editorTriggerDuration(a,r)+1800;return notifyWorld(o.text||'The door opens.')}st.active=true;st.start=now;return notifyWorld(o.text||'You activate it.');}
+ if(r?.trigger==='interaction'&&a){const now=performance.now(),st=editorTriggerState(s.area,o,now);warmFrames(a.frames);if(r.passable&&a.kind==='door'){if(st.opened){if(r.autoClose)return notifyWorld('The door is open.');if(editorTriggerDistance(o,s.x,s.y)===0||npcs.some(p=>!p.indoors&&editorTriggerDistance(o,p.x,p.y)===0))return notifyWorld('The doorway is occupied.');st.opened=false;st.closing=true;st.start=now;return notifyWorld('The door closes.')}st.opened=true;st.closing=false;st.start=now;st.closeAt=now+editorTriggerDuration(a,r)+1800;return notifyWorld(o.text||'The door opens.')}st.active=true;st.start=now;return notifyWorld(o.text||'You activate it.');}
  if(r)return notifyWorld(o.text||'An interesting object.');
  if(a&&['door','open'].includes(a.kind)){
   s.discoveries=s.discoveries||{};const opened=!s.discoveries[o.id];editorToggleAnimation(o,opened);s.discoveries[o.id]=opened;save();
