@@ -3076,8 +3076,9 @@ function drawNaturalDetails(ox,oy,w,h){
   const neighbors=[tiles[y-1]?.[x],tiles[y+1]?.[x],tiles[y]?.[x-1],tiles[y]?.[x+1]];
   if(neighbors.some(v=>v===T.door||v===T.path||v===T.stone))continue;
   const name=naturalDecoration(s.area,naturalSeed(x,y),t,neighbors.includes(T.tree));
-  if(name&&!explorationSiteAt(s.area,x,y)&&!explorationObjectAt(s.area,x,y)&&!secretEntranceAt(s.area,x,y))drawUploadedFit(name,x*S-ox+4,y*S-oy+7,S-8,S-10);
+  if(name&&!mapEditor?.nativeChange(s.area,'public:natural:'+x+','+y)&&!explorationSiteAt(s.area,x,y)&&!explorationObjectAt(s.area,x,y)&&!secretEntranceAt(s.area,x,y))drawUploadedFit(name,x*S-ox+4,y*S-oy+7,S-8,S-10);
  }
+ drawEditorNaturalOverrides(s.area,ox,oy,w,h);
 }
 // Continuous ground colors with irregular world-space texture. No square
 // terrain sprites are stamped into the grass, roads, ponds or cave floor.
@@ -3637,11 +3638,11 @@ function drawVillageDetails(ox,oy,viewW,viewH){
  // Fences are drawn in the *same cells* blocked by the collision map.
  for(const [x1,y1,x2,y2] of VILLAGE_FENCES){
   if(uploadedArt('outdoor-fence-1-082')){
-   for(let x=x1;x<x2;x++){if(buildingSceneryReserved(s.area,x,y1))continue;queueSolarShadow((x+.5)*S-ox,(y1+1)*S-oy,S,22);drawUploadedArt('outdoor-fence-1-082',x*S-ox,y1*S-oy,S,S);}
+   for(let x=x1;x<x2;x++){if(editorVillageChange('fence',x,y1)||buildingSceneryReserved(s.area,x,y1))continue;queueSolarShadow((x+.5)*S-ox,(y1+1)*S-oy,S,22);drawUploadedArt('outdoor-fence-1-082',x*S-ox,y1*S-oy,S,S);}
    continue;
   }
   for(let x=x1;x<x2;x++){
-   if(buildingSceneryReserved(s.area,x,y1))continue;
+   if(editorVillageChange('fence',x,y1)||buildingSceneryReserved(s.area,x,y1))continue;
    const yy=y1+.52;segment(x+.05,yy,x+.95,yy,4,'#4c3d32');
    segment(x+.05,yy-.19,x+.95,yy-.19,3,'#b18b61');
    const [px,py]=pos(x+.48,y1+.16);
@@ -3649,7 +3650,7 @@ function drawVillageDetails(ox,oy,viewW,viewH){
   }
  }
  for(const [x,y] of VILLAGE_STONES){
-  if(tiles[y]?.[x]===T.path||buildingSceneryReserved(s.area,x,y))continue;
+  if(editorVillageChange('stone',x,y)||tiles[y]?.[x]===T.path||buildingSceneryReserved(s.area,x,y))continue;
   queueSolarShadow((x+.5)*S-ox,(y+1)*S-oy,26,14);
   if(drawUploadedFit(OUTDOOR_SCENERY.rocks[naturalSeed(x,y)%3],x*S-ox,y*S-oy,S,S))continue;
   const [px,py]=pos(x+.5,y+.55);
@@ -3658,7 +3659,7 @@ function drawVillageDetails(ox,oy,viewW,viewH){
  }
  // Warm lantern lighting without mobile-unfriendly filters.
  for(const [x,y] of VILLAGE_LANTERNS){
-  if(buildingSceneryReserved(s.area,x,y))continue;
+  if(editorVillageChange('lantern',x,y)||buildingSceneryReserved(s.area,x,y))continue;
   queueSolarShadow((x+.5)*S-ox,(y+1)*S-oy,18,35);
   const [px,py]=pos(x+.5,y+.55);
   ctx.fillStyle='#ffce7750';ctx.beginPath();ctx.arc(px,py-12,22,0,Math.PI*2);ctx.fill();
@@ -3671,6 +3672,7 @@ function drawVillageDetails(ox,oy,viewW,viewH){
   ctx.fillStyle='#524b43';ctx.fillRect(px-10,py-33,20,5);
   ctx.fillStyle='#453e37';ctx.fillRect(px-7,py-16,14,4);
  }
+ drawEditorVillageOverrides(ox,oy,viewW,viewH);
  // Warm afternoon color-grading, mild enough to preserve readable gameplay.
  ctx.fillStyle='#f1c88509';ctx.fillRect(0,0,viewW,viewH);
 }
@@ -10671,6 +10673,49 @@ function inspectEditorPlaced(o){
  }
  return notifyWorld(o.text||'An interesting object.');
 }
+function editorVillageProps(){
+ const props=[],add=(kind,x,y,name)=>props.push({kind,x,y,w:1,h:1,name,solid:true,ref:'public:village-'+kind+':'+x+','+y});
+ for(const [a,y,b] of VILLAGE_FENCES)for(let x=a;x<b;x++)if(!buildingSceneryReserved('village',x,y))add('fence',x,y,'outdoor-fence-1-082');
+ for(const [x,y] of VILLAGE_STONES)if(tiles[y]?.[x]!==T.path&&!buildingSceneryReserved('village',x,y))add('stone',x,y,OUTDOOR_SCENERY.rocks[naturalSeed(x,y)%3]);
+ for(const [x,y] of VILLAGE_LANTERNS)if(!buildingSceneryReserved('village',x,y))add('lantern',x,y,'stone-lantern-idle');
+ return props;
+}
+function editorVillageChange(kind,x,y){return mapEditor?.nativeChange('village','public:village-'+kind+':'+x+','+y)}
+function drawEditorVillageOverrides(ox,oy,vw,vh){
+ if(!mapEditor?.hasEdits('village'))return;
+ for(const o of editorVillageProps()){
+  const p=mapEditor.nativeChange('village',o.ref);if(!p||p.deleted)continue;
+  const x=(p.x??o.x)*S-ox,y=(p.y??o.y)*S-oy;
+  if(x+S<0||y+S<0||x>vw||y>vh)continue;
+  queueSolarShadow(x+S/2,y+S,S,22);
+  drawUploadedFit(p.art||o.name,x,y,S,S);
+ }
+}
+function editorNaturalBase(area,x,y,actors,yard,publicProps){
+ const t=tiles[y]?.[x];if((t!==T.grass&&t!==T.water)||buildingSceneryReserved(area,x,y)||yard.has(key(x,y))||publicProps.some(o=>yardContains(o,x,y)))return null;
+ if(actors.has(key(x,y))||(area==='village'&&villageObstacles.has(key(x,y)))||(area==='route1'&&route1Blocked.has(key(x,y))))return null;
+ const neighbors=[tiles[y-1]?.[x],tiles[y+1]?.[x],tiles[y]?.[x-1],tiles[y]?.[x+1]];
+ if(neighbors.some(v=>v===T.door||v===T.path||v===T.stone)||explorationSiteAt(area,x,y)||explorationObjectAt(area,x,y)||secretEntranceAt(area,x,y))return null;
+ return naturalDecoration(area,naturalSeed(x,y),t,neighbors.includes(T.tree));
+}
+function editorNaturalDetails(area){
+ if(!OUTDOOR_GRID[area]||area==='homestead')return [];
+ const props=[],yard=yardFootprint(area).occupied,publicProps=settlementPublicProps(area),actors=new Set(npcs.filter(p=>!p.indoors).map(p=>key(p.x,p.y)));
+ for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){
+  const name=editorNaturalBase(area,x,y,actors,yard,publicProps);if(!name)continue;
+  props.push({x,y,w:1,h:1,name,solid:false,ref:'public:natural:'+x+','+y});
+ }
+ return props;
+}
+function drawEditorNaturalOverrides(area,ox,oy,vw,vh){
+ if(!mapEditor?.hasEdits(area))return;
+ for(const [ref,p] of Object.entries(mapEditor.areaPatch(area).native)){
+  if(!ref.startsWith('public:natural:')||p.deleted||!p.art)continue;
+  const [a,b]=ref.slice('public:natural:'.length).split(',').map(Number),x=(p.x??a)*S-ox,y=(p.y??b)*S-oy;
+  if(x+S<0||y+S<0||x>vw||y>vh)continue;
+  drawUploadedFit(p.art,x+4,y+7,S-8,S-10);
+ }
+}
 function editorExtendedBuildings(area){
  const list=extendedTownLots(area);
  if(!mapEditor)return list.filter(exteriorFootprintIntact);
@@ -10688,6 +10733,10 @@ function editorDrawBuildingReplacement(area,b,ox,oy){
 function applyEditorBuild(area){
  if(!mapEditor?.hasEdits(area))return;
  const patch=mapEditor.areaPatch(area);
+ if(area==='village')for(const o of editorVillageProps()){
+  const p=mapEditor.nativeChange(area,o.ref);if(!p)continue;
+  if(p.deleted||p.x!==undefined){villageObstacles.delete(key(o.x,o.y));if(!p.deleted)villageCollider(p.x,p.y)}
+ }
  // Extension houses have no room or door dependency; move their whole footprint.
  for(const b of extendedTownLots(area)){
   const p=mapEditor.nativeChange(area,editorBuildingRef(b,true));if(!p||!exteriorFootprintIntact(b))continue;
@@ -10774,6 +10823,10 @@ function editorSnapshot(area){
   if(area==='route1')for(const o of ROUTE1_SITES)add(o,'native',o.editorRef||'route:'+o.id,o.title||o.id,o.art||(o.kind==='chest'?'supply-crate-closed':routeSiteArt(o.kind)),9);
   for(const o of buildingYardLayout(area))add(o,'native',o.editorRef||'yard:'+o.x+','+o.y+':'+o.name,o.name,o.name,5);
   for(const o of settlementPublicProps(area))add(o,'native',o.editorRef||'public:'+o.x+','+o.y+':'+o.name,o.name,o.name,5);
+  if(area==='village')for(const o of mapEditor.patchList(area,editorVillageProps(),p=>p.ref))add(o,'native',o.editorRef||o.ref,o.kind,o.editorArt||o.name,6);
+  const details=editorNaturalDetails(area),detailRefs=new Set(details.map(o=>o.ref));
+  for(const o of mapEditor.patchList(area,details,p=>p.ref))add(o,'native',o.editorRef||o.ref,'Natural detail',o.editorArt||o.name,4);
+  for(const [ref,p] of Object.entries(mapEditor.areaPatch(area).native))if(ref.startsWith('public:natural:')&&!p.deleted&&p.art&&!detailRefs.has(ref)){const [x,y]=ref.slice('public:natural:'.length).split(',').map(Number);add({x:p.x??x,y:p.y??y,w:1,h:1,solid:false},'native',ref,'Natural detail',p.art,4)}
   const core=area==='village'?VILLAGE_HOUSES:TOWN_EXTERIORS[area]||[];
   for(const b of core){const ref=editorBuildingRef(b),art=mapEditor.nativeChange(area,ref)?.art||b.art||VILLAGE_EXTERIOR_ART[b.kind]||(b.label==='GRASS GYM'?'grass-gym-closed':'critter-center-closed');add({...b,h:b.h+2},'native',ref,b.label||b.kind||'Building',art,2,{locked:true})}
   for(const b of editorExtendedBuildings(area))add({...b,h:b.h+2},'native',b.editorRef||editorBuildingRef(b,true),'Neighborhood house',b.editorArt||b.art,2);
