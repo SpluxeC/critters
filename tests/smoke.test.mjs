@@ -2944,3 +2944,19 @@ test('v2.33 atlas uses exact tile coordinates and scaled area footprints',()=>{
  assert.match(game,/outdoorChunk\(area\)/);assert.match(game,/chunk\.tiles\[y\]\[x\]/);assert.match(game,/if\(s\.discoveredAreas\[area\]\)/);assert.match(game,/atlasPoint\(state\.area,state\.x\+\.5,state\.y\+\.5\)/);
  assert.match(game,/id="atlasLocate"/);assert.match(game,/id="atlasZoomIn"/);assert.match(game,/id="regionMapConfirm"/);
 });
+
+
+test('v2.34 temporary editor loads separately and applies portable map patches',()=>{
+ const html=readFileSync(new URL('../index.html',import.meta.url),'utf8'),editor=readFileSync(new URL('../map-editor.js',import.meta.url),'utf8');
+ assert.doesNotThrow(()=>new Function(editor));
+ assert.match(html,/map-editor-assets\.js/);assert.match(html,/map-editor\.js/);
+ assert.match(game,/if\(mapEditor\)applyEditorBuild\(s\.area\)/);
+ assert.match(game,/if\(mapEditor\?\.active\)\{mapEditor\.tick\(now\)/);
+ assert.match(game,/Object\.assign\(s,session\);snapVisual\(\)/);
+ assert.match(game,/editorPlacedAt\(s\.area,x,y,true\)/);
+ assert.match(editor,/critters-map-editor-v1/);assert.match(editor,/critters-map-edits\.json/);
+ assert.match(editor,/setPointerCapture/);assert.match(editor,/Selection retained/);
+ const manifest=readFileSync(new URL('../data/map-editor-assets.js',import.meta.url),'utf8'),context={window:{}};
+ vm.runInNewContext(manifest,context);assert.ok(context.window.CRITTERS_EDITOR_ASSETS.length>1000);
+ for(const path of context.window.CRITTERS_EDITOR_ASSETS)assert.ok(readFileSync(new URL('../'+path,import.meta.url)).length>0,path);
+});
