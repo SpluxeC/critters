@@ -3471,6 +3471,7 @@ function terrainHopHeight(now=performance.now()){
 }
 
 function drawTile(t,x,y,a,b){
+ if(mapEditor?.active){const layer=editorTileLayer(t);if(!editorLayerVisible(layer)){if(editorLayerVisible('terrain')&&layer!=='terrain')terrainFillCell(x,y,terrainLandColor(a,b));return}}
  if(t>=17&&t<=29)return drawElevationTile(t,x,y,a,b);
  if(s.area==='eclipseSite'&&t===T.door&&a===12&&b===9){ctx.fillStyle='#38434b';ctx.fillRect(x,y,S,S);ctx.fillStyle='#78848b';ctx.fillRect(x+2,y+2,S-4,3);ctx.fillRect(x+2,y+2,3,S-2);ctx.fillRect(x+S-5,y+2,3,S-2);ctx.fillStyle='#a8c4ad';ctx.fillRect(x+S-9,y+S/2,4,5);return;}
  if(s.area==='leagueGrounds'&&t===T.door&&a===20&&b===10){ctx.fillStyle='#514b40';ctx.fillRect(x,y,S,S);ctx.fillStyle='#cdb785';ctx.fillRect(x,y,3,S);ctx.fillRect(x+S-3,y,3,S);ctx.fillRect(x,y,S,3);ctx.fillStyle='#bfa66b';ctx.fillRect(x+S/2-2,y+S*.55,4,5);return;}
@@ -3683,7 +3684,7 @@ function drawVillageDetails(ox,oy,viewW,viewH){
   ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();
  };
  // The buildings are dedicated, single-layer sprites, not canvas tile drawings.
- for(const h of VILLAGE_HOUSES){
+ if(editorLayerVisible('buildings'))for(const h of VILLAGE_HOUSES){
   const [px,py]=pos(h.x,h.y),w=h.w*S,height=(h.h+2)*S;
   if(!editorDrawBuildingReplacement('village',h,ox,oy)&&!drawAnimatedBuilding(villageDoorBase(h),h,h.door,h.y+h.h+1,ox,oy)){
    drawBuildingExterior(VILLAGE_EXTERIOR_ART[h.kind],h,ox,oy,true);
@@ -3695,6 +3696,7 @@ function drawVillageDetails(ox,oy,viewW,viewH){
   }
  }
  // Fences are drawn in the *same cells* blocked by the collision map.
+ if(!editorLayerVisible('scenery'))return;
  for(const [x1,y1,x2,y2] of VILLAGE_FENCES){
   if(uploadedArt('outdoor-fence-1-082')){
    for(let x=x1;x<x2;x++){if(editorVillageChange('fence',x,y1)||buildingSceneryReserved(s.area,x,y1))continue;queueSolarShadow((x+.5)*S-ox,(y1+1)*S-oy,S,22);drawUploadedArt('outdoor-fence-1-082',x*S-ox,y1*S-oy,S,S);}
@@ -3751,7 +3753,7 @@ function drawRoute1Details(ox,oy,viewW,viewH){
  };
  // Rice fields: horizontal irrigation ridges, water glints, stalk clusters.
  // Lines only run through rice cells, never across paths or road.
- for(let y=2;y<H-2;y++)for(let x=2;x<W-2;x++){
+ if(editorLayerVisible('terrain')&&editorLayerVisible('scenery'))for(let y=2;y<H-2;y++)for(let x=2;x<W-2;x++){
   const type=tiles[y][x],bx=px(x),by=py(y);
   if(type===T.rice){
    if(naturalTileReady(type,x,y))continue;
@@ -3776,6 +3778,7 @@ function drawRoute1Details(ox,oy,viewW,viewH){
   }
  }
  // Raised wooden footbridges are decorative and align to safe path tiles.
+ if(editorLayerVisible('scenery')){
  for(const [x,y,w] of [[11,9,3],[22,19,3]]){
   if(drawBridgeDeck(x,y,w,ox,oy))continue;
   if(!Array.from({length:w},(_,i)=>tiles[y]?.[x+i]===T.path).every(Boolean))continue;
@@ -3806,7 +3809,9 @@ function drawRoute1Details(ox,oy,viewW,viewH){
    ctx.fillRect(bx-7+i*6,by-3+(i%2)*2,4,4);
   }
  }
+ }
  // Site art uses same coordinates as collision. No visual-only blockers.
+ if(!editorLayerVisible('interactables'))return;
  for(const o of ROUTE1_SITES){
   const bx=px(o.x),by=py(o.y);
   const already=!!s.discoveries?.[o.id];
@@ -3907,6 +3912,7 @@ function interiorTexture(name,x,y,w,h,ox,oy,vw,vh){
  ctx.restore();return true;
 }
 function drawInteriorAsset(area,o,px,py,ww,hh){
+ if(!editorLayerVisible('scenery'))return true;
  const animated=area==='lab'?labAnimation(o):null;
  const name=animated||interiorArtPlan(area,o)[0],im=name&&uploadedArt(name);
  if(!im)return false;
@@ -10907,7 +10913,7 @@ function drawEditorInteriorTiles(ox,oy,vw,vh){
 function drawEditorPlaced(ox,oy,vw,vh){
  if(!mapEditor)return;
  const now=performance.now();for(const o of mapEditor.added(s.area)){
-  if(o.type==='npc')continue;
+  if(o.type==='npc'||!editorLayerVisible(editorPlacedLayer(o))||(o.animation&&!editorLayerVisible('animated')))continue;
   const x=o.x*S-ox,y=o.y*S-oy,w=o.w*S,h=o.h*S;
   if(x+w<0||y+h<0||x>vw||y>vh)continue;
   const draw=()=>{if(!editorDrawAnimated(o,x,y,w,h,now)){ctx.fillStyle='#897862';ctx.fillRect(x+2,y+2,w-4,h-4)}};
@@ -10997,32 +11003,51 @@ function editorSnapshot(area){
   const core=area==='village'?VILLAGE_HOUSES:TOWN_EXTERIORS[area]||[];
   for(const b of core){const ref=editorBuildingRef(b),art=mapEditor.nativeChange(area,ref)?.art||b.art||VILLAGE_EXTERIOR_ART[b.kind]||(b.label==='GRASS GYM'?'grass-gym-closed':'critter-center-closed');add({...b,h:b.h+2},'native',ref,b.label||b.kind||'Building',art,2,{locked:true})}
   for(const b of editorExtendedBuildings(area))add({...b,h:b.h+2},'native',b.editorRef||editorBuildingRef(b,true),'Neighborhood house',b.editorArt||b.art,2);
-  for(const o of mapEditor.added(area))add(o,'added',o.id,o.type+': '+o.art.split('/').pop(),o.art,11,{id:o.id,solid:o.type!=='decoration',animation:o.animation});
+  for(const o of mapEditor.added(area))add(o,'added',o.id,o.type+': '+o.art.split('/').pop(),o.art,11,{id:o.id,type:o.type,layer:editorPlacedLayer(o),solid:o.type!=='decoration',animation:o.animation});
   return {w:W,h:H,tiles:chunk.tiles,entities};
  });
+}
+// Visibility is an editor-only presentation filter; no tile, collision, quest or save data is mutated.
+function editorLayerVisible(id){return !mapEditor?.active||mapEditor.layerVisible?.(id)!==false}
+function editorTileLayer(t){
+ if(t>=17&&t<=28)return 'elevation';
+ if([T.roof,T.wall,T.door].includes(t))return 'buildings';
+ if([T.tree,T.rock,T.hedge,T.gate,T.desk,T.mat].includes(t))return 'scenery';return 'terrain';
+}
+function editorPlacedLayer(o){return o.type==='npc'?'npcs':['sign','chest'].includes(o.type)?'interactables':o.animation?'animated':'scenery'}
+function editorEncounterTile(area,t){
+ return (['route1','route2','route3','forest','cave','grotto','cavern'].includes(area)&&[T.tall,T.rice,T.stone].includes(t))||(area==='garden'&&t===T.flower)||!!(REGIONAL_EXPANSION[area]&&WILD_AREA_BALANCE[area]&&t===T.tall);
 }
 function editorRenderChunk(area,ox,oy,vw,vh,detail){
  editorWithArea(area,()=>{
   const x0=Math.max(0,Math.floor(ox/S)),x1=Math.min(W,Math.ceil((ox+vw)/S)),y0=Math.max(0,Math.floor(oy/S)),y1=Math.min(H,Math.ceil((oy+vh)/S));
   if(!detail){
-   for(let y=y0;y<y1;y++)for(let x=x0;x<x1;){const t=tiles[y][x];let n=x+1;while(n<x1&&tiles[y][n]===t)n++;ctx.fillStyle=atlasTerrainColor(area,t);ctx.fillRect(x*S-ox,y*S-oy,(n-x)*S,S);x=n}
-   for(const o of mapEditor.added(area)){ctx.fillStyle=o.type==='npc'?'#f4e5a0':'#c28a60';ctx.fillRect(o.x*S-ox,o.y*S-oy,o.w*S,o.h*S)}
+   for(let y=y0;y<y1;y++)for(let x=x0;x<x1;){const t=tiles[y][x];let n=x+1;while(n<x1&&tiles[y][n]===t)n++;if(editorLayerVisible(editorTileLayer(t))){ctx.fillStyle=atlasTerrainColor(area,t);ctx.fillRect(x*S-ox,y*S-oy,(n-x)*S,S)}x=n}
+   for(const o of mapEditor.added(area)){if(!editorLayerVisible(editorPlacedLayer(o))||(o.animation&&!editorLayerVisible('animated')))continue;ctx.fillStyle=o.type==='npc'?'#f4e5a0':'#c28a60';ctx.fillRect(o.x*S-ox,o.y*S-oy,o.w*S,o.h*S)}
    return;
   }
   startSceneryLayer(-10000,-10000);
   if(!isInterior(area))for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++)drawTile(tiles[y][x],x*S-ox,y*S-oy,x,y);
   if(area==='village')drawVillageDetails(ox,oy,vw,vh);
   if(area==='route1')drawRoute1Details(ox,oy,vw,vh);
-  if(TOWN_EXTERIORS[area])drawTownExteriors(ox,oy,vw,vh);
-  if(SETTLEMENT_PLANS[area])drawSettlementPublicSpace(ox,oy,vw,vh);
-  if(area==='homestead'){drawHomesteadConstruction(ox,oy);drawFarmGrounds(ox,oy);drawEstateExterior(ox,oy);drawHomesteadBuildingExteriors(ox,oy)}
-  if(OUTDOOR_GRID[area]){drawBuildingYards(ox,oy,vw,vh);drawNaturalDetails(ox,oy,vw,vh)}
-  if(isInterior(area)){drawInteriorDetails(ox,oy,vw,vh);drawEditorInteriorTiles(ox,oy,vw,vh)}
-  if(area==='gym')drawGymDecor(ox,oy);
-  drawCinematicTrees(ox,oy,vw,vh,performance.now());drawEnvironmentalDetails(ox,oy,vw,vh);drawExplorationSites(ox,oy);drawEditorPlaced(ox,oy,vw,vh);
-  drawAtmosphericMotion(ox,oy,vw,vh,performance.now());
-  for(const p of npcs){const x=p.x*S+16-ox,y=p.y*S+32-oy;if(x< -45||y< -65||x>vw+45||y>vh+65)continue;queueWorldActor(y,()=>drawNpc(p,x,y,area))}
+  if(TOWN_EXTERIORS[area]&&editorLayerVisible('buildings'))drawTownExteriors(ox,oy,vw,vh);
+  if(SETTLEMENT_PLANS[area]&&editorLayerVisible('scenery'))drawSettlementPublicSpace(ox,oy,vw,vh);
+  if(area==='homestead'){if(editorLayerVisible('buildings')){drawHomesteadConstruction(ox,oy);drawEstateExterior(ox,oy);drawHomesteadBuildingExteriors(ox,oy)}if(editorLayerVisible('scenery'))drawFarmGrounds(ox,oy)}
+  if(OUTDOOR_GRID[area]&&editorLayerVisible('scenery')){drawBuildingYards(ox,oy,vw,vh);drawNaturalDetails(ox,oy,vw,vh)}
+  if(isInterior(area)){if(editorLayerVisible('terrain'))drawInteriorDetails(ox,oy,vw,vh);drawEditorInteriorTiles(ox,oy,vw,vh)}
+  if(area==='gym'&&editorLayerVisible('scenery'))drawGymDecor(ox,oy);
+  if(editorLayerVisible('scenery')){drawCinematicTrees(ox,oy,vw,vh,performance.now());drawEnvironmentalDetails(ox,oy,vw,vh)}if(editorLayerVisible('interactables'))drawExplorationSites(ox,oy);drawEditorPlaced(ox,oy,vw,vh);
+  if(editorLayerVisible('terrain')&&editorLayerVisible('scenery'))drawAtmosphericMotion(ox,oy,vw,vh,performance.now());
+  if(editorLayerVisible('npcs'))for(const p of npcs){const x=p.x*S+16-ox,y=p.y*S+32-oy;if(x< -45||y< -65||x>vw+45||y>vh+65)continue;queueWorldActor(y,()=>drawNpc(p,x,y,area))}
   finishSceneryLayer();
+  if(editorLayerVisible('collision')||editorLayerVisible('encounters')){
+   const showCollision=editorLayerVisible('collision'),showEncounters=editorLayerVisible('encounters');ctx.save();
+   for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){
+    const px=x*S-ox,py=y*S-oy,t=tiles[y]?.[x];
+    if(showEncounters&&editorEncounterTile(area,t)){ctx.fillStyle='#ffe05b55';ctx.fillRect(px,py,S,S);ctx.strokeStyle='#ffe05b99';ctx.lineWidth=1;ctx.strokeRect(px+.5,py+.5,S-1,S-1)}
+    if(showCollision&&(solidAt(x,y)||npcs.some(p=>!p.indoors&&p.x===x&&p.y===y))){ctx.fillStyle='#f5686855';ctx.fillRect(px,py,S,S);ctx.strokeStyle='#ff979799';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(px+6,py+6);ctx.lineTo(px+S-6,py+S-6);ctx.moveTo(px+S-6,py+6);ctx.lineTo(px+6,py+S-6);ctx.stroke()}
+   }ctx.restore();
+  }
  });
 }
 function editorRender(area,canvas,camera){
