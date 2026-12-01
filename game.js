@@ -3,8 +3,8 @@
 const $=id=>document.getElementById(id),C=$('world'),ctx=C.getContext('2d');ctx.imageSmoothingEnabled=false;
 const S=32;let W=34,H=26;
 let mapEditor=null; // temporary development mode; map-editor.js owns its UI and patches
-const T={grass:0,path:1,tree:2,roof:3,wall:4,door:5,rice:6,flower:7,wood:8,desk:9,mat:10,tall:11,rock:12,water:13,hedge:14,gate:15,stone:16,stairsNorth:17,stairsEast:18,stairsSouth:19,stairsWest:20,cliffNorth:21,cliffEast:22,cliffSouth:23,cliffWest:24,ledgeNorth:25,ledgeEast:26,ledgeSouth:27,ledgeWest:28,void:29,fence:30};
-const palette=['#75a65e','#c6ae82','#38683d','#88684f','#baa78a','#403127','#b7bd6a','#88a961','#b38c6d','#856348','#d9c595','#507e41','#867c6b','#5a9aa5','#397b3e','#7b5c39','#b6b1a0','#b5ab8c','#b5ab8c','#b5ab8c','#b5ab8c','#777265','#777265','#777265','#777265','#a19172','#a19172','#a19172','#a19172','#23342f','#8e6845'];
+const T={grass:0,path:1,tree:2,roof:3,wall:4,door:5,rice:6,flower:7,wood:8,desk:9,mat:10,tall:11,rock:12,water:13,hedge:14,gate:15,stone:16,stairsNorth:17,stairsEast:18,stairsSouth:19,stairsWest:20,cliffNorth:21,cliffEast:22,cliffSouth:23,cliffWest:24,ledgeNorth:25,ledgeEast:26,ledgeSouth:27,ledgeWest:28,void:29,fence:30,raisedGrass:31};
+const palette=['#75a65e','#c6ae82','#38683d','#88684f','#baa78a','#403127','#b7bd6a','#88a961','#b38c6d','#856348','#d9c595','#507e41','#867c6b','#5a9aa5','#397b3e','#7b5c39','#b6b1a0','#b5ab8c','#b5ab8c','#b5ab8c','#b5ab8c','#777265','#777265','#777265','#777265','#a19172','#a19172','#a19172','#a19172','#23342f','#8e6845','#91b477'];
 const strengths={Fire:['Grass','Ice','Steel'],Water:['Fire','Rock','Ground'],Grass:['Water','Shadow','Ground'],Rock:['Electric','Venom'],Electric:['Water','Flying'],Ice:['Dragon','Ghost','Ground'],Flying:['Beast','Fighting'],Shadow:['Ghost','Psychic'],Ghost:['Psychic','Primordial'],Dragon:['Electric','Primordial'],Venom:['Grass','Flying'],Beast:['Dragon','Shadow'],Primordial:['Beast','Fire'],Psychic:['Fighting','Venom'],Fighting:['Rock','Ice','Normal','Steel'],Normal:[],Steel:['Rock','Ice'],Ground:['Electric','Steel','Venom']};
 const dirs={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]},symbols={Rock:'RK',Water:'WA',Electric:'EL',Grass:'GR',Beast:'BE',Flying:'FL',Venom:'VE',Fire:'FI',Ice:'IC',Ghost:'GH',Shadow:'SH',Psychic:'PS',Fighting:'FG',Dragon:'DR',Primordial:'PR',Normal:'NO',Steel:'ST',Ground:'GD'};
 const sprites={male:new Image(),female:new Image()};sprites.male.src='assets/male.png';sprites.female.src='assets/female.png';
@@ -2284,7 +2284,7 @@ function npcFindStep(p,tx,ty,radius,patrol=false,residential=false){
   const a=q[i];
   for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
    const x=a.x+dx,y=a.y+dy,k=key(x,y);
-   if(seen.has(k)||Math.abs(x-p.homeX)+Math.abs(y-p.homeY)>radius||!npcStepAllowed(p,x,y,patrol,residential))continue;
+   if(seen.has(k)||Math.abs(x-p.homeX)+Math.abs(y-p.homeY)>radius||!npcStepAllowed(p,x,y,patrol,residential)||!elevationStepAllowed(tiles[a.y]?.[a.x],tiles[y]?.[x],elevationDirection(dx,dy)))continue;
    seen.add(k);const first=a.first||{x,y};if(x===tx&&y===ty)return first;q.push({x,y,first});
   }
  }
@@ -2343,7 +2343,7 @@ function tickTrainerApproach(now){
  if(now<e.until)return true;
  const step=trainerApproachStep(p,e.x,e.y);
  if(Math.abs(p.x-e.x)+Math.abs(p.y-e.y)===1){finishTrainerApproach(now);return true}
- if(!step||now>=e.deadline||!npcStepAllowed(p,step.x,step.y,true)){
+ if(!step||now>=e.deadline||!npcStepAllowed(p,step.x,step.y,true)||!elevationStepAllowed(tiles[p.y]?.[p.x],tiles[step.y]?.[step.x],elevationDirection(step.x-p.x,step.y-p.y))){
   // Do not initiate a battle through an intervening obstacle or from a distance.
   cancelTrainerApproach();p.pauseUntil=now+2200;return true;
  }
@@ -3448,6 +3448,18 @@ function terrainIsCliff(t){return t>=21&&t<=24}
 function terrainSolid(t){return t===undefined||[T.tree,T.roof,T.wall,T.desk,T.rock,T.water,T.hedge,T.gate,T.void,T.fence].includes(t)||terrainIsCliff(t)||terrainIsLedge(t)}
 function stairAllows(t,d){if(!terrainIsStairs(t))return true;const i=t-17;return d===ELEVATION_DIRECTIONS[i]||d===ELEVATION_DIRECTIONS[(i+2)%4]}
 function ledgeAllows(t,d){return terrainIsLedge(t)&&d===ELEVATION_DIRECTIONS[t-25]}
+// Raised ground is a single explicit height tier. Legacy directional tiles
+// remain usable even when no raised ground is present.
+function elevationStepAllowed(from,to,d){
+ if(!stairAllows(from,d)||!stairAllows(to,d))return false;
+ const highFrom=from===T.raisedGrass,highTo=to===T.raisedGrass;
+ if(highFrom===highTo)return true;
+ if(highFrom&&terrainIsStairs(to))return d===ELEVATION_DIRECTIONS[(to-17+2)%4];
+ if(highTo&&terrainIsStairs(from))return d===ELEVATION_DIRECTIONS[from-17];
+ return false;
+}
+function elevationHopAllowed(from,landing){return landing!==T.raisedGrass&&(from===T.raisedGrass||!terrainIsStairs(from));}
+function elevationDirection(dx,dy){return dx===0&&dy===-1?'up':dx===1&&dy===0?'right':dx===0&&dy===1?'down':dx===-1&&dy===0?'left':null;}
 function terrainArtPath(t){
  if(t===T.void)return 'assets/editor-terrain/void.svg';
  if(t<17||t>28)return null;
@@ -3506,6 +3518,7 @@ function drawEditorBarrier(t,x,y,a,b){
 function drawTile(t,x,y,a,b){
  if(mapEditor?.active){const layer=editorTileLayer(t);if(!editorLayerVisible(layer)){if(editorLayerVisible('terrain')&&layer!=='terrain')terrainFillCell(x,y,terrainLandColor(a,b));return}}
  if(t===T.fence||((t===T.wall||t===T.hedge)&&mapEditor?.areaPatch(s.area).tiles[a+','+b]===t))return drawEditorBarrier(t,x,y,a,b);
+ if(t===T.raisedGrass){terrainFillCell(x,y,palette[T.raisedGrass]);terrainGrain(x,y,a,b,5,'rgba(44,91,43,.085)');return}
  if(t>=17&&t<=29)return drawElevationTile(t,x,y,a,b);
  if(s.area==='eclipseSite'&&t===T.door&&a===12&&b===9){ctx.fillStyle='#38434b';ctx.fillRect(x,y,S,S);ctx.fillStyle='#78848b';ctx.fillRect(x+2,y+2,S-4,3);ctx.fillRect(x+2,y+2,3,S-2);ctx.fillRect(x+S-5,y+2,3,S-2);ctx.fillStyle='#a8c4ad';ctx.fillRect(x+S-9,y+S/2,4,5);return;}
  if(s.area==='leagueGrounds'&&t===T.door&&a===20&&b===10){ctx.fillStyle='#514b40';ctx.fillRect(x,y,S,S);ctx.fillStyle='#cdb785';ctx.fillRect(x,y,3,S);ctx.fillRect(x+S-3,y,3,S);ctx.fillRect(x,y,S,3);ctx.fillStyle='#bfa66b';ctx.fillRect(x+S/2-2,y+S*.55,4,5);return;}
@@ -6442,13 +6455,15 @@ function move(d,sliding=false){
  if(screen!=='game'||modal||doorTransition||worldTransitionBusy||narratorBlocking()||trainerApproachLocked())return;
  s.face=d;const v=dirs[d];let x=s.x+v[0],y=s.y+v[1],hop=false;
  if(visual.hop&&performance.now()<visual.start+visual.duration)return;
- if(!stairAllows(tiles[s.y]?.[s.x],d))return;
+ const fromTile=tiles[s.y]?.[s.x];if(!stairAllows(fromTile,d))return;
+ if(fromTile===T.raisedGrass&&(x<0||y<0||x>=W||y>=H))return;
  if(tryOutdoorExit(d,x,y))return;
  const nextTile=tiles[y]?.[x];if(!stairAllows(nextTile,d))return;
+ if(!terrainIsLedge(nextTile)&&!elevationStepAllowed(fromTile,nextTile,d))return;
  if(terrainIsLedge(nextTile)){
   if(!ledgeAllows(nextTile,d))return;
   const lx=x+v[0],ly=y+v[1];
-  if(lx<0||ly<0||lx>=W||ly>=H||tiles[ly]?.[lx]===T.door||solidAt(lx,ly)||!stairAllows(tiles[ly]?.[lx],d)||npcs.some(p=>!p.indoors&&(p.x===x&&p.y===y||p.x===lx&&p.y===ly||p.walking&&p.fromX===lx&&p.fromY===ly)))return;
+  if(lx<0||ly<0||lx>=W||ly>=H||!elevationHopAllowed(fromTile,tiles[ly]?.[lx])||tiles[ly]?.[lx]===T.door||solidAt(lx,ly)||!stairAllows(tiles[ly]?.[lx],d)||npcs.some(p=>!p.indoors&&(p.x===x&&p.y===y||p.x===lx&&p.y===ly||p.walking&&p.fromX===lx&&p.fromY===ly)))return;
   x=lx;y=ly;hop=true;
  }
  const townRoom=townDoorAt(x,y);if(townRoom)return enterTownRoom(townRoom);
@@ -7806,7 +7821,7 @@ function atlasPlayerPoint(state=s){
  return null;
 }
 function atlasTerrainColor(area,t){
- if(t>=17&&t<=30)return palette[t];
+ if(t>=17&&t<=31)return palette[t];
  const biome=REGIONAL_EXPANSION[area]?.biome||area;
  const base={coast:'#b2ba87',marsh:'#779b76',canyon:'#bb9a72',volcanic:'#89807a',snow:'#d9e7e5',highland:'#96aa8a',ancient:'#9ba78a',forest:'#799e70',route2:'#88a772',route3:'#9ba584',ridge:'#a7a78c'}[biome]||'#a3b985';
  const forest=biome==='snow'?'#769491':biome==='volcanic'?'#5b625e':'#477958';
@@ -11070,7 +11085,7 @@ function editorSnapshot(area){
 // Visibility is an editor-only presentation filter; no tile, collision, quest or save data is mutated.
 function editorLayerVisible(id){return !mapEditor?.active||mapEditor.layerVisible?.(id)!==false}
 function editorTileLayer(t){
- if(t>=17&&t<=28)return 'elevation';
+ if(t===T.raisedGrass||t>=17&&t<=28)return 'elevation';
  if([T.roof,T.wall,T.door].includes(t))return 'buildings';
  if([T.tree,T.rock,T.hedge,T.gate,T.desk,T.mat,T.fence].includes(t))return 'scenery';return 'terrain';
 }
