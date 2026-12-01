@@ -7820,7 +7820,7 @@ function fastTravelToCenter(id){
 }
 
 function indexSettings(){
- return '<div class="watchSectionTitle">Game settings · v2.35</div>'
+ return '<div class="watchSectionTitle">Game settings · v2.36</div>'
    +''
   +'<div class="watchToolCard watchSettingsCard"><strong>Save game</strong><p>Save your adventure, party, inventory, and progress.</p><button type="button" class="btn primary" id="settingsSaveGame">Save Game</button></div>'
   +'<div class="watchToolCard watchSettingsCard"><strong>Controls</strong><p><b>Move:</b> Touch and slide anywhere on the overworld. Hold to keep moving; release to stop.</p><p><b>Double-tap:</b> Interact with the target you are facing, or use the equipped hand item if there is no target.</p><p><b>Interact:</b> Tap a nearby NPC or object to interact. A yellow exclamation point appears when you face an interactable target. Tap anywhere on the screen to advance active dialogue.</p><p><b>Critter Index:</b> Tap the watch to open the Critter Index. Hold it until the arrows appear, then drag to reposition it. It fades out while walking or running.</p><p><b>Keyboard:</b> WASD or arrow keys to move, E / Enter / Space to interact, I for Index, Esc to close menus.</p></div>'
@@ -10713,15 +10713,59 @@ const editorBaseObjects=EXPLORATION_OBJECTS.map(o=>({...o})),editorBaseRouteSite
 const editorNpcRef=p=>'npc:'+(p.id||((p.homeX??p.x)+','+(p.homeY??p.y)));
 const editorBuildingRef=(b,ext=false)=>'building:'+(ext?'ext:':'')+b.x+','+b.y;
 const editorSolidTiles=new Set(Object.values(T).filter(terrainSolid));
+
+// Editor animation presets use the same uploaded artwork and wind field as the world.
+const editorAnimationDefs=new Map((window.CRITTERS_EDITOR_ANIMATIONS||[]).map(a=>[a.id,a]));
+const editorAnimationStarts=new Map();
+function editorAnimationFor(o){const a=editorAnimationDefs.get(o.animation);return a&&a.frames[0]===o.art?a:null}
+function editorAnimationFrame(a,now,offset=0,preview=false,opened=false,transition=null,reduce=false){
+ if(a.frames.length<=1)return 0;
+ if(a.kind==='door'||a.kind==='open'){
+  if(preview)return reduce?0:[0,0,1,2,3,3,2,1][Math.floor((now+offset)/a.ms)%8];
+  if(reduce||!transition)return opened?3:0;
+  const i=Math.max(0,Math.min(3,Math.floor((now-transition.start)/a.ms)));
+  return transition.open?i:3-i;
+ }
+ return reduce?0:Math.floor((now+offset)/a.ms)%a.frames.length;
+}
+function editorToggleAnimation(o,open){
+ const a=editorAnimationFor(o);if(!a||!['door','open'].includes(a.kind))return;
+ warmFrames(a.frames);editorAnimationStarts.set(s.area+':'+o.id,{start:performance.now(),open});
+}
+function editorDrawAnimated(o,x,y,w,h,now){
+ const a=editorAnimationFor(o);if(!a)return drawUploadedFit(o.art,x,y,w,h);
+ const offset=(o.x*83+o.y*47)%1000,preview=!!mapEditor?.active,reduce=reducedWorldMotion();
+ const key=s.area+':'+o.id;let transition=editorAnimationStarts.get(key);
+ if(transition&&now-transition.start>=a.ms*4){editorAnimationStarts.delete(key);transition=null}
+ const opened=!!s.discoveries?.[o.id],i=editorAnimationFrame(a,now,offset,preview,opened,transition,reduce);
+ if(a.kind==='sway'){
+  const bend=reduce?0:windAt(o.x,o.y,now)*.028;
+  ctx.save();ctx.translate(x+w/2,y+h);ctx.rotate(bend);const ok=drawUploadedFit(o.art,-w/2,-h,w,h);ctx.restore();return ok;
+ }
+ if(a.kind==='water'){
+  const ok=drawUploadedArt(o.art,x,y,w,h);if(!ok)return false;
+  ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();ctx.strokeStyle='rgba(208,242,235,.35)';ctx.lineWidth=1.1;
+  const phase=reduce?0:((now*.019+offset)%S+S)%S;
+  for(let yy=5;yy<h;yy+=15)for(let xx=-S;xx<w;xx+=S){const px=x+xx+phase,py=y+yy;ctx.beginPath();ctx.moveTo(px,py);ctx.quadraticCurveTo(px+5,py-2,px+11,py);ctx.stroke()}
+  ctx.restore();return true;
+ }
+ warmFrames(a.frames);return drawUploadedFit(a.frames[i],x,y,w,h)||drawUploadedFit(a.frames[0],x,y,w,h);
+}
+
 function editorPlacedAt(area,x,y,solidOnly){
  if(!mapEditor)return null;
  return mapEditor.added(area).find(o=>o.type!=='npc'&&(solidOnly?o.type!=='decoration':['sign','chest'].includes(o.type))&&x>=o.x&&y>=o.y&&x<o.x+o.w&&y<o.y+o.h)||null;
 }
 function inspectEditorPlaced(o){
+ const a=editorAnimationFor(o);
  if(o.type==='chest'){
   if(s.discoveries?.[o.id])return notifyWorld('This supply chest is empty.');
-  s.discoveries=s.discoveries||{};s.discoveries[o.id]=true;s.inventory.Potion=(s.inventory.Potion||0)+1;save();
+  editorToggleAnimation(o,true);s.discoveries=s.discoveries||{};s.discoveries[o.id]=true;s.inventory.Potion=(s.inventory.Potion||0)+1;save();
   return notifyWorld([o.text||'You open the supply chest.','Found Potion ×1!']);
+ }
+ if(a&&['door','open'].includes(a.kind)){
+  s.discoveries=s.discoveries||{};const opened=!s.discoveries[o.id];editorToggleAnimation(o,opened);s.discoveries[o.id]=opened;save();
+  return notifyWorld(o.text||(opened?'You open it.':'You close it.'));
  }
  return notifyWorld(o.text||'An interesting object.');
 }
@@ -10829,11 +10873,11 @@ function drawEditorInteriorTiles(ox,oy,vw,vh){
 }
 function drawEditorPlaced(ox,oy,vw,vh){
  if(!mapEditor)return;
- for(const o of mapEditor.added(s.area)){
+ const now=performance.now();for(const o of mapEditor.added(s.area)){
   if(o.type==='npc')continue;
   const x=o.x*S-ox,y=o.y*S-oy,w=o.w*S,h=o.h*S;
   if(x+w<0||y+h<0||x>vw||y>vh)continue;
-  const draw=()=>{if(!drawUploadedFit(o.art,x,y,w,h)){ctx.fillStyle='#897862';ctx.fillRect(x+2,y+2,w-4,h-4)}};
+  const draw=()=>{if(!editorDrawAnimated(o,x,y,w,h,now)){ctx.fillStyle='#897862';ctx.fillRect(x+2,y+2,w-4,h-4)}};
   if(o.type==='decoration')draw();else{queueSolarShadow(x+w/2,y+h,w,Math.min(h,45));queueWorldActor(y+h,draw)}
  }
 }
@@ -10920,7 +10964,7 @@ function editorSnapshot(area){
   const core=area==='village'?VILLAGE_HOUSES:TOWN_EXTERIORS[area]||[];
   for(const b of core){const ref=editorBuildingRef(b),art=mapEditor.nativeChange(area,ref)?.art||b.art||VILLAGE_EXTERIOR_ART[b.kind]||(b.label==='GRASS GYM'?'grass-gym-closed':'critter-center-closed');add({...b,h:b.h+2},'native',ref,b.label||b.kind||'Building',art,2,{locked:true})}
   for(const b of editorExtendedBuildings(area))add({...b,h:b.h+2},'native',b.editorRef||editorBuildingRef(b,true),'Neighborhood house',b.editorArt||b.art,2);
-  for(const o of mapEditor.added(area))add(o,'added',o.id,o.type+': '+o.art.split('/').pop(),o.art,11,{id:o.id,solid:o.type!=='decoration'});
+  for(const o of mapEditor.added(area))add(o,'added',o.id,o.type+': '+o.art.split('/').pop(),o.art,11,{id:o.id,solid:o.type!=='decoration',animation:o.animation});
   return {w:W,h:H,tiles:chunk.tiles,entities};
  });
 }
@@ -10943,6 +10987,7 @@ function editorRenderChunk(area,ox,oy,vw,vh,detail){
   if(isInterior(area)){drawInteriorDetails(ox,oy,vw,vh);drawEditorInteriorTiles(ox,oy,vw,vh)}
   if(area==='gym')drawGymDecor(ox,oy);
   drawCinematicTrees(ox,oy,vw,vh,performance.now());drawEnvironmentalDetails(ox,oy,vw,vh);drawExplorationSites(ox,oy);drawEditorPlaced(ox,oy,vw,vh);
+  drawAtmosphericMotion(ox,oy,vw,vh,performance.now());
   for(const p of npcs){const x=p.x*S+16-ox,y=p.y*S+32-oy;if(x< -45||y< -65||x>vw+45||y>vh+65)continue;queueWorldActor(y,()=>drawNpc(p,x,y,area))}
   finishSceneryLayer();
  });
