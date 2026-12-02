@@ -12071,7 +12071,7 @@ function evolveCritter(p,usingStone=false,selector=null){
  p.evolutionHistory=history;
  p.speciesId=evolvedId;
  refreshSpeciesMetadata(p);
- recalculateCritterHP(p,STAT_FORMULA_VERSION,false,oldHP,oldMax);
+ recalculateCritterHP(p,STAT_FORMULA_VERSION,Array.isArray(from.evolutionBranches),oldHP,oldMax);
  // Upgrade equipped moves to evolved learnset, retaining any shared PP.
  p.moves=oldMoves;p.movePP=oldPP;normalizeMoves(p);
  registerEvolution(p,from.speciesId);

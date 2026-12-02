@@ -3050,7 +3050,7 @@ test('Tufto branch selection consumes only matching stone, no auto-evolution, an
  const ctx=extract('const EVOLUTION_STONE_TYPES=','// Gen III growth curves;',{
   s:state,speciesRegistry:registry,speciesFor:p=>registry.get(p.speciesId),worldHour:()=>12,
   refreshSpeciesMetadata:p=>{const sp=registry.get(p.speciesId);p.name=sp.name;p.type=sp.types[0];p.types=sp.types;},
-  recalculateCritterHP:(p,v,init,hp,max)=>{p.maxHp=max+30;p.hp=Math.round(hp/max*p.maxHp);},
+  recalculateCritterHP:(p,v,proportional,hp,max)=>{assert.equal(proportional,true);p.maxHp=max+30;p.hp=Math.floor(hp/max*p.maxHp);},
   normalizeMoves:()=>{},registerEvolution:()=>{},validCollectionSpecies:()=>false,save:()=>{},STAT_FORMULA_VERSION:2,
   escapeHtml:v=>String(v),critterIndexNumber:sp=>Number(sp.speciesId.slice(3,6))
  });
