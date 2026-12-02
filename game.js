@@ -1527,7 +1527,7 @@ const TOWN_ROOMS=Object.freeze({
  gardenHouse:{parent:'garden',name:'Garden Residence',kind:'home',door:[7,23]},
  gardenShop:{parent:'garden',name:'Garden Town Critter Shop',kind:'shop',door:[25,23]},
  championshipHall:{parent:'leagueGrounds',name:'Championship Hall',kind:'championship',door:[20,10]},
- eclipseHQ:{parent:'eclipseSite',name:'Team Eclipse Headquarters',kind:'eclipse',door:[12,9]},
+ eclipseHQ:{parent:'eclipseSite',name:'The Veil Directorate Headquarters',kind:'eclipse',door:[12,9]},
  ...settlementRoomDefinitions()
 });
 const isInterior=area=>['home','neighbor','lab','homesteadHome'].includes(area)||Object.hasOwn(TOWN_ROOMS,area);
@@ -2715,7 +2715,7 @@ function getMove(p,id){
 function refillMovePP(p){if(!p||isEgg(p))return;normalizeMoves(p);for(const id of p.moves)p.movePP[id]=getMove(p,id).pp}
 async function loadCritterMoveData(){
  try{
-  const res=await fetch('data/moves.json?v=2.69-move-descriptions',{cache:'no-store'});
+  const res=await fetch('data/moves.json?v=2.70-original-identity',{cache:'no-store'});
   if(!res.ok)throw Error('moves HTTP '+res.status);
   const data=await res.json();
   if(!Array.isArray(data.moves)||data.moves.length<315)throw Error('move catalog missing moves');
@@ -2725,7 +2725,7 @@ async function loadCritterMoveData(){
   moveDataReady=true;
  }catch(err){moveDataReady=false;console.warn('Critter move database unavailable',err)}
  try{
-  const res=await fetch('data/critters.json?v=2.66-signatures',{cache:'no-store'});
+  const res=await fetch('data/critters.json?v=2.70-original-identity',{cache:'no-store'});
   if(!res.ok)throw Error('species HTTP '+res.status);
   const data=await res.json();
   const validated=validateActiveStatCatalog(data);
@@ -7327,7 +7327,7 @@ function drawEclipseHQ(ox,oy){
  for(let y=4;y<H-1;y++)for(let x=1;x<W-1;x++){const t=tiles[y][x];box(x,y,1,1,t===T.wall?'#343d47':t===T.path?'#819094':(x+y)%2?'#64737b':'#6b7980');}
  connectedInteriorWalls(ox,oy,'#343d47','#9da6a8',roomExit('eclipseHQ')[0]);
  for(const o of interiorObjects)if(!drawInteriorAsset(s.area,o,o.x*S-ox,o.y*S-oy,o.w*S,o.h*S)){box(o.x,o.y,o.w,o.h,'#303f4a');box(o.x+.2,o.y+.1,.6,.4,'#9db3a7');}
- ctx.fillStyle='#e2e4e5';ctx.font='bold 13px sans-serif';ctx.textAlign='center';ctx.fillText(storyFlag('eclipseResolved')?'FACILITY OFFLINE':'ECLIPSE RESEARCH',17*S-ox,2*S-oy);
+ ctx.fillStyle='#e2e4e5';ctx.font='bold 13px sans-serif';ctx.textAlign='center';ctx.fillText(storyFlag('eclipseResolved')?'FACILITY OFFLINE':'VEIL RESEARCH',17*S-ox,2*S-oy);
  ctx.restore();
 }
 function buildChampionshipHall(){
@@ -9020,30 +9020,30 @@ const SPECIES_ABILITIES=new Map(Object.entries(SPECIES_ABILITY_GROUPS).flatMap((
 // Emerald-inspired field and weather mechanics. Secondary traits preserve the
 // original species passives; selected original Critter families have authored traits.
 const EMERALD_TRAITS=Object.freeze({
- 'cr-020-sparkhorn':'Static','cr-021-thundelope':'Static','cr-041-glintgill':'Static',
- 'cr-040-driftkip':'Magnet Pull','cr-062-parryfin':'Magnet Pull','cr-076-slatetail':'Magnet Pull',
- 'cr-033-mindwink':'Synchronize','cr-034-seerclaw':'Synchronize','cr-056-thoughtip':'Synchronize',
- 'cr-044-kiteclaw':'Compound Eyes','cr-045-soarwhisk':'Compound Eyes','cr-046-flitwing':'Compound Eyes',
- 'cr-015-scruffin':'Intimidate','cr-016-ruffguard':'Intimidate','cr-017-barkwarden':'Intimidate',
- 'cr-010-falquill':'Keen Eye','cr-011-falrift':'Keen Eye','cr-012-falgrath':'Keen Eye',
- 'cr-026-emberpuff':'Flame Body','cr-043-icicleaf':'Flame Body','cr-210-magmole':'Magma Armor','cr-211-volcanmole':'Magma Armor',
- 'cr-003-starter-water-3':'Drizzle','cr-066-cloverkin':'Drought','cr-023-mastolith':'Sand Stream',
- 'cr-047-skyfin':'Cloud Nine','cr-070-thermalet':'Cloud Nine','cr-101-eonolith':'Air Lock'
+ 'cr-020-sparkhorn':'Charge Lure','cr-021-thundelope':'Charge Lure','cr-041-glintgill':'Charge Lure',
+ 'cr-040-driftkip':'Metal Lure','cr-062-parryfin':'Metal Lure','cr-076-slatetail':'Metal Lure',
+ 'cr-033-mindwink':'Nature Echo','cr-034-seerclaw':'Nature Echo','cr-056-thoughtip':'Nature Echo',
+ 'cr-044-kiteclaw':'Treasure Sight','cr-045-soarwhisk':'Treasure Sight','cr-046-flitwing':'Treasure Sight',
+ 'cr-015-scruffin':'Wild Deterrent','cr-016-ruffguard':'Wild Deterrent','cr-017-barkwarden':'Wild Deterrent',
+ 'cr-010-falquill':'Alert Presence','cr-011-falrift':'Alert Presence','cr-012-falgrath':'Alert Presence',
+ 'cr-026-emberpuff':'Brood Heat','cr-043-icicleaf':'Brood Heat','cr-210-magmole':'Thermal Shell','cr-211-volcanmole':'Thermal Shell',
+ 'cr-003-starter-water-3':'Rainbringer','cr-066-cloverkin':'Sunbringer','cr-023-mastolith':'Dune Caller',
+ 'cr-047-skyfin':'Weather Calm','cr-070-thermalet':'Weather Calm','cr-101-eonolith':'Sky Seal'
 });
 const TRAIT_INFO=Object.freeze({
- 'Static':'50% chance to favor Electric encounters on land.','Magnet Pull':'50% chance to favor Steel encounters on land.',
- 'Synchronize':'50% chance to pass the first party slot’s nature to a wild Critter.',
- 'Compound Eyes':'Wild held-item odds become 60% common / 20% rare.',
- 'Intimidate':'50% chance to avoid wild Critters at least five levels lower.','Keen Eye':'50% chance to avoid wild Critters at least five levels lower.',
- 'Flame Body':'Party eggs incubate twice as fast.','Magma Armor':'Party eggs incubate twice as fast.',
- 'Drizzle':'Summons lasting rain upon entering battle.','Drought':'Summons lasting sun upon entering battle.',
- 'Sand Stream':'Summons a lasting sandstorm upon entering battle.','Cloud Nine':'Suppresses weather effects while active.','Air Lock':'Suppresses weather effects while active.'
+ 'Charge Lure':'50% chance to favor Electric encounters on land.','Metal Lure':'50% chance to favor Steel encounters on land.',
+ 'Nature Echo':'50% chance to pass the first party slot’s nature to a wild Critter.',
+ 'Treasure Sight':'Wild held-item odds become 60% common / 20% rare.',
+ 'Wild Deterrent':'50% chance to avoid wild Critters at least five levels lower.','Alert Presence':'50% chance to avoid wild Critters at least five levels lower.',
+ 'Brood Heat':'Party eggs incubate twice as fast.','Thermal Shell':'Party eggs incubate twice as fast.',
+ 'Rainbringer':'Summons lasting rain upon entering battle.','Sunbringer':'Summons lasting sun upon entering battle.',
+ 'Dune Caller':'Summons a lasting sandstorm upon entering battle.','Weather Calm':'Suppresses weather effects while active.','Sky Seal':'Suppresses weather effects while active.'
 });
 const NATURE_STONE='Nature Stone';
 const EMERALD_HELD_ITEMS=new Set([NATURE_STONE,'Potion','PP Potion','Revive','Bloom Berry']);
 function emeraldTrait(p){return p&&!isEgg(p)?EMERALD_TRAITS[p.speciesId]||'':'';}
 function fieldLeadTrait(state=s){return emeraldTrait(state?.party?.[0]);}
-function partyHatchRate(state=s){return (state?.party||[]).some(p=>['Flame Body','Magma Armor'].includes(emeraldTrait(p)))?4:2;}
+function partyHatchRate(state=s){return (state?.party||[]).some(p=>['Brood Heat','Thermal Shell'].includes(emeraldTrait(p)))?4:2;}
 function inheritedEggNature(parents,rng=Math.random){
  const mother=(parents||[]).find(p=>p?.gender==='female');
  return mother?.heldItem===NATURE_STONE&&rng()<.5?(natureDefinition(mother.nature)?.id||'hardy'):rollNature(rng);
@@ -9059,22 +9059,22 @@ const WILD_HELD_ITEMS=Object.freeze({
 });
 function wildHeldItem(speciesId,trait,rng=Math.random){
  const table=WILD_HELD_ITEMS[speciesId];if(!table)return '';
- const roll=rng(),boost=trait==='Compound Eyes',common=boost?.6:.5,rare=boost?.2:.05;
+ const roll=rng(),boost=trait==='Treasure Sight',common=boost?.6:.5,rare=boost?.2:.05;
  return roll<rare?table[1]:roll<rare+common?table[0]:'';
 }
 function suppressWildLevel(level,lead,rng=Math.random){
- return ['Intimidate','Keen Eye'].includes(emeraldTrait(lead))&&lead.level-level>=5&&rng()<.5;
+ return ['Wild Deterrent','Alert Presence'].includes(emeraldTrait(lead))&&lead.level-level>=5&&rng()<.5;
 }
 function wildTypePreference(trait,aquatic,rng=Math.random){
- if(aquatic||!['Static','Magnet Pull'].includes(trait))return '';
- return rng()<.5?(trait==='Static'?'Electric':'Steel'):'';
+ if(aquatic||!['Charge Lure','Metal Lure'].includes(trait))return '';
+ return rng()<.5?(trait==='Charge Lure'?'Electric':'Steel'):'';
 }
 const BATTLE_WEATHER_NAMES=Object.freeze({sun:'Harsh sunlight',rain:'Rain',sandstorm:'Sandstorm',hail:'Hail'});
-const ENTRY_WEATHER=Object.freeze({Drizzle:'rain',Drought:'sun','Sand Stream':'sandstorm'});
+const ENTRY_WEATHER=Object.freeze({Rainbringer:'rain',Sunbringer:'sun','Dune Caller':'sandstorm'});
 function effectiveBattleWeather(){
  if(!battle?.weather)return '';
  for(const side of ['ally','enemy'])for(const i of side==='ally'?battle.allySlots:battle.enemySlots){
-  const p=getCombatant(side,i);if(p?.hp>0&&['Cloud Nine','Air Lock'].includes(emeraldTrait(p)))return '';
+  const p=getCombatant(side,i);if(p?.hp>0&&['Weather Calm','Sky Seal'].includes(emeraldTrait(p)))return '';
  }
  return battle.weather.kind;
 }
@@ -9123,13 +9123,13 @@ function applyBattleWeather(log){
 }
 function chargedMove(side,index){return battle?.charges?.[side]?.[index]||null;}
 const EMERALD_WEATHER_MOVES=Object.freeze([
- {id:'sunbreak',name:'Sunny Day',type:'Fire',category:'status',power:0,accuracy:null,pp:5,target:'field',effect:{id:'weather',name:'sun'},description:"Calls harsh sunlight onto the battlefield. For 5 turns, Fire damage increases by 50%, Water damage halves, and new freezes are prevented."},
- {id:'raincall',name:'Rain Dance',type:'Water',category:'status',power:0,accuracy:null,pp:5,target:'field',effect:{id:'weather',name:'rain'},description:"Calls rain onto the battlefield. For 5 turns, Water damage increases by 50% and Fire damage halves."},
+ {id:'sunbreak',name:'Sunbreak',type:'Fire',category:'status',power:0,accuracy:null,pp:5,target:'field',effect:{id:'weather',name:'sun'},description:"Calls harsh sunlight onto the battlefield. For 5 turns, Fire damage increases by 50%, Water damage halves, and new freezes are prevented."},
+ {id:'raincall',name:'Raincall',type:'Water',category:'status',power:0,accuracy:null,pp:5,target:'field',effect:{id:'weather',name:'rain'},description:"Calls rain onto the battlefield. For 5 turns, Water damage increases by 50% and Fire damage halves."},
  {id:'dust-gale',name:'Sandstorm',type:'Rock',category:'status',power:0,accuracy:null,pp:10,target:'field',effect:{id:'weather',name:'sandstorm'},description:"Raises a swirling sandstorm. For 5 turns, deals 1/16 maximum HP each turn to exposed Critters except Rock, Ground and Steel types."},
  {id:'frostfall',name:'Hail',type:'Ice',category:'status',power:0,accuracy:null,pp:10,target:'field',effect:{id:'weather',name:'hail'},description:"Calls a shower of hail. For 5 turns, deals 1/16 maximum HP each turn to exposed Critters except Ice types."},
- {id:'sunlance',name:'Solar Beam',type:'Grass',category:'special',power:120,accuracy:100,pp:10,target:'enemy',solarCharge:true,description:"Gathers sunlight into a concentrated beam. Charges for one turn unless the weather is sunny. Damage halves in rain, sandstorm or hail."},
- {id:'stormbolt',name:'Thunder',type:'Electric',category:'special',power:120,accuracy:70,pp:10,target:'enemy',weatherThunder:true,effect:{id:'ailment',name:'paralysis',chance:30},description:"Calls down a powerful electrical strike. Bypasses accuracy checks in rain; base accuracy falls to 50% in sun. 30% chance to paralyze the target."},
- {id:'bloom-renewal',name:'Synthesis',type:'Grass',category:'status',power:0,accuracy:null,pp:5,target:'self',effect:{id:'heal',weatherHeal:true,fraction:.5},description:"Draws energy from the surrounding light. Restores 50% of maximum HP normally, two-thirds in sun, or 25% in rain, sandstorm or hail."}
+ {id:'sunlance',name:'Sunlance',type:'Grass',category:'special',power:120,accuracy:100,pp:10,target:'enemy',solarCharge:true,description:"Gathers sunlight into a concentrated beam. Charges for one turn unless the weather is sunny. Damage halves in rain, sandstorm or hail."},
+ {id:'stormbolt',name:'Stormbolt',type:'Electric',category:'special',power:120,accuracy:70,pp:10,target:'enemy',weatherThunder:true,effect:{id:'ailment',name:'paralysis',chance:30},description:"Calls down a powerful electrical strike. Bypasses accuracy checks in rain; base accuracy falls to 50% in sun. 30% chance to paralyze the target."},
+ {id:'bloom-renewal',name:'Bloom Renewal',type:'Grass',category:'status',power:0,accuracy:null,pp:5,target:'self',effect:{id:'heal',weatherHeal:true,fraction:.5},description:"Draws energy from the surrounding light. Restores 50% of maximum HP normally, two-thirds in sun, or 25% in rain, sandstorm or hail."}
 ].map(m=>({...m,priority:0,requiredLevelGuide:15})));
 const EMERALD_MOVE_LEARNSETS=Object.freeze({
  'cr-026-emberpuff':[[15,'sunbreak']],'cr-210-magmole':[[18,'sunbreak']],'cr-211-volcanmole':[[18,'sunbreak']],
@@ -10161,18 +10161,18 @@ function escapeHtml(str){return String(str).replace(/[&<>"']/g,c=>({'&':'&amp;',
 
 // Phase 14.1: independent, save-compatible story milestones and prerequisite graph.
 // Later gym types, Eclipse motives and legendary capture conditions are not inferred.
-const STORY_STRUCTURE=Object.freeze({gymCount:8,firstGym:'Grass',paragonCount:4,championRole:'evolving rival',antagonist:'Team Eclipse',legendaryTypes:['Dragon','Primordial','Beast']});
+const STORY_STRUCTURE=Object.freeze({gymCount:8,firstGym:'Grass',paragonCount:4,championRole:'evolving rival',antagonist:'The Veil Directorate',legendaryTypes:['Dragon','Primordial','Beast']});
 const STORY_CHAPTERS=Object.freeze([
  {id:'opening',title:'The beginning',requires:[],milestone:'tutorial',active:true},
  {id:'firstBadge',title:'First regional badge',requires:['tutorial'],milestone:'grassBadge',active:true},
  {id:'rivalJourney',title:'Rival journey',requires:['tutorial'],milestone:'rivalJourneyComplete',active:true},
- {id:'eclipseIntro',title:'Team Eclipse',requires:['grassBadge'],milestone:'eclipseIntroduced',active:true},
- {id:'eclipseOperations',title:'Team Eclipse operations',requires:['eclipseIntroduced'],milestone:'eclipseOperationsComplete',active:true},
+ {id:'eclipseIntro',title:'The Veil Directorate',requires:['grassBadge'],milestone:'eclipseIntroduced',active:true},
+ {id:'eclipseOperations',title:'The Veil Directorate operations',requires:['eclipseIntroduced'],milestone:'eclipseOperationsComplete',active:true},
  {id:'regionalHistory',title:'Regional history',requires:['grassBadge'],milestone:'regionalHistoryRevealed',active:true},
  {id:'legendaryDragon',title:'Dragon legend',requires:['regionalHistoryRevealed'],milestone:'dragonStoryComplete',active:true},
  {id:'legendaryPrimordial',title:'Primordial legend',requires:['regionalHistoryRevealed'],milestone:'primordialStoryComplete',active:true},
  {id:'legendaryBeast',title:'Beast legend',requires:['regionalHistoryRevealed'],milestone:'beastStoryComplete',active:true},
- {id:'eclipseFinale',title:'Team Eclipse confrontation',requires:['eclipseOperationsComplete','dragonStoryComplete','primordialStoryComplete','beastStoryComplete'],milestone:'eclipseResolved',active:true},
+ {id:'eclipseFinale',title:'The Veil Directorate confrontation',requires:['eclipseOperationsComplete','dragonStoryComplete','primordialStoryComplete','beastStoryComplete'],milestone:'eclipseResolved',active:true},
  {id:'resolution',title:'Story resolution',requires:['eclipseResolved'],milestone:'storyResolved',active:true}
 ]);
 // Inactive chapters are reserved integration points, not playable quests.
@@ -10237,7 +10237,7 @@ function storyScene(id,lines,callback){
 }
 function storyMilestonePanel(state=s){
  normalizeStoryState(state);
- const rows=[['Laboratory training','tutorial'],['Garden rival encounter','gardenRival'],['First badge ceremony','grassCeremony'],['Researcher debrief','researchDebrief'],['First reports of Team Eclipse','eclipseIntroduced'],['Harbor operation disrupted','eclipse-op-harborWon'],['Canyon operation disrupted','eclipse-op-canyonWon'],['Highland operation disrupted','eclipse-op-highlandWon'],['Team Eclipse operations investigated','eclipseOperationsComplete'],['Founders Tablet translated','history-ruins-tablet'],['Keepers Tablet translated','history-archive-tablet'],['Ancient regional history recovered','regionalHistoryRevealed'],['Dragon legend investigated','dragonStoryComplete'],['Primordial legend investigated','primordialStoryComplete'],['Beast legend investigated','beastStoryComplete'],['Headquarters security defeated','eclipse-hq-guardWon'],['Research division defeated','eclipse-hq-researchWon'],['Eclipse commander defeated','eclipse-hq-commanderWon'],['Team Eclipse operation stopped','eclipseResolved'],['Regional restoration ceremony','storyResolved'],['Sanctuary restoration survey','postgameSanctuariesComplete'],['Veteran rival victory','postgameRivalWon'],['Harbor rival victory','rival-harborWon'],['Volcanic rival victory','rival-volcanicWon'],['Highland rival victory','rival-highlandWon'],['Eight regional badges','regionalGymsComplete'],['The Paragon defeated','paragonComplete'],['Champion defeated','championVictory'],['Hall of Fame induction','hallOfFame']];
+ const rows=[['Laboratory training','tutorial'],['Garden rival encounter','gardenRival'],['First badge ceremony','grassCeremony'],['Researcher debrief','researchDebrief'],['First reports of The Veil Directorate','eclipseIntroduced'],['Harbor operation disrupted','eclipse-op-harborWon'],['Canyon operation disrupted','eclipse-op-canyonWon'],['Highland operation disrupted','eclipse-op-highlandWon'],['The Veil Directorate operations investigated','eclipseOperationsComplete'],['Founders Tablet translated','history-ruins-tablet'],['Keepers Tablet translated','history-archive-tablet'],['Ancient regional history recovered','regionalHistoryRevealed'],['Dragon legend investigated','dragonStoryComplete'],['Primordial legend investigated','primordialStoryComplete'],['Beast legend investigated','beastStoryComplete'],['Headquarters security defeated','eclipse-hq-guardWon'],['Research division defeated','eclipse-hq-researchWon'],['Eclipse commander defeated','eclipse-hq-commanderWon'],['The Veil Directorate operation stopped','eclipseResolved'],['Regional restoration ceremony','storyResolved'],['Sanctuary restoration survey','postgameSanctuariesComplete'],['Veteran rival victory','postgameRivalWon'],['Harbor rival victory','rival-harborWon'],['Volcanic rival victory','rival-volcanicWon'],['Highland rival victory','rival-highlandWon'],['Eight regional badges','regionalGymsComplete'],['The Paragon defeated','paragonComplete'],['Champion defeated','championVictory'],['Hall of Fame induction','hallOfFame']];
  const completed=rows.filter(([,id])=>storyFlag(id,state));
  return '<div class="watchSectionTitle">Journey history</div>'+(completed.length?completed.map(([label])=>'<div class="watchRow"><span>'+label+'</span><span>Recorded</span></div>').join(''):'<div class="watchReadOnly">Your completed story milestones will appear here.</div>');
 }
@@ -10267,9 +10267,9 @@ function startRivalEncounter(id){
 }
 // Phase 14.3: first contact only. Leadership, motives and legendary mechanics remain reserved.
 const ECLIPSE_INTRO_SITES=Object.freeze([
- {area:'harborTown',id:'eclipse-harbor-contact',kind:'site-attendant',lines:['Dock worker: A group calling themselves Team Eclipse has been asking about old records and remote places.','They would not tell us why. If you meet them, pay attention to what they say.']},
- {area:'marshTown',id:'eclipse-marsh-contact',kind:'site-attendant',lines:['Team Eclipse member: You have heard our name? Then you know we are interested in this region.','Our work is not something we discuss with passing trainers. Stay out of our way.']},
- {area:'eclipseSite',id:'eclipseSite-attendant-12',kind:'site-attendant',lines:['Survey worker: Team Eclipse has been seen near these grounds. The facility is closed to visitors.','There is no authorized access beyond the public area.']}
+ {area:'harborTown',id:'eclipse-harbor-contact',kind:'site-attendant',lines:['Dock worker: A group calling themselves The Veil Directorate has been asking about old records and remote places.','They would not tell us why. If you meet them, pay attention to what they say.']},
+ {area:'marshTown',id:'eclipse-marsh-contact',kind:'site-attendant',lines:['The Veil Directorate member: You have heard our name? Then you know we are interested in this region.','Our work is not something we discuss with passing trainers. Stay out of our way.']},
+ {area:'eclipseSite',id:'eclipseSite-attendant-12',kind:'site-attendant',lines:['Survey worker: The Veil Directorate has been seen near these grounds. The facility is closed to visitors.','There is no authorized access beyond the public area.']}
 ]);
 function eclipseIntroAvailable(state=s){
  return state.introComplete===true&&state.badges>=1;
@@ -10286,9 +10286,9 @@ function eclipseContactDialogue(id){
 }
 // Phase 14.4: field operations, not the headquarters or legendary storyline.
 const ECLIPSE_OPERATIONS=Object.freeze([
- {id:'eclipse-op-harbor',area:'harborTown',badges:2,award:260,team:[['cr-012-falgrath',22],['cr-017-barkwarden',24]],lines:['Team Eclipse operative: These copies of the harbor survey records are for our field teams. You should not be asking questions.','If you insist on interfering, face my Critters.'],after:'The operative withdraws. You recover a copy of a survey inventory listing equipment shipments to several inland sites.'},
- {id:'eclipse-op-canyon',area:'canyonTown',badges:4,award:520,team:[['cr-046-flitwing',37],['cr-017-barkwarden',39],['cr-062-parryfin',41]],lines:['Team Eclipse operative: We have been marking remote trails for our survey crews. This work is not open to outsiders.','You have come far enough. Prepare to battle.'],after:'The operative calls off the local survey. Their discarded route notes identify several remote survey locations, but reveal no reason for the work.'},
- {id:'eclipse-op-highland',area:'highlandTown',badges:6,award:850,team:[['cr-012-falgrath',51],['cr-046-flitwing',53],['cr-073-petaloor',54],['cr-062-parryfin',56]],lines:['Team Eclipse operative: Our field reports have been delayed. We are relocating the remaining survey equipment.','I will not let you interfere with this operation.'],after:'The operative abandons the relocation. You record a field dispatch confirming that the surveyed sites are connected to a larger operation.'}
+ {id:'eclipse-op-harbor',area:'harborTown',badges:2,award:260,team:[['cr-012-falgrath',22],['cr-017-barkwarden',24]],lines:['The Veil Directorate operative: These copies of the harbor survey records are for our field teams. You should not be asking questions.','If you insist on interfering, face my Critters.'],after:'The operative withdraws. You recover a copy of a survey inventory listing equipment shipments to several inland sites.'},
+ {id:'eclipse-op-canyon',area:'canyonTown',badges:4,award:520,team:[['cr-046-flitwing',37],['cr-017-barkwarden',39],['cr-062-parryfin',41]],lines:['The Veil Directorate operative: We have been marking remote trails for our survey crews. This work is not open to outsiders.','You have come far enough. Prepare to battle.'],after:'The operative calls off the local survey. Their discarded route notes identify several remote survey locations, but reveal no reason for the work.'},
+ {id:'eclipse-op-highland',area:'highlandTown',badges:6,award:850,team:[['cr-012-falgrath',51],['cr-046-flitwing',53],['cr-073-petaloor',54],['cr-062-parryfin',56]],lines:['The Veil Directorate operative: Our field reports have been delayed. We are relocating the remaining survey equipment.','I will not let you interfere with this operation.'],after:'The operative abandons the relocation. You record a field dispatch confirming that the surveyed sites are connected to a larger operation.'}
 ]);
 function eclipseOperationAvailable(id,state=s){
  const q=ECLIPSE_OPERATIONS.find(p=>p.id===id);
@@ -10297,7 +10297,7 @@ function eclipseOperationAvailable(id,state=s){
 function eclipseOperationDialogue(id){
  const q=ECLIPSE_OPERATIONS.find(p=>p.id===id);
  if(!q||s.area!==q.area)return;
- if(!eclipseOperationAvailable(id))return say(['A survey worker turns away. Speak with the harbor dock worker or wetland contact to learn more about Team Eclipse.']);
+ if(!eclipseOperationAvailable(id))return say(['A survey worker turns away. Speak with the harbor dock worker or wetland contact to learn more about the Veil Directorate.']);
  if(s.defeated?.[id])return say(['This field operation has ended.',q.after]);
  return say(q.lines,()=>startEclipseOperation(id));
 }
@@ -10305,8 +10305,8 @@ function startEclipseOperation(id){
  const q=ECLIPSE_OPERATIONS.find(p=>p.id===id);
  if(!q||s.area!==q.area||!eclipseOperationAvailable(id)||s.defeated?.[id]||battle)return;
  if(!speciesDataReady||!moveDataReady||q.team.some(([id])=>!speciesRegistry.has(id)))return notifyWorld('Critter data is loading. Try again shortly.');
- if(firstAlive()<0)return notifyWorld('Heal your party before challenging Team Eclipse.');
- startBattle({kind:'trainer',id,name:'Team Eclipse Operative',award:q.award,enemies:q.team.map(([id,level])=>critter(id,level)),eclipseOperation:true},'Team Eclipse challenges you!');
+ if(firstAlive()<0)return notifyWorld('Heal your party before challenging the Veil Directorate.');
+ startBattle({kind:'trainer',id,name:'The Veil Directorate Operative',award:q.award,enemies:q.team.map(([id,level])=>critter(id,level)),eclipseOperation:true},'The Veil Directorate challenges you!');
 }
 // Phase 14.5: surviving records distinguish history from oral legend.
 const REGIONAL_HISTORY_RECORDS=Object.freeze([
@@ -10426,9 +10426,9 @@ function beastStoryPanel(state=s){
 }
 // Phase 14.9: headquarters, sequential battles, and a durable shutdown.
 const ECLIPSE_HQ_OPPONENTS=Object.freeze([
- {id:'eclipse-hq-guard',name:'Eclipse Security Captain',x:14,y:19,award:900,team:[['cr-164-circuitip',55],['cr-182-quartzling',56],['cr-188-arcquill',57]],lines:['Security captain: The survey records were never meant to leave this facility.','You will not reach the research division.'],after:'The security captain steps aside. The research division is accessible.'},
- {id:'eclipse-hq-research',name:'Eclipse Research Chief',x:14,y:12,award:1100,team:[['cr-167-clairling',57],['cr-169-mesmeric',58],['cr-174-psychelet',59],['cr-195-veilwhisk',60]],lines:['Research chief: We built a resonance device from our sanctuary surveys. We believed its readings could help predict another regional upheaval.','The commander has ignored every warning about forcing the signal. I cannot allow you to interfere with our work.'],after:'The chief steps away from the controls. The command chamber is accessible.'},
- {id:'eclipse-hq-commander',name:'Eclipse Commander',x:14,y:6,award:1600,team:[['cr-188-arcquill',60],['cr-190-hailhorn',61],['cr-174-psychelet',62],['cr-183-rockoon',62],['cr-195-veilwhisk',63],['cr-196-darklilt',64]],lines:['Commander: The ancient upheaval scattered entire communities. I will not wait helplessly for history to repeat itself.','With the resonance device I intended to control the forces we detected at the sanctuaries. The risks were acceptable to me.','You protected the three legendary Critters from our interference. If you believe my approach is wrong, prove it in battle.'],after:'The commander yields. The resonance device remains active. Shut it down at the control terminal.'}
+ {id:'eclipse-hq-guard',name:'Veil Security Captain',x:14,y:19,award:900,team:[['cr-164-circuitip',55],['cr-182-quartzling',56],['cr-188-arcquill',57]],lines:['Security captain: The survey records were never meant to leave this facility.','You will not reach the research division.'],after:'The security captain steps aside. The research division is accessible.'},
+ {id:'eclipse-hq-research',name:'Veil Research Chief',x:14,y:12,award:1100,team:[['cr-167-clairling',57],['cr-169-mesmeric',58],['cr-174-psychelet',59],['cr-195-veilwhisk',60]],lines:['Research chief: We built a resonance device from our sanctuary surveys. We believed its readings could help predict another regional upheaval.','The commander has ignored every warning about forcing the signal. I cannot allow you to interfere with our work.'],after:'The chief steps away from the controls. The command chamber is accessible.'},
+ {id:'eclipse-hq-commander',name:'Veil Commander',x:14,y:6,award:1600,team:[['cr-188-arcquill',60],['cr-190-hailhorn',61],['cr-174-psychelet',62],['cr-183-rockoon',62],['cr-195-veilwhisk',63],['cr-196-darklilt',64]],lines:['Commander: The ancient upheaval scattered entire communities. I will not wait helplessly for history to repeat itself.','With the resonance device I intended to control the forces we detected at the sanctuaries. The risks were acceptable to me.','You protected the three legendary Critters from our interference. If you believe my approach is wrong, prove it in battle.'],after:'The commander yields. The resonance device remains active. Shut it down at the control terminal.'}
 ]);
 function eclipseHQPrerequisites(state=s){
  return state.introComplete===true&&state.badges>=6&&['eclipseOperationsComplete','dragonStoryComplete','primordialStoryComplete','beastStoryComplete'].every(id=>storyFlag(id,state));
@@ -10452,7 +10452,7 @@ function startEclipseHQBattle(id){
  const q=ECLIPSE_HQ_OPPONENTS.find(p=>p.id===id);
  if(!q||s.area!=='eclipseHQ'||!eclipseHQOpponentReady(id)||battle)return;
  if(!speciesDataReady||!moveDataReady||q.team.some(([id])=>!speciesRegistry.has(id)))return notifyWorld('Critter data is loading. Try again shortly.');
- if(firstAlive()<0)return notifyWorld('Heal your party before challenging Team Eclipse.');
+ if(firstAlive()<0)return notifyWorld('Heal your party before challenging the Veil Directorate.');
  startBattle({kind:'trainer',id,name:q.name,award:q.award,enemies:q.team.map(([id,level])=>critter(id,level)),eclipseHQ:true},q.name+' challenges you!');
 }
 function completeEclipseShutdown(state){
@@ -10463,13 +10463,13 @@ function eclipseShutdownDialogue(){
  if(storyFlag('eclipseDeviceShutdown'))return say(['The resonance device is offline. The sanctuary readings have stabilized.']);
  if(!ECLIPSE_HQ_OPPONENTS.every(q=>s.defeated?.[q.id]===true))return say(['The terminal is locked by the command division.']);
  const owner=s;
- return say(['You inspect the resonance device. Its forced signal is disrupting the sanctuary readings.','You disengage the amplification controls and preserve the research records.','The device powers down. Team Eclipse’s operation has been stopped.'],()=>{if(s!==owner||!completeEclipseShutdown(s))return;save();build();});
+ return say(['You inspect the resonance device. Its forced signal is disrupting the sanctuary readings.','You disengage the amplification controls and preserve the research records.','The device powers down. The Veil Directorate’s operation has been stopped.'],()=>{if(s!==owner||!completeEclipseShutdown(s))return;save();build();});
 }
 function eclipseHQPanel(state=s){
  if(!storyFlag('eclipseIntroduced',state))return '';
  const ready=eclipseHQPrerequisites(state),done=storyFlag('eclipseResolved',state);
  const text=done?'Resonance device shut down. Headquarters operation stopped.':ready?'Enter headquarters south of Canyon Pass. Defeat the three divisions and shut down the device.':'Complete the three field operations and all three legendary chapters to gain access.';
- return '<div class="watchSectionTitle">Team Eclipse headquarters</div><div class="watchToolCard"><p>'+text+'</p>'+ECLIPSE_HQ_OPPONENTS.map(q=>'<div class="watchRow"><span>'+q.name+'</span><span>'+(state.defeated?.[q.id]?'Defeated':'Pending')+'</span></div>').join('')+'</div>';
+ return '<div class="watchSectionTitle">The Veil Directorate headquarters</div><div class="watchToolCard"><p>'+text+'</p>'+ECLIPSE_HQ_OPPONENTS.map(q=>'<div class="watchRow"><span>'+q.name+'</span><span>'+(state.defeated?.[q.id]?'Defeated':'Pending')+'</span></div>').join('')+'</div>';
 }
 // Phase 14.10: a saved epilogue and optional postgame activities.
 const POSTGAME_SANCTUARIES=Object.freeze([
@@ -10490,7 +10490,7 @@ function completeStoryResolution(state){
 }
 function storyResolutionDialogue(){
  const owner=s;
- return say(['Researcher: The sanctuary readings have stabilized. Your recovered records will help us understand the past without repeating its mistakes.','The regional communities are working together to restore the protected sites. Team Eclipse’s device will remain offline and its research records will be preserved.','Rival: We started here with our first Critters. We have both learned that strength means more than winning battles.','Researcher: Your journey belongs to you now. Explore, train, and care for the Critters you have met.','The main story is complete. Your adventure continues.'],()=>{
+ return say(['Researcher: The sanctuary readings have stabilized. Your recovered records will help us understand the past without repeating its mistakes.','The regional communities are working together to restore the protected sites. The Veil Directorate’s device will remain offline and its research records will be preserved.','Rival: We started here with our first Critters. We have both learned that strength means more than winning battles.','Researcher: Your journey belongs to you now. Explore, train, and care for the Critters you have met.','The main story is complete. Your adventure continues.'],()=>{
   if(s!==owner||!completeStoryResolution(s))return;
   save();build();notifyWorld('Story complete! Received 1,500 money and 3 Revives. Postgame sanctuary surveys are available.');
  });
@@ -10542,7 +10542,7 @@ function researcherStoryDialogue(){
   'Researcher: Congratulations on earning your first badge.',
   'There are eight regional Gyms. Every challenge will help you grow alongside your Critters.',
   'Our archives contain accounts of three legendary Critters. Their full story remains a subject of research.',
-  'Researcher: If you hear the name Team Eclipse during your travels, remember it.'
+  'Researcher: If you hear the name The Veil Directorate during your travels, remember it.'
  ]);
  if(regionalHistoryAvailable(s)&&!storyFlag('regionalHistoryBriefed'))return storyScene('regionalHistoryBriefed',[
   'Researcher: Two surviving inscriptions may explain how this region was founded. One lies in the Forgotten Ruins in Hidden Forest; the other in the Old Stone Archive off the Ancient Trail.',
@@ -10552,11 +10552,11 @@ function researcherStoryDialogue(){
  if(storyFlag('regionalHistoryRevealed')&&!storyFlag('dragonBriefed'))return storyScene('dragonBriefed',['Researcher: The Keepers mention a Dragon and Fire Critter called Drakoryn. A trail observer at the Remote Volcanic Sanctuary may know more.','Travel south from Volcanic Settlement. The sanctuary is protected; approach the Critter with care.']);
  if(storyFlag('regionalHistoryRevealed')&&!storyFlag('primordialBriefed'))return storyScene('primordialBriefed',['Researcher: The second lineage is the Primordial Critter Eonolith. Coastal records describe a figure beside the stone waymarkers after the upheaval.','Visit the Remote Coastal Sanctuary south of Harbor Settlement. Its observer may have more information.']);
  if(storyFlag('regionalHistoryRevealed')&&!storyFlag('beastBriefed'))return storyScene('beastBriefed',['Researcher: The third lineage is the Beast Critter Feralune. The Keepers recorded sightings near the wetland paths after the upheaval.','Visit the Secluded Wetland Sanctuary south of Wetland Settlement. The observer there may know more.']);
- if(eclipseHQAvailable(s)&&!storyFlag('eclipseResolved')&&!storyFlag('eclipseHQBriefed'))return storyScene('eclipseHQBriefed',['Researcher: Comparing the three sanctuary records with the recovered field dispatches identifies the facility south of Canyon Pass as Team Eclipse’s headquarters.','Investigate the facility and stop whatever is disrupting the sanctuary readings.']);
+ if(eclipseHQAvailable(s)&&!storyFlag('eclipseResolved')&&!storyFlag('eclipseHQBriefed'))return storyScene('eclipseHQBriefed',['Researcher: Comparing the three sanctuary records with the recovered field dispatches identifies the facility south of Canyon Pass as The Veil Directorate’s headquarters.','Investigate the facility and stop whatever is disrupting the sanctuary readings.']);
  if(storyFlag('eclipseIntroduced')){
   normalizeStoryState(s);
   const remaining=ECLIPSE_OPERATIONS.filter(q=>!storyFlag(q.id+'Won'));
-  if(!remaining.length)return say(['Researcher: Your recovered reports confirm that Team Eclipse is coordinating surveys across the region.','Keep these records safe. We still do not know their purpose.']);
+  if(!remaining.length)return say(['Researcher: Your recovered reports confirm that The Veil Directorate is coordinating surveys across the region.','Keep these records safe. We still do not know their purpose.']);
   return say(['Researcher: Investigate the field teams in the harbor, canyon and highland settlements as your badge journey progresses.','Operations still to investigate: '+remaining.length+'.']);
  }
  if(regionalHistoryAvailable(s))return say(storyFlag('regionalHistoryRevealed')?['Researcher: Your translations are invaluable. The three legendary accounts deserve further study.']:['Researcher: Look for the two sealed inscriptions in Forgotten Ruins and Old Stone Archive. Your Index records each translation.']);
@@ -12775,7 +12775,7 @@ function editorOverviewThumbnail(area){
    link(point(room,...exit),point(parent,...returnAt),'door',room+' → '+parent);
   }
   for(const [id,d] of Object.entries(TOWN_ROOMS)){
-   const [x,y]=roomExit(id),gate=d.kind==='championship'&&!leagueEligible()?'Eight Gym badges required':d.kind==='eclipse'&&!eclipseHQPrerequisites(s)?'Eclipse story prerequisites required':'';
+   const [x,y]=roomExit(id),gate=d.kind==='championship'&&!leagueEligible()?'Eight Gym badges required':d.kind==='eclipse'&&!eclipseHQPrerequisites(s)?'Veil story prerequisites required':'';
    door(d.parent,d.door,id,[x,y-2],[x,y],[d.door[0],d.door[1]+1],gate);
   }
   for(const h of VILLAGE_HOUSES)door('village',[h.door,h.y+h.h+1],h.kind,[17,23],[17,25],[h.door,h.y+h.h+2]);
