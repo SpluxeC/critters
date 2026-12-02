@@ -9527,7 +9527,7 @@ function indexClock(){
    +'<div class="watchMeter"><div style="width:'+pct+'%"></div></div><div class="watchSelectionStats">HP '+p.hp+' / '+p.maxHp+' · '+indexProgressLabel(p)+'</div>'
    +'<div class="watchSelectionStats">Status: '+escapeHtml(statusLabel(p,battleIndexActive()?'ally':undefined)||'Healthy')+'</div>'
    +indexCurrentStatsHTML(p,battleIndexActive())+indexBattleStagesHTML(p,i)+abilityHTML(p)
-   +(!battleIndexActive()?natureHTML(p)+geneticsHTML(p)+effortValuesHTML(p)+inheritedMoveHTML(p):'');
+   +(!battleIndexActive()?natureHTML(p)+geneticsHTML(p)+effortValuesHTML(p)+inheritedMoveHTML(p)+(Array.isArray(speciesFor(p)?.evolutionBranches)?partyEvolutionControls(p,i):''):'');
  }else if(i<8){
   detail='<div class="watchSelectionHeading">Empty party position</div><p>Capture a wild Critter to fill this slot.</p>';
  }else{

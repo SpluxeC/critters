@@ -14,7 +14,7 @@ window.tuftoQA={
  bag:(name)=>useFieldBagItem(name,0),
  readyRule:(id)=>evolutionReady(s.party[0],true,id),
  auto:()=>tryEvolveChain(s.party[0]),
- toParty:()=>{indexTab='clock';indexMainSection='party';renderIndex()},
+ toParty:()=>{indexTab='clock';indexMainSection='clock';indexSelection=0;renderIndex()},
  art:(id)=>{const p=critter(id,20);return [critterSpritePath(p),speciesFor(p).art.rearSpritePath]},
 };
 `;
