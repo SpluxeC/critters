@@ -2720,7 +2720,14 @@
         "fraction": 0.2,
         "chance": 100
       },
-      "description": "A fierce impact that also deals recoil to the user."
+      "description": "Drakoryn delivers a devastating draconic strike, suffering recoil equal to one-fifth of its maximum HP.",
+      "signature": true,
+      "exclusive": true,
+      "exclusiveSpeciesIds": [
+        "cr-209-drakoryn"
+      ],
+      "signatureMinLevel": 45,
+      "legendary": true
     },
     {
       "id": "genesis-roar",
@@ -3268,7 +3275,14 @@
         "fraction": 0.2,
         "chance": 100
       },
-      "description": "A fierce impact that also deals recoil to the user."
+      "description": "Feralune lunges with its full strength, suffering recoil equal to one-fifth of its maximum HP.",
+      "signature": true,
+      "exclusive": true,
+      "exclusiveSpeciesIds": [
+        "cr-153-feralune"
+      ],
+      "signatureMinLevel": 4,
+      "legendary": true
     },
     {
       "id": "savage-dominion",
@@ -3556,7 +3570,14 @@
         "turns": 1,
         "chance": 100
       },
-      "description": "Unleashes a massive burst, then requires recovery."
+      "description": "Eonolith releases the stored force of an ancient age, then must recover on its next turn.",
+      "signature": true,
+      "exclusive": true,
+      "exclusiveSpeciesIds": [
+        "cr-101-eonolith"
+      ],
+      "signatureMinLevel": 45,
+      "legendary": true
     },
     {
       "id": "mind-tap",
@@ -5318,42 +5339,81 @@
       "name": "Tidal Heart",
       "type": "Water",
       "category": "special",
-      "power": 75,
+      "power": 90,
       "accuracy": 100,
       "pp": 10,
       "target": "enemy",
       "priority": 0,
       "requiredLevelGuide": 70,
       "effect": null,
-      "description": "Starter-exclusive Water signature: a focused surge that rises with its partner's determination."
+      "description": "A concentrated current links the starter to its own vitality. Restores HP equal to one-quarter of damage actually dealt.",
+      "onHit": {
+        "id": "drain",
+        "fraction": 0.25,
+        "chance": 100
+      },
+      "signature": true,
+      "exclusive": true,
+      "exclusiveSpeciesIds": [
+        "cr-001-starter-water-1",
+        "cr-002-starter-water-2",
+        "cr-003-starter-water-3"
+      ],
+      "signatureMinLevel": 70
     },
     {
       "id": "starter-rock-bedrock-vow",
       "name": "Bedrock Vow",
       "type": "Rock",
       "category": "physical",
-      "power": 75,
+      "power": 90,
       "accuracy": 100,
       "pp": 10,
       "target": "enemy",
       "priority": 0,
       "requiredLevelGuide": 70,
       "effect": null,
-      "description": "Starter-exclusive Rock signature: a powerful stonebound strike with an unwavering stance."
+      "description": "The starter drives its weight into a crushing strike. A successful hit has a 30% chance to raise the user's Defense by one stage.",
+      "onHit": {
+        "id": "raise_stat",
+        "stat": "defense",
+        "stages": 1,
+        "chance": 30
+      },
+      "signature": true,
+      "exclusive": true,
+      "exclusiveSpeciesIds": [
+        "cr-004-starter-rock-1",
+        "cr-005-starter-rock-2",
+        "cr-006-starter-rock-3"
+      ],
+      "signatureMinLevel": 70
     },
     {
       "id": "starter-electric-storm-promise",
       "name": "Storm Promise",
       "type": "Electric",
       "category": "special",
-      "power": 75,
+      "power": 90,
       "accuracy": 100,
       "pp": 10,
       "target": "enemy",
       "priority": 0,
       "requiredLevelGuide": 70,
-      "effect": null,
-      "description": "Starter-exclusive Electric signature: a concentrated arc of energy from its unique lineage."
+      "effect": {
+        "id": "ailment",
+        "name": "paralysis",
+        "chance": 30
+      },
+      "description": "The starter releases a tightly wound electrical surge. A successful hit has a 30% chance to paralyze a surviving target.",
+      "signature": true,
+      "exclusive": true,
+      "exclusiveSpeciesIds": [
+        "cr-007-starter-electric-1",
+        "cr-008-starter-electric-2",
+        "cr-009-starter-electric-3"
+      ],
+      "signatureMinLevel": 70
     }
   ]
 }
