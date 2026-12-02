@@ -2705,7 +2705,7 @@ function getMove(p,id){
 function refillMovePP(p){if(!p||isEgg(p))return;normalizeMoves(p);for(const id of p.moves)p.movePP[id]=getMove(p,id).pp}
 async function loadCritterMoveData(){
  try{
-  const res=await fetch('data/moves.json?v=2.66-signatures',{cache:'no-store'});
+  const res=await fetch('data/moves.json?v=2.67-move-values',{cache:'no-store'});
   if(!res.ok)throw Error('moves HTTP '+res.status);
   const data=await res.json();
   if(!Array.isArray(data.moves)||data.moves.length<315)throw Error('move catalog missing moves');
