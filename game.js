@@ -11056,11 +11056,11 @@ function renderBattle(message){
   const p=s.party[q.actor];return (p?.name||p?.type||'Critter')+' → '+(q.kind==='move'?getMove(p,q.moveId).name:q.kind);
  }).join(' · ');
  const mode=battle.uiMenu||'root';
- let actions='',moveOverlay='';
+ let actions='',moveOverlay='',noUsableMoves=false;
  if(battle.phase==='choose'&&actor&&actor.hp>0){
   normalizeMoves(actor);
   const allMoves=actor.moves.filter(id=>validMove(id));
-  const noUsableMoves=!allMoves.some(id=>(actor.movePP[id]||0)>0);
+  noUsableMoves=!allMoves.some(id=>(actor.movePP[id]||0)>0);
   if(chargedMove('ally',i)){
    actions='<div class="classicMenu"><button class="btn primary" id="releaseChargedMove">Release '+escapeHtml(validMove(chargedMove('ally',i).moveId)?.name||'charged move')+'</button></div>';
   }else if(mode==='battle'){
