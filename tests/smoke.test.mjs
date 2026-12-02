@@ -18,7 +18,7 @@ const stones=['Grass','Water','Fire','Rock','Electric','Ice','Flying','Shadow','
 test('game source parses',()=>assert.doesNotThrow(()=>new Function(game)));
 test('species, moves, and evolution links have valid IDs',()=>{
  assert.equal(species.length,211);
- assert.equal(moves.length,315);
+ assert.equal(moves.length,318);
  const speciesIds=new Set(species.map(s=>s.speciesId));
  const moveIds=new Set(moves.map(m=>m.id).concat('opening-flick','brace-up'));
  assert.equal(speciesIds.size,species.length);
@@ -2511,7 +2511,7 @@ test('Phase 17 all nine standard statuses are reachable using the existing move 
  const conditions=new Set(moves.filter(m=>m.effect?.id==='ailment').map(m=>m.effect.name));
  for(const key of ['burn','freeze','paralysis','poison','toxic','sleep','confusion','flinch','infatuation'])assert.ok(conditions.has(key),key);
  assert.ok(moves.some(m=>m.usableWhileAsleep));assert.ok(moves.some(m=>m.thawsUser));
- assert.equal(moves.length,315);
+ assert.equal(moves.length,318);
  assert.match(game,/majorStatus\(actor\)==='burn'\?0\.5:1/);
  assert.match(game,/actor.status==='paralysis'\?\.25:1/);
 });
