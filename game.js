@@ -2624,7 +2624,7 @@ function critterSpriteTag(p,cssClass){
  return path?'<img class="'+cssClass+'" src="'+escapeHtml(path)+'" alt="'+escapeHtml(p?.name||speciesFor(p)?.name||'Critter')+'" decoding="async">':'';
 }
 function registeredLearnset(spec){
- return Array.isArray(spec?.levelUp)?[...spec.levelUp,...(EMERALD_MOVE_LEARNSETS[spec.speciesId]||[]).map(([level,moveId])=>({level,moveId}))].filter(q=>Number.isInteger(q.level)&&q.level>=1&&typeof q.moveId==='string').sort((a,b)=>a.level-b.level):[];
+ return Array.isArray(spec?.levelUp)?spec.levelUp.filter(q=>Number.isInteger(q.level)&&q.level>=1&&q.level<=100&&typeof q.moveId==='string').sort((a,b)=>a.level-b.level):[];
 }
 // An offspring inherits at most one future level-up move from its base species.
 function inheritableMove(id){
@@ -2659,9 +2659,24 @@ function learnedSignature(p){
 }
 function keepInheritedMove(p,ids){
  const unique=[...new Set(ids)].filter(id=>moveAllowedFor(p,validMove(id)));
- const inherited=inheritedMoveFor(p),signature=opponentLoadouts.has(p)?null:learnedSignature(p);
+ const authored=opponentLoadouts.has(p);
+ const inherited=authored?null:inheritedMoveFor(p),signature=authored?null:learnedSignature(p);
  const reserved=[...new Set([signature,inherited].filter(id=>id&&moveAllowedFor(p,validMove(id))))];
- return [...unique.filter(id=>!reserved.includes(id)).slice(-(4-reserved.length)),...reserved];
+ if(authored)return unique.slice(-4);
+ const chosen=[...reserved],spec=speciesFor(p),latest=[...unique].reverse();
+ const attack=id=>{const m=validMove(id);return m?.target==='enemy'&&m.category!=='status'&&m.power>0;};
+ // Keep learned damage for each current type ahead of filling the remaining
+ // slots with recent moves. Signatures and inherited moves retain priority.
+ for(const type of spec?.types||[p.type]){
+  if(chosen.length>=4||chosen.some(id=>attack(id)&&validMove(id).type===type))continue;
+  const id=latest.find(id=>!chosen.includes(id)&&attack(id)&&validMove(id).type===type);
+  if(id)chosen.push(id);
+ }
+ if(chosen.length<4&&!chosen.some(attack)){
+  const id=latest.find(attack);if(id&&!chosen.includes(id))chosen.push(id);
+ }
+ for(const id of latest)if(chosen.length<4&&!chosen.includes(id))chosen.push(id);
+ return [...unique.filter(id=>chosen.includes(id)&&!reserved.includes(id)),...reserved];
 }
 function inheritedMoveHTML(p){
  const id=inheritedMoveFor(p);return id?'<div class="watchPartyMeta">Inherited move: '+escapeHtml(validMove(id).name)+'</div>':'';
@@ -2671,7 +2686,7 @@ const opponentLoadouts=new WeakMap();
 function legalLearnedMoves(p){
  const authored=opponentLoadouts.get(p);if(authored?.length)return authored.filter(id=>moveAllowedFor(p,validMove(id)));
  const species=speciesFor(p),list=registeredLearnset(species).filter(e=>e.level<=p.level&&moveAllowedFor(p,validMove(e.moveId))).map(e=>e.moveId);
- if(species&&list.length)return [...new Set(list)].slice(-4);
+ if(species&&list.length)return [...new Set(list)];
  return defaultMoveIds(p.type,p.level);
 }
 function normalizeMoves(p){
@@ -2686,7 +2701,7 @@ function normalizeMoves(p){
  // valid moves except when the four-slot capacity is exceeded.
  let ids=keepInheritedMove(p,speciesFor(p)?target:[...new Set([...mapped,...target])]);
  if(!ids.length)ids=['opening-flick'];
- if(!ids.some(id=>validMove(id)?.target==='enemy')){const inherited=inheritedMoveFor(p);ids=inherited?['opening-flick',...ids.filter(id=>id!=='opening-flick'&&id!==inherited).slice(-2),inherited]:['opening-flick',...ids.filter(id=>id!=='opening-flick')].slice(0,4)}
+ if(!ids.some(id=>{const m=validMove(id);return m?.target==='enemy'&&m.category!=='status'&&m.power>0})){const inherited=inheritedMoveFor(p);ids=inherited?['opening-flick',...ids.filter(id=>id!=='opening-flick'&&id!==inherited).slice(-2),inherited]:['opening-flick',...ids.filter(id=>id!=='opening-flick')].slice(0,4)}
  const prevPP=p.movePP&&typeof p.movePP==='object'?p.movePP:{};
  p.moves=ids;
  p.movePP=Object.fromEntries(ids.map(id=>[id,Math.min(validMove(id)?.pp||35,Math.max(0,Number.isFinite(prevPP[id])?Math.floor(prevPP[id]):validMove(id)?.pp||35))]));
@@ -2696,15 +2711,8 @@ function normalizeMoves(p){
 function gainLevelMoves(p){
  const spec=speciesFor(p);
  const options=registeredLearnset(spec).filter(e=>e.level===p.level&&moveAllowedFor(p,validMove(e.moveId)));
- const learned=[];
- for(const event of options){
-  p.moves=Array.isArray(p.moves)?p.moves:[];
-  const alreadyKnown=p.moves.includes(event.moveId);
-  p.moves=keepInheritedMove(p,[...p.moves.filter(id=>id!==event.moveId),event.moveId]);
-  p.movePP=p.movePP||{};if(!alreadyKnown)p.movePP[event.moveId]=validMove(event.moveId).pp;
-  if(!alreadyKnown)learned.push(validMove(event.moveId).name);
- }
- if(!spec)normalizeMoves(p);
+ const learned=options.filter(e=>!(p.moves||[]).includes(e.moveId)).map(e=>validMove(e.moveId).name);
+ normalizeMoves(p);
  return learned;
 }
 function getMove(p,id){
@@ -2725,7 +2733,7 @@ async function loadCritterMoveData(){
   moveDataReady=true;
  }catch(err){moveDataReady=false;console.warn('Critter move database unavailable',err)}
  try{
-  const res=await fetch('data/critters.json?v=2.71-move-effects',{cache:'no-store'});
+  const res=await fetch('data/critters.json?v=2.72-learnsets',{cache:'no-store'});
   if(!res.ok)throw Error('species HTTP '+res.status);
   const data=await res.json();
   const validated=validateActiveStatCatalog(data);
@@ -9131,15 +9139,6 @@ const EMERALD_WEATHER_MOVES=Object.freeze([
  {id:'stormbolt',name:'Stormbolt',type:'Electric',category:'special',power:120,accuracy:70,pp:10,target:'enemy',weatherThunder:true,effect:{id:'ailment',name:'paralysis',chance:30},description:"Calls down a powerful electrical strike. Bypasses accuracy checks in rain; base accuracy falls to 50% in sun. 30% chance to paralyze the target."},
  {id:'bloom-renewal',name:'Bloom Renewal',type:'Grass',category:'status',power:0,accuracy:null,pp:5,target:'self',effect:{id:'heal',weatherHeal:true,fraction:.5},description:"Draws energy from the surrounding light. Restores 50% of maximum HP normally, two-thirds in sun, or 25% in rain, sandstorm or hail."}
 ].map(m=>({...m,priority:0,requiredLevelGuide:15})));
-const EMERALD_MOVE_LEARNSETS=Object.freeze({
- 'cr-026-emberpuff':[[15,'sunbreak']],'cr-210-magmole':[[18,'sunbreak']],'cr-211-volcanmole':[[18,'sunbreak']],
- 'cr-027-sludgip':[[16,'raincall']],'cr-028-toxotter':[[16,'raincall']],'cr-029-venomwake':[[16,'raincall']],
- 'cr-022-pebblusk':[[18,'dust-gale']],'cr-023-mastolith':[[18,'dust-gale']],
- 'cr-037-froststoat':[[18,'frostfall']],'cr-077-winterpaw':[[18,'frostfall']],
- 'cr-018-mossplate':[[15,'bloom-renewal'],[24,'sunlance']],'cr-019-bramblevault':[[15,'bloom-renewal'],[24,'sunlance']],
- 'cr-066-cloverkin':[[18,'bloom-renewal'],[28,'sunlance']],
- 'cr-020-sparkhorn':[[24,'stormbolt']],'cr-021-thundelope':[[24,'stormbolt']],'cr-041-glintgill':[[24,'stormbolt']]
-});
 
 function abilityFor(p){
  const key=SPECIES_ABILITIES.get(p?.speciesId);
