@@ -32,16 +32,12 @@
           "moveId": "opening-flick"
         },
         {
-          "level": 4,
+          "level": 1,
           "moveId": "ripple-jab"
         },
         {
           "level": 8,
           "moveId": "brook-dart"
-        },
-        {
-          "level": 70,
-          "moveId": "starter-water-tidal-heart"
         },
         {
           "level": 19,
@@ -52,12 +48,24 @@
           "moveId": "foam-burst"
         },
         {
+          "level": 26,
+          "moveId": "mist-curtain"
+        },
+        {
           "level": 35,
           "moveId": "undertow-grip"
         },
         {
+          "level": 37,
+          "moveId": "tidewell"
+        },
+        {
           "level": 43,
           "moveId": "rainneedle"
+        },
+        {
+          "level": 70,
+          "moveId": "starter-water-tidal-heart"
         }
       ],
       "art": {
@@ -108,7 +116,7 @@
           "moveId": "opening-flick"
         },
         {
-          "level": 4,
+          "level": 1,
           "moveId": "ripple-jab"
         },
         {
@@ -116,8 +124,8 @@
           "moveId": "brook-dart"
         },
         {
-          "level": 70,
-          "moveId": "starter-water-tidal-heart"
+          "level": 13,
+          "moveId": "mist-curtain"
         },
         {
           "level": 19,
@@ -128,12 +136,20 @@
           "moveId": "foam-burst"
         },
         {
+          "level": 26,
+          "moveId": "reef-shell"
+        },
+        {
           "level": 35,
           "moveId": "undertow-grip"
         },
         {
           "level": 43,
           "moveId": "rainneedle"
+        },
+        {
+          "level": 70,
+          "moveId": "starter-water-tidal-heart"
         }
       ],
       "art": {
@@ -185,7 +201,7 @@
           "moveId": "opening-flick"
         },
         {
-          "level": 4,
+          "level": 1,
           "moveId": "ripple-jab"
         },
         {
@@ -193,8 +209,8 @@
           "moveId": "brook-dart"
         },
         {
-          "level": 70,
-          "moveId": "starter-water-tidal-heart"
+          "level": 13,
+          "moveId": "mist-curtain"
         },
         {
           "level": 19,
@@ -205,12 +221,24 @@
           "moveId": "foam-burst"
         },
         {
+          "level": 26,
+          "moveId": "reef-shell"
+        },
+        {
+          "level": 31,
+          "moveId": "floodplain"
+        },
+        {
           "level": 35,
           "moveId": "undertow-grip"
         },
         {
           "level": 43,
           "moveId": "rainneedle"
+        },
+        {
+          "level": 70,
+          "moveId": "starter-water-tidal-heart"
         }
       ],
       "art": {
@@ -258,7 +286,7 @@
           "moveId": "opening-flick"
         },
         {
-          "level": 4,
+          "level": 1,
           "moveId": "pebble-knock"
         },
         {
@@ -266,16 +294,20 @@
           "moveId": "quartz-ray"
         },
         {
-          "level": 70,
-          "moveId": "starter-rock-bedrock-vow"
-        },
-        {
           "level": 19,
           "moveId": "crag-tackle"
         },
         {
+          "level": 19,
+          "moveId": "gravel-snare"
+        },
+        {
           "level": 25,
           "moveId": "shardbeam"
+        },
+        {
+          "level": 31,
+          "moveId": "seismic-ridge"
         },
         {
           "level": 35,
@@ -284,6 +316,10 @@
         {
           "level": 43,
           "moveId": "geode-burst"
+        },
+        {
+          "level": 70,
+          "moveId": "starter-rock-bedrock-vow"
         }
       ],
       "art": {
@@ -334,7 +370,7 @@
           "moveId": "opening-flick"
         },
         {
-          "level": 4,
+          "level": 1,
           "moveId": "pebble-knock"
         },
         {
@@ -342,8 +378,8 @@
           "moveId": "quartz-ray"
         },
         {
-          "level": 70,
-          "moveId": "starter-rock-bedrock-vow"
+          "level": 13,
+          "moveId": "stone-resolve"
         },
         {
           "level": 19,
@@ -354,12 +390,20 @@
           "moveId": "shardbeam"
         },
         {
+          "level": 31,
+          "moveId": "seismic-ridge"
+        },
+        {
           "level": 35,
           "moveId": "flint-hammer"
         },
         {
           "level": 43,
           "moveId": "geode-burst"
+        },
+        {
+          "level": 70,
+          "moveId": "starter-rock-bedrock-vow"
         }
       ],
       "art": {
@@ -411,7 +455,7 @@
           "moveId": "opening-flick"
         },
         {
-          "level": 4,
+          "level": 1,
           "moveId": "pebble-knock"
         },
         {
@@ -419,16 +463,24 @@
           "moveId": "quartz-ray"
         },
         {
-          "level": 70,
-          "moveId": "starter-rock-bedrock-vow"
+          "level": 13,
+          "moveId": "stone-resolve"
         },
         {
           "level": 19,
           "moveId": "crag-tackle"
         },
         {
+          "level": 22,
+          "moveId": "bedrock-brace"
+        },
+        {
           "level": 25,
           "moveId": "shardbeam"
+        },
+        {
+          "level": 31,
+          "moveId": "seismic-ridge"
         },
         {
           "level": 35,
@@ -437,6 +489,10 @@
         {
           "level": 43,
           "moveId": "geode-burst"
+        },
+        {
+          "level": 70,
+          "moveId": "starter-rock-bedrock-vow"
         }
       ],
       "art": {
@@ -484,16 +540,12 @@
           "moveId": "opening-flick"
         },
         {
-          "level": 4,
+          "level": 1,
           "moveId": "spark-nudge"
         },
         {
           "level": 8,
           "moveId": "circuit-flicker"
-        },
-        {
-          "level": 70,
-          "moveId": "starter-electric-storm-promise"
         },
         {
           "level": 19,
@@ -504,12 +556,24 @@
           "moveId": "voltstream"
         },
         {
+          "level": 26,
+          "moveId": "static-blur"
+        },
+        {
           "level": 35,
           "moveId": "ion-rush"
         },
         {
+          "level": 37,
+          "moveId": "skywire-flash"
+        },
+        {
           "level": 43,
           "moveId": "plasma-needle"
+        },
+        {
+          "level": 70,
+          "moveId": "starter-electric-storm-promise"
         }
       ],
       "art": {
@@ -560,16 +624,12 @@
           "moveId": "opening-flick"
         },
         {
-          "level": 4,
+          "level": 1,
           "moveId": "spark-nudge"
         },
         {
           "level": 8,
           "moveId": "circuit-flicker"
-        },
-        {
-          "level": 70,
-          "moveId": "starter-electric-storm-promise"
         },
         {
           "level": 19,
@@ -580,12 +640,24 @@
           "moveId": "voltstream"
         },
         {
+          "level": 26,
+          "moveId": "static-blur"
+        },
+        {
+          "level": 31,
+          "moveId": "storm-net"
+        },
+        {
           "level": 35,
           "moveId": "ion-rush"
         },
         {
           "level": 43,
           "moveId": "plasma-needle"
+        },
+        {
+          "level": 70,
+          "moveId": "starter-electric-storm-promise"
         }
       ],
       "art": {
@@ -637,7 +709,7 @@
           "moveId": "opening-flick"
         },
         {
-          "level": 4,
+          "level": 1,
           "moveId": "spark-nudge"
         },
         {
@@ -645,8 +717,8 @@
           "moveId": "circuit-flicker"
         },
         {
-          "level": 70,
-          "moveId": "starter-electric-storm-promise"
+          "level": 13,
+          "moveId": "static-blur"
         },
         {
           "level": 19,
@@ -657,12 +729,24 @@
           "moveId": "voltstream"
         },
         {
+          "level": 26,
+          "moveId": "grounding-field"
+        },
+        {
+          "level": 31,
+          "moveId": "storm-net"
+        },
+        {
           "level": 35,
           "moveId": "ion-rush"
         },
         {
           "level": 43,
           "moveId": "plasma-needle"
+        },
+        {
+          "level": 70,
+          "moveId": "starter-electric-storm-promise"
         }
       ],
       "art": {
@@ -721,6 +805,30 @@
         {
           "level": 13,
           "moveId": "wingline-cut"
+        },
+        {
+          "level": 13,
+          "moveId": "dustwing"
+        },
+        {
+          "level": 22,
+          "moveId": "zephyr-needle"
+        },
+        {
+          "level": 22,
+          "moveId": "tailwind-shroud"
+        },
+        {
+          "level": 34,
+          "moveId": "raptor-dive"
+        },
+        {
+          "level": 38,
+          "moveId": "aerial-rhythm"
+        },
+        {
+          "level": 44,
+          "moveId": "stormtalon"
         }
       ],
       "art": {
@@ -770,6 +878,30 @@
         {
           "level": 13,
           "moveId": "wingline-cut"
+        },
+        {
+          "level": 13,
+          "moveId": "dustwing"
+        },
+        {
+          "level": 16,
+          "moveId": "zephyr-needle"
+        },
+        {
+          "level": 25,
+          "moveId": "skyhook"
+        },
+        {
+          "level": 31,
+          "moveId": "crosswind"
+        },
+        {
+          "level": 38,
+          "moveId": "aerial-rhythm"
+        },
+        {
+          "level": 42,
+          "moveId": "raptor-dive"
         }
       ],
       "art": {
@@ -820,6 +952,30 @@
         {
           "level": 13,
           "moveId": "wingline-cut"
+        },
+        {
+          "level": 13,
+          "moveId": "dustwing"
+        },
+        {
+          "level": 16,
+          "moveId": "zephyr-needle"
+        },
+        {
+          "level": 22,
+          "moveId": "tailwind-shroud"
+        },
+        {
+          "level": 25,
+          "moveId": "skyhook"
+        },
+        {
+          "level": 38,
+          "moveId": "aerial-rhythm"
+        },
+        {
+          "level": 42,
+          "moveId": "cyclone-sweep"
         }
       ],
       "art": {
@@ -875,6 +1031,30 @@
         {
           "level": 13,
           "moveId": "fang-drip"
+        },
+        {
+          "level": 13,
+          "moveId": "noxious-screen"
+        },
+        {
+          "level": 19,
+          "moveId": "septic-sting"
+        },
+        {
+          "level": 22,
+          "moveId": "venom-hiss"
+        },
+        {
+          "level": 38,
+          "moveId": "viral-surge"
+        },
+        {
+          "level": 42,
+          "moveId": "sporegas"
+        },
+        {
+          "level": 48,
+          "moveId": "plague-bloom"
         }
       ],
       "art": {
@@ -922,8 +1102,36 @@
           "moveId": "bitter-focus"
         },
         {
+          "level": 11,
+          "moveId": "watchful-eye"
+        },
+        {
           "level": 13,
           "moveId": "fang-drip"
+        },
+        {
+          "level": 22,
+          "moveId": "venom-hiss"
+        },
+        {
+          "level": 22,
+          "moveId": "antidote-skin"
+        },
+        {
+          "level": 25,
+          "moveId": "corrode-claw"
+        },
+        {
+          "level": 26,
+          "moveId": "septic-sting"
+        },
+        {
+          "level": 44,
+          "moveId": "acidfall"
+        },
+        {
+          "level": 48,
+          "moveId": "plague-bloom"
         }
       ],
       "art": {
@@ -986,6 +1194,30 @@
         {
           "level": 13,
           "moveId": "breaker-kick"
+        },
+        {
+          "level": 25,
+          "moveId": "spiral-elbow"
+        },
+        {
+          "level": 26,
+          "moveId": "pressure-lock"
+        },
+        {
+          "level": 34,
+          "moveId": "comet-uppercut"
+        },
+        {
+          "level": 40,
+          "moveId": "second-wind"
+        },
+        {
+          "level": 42,
+          "moveId": "kinetic-wave"
+        },
+        {
+          "level": 44,
+          "moveId": "focused-impact"
         }
       ],
       "art": {
@@ -1053,6 +1285,22 @@
         {
           "level": 16,
           "moveId": "force-palm"
+        },
+        {
+          "level": 22,
+          "moveId": "iron-guard"
+        },
+        {
+          "level": 31,
+          "moveId": "challenge-ring"
+        },
+        {
+          "level": 38,
+          "moveId": "second-wind"
+        },
+        {
+          "level": 44,
+          "moveId": "focused-impact"
         }
       ],
       "art": {
@@ -1122,6 +1370,26 @@
         {
           "level": 16,
           "moveId": "force-palm"
+        },
+        {
+          "level": 19,
+          "moveId": "pressure-lock"
+        },
+        {
+          "level": 22,
+          "moveId": "iron-guard"
+        },
+        {
+          "level": 31,
+          "moveId": "challenge-ring"
+        },
+        {
+          "level": 44,
+          "moveId": "focused-impact"
+        },
+        {
+          "level": 48,
+          "moveId": "victory-burst"
         }
       ],
       "art": {
@@ -1185,8 +1453,24 @@
           "moveId": "briar-swipe"
         },
         {
+          "level": 15,
+          "moveId": "bloom-renewal"
+        },
+        {
           "level": 16,
           "moveId": "clover-gust"
+        },
+        {
+          "level": 26,
+          "moveId": "bark-shelter"
+        },
+        {
+          "level": 40,
+          "moveId": "rootbound-tempo"
+        },
+        {
+          "level": 44,
+          "moveId": "sunlance"
         }
       ],
       "art": {
@@ -1243,8 +1527,24 @@
           "moveId": "briar-swipe"
         },
         {
+          "level": 15,
+          "moveId": "bloom-renewal"
+        },
+        {
           "level": 16,
           "moveId": "clover-gust"
+        },
+        {
+          "level": 25,
+          "moveId": "thornpath"
+        },
+        {
+          "level": 26,
+          "moveId": "bark-shelter"
+        },
+        {
+          "level": 44,
+          "moveId": "sunlance"
         }
       ],
       "art": {
@@ -1300,6 +1600,22 @@
         {
           "level": 16,
           "moveId": "voltstream"
+        },
+        {
+          "level": 22,
+          "moveId": "grounding-field"
+        },
+        {
+          "level": 25,
+          "moveId": "ion-rush"
+        },
+        {
+          "level": 38,
+          "moveId": "surge-cycle"
+        },
+        {
+          "level": 44,
+          "moveId": "stormbolt"
         }
       ],
       "art": {
@@ -1358,6 +1674,22 @@
         {
           "level": 16,
           "moveId": "voltstream"
+        },
+        {
+          "level": 19,
+          "moveId": "nerve-jolt"
+        },
+        {
+          "level": 31,
+          "moveId": "storm-net"
+        },
+        {
+          "level": 38,
+          "moveId": "surge-cycle"
+        },
+        {
+          "level": 44,
+          "moveId": "stormbolt"
         }
       ],
       "art": {
@@ -1413,6 +1745,22 @@
         {
           "level": 16,
           "moveId": "shardbeam"
+        },
+        {
+          "level": 18,
+          "moveId": "dust-gale"
+        },
+        {
+          "level": 40,
+          "moveId": "mountain-stance"
+        },
+        {
+          "level": 44,
+          "moveId": "boulderfall"
+        },
+        {
+          "level": 48,
+          "moveId": "continental-split"
         }
       ],
       "art": {
@@ -1471,6 +1819,26 @@
         {
           "level": 16,
           "moveId": "shardbeam"
+        },
+        {
+          "level": 18,
+          "moveId": "dust-gale"
+        },
+        {
+          "level": 22,
+          "moveId": "bedrock-brace"
+        },
+        {
+          "level": 25,
+          "moveId": "vibration-wave"
+        },
+        {
+          "level": 44,
+          "moveId": "boulderfall"
+        },
+        {
+          "level": 48,
+          "moveId": "continental-split"
         }
       ],
       "art": {
@@ -1526,6 +1894,22 @@
         {
           "level": 16,
           "moveId": "zephyr-needle"
+        },
+        {
+          "level": 28,
+          "moveId": "cloudpiercer"
+        },
+        {
+          "level": 37,
+          "moveId": "cyclone-sweep"
+        },
+        {
+          "level": 38,
+          "moveId": "aerial-rhythm"
+        },
+        {
+          "level": 48,
+          "moveId": "horizon-break"
         }
       ],
       "art": {
@@ -1584,6 +1968,26 @@
         {
           "level": 16,
           "moveId": "zephyr-needle"
+        },
+        {
+          "level": 22,
+          "moveId": "tailwind-shroud"
+        },
+        {
+          "level": 24,
+          "moveId": "cover-partner"
+        },
+        {
+          "level": 28,
+          "moveId": "cloudpiercer"
+        },
+        {
+          "level": 38,
+          "moveId": "aerial-rhythm"
+        },
+        {
+          "level": 42,
+          "moveId": "cyclone-sweep"
         }
       ],
       "art": {
@@ -1637,8 +2041,28 @@
           "moveId": "furnace-claw"
         },
         {
+          "level": 15,
+          "moveId": "sunbreak"
+        },
+        {
           "level": 16,
           "moveId": "blazeline"
+        },
+        {
+          "level": 27,
+          "moveId": "parting-shield"
+        },
+        {
+          "level": 28,
+          "moveId": "magma-whorl"
+        },
+        {
+          "level": 38,
+          "moveId": "wildfire-rhythm"
+        },
+        {
+          "level": 44,
+          "moveId": "volcanic-rend"
         }
       ],
       "art": {
@@ -1694,6 +2118,30 @@
         {
           "level": 7,
           "moveId": "bitter-focus"
+        },
+        {
+          "level": 16,
+          "moveId": "raincall"
+        },
+        {
+          "level": 22,
+          "moveId": "foam-burst"
+        },
+        {
+          "level": 22,
+          "moveId": "venom-hiss"
+        },
+        {
+          "level": 26,
+          "moveId": "reef-shell"
+        },
+        {
+          "level": 44,
+          "moveId": "abyss-break"
+        },
+        {
+          "level": 44,
+          "moveId": "acidfall"
         }
       ],
       "art": {
@@ -1753,6 +2201,30 @@
         {
           "level": 7,
           "moveId": "bitter-focus"
+        },
+        {
+          "level": 16,
+          "moveId": "raincall"
+        },
+        {
+          "level": 22,
+          "moveId": "foam-burst"
+        },
+        {
+          "level": 22,
+          "moveId": "venom-hiss"
+        },
+        {
+          "level": 26,
+          "moveId": "drench-mark"
+        },
+        {
+          "level": 42,
+          "moveId": "breaker-fang"
+        },
+        {
+          "level": 42,
+          "moveId": "viper-rend"
         }
       ],
       "art": {
@@ -1813,6 +2285,38 @@
         {
           "level": 7,
           "moveId": "bitter-focus"
+        },
+        {
+          "level": 16,
+          "moveId": "raincall"
+        },
+        {
+          "level": 22,
+          "moveId": "foam-burst"
+        },
+        {
+          "level": 22,
+          "moveId": "venom-hiss"
+        },
+        {
+          "level": 26,
+          "moveId": "drench-mark"
+        },
+        {
+          "level": 30,
+          "moveId": "breaker-fang"
+        },
+        {
+          "level": 30,
+          "moveId": "viper-rend"
+        },
+        {
+          "level": 48,
+          "moveId": "moonwell-deluge"
+        },
+        {
+          "level": 48,
+          "moveId": "plague-bloom"
         }
       ],
       "art": {
@@ -1868,6 +2372,22 @@
         {
           "level": 16,
           "moveId": "venom-hiss"
+        },
+        {
+          "level": 26,
+          "moveId": "antidote-skin"
+        },
+        {
+          "level": 40,
+          "moveId": "viral-surge"
+        },
+        {
+          "level": 42,
+          "moveId": "viper-rend"
+        },
+        {
+          "level": 44,
+          "moveId": "acidfall"
         }
       ],
       "art": {
@@ -1922,6 +2442,22 @@
         {
           "level": 16,
           "moveId": "ectoshard"
+        },
+        {
+          "level": 28,
+          "moveId": "moonlit-echo"
+        },
+        {
+          "level": 37,
+          "moveId": "hollow-star"
+        },
+        {
+          "level": 38,
+          "moveId": "afterimage-waltz"
+        },
+        {
+          "level": 44,
+          "moveId": "grim-reprise"
         }
       ],
       "art": {
@@ -1980,6 +2516,22 @@
         {
           "level": 16,
           "moveId": "ectoshard"
+        },
+        {
+          "level": 25,
+          "moveId": "veil-ripper"
+        },
+        {
+          "level": 38,
+          "moveId": "afterimage-waltz"
+        },
+        {
+          "level": 42,
+          "moveId": "moonlit-echo"
+        },
+        {
+          "level": 48,
+          "moveId": "beyondlight"
         }
       ],
       "art": {
@@ -2035,6 +2587,22 @@
         {
           "level": 16,
           "moveId": "neuron-prism"
+        },
+        {
+          "level": 26,
+          "moveId": "confound"
+        },
+        {
+          "level": 28,
+          "moveId": "astral-line"
+        },
+        {
+          "level": 31,
+          "moveId": "dreamfield"
+        },
+        {
+          "level": 44,
+          "moveId": "cerebral-crash"
         }
       ],
       "art": {
@@ -2097,6 +2665,18 @@
         {
           "level": 28,
           "moveId": "stillpoint-wave"
+        },
+        {
+          "level": 37,
+          "moveId": "starlit-idea"
+        },
+        {
+          "level": 40,
+          "moveId": "clairvoyant-beat"
+        },
+        {
+          "level": 48,
+          "moveId": "infinite-focus"
         }
       ],
       "art": {
@@ -2154,8 +2734,20 @@
           "moveId": "gloam-dart"
         },
         {
+          "level": 19,
+          "moveId": "dread-whisper"
+        },
+        {
           "level": 30,
           "moveId": "half-light"
+        },
+        {
+          "level": 38,
+          "moveId": "cloakstep"
+        },
+        {
+          "level": 44,
+          "moveId": "abyssal-hook"
         }
       ],
       "art": {
@@ -2216,8 +2808,24 @@
           "moveId": "gloam-dart"
         },
         {
+          "level": 19,
+          "moveId": "dread-whisper"
+        },
+        {
           "level": 30,
           "moveId": "half-light"
+        },
+        {
+          "level": 37,
+          "moveId": "void-lantern"
+        },
+        {
+          "level": 38,
+          "moveId": "cloakstep"
+        },
+        {
+          "level": 42,
+          "moveId": "nocturne-rend"
         }
       ],
       "art": {
@@ -2271,8 +2879,24 @@
           "moveId": "rime-claw"
         },
         {
-          "level": 16,
+          "level": 18,
+          "moveId": "frostfall"
+        },
+        {
+          "level": 22,
+          "moveId": "permafrost-skin"
+        },
+        {
+          "level": 28,
+          "moveId": "prism-flurry"
+        },
+        {
+          "level": 30,
           "moveId": "glacier-lance"
+        },
+        {
+          "level": 42,
+          "moveId": "icicle-rend"
         }
       ],
       "art": {
@@ -2322,12 +2946,28 @@
           "moveId": "frond-screen"
         },
         {
-          "level": 13,
+          "level": 12,
           "moveId": "spark-nudge"
         },
         {
           "level": 16,
           "moveId": "circuit-flicker"
+        },
+        {
+          "level": 22,
+          "moveId": "briar-swipe"
+        },
+        {
+          "level": 38,
+          "moveId": "rootbound-tempo"
+        },
+        {
+          "level": 44,
+          "moveId": "sunlance"
+        },
+        {
+          "level": 44,
+          "moveId": "stormbolt"
         }
       ],
       "art": {
@@ -2377,12 +3017,28 @@
           "moveId": "mist-curtain"
         },
         {
-          "level": 13,
+          "level": 12,
           "moveId": "mind-tap"
         },
         {
           "level": 16,
           "moveId": "thought-needle"
+        },
+        {
+          "level": 22,
+          "moveId": "foam-burst"
+        },
+        {
+          "level": 26,
+          "moveId": "drench-mark"
+        },
+        {
+          "level": 42,
+          "moveId": "rainneedle"
+        },
+        {
+          "level": 42,
+          "moveId": "astral-line"
         }
       ],
       "art": {
@@ -2432,12 +3088,28 @@
           "moveId": "grit-cloud"
         },
         {
-          "level": 13,
+          "level": 12,
           "moveId": "tin-tap"
         },
         {
           "level": 16,
           "moveId": "rivet-jab"
+        },
+        {
+          "level": 22,
+          "moveId": "shardbeam"
+        },
+        {
+          "level": 26,
+          "moveId": "gravel-snare"
+        },
+        {
+          "level": 42,
+          "moveId": "obsidian-edge"
+        },
+        {
+          "level": 42,
+          "moveId": "silver-torrent"
         }
       ],
       "art": {
@@ -2492,6 +3164,22 @@
         {
           "level": 16,
           "moveId": "voltstream"
+        },
+        {
+          "level": 31,
+          "moveId": "storm-net"
+        },
+        {
+          "level": 34,
+          "moveId": "thunderhook"
+        },
+        {
+          "level": 40,
+          "moveId": "surge-cycle"
+        },
+        {
+          "level": 44,
+          "moveId": "stormbolt"
         }
       ],
       "art": {
@@ -2544,8 +3232,24 @@
           "moveId": "briar-swipe"
         },
         {
+          "level": 15,
+          "moveId": "bloom-renewal"
+        },
+        {
           "level": 16,
           "moveId": "clover-gust"
+        },
+        {
+          "level": 26,
+          "moveId": "spore-tangle"
+        },
+        {
+          "level": 44,
+          "moveId": "ironwood-crash"
+        },
+        {
+          "level": 48,
+          "moveId": "elderbloom"
         }
       ],
       "art": {
@@ -2598,8 +3302,24 @@
           "moveId": "furnace-claw"
         },
         {
+          "level": 15,
+          "moveId": "sunbreak"
+        },
+        {
           "level": 16,
           "moveId": "blazeline"
+        },
+        {
+          "level": 31,
+          "moveId": "heat-haze"
+        },
+        {
+          "level": 34,
+          "moveId": "pyre-talon"
+        },
+        {
+          "level": 44,
+          "moveId": "volcanic-rend"
         }
       ],
       "art": {
@@ -2654,6 +3374,22 @@
         {
           "level": 16,
           "moveId": "gear-grind"
+        },
+        {
+          "level": 33,
+          "moveId": "forge-heart"
+        },
+        {
+          "level": 42,
+          "moveId": "silver-torrent"
+        },
+        {
+          "level": 48,
+          "moveId": "foundry-crash"
+        },
+        {
+          "level": 52,
+          "moveId": "titan-pulse"
         }
       ],
       "art": {
@@ -2712,6 +3448,22 @@
         {
           "level": 16,
           "moveId": "gear-grind"
+        },
+        {
+          "level": 27,
+          "moveId": "alloy-rush"
+        },
+        {
+          "level": 33,
+          "moveId": "forge-heart"
+        },
+        {
+          "level": 45,
+          "moveId": "unbreakable-wall"
+        },
+        {
+          "level": 52,
+          "moveId": "titan-pulse"
         }
       ],
       "art": {
@@ -2771,6 +3523,22 @@
         {
           "level": 16,
           "moveId": "gear-grind"
+        },
+        {
+          "level": 30,
+          "moveId": "magnet-arc"
+        },
+        {
+          "level": 33,
+          "moveId": "forge-heart"
+        },
+        {
+          "level": 36,
+          "moveId": "steel-hammer"
+        },
+        {
+          "level": 48,
+          "moveId": "foundry-crash"
         }
       ],
       "art": {
@@ -2823,11 +3591,15 @@
           "moveId": "opening-flick"
         },
         {
-          "level": 4,
+          "level": 1,
+          "moveId": "feather-jab"
+        },
+        {
+          "level": 9,
           "moveId": "wingline-cut"
         },
         {
-          "level": 8,
+          "level": 9,
           "moveId": "zephyr-needle"
         },
         {
@@ -2835,11 +3607,15 @@
           "moveId": "airlock-gust"
         },
         {
-          "level": 20,
+          "level": 13,
+          "moveId": "gale-whisper"
+        },
+        {
+          "level": 30,
           "moveId": "raptor-dive"
         },
         {
-          "level": 27,
+          "level": 30,
           "moveId": "cyclone-sweep"
         },
         {
@@ -2900,19 +3676,27 @@
           "moveId": "brace-up"
         },
         {
-          "level": 4,
-          "moveId": "eclipse-slice"
+          "level": 1,
+          "moveId": "shade-scratch"
         },
         {
-          "level": 8,
-          "moveId": "blackglass-beam"
+          "level": 12,
+          "moveId": "toxin-pin"
         },
         {
           "level": 13,
           "moveId": "nightmantle"
         },
         {
-          "level": 20,
+          "level": 22,
+          "moveId": "eclipse-slice"
+        },
+        {
+          "level": 22,
+          "moveId": "blackglass-beam"
+        },
+        {
+          "level": 22,
           "moveId": "corrode-claw"
         },
         {
@@ -2922,6 +3706,10 @@
         {
           "level": 36,
           "moveId": "cloakstep"
+        },
+        {
+          "level": 42,
+          "moveId": "miasma-lance"
         },
         {
           "level": 45,
@@ -2974,28 +3762,44 @@
           "moveId": "quickstep"
         },
         {
-          "level": 4,
-          "moveId": "tail-flick"
+          "level": 1,
+          "moveId": "shade-scratch"
         },
         {
-          "level": 8,
-          "moveId": "void-lantern"
+          "level": 1,
+          "moveId": "brace-up"
+        },
+        {
+          "level": 4,
+          "moveId": "tail-flick"
         },
         {
           "level": 13,
           "moveId": "paw-tap"
         },
         {
-          "level": 20,
-          "moveId": "starlit-idea"
-        },
-        {
           "level": 27,
           "moveId": "steady-rhythm"
         },
         {
+          "level": 30,
+          "moveId": "void-lantern"
+        },
+        {
+          "level": 30,
+          "moveId": "starlit-idea"
+        },
+        {
+          "level": 30,
+          "moveId": "heavy-tackle"
+        },
+        {
           "level": 36,
           "moveId": "quiet-resolve"
+        },
+        {
+          "level": 42,
+          "moveId": "resonant-call"
         },
         {
           "level": 45,
@@ -3048,16 +3852,24 @@
           "moveId": "measured-blow"
         },
         {
-          "level": 4,
-          "moveId": "abyssal-hook"
+          "level": 1,
+          "moveId": "shade-scratch"
         },
         {
-          "level": 8,
-          "moveId": "midnight-bloom"
+          "level": 1,
+          "moveId": "quickstep"
+        },
+        {
+          "level": 1,
+          "moveId": "brace-up"
         },
         {
           "level": 13,
           "moveId": "cloakstep"
+        },
+        {
+          "level": 13,
+          "moveId": "dusk-thread"
         },
         {
           "level": 20,
@@ -3068,12 +3880,20 @@
           "moveId": "gloam-dart"
         },
         {
+          "level": 34,
+          "moveId": "nocturne-rend"
+        },
+        {
           "level": 36,
           "moveId": "blindfold-mist"
         },
         {
-          "level": 45,
+          "level": 38,
           "moveId": "abyssal-hook"
+        },
+        {
+          "level": 44,
+          "moveId": "midnight-bloom"
         }
       ],
       "art": {
@@ -3118,7 +3938,7 @@
           "moveId": "brace-up"
         },
         {
-          "level": 4,
+          "level": 1,
           "moveId": "shade-scratch"
         },
         {
@@ -3130,7 +3950,15 @@
           "moveId": "cloakstep"
         },
         {
-          "level": 20,
+          "level": 13,
+          "moveId": "umbral-talon"
+        },
+        {
+          "level": 16,
+          "moveId": "gloam-dart"
+        },
+        {
+          "level": 22,
           "moveId": "eclipse-slice"
         },
         {
@@ -3209,12 +4037,20 @@
           "moveId": "quickstep"
         },
         {
-          "level": 4,
+          "level": 1,
+          "moveId": "shade-scratch"
+        },
+        {
+          "level": 9,
           "moveId": "umbral-talon"
         },
         {
-          "level": 8,
+          "level": 9,
           "moveId": "gloam-dart"
+        },
+        {
+          "level": 12,
+          "moveId": "feather-jab"
         },
         {
           "level": 13,
@@ -3229,8 +4065,16 @@
           "moveId": "dustwing"
         },
         {
+          "level": 28,
+          "moveId": "blackglass-beam"
+        },
+        {
           "level": 36,
           "moveId": "dread-whisper"
+        },
+        {
+          "level": 42,
+          "moveId": "cloudpiercer"
         },
         {
           "level": 45,
@@ -3285,11 +4129,15 @@
           "moveId": "brace-up"
         },
         {
-          "level": 4,
+          "level": 1,
+          "moveId": "toxin-pin"
+        },
+        {
+          "level": 9,
           "moveId": "fang-drip"
         },
         {
-          "level": 8,
+          "level": 9,
           "moveId": "venom-hiss"
         },
         {
@@ -3297,11 +4145,15 @@
           "moveId": "viral-surge"
         },
         {
-          "level": 20,
+          "level": 19,
+          "moveId": "septic-sting"
+        },
+        {
+          "level": 30,
           "moveId": "viper-rend"
         },
         {
-          "level": 27,
+          "level": 30,
           "moveId": "miasma-lance"
         },
         {
@@ -3362,19 +4214,27 @@
           "moveId": "quickstep"
         },
         {
-          "level": 4,
-          "moveId": "corrode-claw"
+          "level": 1,
+          "moveId": "toxin-pin"
         },
         {
-          "level": 8,
-          "moveId": "sporegas"
+          "level": 12,
+          "moveId": "leaf-nudge"
         },
         {
           "level": 13,
           "moveId": "bitter-focus"
         },
         {
-          "level": 20,
+          "level": 22,
+          "moveId": "corrode-claw"
+        },
+        {
+          "level": 22,
+          "moveId": "sporegas"
+        },
+        {
+          "level": 22,
           "moveId": "sunpetal"
         },
         {
@@ -3384,6 +4244,10 @@
         {
           "level": 36,
           "moveId": "septic-sting"
+        },
+        {
+          "level": 44,
+          "moveId": "ironwood-crash"
         },
         {
           "level": 45,
@@ -3431,12 +4295,12 @@
           "moveId": "opening-flick"
         },
         {
-          "level": 4,
-          "moveId": "acidfall"
+          "level": 1,
+          "moveId": "toxin-pin"
         },
         {
-          "level": 8,
-          "moveId": "plague-bloom"
+          "level": 9,
+          "moveId": "taunting-cry"
         },
         {
           "level": 13,
@@ -3447,6 +4311,10 @@
           "moveId": "fang-drip"
         },
         {
+          "level": 22,
+          "moveId": "antidote-skin"
+        },
+        {
           "level": 27,
           "moveId": "venom-hiss"
         },
@@ -3455,7 +4323,15 @@
           "moveId": "poison-marsh"
         },
         {
-          "level": 45,
+          "level": 37,
+          "moveId": "miasma-lance"
+        },
+        {
+          "level": 38,
+          "moveId": "acidfall"
+        },
+        {
+          "level": 44,
           "moveId": "plague-bloom"
         }
       ],
@@ -3501,7 +4377,7 @@
           "moveId": "brace-up"
         },
         {
-          "level": 4,
+          "level": 1,
           "moveId": "mind-tap"
         },
         {
@@ -3509,16 +4385,24 @@
           "moveId": "thought-needle"
         },
         {
+          "level": 12,
+          "moveId": "leaf-nudge"
+        },
+        {
           "level": 13,
           "moveId": "thoughtwall"
         },
         {
-          "level": 20,
-          "moveId": "leaf-nudge"
+          "level": 25,
+          "moveId": "thornpath"
         },
         {
           "level": 27,
           "moveId": "verdant-field"
+        },
+        {
+          "level": 28,
+          "moveId": "astral-line"
         },
         {
           "level": 36,
@@ -3527,6 +4411,10 @@
         {
           "level": 45,
           "moveId": "cerebral-crash"
+        },
+        {
+          "level": 48,
+          "moveId": "elderbloom"
         }
       ],
       "art": {
@@ -3582,12 +4470,28 @@
           "moveId": "quickstep"
         },
         {
-          "level": 4,
-          "moveId": "psyche-push"
+          "level": 1,
+          "moveId": "mind-tap"
+        },
+        {
+          "level": 1,
+          "moveId": "brace-up"
         },
         {
           "level": 8,
+          "moveId": "thought-needle"
+        },
+        {
+          "level": 9,
+          "moveId": "psyche-push"
+        },
+        {
+          "level": 9,
           "moveId": "neuron-prism"
+        },
+        {
+          "level": 12,
+          "moveId": "ripple-jab"
         },
         {
           "level": 13,
@@ -3598,12 +4502,20 @@
           "moveId": "foam-burst"
         },
         {
+          "level": 25,
+          "moveId": "willbreaker"
+        },
+        {
           "level": 27,
           "moveId": "riverstep"
         },
         {
           "level": 36,
           "moveId": "calm-center"
+        },
+        {
+          "level": 42,
+          "moveId": "tidewell"
         },
         {
           "level": 45,
@@ -3668,20 +4580,48 @@
           "moveId": "measured-blow"
         },
         {
+          "level": 1,
+          "moveId": "mind-tap"
+        },
+        {
+          "level": 1,
+          "moveId": "quickstep"
+        },
+        {
+          "level": 1,
+          "moveId": "brace-up"
+        },
+        {
           "level": 4,
           "moveId": "quick-nudge"
         },
         {
           "level": 8,
-          "moveId": "astral-line"
+          "moveId": "thought-needle"
+        },
+        {
+          "level": 9,
+          "moveId": "psyche-push"
+        },
+        {
+          "level": 9,
+          "moveId": "neuron-prism"
         },
         {
           "level": 13,
           "moveId": "calm-posture"
         },
         {
-          "level": 20,
-          "moveId": "cerebral-crash"
+          "level": 13,
+          "moveId": "dreamfield"
+        },
+        {
+          "level": 22,
+          "moveId": "astral-line"
+        },
+        {
+          "level": 25,
+          "moveId": "willbreaker"
         },
         {
           "level": 27,
@@ -3692,8 +4632,16 @@
           "moveId": "blurred-senses"
         },
         {
-          "level": 45,
+          "level": 38,
           "moveId": "cerebral-crash"
+        },
+        {
+          "level": 42,
+          "moveId": "mindscythe"
+        },
+        {
+          "level": 42,
+          "moveId": "rushing-steps"
         }
       ],
       "art": {
@@ -3738,24 +4686,28 @@
           "moveId": "brace-up"
         },
         {
-          "level": 4,
-          "moveId": "mindscythe"
-        },
-        {
-          "level": 8,
-          "moveId": "starlit-idea"
+          "level": 1,
+          "moveId": "mind-tap"
         },
         {
           "level": 13,
           "moveId": "clairvoyant-beat"
         },
         {
-          "level": 20,
-          "moveId": "mind-tap"
+          "level": 25,
+          "moveId": "willbreaker"
         },
         {
           "level": 27,
           "moveId": "thought-needle"
+        },
+        {
+          "level": 30,
+          "moveId": "mindscythe"
+        },
+        {
+          "level": 30,
+          "moveId": "starlit-idea"
         },
         {
           "level": 36,
@@ -3764,6 +4716,10 @@
         {
           "level": 45,
           "moveId": "cerebral-crash"
+        },
+        {
+          "level": 48,
+          "moveId": "infinite-focus"
         }
       ],
       "art": {
@@ -3808,20 +4764,24 @@
           "moveId": "quickstep"
         },
         {
-          "level": 4,
-          "moveId": "cerebral-crash"
+          "level": 1,
+          "moveId": "mind-tap"
         },
         {
-          "level": 8,
-          "moveId": "infinite-focus"
+          "level": 12,
+          "moveId": "toxin-pin"
         },
         {
           "level": 13,
           "moveId": "calm-center"
         },
         {
-          "level": 20,
-          "moveId": "plague-bloom"
+          "level": 25,
+          "moveId": "willbreaker"
+        },
+        {
+          "level": 25,
+          "moveId": "corrode-claw"
         },
         {
           "level": 27,
@@ -3832,8 +4792,16 @@
           "moveId": "confound"
         },
         {
-          "level": 45,
+          "level": 38,
+          "moveId": "cerebral-crash"
+        },
+        {
+          "level": 44,
           "moveId": "infinite-focus"
+        },
+        {
+          "level": 44,
+          "moveId": "plague-bloom"
         }
       ],
       "art": {
@@ -3877,11 +4845,15 @@
           "moveId": "opening-flick"
         },
         {
-          "level": 4,
+          "level": 1,
+          "moveId": "mind-tap"
+        },
+        {
+          "level": 9,
           "moveId": "psyche-push"
         },
         {
-          "level": 8,
+          "level": 9,
           "moveId": "neuron-prism"
         },
         {
@@ -3889,16 +4861,16 @@
           "moveId": "confound"
         },
         {
-          "level": 20,
+          "level": 28,
+          "moveId": "stillpoint-wave"
+        },
+        {
+          "level": 30,
           "moveId": "mindscythe"
         },
         {
-          "level": 27,
+          "level": 30,
           "moveId": "starlit-idea"
-        },
-        {
-          "level": 28,
-          "moveId": "stillpoint-wave"
         },
         {
           "level": 36,
@@ -3972,20 +4944,24 @@
           "moveId": "opening-flick"
         },
         {
+          "level": 1,
+          "moveId": "tin-tap"
+        },
+        {
           "level": 4,
           "moveId": "rivet-jab"
         },
         {
-          "level": 8,
-          "moveId": "kinetic-wave"
+          "level": 12,
+          "moveId": "training-jab"
         },
         {
           "level": 13,
           "moveId": "chrome-beam"
         },
         {
-          "level": 20,
-          "moveId": "final-roundhouse"
+          "level": 22,
+          "moveId": "kinetic-wave"
         },
         {
           "level": 27,
@@ -3996,8 +4972,16 @@
           "moveId": "pressure-lock"
         },
         {
+          "level": 38,
+          "moveId": "final-roundhouse"
+        },
+        {
           "level": 45,
           "moveId": "victory-burst"
+        },
+        {
+          "level": 48,
+          "moveId": "foundry-crash"
         }
       ],
       "art": {
@@ -4048,28 +5032,36 @@
           "moveId": "brace-up"
         },
         {
-          "level": 4,
-          "moveId": "comet-uppercut"
-        },
-        {
-          "level": 8,
-          "moveId": "focused-impact"
+          "level": 1,
+          "moveId": "training-jab"
         },
         {
           "level": 13,
           "moveId": "feint-stare"
         },
         {
-          "level": 20,
-          "moveId": "training-jab"
-        },
-        {
           "level": 27,
           "moveId": "spirit-thrust"
         },
         {
+          "level": 28,
+          "moveId": "kinetic-wave"
+        },
+        {
+          "level": 30,
+          "moveId": "comet-uppercut"
+        },
+        {
+          "level": 31,
+          "moveId": "challenge-ring"
+        },
+        {
           "level": 36,
           "moveId": "iron-guard"
+        },
+        {
+          "level": 44,
+          "moveId": "focused-impact"
         },
         {
           "level": 45,
@@ -4125,20 +5117,24 @@
           "moveId": "quickstep"
         },
         {
-          "level": 4,
-          "moveId": "burrow-jab"
+          "level": 1,
+          "moveId": "training-jab"
         },
         {
-          "level": 8,
-          "moveId": "victory-burst"
+          "level": 4,
+          "moveId": "burrow-jab"
         },
         {
           "level": 13,
           "moveId": "clay-shot"
         },
         {
-          "level": 20,
-          "moveId": "sunforge-surge"
+          "level": 15,
+          "moveId": "helping-signal"
+        },
+        {
+          "level": 22,
+          "moveId": "force-palm"
         },
         {
           "level": 27,
@@ -4149,8 +5145,16 @@
           "moveId": "challenge-ring"
         },
         {
-          "level": 45,
+          "level": 42,
+          "moveId": "silt-wave"
+        },
+        {
+          "level": 44,
           "moveId": "victory-burst"
+        },
+        {
+          "level": 44,
+          "moveId": "sunforge-surge"
         }
       ],
       "art": {
@@ -4194,11 +5198,15 @@
           "moveId": "opening-flick"
         },
         {
-          "level": 4,
+          "level": 1,
+          "moveId": "training-jab"
+        },
+        {
+          "level": 9,
           "moveId": "breaker-kick"
         },
         {
-          "level": 8,
+          "level": 9,
           "moveId": "force-palm"
         },
         {
@@ -4206,16 +5214,20 @@
           "moveId": "challenge-ring"
         },
         {
-          "level": 20,
-          "moveId": "comet-uppercut"
+          "level": 13,
+          "moveId": "spirit-thrust"
         },
         {
-          "level": 27,
-          "moveId": "focused-impact"
+          "level": 30,
+          "moveId": "comet-uppercut"
         },
         {
           "level": 36,
           "moveId": "battle-breath"
+        },
+        {
+          "level": 44,
+          "moveId": "focused-impact"
         },
         {
           "level": 45,
@@ -4263,28 +5275,36 @@
           "moveId": "measured-blow"
         },
         {
-          "level": 4,
-          "moveId": "vine-scythe"
-        },
-        {
-          "level": 8,
-          "moveId": "canopy-ray"
+          "level": 1,
+          "moveId": "leaf-nudge"
         },
         {
           "level": 13,
           "moveId": "bark-shelter"
         },
         {
-          "level": 20,
-          "moveId": "leaf-nudge"
+          "level": 18,
+          "moveId": "bloom-renewal"
         },
         {
           "level": 27,
           "moveId": "pollen-stitch"
         },
         {
+          "level": 30,
+          "moveId": "vine-scythe"
+        },
+        {
+          "level": 30,
+          "moveId": "canopy-ray"
+        },
+        {
           "level": 36,
           "moveId": "rootbound-tempo"
+        },
+        {
+          "level": 44,
+          "moveId": "sunlance"
         },
         {
           "level": 45,
@@ -4347,16 +5367,28 @@
           "moveId": "opening-flick"
         },
         {
+          "level": 1,
+          "moveId": "leaf-nudge"
+        },
+        {
+          "level": 1,
+          "moveId": "measured-blow"
+        },
+        {
           "level": 4,
           "moveId": "tail-flick"
         },
         {
-          "level": 8,
-          "moveId": "elderbloom"
+          "level": 13,
+          "moveId": "paw-tap"
         },
         {
           "level": 13,
-          "moveId": "paw-tap"
+          "moveId": "bark-shelter"
+        },
+        {
+          "level": 18,
+          "moveId": "bloom-renewal"
         },
         {
           "level": 20,
@@ -4367,11 +5399,19 @@
           "moveId": "steady-rhythm"
         },
         {
+          "level": 30,
+          "moveId": "heavy-tackle"
+        },
+        {
           "level": 36,
           "moveId": "green-vigor"
         },
         {
-          "level": 45,
+          "level": 42,
+          "moveId": "resonant-call"
+        },
+        {
+          "level": 44,
           "moveId": "elderbloom"
         }
       ],
@@ -4422,20 +5462,24 @@
           "moveId": "brace-up"
         },
         {
-          "level": 4,
-          "moveId": "ironwood-crash"
+          "level": 1,
+          "moveId": "leaf-nudge"
         },
         {
-          "level": 8,
-          "moveId": "elderbloom"
+          "level": 12,
+          "moveId": "training-jab"
         },
         {
           "level": 13,
           "moveId": "bark-shelter"
         },
         {
-          "level": 20,
-          "moveId": "final-roundhouse"
+          "level": 22,
+          "moveId": "briar-swipe"
+        },
+        {
+          "level": 22,
+          "moveId": "breaker-kick"
         },
         {
           "level": 27,
@@ -4446,8 +5490,20 @@
           "moveId": "rootbound-tempo"
         },
         {
-          "level": 45,
+          "level": 38,
           "moveId": "ironwood-crash"
+        },
+        {
+          "level": 38,
+          "moveId": "final-roundhouse"
+        },
+        {
+          "level": 42,
+          "moveId": "comet-uppercut"
+        },
+        {
+          "level": 44,
+          "moveId": "elderbloom"
         }
       ],
       "art": {
@@ -4498,24 +5554,32 @@
           "moveId": "opening-flick"
         },
         {
-          "level": 4,
-          "moveId": "breaker-fang"
-        },
-        {
-          "level": 8,
-          "moveId": "tidewell"
+          "level": 1,
+          "moveId": "ripple-jab"
         },
         {
           "level": 13,
           "moveId": "floodplain"
         },
         {
-          "level": 20,
-          "moveId": "ripple-jab"
+          "level": 19,
+          "moveId": "drench-mark"
+        },
+        {
+          "level": 25,
+          "moveId": "undertow-grip"
         },
         {
           "level": 27,
           "moveId": "brook-dart"
+        },
+        {
+          "level": 30,
+          "moveId": "breaker-fang"
+        },
+        {
+          "level": 34,
+          "moveId": "tidewell"
         },
         {
           "level": 36,
@@ -4568,7 +5632,7 @@
           "moveId": "measured-blow"
         },
         {
-          "level": 4,
+          "level": 1,
           "moveId": "feather-jab"
         },
         {
@@ -4576,12 +5640,20 @@
           "moveId": "gale-whisper"
         },
         {
+          "level": 12,
+          "moveId": "mind-tap"
+        },
+        {
           "level": 13,
           "moveId": "dustwing"
         },
         {
-          "level": 20,
-          "moveId": "mind-tap"
+          "level": 22,
+          "moveId": "wingline-cut"
+        },
+        {
+          "level": 22,
+          "moveId": "neuron-prism"
         },
         {
           "level": 27,
@@ -4590,6 +5662,10 @@
         {
           "level": 36,
           "moveId": "tailwind-shroud"
+        },
+        {
+          "level": 42,
+          "moveId": "starlit-idea"
         },
         {
           "level": 45,
@@ -4645,32 +5721,44 @@
           "moveId": "opening-flick"
         },
         {
-          "level": 4,
-          "moveId": "abyssal-hook"
+          "level": 1,
+          "moveId": "shade-scratch"
         },
         {
-          "level": 8,
-          "moveId": "midnight-bloom"
+          "level": 12,
+          "moveId": "spark-nudge"
         },
         {
           "level": 13,
           "moveId": "long-shadow"
         },
         {
-          "level": 20,
-          "moveId": "tempest-conduit"
-        },
-        {
           "level": 27,
           "moveId": "surge-cycle"
+        },
+        {
+          "level": 30,
+          "moveId": "nocturne-rend"
+        },
+        {
+          "level": 30,
+          "moveId": "thunderhook"
         },
         {
           "level": 36,
           "moveId": "quiet-resolve"
         },
         {
-          "level": 45,
+          "level": 38,
+          "moveId": "abyssal-hook"
+        },
+        {
+          "level": 44,
           "moveId": "midnight-bloom"
+        },
+        {
+          "level": 44,
+          "moveId": "tempest-conduit"
         }
       ],
       "art": {
@@ -4729,28 +5817,40 @@
           "moveId": "measured-blow"
         },
         {
-          "level": 4,
-          "moveId": "viper-rend"
+          "level": 1,
+          "moveId": "toxin-pin"
         },
         {
-          "level": 8,
-          "moveId": "miasma-lance"
+          "level": 12,
+          "moveId": "ripple-jab"
         },
         {
           "level": 13,
           "moveId": "noxious-screen"
         },
         {
-          "level": 20,
-          "moveId": "breaker-fang"
-        },
-        {
           "level": 27,
           "moveId": "drench-mark"
         },
         {
+          "level": 30,
+          "moveId": "viper-rend"
+        },
+        {
+          "level": 30,
+          "moveId": "miasma-lance"
+        },
+        {
+          "level": 30,
+          "moveId": "breaker-fang"
+        },
+        {
           "level": 36,
           "moveId": "antidote-skin"
+        },
+        {
+          "level": 44,
+          "moveId": "abyss-break"
         },
         {
           "level": 45,
@@ -4799,19 +5899,27 @@
           "moveId": "measured-blow"
         },
         {
-          "level": 4,
-          "moveId": "thornpath"
+          "level": 1,
+          "moveId": "leaf-nudge"
         },
         {
-          "level": 8,
-          "moveId": "sunpetal"
+          "level": 12,
+          "moveId": "toxin-pin"
         },
         {
           "level": 13,
           "moveId": "frond-screen"
         },
         {
-          "level": 20,
+          "level": 22,
+          "moveId": "thornpath"
+        },
+        {
+          "level": 22,
+          "moveId": "sunpetal"
+        },
+        {
+          "level": 22,
           "moveId": "corrode-claw"
         },
         {
@@ -4825,6 +5933,10 @@
         {
           "level": 45,
           "moveId": "ironwood-crash"
+        },
+        {
+          "level": 48,
+          "moveId": "plague-bloom"
         }
       ],
       "art": {
@@ -4868,24 +5980,36 @@
           "moveId": "opening-flick"
         },
         {
-          "level": 4,
-          "moveId": "vine-scythe"
-        },
-        {
-          "level": 8,
-          "moveId": "canopy-ray"
+          "level": 1,
+          "moveId": "leaf-nudge"
         },
         {
           "level": 13,
           "moveId": "spore-tangle"
         },
         {
-          "level": 20,
-          "moveId": "leaf-nudge"
+          "level": 16,
+          "moveId": "clover-gust"
         },
         {
           "level": 27,
           "moveId": "pollen-stitch"
+        },
+        {
+          "level": 28,
+          "moveId": "sunpetal"
+        },
+        {
+          "level": 30,
+          "moveId": "vine-scythe"
+        },
+        {
+          "level": 30,
+          "moveId": "canopy-ray"
+        },
+        {
+          "level": 31,
+          "moveId": "fortune-step"
         },
         {
           "level": 36,
@@ -4930,16 +6054,28 @@
           "moveId": "opening-flick"
         },
         {
+          "level": 1,
+          "moveId": "leaf-nudge"
+        },
+        {
+          "level": 1,
+          "moveId": "measured-blow"
+        },
+        {
           "level": 4,
           "moveId": "tail-flick"
         },
         {
-          "level": 8,
-          "moveId": "elderbloom"
+          "level": 13,
+          "moveId": "paw-tap"
         },
         {
           "level": 13,
-          "moveId": "paw-tap"
+          "moveId": "bark-shelter"
+        },
+        {
+          "level": 18,
+          "moveId": "bloom-renewal"
         },
         {
           "level": 20,
@@ -4954,11 +6090,23 @@
           "moveId": "restorative-chorus"
         },
         {
+          "level": 30,
+          "moveId": "rushing-steps"
+        },
+        {
+          "level": 30,
+          "moveId": "heavy-tackle"
+        },
+        {
           "level": 36,
           "moveId": "green-vigor"
         },
         {
-          "level": 45,
+          "level": 42,
+          "moveId": "resonant-call"
+        },
+        {
+          "level": 44,
           "moveId": "elderbloom"
         }
       ],
@@ -5041,12 +6189,12 @@
           "moveId": "measured-blow"
         },
         {
-          "level": 4,
+          "level": 1,
           "moveId": "tin-tap"
         },
         {
-          "level": 8,
-          "moveId": "continental-split"
+          "level": 12,
+          "moveId": "pebble-knock"
         },
         {
           "level": 13,
@@ -5061,8 +6209,20 @@
           "moveId": "mirror-shield"
         },
         {
+          "level": 30,
+          "moveId": "magnet-arc"
+        },
+        {
           "level": 36,
           "moveId": "grit-cloud"
+        },
+        {
+          "level": 42,
+          "moveId": "tempered-edge"
+        },
+        {
+          "level": 44,
+          "moveId": "continental-split"
         },
         {
           "level": 45,
@@ -5110,32 +6270,40 @@
           "moveId": "quickstep"
         },
         {
-          "level": 4,
-          "moveId": "avalanche-rush"
-        },
-        {
-          "level": 8,
-          "moveId": "polar-crown"
+          "level": 1,
+          "moveId": "frost-nip"
         },
         {
           "level": 13,
           "moveId": "whiteout"
         },
         {
-          "level": 20,
-          "moveId": "tempest-conduit"
+          "level": 18,
+          "moveId": "frostfall"
         },
         {
           "level": 27,
           "moveId": "surge-cycle"
         },
         {
+          "level": 28,
+          "moveId": "prism-flurry"
+        },
+        {
           "level": 36,
           "moveId": "cold-focus"
         },
         {
-          "level": 45,
+          "level": 38,
+          "moveId": "avalanche-rush"
+        },
+        {
+          "level": 44,
           "moveId": "polar-crown"
+        },
+        {
+          "level": 44,
+          "moveId": "tempest-conduit"
         }
       ],
       "art": {
@@ -5194,12 +6362,20 @@
           "moveId": "brace-up"
         },
         {
-          "level": 4,
+          "level": 1,
+          "moveId": "feather-jab"
+        },
+        {
+          "level": 9,
           "moveId": "wingline-cut"
         },
         {
-          "level": 8,
+          "level": 9,
           "moveId": "zephyr-needle"
+        },
+        {
+          "level": 12,
+          "moveId": "specter-tap"
         },
         {
           "level": 13,
@@ -5214,8 +6390,16 @@
           "moveId": "spirit-focus"
         },
         {
+          "level": 30,
+          "moveId": "raptor-dive"
+        },
+        {
           "level": 36,
           "moveId": "dustwing"
+        },
+        {
+          "level": 42,
+          "moveId": "soulhook"
         },
         {
           "level": 45,
@@ -5276,19 +6460,39 @@
           "moveId": "quickstep"
         },
         {
-          "level": 4,
-          "moveId": "skyhook"
+          "level": 1,
+          "moveId": "feather-jab"
         },
         {
-          "level": 8,
-          "moveId": "cloudpiercer"
+          "level": 1,
+          "moveId": "brace-up"
+        },
+        {
+          "level": 9,
+          "moveId": "wingline-cut"
+        },
+        {
+          "level": 9,
+          "moveId": "zephyr-needle"
+        },
+        {
+          "level": 12,
+          "moveId": "toxin-pin"
         },
         {
           "level": 13,
           "moveId": "updraft-poise"
         },
         {
-          "level": 20,
+          "level": 22,
+          "moveId": "skyhook"
+        },
+        {
+          "level": 22,
+          "moveId": "cloudpiercer"
+        },
+        {
+          "level": 22,
           "moveId": "sporegas"
         },
         {
@@ -5302,6 +6506,10 @@
         {
           "level": 45,
           "moveId": "horizon-break"
+        },
+        {
+          "level": 48,
+          "moveId": "plague-bloom"
         }
       ],
       "art": {
@@ -5369,28 +6577,64 @@
           "moveId": "measured-blow"
         },
         {
+          "level": 1,
+          "moveId": "feather-jab"
+        },
+        {
+          "level": 1,
+          "moveId": "quickstep"
+        },
+        {
+          "level": 1,
+          "moveId": "brace-up"
+        },
+        {
           "level": 4,
           "moveId": "quick-nudge"
         },
         {
-          "level": 8,
-          "moveId": "cyclone-sweep"
+          "level": 9,
+          "moveId": "wingline-cut"
+        },
+        {
+          "level": 9,
+          "moveId": "zephyr-needle"
         },
         {
           "level": 13,
           "moveId": "calm-posture"
         },
         {
-          "level": 20,
-          "moveId": "feather-jab"
+          "level": 13,
+          "moveId": "updraft-poise"
+        },
+        {
+          "level": 22,
+          "moveId": "skyhook"
+        },
+        {
+          "level": 22,
+          "moveId": "cloudpiercer"
         },
         {
           "level": 27,
           "moveId": "wide-swipe"
         },
         {
+          "level": 30,
+          "moveId": "cyclone-sweep"
+        },
+        {
+          "level": 30,
+          "moveId": "sound-burst"
+        },
+        {
           "level": 36,
           "moveId": "tailwind-shroud"
+        },
+        {
+          "level": 42,
+          "moveId": "resonant-call"
         },
         {
           "level": 45,
@@ -5446,24 +6690,32 @@
           "moveId": "opening-flick"
         },
         {
-          "level": 4,
-          "moveId": "nocturne-rend"
-        },
-        {
-          "level": 8,
-          "moveId": "void-lantern"
+          "level": 1,
+          "moveId": "shade-scratch"
         },
         {
           "level": 13,
           "moveId": "dread-whisper"
         },
         {
-          "level": 20,
-          "moveId": "shade-scratch"
+          "level": 25,
+          "moveId": "eclipse-slice"
         },
         {
           "level": 27,
           "moveId": "dusk-thread"
+        },
+        {
+          "level": 28,
+          "moveId": "blackglass-beam"
+        },
+        {
+          "level": 30,
+          "moveId": "nocturne-rend"
+        },
+        {
+          "level": 30,
+          "moveId": "void-lantern"
         },
         {
           "level": 36,
@@ -5521,16 +6773,16 @@
           "moveId": "brace-up"
         },
         {
-          "level": 4,
-          "moveId": "abyssal-hook"
-        },
-        {
-          "level": 8,
-          "moveId": "midnight-bloom"
+          "level": 1,
+          "moveId": "shade-scratch"
         },
         {
           "level": 13,
           "moveId": "nightmantle"
+        },
+        {
+          "level": 19,
+          "moveId": "dread-whisper"
         },
         {
           "level": 20,
@@ -5541,12 +6793,20 @@
           "moveId": "gloam-dart"
         },
         {
+          "level": 34,
+          "moveId": "nocturne-rend"
+        },
+        {
           "level": 36,
           "moveId": "cloakstep"
         },
         {
-          "level": 45,
+          "level": 38,
           "moveId": "abyssal-hook"
+        },
+        {
+          "level": 44,
+          "moveId": "midnight-bloom"
         }
       ],
       "art": {
@@ -5590,12 +6850,16 @@
           "moveId": "quickstep"
         },
         {
-          "level": 4,
+          "level": 1,
           "moveId": "shade-scratch"
         },
         {
           "level": 8,
           "moveId": "dusk-thread"
+        },
+        {
+          "level": 12,
+          "moveId": "mind-tap"
         },
         {
           "level": 13,
@@ -5606,12 +6870,20 @@
           "moveId": "thought-needle"
         },
         {
+          "level": 25,
+          "moveId": "eclipse-slice"
+        },
+        {
           "level": 27,
           "moveId": "clairvoyant-beat"
         },
         {
           "level": 36,
           "moveId": "quiet-resolve"
+        },
+        {
+          "level": 42,
+          "moveId": "astral-line"
         },
         {
           "level": 45,
@@ -5658,31 +6930,43 @@
           "moveId": "opening-flick"
         },
         {
-          "level": 4,
-          "moveId": "eclipse-slice"
-        },
-        {
-          "level": 8,
-          "moveId": "blackglass-beam"
+          "level": 1,
+          "moveId": "shade-scratch"
         },
         {
           "level": 13,
           "moveId": "quiet-resolve"
         },
         {
-          "level": 20,
-          "moveId": "abyssal-hook"
+          "level": 17,
+          "moveId": "restore-spark"
         },
         {
-          "level": 27,
-          "moveId": "midnight-bloom"
+          "level": 22,
+          "moveId": "eclipse-slice"
+        },
+        {
+          "level": 22,
+          "moveId": "blackglass-beam"
+        },
+        {
+          "level": 22,
+          "moveId": "nightmantle"
         },
         {
           "level": 36,
           "moveId": "dread-whisper"
         },
         {
-          "level": 45,
+          "level": 37,
+          "moveId": "void-lantern"
+        },
+        {
+          "level": 38,
+          "moveId": "abyssal-hook"
+        },
+        {
+          "level": 44,
           "moveId": "midnight-bloom"
         }
       ],
@@ -5726,7 +7010,7 @@
           "moveId": "brace-up"
         },
         {
-          "level": 4,
+          "level": 1,
           "moveId": "specter-tap"
         },
         {
@@ -5738,7 +7022,11 @@
           "moveId": "fading-curtain"
         },
         {
-          "level": 20,
+          "level": 16,
+          "moveId": "ectoshard"
+        },
+        {
+          "level": 22,
           "moveId": "veil-ripper"
         },
         {
@@ -5748,6 +7036,10 @@
         {
           "level": 36,
           "moveId": "graveglass-ward"
+        },
+        {
+          "level": 40,
+          "moveId": "afterimage-waltz"
         },
         {
           "level": 45,
@@ -5795,12 +7087,20 @@
           "moveId": "quickstep"
         },
         {
-          "level": 4,
+          "level": 1,
+          "moveId": "specter-tap"
+        },
+        {
+          "level": 9,
           "moveId": "phantom-clasp"
         },
         {
-          "level": 8,
+          "level": 9,
           "moveId": "ectoshard"
+        },
+        {
+          "level": 12,
+          "moveId": "training-jab"
         },
         {
           "level": 13,
@@ -5811,12 +7111,20 @@
           "moveId": "force-palm"
         },
         {
+          "level": 25,
+          "moveId": "veil-ripper"
+        },
+        {
           "level": 27,
           "moveId": "iron-guard"
         },
         {
           "level": 36,
           "moveId": "haunted-ground"
+        },
+        {
+          "level": 42,
+          "moveId": "comet-uppercut"
         },
         {
           "level": 45,
@@ -5863,28 +7171,40 @@
           "moveId": "opening-flick"
         },
         {
-          "level": 4,
-          "moveId": "soulhook"
-        },
-        {
-          "level": 8,
-          "moveId": "hollow-star"
+          "level": 1,
+          "moveId": "specter-tap"
         },
         {
           "level": 13,
           "moveId": "haunted-ground"
         },
         {
-          "level": 20,
-          "moveId": "specter-tap"
+          "level": 19,
+          "moveId": "haunt-mark"
         },
         {
           "level": 27,
           "moveId": "wisp-murmur"
         },
         {
+          "level": 28,
+          "moveId": "moonlit-echo"
+        },
+        {
+          "level": 30,
+          "moveId": "soulhook"
+        },
+        {
+          "level": 30,
+          "moveId": "hollow-star"
+        },
+        {
           "level": 36,
           "moveId": "spirit-focus"
+        },
+        {
+          "level": 41,
+          "moveId": "resonance-burst"
         },
         {
           "level": 45,
@@ -5931,32 +7251,40 @@
           "moveId": "brace-up"
         },
         {
-          "level": 4,
-          "moveId": "corrode-claw"
-        },
-        {
-          "level": 8,
-          "moveId": "sporegas"
+          "level": 1,
+          "moveId": "toxin-pin"
         },
         {
           "level": 13,
           "moveId": "noxious-screen"
         },
         {
-          "level": 20,
-          "moveId": "acidfall"
+          "level": 16,
+          "moveId": "venom-hiss"
         },
         {
-          "level": 27,
-          "moveId": "plague-bloom"
+          "level": 22,
+          "moveId": "corrode-claw"
+        },
+        {
+          "level": 22,
+          "moveId": "sporegas"
         },
         {
           "level": 36,
           "moveId": "antidote-skin"
         },
         {
-          "level": 45,
+          "level": 37,
+          "moveId": "miasma-lance"
+        },
+        {
+          "level": 38,
           "moveId": "acidfall"
+        },
+        {
+          "level": 44,
+          "moveId": "plague-bloom"
         }
       ],
       "art": {
@@ -6000,28 +7328,40 @@
           "moveId": "quickstep"
         },
         {
-          "level": 4,
-          "moveId": "viper-rend"
+          "level": 1,
+          "moveId": "toxin-pin"
         },
         {
-          "level": 8,
-          "moveId": "miasma-lance"
+          "level": 12,
+          "moveId": "specter-tap"
         },
         {
           "level": 13,
           "moveId": "septic-sting"
         },
         {
-          "level": 20,
-          "moveId": "hollow-star"
-        },
-        {
           "level": 27,
           "moveId": "graveglass-ward"
         },
         {
+          "level": 30,
+          "moveId": "viper-rend"
+        },
+        {
+          "level": 30,
+          "moveId": "miasma-lance"
+        },
+        {
+          "level": 30,
+          "moveId": "hollow-star"
+        },
+        {
           "level": 36,
           "moveId": "poison-marsh"
+        },
+        {
+          "level": 42,
+          "moveId": "soulhook"
         },
         {
           "level": 45,
@@ -6083,6 +7423,10 @@
           "moveId": "opening-flick"
         },
         {
+          "level": 1,
+          "moveId": "toxin-pin"
+        },
+        {
           "level": 4,
           "moveId": "burrow-jab"
         },
@@ -6096,6 +7440,10 @@
         },
         {
           "level": 20,
+          "moveId": "mud-snare"
+        },
+        {
+          "level": 22,
           "moveId": "corrode-claw"
         },
         {
@@ -6109,6 +7457,10 @@
         {
           "level": 45,
           "moveId": "plague-bloom"
+        },
+        {
+          "level": 48,
+          "moveId": "seismic-burst"
         }
       ],
       "art": {
@@ -6151,28 +7503,36 @@
           "moveId": "opening-flick"
         },
         {
-          "level": 4,
-          "moveId": "mindscythe"
-        },
-        {
-          "level": 8,
-          "moveId": "starlit-idea"
+          "level": 1,
+          "moveId": "mind-tap"
         },
         {
           "level": 13,
           "moveId": "calm-center"
         },
         {
-          "level": 20,
-          "moveId": "mind-tap"
+          "level": 13,
+          "moveId": "psyche-push"
         },
         {
           "level": 27,
           "moveId": "thought-needle"
         },
         {
+          "level": 30,
+          "moveId": "mindscythe"
+        },
+        {
+          "level": 30,
+          "moveId": "starlit-idea"
+        },
+        {
           "level": 36,
           "moveId": "confound"
+        },
+        {
+          "level": 44,
+          "moveId": "cerebral-crash"
         },
         {
           "level": 45,
@@ -6231,19 +7591,23 @@
           "moveId": "brace-up"
         },
         {
-          "level": 4,
-          "moveId": "cerebral-crash"
+          "level": 1,
+          "moveId": "mind-tap"
         },
         {
-          "level": 8,
-          "moveId": "infinite-focus"
+          "level": 1,
+          "moveId": "opening-flick"
         },
         {
           "level": 13,
           "moveId": "blurred-senses"
         },
         {
-          "level": 20,
+          "level": 13,
+          "moveId": "calm-center"
+        },
+        {
+          "level": 13,
           "moveId": "psyche-push"
         },
         {
@@ -6255,8 +7619,16 @@
           "moveId": "thoughtwall"
         },
         {
-          "level": 45,
+          "level": 37,
+          "moveId": "starlit-idea"
+        },
+        {
+          "level": 38,
           "moveId": "cerebral-crash"
+        },
+        {
+          "level": 44,
+          "moveId": "infinite-focus"
         }
       ],
       "art": {
@@ -6301,12 +7673,16 @@
           "moveId": "quickstep"
         },
         {
-          "level": 4,
+          "level": 1,
           "moveId": "mind-tap"
         },
         {
           "level": 8,
           "moveId": "thought-needle"
+        },
+        {
+          "level": 12,
+          "moveId": "frost-nip"
         },
         {
           "level": 13,
@@ -6321,8 +7697,16 @@
           "moveId": "permafrost-skin"
         },
         {
+          "level": 28,
+          "moveId": "astral-line"
+        },
+        {
           "level": 36,
           "moveId": "dreamfield"
+        },
+        {
+          "level": 42,
+          "moveId": "glacier-lance"
         },
         {
           "level": 45,
@@ -6381,11 +7765,23 @@
           "moveId": "measured-blow"
         },
         {
+          "level": 1,
+          "moveId": "mind-tap"
+        },
+        {
+          "level": 1,
+          "moveId": "quickstep"
+        },
+        {
           "level": 4,
           "moveId": "quick-nudge"
         },
         {
           "level": 8,
+          "moveId": "thought-needle"
+        },
+        {
+          "level": 9,
           "moveId": "neuron-prism"
         },
         {
@@ -6393,12 +7789,16 @@
           "moveId": "calm-posture"
         },
         {
-          "level": 20,
-          "moveId": "mindscythe"
+          "level": 13,
+          "moveId": "confound"
         },
         {
           "level": 27,
           "moveId": "wide-swipe"
+        },
+        {
+          "level": 30,
+          "moveId": "mindscythe"
         },
         {
           "level": 36,
@@ -6407,6 +7807,10 @@
         {
           "level": 45,
           "moveId": "cerebral-crash"
+        },
+        {
+          "level": 48,
+          "moveId": "wild-momentum"
         }
       ],
       "art": {
@@ -6450,31 +7854,39 @@
           "moveId": "opening-flick"
         },
         {
-          "level": 4,
-          "moveId": "thornpath"
-        },
-        {
-          "level": 8,
-          "moveId": "sunpetal"
+          "level": 1,
+          "moveId": "leaf-nudge"
         },
         {
           "level": 13,
           "moveId": "green-vigor"
         },
         {
-          "level": 20,
-          "moveId": "ironwood-crash"
+          "level": 22,
+          "moveId": "thornpath"
         },
         {
-          "level": 27,
-          "moveId": "elderbloom"
+          "level": 22,
+          "moveId": "sunpetal"
+        },
+        {
+          "level": 34,
+          "moveId": "vine-scythe"
         },
         {
           "level": 36,
           "moveId": "spore-tangle"
         },
         {
-          "level": 45,
+          "level": 37,
+          "moveId": "canopy-ray"
+        },
+        {
+          "level": 38,
+          "moveId": "ironwood-crash"
+        },
+        {
+          "level": 44,
           "moveId": "elderbloom"
         }
       ],
@@ -6520,12 +7932,20 @@
           "moveId": "measured-blow"
         },
         {
-          "level": 4,
+          "level": 1,
+          "moveId": "shade-scratch"
+        },
+        {
+          "level": 9,
           "moveId": "umbral-talon"
         },
         {
-          "level": 8,
+          "level": 9,
           "moveId": "gloam-dart"
+        },
+        {
+          "level": 12,
+          "moveId": "training-jab"
         },
         {
           "level": 13,
@@ -6534,6 +7954,10 @@
         {
           "level": 20,
           "moveId": "breaker-kick"
+        },
+        {
+          "level": 25,
+          "moveId": "eclipse-slice"
         },
         {
           "level": 27,
@@ -6546,6 +7970,10 @@
         {
           "level": 45,
           "moveId": "abyssal-hook"
+        },
+        {
+          "level": 48,
+          "moveId": "victory-burst"
         }
       ],
       "art": {
@@ -6603,19 +8031,27 @@
           "moveId": "measured-blow"
         },
         {
-          "level": 4,
-          "moveId": "veil-ripper"
+          "level": 1,
+          "moveId": "specter-tap"
         },
         {
-          "level": 8,
-          "moveId": "moonlit-echo"
+          "level": 12,
+          "moveId": "leaf-nudge"
         },
         {
           "level": 13,
           "moveId": "graveglass-ward"
         },
         {
-          "level": 20,
+          "level": 22,
+          "moveId": "veil-ripper"
+        },
+        {
+          "level": 22,
+          "moveId": "moonlit-echo"
+        },
+        {
+          "level": 22,
           "moveId": "thornpath"
         },
         {
@@ -6625,6 +8061,10 @@
         {
           "level": 36,
           "moveId": "afterimage-waltz"
+        },
+        {
+          "level": 42,
+          "moveId": "sunpetal"
         },
         {
           "level": 45,
@@ -6679,19 +8119,27 @@
           "moveId": "opening-flick"
         },
         {
-          "level": 4,
-          "moveId": "willbreaker"
+          "level": 1,
+          "moveId": "mind-tap"
         },
         {
-          "level": 8,
-          "moveId": "astral-line"
+          "level": 12,
+          "moveId": "shade-scratch"
         },
         {
           "level": 13,
           "moveId": "dreamfield"
         },
         {
-          "level": 20,
+          "level": 22,
+          "moveId": "willbreaker"
+        },
+        {
+          "level": 22,
+          "moveId": "astral-line"
+        },
+        {
+          "level": 22,
           "moveId": "blackglass-beam"
         },
         {
@@ -6701,6 +8149,10 @@
         {
           "level": 36,
           "moveId": "calm-center"
+        },
+        {
+          "level": 42,
+          "moveId": "void-lantern"
         },
         {
           "level": 45,
@@ -6748,16 +8200,20 @@
           "moveId": "measured-blow"
         },
         {
-          "level": 4,
+          "level": 1,
           "moveId": "quick-nudge"
         },
         {
-          "level": 8,
-          "moveId": "plague-bloom"
+          "level": 12,
+          "moveId": "toxin-pin"
         },
         {
           "level": 13,
           "moveId": "calm-posture"
+        },
+        {
+          "level": 19,
+          "moveId": "tactical-swap"
         },
         {
           "level": 20,
@@ -6772,8 +8228,20 @@
           "moveId": "viral-surge"
         },
         {
+          "level": 36,
+          "moveId": "rally-breath"
+        },
+        {
+          "level": 44,
+          "moveId": "plague-bloom"
+        },
+        {
           "level": 45,
           "moveId": "acidfall"
+        },
+        {
+          "level": 48,
+          "moveId": "wild-momentum"
         }
       ],
       "art": {
@@ -6816,8 +8284,12 @@
           "moveId": "measured-blow"
         },
         {
-          "level": 4,
+          "level": 1,
           "moveId": "mind-tap"
+        },
+        {
+          "level": 6,
+          "moveId": "steady-breath"
         },
         {
           "level": 8,
@@ -6828,7 +8300,15 @@
           "moveId": "blurred-senses"
         },
         {
-          "level": 20,
+          "level": 16,
+          "moveId": "neuron-prism"
+        },
+        {
+          "level": 19,
+          "moveId": "confound"
+        },
+        {
+          "level": 22,
           "moveId": "willbreaker"
         },
         {
@@ -6885,32 +8365,84 @@
           "moveId": "quickstep"
         },
         {
-          "level": 4,
-          "moveId": "monolith-crush"
+          "level": 1,
+          "moveId": "relic-jab"
         },
         {
-          "level": 8,
-          "moveId": "origin-current"
+          "level": 4,
+          "moveId": "origin-spark"
+        },
+        {
+          "level": 10,
+          "moveId": "ageveil"
+        },
+        {
+          "level": 12,
+          "moveId": "pebble-knock"
         },
         {
           "level": 13,
           "moveId": "firstlight-focus"
         },
         {
-          "level": 20,
-          "moveId": "crystal-fault"
+          "level": 13,
+          "moveId": "epoch-knuckle"
+        },
+        {
+          "level": 16,
+          "moveId": "ancient-glyph"
+        },
+        {
+          "level": 22,
+          "moveId": "amber-aegis"
+        },
+        {
+          "level": 25,
+          "moveId": "rift-cleave"
         },
         {
           "level": 27,
           "moveId": "grit-cloud"
         },
         {
+          "level": 28,
+          "moveId": "genesis-beam"
+        },
+        {
+          "level": 30,
+          "moveId": "monolith-crush"
+        },
+        {
+          "level": 30,
+          "moveId": "origin-current"
+        },
+        {
+          "level": 30,
+          "moveId": "crystal-fault"
+        },
+        {
+          "level": 31,
+          "moveId": "cradle-realm"
+        },
+        {
           "level": 36,
           "moveId": "timemark"
         },
         {
+          "level": 40,
+          "moveId": "aeon-rhythm"
+        },
+        {
+          "level": 44,
+          "moveId": "timeworn-rupture"
+        },
+        {
           "level": 45,
           "moveId": "first-dawn"
+        },
+        {
+          "level": 48,
+          "moveId": "continental-split"
         }
       ],
       "art": {
@@ -6962,32 +8494,48 @@
           "moveId": "measured-blow"
         },
         {
-          "level": 4,
-          "moveId": "volcanic-rend"
+          "level": 1,
+          "moveId": "cinder-tap"
         },
         {
-          "level": 8,
-          "moveId": "sunforge-surge"
+          "level": 12,
+          "moveId": "toxin-pin"
         },
         {
           "level": 13,
           "moveId": "coalguard"
         },
         {
-          "level": 20,
-          "moveId": "acidfall"
-        },
-        {
           "level": 27,
           "moveId": "poison-marsh"
+        },
+        {
+          "level": 30,
+          "moveId": "pyre-talon"
+        },
+        {
+          "level": 30,
+          "moveId": "viper-rend"
         },
         {
           "level": 36,
           "moveId": "wildfire-rhythm"
         },
         {
-          "level": 45,
+          "level": 38,
           "moveId": "volcanic-rend"
+        },
+        {
+          "level": 38,
+          "moveId": "acidfall"
+        },
+        {
+          "level": 42,
+          "moveId": "miasma-lance"
+        },
+        {
+          "level": 44,
+          "moveId": "sunforge-surge"
         }
       ],
       "art": {
@@ -7041,8 +8589,12 @@
           "moveId": "opening-flick"
         },
         {
-          "level": 4,
+          "level": 1,
           "moveId": "cinder-tap"
+        },
+        {
+          "level": 1,
+          "moveId": "measured-blow"
         },
         {
           "level": 8,
@@ -7053,7 +8605,11 @@
           "moveId": "heat-haze"
         },
         {
-          "level": 20,
+          "level": 13,
+          "moveId": "coalguard"
+        },
+        {
+          "level": 22,
           "moveId": "scorch-lunge"
         },
         {
@@ -7063,6 +8619,10 @@
         {
           "level": 36,
           "moveId": "kindle-heart"
+        },
+        {
+          "level": 37,
+          "moveId": "flare-torrent"
         },
         {
           "level": 45,
@@ -7111,11 +8671,15 @@
           "moveId": "quickstep"
         },
         {
+          "level": 1,
+          "moveId": "quick-nudge"
+        },
+        {
           "level": 4,
           "moveId": "tail-flick"
         },
         {
-          "level": 8,
+          "level": 9,
           "moveId": "blazeline"
         },
         {
@@ -7123,16 +8687,24 @@
           "moveId": "paw-tap"
         },
         {
-          "level": 20,
-          "moveId": "pyre-talon"
-        },
-        {
           "level": 27,
           "moveId": "steady-rhythm"
         },
         {
+          "level": 30,
+          "moveId": "pyre-talon"
+        },
+        {
+          "level": 30,
+          "moveId": "sound-burst"
+        },
+        {
           "level": 36,
           "moveId": "kindle-heart"
+        },
+        {
+          "level": 42,
+          "moveId": "rushing-steps"
         },
         {
           "level": 45,
@@ -7187,28 +8759,40 @@
           "moveId": "opening-flick"
         },
         {
-          "level": 4,
-          "moveId": "pyre-talon"
+          "level": 1,
+          "moveId": "cinder-tap"
         },
         {
-          "level": 8,
-          "moveId": "flare-torrent"
+          "level": 12,
+          "moveId": "feather-jab"
         },
         {
           "level": 13,
           "moveId": "kindle-heart"
         },
         {
-          "level": 20,
-          "moveId": "cyclone-sweep"
-        },
-        {
           "level": 27,
           "moveId": "dustwing"
         },
         {
+          "level": 30,
+          "moveId": "pyre-talon"
+        },
+        {
+          "level": 30,
+          "moveId": "flare-torrent"
+        },
+        {
+          "level": 30,
+          "moveId": "cyclone-sweep"
+        },
+        {
           "level": 36,
           "moveId": "singe-mark"
+        },
+        {
+          "level": 44,
+          "moveId": "stormtalon"
         },
         {
           "level": 45,
@@ -7255,20 +8839,24 @@
           "moveId": "brace-up"
         },
         {
-          "level": 4,
-          "moveId": "volcanic-rend"
-        },
-        {
-          "level": 8,
-          "moveId": "sunforge-surge"
+          "level": 1,
+          "moveId": "cinder-tap"
         },
         {
           "level": 13,
           "moveId": "ash-veil"
         },
         {
+          "level": 13,
+          "moveId": "kindle-heart"
+        },
+        {
           "level": 20,
           "moveId": "furnace-claw"
+        },
+        {
+          "level": 25,
+          "moveId": "scorch-lunge"
         },
         {
           "level": 27,
@@ -7279,8 +8867,12 @@
           "moveId": "coalguard"
         },
         {
-          "level": 45,
+          "level": 38,
           "moveId": "volcanic-rend"
+        },
+        {
+          "level": 44,
+          "moveId": "sunforge-surge"
         }
       ],
       "art": {
@@ -7323,7 +8915,7 @@
           "moveId": "quickstep"
         },
         {
-          "level": 4,
+          "level": 1,
           "moveId": "cinder-tap"
         },
         {
@@ -7335,7 +8927,7 @@
           "moveId": "singe-mark"
         },
         {
-          "level": 20,
+          "level": 22,
           "moveId": "scorch-lunge"
         },
         {
@@ -7343,8 +8935,16 @@
           "moveId": "magma-whorl"
         },
         {
+          "level": 34,
+          "moveId": "pyre-talon"
+        },
+        {
           "level": 36,
           "moveId": "heat-haze"
+        },
+        {
+          "level": 44,
+          "moveId": "volcanic-rend"
         },
         {
           "level": 45,
@@ -7406,11 +9006,11 @@
           "moveId": "brace-up"
         },
         {
-          "level": 4,
+          "level": 1,
           "moveId": "tin-tap"
         },
         {
-          "level": 8,
+          "level": 9,
           "moveId": "shardbeam"
         },
         {
@@ -7418,12 +9018,16 @@
           "moveId": "steel-iron-guard"
         },
         {
-          "level": 20,
+          "level": 27,
+          "moveId": "mirror-shield"
+        },
+        {
+          "level": 30,
           "moveId": "obsidian-edge"
         },
         {
-          "level": 27,
-          "moveId": "mirror-shield"
+          "level": 30,
+          "moveId": "magnet-arc"
         },
         {
           "level": 36,
@@ -7432,6 +9036,10 @@
         {
           "level": 45,
           "moveId": "boulderfall"
+        },
+        {
+          "level": 52,
+          "moveId": "titan-pulse"
         }
       ],
       "art": {
@@ -7496,20 +9104,24 @@
           "moveId": "quickstep"
         },
         {
+          "level": 1,
+          "moveId": "dust-kick"
+        },
+        {
           "level": 4,
           "moveId": "burrow-jab"
         },
         {
-          "level": 8,
-          "moveId": "geode-burst"
+          "level": 12,
+          "moveId": "pebble-knock"
         },
         {
           "level": 13,
           "moveId": "clay-shot"
         },
         {
-          "level": 20,
-          "moveId": "boulderfall"
+          "level": 22,
+          "moveId": "geode-burst"
         },
         {
           "level": 27,
@@ -7518,6 +9130,14 @@
         {
           "level": 36,
           "moveId": "seismic-ridge"
+        },
+        {
+          "level": 38,
+          "moveId": "boulderfall"
+        },
+        {
+          "level": 42,
+          "moveId": "silt-wave"
         },
         {
           "level": 45,
@@ -7572,32 +9192,44 @@
           "moveId": "opening-flick"
         },
         {
-          "level": 4,
-          "moveId": "boulderfall"
+          "level": 1,
+          "moveId": "pebble-knock"
         },
         {
-          "level": 8,
-          "moveId": "continental-split"
+          "level": 12,
+          "moveId": "feather-jab"
         },
         {
           "level": 13,
           "moveId": "seismic-ridge"
         },
         {
-          "level": 20,
-          "moveId": "horizon-break"
-        },
-        {
           "level": 27,
           "moveId": "aerial-rhythm"
+        },
+        {
+          "level": 28,
+          "moveId": "cloudpiercer"
+        },
+        {
+          "level": 30,
+          "moveId": "obsidian-edge"
         },
         {
           "level": 36,
           "moveId": "stone-resolve"
         },
         {
-          "level": 45,
+          "level": 38,
+          "moveId": "boulderfall"
+        },
+        {
+          "level": 44,
           "moveId": "continental-split"
+        },
+        {
+          "level": 44,
+          "moveId": "horizon-break"
         }
       ],
       "art": {
@@ -7655,11 +9287,15 @@
           "moveId": "quickstep"
         },
         {
+          "level": 1,
+          "moveId": "dust-kick"
+        },
+        {
           "level": 4,
           "moveId": "burrow-jab"
         },
         {
-          "level": 8,
+          "level": 9,
           "moveId": "shardbeam"
         },
         {
@@ -7667,12 +9303,16 @@
           "moveId": "clay-shot"
         },
         {
-          "level": 20,
+          "level": 27,
+          "moveId": "dust-cloud"
+        },
+        {
+          "level": 30,
           "moveId": "obsidian-edge"
         },
         {
-          "level": 27,
-          "moveId": "dust-cloud"
+          "level": 30,
+          "moveId": "earthen-armor"
         },
         {
           "level": 36,
@@ -7681,6 +9321,10 @@
         {
           "level": 45,
           "moveId": "continental-split"
+        },
+        {
+          "level": 52,
+          "moveId": "landfall"
         }
       ],
       "art": {
@@ -7723,7 +9367,7 @@
           "moveId": "opening-flick"
         },
         {
-          "level": 4,
+          "level": 1,
           "moveId": "spark-nudge"
         },
         {
@@ -7735,7 +9379,11 @@
           "moveId": "nerve-jolt"
         },
         {
-          "level": 20,
+          "level": 13,
+          "moveId": "static-blur"
+        },
+        {
+          "level": 22,
           "moveId": "ion-rush"
         },
         {
@@ -7745,6 +9393,10 @@
         {
           "level": 36,
           "moveId": "storm-net"
+        },
+        {
+          "level": 37,
+          "moveId": "skywire-flash"
         },
         {
           "level": 45,
@@ -7792,12 +9444,20 @@
           "moveId": "brace-up"
         },
         {
-          "level": 4,
+          "level": 1,
+          "moveId": "spark-nudge"
+        },
+        {
+          "level": 9,
           "moveId": "arc-talon"
         },
         {
-          "level": 8,
+          "level": 9,
           "moveId": "voltstream"
+        },
+        {
+          "level": 12,
+          "moveId": "shade-scratch"
         },
         {
           "level": 13,
@@ -7812,8 +9472,16 @@
           "moveId": "long-shadow"
         },
         {
+          "level": 28,
+          "moveId": "plasma-needle"
+        },
+        {
           "level": 36,
           "moveId": "surge-cycle"
+        },
+        {
+          "level": 42,
+          "moveId": "void-lantern"
         },
         {
           "level": 45,
@@ -7868,19 +9536,23 @@
           "moveId": "quickstep"
         },
         {
-          "level": 4,
-          "moveId": "rivet-jab"
+          "level": 1,
+          "moveId": "spark-nudge"
         },
         {
-          "level": 8,
-          "moveId": "plasma-needle"
+          "level": 4,
+          "moveId": "rivet-jab"
         },
         {
           "level": 13,
           "moveId": "chrome-beam"
         },
         {
-          "level": 20,
+          "level": 22,
+          "moveId": "plasma-needle"
+        },
+        {
+          "level": 22,
           "moveId": "moonlit-echo"
         },
         {
@@ -7890,6 +9562,10 @@
         {
           "level": 36,
           "moveId": "coil-charge"
+        },
+        {
+          "level": 42,
+          "moveId": "steel-hammer"
         },
         {
           "level": 45,
@@ -7936,16 +9612,16 @@
           "moveId": "opening-flick"
         },
         {
-          "level": 4,
-          "moveId": "overcurrent"
-        },
-        {
-          "level": 8,
-          "moveId": "tempest-conduit"
+          "level": 1,
+          "moveId": "spark-nudge"
         },
         {
           "level": 13,
           "moveId": "coil-charge"
+        },
+        {
+          "level": 13,
+          "moveId": "circuit-flicker"
         },
         {
           "level": 20,
@@ -7960,7 +9636,19 @@
           "moveId": "nerve-jolt"
         },
         {
-          "level": 45,
+          "level": 37,
+          "moveId": "skywire-flash"
+        },
+        {
+          "level": 38,
+          "moveId": "overcurrent"
+        },
+        {
+          "level": 42,
+          "moveId": "last-stand"
+        },
+        {
+          "level": 44,
           "moveId": "tempest-conduit"
         }
       ],
@@ -8012,7 +9700,7 @@
           "moveId": "brace-up"
         },
         {
-          "level": 4,
+          "level": 1,
           "moveId": "frost-nip"
         },
         {
@@ -8020,20 +9708,32 @@
           "moveId": "snowmelt-ray"
         },
         {
+          "level": 12,
+          "moveId": "shade-scratch"
+        },
+        {
           "level": 13,
           "moveId": "hail-screen"
         },
         {
-          "level": 20,
-          "moveId": "shade-scratch"
+          "level": 25,
+          "moveId": "sleet-slash"
         },
         {
           "level": 27,
           "moveId": "dread-whisper"
         },
         {
+          "level": 28,
+          "moveId": "blackglass-beam"
+        },
+        {
           "level": 36,
           "moveId": "permafrost-skin"
+        },
+        {
+          "level": 42,
+          "moveId": "nocturne-rend"
         },
         {
           "level": 45,
@@ -8092,12 +9792,20 @@
           "moveId": "quickstep"
         },
         {
+          "level": 1,
+          "moveId": "frost-nip"
+        },
+        {
+          "level": 1,
+          "moveId": "brace-up"
+        },
+        {
           "level": 4,
           "moveId": "tail-flick"
         },
         {
           "level": 8,
-          "moveId": "glacier-lance"
+          "moveId": "snowmelt-ray"
         },
         {
           "level": 13,
@@ -8112,12 +9820,24 @@
           "moveId": "steady-rhythm"
         },
         {
+          "level": 30,
+          "moveId": "glacier-lance"
+        },
+        {
+          "level": 30,
+          "moveId": "resonant-call"
+        },
+        {
           "level": 36,
           "moveId": "whiteout"
         },
         {
           "level": 45,
           "moveId": "polar-crown"
+        },
+        {
+          "level": 52,
+          "moveId": "final-flourish"
         }
       ],
       "art": {
@@ -8169,32 +9889,52 @@
           "moveId": "measured-blow"
         },
         {
-          "level": 4,
-          "moveId": "sleet-slash"
+          "level": 1,
+          "moveId": "frost-nip"
+        },
+        {
+          "level": 1,
+          "moveId": "quickstep"
+        },
+        {
+          "level": 1,
+          "moveId": "brace-up"
         },
         {
           "level": 8,
-          "moveId": "prism-flurry"
+          "moveId": "snowmelt-ray"
         },
         {
           "level": 13,
           "moveId": "permafrost-skin"
         },
         {
-          "level": 20,
-          "moveId": "avalanche-rush"
+          "level": 22,
+          "moveId": "sleet-slash"
         },
         {
-          "level": 27,
-          "moveId": "polar-crown"
+          "level": 22,
+          "moveId": "prism-flurry"
+        },
+        {
+          "level": 30,
+          "moveId": "glacier-lance"
         },
         {
           "level": 36,
           "moveId": "winter-stillness"
         },
         {
-          "level": 45,
+          "level": 37,
+          "moveId": "frozen-arc"
+        },
+        {
+          "level": 38,
           "moveId": "avalanche-rush"
+        },
+        {
+          "level": 44,
+          "moveId": "polar-crown"
         }
       ],
       "art": {
@@ -8253,28 +9993,36 @@
           "moveId": "opening-flick"
         },
         {
-          "level": 4,
-          "moveId": "burrow-jab"
+          "level": 1,
+          "moveId": "frost-nip"
         },
         {
-          "level": 8,
-          "moveId": "frozen-arc"
+          "level": 4,
+          "moveId": "burrow-jab"
         },
         {
           "level": 13,
           "moveId": "clay-shot"
         },
         {
-          "level": 20,
-          "moveId": "frost-nip"
+          "level": 24,
+          "moveId": "dune-spear"
         },
         {
           "level": 27,
           "moveId": "dust-cloud"
         },
         {
+          "level": 30,
+          "moveId": "frozen-arc"
+        },
+        {
           "level": 36,
           "moveId": "cold-focus"
+        },
+        {
+          "level": 42,
+          "moveId": "silt-wave"
         },
         {
           "level": 45,
@@ -8327,12 +10075,16 @@
           "moveId": "brace-up"
         },
         {
-          "level": 4,
-          "moveId": "quick-nudge"
+          "level": 1,
+          "moveId": "frost-nip"
         },
         {
-          "level": 8,
-          "moveId": "polar-crown"
+          "level": 1,
+          "moveId": "opening-flick"
+        },
+        {
+          "level": 4,
+          "moveId": "quick-nudge"
         },
         {
           "level": 13,
@@ -8351,8 +10103,20 @@
           "moveId": "hail-screen"
         },
         {
+          "level": 44,
+          "moveId": "polar-crown"
+        },
+        {
           "level": 45,
           "moveId": "avalanche-rush"
+        },
+        {
+          "level": 45,
+          "moveId": "focus-stance"
+        },
+        {
+          "level": 52,
+          "moveId": "final-flourish"
         }
       ],
       "art": {
@@ -8411,12 +10175,16 @@
           "moveId": "quickstep"
         },
         {
-          "level": 4,
+          "level": 1,
           "moveId": "frost-nip"
         },
         {
           "level": 8,
           "moveId": "snowmelt-ray"
+        },
+        {
+          "level": 12,
+          "moveId": "leaf-nudge"
         },
         {
           "level": 13,
@@ -8431,8 +10199,16 @@
           "moveId": "frond-screen"
         },
         {
+          "level": 30,
+          "moveId": "icicle-rend"
+        },
+        {
           "level": 36,
           "moveId": "chillbind"
+        },
+        {
+          "level": 42,
+          "moveId": "canopy-ray"
         },
         {
           "level": 45,
@@ -8512,24 +10288,44 @@
           "moveId": "measured-blow"
         },
         {
+          "level": 1,
+          "moveId": "frost-nip"
+        },
+        {
+          "level": 1,
+          "moveId": "quickstep"
+        },
+        {
           "level": 4,
           "moveId": "tin-tap"
         },
         {
           "level": 8,
-          "moveId": "glacier-lance"
+          "moveId": "snowmelt-ray"
         },
         {
           "level": 13,
           "moveId": "steel-iron-guard"
         },
         {
-          "level": 20,
-          "moveId": "icicle-rend"
+          "level": 13,
+          "moveId": "cold-focus"
         },
         {
           "level": 27,
           "moveId": "mirror-shield"
+        },
+        {
+          "level": 30,
+          "moveId": "glacier-lance"
+        },
+        {
+          "level": 30,
+          "moveId": "icicle-rend"
+        },
+        {
+          "level": 30,
+          "moveId": "steel-hammer"
         },
         {
           "level": 36,
@@ -8538,6 +10334,10 @@
         {
           "level": 45,
           "moveId": "avalanche-rush"
+        },
+        {
+          "level": 48,
+          "moveId": "foundry-crash"
         }
       ],
       "art": {
@@ -8581,12 +10381,8 @@
           "moveId": "opening-flick"
         },
         {
-          "level": 4,
-          "moveId": "stormtalon"
-        },
-        {
-          "level": 8,
-          "moveId": "horizon-break"
+          "level": 1,
+          "moveId": "feather-jab"
         },
         {
           "level": 13,
@@ -8597,15 +10393,27 @@
           "moveId": "wingline-cut"
         },
         {
+          "level": 22,
+          "moveId": "tailwind-shroud"
+        },
+        {
           "level": 27,
           "moveId": "zephyr-needle"
+        },
+        {
+          "level": 34,
+          "moveId": "raptor-dive"
         },
         {
           "level": 36,
           "moveId": "crosswind"
         },
         {
-          "level": 45,
+          "level": 38,
+          "moveId": "stormtalon"
+        },
+        {
+          "level": 44,
           "moveId": "horizon-break"
         }
       ],
@@ -8663,8 +10471,12 @@
           "moveId": "brace-up"
         },
         {
-          "level": 4,
+          "level": 1,
           "moveId": "feather-jab"
+        },
+        {
+          "level": 1,
+          "moveId": "opening-flick"
         },
         {
           "level": 8,
@@ -8675,7 +10487,19 @@
           "moveId": "tailwind-shroud"
         },
         {
-          "level": 20,
+          "level": 13,
+          "moveId": "updraft-poise"
+        },
+        {
+          "level": 13,
+          "moveId": "dustwing"
+        },
+        {
+          "level": 13,
+          "moveId": "airlock-gust"
+        },
+        {
+          "level": 22,
           "moveId": "skyhook"
         },
         {
@@ -8740,12 +10564,20 @@
           "moveId": "quickstep"
         },
         {
-          "level": 4,
+          "level": 1,
+          "moveId": "feather-jab"
+        },
+        {
+          "level": 9,
           "moveId": "wingline-cut"
         },
         {
-          "level": 8,
+          "level": 9,
           "moveId": "zephyr-needle"
+        },
+        {
+          "level": 12,
+          "moveId": "ripple-jab"
         },
         {
           "level": 13,
@@ -8760,8 +10592,16 @@
           "moveId": "riverstep"
         },
         {
+          "level": 28,
+          "moveId": "cloudpiercer"
+        },
+        {
           "level": 36,
           "moveId": "updraft-poise"
+        },
+        {
+          "level": 42,
+          "moveId": "breaker-fang"
         },
         {
           "level": 45,
@@ -8826,32 +10666,52 @@
           "moveId": "measured-blow"
         },
         {
-          "level": 4,
-          "moveId": "skyhook"
+          "level": 1,
+          "moveId": "feather-jab"
         },
         {
-          "level": 8,
-          "moveId": "cloudpiercer"
+          "level": 1,
+          "moveId": "quickstep"
+        },
+        {
+          "level": 9,
+          "moveId": "wingline-cut"
+        },
+        {
+          "level": 9,
+          "moveId": "zephyr-needle"
         },
         {
           "level": 13,
           "moveId": "aerial-rhythm"
         },
         {
-          "level": 20,
-          "moveId": "stormtalon"
+          "level": 13,
+          "moveId": "gale-whisper"
         },
         {
-          "level": 27,
-          "moveId": "horizon-break"
+          "level": 13,
+          "moveId": "crosswind"
+        },
+        {
+          "level": 22,
+          "moveId": "skyhook"
+        },
+        {
+          "level": 22,
+          "moveId": "cloudpiercer"
         },
         {
           "level": 36,
           "moveId": "dustwing"
         },
         {
-          "level": 45,
+          "level": 38,
           "moveId": "stormtalon"
+        },
+        {
+          "level": 44,
+          "moveId": "horizon-break"
         }
       ],
       "art": {
@@ -8896,32 +10756,48 @@
           "moveId": "opening-flick"
         },
         {
+          "level": 1,
+          "moveId": "quick-nudge"
+        },
+        {
           "level": 4,
           "moveId": "tail-flick"
         },
         {
-          "level": 8,
-          "moveId": "cloudpiercer"
+          "level": 12,
+          "moveId": "feather-jab"
         },
         {
           "level": 13,
           "moveId": "paw-tap"
         },
         {
-          "level": 20,
-          "moveId": "stormtalon"
+          "level": 22,
+          "moveId": "cloudpiercer"
         },
         {
           "level": 27,
           "moveId": "steady-rhythm"
         },
         {
+          "level": 30,
+          "moveId": "heavy-tackle"
+        },
+        {
           "level": 36,
           "moveId": "updraft-poise"
         },
         {
+          "level": 38,
+          "moveId": "stormtalon"
+        },
+        {
           "level": 45,
           "moveId": "horizon-break"
+        },
+        {
+          "level": 52,
+          "moveId": "final-flourish"
         }
       ],
       "art": {
@@ -8965,24 +10841,32 @@
           "moveId": "brace-up"
         },
         {
-          "level": 4,
-          "moveId": "soulhook"
+          "level": 1,
+          "moveId": "specter-tap"
         },
         {
-          "level": 8,
-          "moveId": "hollow-star"
+          "level": 12,
+          "moveId": "mind-tap"
         },
         {
           "level": 13,
           "moveId": "fading-curtain"
         },
         {
-          "level": 20,
-          "moveId": "mindscythe"
-        },
-        {
           "level": 27,
           "moveId": "confound"
+        },
+        {
+          "level": 30,
+          "moveId": "soulhook"
+        },
+        {
+          "level": 30,
+          "moveId": "hollow-star"
+        },
+        {
+          "level": 30,
+          "moveId": "mindscythe"
         },
         {
           "level": 36,
@@ -8991,6 +10875,10 @@
         {
           "level": 45,
           "moveId": "grim-reprise"
+        },
+        {
+          "level": 48,
+          "moveId": "infinite-focus"
         }
       ],
       "art": {
@@ -9045,20 +10933,28 @@
           "moveId": "quickstep"
         },
         {
-          "level": 4,
-          "moveId": "grim-reprise"
+          "level": 1,
+          "moveId": "specter-tap"
         },
         {
-          "level": 8,
-          "moveId": "beyondlight"
+          "level": 1,
+          "moveId": "brace-up"
+        },
+        {
+          "level": 12,
+          "moveId": "training-jab"
         },
         {
           "level": 13,
           "moveId": "haunt-mark"
         },
         {
-          "level": 20,
-          "moveId": "victory-burst"
+          "level": 25,
+          "moveId": "veil-ripper"
+        },
+        {
+          "level": 25,
+          "moveId": "spiral-elbow"
         },
         {
           "level": 27,
@@ -9069,8 +10965,16 @@
           "moveId": "haunted-ground"
         },
         {
-          "level": 45,
+          "level": 38,
+          "moveId": "grim-reprise"
+        },
+        {
+          "level": 44,
           "moveId": "beyondlight"
+        },
+        {
+          "level": 44,
+          "moveId": "victory-burst"
         }
       ],
       "art": {
@@ -9128,8 +11032,16 @@
           "moveId": "measured-blow"
         },
         {
-          "level": 4,
+          "level": 1,
           "moveId": "specter-tap"
+        },
+        {
+          "level": 1,
+          "moveId": "quickstep"
+        },
+        {
+          "level": 1,
+          "moveId": "brace-up"
         },
         {
           "level": 8,
@@ -9140,12 +11052,20 @@
           "moveId": "graveglass-ward"
         },
         {
-          "level": 20,
+          "level": 13,
+          "moveId": "haunt-mark"
+        },
+        {
+          "level": 22,
           "moveId": "veil-ripper"
         },
         {
           "level": 27,
           "moveId": "moonlit-echo"
+        },
+        {
+          "level": 31,
+          "moveId": "haunted-ground"
         },
         {
           "level": 36,
@@ -9204,11 +11124,15 @@
           "moveId": "opening-flick"
         },
         {
-          "level": 4,
+          "level": 1,
+          "moveId": "specter-tap"
+        },
+        {
+          "level": 9,
           "moveId": "phantom-clasp"
         },
         {
-          "level": 8,
+          "level": 9,
           "moveId": "ectoshard"
         },
         {
@@ -9216,11 +11140,15 @@
           "moveId": "haunted-ground"
         },
         {
-          "level": 20,
+          "level": 28,
+          "moveId": "moonlit-echo"
+        },
+        {
+          "level": 30,
           "moveId": "soulhook"
         },
         {
-          "level": 27,
+          "level": 30,
           "moveId": "hollow-star"
         },
         {
@@ -9277,32 +11205,56 @@
           "moveId": "brace-up"
         },
         {
-          "level": 4,
-          "moveId": "veil-ripper"
+          "level": 1,
+          "moveId": "specter-tap"
         },
         {
-          "level": 8,
-          "moveId": "moonlit-echo"
+          "level": 1,
+          "moveId": "opening-flick"
+        },
+        {
+          "level": 9,
+          "moveId": "phantom-clasp"
+        },
+        {
+          "level": 9,
+          "moveId": "ectoshard"
         },
         {
           "level": 13,
           "moveId": "afterimage-waltz"
         },
         {
-          "level": 20,
-          "moveId": "grim-reprise"
+          "level": 13,
+          "moveId": "haunted-ground"
         },
         {
-          "level": 27,
-          "moveId": "beyondlight"
+          "level": 19,
+          "moveId": "haunt-mark"
+        },
+        {
+          "level": 22,
+          "moveId": "veil-ripper"
+        },
+        {
+          "level": 22,
+          "moveId": "moonlit-echo"
         },
         {
           "level": 36,
           "moveId": "fading-curtain"
         },
         {
-          "level": 45,
+          "level": 37,
+          "moveId": "hollow-star"
+        },
+        {
+          "level": 38,
           "moveId": "grim-reprise"
+        },
+        {
+          "level": 44,
+          "moveId": "beyondlight"
         }
       ],
       "art": {
@@ -9353,11 +11305,15 @@
           "moveId": "brace-up"
         },
         {
-          "level": 4,
+          "level": 1,
+          "moveId": "specter-tap"
+        },
+        {
+          "level": 9,
           "moveId": "phantom-clasp"
         },
         {
-          "level": 8,
+          "level": 9,
           "moveId": "ectoshard"
         },
         {
@@ -9365,11 +11321,15 @@
           "moveId": "graveglass-ward"
         },
         {
-          "level": 20,
+          "level": 13,
+          "moveId": "spirit-focus"
+        },
+        {
+          "level": 30,
           "moveId": "soulhook"
         },
         {
-          "level": 27,
+          "level": 30,
           "moveId": "hollow-star"
         },
         {
@@ -9429,19 +11389,27 @@
           "moveId": "quickstep"
         },
         {
-          "level": 4,
-          "moveId": "veil-ripper"
+          "level": 1,
+          "moveId": "specter-tap"
         },
         {
-          "level": 8,
-          "moveId": "moonlit-echo"
+          "level": 12,
+          "moveId": "shade-scratch"
         },
         {
           "level": 13,
           "moveId": "haunted-ground"
         },
         {
-          "level": 20,
+          "level": 22,
+          "moveId": "veil-ripper"
+        },
+        {
+          "level": 22,
+          "moveId": "moonlit-echo"
+        },
+        {
+          "level": 22,
           "moveId": "blackglass-beam"
         },
         {
@@ -9451,6 +11419,10 @@
         {
           "level": 36,
           "moveId": "spirit-focus"
+        },
+        {
+          "level": 42,
+          "moveId": "void-lantern"
         },
         {
           "level": 45,
@@ -9497,16 +11469,20 @@
           "moveId": "opening-flick"
         },
         {
-          "level": 4,
-          "moveId": "grim-reprise"
-        },
-        {
-          "level": 8,
-          "moveId": "beyondlight"
+          "level": 1,
+          "moveId": "specter-tap"
         },
         {
           "level": 13,
           "moveId": "spirit-focus"
+        },
+        {
+          "level": 13,
+          "moveId": "fading-curtain"
+        },
+        {
+          "level": 13,
+          "moveId": "wisp-murmur"
         },
         {
           "level": 20,
@@ -9521,7 +11497,11 @@
           "moveId": "haunt-mark"
         },
         {
-          "level": 45,
+          "level": 38,
+          "moveId": "grim-reprise"
+        },
+        {
+          "level": 44,
           "moveId": "beyondlight"
         }
       ],
@@ -9566,12 +11546,20 @@
           "moveId": "brace-up"
         },
         {
-          "level": 4,
+          "level": 1,
+          "moveId": "training-jab"
+        },
+        {
+          "level": 9,
           "moveId": "breaker-kick"
         },
         {
-          "level": 8,
+          "level": 9,
           "moveId": "force-palm"
+        },
+        {
+          "level": 12,
+          "moveId": "ripple-jab"
         },
         {
           "level": 13,
@@ -9586,12 +11574,20 @@
           "moveId": "drench-mark"
         },
         {
+          "level": 30,
+          "moveId": "comet-uppercut"
+        },
+        {
           "level": 36,
           "moveId": "iron-guard"
         },
         {
           "level": 45,
           "moveId": "final-roundhouse"
+        },
+        {
+          "level": 48,
+          "moveId": "moonwell-deluge"
         }
       ],
       "art": {
@@ -9653,19 +11649,39 @@
           "moveId": "quickstep"
         },
         {
-          "level": 4,
-          "moveId": "spiral-elbow"
+          "level": 1,
+          "moveId": "training-jab"
         },
         {
-          "level": 8,
-          "moveId": "kinetic-wave"
+          "level": 1,
+          "moveId": "brace-up"
+        },
+        {
+          "level": 9,
+          "moveId": "breaker-kick"
+        },
+        {
+          "level": 9,
+          "moveId": "force-palm"
+        },
+        {
+          "level": 12,
+          "moveId": "cinder-tap"
         },
         {
           "level": 13,
           "moveId": "pressure-lock"
         },
         {
-          "level": 20,
+          "level": 22,
+          "moveId": "spiral-elbow"
+        },
+        {
+          "level": 22,
+          "moveId": "kinetic-wave"
+        },
+        {
+          "level": 22,
           "moveId": "magma-whorl"
         },
         {
@@ -9675,6 +11691,10 @@
         {
           "level": 36,
           "moveId": "challenge-ring"
+        },
+        {
+          "level": 42,
+          "moveId": "pyre-talon"
         },
         {
           "level": 45,
@@ -9734,20 +11754,44 @@
           "moveId": "measured-blow"
         },
         {
+          "level": 1,
+          "moveId": "training-jab"
+        },
+        {
+          "level": 1,
+          "moveId": "quickstep"
+        },
+        {
+          "level": 1,
+          "moveId": "brace-up"
+        },
+        {
           "level": 4,
           "moveId": "quick-nudge"
         },
         {
-          "level": 8,
-          "moveId": "focused-impact"
+          "level": 9,
+          "moveId": "breaker-kick"
+        },
+        {
+          "level": 9,
+          "moveId": "force-palm"
         },
         {
           "level": 13,
           "moveId": "calm-posture"
         },
         {
-          "level": 20,
-          "moveId": "training-jab"
+          "level": 13,
+          "moveId": "pressure-lock"
+        },
+        {
+          "level": 22,
+          "moveId": "spiral-elbow"
+        },
+        {
+          "level": 22,
+          "moveId": "kinetic-wave"
         },
         {
           "level": 27,
@@ -9758,8 +11802,16 @@
           "moveId": "second-wind"
         },
         {
+          "level": 44,
+          "moveId": "focused-impact"
+        },
+        {
           "level": 45,
           "moveId": "final-roundhouse"
+        },
+        {
+          "level": 52,
+          "moveId": "final-flourish"
         }
       ],
       "art": {
@@ -9810,16 +11862,16 @@
           "moveId": "opening-flick"
         },
         {
-          "level": 4,
-          "moveId": "final-roundhouse"
-        },
-        {
-          "level": 8,
-          "moveId": "victory-burst"
+          "level": 1,
+          "moveId": "training-jab"
         },
         {
           "level": 13,
           "moveId": "challenge-ring"
+        },
+        {
+          "level": 19,
+          "moveId": "pressure-lock"
         },
         {
           "level": 20,
@@ -9834,7 +11886,15 @@
           "moveId": "battle-breath"
         },
         {
-          "level": 45,
+          "level": 38,
+          "moveId": "final-roundhouse"
+        },
+        {
+          "level": 40,
+          "moveId": "second-wind"
+        },
+        {
+          "level": 44,
           "moveId": "victory-burst"
         }
       ],
@@ -9905,6 +11965,14 @@
           "moveId": "brace-up"
         },
         {
+          "level": 1,
+          "moveId": "training-jab"
+        },
+        {
+          "level": 1,
+          "moveId": "opening-flick"
+        },
+        {
           "level": 4,
           "moveId": "dust-kick"
         },
@@ -9917,7 +11985,11 @@
           "moveId": "sand-veil"
         },
         {
-          "level": 20,
+          "level": 13,
+          "moveId": "challenge-ring"
+        },
+        {
+          "level": 22,
           "moveId": "spiral-elbow"
         },
         {
@@ -9927,6 +11999,10 @@
         {
           "level": 36,
           "moveId": "feint-stare"
+        },
+        {
+          "level": 42,
+          "moveId": "silt-wave"
         },
         {
           "level": 45,
@@ -9982,12 +12058,20 @@
           "moveId": "quickstep"
         },
         {
-          "level": 4,
+          "level": 1,
+          "moveId": "training-jab"
+        },
+        {
+          "level": 9,
           "moveId": "breaker-kick"
         },
         {
-          "level": 8,
+          "level": 9,
           "moveId": "force-palm"
+        },
+        {
+          "level": 12,
+          "moveId": "feather-jab"
         },
         {
           "level": 13,
@@ -10002,8 +12086,16 @@
           "moveId": "dustwing"
         },
         {
+          "level": 28,
+          "moveId": "kinetic-wave"
+        },
+        {
           "level": 36,
           "moveId": "pressure-lock"
+        },
+        {
+          "level": 42,
+          "moveId": "cyclone-sweep"
         },
         {
           "level": 45,
@@ -10068,32 +12160,56 @@
           "moveId": "measured-blow"
         },
         {
-          "level": 4,
-          "moveId": "spiral-elbow"
+          "level": 1,
+          "moveId": "training-jab"
         },
         {
-          "level": 8,
-          "moveId": "kinetic-wave"
+          "level": 1,
+          "moveId": "quickstep"
+        },
+        {
+          "level": 9,
+          "moveId": "breaker-kick"
+        },
+        {
+          "level": 9,
+          "moveId": "force-palm"
         },
         {
           "level": 13,
           "moveId": "feint-stare"
         },
         {
-          "level": 20,
-          "moveId": "final-roundhouse"
+          "level": 13,
+          "moveId": "battle-breath"
         },
         {
-          "level": 27,
-          "moveId": "victory-burst"
+          "level": 22,
+          "moveId": "spiral-elbow"
+        },
+        {
+          "level": 22,
+          "moveId": "kinetic-wave"
+        },
+        {
+          "level": 34,
+          "moveId": "comet-uppercut"
         },
         {
           "level": 36,
           "moveId": "iron-guard"
         },
         {
-          "level": 45,
+          "level": 38,
           "moveId": "final-roundhouse"
+        },
+        {
+          "level": 44,
+          "moveId": "victory-burst"
+        },
+        {
+          "level": 44,
+          "moveId": "focused-impact"
         }
       ],
       "art": {
@@ -10144,16 +12260,24 @@
           "moveId": "brace-up"
         },
         {
-          "level": 4,
-          "moveId": "final-roundhouse"
-        },
-        {
-          "level": 8,
-          "moveId": "victory-burst"
+          "level": 1,
+          "moveId": "training-jab"
         },
         {
           "level": 13,
           "moveId": "iron-guard"
+        },
+        {
+          "level": 13,
+          "moveId": "battle-breath"
+        },
+        {
+          "level": 13,
+          "moveId": "spirit-thrust"
+        },
+        {
+          "level": 16,
+          "moveId": "roundhouse-sweep"
         },
         {
           "level": 20,
@@ -10168,8 +12292,12 @@
           "moveId": "second-wind"
         },
         {
-          "level": 45,
+          "level": 38,
           "moveId": "final-roundhouse"
+        },
+        {
+          "level": 44,
+          "moveId": "victory-burst"
         }
       ],
       "art": {
@@ -10241,32 +12369,44 @@
           "moveId": "measured-blow"
         },
         {
-          "level": 4,
-          "moveId": "tin-tap"
+          "level": 1,
+          "moveId": "pebble-knock"
         },
         {
-          "level": 8,
-          "moveId": "geode-burst"
+          "level": 4,
+          "moveId": "tin-tap"
         },
         {
           "level": 13,
           "moveId": "steel-iron-guard"
         },
         {
-          "level": 20,
-          "moveId": "boulderfall"
+          "level": 22,
+          "moveId": "geode-burst"
         },
         {
           "level": 27,
           "moveId": "mirror-shield"
         },
         {
+          "level": 30,
+          "moveId": "magnet-arc"
+        },
+        {
           "level": 36,
           "moveId": "bedrock-brace"
         },
         {
-          "level": 45,
+          "level": 38,
           "moveId": "boulderfall"
+        },
+        {
+          "level": 42,
+          "moveId": "obsidian-edge"
+        },
+        {
+          "level": 48,
+          "moveId": "foundry-crash"
         }
       ],
       "art": {
@@ -10309,24 +12449,36 @@
           "moveId": "measured-blow"
         },
         {
-          "level": 4,
-          "moveId": "thunderhook"
-        },
-        {
-          "level": 8,
-          "moveId": "skywire-flash"
+          "level": 1,
+          "moveId": "spark-nudge"
         },
         {
           "level": 13,
           "moveId": "surge-cycle"
         },
         {
-          "level": 20,
-          "moveId": "spark-nudge"
-        },
-        {
           "level": 27,
           "moveId": "circuit-flicker"
+        },
+        {
+          "level": 28,
+          "moveId": "plasma-needle"
+        },
+        {
+          "level": 30,
+          "moveId": "thunderhook"
+        },
+        {
+          "level": 30,
+          "moveId": "skywire-flash"
+        },
+        {
+          "level": 31,
+          "moveId": "storm-net"
+        },
+        {
+          "level": 35,
+          "moveId": "second-breath"
         },
         {
           "level": 36,
@@ -10378,19 +12530,27 @@
           "moveId": "opening-flick"
         },
         {
-          "level": 4,
-          "moveId": "sleet-slash"
+          "level": 1,
+          "moveId": "frost-nip"
         },
         {
-          "level": 8,
-          "moveId": "prism-flurry"
+          "level": 12,
+          "moveId": "cinder-tap"
         },
         {
           "level": 13,
           "moveId": "chillbind"
         },
         {
-          "level": 20,
+          "level": 22,
+          "moveId": "sleet-slash"
+        },
+        {
+          "level": 22,
+          "moveId": "prism-flurry"
+        },
+        {
+          "level": 22,
           "moveId": "magma-whorl"
         },
         {
@@ -10404,6 +12564,10 @@
         {
           "level": 45,
           "moveId": "polar-crown"
+        },
+        {
+          "level": 48,
+          "moveId": "sunforge-surge"
         }
       ],
       "art": {
@@ -10468,28 +12632,40 @@
           "moveId": "opening-flick"
         },
         {
-          "level": 4,
-          "moveId": "raptor-dive"
+          "level": 1,
+          "moveId": "feather-jab"
         },
         {
-          "level": 8,
-          "moveId": "cyclone-sweep"
+          "level": 12,
+          "moveId": "pebble-knock"
         },
         {
           "level": 13,
           "moveId": "updraft-poise"
         },
         {
-          "level": 20,
-          "moveId": "crystal-fault"
-        },
-        {
           "level": 27,
           "moveId": "grit-cloud"
         },
         {
+          "level": 30,
+          "moveId": "raptor-dive"
+        },
+        {
+          "level": 30,
+          "moveId": "cyclone-sweep"
+        },
+        {
+          "level": 30,
+          "moveId": "crystal-fault"
+        },
+        {
           "level": 36,
           "moveId": "airlock-gust"
+        },
+        {
+          "level": 42,
+          "moveId": "obsidian-edge"
         },
         {
           "level": 45,
@@ -10544,19 +12720,27 @@
           "moveId": "measured-blow"
         },
         {
-          "level": 4,
-          "moveId": "scorch-lunge"
+          "level": 1,
+          "moveId": "cinder-tap"
         },
         {
-          "level": 8,
-          "moveId": "magma-whorl"
+          "level": 12,
+          "moveId": "frost-nip"
         },
         {
           "level": 13,
           "moveId": "wildfire-rhythm"
         },
         {
-          "level": 20,
+          "level": 22,
+          "moveId": "scorch-lunge"
+        },
+        {
+          "level": 22,
+          "moveId": "magma-whorl"
+        },
+        {
+          "level": 22,
           "moveId": "sleet-slash"
         },
         {
@@ -10566,6 +12750,10 @@
         {
           "level": 36,
           "moveId": "ash-veil"
+        },
+        {
+          "level": 44,
+          "moveId": "avalanche-rush"
         },
         {
           "level": 45,
@@ -10641,28 +12829,40 @@
           "moveId": "measured-blow"
         },
         {
-          "level": 4,
+          "level": 1,
           "moveId": "dust-kick"
         },
         {
-          "level": 8,
-          "moveId": "crystal-fault"
+          "level": 12,
+          "moveId": "pebble-knock"
         },
         {
           "level": 13,
           "moveId": "sand-veil"
         },
         {
-          "level": 20,
-          "moveId": "pebble-knock"
+          "level": 22,
+          "moveId": "bedrock-brace"
         },
         {
           "level": 27,
           "moveId": "dune-spear"
         },
         {
+          "level": 30,
+          "moveId": "crystal-fault"
+        },
+        {
           "level": 36,
           "moveId": "mountain-stance"
+        },
+        {
+          "level": 42,
+          "moveId": "gravel-crush"
+        },
+        {
+          "level": 42,
+          "moveId": "terra-ward"
         },
         {
           "level": 45,
@@ -10709,12 +12909,8 @@
           "moveId": "measured-blow"
         },
         {
-          "level": 4,
-          "moveId": "overcurrent"
-        },
-        {
-          "level": 8,
-          "moveId": "tempest-conduit"
+          "level": 1,
+          "moveId": "spark-nudge"
         },
         {
           "level": 13,
@@ -10729,12 +12925,24 @@
           "moveId": "voltstream"
         },
         {
+          "level": 28,
+          "moveId": "plasma-needle"
+        },
+        {
+          "level": 34,
+          "moveId": "thunderhook"
+        },
+        {
           "level": 36,
           "moveId": "grounding-field"
         },
         {
-          "level": 45,
+          "level": 38,
           "moveId": "overcurrent"
+        },
+        {
+          "level": 44,
+          "moveId": "tempest-conduit"
         }
       ],
       "art": {
@@ -10784,32 +12992,40 @@
           "moveId": "measured-blow"
         },
         {
-          "level": 4,
-          "moveId": "eclipse-slice"
-        },
-        {
-          "level": 8,
-          "moveId": "blackglass-beam"
+          "level": 1,
+          "moveId": "shade-scratch"
         },
         {
           "level": 13,
           "moveId": "blindfold-mist"
         },
         {
-          "level": 20,
-          "moveId": "abyssal-hook"
+          "level": 13,
+          "moveId": "umbral-talon"
         },
         {
-          "level": 27,
-          "moveId": "midnight-bloom"
+          "level": 22,
+          "moveId": "eclipse-slice"
+        },
+        {
+          "level": 22,
+          "moveId": "blackglass-beam"
+        },
+        {
+          "level": 34,
+          "moveId": "nocturne-rend"
         },
         {
           "level": 36,
           "moveId": "nightmantle"
         },
         {
-          "level": 45,
+          "level": 38,
           "moveId": "abyssal-hook"
+        },
+        {
+          "level": 44,
+          "moveId": "midnight-bloom"
         }
       ],
       "art": {
@@ -10860,11 +13076,11 @@
           "moveId": "measured-blow"
         },
         {
-          "level": 4,
+          "level": 1,
           "moveId": "quick-nudge"
         },
         {
-          "level": 8,
+          "level": 9,
           "moveId": "force-palm"
         },
         {
@@ -10873,11 +13089,15 @@
         },
         {
           "level": 20,
-          "moveId": "comet-uppercut"
+          "moveId": "sidestep"
         },
         {
           "level": 27,
           "moveId": "wide-swipe"
+        },
+        {
+          "level": 30,
+          "moveId": "comet-uppercut"
         },
         {
           "level": 30,
@@ -10890,6 +13110,10 @@
         {
           "level": 45,
           "moveId": "final-roundhouse"
+        },
+        {
+          "level": 52,
+          "moveId": "final-flourish"
         }
       ],
       "art": {
@@ -10933,32 +13157,88 @@
           "moveId": "measured-blow"
         },
         {
+          "level": 1,
+          "moveId": "paw-swat"
+        },
+        {
           "level": 4,
           "moveId": "alpha-maul"
         },
         {
-          "level": 8,
-          "moveId": "savage-dominion"
+          "level": 4,
+          "moveId": "howl-burst"
+        },
+        {
+          "level": 7,
+          "moveId": "pack-resolve"
+        },
+        {
+          "level": 12,
+          "moveId": "shade-scratch"
         },
         {
           "level": 13,
           "moveId": "predator-stare"
         },
         {
-          "level": 20,
-          "moveId": "abyssal-hook"
+          "level": 13,
+          "moveId": "rending-pounce"
+        },
+        {
+          "level": 16,
+          "moveId": "primal-yowl"
+        },
+        {
+          "level": 19,
+          "moveId": "territory-mark"
+        },
+        {
+          "level": 25,
+          "moveId": "razor-stampede"
         },
         {
           "level": 27,
           "moveId": "dread-whisper"
         },
         {
+          "level": 28,
+          "moveId": "hunters-call"
+        },
+        {
+          "level": 28,
+          "moveId": "blackglass-beam"
+        },
+        {
+          "level": 31,
+          "moveId": "wildground"
+        },
+        {
+          "level": 34,
+          "moveId": "feral-tusk"
+        },
+        {
           "level": 36,
           "moveId": "hideguard"
         },
         {
-          "level": 45,
-          "moveId": "alpha-maul"
+          "level": 37,
+          "moveId": "predators-roar"
+        },
+        {
+          "level": 38,
+          "moveId": "abyssal-hook"
+        },
+        {
+          "level": 40,
+          "moveId": "instinct-dance"
+        },
+        {
+          "level": 44,
+          "moveId": "savage-dominion"
+        },
+        {
+          "level": 48,
+          "moveId": "midnight-bloom"
         }
       ],
       "art": {
@@ -11010,7 +13290,7 @@
           "moveId": "brace-up"
         },
         {
-          "level": 4,
+          "level": 1,
           "moveId": "leaf-nudge"
         },
         {
@@ -11018,16 +13298,24 @@
           "moveId": "pollen-stitch"
         },
         {
+          "level": 12,
+          "moveId": "shade-scratch"
+        },
+        {
           "level": 13,
           "moveId": "rootbound-tempo"
         },
         {
-          "level": 20,
-          "moveId": "shade-scratch"
+          "level": 25,
+          "moveId": "thornpath"
         },
         {
           "level": 27,
           "moveId": "quiet-resolve"
+        },
+        {
+          "level": 30,
+          "moveId": "nocturne-rend"
         },
         {
           "level": 36,
@@ -11036,6 +13324,10 @@
         {
           "level": 45,
           "moveId": "ironwood-crash"
+        },
+        {
+          "level": 48,
+          "moveId": "midnight-bloom"
         }
       ],
       "art": {
@@ -11090,11 +13382,23 @@
           "moveId": "quickstep"
         },
         {
-          "level": 4,
-          "moveId": "briar-swipe"
+          "level": 1,
+          "moveId": "leaf-nudge"
+        },
+        {
+          "level": 1,
+          "moveId": "brace-up"
         },
         {
           "level": 8,
+          "moveId": "pollen-stitch"
+        },
+        {
+          "level": 9,
+          "moveId": "briar-swipe"
+        },
+        {
+          "level": 9,
           "moveId": "clover-gust"
         },
         {
@@ -11102,11 +13406,15 @@
           "moveId": "green-vigor"
         },
         {
-          "level": 20,
+          "level": 13,
+          "moveId": "rootbound-tempo"
+        },
+        {
+          "level": 30,
           "moveId": "vine-scythe"
         },
         {
-          "level": 27,
+          "level": 30,
           "moveId": "canopy-ray"
         },
         {
@@ -11159,16 +13467,16 @@
           "moveId": "brace-up"
         },
         {
-          "level": 4,
-          "moveId": "abyss-break"
-        },
-        {
-          "level": 8,
-          "moveId": "moonwell-deluge"
+          "level": 1,
+          "moveId": "ripple-jab"
         },
         {
           "level": 13,
           "moveId": "riverstep"
+        },
+        {
+          "level": 13,
+          "moveId": "brook-dart"
         },
         {
           "level": 20,
@@ -11179,12 +13487,20 @@
           "moveId": "foam-burst"
         },
         {
+          "level": 28,
+          "moveId": "rainneedle"
+        },
+        {
           "level": 36,
           "moveId": "mist-curtain"
         },
         {
-          "level": 45,
+          "level": 38,
           "moveId": "abyss-break"
+        },
+        {
+          "level": 44,
+          "moveId": "moonwell-deluge"
         }
       ],
       "art": {
@@ -11228,12 +13544,16 @@
           "moveId": "quickstep"
         },
         {
-          "level": 4,
+          "level": 1,
           "moveId": "ripple-jab"
         },
         {
           "level": 8,
           "moveId": "brook-dart"
+        },
+        {
+          "level": 12,
+          "moveId": "spark-nudge"
         },
         {
           "level": 13,
@@ -11248,8 +13568,16 @@
           "moveId": "static-blur"
         },
         {
+          "level": 30,
+          "moveId": "breaker-fang"
+        },
+        {
           "level": 36,
           "moveId": "drench-mark"
+        },
+        {
+          "level": 44,
+          "moveId": "stormbolt"
         },
         {
           "level": 45,
@@ -11296,31 +13624,43 @@
           "moveId": "opening-flick"
         },
         {
-          "level": 4,
-          "moveId": "undertow-grip"
-        },
-        {
-          "level": 8,
-          "moveId": "rainneedle"
+          "level": 1,
+          "moveId": "ripple-jab"
         },
         {
           "level": 13,
           "moveId": "drench-mark"
         },
         {
-          "level": 20,
-          "moveId": "abyss-break"
+          "level": 13,
+          "moveId": "current-lash"
         },
         {
-          "level": 27,
-          "moveId": "moonwell-deluge"
+          "level": 18,
+          "moveId": "clean-slate"
+        },
+        {
+          "level": 22,
+          "moveId": "undertow-grip"
+        },
+        {
+          "level": 22,
+          "moveId": "rainneedle"
+        },
+        {
+          "level": 22,
+          "moveId": "reef-shell"
         },
         {
           "level": 36,
           "moveId": "floodplain"
         },
         {
-          "level": 45,
+          "level": 38,
+          "moveId": "abyss-break"
+        },
+        {
+          "level": 44,
           "moveId": "moonwell-deluge"
         }
       ],
@@ -11371,24 +13711,36 @@
           "moveId": "brace-up"
         },
         {
-          "level": 4,
-          "moveId": "breaker-fang"
+          "level": 1,
+          "moveId": "ripple-jab"
         },
         {
-          "level": 8,
-          "moveId": "tidewell"
+          "level": 11,
+          "moveId": "echo-strike"
         },
         {
           "level": 13,
           "moveId": "reef-shell"
         },
         {
-          "level": 20,
-          "moveId": "ripple-jab"
+          "level": 25,
+          "moveId": "undertow-grip"
         },
         {
           "level": 27,
           "moveId": "brook-dart"
+        },
+        {
+          "level": 28,
+          "moveId": "rainneedle"
+        },
+        {
+          "level": 30,
+          "moveId": "breaker-fang"
+        },
+        {
+          "level": 34,
+          "moveId": "tidewell"
         },
         {
           "level": 36,
@@ -11439,31 +13791,43 @@
           "moveId": "quickstep"
         },
         {
-          "level": 4,
-          "moveId": "scorch-lunge"
+          "level": 1,
+          "moveId": "cinder-tap"
         },
         {
-          "level": 8,
-          "moveId": "magma-whorl"
+          "level": 12,
+          "moveId": "battle-sense"
         },
         {
           "level": 13,
           "moveId": "kindle-heart"
         },
         {
-          "level": 20,
-          "moveId": "volcanic-rend"
+          "level": 15,
+          "moveId": "sunbreak"
         },
         {
-          "level": 27,
-          "moveId": "sunforge-surge"
+          "level": 22,
+          "moveId": "scorch-lunge"
+        },
+        {
+          "level": 22,
+          "moveId": "magma-whorl"
+        },
+        {
+          "level": 31,
+          "moveId": "heat-haze"
         },
         {
           "level": 36,
           "moveId": "singe-mark"
         },
         {
-          "level": 45,
+          "level": 38,
+          "moveId": "volcanic-rend"
+        },
+        {
+          "level": 44,
           "moveId": "sunforge-surge"
         }
       ],
@@ -11522,28 +13886,40 @@
           "moveId": "measured-blow"
         },
         {
-          "level": 4,
-          "moveId": "pyre-talon"
+          "level": 1,
+          "moveId": "cinder-tap"
         },
         {
-          "level": 8,
-          "moveId": "flare-torrent"
+          "level": 12,
+          "moveId": "ripple-jab"
         },
         {
           "level": 13,
           "moveId": "ash-veil"
         },
         {
-          "level": 20,
-          "moveId": "breaker-fang"
-        },
-        {
           "level": 27,
           "moveId": "drench-mark"
         },
         {
+          "level": 30,
+          "moveId": "pyre-talon"
+        },
+        {
+          "level": 30,
+          "moveId": "flare-torrent"
+        },
+        {
+          "level": 30,
+          "moveId": "breaker-fang"
+        },
+        {
           "level": 36,
           "moveId": "coalguard"
+        },
+        {
+          "level": 42,
+          "moveId": "rainneedle"
         },
         {
           "level": 45,
@@ -11597,7 +13973,7 @@
           "moveId": "brace-up"
         },
         {
-          "level": 4,
+          "level": 1,
           "moveId": "cinder-tap"
         },
         {
@@ -11609,7 +13985,7 @@
           "moveId": "coalguard"
         },
         {
-          "level": 20,
+          "level": 22,
           "moveId": "scorch-lunge"
         },
         {
@@ -11617,8 +13993,16 @@
           "moveId": "magma-whorl"
         },
         {
+          "level": 31,
+          "moveId": "heat-haze"
+        },
+        {
           "level": 36,
           "moveId": "wildfire-rhythm"
+        },
+        {
+          "level": 37,
+          "moveId": "flare-torrent"
         },
         {
           "level": 45,
@@ -11680,7 +14064,7 @@
           "moveId": "measured-blow"
         },
         {
-          "level": 4,
+          "level": 1,
           "moveId": "spark-nudge"
         },
         {
@@ -11688,16 +14072,24 @@
           "moveId": "circuit-flicker"
         },
         {
+          "level": 12,
+          "moveId": "ripple-jab"
+        },
+        {
           "level": 13,
           "moveId": "grounding-field"
         },
         {
-          "level": 20,
-          "moveId": "ripple-jab"
-        },
-        {
           "level": 27,
           "moveId": "floodplain"
+        },
+        {
+          "level": 30,
+          "moveId": "thunderhook"
+        },
+        {
+          "level": 30,
+          "moveId": "breaker-fang"
         },
         {
           "level": 36,
@@ -11706,6 +14098,10 @@
         {
           "level": 45,
           "moveId": "overcurrent"
+        },
+        {
+          "level": 48,
+          "moveId": "moonwell-deluge"
         }
       ],
       "art": {
@@ -11756,24 +14152,32 @@
           "moveId": "brace-up"
         },
         {
-          "level": 4,
+          "level": 1,
           "moveId": "tin-tap"
         },
         {
-          "level": 8,
-          "moveId": "plasma-needle"
+          "level": 12,
+          "moveId": "spark-nudge"
         },
         {
           "level": 13,
           "moveId": "steel-iron-guard"
         },
         {
-          "level": 20,
+          "level": 22,
+          "moveId": "plasma-needle"
+        },
+        {
+          "level": 22,
           "moveId": "flint-hammer"
         },
         {
           "level": 27,
           "moveId": "mirror-shield"
+        },
+        {
+          "level": 30,
+          "moveId": "tempered-edge"
         },
         {
           "level": 36,
@@ -11782,6 +14186,10 @@
         {
           "level": 45,
           "moveId": "overcurrent"
+        },
+        {
+          "level": 48,
+          "moveId": "foundry-crash"
         }
       ],
       "art": {
@@ -11832,32 +14240,44 @@
           "moveId": "quickstep"
         },
         {
-          "level": 4,
-          "moveId": "acidfall"
+          "level": 1,
+          "moveId": "toxin-pin"
         },
         {
-          "level": 8,
-          "moveId": "plague-bloom"
+          "level": 12,
+          "moveId": "spark-nudge"
         },
         {
           "level": 13,
           "moveId": "poison-marsh"
         },
         {
-          "level": 20,
-          "moveId": "tempest-conduit"
-        },
-        {
           "level": 27,
           "moveId": "surge-cycle"
+        },
+        {
+          "level": 30,
+          "moveId": "viper-rend"
+        },
+        {
+          "level": 30,
+          "moveId": "thunderhook"
         },
         {
           "level": 36,
           "moveId": "bitter-focus"
         },
         {
-          "level": 45,
+          "level": 38,
+          "moveId": "acidfall"
+        },
+        {
+          "level": 44,
           "moveId": "plague-bloom"
+        },
+        {
+          "level": 44,
+          "moveId": "tempest-conduit"
         }
       ],
       "art": {
@@ -11937,6 +14357,14 @@
           "moveId": "measured-blow"
         },
         {
+          "level": 1,
+          "moveId": "toxin-pin"
+        },
+        {
+          "level": 1,
+          "moveId": "quickstep"
+        },
+        {
           "level": 4,
           "moveId": "dust-kick"
         },
@@ -11949,7 +14377,11 @@
           "moveId": "sand-veil"
         },
         {
-          "level": 20,
+          "level": 13,
+          "moveId": "poison-marsh"
+        },
+        {
+          "level": 22,
           "moveId": "corrode-claw"
         },
         {
@@ -11963,6 +14395,10 @@
         {
           "level": 45,
           "moveId": "acidfall"
+        },
+        {
+          "level": 52,
+          "moveId": "landfall"
         }
       ],
       "art": {
@@ -12021,32 +14457,44 @@
           "moveId": "brace-up"
         },
         {
-          "level": 4,
-          "moveId": "tin-tap"
+          "level": 1,
+          "moveId": "mind-tap"
         },
         {
-          "level": 8,
-          "moveId": "astral-line"
+          "level": 4,
+          "moveId": "tin-tap"
         },
         {
           "level": 13,
           "moveId": "steel-iron-guard"
         },
         {
-          "level": 20,
-          "moveId": "cerebral-crash"
+          "level": 22,
+          "moveId": "astral-line"
         },
         {
           "level": 27,
           "moveId": "mirror-shield"
         },
         {
+          "level": 30,
+          "moveId": "silver-torrent"
+        },
+        {
           "level": 36,
           "moveId": "clairvoyant-beat"
         },
         {
-          "level": 45,
+          "level": 38,
           "moveId": "cerebral-crash"
+        },
+        {
+          "level": 42,
+          "moveId": "mindscythe"
+        },
+        {
+          "level": 42,
+          "moveId": "steel-hammer"
         }
       ],
       "art": {
@@ -12104,28 +14552,44 @@
           "moveId": "quickstep"
         },
         {
-          "level": 4,
-          "moveId": "mindscythe"
+          "level": 1,
+          "moveId": "mind-tap"
         },
         {
-          "level": 8,
-          "moveId": "starlit-idea"
+          "level": 12,
+          "moveId": "ripple-jab"
         },
         {
           "level": 13,
           "moveId": "dreamfield"
         },
         {
-          "level": 20,
-          "moveId": "tidewell"
+          "level": 25,
+          "moveId": "undertow-grip"
         },
         {
           "level": 27,
           "moveId": "riverstep"
         },
         {
+          "level": 30,
+          "moveId": "mindscythe"
+        },
+        {
+          "level": 30,
+          "moveId": "starlit-idea"
+        },
+        {
+          "level": 34,
+          "moveId": "tidewell"
+        },
+        {
           "level": 36,
           "moveId": "calm-center"
+        },
+        {
+          "level": 42,
+          "moveId": "breaker-fang"
         },
         {
           "level": 45,
@@ -12179,7 +14643,7 @@
           "moveId": "opening-flick"
         },
         {
-          "level": 4,
+          "level": 1,
           "moveId": "mind-tap"
         },
         {
@@ -12191,8 +14655,16 @@
           "moveId": "calm-center"
         },
         {
-          "level": 20,
+          "level": 22,
           "moveId": "willbreaker"
+        },
+        {
+          "level": 22,
+          "moveId": "thoughtwall"
+        },
+        {
+          "level": 24,
+          "moveId": "field-rally"
         },
         {
           "level": 27,
@@ -12201,6 +14673,10 @@
         {
           "level": 36,
           "moveId": "confound"
+        },
+        {
+          "level": 37,
+          "moveId": "starlit-idea"
         },
         {
           "level": 45,
@@ -12248,12 +14724,16 @@
           "moveId": "quickstep"
         },
         {
-          "level": 4,
+          "level": 1,
           "moveId": "training-jab"
         },
         {
           "level": 8,
           "moveId": "spirit-thrust"
+        },
+        {
+          "level": 12,
+          "moveId": "mind-tap"
         },
         {
           "level": 13,
@@ -12264,12 +14744,20 @@
           "moveId": "thought-needle"
         },
         {
+          "level": 22,
+          "moveId": "force-palm"
+        },
+        {
           "level": 27,
           "moveId": "clairvoyant-beat"
         },
         {
           "level": 36,
           "moveId": "battle-breath"
+        },
+        {
+          "level": 44,
+          "moveId": "cerebral-crash"
         },
         {
           "level": 45,
@@ -12317,24 +14805,28 @@
           "moveId": "brace-up"
         },
         {
-          "level": 4,
-          "moveId": "quick-nudge"
+          "level": 1,
+          "moveId": "spark-nudge"
         },
         {
-          "level": 8,
-          "moveId": "skywire-flash"
+          "level": 4,
+          "moveId": "quick-nudge"
         },
         {
           "level": 13,
           "moveId": "calm-posture"
         },
         {
-          "level": 20,
-          "moveId": "comet-uppercut"
-        },
-        {
           "level": 27,
           "moveId": "wide-swipe"
+        },
+        {
+          "level": 30,
+          "moveId": "skywire-flash"
+        },
+        {
+          "level": 30,
+          "moveId": "comet-uppercut"
         },
         {
           "level": 36,
@@ -12343,6 +14835,10 @@
         {
           "level": 45,
           "moveId": "overcurrent"
+        },
+        {
+          "level": 52,
+          "moveId": "final-flourish"
         }
       ],
       "art": {
@@ -12391,16 +14887,28 @@
           "moveId": "quickstep"
         },
         {
+          "level": 1,
+          "moveId": "quick-nudge"
+        },
+        {
+          "level": 1,
+          "moveId": "spark-nudge"
+        },
+        {
+          "level": 1,
+          "moveId": "brace-up"
+        },
+        {
           "level": 4,
           "moveId": "tail-flick"
         },
         {
-          "level": 8,
-          "moveId": "tempest-conduit"
+          "level": 13,
+          "moveId": "paw-tap"
         },
         {
           "level": 13,
-          "moveId": "paw-tap"
+          "moveId": "calm-posture"
         },
         {
           "level": 20,
@@ -12411,11 +14919,19 @@
           "moveId": "steady-rhythm"
         },
         {
+          "level": 30,
+          "moveId": "sound-burst"
+        },
+        {
           "level": 36,
           "moveId": "storm-net"
         },
         {
-          "level": 45,
+          "level": 42,
+          "moveId": "rushing-steps"
+        },
+        {
+          "level": 44,
           "moveId": "tempest-conduit"
         }
       ],
@@ -12461,12 +14977,20 @@
           "moveId": "opening-flick"
         },
         {
-          "level": 4,
+          "level": 1,
+          "moveId": "toxin-pin"
+        },
+        {
+          "level": 9,
           "moveId": "fang-drip"
         },
         {
-          "level": 8,
+          "level": 9,
           "moveId": "venom-hiss"
+        },
+        {
+          "level": 12,
+          "moveId": "feather-jab"
         },
         {
           "level": 13,
@@ -12481,8 +15005,16 @@
           "moveId": "dustwing"
         },
         {
+          "level": 28,
+          "moveId": "sporegas"
+        },
+        {
           "level": 36,
           "moveId": "septic-sting"
+        },
+        {
+          "level": 44,
+          "moveId": "stormtalon"
         },
         {
           "level": 45,
@@ -12537,20 +15069,24 @@
           "moveId": "measured-blow"
         },
         {
-          "level": 4,
-          "moveId": "cerebral-crash"
+          "level": 1,
+          "moveId": "mind-tap"
         },
         {
-          "level": 8,
-          "moveId": "infinite-focus"
+          "level": 12,
+          "moveId": "cinder-tap"
         },
         {
           "level": 13,
           "moveId": "clairvoyant-beat"
         },
         {
-          "level": 20,
-          "moveId": "volcanic-rend"
+          "level": 22,
+          "moveId": "neuron-prism"
+        },
+        {
+          "level": 22,
+          "moveId": "blazeline"
         },
         {
           "level": 27,
@@ -12561,8 +15097,20 @@
           "moveId": "blurred-senses"
         },
         {
-          "level": 45,
+          "level": 38,
           "moveId": "cerebral-crash"
+        },
+        {
+          "level": 38,
+          "moveId": "volcanic-rend"
+        },
+        {
+          "level": 42,
+          "moveId": "flare-torrent"
+        },
+        {
+          "level": 44,
+          "moveId": "infinite-focus"
         }
       ],
       "art": {
@@ -12641,11 +15189,15 @@
           "moveId": "measured-blow"
         },
         {
+          "level": 1,
+          "moveId": "ripple-jab"
+        },
+        {
           "level": 4,
           "moveId": "dust-kick"
         },
         {
-          "level": 8,
+          "level": 9,
           "moveId": "foam-burst"
         },
         {
@@ -12661,12 +15213,20 @@
           "moveId": "dune-spear"
         },
         {
+          "level": 28,
+          "moveId": "rainneedle"
+        },
+        {
           "level": 36,
           "moveId": "reef-shell"
         },
         {
           "level": 45,
           "moveId": "abyss-break"
+        },
+        {
+          "level": 52,
+          "moveId": "landfall"
         }
       ],
       "art": {
@@ -12709,24 +15269,36 @@
           "moveId": "measured-blow"
         },
         {
-          "level": 4,
-          "moveId": "soulhook"
-        },
-        {
-          "level": 8,
-          "moveId": "hollow-star"
+          "level": 1,
+          "moveId": "specter-tap"
         },
         {
           "level": 13,
           "moveId": "afterimage-waltz"
         },
         {
-          "level": 20,
-          "moveId": "specter-tap"
+          "level": 13,
+          "moveId": "spirit-focus"
+        },
+        {
+          "level": 22,
+          "moveId": "disrupt-pattern"
         },
         {
           "level": 27,
           "moveId": "wisp-murmur"
+        },
+        {
+          "level": 30,
+          "moveId": "soulhook"
+        },
+        {
+          "level": 30,
+          "moveId": "hollow-star"
+        },
+        {
+          "level": 31,
+          "moveId": "haunted-ground"
         },
         {
           "level": 36,
@@ -12792,32 +15364,44 @@
           "moveId": "quickstep"
         },
         {
-          "level": 4,
-          "moveId": "volcanic-rend"
+          "level": 1,
+          "moveId": "cinder-tap"
         },
         {
-          "level": 8,
-          "moveId": "sunforge-surge"
+          "level": 12,
+          "moveId": "spark-nudge"
         },
         {
           "level": 13,
           "moveId": "heat-haze"
         },
         {
-          "level": 20,
-          "moveId": "tempest-conduit"
-        },
-        {
           "level": 27,
           "moveId": "surge-cycle"
+        },
+        {
+          "level": 30,
+          "moveId": "pyre-talon"
+        },
+        {
+          "level": 30,
+          "moveId": "thunderhook"
         },
         {
           "level": 36,
           "moveId": "kindle-heart"
         },
         {
-          "level": 45,
+          "level": 38,
+          "moveId": "volcanic-rend"
+        },
+        {
+          "level": 44,
           "moveId": "sunforge-surge"
+        },
+        {
+          "level": 44,
+          "moveId": "tempest-conduit"
         }
       ],
       "art": {
@@ -12872,6 +15456,14 @@
           "moveId": "measured-blow"
         },
         {
+          "level": 1,
+          "moveId": "cinder-tap"
+        },
+        {
+          "level": 1,
+          "moveId": "quickstep"
+        },
+        {
           "level": 4,
           "moveId": "quick-nudge"
         },
@@ -12892,8 +15484,16 @@
           "moveId": "wide-swipe"
         },
         {
+          "level": 28,
+          "moveId": "magma-whorl"
+        },
+        {
           "level": 36,
           "moveId": "ash-veil"
+        },
+        {
+          "level": 42,
+          "moveId": "rushing-steps"
         },
         {
           "level": 45,
@@ -12949,11 +15549,27 @@
           "moveId": "opening-flick"
         },
         {
-          "level": 4,
-          "moveId": "furnace-claw"
+          "level": 1,
+          "moveId": "cinder-tap"
+        },
+        {
+          "level": 1,
+          "moveId": "measured-blow"
+        },
+        {
+          "level": 1,
+          "moveId": "quickstep"
         },
         {
           "level": 8,
+          "moveId": "embercoil"
+        },
+        {
+          "level": 9,
+          "moveId": "furnace-claw"
+        },
+        {
+          "level": 9,
           "moveId": "blazeline"
         },
         {
@@ -12961,11 +15577,19 @@
           "moveId": "kindle-heart"
         },
         {
-          "level": 20,
+          "level": 13,
+          "moveId": "ash-veil"
+        },
+        {
+          "level": 28,
+          "moveId": "magma-whorl"
+        },
+        {
+          "level": 30,
           "moveId": "pyre-talon"
         },
         {
-          "level": 27,
+          "level": 30,
           "moveId": "flare-torrent"
         },
         {
@@ -13025,32 +15649,40 @@
           "moveId": "brace-up"
         },
         {
-          "level": 4,
-          "moveId": "scorch-lunge"
-        },
-        {
-          "level": 8,
-          "moveId": "magma-whorl"
+          "level": 1,
+          "moveId": "cinder-tap"
         },
         {
           "level": 13,
           "moveId": "ash-veil"
         },
         {
-          "level": 20,
-          "moveId": "volcanic-rend"
+          "level": 13,
+          "moveId": "kindle-heart"
         },
         {
-          "level": 27,
-          "moveId": "sunforge-surge"
+          "level": 22,
+          "moveId": "scorch-lunge"
+        },
+        {
+          "level": 22,
+          "moveId": "magma-whorl"
         },
         {
           "level": 36,
           "moveId": "coalguard"
         },
         {
-          "level": 45,
+          "level": 38,
           "moveId": "volcanic-rend"
+        },
+        {
+          "level": 40,
+          "moveId": "wildfire-rhythm"
+        },
+        {
+          "level": 44,
+          "moveId": "sunforge-surge"
         }
       ],
       "art": {
@@ -13106,24 +15738,44 @@
           "moveId": "quickstep"
         },
         {
-          "level": 4,
-          "moveId": "tail-flick"
+          "level": 1,
+          "moveId": "quick-nudge"
         },
         {
-          "level": 8,
-          "moveId": "flare-torrent"
+          "level": 1,
+          "moveId": "cinder-tap"
+        },
+        {
+          "level": 1,
+          "moveId": "brace-up"
+        },
+        {
+          "level": 4,
+          "moveId": "tail-flick"
         },
         {
           "level": 13,
           "moveId": "paw-tap"
         },
         {
-          "level": 20,
-          "moveId": "cinder-tap"
+          "level": 13,
+          "moveId": "ash-veil"
+        },
+        {
+          "level": 13,
+          "moveId": "kindle-heart"
+        },
+        {
+          "level": 24,
+          "moveId": "wide-swipe"
         },
         {
           "level": 27,
           "moveId": "steady-rhythm"
+        },
+        {
+          "level": 30,
+          "moveId": "flare-torrent"
         },
         {
           "level": 36,
@@ -13132,6 +15784,10 @@
         {
           "level": 45,
           "moveId": "sunforge-surge"
+        },
+        {
+          "level": 52,
+          "moveId": "final-flourish"
         }
       ],
       "art": {
@@ -13183,28 +15839,36 @@
           "moveId": "quickstep"
         },
         {
-          "level": 4,
-          "moveId": "rivet-jab"
+          "level": 1,
+          "moveId": "pebble-knock"
         },
         {
-          "level": 8,
-          "moveId": "crystal-fault"
+          "level": 4,
+          "moveId": "rivet-jab"
         },
         {
           "level": 13,
           "moveId": "chrome-beam"
         },
         {
-          "level": 20,
-          "moveId": "canopy-ray"
-        },
-        {
           "level": 27,
           "moveId": "alloy-rush"
         },
         {
+          "level": 30,
+          "moveId": "crystal-fault"
+        },
+        {
+          "level": 30,
+          "moveId": "canopy-ray"
+        },
+        {
           "level": 36,
           "moveId": "stone-resolve"
+        },
+        {
+          "level": 42,
+          "moveId": "steel-hammer"
         },
         {
           "level": 45,
@@ -13273,7 +15937,7 @@
           "moveId": "brace-up"
         },
         {
-          "level": 4,
+          "level": 1,
           "moveId": "dust-kick"
         },
         {
@@ -13293,8 +15957,20 @@
           "moveId": "dune-spear"
         },
         {
+          "level": 28,
+          "moveId": "geode-burst"
+        },
+        {
+          "level": 33,
+          "moveId": "rift-strike"
+        },
+        {
           "level": 36,
           "moveId": "grit-cloud"
+        },
+        {
+          "level": 42,
+          "moveId": "silt-wave"
         },
         {
           "level": 45,
@@ -13342,28 +16018,40 @@
           "moveId": "opening-flick"
         },
         {
-          "level": 4,
-          "moveId": "thunderhook"
+          "level": 1,
+          "moveId": "spark-nudge"
         },
         {
-          "level": 8,
-          "moveId": "skywire-flash"
+          "level": 12,
+          "moveId": "feather-jab"
         },
         {
           "level": 13,
           "moveId": "nerve-jolt"
         },
         {
-          "level": 20,
-          "moveId": "cyclone-sweep"
-        },
-        {
           "level": 27,
           "moveId": "tailwind-shroud"
         },
         {
+          "level": 30,
+          "moveId": "thunderhook"
+        },
+        {
+          "level": 30,
+          "moveId": "skywire-flash"
+        },
+        {
+          "level": 30,
+          "moveId": "cyclone-sweep"
+        },
+        {
           "level": 36,
           "moveId": "storm-net"
+        },
+        {
+          "level": 44,
+          "moveId": "stormtalon"
         },
         {
           "level": 45,
@@ -13422,20 +16110,24 @@
           "moveId": "brace-up"
         },
         {
-          "level": 4,
-          "moveId": "quick-nudge"
+          "level": 1,
+          "moveId": "spark-nudge"
         },
         {
-          "level": 8,
-          "moveId": "tempest-conduit"
+          "level": 1,
+          "moveId": "opening-flick"
+        },
+        {
+          "level": 4,
+          "moveId": "quick-nudge"
         },
         {
           "level": 13,
           "moveId": "calm-posture"
         },
         {
-          "level": 20,
-          "moveId": "abyssal-hook"
+          "level": 22,
+          "moveId": "voltstream"
         },
         {
           "level": 27,
@@ -13446,8 +16138,20 @@
           "moveId": "surge-cycle"
         },
         {
+          "level": 38,
+          "moveId": "abyssal-hook"
+        },
+        {
+          "level": 44,
+          "moveId": "tempest-conduit"
+        },
+        {
           "level": 45,
           "moveId": "overcurrent"
+        },
+        {
+          "level": 48,
+          "moveId": "wild-momentum"
         }
       ],
       "art": {
@@ -13505,8 +16209,16 @@
           "moveId": "quickstep"
         },
         {
-          "level": 4,
+          "level": 1,
           "moveId": "spark-nudge"
+        },
+        {
+          "level": 1,
+          "moveId": "brace-up"
+        },
+        {
+          "level": 1,
+          "moveId": "opening-flick"
         },
         {
           "level": 8,
@@ -13517,8 +16229,16 @@
           "moveId": "storm-net"
         },
         {
-          "level": 20,
+          "level": 19,
+          "moveId": "nerve-jolt"
+        },
+        {
+          "level": 22,
           "moveId": "ion-rush"
+        },
+        {
+          "level": 22,
+          "moveId": "voltstream"
         },
         {
           "level": 27,
@@ -13527,6 +16247,10 @@
         {
           "level": 36,
           "moveId": "coil-charge"
+        },
+        {
+          "level": 44,
+          "moveId": "stormbolt"
         },
         {
           "level": 45,
@@ -13589,11 +16313,15 @@
           "moveId": "measured-blow"
         },
         {
+          "level": 1,
+          "moveId": "spark-nudge"
+        },
+        {
           "level": 4,
           "moveId": "tin-tap"
         },
         {
-          "level": 8,
+          "level": 9,
           "moveId": "voltstream"
         },
         {
@@ -13601,12 +16329,16 @@
           "moveId": "steel-iron-guard"
         },
         {
-          "level": 20,
+          "level": 27,
+          "moveId": "mirror-shield"
+        },
+        {
+          "level": 30,
           "moveId": "thunderhook"
         },
         {
-          "level": 27,
-          "moveId": "mirror-shield"
+          "level": 30,
+          "moveId": "steel-hammer"
         },
         {
           "level": 36,
@@ -13615,6 +16347,10 @@
         {
           "level": 45,
           "moveId": "overcurrent"
+        },
+        {
+          "level": 52,
+          "moveId": "titan-pulse"
         }
       ],
       "art": {
@@ -13691,20 +16427,36 @@
           "moveId": "opening-flick"
         },
         {
+          "level": 1,
+          "moveId": "spark-nudge"
+        },
+        {
+          "level": 1,
+          "moveId": "measured-blow"
+        },
+        {
           "level": 4,
           "moveId": "rivet-jab"
         },
         {
-          "level": 8,
-          "moveId": "plasma-needle"
+          "level": 4,
+          "moveId": "tin-tap"
+        },
+        {
+          "level": 9,
+          "moveId": "voltstream"
         },
         {
           "level": 13,
           "moveId": "chrome-beam"
         },
         {
-          "level": 20,
-          "moveId": "overcurrent"
+          "level": 13,
+          "moveId": "steel-iron-guard"
+        },
+        {
+          "level": 22,
+          "moveId": "plasma-needle"
         },
         {
           "level": 27,
@@ -13713,6 +16465,14 @@
         {
           "level": 36,
           "moveId": "nerve-jolt"
+        },
+        {
+          "level": 38,
+          "moveId": "overcurrent"
+        },
+        {
+          "level": 42,
+          "moveId": "silver-torrent"
         },
         {
           "level": 45,
@@ -13760,28 +16520,36 @@
           "moveId": "opening-flick"
         },
         {
-          "level": 4,
-          "moveId": "rime-claw"
+          "level": 1,
+          "moveId": "frost-nip"
         },
         {
-          "level": 8,
-          "moveId": "glacier-lance"
+          "level": 9,
+          "moveId": "rime-claw"
         },
         {
           "level": 13,
           "moveId": "cold-focus"
         },
         {
-          "level": 20,
+          "level": 30,
+          "moveId": "glacier-lance"
+        },
+        {
+          "level": 30,
           "moveId": "icicle-rend"
         },
         {
-          "level": 27,
+          "level": 30,
           "moveId": "frozen-arc"
         },
         {
           "level": 36,
           "moveId": "chillbind"
+        },
+        {
+          "level": 44,
+          "moveId": "avalanche-rush"
         },
         {
           "level": 45,
@@ -13843,32 +16611,44 @@
           "moveId": "brace-up"
         },
         {
-          "level": 4,
-          "moveId": "tin-tap"
+          "level": 1,
+          "moveId": "frost-nip"
         },
         {
-          "level": 8,
-          "moveId": "prism-flurry"
+          "level": 4,
+          "moveId": "tin-tap"
         },
         {
           "level": 13,
           "moveId": "steel-iron-guard"
         },
         {
-          "level": 20,
-          "moveId": "avalanche-rush"
+          "level": 22,
+          "moveId": "prism-flurry"
         },
         {
           "level": 27,
           "moveId": "mirror-shield"
         },
         {
+          "level": 30,
+          "moveId": "silver-torrent"
+        },
+        {
           "level": 36,
           "moveId": "permafrost-skin"
         },
         {
-          "level": 45,
+          "level": 38,
           "moveId": "avalanche-rush"
+        },
+        {
+          "level": 42,
+          "moveId": "glacier-lance"
+        },
+        {
+          "level": 42,
+          "moveId": "steel-hammer"
         }
       ],
       "art": {
@@ -13912,28 +16692,40 @@
           "moveId": "quickstep"
         },
         {
-          "level": 4,
-          "moveId": "icicle-rend"
+          "level": 1,
+          "moveId": "frost-nip"
         },
         {
-          "level": 8,
-          "moveId": "frozen-arc"
+          "level": 12,
+          "moveId": "specter-tap"
         },
         {
           "level": 13,
           "moveId": "chillbind"
         },
         {
-          "level": 20,
-          "moveId": "hollow-star"
-        },
-        {
           "level": 27,
           "moveId": "graveglass-ward"
         },
         {
+          "level": 30,
+          "moveId": "icicle-rend"
+        },
+        {
+          "level": 30,
+          "moveId": "frozen-arc"
+        },
+        {
+          "level": 30,
+          "moveId": "hollow-star"
+        },
+        {
           "level": 36,
           "moveId": "whiteout"
+        },
+        {
+          "level": 42,
+          "moveId": "soulhook"
         },
         {
           "level": 45,
@@ -13980,7 +16772,7 @@
           "moveId": "opening-flick"
         },
         {
-          "level": 4,
+          "level": 1,
           "moveId": "frost-nip"
         },
         {
@@ -13992,7 +16784,7 @@
           "moveId": "whiteout"
         },
         {
-          "level": 20,
+          "level": 22,
           "moveId": "sleet-slash"
         },
         {
@@ -14000,8 +16792,16 @@
           "moveId": "prism-flurry"
         },
         {
+          "level": 30,
+          "moveId": "glacier-lance"
+        },
+        {
           "level": 36,
           "moveId": "cold-focus"
+        },
+        {
+          "level": 44,
+          "moveId": "avalanche-rush"
         },
         {
           "level": 45,
@@ -14048,7 +16848,7 @@
           "moveId": "opening-flick"
         },
         {
-          "level": 4,
+          "level": 1,
           "moveId": "shade-scratch"
         },
         {
@@ -14060,12 +16860,20 @@
           "moveId": "quiet-resolve"
         },
         {
-          "level": 20,
+          "level": 16,
+          "moveId": "gloam-dart"
+        },
+        {
+          "level": 22,
           "moveId": "eclipse-slice"
         },
         {
           "level": 27,
           "moveId": "blackglass-beam"
+        },
+        {
+          "level": 34,
+          "moveId": "nocturne-rend"
         },
         {
           "level": 36,
@@ -14129,11 +16937,23 @@
           "moveId": "brace-up"
         },
         {
+          "level": 1,
+          "moveId": "shade-scratch"
+        },
+        {
+          "level": 1,
+          "moveId": "opening-flick"
+        },
+        {
           "level": 4,
           "moveId": "quick-nudge"
         },
         {
           "level": 8,
+          "moveId": "dusk-thread"
+        },
+        {
+          "level": 9,
           "moveId": "gloam-dart"
         },
         {
@@ -14141,16 +16961,24 @@
           "moveId": "calm-posture"
         },
         {
-          "level": 20,
-          "moveId": "nocturne-rend"
+          "level": 13,
+          "moveId": "quiet-resolve"
         },
         {
           "level": 27,
           "moveId": "wide-swipe"
         },
         {
+          "level": 30,
+          "moveId": "nocturne-rend"
+        },
+        {
           "level": 36,
           "moveId": "nightmantle"
+        },
+        {
+          "level": 42,
+          "moveId": "resonant-call"
         },
         {
           "level": 45,
@@ -14206,19 +17034,27 @@
           "moveId": "quickstep"
         },
         {
-          "level": 4,
-          "moveId": "eclipse-slice"
+          "level": 1,
+          "moveId": "shade-scratch"
         },
         {
-          "level": 8,
-          "moveId": "blackglass-beam"
+          "level": 12,
+          "moveId": "cinder-tap"
         },
         {
           "level": 13,
           "moveId": "dread-whisper"
         },
         {
-          "level": 20,
+          "level": 22,
+          "moveId": "eclipse-slice"
+        },
+        {
+          "level": 22,
+          "moveId": "blackglass-beam"
+        },
+        {
+          "level": 22,
           "moveId": "magma-whorl"
         },
         {
@@ -14228,6 +17064,10 @@
         {
           "level": 36,
           "moveId": "long-shadow"
+        },
+        {
+          "level": 44,
+          "moveId": "volcanic-rend"
         },
         {
           "level": 45,
@@ -14278,24 +17118,44 @@
           "moveId": "measured-blow"
         },
         {
-          "level": 4,
-          "moveId": "nocturne-rend"
+          "level": 1,
+          "moveId": "shade-scratch"
         },
         {
-          "level": 8,
-          "moveId": "void-lantern"
+          "level": 1,
+          "moveId": "quickstep"
         },
         {
           "level": 13,
           "moveId": "nightmantle"
         },
         {
-          "level": 20,
-          "moveId": "shade-scratch"
+          "level": 13,
+          "moveId": "dread-whisper"
+        },
+        {
+          "level": 16,
+          "moveId": "gloam-dart"
+        },
+        {
+          "level": 22,
+          "moveId": "eclipse-slice"
+        },
+        {
+          "level": 22,
+          "moveId": "blackglass-beam"
         },
         {
           "level": 27,
           "moveId": "dusk-thread"
+        },
+        {
+          "level": 30,
+          "moveId": "nocturne-rend"
+        },
+        {
+          "level": 30,
+          "moveId": "void-lantern"
         },
         {
           "level": 36,
@@ -14376,28 +17236,40 @@
           "moveId": "quickstep"
         },
         {
-          "level": 4,
-          "moveId": "soulhook"
+          "level": 1,
+          "moveId": "specter-tap"
         },
         {
-          "level": 8,
-          "moveId": "hollow-star"
+          "level": 12,
+          "moveId": "pebble-knock"
         },
         {
           "level": 13,
           "moveId": "spirit-focus"
         },
         {
-          "level": 20,
-          "moveId": "crystal-fault"
-        },
-        {
           "level": 27,
           "moveId": "grit-cloud"
         },
         {
+          "level": 30,
+          "moveId": "soulhook"
+        },
+        {
+          "level": 30,
+          "moveId": "hollow-star"
+        },
+        {
+          "level": 30,
+          "moveId": "crystal-fault"
+        },
+        {
           "level": 36,
           "moveId": "haunt-mark"
+        },
+        {
+          "level": 44,
+          "moveId": "boulderfall"
         },
         {
           "level": 45,
@@ -14448,16 +17320,20 @@
           "moveId": "measured-blow"
         },
         {
-          "level": 4,
-          "moveId": "grim-reprise"
+          "level": 1,
+          "moveId": "specter-tap"
         },
         {
-          "level": 8,
-          "moveId": "beyondlight"
+          "level": 1,
+          "moveId": "quickstep"
         },
         {
           "level": 13,
           "moveId": "fading-curtain"
+        },
+        {
+          "level": 13,
+          "moveId": "spirit-focus"
         },
         {
           "level": 20,
@@ -14468,12 +17344,24 @@
           "moveId": "ectoshard"
         },
         {
+          "level": 28,
+          "moveId": "moonlit-echo"
+        },
+        {
           "level": 36,
           "moveId": "graveglass-ward"
         },
         {
-          "level": 45,
+          "level": 38,
           "moveId": "grim-reprise"
+        },
+        {
+          "level": 40,
+          "moveId": "afterimage-waltz"
+        },
+        {
+          "level": 44,
+          "moveId": "beyondlight"
         }
       ],
       "art": {
@@ -14518,32 +17406,48 @@
           "moveId": "brace-up"
         },
         {
-          "level": 4,
-          "moveId": "acidfall"
+          "level": 1,
+          "moveId": "toxin-pin"
         },
         {
-          "level": 8,
-          "moveId": "plague-bloom"
+          "level": 12,
+          "moveId": "training-jab"
         },
         {
           "level": 13,
           "moveId": "viral-surge"
         },
         {
-          "level": 20,
-          "moveId": "final-roundhouse"
-        },
-        {
           "level": 27,
           "moveId": "battle-breath"
+        },
+        {
+          "level": 28,
+          "moveId": "sporegas"
+        },
+        {
+          "level": 30,
+          "moveId": "comet-uppercut"
         },
         {
           "level": 36,
           "moveId": "noxious-screen"
         },
         {
-          "level": 45,
+          "level": 38,
           "moveId": "acidfall"
+        },
+        {
+          "level": 38,
+          "moveId": "final-roundhouse"
+        },
+        {
+          "level": 44,
+          "moveId": "plague-bloom"
+        },
+        {
+          "level": 44,
+          "moveId": "focused-impact"
         }
       ],
       "art": {
@@ -14592,6 +17496,14 @@
           "moveId": "quickstep"
         },
         {
+          "level": 1,
+          "moveId": "toxin-pin"
+        },
+        {
+          "level": 1,
+          "moveId": "brace-up"
+        },
+        {
           "level": 4,
           "moveId": "tail-flick"
         },
@@ -14608,12 +17520,24 @@
           "moveId": "pollen-stitch"
         },
         {
+          "level": 22,
+          "moveId": "echo-bark"
+        },
+        {
           "level": 27,
           "moveId": "steady-rhythm"
         },
         {
+          "level": 28,
+          "moveId": "sporegas"
+        },
+        {
           "level": 36,
           "moveId": "septic-sting"
+        },
+        {
+          "level": 42,
+          "moveId": "rushing-steps"
         },
         {
           "level": 45,
@@ -14676,11 +17600,27 @@
           "moveId": "measured-blow"
         },
         {
-          "level": 4,
-          "moveId": "fang-drip"
+          "level": 1,
+          "moveId": "toxin-pin"
+        },
+        {
+          "level": 1,
+          "moveId": "quickstep"
+        },
+        {
+          "level": 1,
+          "moveId": "brace-up"
         },
         {
           "level": 8,
+          "moveId": "mire-spray"
+        },
+        {
+          "level": 9,
+          "moveId": "fang-drip"
+        },
+        {
+          "level": 9,
           "moveId": "venom-hiss"
         },
         {
@@ -14688,11 +17628,15 @@
           "moveId": "noxious-screen"
         },
         {
-          "level": 20,
+          "level": 28,
+          "moveId": "sporegas"
+        },
+        {
+          "level": 30,
           "moveId": "viper-rend"
         },
         {
-          "level": 27,
+          "level": 30,
           "moveId": "miasma-lance"
         },
         {
@@ -14702,6 +17646,10 @@
         {
           "level": 45,
           "moveId": "acidfall"
+        },
+        {
+          "level": 48,
+          "moveId": "plague-bloom"
         }
       ],
       "art": {
@@ -14745,31 +17693,39 @@
           "moveId": "opening-flick"
         },
         {
-          "level": 4,
-          "moveId": "corrode-claw"
-        },
-        {
-          "level": 8,
-          "moveId": "sporegas"
+          "level": 1,
+          "moveId": "toxin-pin"
         },
         {
           "level": 13,
           "moveId": "septic-sting"
         },
         {
-          "level": 20,
-          "moveId": "acidfall"
+          "level": 13,
+          "moveId": "noxious-screen"
         },
         {
-          "level": 27,
-          "moveId": "plague-bloom"
+          "level": 22,
+          "moveId": "corrode-claw"
+        },
+        {
+          "level": 22,
+          "moveId": "sporegas"
+        },
+        {
+          "level": 34,
+          "moveId": "viper-rend"
         },
         {
           "level": 36,
           "moveId": "poison-marsh"
         },
         {
-          "level": 45,
+          "level": 38,
+          "moveId": "acidfall"
+        },
+        {
+          "level": 44,
           "moveId": "plague-bloom"
         }
       ],
@@ -14817,24 +17773,44 @@
           "moveId": "brace-up"
         },
         {
-          "level": 4,
-          "moveId": "viper-rend"
+          "level": 1,
+          "moveId": "toxin-pin"
         },
         {
-          "level": 8,
-          "moveId": "miasma-lance"
+          "level": 1,
+          "moveId": "opening-flick"
         },
         {
           "level": 13,
           "moveId": "antidote-skin"
         },
         {
-          "level": 20,
-          "moveId": "toxin-pin"
+          "level": 13,
+          "moveId": "fang-drip"
+        },
+        {
+          "level": 13,
+          "moveId": "bitter-focus"
+        },
+        {
+          "level": 13,
+          "moveId": "septic-sting"
+        },
+        {
+          "level": 13,
+          "moveId": "noxious-screen"
         },
         {
           "level": 27,
           "moveId": "mire-spray"
+        },
+        {
+          "level": 30,
+          "moveId": "viper-rend"
+        },
+        {
+          "level": 30,
+          "moveId": "miasma-lance"
         },
         {
           "level": 36,
@@ -14887,32 +17863,48 @@
           "moveId": "measured-blow"
         },
         {
-          "level": 4,
-          "moveId": "avalanche-rush"
+          "level": 1,
+          "moveId": "frost-nip"
         },
         {
-          "level": 8,
-          "moveId": "polar-crown"
+          "level": 12,
+          "moveId": "toxin-pin"
         },
         {
           "level": 13,
           "moveId": "permafrost-skin"
         },
         {
-          "level": 20,
-          "moveId": "acidfall"
+          "level": 22,
+          "moveId": "venom-hiss"
         },
         {
           "level": 27,
           "moveId": "poison-marsh"
         },
         {
+          "level": 28,
+          "moveId": "prism-flurry"
+        },
+        {
           "level": 36,
           "moveId": "winter-stillness"
         },
         {
-          "level": 45,
+          "level": 38,
           "moveId": "avalanche-rush"
+        },
+        {
+          "level": 38,
+          "moveId": "acidfall"
+        },
+        {
+          "level": 42,
+          "moveId": "miasma-lance"
+        },
+        {
+          "level": 44,
+          "moveId": "polar-crown"
         }
       ],
       "art": {
@@ -14963,12 +17955,16 @@
           "moveId": "opening-flick"
         },
         {
-          "level": 4,
+          "level": 1,
           "moveId": "specter-tap"
         },
         {
           "level": 8,
           "moveId": "wisp-murmur"
+        },
+        {
+          "level": 12,
+          "moveId": "frost-nip"
         },
         {
           "level": 13,
@@ -14979,12 +17975,20 @@
           "moveId": "snowmelt-ray"
         },
         {
+          "level": 25,
+          "moveId": "veil-ripper"
+        },
+        {
           "level": 27,
           "moveId": "permafrost-skin"
         },
         {
           "level": 36,
           "moveId": "haunted-ground"
+        },
+        {
+          "level": 42,
+          "moveId": "frozen-arc"
         },
         {
           "level": 45,
@@ -15032,28 +18036,40 @@
           "moveId": "opening-flick"
         },
         {
-          "level": 4,
-          "moveId": "comet-uppercut"
+          "level": 1,
+          "moveId": "training-jab"
         },
         {
-          "level": 8,
-          "moveId": "focused-impact"
+          "level": 12,
+          "moveId": "specter-tap"
         },
         {
           "level": 13,
           "moveId": "pressure-lock"
         },
         {
-          "level": 20,
-          "moveId": "hollow-star"
-        },
-        {
           "level": 27,
           "moveId": "graveglass-ward"
         },
         {
+          "level": 30,
+          "moveId": "comet-uppercut"
+        },
+        {
+          "level": 30,
+          "moveId": "hollow-star"
+        },
+        {
           "level": 36,
           "moveId": "challenge-ring"
+        },
+        {
+          "level": 44,
+          "moveId": "focused-impact"
+        },
+        {
+          "level": 44,
+          "moveId": "grim-reprise"
         },
         {
           "level": 45,
@@ -15129,7 +18145,7 @@
           "moveId": "measured-blow"
         },
         {
-          "level": 4,
+          "level": 1,
           "moveId": "training-jab"
         },
         {
@@ -15137,16 +18153,24 @@
           "moveId": "spirit-thrust"
         },
         {
+          "level": 12,
+          "moveId": "pebble-knock"
+        },
+        {
           "level": 13,
           "moveId": "iron-guard"
         },
         {
-          "level": 20,
-          "moveId": "pebble-knock"
+          "level": 25,
+          "moveId": "flint-hammer"
         },
         {
           "level": 27,
           "moveId": "seismic-ridge"
+        },
+        {
+          "level": 30,
+          "moveId": "comet-uppercut"
         },
         {
           "level": 36,
@@ -15155,6 +18179,10 @@
         {
           "level": 45,
           "moveId": "final-roundhouse"
+        },
+        {
+          "level": 48,
+          "moveId": "continental-split"
         }
       ],
       "art": {
@@ -15204,7 +18232,7 @@
           "moveId": "measured-blow"
         },
         {
-          "level": 4,
+          "level": 1,
           "moveId": "frost-nip"
         },
         {
@@ -15216,8 +18244,16 @@
           "moveId": "winter-stillness"
         },
         {
-          "level": 20,
+          "level": 13,
+          "moveId": "cold-focus"
+        },
+        {
+          "level": 22,
           "moveId": "sleet-slash"
+        },
+        {
+          "level": 24,
+          "moveId": "breakthrough"
         },
         {
           "level": 27,
@@ -15230,6 +18266,10 @@
         {
           "level": 45,
           "moveId": "avalanche-rush"
+        },
+        {
+          "level": 48,
+          "moveId": "polar-crown"
         }
       ],
       "art": {
@@ -15273,32 +18313,84 @@
           "moveId": "brace-up"
         },
         {
-          "level": 4,
-          "moveId": "clawstorm"
+          "level": 1,
+          "moveId": "scale-knock"
         },
         {
-          "level": 8,
-          "moveId": "comet-breath"
+          "level": 4,
+          "moveId": "wyrm-gleam"
+        },
+        {
+          "level": 7,
+          "moveId": "ancient-bearing"
+        },
+        {
+          "level": 12,
+          "moveId": "cinder-tap"
         },
         {
           "level": 13,
           "moveId": "dragonstep"
         },
         {
-          "level": 20,
+          "level": 13,
+          "moveId": "fangwheel"
+        },
+        {
+          "level": 16,
+          "moveId": "draconic-pulse"
+        },
+        {
+          "level": 19,
+          "moveId": "dominion-cry"
+        },
+        {
+          "level": 22,
+          "moveId": "clawstorm"
+        },
+        {
+          "level": 22,
+          "moveId": "comet-breath"
+        },
+        {
+          "level": 22,
           "moveId": "scorch-lunge"
+        },
+        {
+          "level": 22,
+          "moveId": "scale-bastion"
         },
         {
           "level": 27,
           "moveId": "kindle-heart"
         },
         {
+          "level": 31,
+          "moveId": "elder-territory"
+        },
+        {
+          "level": 34,
+          "moveId": "skybreaker"
+        },
+        {
           "level": 36,
           "moveId": "drake-glare"
         },
         {
+          "level": 37,
+          "moveId": "primal-flare"
+        },
+        {
+          "level": 42,
+          "moveId": "flare-torrent"
+        },
+        {
           "level": 45,
           "moveId": "crownshatter"
+        },
+        {
+          "level": 48,
+          "moveId": "genesis-roar"
         }
       ],
       "art": {
@@ -15350,7 +18442,7 @@
           "moveId": "cinder-tap"
         },
         {
-          "level": 4,
+          "level": 1,
           "moveId": "dust-kick"
         },
         {
@@ -15360,6 +18452,10 @@
         {
           "level": 13,
           "moveId": "sand-veil"
+        },
+        {
+          "level": 18,
+          "moveId": "sunbreak"
         },
         {
           "level": 20,
@@ -15376,6 +18472,10 @@
         {
           "level": 45,
           "moveId": "flare-torrent"
+        },
+        {
+          "level": 48,
+          "moveId": "seismic-burst"
         }
       ],
       "art": {
@@ -15430,7 +18530,7 @@
           "moveId": "cinder-tap"
         },
         {
-          "level": 4,
+          "level": 1,
           "moveId": "dust-kick"
         },
         {
@@ -15440,6 +18540,10 @@
         {
           "level": 13,
           "moveId": "sand-veil"
+        },
+        {
+          "level": 18,
+          "moveId": "sunbreak"
         },
         {
           "level": 20,
@@ -15456,6 +18560,14 @@
         {
           "level": 45,
           "moveId": "flare-torrent"
+        },
+        {
+          "level": 45,
+          "moveId": "faultline"
+        },
+        {
+          "level": 52,
+          "moveId": "landfall"
         }
       ],
       "art": {
@@ -15472,5 +18584,6 @@
   ],
   "encounterBalanceVersion": 3,
   "baseStatBalanceVersion": 2,
-  "baseStatBalanceStatus": "active"
+  "baseStatBalanceStatus": "active",
+  "learnsetVersion": 2
 }
