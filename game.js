@@ -5244,6 +5244,48 @@ function extendedTownLots(area){
   ancientRoute:{hub:[.48,.59],bend:[.75,.30],fields:[[.67,.20,.24,.15],[.72,.70,.19,.22],[.30,.66,.16,.19]],plant:'tall'},
   victoryRoad:{hub:[.57,.46],bend:[.72,.68],fields:[[.67,.28,.20,.17],[.35,.73,.21,.15],[.82,.63,.13,.18]],plant:'tall'}
  });
+
+ // Pathless wilderness still has a continuous walkable floor, but not a
+ // guaranteed encounter-free road. Bands span the whole crossing axis so
+ // swimmers and walkers cannot simply skirt the habitat at the map edge.
+ const WILDERNESS_CROSSINGS=Object.freeze({
+  forest:{axis:'y',center:.42,width:7,ground:'tall'},
+  route2:{axis:'x',center:.55,width:7,ground:'tall'},
+  gardenApproach:{axis:'x',center:.47,width:10,ground:'tall'},
+  coastRoute:{axis:'x',center:.39,width:8,ground:'tall'},
+  saltmarshTrail:{axis:'x',center:.50,width:10,ground:'tall'},
+  marshRoute:{axis:'x',center:.50,width:8,ground:'tall'},
+  canyonRoute:{axis:'x',center:.51,width:7,ground:'tall'},
+  volcanicRoute:{axis:'y',center:.48,width:8,ground:'tall'},
+  ashPass:{axis:'y',center:.49,width:9,ground:'tall'},
+  snowRoute:{axis:'x',center:.48,width:8,ground:'tall'},
+  highlandWood:{axis:'x',center:.49,width:10,ground:'tall'},
+  ancientRoute:{axis:'x',center:.50,width:8,ground:'tall'},
+  victoryRoad:{axis:'x',center:.49,width:9,ground:'tall'}
+ });
+ function finishWildernessTerrain(area,reserved){
+  const rule=WILDERNESS_CROSSINGS[area];if(!rule)return;
+  const seed=[...area].reduce((n,c)=>n+c.charCodeAt(0),0);
+  // The exposed meadows and old woodland have no engineered through-road.
+  const unpaved=new Set(['gardenApproach','saltmarshTrail','highlandWood','forest','route2','ashPass','ancientRoute','snowRoute']);
+  const bridge=(x,y)=>[[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy])=>tiles[y+dy]?.[x+dx]===T.water);
+  for(let y=3;y<H-3;y++)for(let x=3;x<W-3;x++){
+   if(reserved.has(key(x,y)))continue;
+   const t=tiles[y][x],n=naturalSeed(x+seed,y+seed);
+   if(unpaved.has(area)&&t===T.path&&!bridge(x,y))put(x,y,n%5===0?T.grass:T.tall);
+  }
+  const length=rule.axis==='x'?W:H;
+  // Every interior cell along an irregular, connected transverse belt is
+  // either an encounter tile or a solid natural obstacle.
+  for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){
+   const cross=rule.axis==='x'?x:y,other=rule.axis==='x'?y:x;
+   const center=Math.floor(length*rule.center+2*Math.sin(other*.19));
+   if(Math.abs(cross-center)>rule.width/2||reserved.has(key(x,y)))continue;
+   const t=tiles[y][x];if(terrainSolid(t)||t===T.door)continue;
+   put(x,y,T[rule.ground]);
+  }
+ }
+
  function shapeRegionalWorld(area){
   if(!AUTHORED_OUTDOOR_GRID[area])return;
   const profile=REGIONAL_TRAIL_PROFILES[area],base=legacyOutdoorSize(area),biome=REGIONAL_EXPANSION[area]?.biome||area;
@@ -5317,6 +5359,7 @@ function extendedTownLots(area){
    const start=[x,y],target=bend&&n++%2===1?bend:hub;
    const path=trace(start,target)||trace(start,hub);paved(path,profile?0:1);
   }
+  finishWildernessTerrain(area,reserved);
   // Close obsolete legacy edge strips; the only walkable boundary cells are
   // the explicit current region links. Avoid decorative paths ending in void.
   for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(x===0||y===0||x===W-1||y===H-1){
