@@ -2715,7 +2715,7 @@ function getMove(p,id){
 function refillMovePP(p){if(!p||isEgg(p))return;normalizeMoves(p);for(const id of p.moves)p.movePP[id]=getMove(p,id).pp}
 async function loadCritterMoveData(){
  try{
-  const res=await fetch('data/moves.json?v=2.70-original-identity',{cache:'no-store'});
+  const res=await fetch('data/moves.json?v=2.71-move-effects',{cache:'no-store'});
   if(!res.ok)throw Error('moves HTTP '+res.status);
   const data=await res.json();
   if(!Array.isArray(data.moves)||data.moves.length<315)throw Error('move catalog missing moves');
@@ -2725,7 +2725,7 @@ async function loadCritterMoveData(){
   moveDataReady=true;
  }catch(err){moveDataReady=false;console.warn('Critter move database unavailable',err)}
  try{
-  const res=await fetch('data/critters.json?v=2.70-original-identity',{cache:'no-store'});
+  const res=await fetch('data/critters.json?v=2.71-move-effects',{cache:'no-store'});
   if(!res.ok)throw Error('species HTTP '+res.status);
   const data=await res.json();
   const validated=validateActiveStatCatalog(data);
@@ -9869,7 +9869,7 @@ function indexMoves(){
  const buttons=types.map(type=>'<button type="button" class="watchTypeButton '+(moveBookType===type?'selected':'')+'" data-move-type="'+escapeHtml(type)+'">'+escapeHtml(type)+'</button>').join('');
  const list=[...moveRegistry.values()].filter(m=>m.type===moveBookType).sort((a,b)=>(a.requiredLevelGuide||0)-(b.requiredLevelGuide||0));
  const content=list.map(m=>'<div class="watchMoveRow"><div class="watchMoveTop"><strong>'+escapeHtml(m.name)+'</strong><span>'+escapeHtml(damageCategory(m)||m.category)+' · '+(m.pp||0)+' PP</span></div>'
- +'<div class="watchMoveStats">Power '+(m.power||'—')+' · Accuracy '+(m.accuracy===null?'No check':(m.accuracy??100)+'%')+' · Priority '+((m.priority||0)>0?'+':'')+(m.priority||0)+' · '+escapeHtml(({enemy:'Opponent',self:'User',field:'Battlefield',ally:'Teammate',ally_team:'Active team'})[m.target]||m.target||'Opponent')+'</div>'
+ +'<div class="watchMoveStats">Power '+(m.fixedDamage?'Fixed':m.powerScale?'Variable (max '+m.power+')':m.multiHit?m.power+' / hit':m.power||'—')+' · Accuracy '+(m.accuracy===null?'No check':(m.accuracy??100)+'%')+' · Priority '+((m.priority||0)>0?'+':'')+(m.priority||0)+' · '+escapeHtml(({enemy:'Opponent',self:'User',field:'Battlefield',ally:'Teammate',ally_team:'Active team'})[m.target]||m.target||'Opponent')+'</div>'
  +'<p>'+escapeHtml(m.description||'No description')+'</p></div>').join('');
  return '<div class="watchSectionTitle">Move library <small>'+moveRegistry.size+' registered</small></div>'
   +'<div class="watchTypeButtons">'+buttons+'</div><p class="muted">'+escapeHtml(TYPE_DAMAGE_CATEGORY[moveBookType]||'')+' damage type · status moves remain separate.</p>'+content
@@ -11367,7 +11367,7 @@ function applyResidualStatus(p,side,index,log){
  delete v.flinch;
  for(const key of ['drench','entangle','stagger','dread','haunt','intimidate','bleed','fracture'])if(v[key]&&--v[key]<=0)delete v[key];
 }
-function runMoveEffect(effect,side,actorIndex,targetSide,targetIndex,log){
+function runMoveEffect(effect,side,actorIndex,targetSide,targetIndex,log,dealt=0){
  if(!effect||!battle||Math.random()*100>=Math.min(100,Math.max(0,effect.chance??100)))return;
  const actor=getCombatant(side,actorIndex),target=getCombatant(targetSide,targetIndex);
  if(!actor||!target)return;
@@ -11375,6 +11375,18 @@ function runMoveEffect(effect,side,actorIndex,targetSide,targetIndex,log){
  const stats=battleStages(targetSide,targetIndex);
  switch(effect.id){
   case 'weather':setBattleWeather(effect.name,5,log);return;
+  case 'stat_bundle':
+   for(const [stat,delta] of Object.entries(effect.changes||{}))changeBattleStage(targetSide,targetIndex,stat,delta,log);
+   return;
+  case 'reset_stages':
+   for(const team of ['ally','enemy'])for(const i of team==='ally'?activeAllies():activeEnemies()){
+    const stages=battleStages(team,i);for(const key of Object.keys(stages))stages[key]=0;
+   }
+   log.push('All active stat changes were cleared.');return;
+  case 'team_cure':{
+   let count=0;for(const p of getRoster(side))if(p&&!isEgg(p)&&majorStatus(p)){cureMajorStatus(p);count++;}
+   log.push(count?count+' team member(s) recovered from major status conditions.':'No team member needed a status cure.');return;
+  }
   case 'raise_stat':
   case 'lower_stat':{
    const sign=effect.id==='raise_stat'?1:-1;
@@ -11387,7 +11399,8 @@ function runMoveEffect(effect,side,actorIndex,targetSide,targetIndex,log){
    target.hp+=Math.max(0,healed);log.push(name+' restored '+Math.max(0,healed)+' HP.');return;
   }
   case 'recoil':{
-   const lost=Math.max(1,Math.floor(actor.maxHp*(effect.fraction||.2)));
+   if(effect.basis==='dealt'&&dealt<=0)return;
+   const lost=Math.max(1,Math.floor((effect.basis==='dealt'?dealt:actor.maxHp)*(effect.fraction||.2)));
    actor.hp=Math.max(0,actor.hp-lost);log.push((actor.name||actor.type)+' suffered '+lost+' recoil damage.');
    if(actor.hp===0)recordFaint(side,actorIndex,log);
    return;
@@ -11479,6 +11492,31 @@ function expectedMoveDamage(model,hitChance=100){
  }
  return sum/16*Math.min(100,Math.max(0,hitChance))/100;
 }
+// Move effect primitives. Kept independent of UI and persistence.
+function multiHitCount(move,rng=Math.random){
+ const h=move.multiHit;if(!h)return 1;if(h.min===h.max)return h.min;
+ const r=rng();return r<3/8?2:r<6/8?3:r<7/8?4:5;
+}
+function averageHitCount(move){return move.multiHit?(move.multiHit.min===move.multiHit.max?move.multiHit.min:3):1;}
+function effectiveMovePower(move,actor){
+ if(move.powerScale==='currentHP')return Math.max(1,Math.floor(move.power*actor.hp/Math.max(1,actor.maxHp)));
+ if(move.powerScale==='lowHP'){
+  const ratio=Math.floor(48*actor.hp/Math.max(1,actor.maxHp));
+  return ratio<=1?200:ratio<=4?150:ratio<=9?100:ratio<=16?80:ratio<=32?40:20;
+ }
+ return move.power;
+}
+function directMoveDamage(move,actor,target,typeFactor){
+ if(!move.fixedDamage)return null;
+ if(typeFactor===0)return 0;
+ if(move.fixedDamage==='level')return Math.max(1,Math.floor(actor.level));
+ if(move.fixedDamage==='halfHP')return Math.max(1,Math.floor(target.hp/2));
+ return null;
+}
+function moveCriticalChance(actor,move){
+ const base=abilityCriticalChance(actor);
+ return move.highCritical?(base>=1/8?1/4:1/8):base;
+}
 function battleDamageModel(actor,target,move,side,actorIndex,targetSide,targetIndex,version=STAT_FORMULA_VERSION){
  const category=damageCategory(move),physical=category==='physical',offense=physical?'attack':'special_attack',defense=physical?'defense':'special_defense';
  const focus=side==='ally'?(battle.focus?.[actorIndex]||0):0;
@@ -11487,10 +11525,10 @@ function battleDamageModel(actor,target,move,side,actorIndex,targetSide,targetIn
  const av=volatileState(side,actorIndex),dv=volatileState(targetSide,targetIndex);
  const ailmentAttack=((av.dread||av.intimidate)?0.85:1)*(physical&&majorStatus(actor)==='burn'?0.5:1);
  const ailmentDefense=(dv.drench||dv.fracture)?1.12:1;
- return {version,level:actor.level,targetLevel:target.level,power:category==='status'?0:move.power,
+ return {version,level:actor.level,targetLevel:target.level,power:category==='status'?0:effectiveMovePower(move,actor),
   attack:combatStat(actor,physical?'attack':'specialAttack',version),defense:combatStat(target,physical?'defense':'specialDefense',version),
   offenseStage:battleStages(side,actorIndex)[offense]||0,defenseStage:battleStages(targetSide,targetIndex)[defense]||0,
-  typeFactor:move.type==='Typeless'?1:mult(move.type,target),stab:sameTypeBonus(actor,move),criticalChance:abilityCriticalChance(actor),
+  typeFactor:move.type==='Typeless'?1:mult(move.type,target),stab:sameTypeBonus(actor,move),criticalChance:moveCriticalChance(actor,move),
   other:activeModifier(side)*(1+focus)*terrain*ailmentAttack*ailmentDefense*(reduced?.5:1)*abilityDamageFactor(actor,target,move)*weatherDamageFactor(move)};
 }
 // Signature benefits are resolved only on a damaging hit, including a knockout.
@@ -11503,6 +11541,7 @@ function applySignatureHitEffect(effect,actor,side,actorIndex,dealt,log,rng=Math
   return heal>0;
  }
  if(effect.id==='raise_stat')return changeBattleStage(side,actorIndex,effect.stat,effect.stages,log)>0;
+ if(effect.id==='stat_bundle'){let changed=false;for(const [stat,delta] of Object.entries(effect.changes||{}))if(changeBattleStage(side,actorIndex,stat,delta,log))changed=true;return changed;}
  return false;
 }
 function performMove(actor,move,side,actorIndex,targetIndex,log){
@@ -11553,28 +11592,36 @@ function performMove(actor,move,side,actorIndex,targetIndex,log){
  let landedDamage=0;
  if(move.category!=='status'&&move.power>0){
   const model=battleDamageModel(actor,target,move,side,actorIndex,targetSide,targetIndex);
-  const {damage:dmg,critical}=rollMoveDamage(model);
-  const factor=model.typeFactor;
-  battle.lastVfx.critical=critical&&dmg>0;
-  landedDamage=Math.min(target.hp,dmg);target.hp=Math.max(0,target.hp-dmg);
-  if(dmg>0&&move.type==='Fire'&&majorStatus(target)==='freeze'){cureMajorStatus(target);log.push((target.name||target.type)+' thawed out!');}
+  const factor=model.typeFactor,direct=directMoveDamage(move,actor,target,factor);
+  const hits=multiHitCount(move);let actualHits=0,anyCritical=false;
+  if(factor!==0){
+   for(let h=0;h<hits&&target.hp>0;h++){
+    const result=direct===null?rollMoveDamage(model):{damage:direct,critical:false};
+    const dmg=Math.min(target.hp,result.damage);target.hp-=dmg;landedDamage+=dmg;actualHits++;
+    anyCritical=anyCritical||result.critical&&dmg>0;
+   }
+  }
+  battle.lastVfx.critical=anyCritical;
+  if(landedDamage>0&&move.type==='Fire'&&majorStatus(target)==='freeze'){cureMajorStatus(target);log.push((target.name||target.type)+' thawed out!');}
   if(side==='ally')battle.focus[actorIndex]=0;
   battle.impact=targetSide;battle.lastTarget=targetIndex;
-  log.push(dmg+' damage.');
-  if(critical&&dmg>0)log.push('A critical hit!');
+  log.push(landedDamage+' damage.'+(hits>1&&actualHits?' ('+actualHits+' hits)':''));
+  if(anyCritical)log.push('A critical hit!');
   if(factor===0)log.push('It had no effect.');
-  else if(factor>=4)log.push('Super effective! (4× damage)');
-  else if(factor>1)log.push('Super effective!');
-  else if(factor<=.25)log.push('Not very effective. (¼× damage)');
-  else if(factor<1)log.push('Not very effective.');
+  else if(direct===null){
+   if(factor>=4)log.push('Super effective! (4× damage)');
+   else if(factor>1)log.push('Super effective!');
+   else if(factor<=.25)log.push('Not very effective. (¼× damage)');
+   else if(factor<1)log.push('Not very effective.');
+  }
   if(target.hp===0)recordFaint(targetSide,targetIndex,log);
   if(move.onHit)applySignatureHitEffect(move.onHit,actor,side,actorIndex,landedDamage,log);
  }
- if(move.effect&&(!move.signature||move.category==='status'||landedDamage>0)){
+ if(move.effect&&(move.category==='status'||landedDamage>0)){
   // Recoil and recharge refer to the user. Field effects use the battlefield.
-  const selfEffect=['recoil','recharge','terrain','weather','switch','team_buff','team_guard','reveal'].includes(move.effect.id)&&move.effect.id!=='reveal';
+  const selfEffect=['recoil','recharge','terrain','weather','switch','team_buff','team_guard','reset_stages','team_cure','reveal'].includes(move.effect.id)&&move.effect.id!=='reveal';
   const effSide=selfEffect?side:targetSide,effIndex=selfEffect?actorIndex:targetIndex;
-  if(target.hp>0||selfEffect)runMoveEffect(move.effect,side,actorIndex,effSide,effIndex,log);
+  if(target.hp>0||selfEffect)runMoveEffect(move.effect,side,actorIndex,effSide,effIndex,log,landedDamage);
  }
 }
 function endOfTeamTurn(log){
@@ -11696,7 +11743,8 @@ function predictedMoveDamage(foe,target,move,enemyIndex,allyIndex){
  if(!move||!target||move.category==='status'||!move.power)return 0;
  const model=battleDamageModel(foe,target,move,'enemy',enemyIndex,'ally',allyIndex);
  const accuracy=moveHitChance(move,'enemy',enemyIndex,'ally',allyIndex);
- return expectedMoveDamage(model,accuracy);
+ const direct=directMoveDamage(move,foe,target,model.typeFactor);
+ return direct===null?expectedMoveDamage(model,accuracy)*averageHitCount(move):direct*accuracy/100;
 }
 // Tactics differ by trainer role; all actions still use learned moves and PP.
 function trainerTactics(){
@@ -11732,6 +11780,7 @@ function trainerMoveScore(foe,move,enemyIndex,targetIndex,planned=[]){
   if(effect.id==='recharge')score-=damage*.25;
   if(move.onHit?.id==='drain')score+=Math.min(foe.maxHp-foe.hp,Math.min(damage,remaining)*move.onHit.fraction)*.6;
   if(move.onHit?.id==='raise_stat'&&(battleStages('enemy',enemyIndex)[move.onHit.stat]||0)<6)score+=3*(move.onHit.chance??100)/100;
+  if(move.onHit?.id==='stat_bundle')score+=Object.values(move.onHit.changes||{}).reduce((a,b)=>a+b,0)*3;
   if(tactics.aggressive){
    // Prefer reliable type coverage, immediate pressure and safe finishing blows.
    score+=Math.min(damage,remaining)*.65;
@@ -11749,6 +11798,9 @@ function trainerMoveScore(foe,move,enemyIndex,targetIndex,planned=[]){
  if(effect.id==='raise_stat')utility=stage<STAGE_LIMIT?(battle.turn<=3?9:4)*tactics.setup:0;
  if(effect.id==='team_buff')utility=activeEnemies().reduce((sum,i)=>sum+((battleStages('enemy',i)[effect.stat||'attack']||0)<STAGE_LIMIT?5:0),0)*tactics.setup;
  if(effect.id==='weather')utility=battle.weather?.kind===effect.name?0:9*tactics.setup;
+ if(effect.id==='stat_bundle')utility=Object.entries(effect.changes||{}).reduce((sum,[key,delta])=>sum+((delta>0&& (battleStages('enemy',enemyIndex)[key]||0)<6)?6:0),0)*tactics.setup;
+ if(effect.id==='team_cure')utility=getRoster('enemy').filter(p=>p&&!isEgg(p)&&majorStatus(p)).length*10;
+ if(effect.id==='reset_stages'){const tally=team=> (team==='ally'?activeAllies():activeEnemies()).reduce((sum,i)=>sum+Object.values(battleStages(team,i)).reduce((a,b)=>a+b,0),0);utility=Math.max(0,5*(tally('ally')-tally('enemy')));}
  if(effect.id==='terrain')utility=battle.terrain?.type===foe.type?0:8*tactics.setup;
  if(effect.id==='guard'||effect.id==='team_guard')utility=1; // Retain conservative guard scoring.
  if(effect.id==='switch')utility=0;
