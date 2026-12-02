@@ -8546,7 +8546,7 @@ function trainingItemDescription(name){
  const item=trainingItemDefinition(name);return item?(item.delta>0?'Add up to 10 (vitamin limit 100) ':'Remove up to 10 ')+TRAINING_STAT_LABELS[item.stat]+' EVs':'';
 }
 function trainingTargetDescription(p,name){
- if(name===NATURE_STONE)return 'Equip held item';
+ if(equippableHeldItem(name))return 'Equip held item';
  const item=trainingItemDefinition(name),change=trainingItemChange(p,name);
  if(!item)return 'HP '+p.hp+'/'+p.maxHp;
  const values=effortValuesFor(p),current=values[item.stat];
@@ -9068,7 +9068,29 @@ const TRAIT_INFO=Object.freeze({
  'Dune Caller':'Summons a lasting sandstorm upon entering battle.','Weather Calm':'Suppresses weather effects while active.','Sky Seal':'Suppresses weather effects while active.'
 });
 const NATURE_STONE='Nature Stone';
-const EMERALD_HELD_ITEMS=new Set([NATURE_STONE,'Potion','PP Potion','Revive','Bloom Berry']);
+// Phase 22 — one held slot per Critter; separate from Index modules.
+const HELD_EQUIPMENT=Object.freeze({
+ 'Force Lattice':{price:650,kind:'power',factor:1.12,description:'Boosts damaging moves by 12%.'},
+ 'Ward Lattice':{price:650,kind:'ward',factor:.88,description:'Reduces incoming ordinary move damage by 12%.'},
+ 'Tempo Clasp':{price:750,kind:'speed',factor:1.15,description:'Raises battle Speed by 15%.'},
+ 'Renewal Loop':{price:1000,kind:'renewal',description:'Restores 1/16 maximum HP at the end of each turn.'},
+ 'Mend Pellet':{price:120,kind:'mend',description:'Consumed at the end of a turn at half HP or less; restores 1/4 maximum HP.'},
+ 'Clearseed':{price:160,kind:'clear',description:'Consumed at the end of a turn to cure a major status condition.'},
+ 'Pulse Cell':{price:150,kind:'pulse',description:'Consumed at the end of a turn when a learned move has zero PP; restores up to 10 PP to that move.'}
+});
+function heldEquipment(name){return Object.hasOwn(HELD_EQUIPMENT,name)?HELD_EQUIPMENT[name]:null;}
+function equippableHeldItem(name){return name===NATURE_STONE||!!heldEquipment(name);}
+function equipHeldItem(state,index,name){
+ const p=state?.party?.[index];
+ if(!equippableHeldItem(name)||!p||isEgg(p)||p.heldItem||!(state.inventory?.[name]>0))return false;
+ state.inventory[name]--;p.heldItem=name;return true;
+}
+function takeHeldItem(state,index){
+ const p=state?.party?.[index];
+ if(!p||isEgg(p)||!EMERALD_HELD_ITEMS.has(p.heldItem))return false;
+ state.inventory||={};state.inventory[p.heldItem]=(state.inventory[p.heldItem]||0)+1;p.heldItem='';return true;
+}
+const EMERALD_HELD_ITEMS=new Set([NATURE_STONE,'Potion','PP Potion','Revive','Bloom Berry',...Object.keys(HELD_EQUIPMENT)]);
 function emeraldTrait(p){return p&&!isEgg(p)?EMERALD_TRAITS[p.speciesId]||'':'';}
 function fieldLeadTrait(state=s){return emeraldTrait(state?.party?.[0]);}
 function partyHatchRate(state=s){return (state?.party||[]).some(p=>['Brood Heat','Thermal Shell'].includes(emeraldTrait(p)))?4:2;}
@@ -9188,9 +9210,10 @@ function abilityEndTurn(p,log){
  const heal=Math.min(p.maxHp-p.hp,Math.max(1,Math.floor(p.maxHp/16)));
  p.hp+=heal;log.push((p.name||p.type)+' restored '+heal+' HP with '+abilityFor(p).name+'.');return heal;
 }
+function heldSpeedFactor(p){return p?.heldItem==='Tempo Clasp'?HELD_EQUIPMENT['Tempo Clasp'].factor:1;}
 function combatSpeed(side,index){
  const actor=getCombatant(side,index);
- return actor&&actor.hp>0?Math.max(1,Math.floor(combatStat(actor,'speed')*statFactor(side,index,'speed')*abilitySpeedFactor(actor)*(actor.status==='paralysis'?.25:1)*(battle?.volatileStatuses?.[side]?.[index]?.entangle?2/3:1))):0;
+ return actor&&actor.hp>0?Math.max(1,Math.floor(combatStat(actor,'speed')*statFactor(side,index,'speed')*abilitySpeedFactor(actor)*heldSpeedFactor(actor)*(actor.status==='paralysis'?.25:1)*(battle?.volatileStatuses?.[side]?.[index]?.entangle?2/3:1))):0;
 }
 function refreshSpeciesMetadata(p){
  if(!p||isEgg(p))return p;
@@ -9635,7 +9658,7 @@ function bloomBerryXP(p){
 }
 function fieldBagItemUsable(name){
  if(!s||battle||!s.inventory?.[name])return false;
- if(name==='Bloom Berry'||name===NATURE_STONE)return fieldBagTargets(name).length>0;
+ if(name==='Bloom Berry'||equippableHeldItem(name))return fieldBagTargets(name).length>0;
  if(name==='Potion')return s.party.some(p=>p.hp>0&&p.hp<p.maxHp);
  if(name==='Revive')return s.party.some(p=>p.hp===0);
  if(name==='PP Potion')return s.party.some(p=>{
@@ -9650,7 +9673,7 @@ function fieldBagItemUsable(name){
 function fieldBagTargets(name){
  return s.party.map((p,i)=>({p,i})).filter(({p})=>{
   if(!p||isEgg(p)||!s.inventory?.[name])return false;
-  if(name===NATURE_STONE)return !p.heldItem;
+  if(equippableHeldItem(name))return !p.heldItem;
   if(name==='Bloom Berry')return bloomBerryXP(p)>0;
   if(name==='Potion')return p.hp>0&&p.hp<p.maxHp;
   if(name==='Revive')return p.hp===0;
@@ -9664,7 +9687,7 @@ function useFieldBagItem(name,target,moveId=null){
  if(battle||!s||!Number.isInteger(target)||!s.inventory?.[name])return false;
  const p=s.party[target];
  if(!p||!fieldBagTargets(name).some(candidate=>candidate.i===target))return false;
- if(name===NATURE_STONE){p.heldItem=name;s.inventory[name]--;fieldBagItem=null;fieldBagTarget=null;save();indexNotice((p.name||p.type)+' is holding '+name+'.');return true;}
+ if(equippableHeldItem(name)){if(!equipHeldItem(s,target,name))return false;fieldBagItem=null;fieldBagTarget=null;save();indexNotice((p.name||p.type)+' is holding '+name+'.');return true;}
  if(name==='Bloom Berry'){
   const xp=bloomBerryXP(p),level=p.level,originalName=p.name||p.type;
   if(!xp)return false;
@@ -9711,7 +9734,7 @@ function fieldBagUI(){
  const name=fieldBagItem;
  if(!s.inventory?.[name]){fieldBagItem=null;fieldBagTarget=null;return ''}
  const targets=fieldBagTargets(name);
- const header='<div class="watchSectionTitle">Use '+escapeHtml(name)+' on which Critter?</div>'+(name==='Bloom Berry'?'<p class="muted">Grants exactly the XP needed for one level. Cannot be used on eggs or Lv 100 Critters.</p>':trainingItemDefinition(name)?'<p class="muted">'+escapeHtml(trainingItemDescription(name))+' · '+(STAT_FORMULA_VERSION===2?'Permanent training.':'Training saved now; combat effects pending stat overhaul.')+'</p>':'');
+ const header='<div class="watchSectionTitle">'+(equippableHeldItem(name)?'Equip ':'Use ')+escapeHtml(name)+' on which Critter?</div>'+(name==='Bloom Berry'?'<p class="muted">Grants exactly the XP needed for one level. Cannot be used on eggs or Lv 100 Critters.</p>':trainingItemDefinition(name)?'<p class="muted">'+escapeHtml(trainingItemDescription(name))+' · '+(STAT_FORMULA_VERSION===2?'Permanent training.':'Training saved now; combat effects pending stat overhaul.')+ '</p>':heldEquipment(name)?'<p class="muted">'+escapeHtml(heldEquipment(name).description)+' · One held item per Critter.</p>':'');
  const back='<button type="button" class="btn watchMinor" id="fieldItemCancel">Back to bag</button>';
  if(name==='PP Potion'&&Number.isInteger(fieldBagTarget)){
   const p=s.party[fieldBagTarget];
@@ -9753,9 +9776,9 @@ function indexItems(){
  if(battleIndexActive())return battleTools;
  const fieldList=items.length?items.map(([name,count])=>{
   const usable=fieldBagItemUsable(name);
-  return '<div class="watchRow fieldBagRow"><span>'+escapeHtml(name)+' ×'+count+(name===SADDLE_NAME?' · Reusable swimming equipment':name==='Bloom Berry'?' · Gain one level':trainingItemDefinition(name)?' · '+escapeHtml(trainingItemDescription(name)):statusRemedy(name)?' · '+escapeHtml(statusRemedy(name).description):'')+'</span>'
-   +(usable?'<button type="button" class="btn watchMinor" data-field-item="'+escapeHtml(name)+'">Use</button>':
-    '<small>'+((name==='Potion'||name==='Revive'||name==='PP Potion'||name==='Bloom Berry'||EVOLUTION_STONES[name]||trainingItemDefinition(name)||statusRemedy(name))?'No eligible Critter':name===SADDLE_NAME?'Automatically used when entering water':'Not usable in the field')+'</small>')+'</div>';
+  return '<div class="watchRow fieldBagRow"><span>'+escapeHtml(name)+' ×'+count+(name===SADDLE_NAME?' · Reusable swimming equipment':name==='Bloom Berry'?' · Gain one level':heldEquipment(name)?' · '+escapeHtml(heldEquipment(name).description):trainingItemDefinition(name)?' · '+escapeHtml(trainingItemDescription(name)):statusRemedy(name)?' · '+escapeHtml(statusRemedy(name).description):'')+'</span>'
+   +(usable?'<button type="button" class="btn watchMinor" data-field-item="'+escapeHtml(name)+'">'+(equippableHeldItem(name)?'Equip':'Use')+'</button>':
+    '<small>'+((name==='Potion'||name==='Revive'||name==='PP Potion'||name==='Bloom Berry'||equippableHeldItem(name)||EVOLUTION_STONES[name]||trainingItemDefinition(name)||statusRemedy(name))?'No eligible Critter':name===SADDLE_NAME?'Automatically used when entering water':'Not usable in the field')+'</small>')+'</div>';
  }).join(''):'<div class="watchEmpty">Your bag is empty.</div>';
  return '<div class="watchSectionTitle">Bag</div>'
    +''
@@ -10101,7 +10124,7 @@ function renderIndex(){
   if(!Object.keys(strengths).concat('Typeless').includes(b.dataset.moveType))return;
   moveBookType=b.dataset.moveType;renderIndex();
  });
- document.querySelectorAll('[data-take-held]').forEach(el=>el.onclick=()=>{if(battleViewing)return;const p=s.party[Number(el.dataset.takeHeld)];if(!p||!EMERALD_HELD_ITEMS.has(p.heldItem))return;s.inventory[p.heldItem]=(s.inventory[p.heldItem]||0)+1;p.heldItem='';save();renderIndex()});
+ document.querySelectorAll('[data-take-held]').forEach(el=>el.onclick=()=>{if(battleViewing)return;if(!takeHeldItem(s,Number(el.dataset.takeHeld)))return;save();renderIndex()});
  document.querySelectorAll('[data-hatch-party]').forEach(el=>el.onclick=()=>{if(!battleViewing)hatchEggUI('party',Number(el.dataset.hatchParty))});
  document.querySelectorAll('[data-evolve-party]').forEach(b=>b.onclick=()=>{
   if(battleViewing)return;
@@ -10897,10 +10920,21 @@ function prepareOpponentTraining(p,data){
  if(STAT_FORMULA_VERSION===2){p.maxHp=combatStat(p,'hp');p.hp=p.maxHp;}
  return p;
 }
+function prepareTrainerEquipment(data){
+ if(data.kind!=='trainer'||!(data.champion||data.paragon||data.postgameRival||data.eclipseHQ))return;
+ // Two late-boss items maximum, never granted to wild encounters or saves.
+ let count=0;
+ for(const p of data.enemies||[]){
+  if(count>=2)break;if(p.heldItem||p.level<35)continue;
+  const role=speciesFor(p)?.role;
+  p.heldItem=role==='support'?'Clearseed':role==='defender'?'Ward Lattice':count===0?'Force Lattice':'Mend Pellet';count++;
+ }
+}
 function beginBattleAfterFade(data,msg){
  const doubles=data.kind==='trainer'&&(['rt2','rt3'].includes(data.id)||EXPANSION_TRAINERS[data.id]?.doubles)&&s.party.filter(p=>!isEgg(p)&&p.hp>0).length>=2&&data.enemies.length>=2;
  const allySlots=s.party.map((p,i)=>!isEgg(p)&&p.hp>0?i:-1).filter(i=>i>=0).slice(0,doubles?2:1);
  data.enemies.forEach(p=>{normalizeMoves(refreshSpeciesMetadata(p));prepareTrainerLoadout(p,data);prepareOpponentTraining(p,data);noteCritterSeen(p)});
+ prepareTrainerEquipment(data);
  if(data.kind==='wild'&&s.area==='route1')noteOpeningEvent('firstEncounter');
  save();
  battle={...data,mode:doubles?2:1,allySlots,enemySlots:data.enemies.map((p,i)=>i).slice(0,doubles?2:1),
@@ -11713,6 +11747,27 @@ function moveCriticalChance(actor,move){
  const base=abilityCriticalChance(actor);
  return move.highCritical?(base>=1/8?1/4:1/8):base;
 }
+function heldDamageFactor(actor,target){
+ return (actor?.heldItem==='Force Lattice'?HELD_EQUIPMENT['Force Lattice'].factor:1)*(target?.heldItem==='Ward Lattice'?HELD_EQUIPMENT['Ward Lattice'].factor:1);
+}
+function tickHeldEquipment(p,side,index,log){
+ if(!p||p.hp<=0||!p.heldItem)return false;
+ const name=p.heldItem,item=heldEquipment(name);if(!item)return false;
+ let detail='';
+ if(item.kind==='renewal'||item.kind==='mend'){
+  if(p.hp>=p.maxHp||item.kind==='mend'&&p.hp*2>p.maxHp)return false;
+  const heal=Math.min(p.maxHp-p.hp,Math.max(1,Math.floor(p.maxHp/(item.kind==='renewal'?16:4))));
+  p.hp+=heal;detail='restored '+heal+' HP';
+ }else if(item.kind==='clear'){
+  if(!majorStatus(p))return false;
+  cureMajorStatus(p);delete volatileState(side,index).toxicCounter;detail='recovered from its major status';
+ }else if(item.kind==='pulse'){
+  const id=(p.moves||[]).find(id=>p.movePP?.[id]===0&&validMove(id)?.pp>0);if(!id)return false;
+  const restored=Math.min(10,validMove(id).pp);p.movePP[id]=restored;detail='restored '+restored+' PP to '+validMove(id).name;
+ }else return false;
+ if(item.kind!=='renewal')p.heldItem='';
+ log.push((p.name||p.type)+' '+detail+' with '+name+(item.kind==='renewal'?'.':' (consumed).'));return true;
+}
 function battleDamageModel(actor,target,move,side,actorIndex,targetSide,targetIndex,version=STAT_FORMULA_VERSION){
  const category=damageCategory(move),physical=category==='physical',offense=physical?'attack':'special_attack',defense=physical?'defense':'special_defense';
  const focus=side==='ally'?(battle.focus?.[actorIndex]||0):0;
@@ -11727,7 +11782,7 @@ function battleDamageModel(actor,target,move,side,actorIndex,targetSide,targetIn
   offenseStage:battleStages(side,actorIndex)[offense]||0,defenseStage:battleStages(targetSide,targetIndex)[defense]||0,
   typeFactor:spreadTypeFactor(move,target),stab:sameTypeBonus(actor,move),criticalChance:moveCriticalChance(actor,move),spreadFactor:spreadDamageFactor(move,side,actorIndex),
   burnFactor,weatherFactor,screenFactor:screenDamageFactor(targetSide,category),
-  other:activeModifier(side)*(1+focus)*terrain*ailmentAttack*ailmentDefense*(reduced?.5:1)*abilityDamageFactor(actor,target,move)};
+  other:activeModifier(side)*(1+focus)*terrain*ailmentAttack*ailmentDefense*(reduced?.5:1)*abilityDamageFactor(actor,target,move)*heldDamageFactor(actor,target)};
 }
 // Signature benefits are resolved only on a damaging hit, including a knockout.
 // Drain uses actual HP removed, not overkill damage; immunity yields no benefit.
@@ -11870,6 +11925,7 @@ function endOfTeamTurn(log){
   }
  }
  tickAdvancedEffects(log);
+ for(const side of ['ally','enemy'])for(const i of side==='ally'?battle.allySlots:battle.enemySlots)tickHeldEquipment(getCombatant(side,i),side,i,log);
  if(battle.terrain&&--battle.terrain.turns<=0)battle.terrain=null;
 }
 
@@ -12145,7 +12201,7 @@ function matchupPressure(attacker,target){
   const model={version:STAT_FORMULA_VERSION,level:attacker.level,targetLevel:target.level,power:effectiveMovePower(m,attacker),
    attack:combatStat(attacker,physical?'attack':'specialAttack'),defense:combatStat(target,physical?'defense':'specialDefense'),
    typeFactor:spreadTypeFactor(m,target),stab:sameTypeBonus(attacker,m),burnFactor:physical&&majorStatus(attacker)==='burn'?.5:1,weatherFactor:weatherDamageFactor(m),
-   criticalChance:moveCriticalChance(attacker,m),other:1};
+   criticalChance:moveCriticalChance(attacker,m),other:heldDamageFactor(attacker,target)};
   const direct=directMoveDamage(m,attacker,target,model.typeFactor);
   let damage=direct===null?expectedMoveDamage(model,m.accuracy??100)*averageHitCount(m):direct*(m.accuracy??100)/100;
   if(m.chargeState||m.solarCharge&&effectiveBattleWeather()!=='sun'||m.effect?.id==='recharge')damage*=.55;
@@ -12625,14 +12681,14 @@ function shop(){
  const stones=EVOLUTION_STONE_TYPES.map(type=>[type+' Stone',220]);
  const training=Object.entries(TRAINING_ITEMS).map(([name,item])=>[name,item.price]);
  const remedies=Object.entries(STATUS_REMEDIES).map(([name,item])=>[name,item.price]);
- const heldGoods=[[NATURE_STONE,500]];
- const goods=[...supplies,...remedies,...modules,...stones,...training,...growth,...heldGoods];
+ const heldGoods=[[NATURE_STONE,500]],battleGear=Object.entries(HELD_EQUIPMENT).map(([name,item])=>[name,item.price]);
+ const goods=[...supplies,...remedies,...modules,...stones,...training,...growth,...heldGoods,...battleGear];
  const section=(title,items)=>'<h3>'+title+'</h3><div class="options">'
   +items.map(([name,price])=>'<button class="btn" data-buy="'+escapeHtml(name)+'" '+(s.money<price?'disabled':'')+'>'
-   +escapeHtml(name)+' — '+price+' ◇'+(name==='Bloom Berry'||EVOLUTION_STONES[name]||trainingItemDefinition(name)||statusRemedy(name)?' · Owned '+(s.inventory[name]||0):'')+(trainingItemDefinition(name)?' · '+escapeHtml(trainingItemDescription(name)):statusRemedy(name)?' · '+escapeHtml(statusRemedy(name).description):'')+'</button>').join('')+'</div>';
+   +escapeHtml(name)+' — '+price+' ◇'+(name==='Bloom Berry'||EVOLUTION_STONES[name]||trainingItemDefinition(name)||statusRemedy(name)||equippableHeldItem(name)?' · Owned '+(s.inventory[name]||0):'')+(trainingItemDefinition(name)?' · '+escapeHtml(trainingItemDescription(name)):statusRemedy(name)?' · '+escapeHtml(statusRemedy(name).description):heldEquipment(name)?' · '+escapeHtml(heldEquipment(name).description):'')+'</button>').join('')+'</div>';
  open('Critter Shop','<p>Open 07:00–20:00 · Money: '+s.money+' ◇</p>'
   +beamShopHTML()+'<h3>Travel equipment</h3><p>Reusable saddle: ride a Water-type Critter from your active party across water.</p><button class="btn" id="buySaddle" '+(ownsSaddle()||s.money<SADDLE_PRICE?'disabled':'')+'>'+(ownsSaddle()?'Saddle · Owned':'Saddle — '+SADDLE_PRICE+' ◇')+'</button><h3>Critter Index watch designs</h3><p>Permanent cosmetic unlocks. Equip owned designs here or in Index Tools.</p>'+watchDesignCards(true)+section('Healing items',supplies)+section('Status remedies',remedies)+section('Index modules',modules)
-  +section('Growth items',growth)+section('Breeding held items',heldGoods)+section('Evolution stones',stones)+section('Training vitamins',training.filter(([name])=>TRAINING_ITEMS[name].delta>0))+section('Training tonics',training.filter(([name])=>TRAINING_ITEMS[name].delta<0))
+  +section('Growth items',growth)+section('Breeding held items',heldGoods)+section('Held battle equipment',battleGear)+section('Evolution stones',stones)+section('Training vitamins',training.filter(([name])=>TRAINING_ITEMS[name].delta>0))+section('Training tonics',training.filter(([name])=>TRAINING_ITEMS[name].delta<0))
   +'<p class="muted">Evolution stones are used from the Critter Index Party screen after the required level is reached. Each successful stone evolution consumes one stone. Modules are installed at a Critter Center.</p>');
  const saddle=$('buySaddle');if(saddle)saddle.onclick=()=>{if(shopIsOpen()&&purchaseSaddle()){save();indexNotice('Purchased Saddle. You can now ride a Water-type party Critter across water.');shop()}};
  const recharge=$('beamRecharge');if(recharge)recharge.onclick=()=>{if(rechargeBeam(s)){save();indexNotice('Capture Beam fully recharged.');shop()}};
@@ -13351,7 +13407,7 @@ function editorProtected(area,x,y,w,h){
   if(!playtestSession)return;
   if(battle||worldTransitionBusy||doorTransition||trainerApproachLocked()||narratorBlocking()||modal){if(!battle&&!modal)notifyWorld('Finish the current interaction before opening playtest tools.');return;}
   const p=playtestSession,options=(list,selected)=>list.map(([v,l])=>'<option value="'+escapeHtml(v)+'" '+(String(v)===String(selected)?'selected':'')+'>'+escapeHtml(l)+'</option>').join('');
-  const items=[...new Set(['Potion','PP Potion','Revive','Bloom Berry',SADDLE_NAME,...Object.keys(STATUS_REMEDIES),...Object.keys(EVOLUTION_STONES),...Object.keys(TRAINING_ITEMS),NATURE_STONE])];
+  const items=[...new Set(['Potion','PP Potion','Revive','Bloom Berry',SADDLE_NAME,...Object.keys(STATUS_REMEDIES),...Object.keys(EVOLUTION_STONES),...Object.keys(TRAINING_ITEMS),NATURE_STONE,...Object.keys(HELD_EQUIPMENT)])];
   const party=s.party.map((q,i)=>[i,(i+1)+'. '+q.name+' · Lv '+q.level]).filter(([i])=>!isEgg(s.party[i]));
   const species=[...speciesRegistry.values()].filter(q=>q.speciesId).sort((a,b)=>a.name.localeCompare(b.name)).map(q=>[q.speciesId,q.name+' · '+q.types.join('/')]);
   open('Playtest tools — temporary',
