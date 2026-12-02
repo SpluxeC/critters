@@ -2051,6 +2051,7 @@ test('Phase 16.7 field training consumes one item only on a real modification an
  let saves=0;
  const state={party:[{name:'Test',hp:10,maxHp:20,effortValues:{hp:250}},{isEgg:true}],inventory:{'Vitality Vitamin':2,'HP Tonic':1}};
  const ctx=extract('const STAT_FORMULA_VERSION=','function defendTypes(',{speciesFor:()=>null,isEgg:p=>!!p?.isEgg,s:state,battle:null,EVOLUTION_STONES:{},save:()=>{saves++},indexNotice:()=>{}});
+ vm.runInContext(game.slice(game.indexOf('const NATURE_STONE='),game.indexOf('function emeraldTrait(')),ctx);
  vm.runInContext(game.slice(game.indexOf('const STATUS_REMEDIES='),game.indexOf('function fieldBagUI(')),ctx);
  assert.equal(ctx.fieldBagItemUsable('Vitality Vitamin'),true);
  assert.equal(ctx.useFieldBagItem('Vitality Vitamin',1),false);
@@ -2088,7 +2089,7 @@ test('Phase 16.8 shared order uses command priority, move priority, Speed and on
 });
 test('Phase 16.8 effective Speed uses the live stat and existing speed modifier',()=>{
  const actors=[{hp:20,speed:51},{hp:0,speed:99}];
- const ctx=extract('function combatSpeed(','function refreshSpeciesMetadata(',{getCombatant:(_side,i)=>actors[i],combatStat:p=>p.speed,statFactor:()=>.8,abilitySpeedFactor:()=>1,battle:null});
+ const ctx=extract('function heldSpeedFactor(','function refreshSpeciesMetadata(',{getCombatant:(_side,i)=>actors[i],combatStat:p=>p.speed,statFactor:()=>.8,abilitySpeedFactor:()=>1,battle:null});
  assert.equal(ctx.combatSpeed('ally',0),40);
  assert.equal(ctx.combatSpeed('ally',1),0);
  assert.equal(ctx.combatSpeed('enemy',2),0);
@@ -2522,6 +2523,7 @@ function statusRemedyTestContext(state,battle=null){
   itemQty:name=>state.inventory[name]||0,
   trainingItemDefinition:()=>null,EVOLUTION_STONES:{},indexNotice:()=>{},save:()=>{}
  });
+ vm.runInContext(game.slice(game.indexOf('const NATURE_STONE='),game.indexOf('function emeraldTrait(')),ctx);
  vm.runInContext(game.slice(game.indexOf('const STATUS_REMEDIES='),game.indexOf('function fieldBagUI(')),ctx);
  return ctx;
 }
@@ -2816,6 +2818,7 @@ test('Bloom Berry grants precisely one level and respects existing XP, eggs and 
  const state={party:[a,b,c,egg],inventory:{'Bloom Berry':3}};
  let saves=0;const notices=[];
  const ctx=extract('function experienceToNextLevel(','function endBattle(',{MAX_CRITTER_LEVEL:100,STAT_FORMULA_VERSION:1,isEgg:p=>!!p?.isEgg,geneticValue:()=>0,gainLevelMoves:()=>['New move'],tryEvolveChain:()=>[],s:state,battle:null,save:()=>saves++,indexNotice:msg=>notices.push(msg),routeEvolutionNotices:()=>{}});
+ vm.runInContext(game.slice(game.indexOf('const NATURE_STONE='),game.indexOf('function emeraldTrait(')),ctx);
  vm.runInContext(game.slice(game.indexOf('let fieldBagItem='),game.indexOf('function fieldBagUI(')),ctx);
  assert.equal(ctx.bloomBerryXP(a),7);
  assert.deepEqual(Array.from(ctx.fieldBagTargets('Bloom Berry'),q=>q.i),[0,1]);
