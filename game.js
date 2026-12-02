@@ -10829,6 +10829,50 @@ function opponentTrainingProfile(data,level){
  const factor=Math.min(1,Math.max(0,(level-5)/45));
  return {iv:profile.iv,ev:kind==='route'?Math.floor(Math.max(0,level-15)*1.2):Math.floor(profile.ev*factor)};
 }
+// Phase 21: opponents choose legal moves from their existing species learnset.
+function trainerDifficulty(data,level){
+ if(data.kind!=='trainer')return 0;
+ if(data.champion||data.paragon||data.postgameRival||data.eclipseHQ)return 3;
+ if(data.eclipseOperation||data.rivalJourney||level>=35)return 2;
+ return level>=18?1:0;
+}
+function trainerAttackQuality(m,types){
+ let score=m.power*(m.accuracy??100)/100*(types.includes(m.type)?1.5:1);
+ if(m.fixedDamage)score=35;
+ if(m.multiHit)score*=averageHitCount(m);
+ if(m.chargeState||m.solarCharge||m.effect?.id==='recharge')score*=.6;
+ if(m.effect?.id==='recoil')score*=.85;
+ if(m.priority>0)score+=8;
+ if(m.spread==='opponents')score+=5;
+ if(m.onHit?.id==='drain')score+=8;
+ return score;
+}
+function trainerUtilityQuality(m){
+ return ({heal:25,screen:24,entry_hazard:17,bind:15,team_buff:16,team_cure:17,reset_stages:15,cure_status:15,ailment:17,stat_bundle:19,raise_stat:13,lower_stat:10,terrain:10,weather:9,guard:5,team_guard:8}[m.effect?.id]||0)*(m.accuracy??100)/100;
+}
+function strategicTrainerLoadout(p,data){
+ const spec=speciesFor(p),tier=trainerDifficulty(data,p.level);
+ if(!tier||!spec||opponentLoadouts.has(p))return null;
+ const types=spec.types||[p.type],role=spec.role;
+ const legal=registeredLearnset(spec).filter(q=>q.level<=p.level&&moveAllowedFor(p,validMove(q.moveId))).map(q=>validMove(q.moveId));
+ const unique=[...new Map(legal.map(m=>[m.id,m])).values()];
+ const attacks=unique.filter(m=>m.target==='enemy'&&m.category!=='status'&&m.power>0).sort((a,b)=>trainerAttackQuality(b,types)-trainerAttackQuality(a,types)||a.id.localeCompare(b.id));
+ const utility=unique.filter(m=>m.category==='status'&&trainerUtilityQuality(m)>0).sort((a,b)=>trainerUtilityQuality(b)-trainerUtilityQuality(a)||a.id.localeCompare(b.id));
+ const selected=[],add=m=>{if(m&&!selected.includes(m.id)&&selected.length<4)selected.push(m.id)};
+ add(unique.find(m=>m.id===spec.signatureMoveId&&m.signature));
+ for(const type of types)add(attacks.find(m=>m.type===type));
+ add(attacks[0]);
+ if(tier>=2||role==='support'||role==='defender')add(utility[0]);
+ const represented=new Set(selected.map(id=>validMove(id)?.type));
+ add(attacks.find(m=>!represented.has(m.type)));
+ for(const m of [...attacks,...utility])add(m);
+ return selected.length&&attacks.length?selected:null;
+}
+function prepareTrainerLoadout(p,data){
+ const ids=strategicTrainerLoadout(p,data);
+ if(ids){opponentLoadouts.set(p,ids);normalizeMoves(p);refillMovePP(p);}
+ return p;
+}
 function prepareOpponentTraining(p,data){
  const profile=opponentTrainingProfile(data,p.level);
  if(!profile)return p;
@@ -10847,7 +10891,7 @@ function prepareOpponentTraining(p,data){
 function beginBattleAfterFade(data,msg){
  const doubles=data.kind==='trainer'&&(['rt2','rt3'].includes(data.id)||EXPANSION_TRAINERS[data.id]?.doubles)&&s.party.filter(p=>!isEgg(p)&&p.hp>0).length>=2&&data.enemies.length>=2;
  const allySlots=s.party.map((p,i)=>!isEgg(p)&&p.hp>0?i:-1).filter(i=>i>=0).slice(0,doubles?2:1);
- data.enemies.forEach(p=>{normalizeMoves(refreshSpeciesMetadata(p));prepareOpponentTraining(p,data);noteCritterSeen(p)});
+ data.enemies.forEach(p=>{normalizeMoves(refreshSpeciesMetadata(p));prepareTrainerLoadout(p,data);prepareOpponentTraining(p,data);noteCritterSeen(p)});
  if(data.kind==='wild'&&s.area==='route1')noteOpeningEvent('firstEncounter');
  save();
  battle={...data,mode:doubles?2:1,allySlots,enemySlots:data.enemies.map((p,i)=>i).slice(0,doubles?2:1),
@@ -11266,6 +11310,14 @@ function changeBattleStage(side,index,stat,delta,log){
 }
 // Phase 19: battle-local side effects and source-linked bindings.
 // Phase 20: multi-target moves use a snapshot of living active slots.
+function rememberBattleSwitch(side,from,to){
+ battle.switchRedirects||={ally:{},enemy:{}};battle.switchRedirects[side][from]=to;
+}
+function redirectedBattleTarget(side,index){
+ const redirects=battle?.switchRedirects?.[side]||{},seen=new Set();
+ while(Object.hasOwn(redirects,index)&&!seen.has(index)){seen.add(index);index=redirects[index];}
+ return index;
+}
 function spreadTargets(move,side,index){
  if(!move?.spread)return [];
  const opposing=enemySide(side),opponents=opposing==='ally'?activeAllies():activeEnemies();
@@ -11536,7 +11588,7 @@ function runMoveEffect(effect,side,actorIndex,targetSide,targetIndex,log,dealt=0
    const slots=side==='ally'?battle.allySlots:battle.enemySlots;
    const spare=getRoster(side).findIndex((p,i)=>p&&!isEgg(p)&&p.hp>0&&!slots.includes(i));
    const pos=slots.indexOf(actorIndex);
-   if(spare>=0&&pos>=0){resetBattleStages(side,actorIndex);resetBattleStages(side,spare);slots[pos]=spare;if(side==='ally')claimParticipant(spare);else registerEffortParticipants(spare,activeAllies());log.push((actor.name||actor.type)+' retreats to its team.');applyEntryHazard(side,spare,log);activateEntryWeather(side,spare,log);}
+   if(spare>=0&&pos>=0){resetBattleStages(side,actorIndex);resetBattleStages(side,spare);slots[pos]=spare;rememberBattleSwitch(side,actorIndex,spare);if(side==='ally')claimParticipant(spare);else registerEffortParticipants(spare,activeAllies());log.push((actor.name||actor.type)+' retreats to its team.');applyEntryHazard(side,spare,log);activateEntryWeather(side,spare,log);}
    return;
   }
   case 'guard':
@@ -11736,6 +11788,7 @@ function performMove(actor,move,side,actorIndex,targetIndex,log){
  if(fallback&&actor.moves.some(id=>(actor.movePP[id]||0)>0))return;
 
  let targetSide=move.target==='enemy'?enemySide(side):side;
+ if(move.target==='enemy'||move.target==='ally')targetIndex=redirectedBattleTarget(targetSide,targetIndex);
  let target=getCombatant(targetSide,targetIndex);
  if(move.target==='enemy'){
   if(!target||target.hp<=0||!(targetSide==='enemy'?activeEnemies():activeAllies()).includes(targetIndex)){
@@ -11854,7 +11907,7 @@ function performPlayerAction(action,log){
    if(activeBinding('ally',action.actor)){log.push('The bound Critter cannot switch.');return;}
    const to=action.target;if(!s.party[to]||isEgg(s.party[to])||s.party[to].hp<=0||battle.allySlots.includes(to)){log.push('Switch cancelled — that Critter is unavailable.');return}
    const slot=battle.allySlots.indexOf(action.actor);
-   if(slot>=0){resetBattleStages('ally',action.actor);resetBattleStages('ally',to);battle.allySlots[slot]=to;claimParticipant(to);applyEntryHazard('ally',to,log);activateEntryWeather('ally',to,log);log.push(actor.type+' switched out for '+s.party[to].type+'.')}
+   if(slot>=0){resetBattleStages('ally',action.actor);resetBattleStages('ally',to);battle.allySlots[slot]=to;rememberBattleSwitch('ally',action.actor,to);claimParticipant(to);applyEntryHazard('ally',to,log);activateEntryWeather('ally',to,log);log.push(actor.type+' switched out for '+s.party[to].type+'.')}
    return;
   }
   case 'potion':if(itemQty('Potion')&&actor.hp<actor.maxHp){s.inventory.Potion--;const healed=Math.min(potionHealingAmount(actor),actor.maxHp-actor.hp);actor.hp+=healed;log.push(actor.type+' recovered '+healed+' HP.')}return;
@@ -11943,7 +11996,7 @@ function trainerMoveScore(foe,move,enemyIndex,targetIndex,planned=[]){
  const target=offensive?s.party[targetIndex]:battle.enemies[targetIndex]||foe;
  if(!target||target.hp<=0)return -Infinity;
  const hpRatio=target.hp/Math.max(1,target.maxHp),chance=(effect.chance??100)/100;
- const projected=planned.filter(a=>a.move.target==='enemy'&&(a.move.spread||a.target===targetIndex)).reduce((sum,a)=>sum+predictedMoveDamage(battle.enemies[a.enemyIndex],target,a.move,a.enemyIndex,targetIndex),0);
+ const projected=planned.filter(a=>a.move?.target==='enemy'&&(a.move.spread||a.target===targetIndex)).reduce((sum,a)=>sum+predictedMoveDamage(battle.enemies[a.enemyIndex],target,a.move,a.enemyIndex,targetIndex),0);
  let score=0;
  if(offensive&&move.category!=='status'){
   const damage=predictedMoveDamage(foe,target,move,enemyIndex,targetIndex);
@@ -11967,7 +12020,7 @@ function trainerMoveScore(foe,move,enemyIndex,targetIndex,planned=[]){
  const side=offensive?'ally':'enemy',stage=battleStages(side,targetIndex)[effect.stat||'attack']||0;
  if(effect.id==='heal')utility=Math.min(target.maxHp-target.hp,target.maxHp*(effect.fraction||.25))*(hpRatio<.45?1.4:.7);
  if(effect.id==='cure_status')utility=majorStatus(target)||Object.keys(volatileState(side,targetIndex)).some(k=>Object.hasOwn(VOLATILE_STATUS_NAMES,k))?13:0;
- if(effect.id==='ailment')utility=canInflictStatus(target,effect.name,side,targetIndex,foe)&&!planned.some(a=>a.target===targetIndex&&a.move.effect?.id==='ailment')?(battle.turn<=4?10:6):0;
+ if(effect.id==='ailment')utility=canInflictStatus(target,effect.name,side,targetIndex,foe)&&!planned.some(a=>a.target===targetIndex&&a.move?.effect?.id==='ailment')?(battle.turn<=4?10:6):0;
  if(effect.id==='lower_stat')utility=stage>-STAGE_LIMIT?(battle.turn<=3?8:4)*tactics.setup:0;
  if(effect.id==='raise_stat')utility=stage<STAGE_LIMIT?(battle.turn<=3?9:4)*tactics.setup:0;
  if(effect.id==='team_buff')utility=activeEnemies().reduce((sum,i)=>sum+((battleStages('enemy',i)[effect.stat||'attack']||0)<STAGE_LIMIT?5:0),0)*tactics.setup;
@@ -11978,14 +12031,14 @@ function trainerMoveScore(foe,move,enemyIndex,targetIndex,planned=[]){
  if(effect.id==='terrain')utility=battle.terrain?.type===foe.type?0:8*tactics.setup;
  if(effect.clearRidges)utility+=(battle.sideFields?.enemy?.ridges||0)*7;
  if(effect.clearBarriers){const count=team=>Object.values(battle.sideFields?.[team]?.screens||{}).filter(n=>n>0).length;utility+=Math.max(0,(count('ally')-count('enemy'))*12);}
- if(effect.id==='screen')utility=screenDamageFactor('enemy',effect.category)<1||planned.some(a=>a.move.effect?.id==='screen'&&a.move.effect.category===effect.category)?0:12*tactics.setup;
+ if(effect.id==='screen')utility=screenDamageFactor('enemy',effect.category)<1||planned.some(a=>a.move?.effect?.id==='screen'&&a.move?.effect.category===effect.category)?0:12*tactics.setup;
  if(effect.id==='entry_hazard')utility=(battle.sideFields?.ally?.ridges||0)>=3?0:s.party.filter((p,i)=>p.hp>0&&!isEgg(p)&&!battle.allySlots.includes(i)&&!defendTypes(p).includes('Flying')).length*4;
  if(effect.id==='bind')utility=activeBinding('ally',targetIndex)?0:10;
  if(move.chargeState&&!chargedMove('enemy',enemyIndex))score*=.65;
  if(effect.id==='guard'||effect.id==='team_guard')utility=1; // Retain conservative guard scoring.
  if(effect.id==='switch')utility=0;
  if(effect.id==='reveal')utility=(battleStages('ally',targetIndex).evasion||0)>0?7:0;
- if(planned.some(a=>a.move.effect?.id===effect.id&&['terrain','team_buff','team_guard'].includes(effect.id)))utility*=.25;
+ if(planned.some(a=>a.move?.effect?.id===effect.id&&['terrain','team_buff','team_guard'].includes(effect.id)))utility*=.25;
  if(tactics.defensive){
   // Defense is valuable early, but do not waste turns stacking beyond +2.
   if(effect.id==='raise_stat'&&['defense','special_defense','specialDefense'].includes(effect.stat))utility=stage<2&&hpRatio>.35?(battle.turn<=4?37:23):0;
@@ -12062,7 +12115,7 @@ function trainerMoveScore(foe,move,enemyIndex,targetIndex,planned=[]){
    const model=battleDamageModel(foe,other,move,'enemy',enemyIndex,q.side,q.index);
    const hit=moveHitChance(move,'enemy',enemyIndex,q.side,q.index),damage=expectedMoveDamage(model,hit)*averageHitCount(move);
    if(q.side==='ally'){
-    const assigned=planned.filter(a=>a.move.target==='enemy'&&(a.move.spread||a.target===q.index)).reduce((sum,a)=>sum+predictedMoveDamage(battle.enemies[a.enemyIndex],other,a.move,a.enemyIndex,q.index),0);
+    const assigned=planned.filter(a=>a.move?.target==='enemy'&&(a.move.spread||a.target===q.index)).reduce((sum,a)=>sum+predictedMoveDamage(battle.enemies[a.enemyIndex],other,a.move,a.enemyIndex,q.index),0);
     const remaining=Math.max(0,other.hp-assigned);score+=Math.min(damage,remaining)*1.2+(remaining>0&&damage>=remaining?18:0);
    }else score-=Math.min(damage,other.hp)*1.5+(damage>=other.hp?35:0);
   }
@@ -12073,11 +12126,64 @@ function trainerMoveScore(foe,move,enemyIndex,targetIndex,planned=[]){
  if((foe.movePP?.[move.id]||0)<=1)score-=tactics.conserve;
  return score;
 }
+// Limited late-game switches use current visible combat state, not queued commands.
+function matchupPressure(attacker,target){
+ if(!attacker||!target||attacker.hp<=0||target.hp<=0)return 0;
+ const attacks=(attacker.moves||[]).map(validMove).filter(m=>m&&m.category!=='status'&&m.power>0&&m.target==='enemy'&&(attacker.movePP?.[m.id]||0)>0);
+ let best=0;
+ for(const m of attacks){
+  const physical=damageCategory(m)==='physical';
+  const model={version:STAT_FORMULA_VERSION,level:attacker.level,targetLevel:target.level,power:effectiveMovePower(m,attacker),
+   attack:combatStat(attacker,physical?'attack':'specialAttack'),defense:combatStat(target,physical?'defense':'specialDefense'),
+   typeFactor:spreadTypeFactor(m,target),stab:sameTypeBonus(attacker,m),burnFactor:physical&&majorStatus(attacker)==='burn'?.5:1,weatherFactor:weatherDamageFactor(m),
+   criticalChance:moveCriticalChance(attacker,m),other:1};
+  const direct=directMoveDamage(m,attacker,target,model.typeFactor);
+  let damage=direct===null?expectedMoveDamage(model,m.accuracy??100)*averageHitCount(m):direct*(m.accuracy??100)/100;
+  if(m.chargeState||m.solarCharge&&effectiveBattleWeather()!=='sun'||m.effect?.id==='recharge')damage*=.55;
+  best=Math.max(best,damage);
+ }
+ return best;
+}
+function trainerSwitchRating(p,opponents,entryDamage=0){
+ const hp=p.hp-entryDamage;if(hp<=0||!opponents.length)return -Infinity;
+ const threat=Math.max(...opponents.map(q=>matchupPressure(q,p)));
+ const pressure=Math.max(...opponents.map(q=>matchupPressure(p,q)/Math.max(1,q.hp)));
+ return pressure-Math.min(2,threat/hp)*1.25+hp/Math.max(1,p.maxHp)*.2;
+}
+function chooseTrainerSwitch(enemyIndex,planned=[]){
+ const foe=battle.enemies[enemyIndex];
+ if(!foe||trainerDifficulty(battle,foe.level)<3||battle.turn<2||(battle.lastTacticalSwitch&&battle.turn-battle.lastTacticalSwitch<3)||
+ (battle.tacticalSwitches||0)>=2||planned.some(a=>a.kind==='switch')||activeBinding('enemy',enemyIndex)||chargedMove('enemy',enemyIndex)||battle.recharges?.enemy?.[enemyIndex]>0)return null;
+ const opponents=activeAllies().map(i=>s.party[i]);
+ if(!opponents.length)return null;
+ const threat=Math.max(...opponents.map(p=>matchupPressure(p,foe)));
+ const ownPressure=Math.max(...opponents.map(p=>matchupPressure(foe,p)/Math.max(1,p.hp)));
+ if(ownPressure>=1||threat<foe.hp*.45)return null;
+ const current=trainerSwitchRating(foe,opponents);
+ let best=null;
+ for(const [i,p] of battle.enemies.entries()){
+  if(!p?.hp||isEgg(p)||battle.enemySlots.includes(i)||planned.some(a=>a.kind==='switch'&&a.target===i))continue;
+  const entry=entryHazardDamage(p,battle.sideFields?.enemy?.ridges||0),score=trainerSwitchRating(p,opponents,entry);
+  if(score>current+.55&&(!best||score>best.score))best={kind:'switch',enemyIndex,target:i,score};
+ }
+ return best;
+}
+function performTrainerSwitch(action,log){
+ const from=action.enemyIndex,to=action.target,p=battle.enemies[from],q=battle.enemies[to],slot=battle.enemySlots.indexOf(from);
+ if(slot<0||!p?.hp||!q?.hp||isEgg(q)||battle.enemySlots.includes(to)||activeBinding('enemy',from)||chargedMove('enemy',from)||battle.recharges?.enemy?.[from]>0)return false;
+ resetBattleStages('enemy',from);resetBattleStages('enemy',to);
+ battle.enemySlots[slot]=to;rememberBattleSwitch('enemy',from,to);
+ battle.lastTacticalSwitch=battle.turn;battle.tacticalSwitches=(battle.tacticalSwitches||0)+1;
+ log.push((p.name||p.type)+' switched out for '+(q.name||q.type)+'.');
+ registerEffortParticipants(to,activeAllies());applyEntryHazard('enemy',to,log);activateEntryWeather('enemy',to,log);
+ return true;
+}
 function chooseTrainerAction(enemyIndex,planned=[]){
  const foe=battle?.enemies[enemyIndex],allies=activeAllies();
  if(!foe||!allies.length)return null;
  const charge=chargedMove('enemy',enemyIndex);if(charge)return {enemyIndex,move:validMove(charge.moveId),target:allies.includes(charge.target)?charge.target:allies[0]};
  normalizeMoves(foe);
+ const tactical=chooseTrainerSwitch(enemyIndex,planned);if(tactical)return tactical;
  const legal=foe.moves.map(id=>getMove(foe,id)).filter(m=>(foe.movePP?.[m.id]||0)>0);
  if(!legal.length)return {enemyIndex,move:moveFallbacks[0],target:allies[0]};
  const relaxed=(battle.kind==='wild'&&!battle.dragonLegend&&!battle.primordialLegend&&!battle.beastLegend)||battle.kind==='tutorial';
@@ -12107,7 +12213,7 @@ function orderBattleActions(actions,enemyChoices,speedFor=combatSpeed,moveFor=va
   ...actions.map(action=>({side:'ally',index:action.actor,action,move:action.kind==='move'?moveFor(action.moveId):null})),
   ...enemyChoices.map(action=>({side:'enemy',index:action.enemyIndex,action,move:action.move}))
  ];
- return entries.map((entry,ordinal)=>({...entry,ordinal,command:entry.side==='ally'&&entry.action.kind!=='move'?1:0,
+ return entries.map((entry,ordinal)=>({...entry,ordinal,command:entry.side==='ally'&&entry.action.kind!=='move'||entry.action.kind==='switch'?1:0,
   priority:Number.isFinite(entry.move?.priority)?entry.move.priority:0,
   speed:speedFor(entry.side,entry.index),tie:rng()}))
   .sort((a,b)=>b.command-a.command||b.priority-a.priority||b.speed-a.speed||a.tie-b.tie||a.ordinal-b.ordinal);
@@ -12122,7 +12228,7 @@ async function resolveTeamTurn(){
  if(!battle)return;
  const currentBattle=battle,log=[];
  battle.phase='resolve';battle.impact='';battle.lastTarget=null;battle.lastVfx=null;
- const actions=battle.pending.slice();battle.pending=[];
+ const actions=battle.pending.slice();battle.pending=[];battle.switchRedirects={ally:{},enemy:{}};
  // Choose both teams' moves before resolving either team's actions.
  const queue=orderBattleActions(actions,planEnemyTeam());
  for(const entry of queue){
@@ -12135,7 +12241,8 @@ async function resolveTeamTurn(){
   if(entry.side==='ally')performPlayerAction(entry.action,log);
   else{
    const {enemyIndex,move,target}=entry.action;
-   performMove(battle.enemies[enemyIndex],move,'enemy',enemyIndex,target,log);
+   if(entry.action.kind==='switch')performTrainerSwitch(entry.action,log);
+   else performMove(battle.enemies[enemyIndex],move,'enemy',enemyIndex,target,log);
   }
   if(battle!==currentBattle)return; // capture ended battle
   const fx=battle.lastVfx;
@@ -12162,7 +12269,7 @@ async function resolveTeamTurn(){
  if(!s.party.some(p=>!isEgg(p)&&p.hp>0))return blackout();
  if(!battle.enemies.some(p=>p.hp>0)){await narrateCombatEvents(['Victory!'],null);if(battle===currentBattle)return endBattle(true,'Victory!',true);return;}
  battle.lastTurnLog=log.slice(-30);
- battle.turn++;battle.acted={ally:{},enemy:{}};battle.acting=0;battle.phase='choose';battle.uiMenu='root';
+ battle.switchRedirects={ally:{},enemy:{}};battle.turn++;battle.acted={ally:{},enemy:{}};battle.acting=0;battle.phase='choose';battle.uiMenu='root';
  save();
  renderBattle('Choose an action.');
 }
