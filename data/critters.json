@@ -6901,7 +6901,8 @@
       "legacySpeciesId": "cr-199-eonolith",
       "genderRatio": {
         "malePercent": null
-      }
+      },
+      "signatureMoveId": "first-dawn"
     },
     {
       "speciesId": "cr-102-kindlisk",
@@ -10944,7 +10945,8 @@
       "legacySpeciesId": "cr-200-feralune",
       "genderRatio": {
         "malePercent": null
-      }
+      },
+      "signatureMoveId": "alpha-maul"
     },
     {
       "speciesId": "cr-154-thistlehop",
@@ -15283,7 +15285,8 @@
       "legacySpeciesId": "cr-198-drakoryn",
       "genderRatio": {
         "malePercent": null
-      }
+      },
+      "signatureMoveId": "crownshatter"
     },
     {
       "speciesId": "cr-210-magmole",
