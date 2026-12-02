@@ -1,3 +1,5 @@
+/* Temporary editor switch. Set true to restore the editor and existing local drafts. */
+window.CRITTERS_ENABLE_MAP_EDITOR = false;
 /* Replace with an editor-exported published-world.js after reviewing the map. */
 window.CRITTERS_PUBLISHED_WORLD = {
   "version": 1,
