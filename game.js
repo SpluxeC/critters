@@ -2689,22 +2689,42 @@ function legalLearnedMoves(p){
  if(species&&list.length)return [...new Set(list)];
  return defaultMoveIds(p.type,p.level);
 }
+// Phase 17.9: old display labels may differ from permanent move IDs.
+const LEGACY_MOVE_LABELS=Object.freeze({'thunder-wave':'nerve-jolt','confuse-ray':'confound','quick-attack':'quick-nudge','double-team':'sidestep'});
+function savedMoveId(value){
+ if(typeof value!=='string')return null;
+ if(validMove(value))return value;
+ const key=moveSlug(value);
+ if(validMove(key))return key;
+ if(Object.hasOwn(LEGACY_MOVE_LABELS,key)&&validMove(LEGACY_MOVE_LABELS[key]))return LEGACY_MOVE_LABELS[key];
+ const matches=[...moveRegistry.values()].filter(m=>moveSlug(m.name)===key);
+ return matches.length===1?matches[0].id:null;
+}
+function savedMovePP(p){
+ const previous=p?.movePP,result=new Map();
+ if(!previous||typeof previous!=='object'||Array.isArray(previous))return result;
+ for(const [key,value] of Object.entries(previous)){
+  if(!Number.isFinite(value))continue;
+  const id=savedMoveId(key);if(!id)continue;
+  const pp=Math.max(0,Math.min(validMove(id).pp,Math.floor(value)));
+  if(key===id||!Number.isFinite(previous[id]))result.set(id,key===id?pp:Math.min(result.get(id)??pp,pp));
+ }
+ return result;
+}
 function normalizeMoves(p){
  if(!p||isEgg(p))return p;
- if(!moveDataReady&&Array.isArray(p.moves)&&p.moves.length)return p;
+ if((!moveDataReady||(p.speciesId&&!speciesDataReady))&&((Array.isArray(p.moves)&&p.moves.length)||Object.keys(p.movePP||{}).length))return p;
  const current=Array.isArray(p.moves)?p.moves:[];
- const legacy=new Set(['Strike','Guard','Focus',p.type+' Pulse','Pulse']);
- const mapped=current.map(v=>typeof v==='string'?(validMove(v)?v:moveSlug(v)):null)
-   .filter(id=>id&&validMove(id)&&!legacy.has(id));
+ const mapped=current.map(savedMoveId).filter(Boolean);
  const target=legalLearnedMoves(p);
  // Species learnsets are authoritative on registration; upgrades won't erase equipped
  // valid moves except when the four-slot capacity is exceeded.
  let ids=keepInheritedMove(p,speciesFor(p)?target:[...new Set([...mapped,...target])]);
  if(!ids.length)ids=['opening-flick'];
  if(!ids.some(id=>{const m=validMove(id);return m?.target==='enemy'&&m.category!=='status'&&m.power>0})){const inherited=inheritedMoveFor(p);ids=inherited?['opening-flick',...ids.filter(id=>id!=='opening-flick'&&id!==inherited).slice(-2),inherited]:['opening-flick',...ids.filter(id=>id!=='opening-flick')].slice(0,4)}
- const prevPP=p.movePP&&typeof p.movePP==='object'?p.movePP:{};
+ const prevPP=savedMovePP(p);
  p.moves=ids;
- p.movePP=Object.fromEntries(ids.map(id=>[id,Math.min(validMove(id)?.pp||35,Math.max(0,Number.isFinite(prevPP[id])?Math.floor(prevPP[id]):validMove(id)?.pp||35))]));
+ p.movePP=Object.fromEntries(ids.map(id=>[id,prevPP.get(id)??(validMove(id)?.pp||35)]));
  normalizeMajorStatus(p);
  return p;
 }
