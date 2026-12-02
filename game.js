@@ -2743,7 +2743,7 @@ function getMove(p,id){
 function refillMovePP(p){if(!p||isEgg(p))return;normalizeMoves(p);for(const id of p.moves)p.movePP[id]=getMove(p,id).pp}
 async function loadCritterMoveData(){
  try{
-  const res=await fetch('data/moves.json?v=2.75-advanced-effects',{cache:'no-store'});
+  const res=await fetch('data/moves.json?v=2.76-spread-combat',{cache:'no-store'});
   if(!res.ok)throw Error('moves HTTP '+res.status);
   const data=await res.json();
   if(!Array.isArray(data.moves)||data.moves.length<315)throw Error('move catalog missing moves');
@@ -11066,11 +11066,11 @@ function renderBattle(message){
   }else if(mode==='battle'){
    const moveButtons=allMoves.flatMap(id=>{
     const m=getMove(actor,id),remaining=actor.movePP[id]||0;
-    const targetsForMove=m.target==='enemy'?targets:
+    const targetsForMove=m.target==='enemy'?(m.spread?targets.slice(0,1):targets):
      m.target==='ally'?activeAllies():[i];
     const choices=targetsForMove.length?targetsForMove:(m.target==='ally'?[i]:m.target==='enemy'?[]:[i]);
     return choices.map(target=>{
-     const who=m.target==='enemy'?(battle.enemies[target]?.name||battle.enemies[target]?.type):m.target==='ally'?(s.party[target]?.name||s.party[target]?.type):'';
+     const who=m.spread==='all_others'?'All others (incl. ally)':m.spread==='opponents'?'All opponents':m.target==='enemy'?(battle.enemies[target]?.name||battle.enemies[target]?.type):m.target==='ally'?(s.party[target]?.name||s.party[target]?.type):'';
      const type=String(m.type||'Typeless').toLowerCase().replace(/[^a-z]/g,'');
      return '<button class="btn combatAttack battleMove type-'+type+'" data-use-move="'+escapeHtml(id)+'" data-move-target="'+target+'" '
       +(remaining===0?'disabled':'')+' title="'+escapeHtml(m.description||'')+'">'
@@ -11163,6 +11163,7 @@ function queueBattleAction(action){
   const hasMoves=(s.party[actor].moves||[]).some(id=>(pp[id]||0)>0);
   const chosen=validMove(action.moveId);
    if(!chosen||!moveAllowedFor(s.party[actor],chosen)||(!charge&&(pp[action.moveId]||0)<=0&&(action.moveId!=='opening-flick'||hasMoves)))return;
+   if(chosen.spread)action={...action,target:activeEnemies()[0]};
    if(chosen.target==='enemy'&&!activeEnemies().includes(action.target))return;
    if(chosen.target==='ally'&&action.target!==actor&&!activeAllies().includes(action.target))return;
  }
@@ -11264,6 +11265,35 @@ function changeBattleStage(side,index,stat,delta,log){
  return actual;
 }
 // Phase 19: battle-local side effects and source-linked bindings.
+// Phase 20: multi-target moves use a snapshot of living active slots.
+function spreadTargets(move,side,index){
+ if(!move?.spread)return [];
+ const opposing=enemySide(side),opponents=opposing==='ally'?activeAllies():activeEnemies();
+ const targets=opponents.map(i=>({side:opposing,index:i}));
+ if(move.spread==='all_others'){
+  for(const i of side==='ally'?activeAllies():activeEnemies())if(i!==index)targets.push({side,index:i});
+ }
+ return targets;
+}
+function spreadDamageFactor(move,side,index){
+ return move?.spread&&spreadTargets(move,side,index).length>1?.5:1;
+}
+function spreadTypeFactor(move,target){
+ if(move.groundedOnly&&defendTypes(target).includes('Flying'))return 0;
+ return move.type==='Typeless'?1:mult(move.type,target);
+}
+function clearFieldEffects(side,options,log){
+ let cleared=0;
+ if(options.clearRidges){const field=battle.sideFields?.[side];if(field?.ridges){cleared+=field.ridges;delete field.ridges;log.push('The ridge layers on '+(side==='ally'?'your':'the opposing')+' field were cleared.');}}
+ if(options.clearBarriers)for(const team of ['ally','enemy']){
+  const field=battle.sideFields?.[team];
+  if(field?.screens&&Object.keys(field.screens).length){cleared+=Object.keys(field.screens).length;delete field.screens;log.push((team==='ally'?'Your':'The opposing')+' barriers were cleared.');}
+  const guards=team==='ally'?battle.guards:battle.enemyGuards;
+  if(guards&&Object.values(guards).some(Boolean)){cleared++;if(team==='ally')battle.guards={};else battle.enemyGuards={};log.push((team==='ally'?'Your':'The opposing')+' protective cover was cleared.');}
+ }
+ if(options.clearTerrain&&battle.terrain){battle.terrain=null;cleared++;log.push('The temporary terrain faded.');}
+ return cleared;
+}
 function sideField(side){
  battle.sideFields||={ally:{},enemy:{}};
  return battle.sideFields[side]||={};
@@ -11471,7 +11501,7 @@ function runMoveEffect(effect,side,actorIndex,targetSide,targetIndex,log,dealt=0
    for(const team of ['ally','enemy'])for(const i of team==='ally'?activeAllies():activeEnemies()){
     const stages=battleStages(team,i);for(const key of Object.keys(stages))stages[key]=0;
    }
-   log.push('All active stat changes were cleared.');return;
+   log.push('All active stat changes were cleared.');clearFieldEffects(side,effect,log);return;
   case 'team_cure':{
    let count=0;for(const p of getRoster(side))if(p&&!isEgg(p)&&majorStatus(p)){cureMajorStatus(p);count++;}
    log.push(count?count+' team member(s) recovered from major status conditions.':'No team member needed a status cure.');return;
@@ -11529,7 +11559,7 @@ function runMoveEffect(effect,side,actorIndex,targetSide,targetIndex,log,dealt=0
    log.push('The '+(side==='ally'?'player':'opposing')+' team rallied!');return;
   }
   case 'cure_status':
-   cureMajorStatus(target);if(battle?.volatileStatuses?.[targetSide])delete battle.volatileStatuses[targetSide][targetIndex];log.push(name+' recovered from its status conditions.');return;
+   cureMajorStatus(target);if(battle?.volatileStatuses?.[targetSide])delete battle.volatileStatuses[targetSide][targetIndex];log.push(name+' recovered from its status conditions.');clearFieldEffects(side,effect,log);return;
   case 'reveal':
    if(clampStage(stats.evasion)>0){stats.evasion=0;log.push(name+"'s concealment was exposed!");}
    else log.push(name+' has no evasion boost to remove.');return;
@@ -11573,11 +11603,12 @@ function damageFromBase(model,base,critical=false,randomPercent=100){
   let damage=Math.floor(base*(critical?CRITICAL_HIT_MULTIPLIER:1));
   if(!critical)damage=Math.floor(damage*(model.screenFactor??1));
   damage=Math.floor(damage*(model.other??1));
+  damage=Math.floor(damage*(model.spreadFactor??1));
   damage=Math.floor(damage*(model.stab??1));
   damage=Math.floor(damage*(model.typeFactor??1));
   return Math.max(1,Math.floor(damage*roll));
  }
- const factor=(model.typeFactor??1)*(model.stab??1)*(model.other??1)*(model.burnFactor??1)*(model.weatherFactor??1)*(critical?CRITICAL_HIT_MULTIPLIER:1)*roll;
+ const factor=(model.typeFactor??1)*(model.stab??1)*(model.other??1)*(model.burnFactor??1)*(model.weatherFactor??1)*(model.spreadFactor??1)*(critical?CRITICAL_HIT_MULTIPLIER:1)*roll;
  return Math.max(1,Math.floor(base*factor));
 }
 function calculateMoveDamage(model,critical=false,randomPercent=100){
@@ -11633,7 +11664,7 @@ function battleDamageModel(actor,target,move,side,actorIndex,targetSide,targetIn
  return {version,level:actor.level,targetLevel:target.level,power:category==='status'?0:effectiveMovePower(move,actor),
   attack:combatStat(actor,physical?'attack':'specialAttack',version),defense:combatStat(target,physical?'defense':'specialDefense',version),
   offenseStage:battleStages(side,actorIndex)[offense]||0,defenseStage:battleStages(targetSide,targetIndex)[defense]||0,
-  typeFactor:move.type==='Typeless'?1:mult(move.type,target),stab:sameTypeBonus(actor,move),criticalChance:moveCriticalChance(actor,move),
+  typeFactor:spreadTypeFactor(move,target),stab:sameTypeBonus(actor,move),criticalChance:moveCriticalChance(actor,move),spreadFactor:spreadDamageFactor(move,side,actorIndex),
   burnFactor,weatherFactor,screenFactor:screenDamageFactor(targetSide,category),
   other:activeModifier(side)*(1+focus)*terrain*ailmentAttack*ailmentDefense*(reduced?.5:1)*abilityDamageFactor(actor,target,move)};
 }
@@ -11649,6 +11680,40 @@ function applySignatureHitEffect(effect,actor,side,actorIndex,dealt,log,rng=Math
  if(effect.id==='raise_stat')return changeBattleStage(side,actorIndex,effect.stat,effect.stages,log)>0;
  if(effect.id==='stat_bundle'){let changed=false;for(const [stat,delta] of Object.entries(effect.changes||{}))if(changeBattleStage(side,actorIndex,stat,delta,log))changed=true;return changed;}
  return false;
+}
+// Spread moves spend PP and perform the action check in performMove only once.
+function performSpreadMove(actor,move,side,actorIndex,log,rng=Math.random){
+ const targets=spreadTargets(move,side,actorIndex),factor=targets.length>1?.5:1;
+ // Build every model before damage/XP changes so a KO cannot strengthen later hits.
+ const entries=targets.map(q=>{const target=getCombatant(q.side,q.index);return {...q,target,model:{...battleDamageModel(actor,target,move,side,actorIndex,q.side,q.index),spreadFactor:factor},accuracy:moveHitChance(move,side,actorIndex,q.side,q.index)};});
+ let total=0,connected=false;
+ const selfEffect=['recoil','recharge','terrain','weather','switch','team_buff','team_guard','reset_stages','team_cure'].includes(move.effect?.id);
+ for(const q of entries){
+  const target=q.target,name=target.name||target.type;
+  battle.lastVfx={name:move.name,type:move.type,side,actorIndex,targetSide:q.side,targetIndex:q.index,category:move.category,effect:move.effect?.id,missed:false};
+  if(q.accuracy<=0||q.accuracy<100&&rng()*100>=q.accuracy){battle.lastVfx.missed=true;log.push(name+' avoided the attack.');continue;}
+  connected=true;
+  if(q.model.typeFactor===0){log.push('It had no effect on '+name+'.');continue;}
+  const direct=directMoveDamage(move,actor,target,q.model.typeFactor);
+  const hits=multiHitCount(move,rng);let dealt=0,actual=0,critical=false;
+  for(let i=0;i<hits&&target.hp>0;i++){
+   const result=direct===null?rollMoveDamage(q.model,rng):{damage:direct,critical:false};
+   const damage=Math.min(target.hp,result.damage);target.hp-=damage;dealt+=damage;actual++;critical||=result.critical&&damage>0;
+  }
+  total+=dealt;battle.lastVfx.critical=critical;battle.impact=q.side;battle.lastTarget=q.index;
+  log.push(name+' took '+dealt+' damage.'+(actual>1?' ('+actual+' hits)':''));
+  if(critical)log.push('A critical hit on '+name+'!');
+  if(direct===null&&q.model.typeFactor>1)log.push('Super effective against '+name+'!');
+  if(direct===null&&q.model.typeFactor<1)log.push('Not very effective against '+name+'.');
+  if(dealt>0&&move.type==='Fire'&&majorStatus(target)==='freeze'){cureMajorStatus(target);log.push(name+' thawed out!');}
+  if(dealt>0&&target.hp>0&&move.effect&&!selfEffect)runMoveEffect(move.effect,side,actorIndex,q.side,q.index,log,dealt);
+ }
+ if(connected&&side==='ally'&&battle.focus)battle.focus[actorIndex]=0;
+ // Process all knockouts after the complete spread, once per target.
+ for(const q of entries)if(q.target.hp===0)recordFaint(q.side,q.index,log);
+ if(total>0&&move.onHit)applySignatureHitEffect(move.onHit,actor,side,actorIndex,total,log,rng);
+ if(total>0&&move.effect&&selfEffect&&actor.hp>0)runMoveEffect(move.effect,side,actorIndex,side,actorIndex,log,total);
+ return total;
 }
 function performMove(actor,move,side,actorIndex,targetIndex,log){
  if(!battle||!actor||actor.hp<=0||!(side==='ally'?activeAllies():activeEnemies()).includes(actorIndex))return;
@@ -11688,6 +11753,7 @@ function performMove(actor,move,side,actorIndex,targetIndex,log){
  else if(fallback)log.push(name+' has no remaining PP and uses Last Resort!');else actor.movePP[moveId]--;
  if(!charging&&(move.chargeState||move.solarCharge&&effectiveBattleWeather()!=='sun')){battle.charges[side][actorIndex]={moveId,target:targetIndex,hidden:move.chargeState||null};log.push(name+(move.chargeState==='airborne'?' took to the air!':move.chargeState==='underground'?' burrowed underground!':' is gathering sunlight for '+move.name+'!'));return;}
  log.push(name+' uses '+move.name+'.');
+ if(move.spread){performSpreadMove(actor,move,side,actorIndex,log);return;}
  // Store the final animated action only; the damage and turn system are unchanged.
  battle.lastVfx={name:move.name,type:move.type,side,actorIndex,targetSide,targetIndex,category:move.category,effect:move.effect?.id,missed:false};
  const hitChance=moveHitChance(move,side,actorIndex,targetSide,targetIndex);
@@ -11877,7 +11943,7 @@ function trainerMoveScore(foe,move,enemyIndex,targetIndex,planned=[]){
  const target=offensive?s.party[targetIndex]:battle.enemies[targetIndex]||foe;
  if(!target||target.hp<=0)return -Infinity;
  const hpRatio=target.hp/Math.max(1,target.maxHp),chance=(effect.chance??100)/100;
- const projected=planned.filter(a=>a.move.target==='enemy'&&a.target===targetIndex).reduce((sum,a)=>sum+predictedMoveDamage(battle.enemies[a.enemyIndex],target,a.move,a.enemyIndex,targetIndex),0);
+ const projected=planned.filter(a=>a.move.target==='enemy'&&(a.move.spread||a.target===targetIndex)).reduce((sum,a)=>sum+predictedMoveDamage(battle.enemies[a.enemyIndex],target,a.move,a.enemyIndex,targetIndex),0);
  let score=0;
  if(offensive&&move.category!=='status'){
   const damage=predictedMoveDamage(foe,target,move,enemyIndex,targetIndex);
@@ -11910,6 +11976,8 @@ function trainerMoveScore(foe,move,enemyIndex,targetIndex,planned=[]){
  if(effect.id==='team_cure')utility=getRoster('enemy').filter(p=>p&&!isEgg(p)&&majorStatus(p)).length*10;
  if(effect.id==='reset_stages'){const tally=team=> (team==='ally'?activeAllies():activeEnemies()).reduce((sum,i)=>sum+Object.values(battleStages(team,i)).reduce((a,b)=>a+b,0),0);utility=Math.max(0,5*(tally('ally')-tally('enemy')));}
  if(effect.id==='terrain')utility=battle.terrain?.type===foe.type?0:8*tactics.setup;
+ if(effect.clearRidges)utility+=(battle.sideFields?.enemy?.ridges||0)*7;
+ if(effect.clearBarriers){const count=team=>Object.values(battle.sideFields?.[team]?.screens||{}).filter(n=>n>0).length;utility+=Math.max(0,(count('ally')-count('enemy'))*12);}
  if(effect.id==='screen')utility=screenDamageFactor('enemy',effect.category)<1||planned.some(a=>a.move.effect?.id==='screen'&&a.move.effect.category===effect.category)?0:12*tactics.setup;
  if(effect.id==='entry_hazard')utility=(battle.sideFields?.ally?.ridges||0)>=3?0:s.party.filter((p,i)=>p.hp>0&&!isEgg(p)&&!battle.allySlots.includes(i)&&!defendTypes(p).includes('Flying')).length*4;
  if(effect.id==='bind')utility=activeBinding('ally',targetIndex)?0:10;
@@ -11987,6 +12055,18 @@ function trainerMoveScore(foe,move,enemyIndex,targetIndex,planned=[]){
   score+=Math.min(damage,target.hp)*.3;
   if(move.type===foe.type&&damage>0)score+=3;
  }
+ if(move.spread&&offensive){
+  for(const q of spreadTargets(move,'enemy',enemyIndex)){
+   if(q.side==='ally'&&q.index===targetIndex)continue;
+   const other=getCombatant(q.side,q.index);if(!other||other.hp<=0)continue;
+   const model=battleDamageModel(foe,other,move,'enemy',enemyIndex,q.side,q.index);
+   const hit=moveHitChance(move,'enemy',enemyIndex,q.side,q.index),damage=expectedMoveDamage(model,hit)*averageHitCount(move);
+   if(q.side==='ally'){
+    const assigned=planned.filter(a=>a.move.target==='enemy'&&(a.move.spread||a.target===q.index)).reduce((sum,a)=>sum+predictedMoveDamage(battle.enemies[a.enemyIndex],other,a.move,a.enemyIndex,q.index),0);
+    const remaining=Math.max(0,other.hp-assigned);score+=Math.min(damage,remaining)*1.2+(remaining>0&&damage>=remaining?18:0);
+   }else score-=Math.min(damage,other.hp)*1.5+(damage>=other.hp?35:0);
+  }
+ }
  if(effect.id==='ailment'&&!canInflictStatus(target,effect.name,side,targetIndex,foe))utility=0;
  score+=utility*chance*tactics.support;
  if(move.category==='status'&&utility<=0)score-=9;
@@ -12008,7 +12088,7 @@ function chooseTrainerAction(enemyIndex,planned=[]){
  }
  const candidates=[];
  for(const move of legal){
-  const targets=move.target==='enemy'?allies:move.target==='ally'?activeEnemies():[enemyIndex];
+  const targets=move.target==='enemy'?(move.spread?allies.slice(0,1):allies):move.target==='ally'?activeEnemies():[enemyIndex];
   for(const target of targets)candidates.push({enemyIndex,move,target,score:trainerMoveScore(foe,move,enemyIndex,target,planned)+(Math.random()-.5)*trainerTactics().noise});
  }
  candidates.sort((a,b)=>b.score-a.score);
