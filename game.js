@@ -11259,6 +11259,7 @@ function changeBattleStage(side,index,stat,delta,log){
 }
 function resetBattleStages(side,index){
  if(battle?.charges?.[side])delete battle.charges[side][index];
+ if(battle?.recharges?.[side])delete battle.recharges[side][index];
  if(battle?.statStages?.[side])delete battle.statStages[side][index];
  if(battle?.volatileStatuses?.[side])delete battle.volatileStatuses[side][index];
  // A departed infatuation source cannot keep a target immobilized.
@@ -11359,7 +11360,7 @@ function statusPreventsMove(actor,move,side,index,log,rng=Math.random){
   v.confusion--;const hurt=rng()<.5;
   if(!v.confusion){delete v.confusion;log.push(name+' is no longer confused.');}
   if(hurt){
-   const model={version:STAT_FORMULA_VERSION,level:actor.level,targetLevel:actor.level,power:40,attack:combatStat(actor,'attack'),defense:combatStat(actor,'defense'),offenseStage:battleStages(side,index).attack,defenseStage:battleStages(side,index).defense,typeFactor:1,stab:1,other:major==='burn'?.5:1};
+   const model={version:STAT_FORMULA_VERSION,level:actor.level,targetLevel:actor.level,power:40,attack:combatStat(actor,'attack'),defense:combatStat(actor,'defense'),offenseStage:battleStages(side,index).attack,defenseStage:battleStages(side,index).defense,typeFactor:1,stab:1,other:1,burnFactor:major==='burn'?.5:1};
    const damage=calculateMoveDamage(model,false,100);actor.hp=Math.max(0,actor.hp-damage);
    log.push(name+' hurt itself in confusion for '+damage+' HP!');
    if(actor.hp===0)recordFaint(side,index,log);
@@ -11419,7 +11420,7 @@ function runMoveEffect(effect,side,actorIndex,targetSide,targetIndex,log,dealt=0
   }
   case 'recoil':{
    if(effect.basis==='dealt'&&dealt<=0)return;
-   const lost=Math.max(1,Math.floor((effect.basis==='dealt'?dealt:actor.maxHp)*(effect.fraction||.2)));
+   const lost=Math.min(actor.hp,Math.max(1,Math.floor((effect.basis==='dealt'?dealt:actor.maxHp)*(effect.fraction||.2))));
    actor.hp=Math.max(0,actor.hp-lost);log.push((actor.name||actor.type)+' suffered '+lost+' recoil damage.');
    if(actor.hp===0)recordFaint(side,actorIndex,log);
    return;
@@ -11484,7 +11485,11 @@ function damageBase(model,critical=false){
  const stages=damageStatStages(model.offenseStage,model.defenseStage,critical);
  if(model.version===2){
   const a=Math.max(1,Math.floor(attack*stages.offense)),d=Math.max(1,Math.floor(defense*stages.defense));
-  return Math.floor(Math.floor((Math.floor(2*level/5)+2)*power*a/d)/50)+2;
+  let core=Math.floor(Math.floor((Math.floor(2*level/5)+2)*power*a/d)/50);
+  // Burn and weather affect the core before the flat two-point addition.
+  core=Math.floor(core*(model.burnFactor??1));
+  core=Math.floor(core*(model.weatherFactor??1));
+  return core+2;
  }
  const ratio=Math.max(.4,Math.min(2.5,Math.sqrt(attack/defense)));
  return Math.max(1,power/11+(level-targetLevel)*.6)*ratio*stages.offense/stages.defense;
@@ -11492,7 +11497,16 @@ function damageBase(model,critical=false){
 function damageFromBase(model,base,critical=false,randomPercent=100){
  if(!base||model.typeFactor===0)return 0;
  const roll=boundedStatInteger(randomPercent,85,100,100)/100;
- const factor=(model.typeFactor??1)*(model.stab??1)*(model.other??1)*(critical?CRITICAL_HIT_MULTIPLIER:1)*roll;
+ if(model.version===2){
+  // Keep Critters' custom module/terrain/guard modifiers distinct from
+  // the classic core. Truncate at each independent damage stage.
+  let damage=Math.floor(base*(critical?CRITICAL_HIT_MULTIPLIER:1));
+  damage=Math.floor(damage*(model.other??1));
+  damage=Math.floor(damage*(model.stab??1));
+  damage=Math.floor(damage*(model.typeFactor??1));
+  return Math.max(1,Math.floor(damage*roll));
+ }
+ const factor=(model.typeFactor??1)*(model.stab??1)*(model.other??1)*(model.burnFactor??1)*(model.weatherFactor??1)*(critical?CRITICAL_HIT_MULTIPLIER:1)*roll;
  return Math.max(1,Math.floor(base*factor));
 }
 function calculateMoveDamage(model,critical=false,randomPercent=100){
@@ -11542,13 +11556,15 @@ function battleDamageModel(actor,target,move,side,actorIndex,targetSide,targetIn
  const terrain=battle.terrain?.type===move.type?1.12:1;
  const reduced=targetSide==='ally'?!!battle.guards?.[targetIndex]:!!battle.enemyGuards?.[targetIndex];
  const av=volatileState(side,actorIndex),dv=volatileState(targetSide,targetIndex);
- const ailmentAttack=((av.dread||av.intimidate)?0.85:1)*(physical&&majorStatus(actor)==='burn'?0.5:1);
+ const ailmentAttack=(av.dread||av.intimidate)?0.85:1;
+ const burnFactor=physical&&majorStatus(actor)==='burn'?.5:1,weatherFactor=weatherDamageFactor(move);
  const ailmentDefense=(dv.drench||dv.fracture)?1.12:1;
  return {version,level:actor.level,targetLevel:target.level,power:category==='status'?0:effectiveMovePower(move,actor),
   attack:combatStat(actor,physical?'attack':'specialAttack',version),defense:combatStat(target,physical?'defense':'specialDefense',version),
   offenseStage:battleStages(side,actorIndex)[offense]||0,defenseStage:battleStages(targetSide,targetIndex)[defense]||0,
   typeFactor:move.type==='Typeless'?1:mult(move.type,target),stab:sameTypeBonus(actor,move),criticalChance:moveCriticalChance(actor,move),
-  other:activeModifier(side)*(1+focus)*terrain*ailmentAttack*ailmentDefense*(reduced?.5:1)*abilityDamageFactor(actor,target,move)*weatherDamageFactor(move)};
+  burnFactor,weatherFactor,
+  other:activeModifier(side)*(1+focus)*terrain*ailmentAttack*ailmentDefense*(reduced?.5:1)*abilityDamageFactor(actor,target,move)};
 }
 // Signature benefits are resolved only on a damaging hit, including a knockout.
 // Drain uses actual HP removed, not overkill damage; immunity yields no benefit.
