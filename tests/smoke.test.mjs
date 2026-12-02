@@ -2217,7 +2217,7 @@ test('Phase 16.10 critical hits ignore only unfavorable stat stages and respect 
 });
 test('Phase 16.10 dual-type STAB, physical/special selection and live AI use the same damage model',()=>{
  const battle={statStages:{ally:{0:{attack:2,special_attack:-1}},enemy:{0:{defense:1,special_defense:3}}},focus:{0:.2},guards:{},enemyGuards:{0:true},terrain:{type:'Water'}};
- const ctx=extract('const STAGE_LIMIT=','function performMove(',{battle,STAT_FORMULA_VERSION:1,defendTypes:p=>p.types,mult:()=>2,combatStat:(p,key)=>p[key],activeModifier:()=>1,abilityCriticalChance:()=>1/16,abilityDamageFactor:()=>1});
+ const ctx=extract('const STAGE_LIMIT=','function performMove(',{battle,STAT_FORMULA_VERSION:1,damageCategory:m=>m.category,weatherDamageFactor:()=>1,defendTypes:p=>p.types,mult:()=>2,combatStat:(p,key)=>p[key],activeModifier:()=>1,abilityCriticalChance:()=>1/16,abilityDamageFactor:()=>1});
  const a={level:50,types:['Water','Rock'],attack:100,specialAttack:80};
  const d={level:50,defense:40,specialDefense:60};
  assert.equal(ctx.sameTypeBonus(a,{type:'Water'}),1.5);
@@ -2230,8 +2230,8 @@ test('Phase 16.10 dual-type STAB, physical/special selection and live AI use the
  assert.equal(s.attack,80);assert.equal(s.defense,60);assert.equal(s.offenseStage,-1);assert.equal(s.defenseStage,3);
  assert.equal(s.stab,1.5);assert.equal(s.typeFactor,2);
  assert.ok(Math.abs(s.other-.672)<1e-9);
- assert.match(game,/const \{damage:dmg,critical\}=rollMoveDamage\(model\)/);
- assert.match(game,/return expectedMoveDamage\(model,accuracy\)/);
+ assert.match(game,/rollMoveDamage\(model\)/);
+ assert.match(game,/expectedMoveDamage\(model,accuracy\)/);
  assert.match(game,/log.push\('A critical hit!'\)/);
 });
 
