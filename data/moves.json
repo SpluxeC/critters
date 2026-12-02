@@ -24,8 +24,8 @@
     "Typeless"
   ],
   "typeNotes": "18 creature types, including Normal, Steel, Ground. Typeless is for universal moves only.",
-  "moveCount": 315,
-  "mechanicsNote": "All 315 catalog moves use in-game PP, accuracy, power and supported effects. Damaging move categories follow the Generation III type-based split, extended to original Critter types. Seven additional weather moves are registered by game.js.",
+  "moveCount": 318,
+  "mechanicsNote": "All 318 catalog moves use in-game PP, accuracy, power and supported effects. Damaging move categories follow the type-based split. Seven additional weather moves are registered by game.js.",
   "moves": [
     {
       "id": "cinder-tap",
@@ -282,7 +282,7 @@
         "fraction": 0.2,
         "chance": 100
       },
-      "description": "Unleashes a violent volcanic impact. Costs 20% of the user's maximum HP in recoil after a successful accuracy check."
+      "description": "Unleashes a violent volcanic impact. Costs 20% of the user's maximum HP in recoil on a damaging hit."
     },
     {
       "id": "sunforge-surge",
@@ -380,7 +380,12 @@
       "priority": 0,
       "requiredLevelGuide": 13,
       "effect": null,
-      "description": "Whips the target with a rushing current."
+      "description": "Whips the target with a rushing current and recovers HP equal to half the actual damage dealt.",
+      "onHit": {
+        "id": "drain",
+        "fraction": 0.5,
+        "chance": 100
+      }
     },
     {
       "id": "foam-burst",
@@ -508,14 +513,15 @@
       "name": "Tidewell",
       "type": "Water",
       "category": "special",
-      "power": 95,
+      "power": 120,
       "accuracy": 90,
       "pp": 10,
       "target": "enemy",
       "priority": 0,
       "requiredLevelGuide": 37,
       "effect": null,
-      "description": "Releases a deep well of rushing water."
+      "description": "Releases a deep rush of water. Power starts at 120 with full HP and decreases in proportion to the user's remaining HP.",
+      "powerScale": "currentHP"
     },
     {
       "id": "riverstep",
@@ -552,7 +558,7 @@
         "fraction": 0.2,
         "chance": 100
       },
-      "description": "Crashes into the target like a deep-sea surge. Costs 20% of the user's maximum HP in recoil after a successful accuracy check."
+      "description": "Crashes into the target like a deep-sea surge. Costs 20% of the user's maximum HP in recoil on a damaging hit."
     },
     {
       "id": "moonwell-deluge",
@@ -617,11 +623,11 @@
       "requiredLevelGuide": 7,
       "effect": {
         "id": "raise_stat",
-        "stat": "attack",
+        "stat": "special_attack",
         "stages": 1,
         "chance": 100
       },
-      "description": "Draws strength from fresh growth. Raises the user's Attack by 1 stage."
+      "description": "Draws strength from fresh growth, raising the user's Special Attack by one stage."
     },
     {
       "id": "frond-screen",
@@ -647,14 +653,18 @@
       "name": "Thorn Swipe",
       "type": "Grass",
       "category": "special",
-      "power": 55,
+      "power": 20,
       "accuracy": 100,
       "pp": 20,
       "target": "enemy",
       "priority": 0,
       "requiredLevelGuide": 13,
       "effect": null,
-      "description": "Sweeps with sharp briars."
+      "description": "Sweeps the opponent with thorny vines 2–5 times. Listed power is per hit; uses one PP.",
+      "multiHit": {
+        "min": 2,
+        "max": 5
+      }
     },
     {
       "id": "clover-gust",
@@ -775,7 +785,8 @@
       "priority": 0,
       "requiredLevelGuide": 34,
       "effect": null,
-      "description": "Sweeps a curved vine through the target."
+      "description": "Sweeps a curved vine through the target. Has an increased critical-hit chance.",
+      "highCritical": true
     },
     {
       "id": "canopy-ray",
@@ -826,7 +837,7 @@
         "fraction": 0.2,
         "chance": 100
       },
-      "description": "Crashes forward with ironwood force. Costs 20% of the user's maximum HP in recoil after a successful accuracy check."
+      "description": "Crashes forward with ironwood force. Costs 20% of the user's maximum HP in recoil on a damaging hit."
     },
     {
       "id": "elderbloom",
@@ -1045,7 +1056,8 @@
       "priority": 0,
       "requiredLevelGuide": 34,
       "effect": null,
-      "description": "Slices with a sharp obsidian edge."
+      "description": "Slices with a sharp obsidian edge. Has an increased critical-hit chance.",
+      "highCritical": true
     },
     {
       "id": "crystal-fault",
@@ -1096,7 +1108,7 @@
         "fraction": 0.2,
         "chance": 100
       },
-      "description": "Hurls itself forward with boulder-like force. Costs 20% of the user's maximum HP in recoil after a successful accuracy check."
+      "description": "Hurls itself forward with boulder-like force. Costs 20% of the user's maximum HP in recoil on a damaging hit."
     },
     {
       "id": "continental-split",
@@ -1366,7 +1378,7 @@
         "fraction": 0.2,
         "chance": 100
       },
-      "description": "Discharges an excessive surge of current. Costs 20% of the user's maximum HP in recoil after a successful accuracy check."
+      "description": "Discharges an excessive surge of current. Costs 20% of the user's maximum HP in recoil on a damaging hit."
     },
     {
       "id": "tempest-conduit",
@@ -1640,7 +1652,7 @@
         "fraction": 0.2,
         "chance": 100
       },
-      "description": "Rushes forward with avalanche force. Costs 20% of the user's maximum HP in recoil after a successful accuracy check."
+      "description": "Rushes forward with avalanche force. Costs 20% of the user's maximum HP in recoil on a damaging hit."
     },
     {
       "id": "polar-crown",
@@ -1745,14 +1757,18 @@
       "name": "Zephyr Needle",
       "type": "Flying",
       "category": "physical",
-      "power": 60,
+      "power": 20,
       "accuracy": 95,
       "pp": 20,
       "target": "enemy",
       "priority": 0,
       "requiredLevelGuide": 16,
       "effect": null,
-      "description": "Fires a narrow burst of wind."
+      "description": "Fires a series of narrow wind bursts. Hits 2–5 times at the listed power per hit.",
+      "multiHit": {
+        "min": 2,
+        "max": 5
+      }
     },
     {
       "id": "airlock-gust",
@@ -1910,7 +1926,7 @@
         "fraction": 0.2,
         "chance": 100
       },
-      "description": "Dives with the full force of a storm. Costs 20% of the user's maximum HP in recoil after a successful accuracy check."
+      "description": "Dives with the full force of a storm. Costs 20% of the user's maximum HP in recoil on a damaging hit."
     },
     {
       "id": "horizon-break",
@@ -2002,13 +2018,14 @@
       "type": "Shadow",
       "category": "special",
       "power": 55,
-      "accuracy": 100,
+      "accuracy": null,
       "pp": 20,
       "target": "enemy",
       "priority": 0,
       "requiredLevelGuide": 13,
       "effect": null,
-      "description": "Rakes with a shadowed talon."
+      "description": "Rakes the target with a shadowed talon, bypassing normal accuracy and evasion checks.",
+      "alwaysHit": true
     },
     {
       "id": "gloam-dart",
@@ -2180,7 +2197,7 @@
         "fraction": 0.2,
         "chance": 100
       },
-      "description": "Hooks the target with a violent dark surge. Costs 20% of the user's maximum HP in recoil after a successful accuracy check."
+      "description": "Hooks the target with a violent dark surge. Costs 20% of the user's maximum HP in recoil on a damaging hit."
     },
     {
       "id": "midnight-bloom",
@@ -2219,14 +2236,15 @@
       "name": "Wisp Murmur",
       "type": "Ghost",
       "category": "physical",
-      "power": 40,
+      "power": 1,
       "accuracy": 100,
       "pp": 25,
       "target": "enemy",
       "priority": 0,
       "requiredLevelGuide": 4,
       "effect": null,
-      "description": "Sends a ripple of ghostly energy."
+      "description": "Sends a spectral ripple that deals damage equal to the user's level unless the target is immune.",
+      "fixedDamage": "level"
     },
     {
       "id": "spirit-focus",
@@ -2450,7 +2468,7 @@
         "fraction": 0.2,
         "chance": 100
       },
-      "description": "Strikes with a powerful spectral impact. Costs 20% of the user's maximum HP in recoil after a successful accuracy check."
+      "description": "Strikes with a powerful spectral impact. Costs 20% of the user's maximum HP in recoil on a damaging hit."
     },
     {
       "id": "beyondlight",
@@ -2697,12 +2715,14 @@
       "priority": 0,
       "requiredLevelGuide": 40,
       "effect": {
-        "id": "raise_stat",
-        "stat": "speed",
-        "stages": 2,
+        "id": "stat_bundle",
+        "changes": {
+          "special_attack": 1,
+          "speed": 1
+        },
         "chance": 100
       },
-      "description": "Moves in a swift draconic rhythm. Raises the user's Speed by 2 stages."
+      "description": "Moves in a quick draconic rhythm, raising Special Attack and Speed by one stage each."
     },
     {
       "id": "crownshatter",
@@ -2761,9 +2781,9 @@
       "effect": {
         "id": "ailment",
         "name": "poison",
-        "chance": 20
+        "chance": 30
       },
-      "description": "Pricks the target with a venomous sting. 20% chance to poison the target."
+      "description": "Pricks the target with a venomous sting. Has a 30% chance to poison a surviving target."
     },
     {
       "id": "mire-spray",
@@ -3005,7 +3025,7 @@
         "fraction": 0.2,
         "chance": 100
       },
-      "description": "Unleashes a violent corrosive impact. Costs 20% of the user's maximum HP in recoil after a successful accuracy check."
+      "description": "Unleashes a violent corrosive impact. Costs 20% of the user's maximum HP in recoil on a damaging hit."
     },
     {
       "id": "plague-bloom",
@@ -3552,7 +3572,7 @@
         "fraction": 0.2,
         "chance": 100
       },
-      "description": "Releases a violent rupture of ancient energy. Costs 20% of the user's maximum HP in recoil after a successful accuracy check."
+      "description": "Releases a violent rupture of ancient energy. Costs 20% of the user's maximum HP in recoil on a damaging hit."
     },
     {
       "id": "first-dawn",
@@ -3619,12 +3639,14 @@
       "priority": 0,
       "requiredLevelGuide": 7,
       "effect": {
-        "id": "raise_stat",
-        "stat": "attack",
-        "stages": 1,
+        "id": "stat_bundle",
+        "changes": {
+          "special_attack": 1,
+          "special_defense": 1
+        },
         "chance": 100
       },
-      "description": "Centers its thoughts and steadies its resolve. Raises the user's Attack by 1 stage."
+      "description": "Centers the user's thoughts, raising Special Attack and Special Defense by one stage each."
     },
     {
       "id": "blurred-senses",
@@ -3782,7 +3804,8 @@
       "priority": 0,
       "requiredLevelGuide": 34,
       "effect": null,
-      "description": "Sweeps a blade of mental energy through the target."
+      "description": "Sweeps a blade of mental energy through the target. Has an increased critical-hit chance.",
+      "highCritical": true
     },
     {
       "id": "starlit-idea",
@@ -3833,7 +3856,7 @@
         "fraction": 0.2,
         "chance": 100
       },
-      "description": "Releases an intense psychic impact. Costs 20% of the user's maximum HP in recoil after a successful accuracy check."
+      "description": "Releases an intense psychic impact. Costs 20% of the user's maximum HP in recoil on a damaging hit."
     },
     {
       "id": "infinite-focus",
@@ -3872,14 +3895,15 @@
       "name": "Spirit Thrust",
       "type": "Fighting",
       "category": "physical",
-      "power": 40,
+      "power": 1,
       "accuracy": 100,
       "pp": 25,
       "target": "enemy",
       "priority": 0,
       "requiredLevelGuide": 4,
       "effect": null,
-      "description": "Strikes with a focused thrust."
+      "description": "Strikes with focused force, dealing damage equal to the user's level unless the target is immune.",
+      "fixedDamage": "level"
     },
     {
       "id": "battle-breath",
@@ -3933,9 +3957,9 @@
       "effect": {
         "id": "ailment",
         "name": "flinch",
-        "chance": 20
+        "chance": 30
       },
-      "description": "Delivers a spinning kick. 20% chance to make the target flinch if it has not acted."
+      "description": "Delivers a spinning kick. Has a 30% chance to make a surviving target flinch before it acts."
     },
     {
       "id": "force-palm",
@@ -3981,12 +4005,14 @@
       "priority": 0,
       "requiredLevelGuide": 22,
       "effect": {
-        "id": "raise_stat",
-        "stat": "defense",
-        "stages": 1,
+        "id": "stat_bundle",
+        "changes": {
+          "attack": 1,
+          "defense": 1
+        },
         "chance": 100
       },
-      "description": "Adopts a guarded fighting stance. Raises the user's Defense by 1 stage."
+      "description": "Adopts a guarded stance, raising Attack and Defense by one stage each."
     },
     {
       "id": "spiral-elbow",
@@ -4063,14 +4089,22 @@
       "name": "Focused Impact",
       "type": "Fighting",
       "category": "physical",
-      "power": 95,
+      "power": 120,
       "accuracy": 90,
       "pp": 10,
       "target": "enemy",
       "priority": 0,
       "requiredLevelGuide": 37,
       "effect": null,
-      "description": "Lands a carefully focused impact."
+      "description": "Lands an exceptionally forceful impact. After dealing damage, the user's Attack and Defense fall by one stage each.",
+      "onHit": {
+        "id": "stat_bundle",
+        "changes": {
+          "attack": -1,
+          "defense": -1
+        },
+        "chance": 100
+      }
     },
     {
       "id": "second-wind",
@@ -4107,7 +4141,7 @@
         "fraction": 0.2,
         "chance": 100
       },
-      "description": "Delivers a forceful roundhouse kick. Costs 20% of the user's maximum HP in recoil after a successful accuracy check."
+      "description": "Delivers a forceful roundhouse kick. Costs 20% of the user's maximum HP in recoil on a damaging hit."
     },
     {
       "id": "victory-burst",
@@ -4193,18 +4227,15 @@
       "name": "Last Stand",
       "type": "Typeless",
       "category": "physical",
-      "power": 100,
+      "power": 200,
       "accuracy": 85,
       "pp": 5,
       "target": "enemy",
       "priority": 0,
       "requiredLevelGuide": 42,
-      "effect": {
-        "id": "recoil",
-        "fraction": 0.15,
-        "chance": 100
-      },
-      "description": "Makes a desperate forceful strike. Costs 15% of the user's maximum HP in recoil after a successful accuracy check."
+      "effect": null,
+      "description": "Strikes with desperate force. Power ranges from 20 to 200 as the user's HP falls.",
+      "powerScale": "lowHP"
     },
     {
       "id": "quickstep",
@@ -4658,7 +4689,8 @@
       "priority": 0,
       "requiredLevelGuide": 24,
       "effect": null,
-      "description": "Sweeps across the target with a broad strike."
+      "description": "Sweeps across the target with a broad strike. Has an increased critical-hit chance.",
+      "highCritical": true
     },
     {
       "id": "steady-rhythm",
@@ -4793,10 +4825,11 @@
       "requiredLevelGuide": 48,
       "effect": {
         "id": "recoil",
-        "fraction": 0.12,
+        "fraction": 0.3333333333333333,
+        "basis": "dealt",
         "chance": 100
       },
-      "description": "Charges with uncontrolled momentum. Costs 12% of the user's maximum HP in recoil after a successful accuracy check."
+      "description": "Charges with uncontrolled momentum and takes recoil equal to one-third of the actual damage dealt."
     },
     {
       "id": "final-flourish",
@@ -4901,14 +4934,18 @@
       "name": "Grinding Gears",
       "type": "Steel",
       "category": "physical",
-      "power": 75,
+      "power": 35,
       "accuracy": 100,
       "pp": 25,
       "target": "enemy",
       "priority": 0,
       "requiredLevelGuide": 20,
       "effect": null,
-      "description": "Grinds against the target with rotating force."
+      "description": "Grinds the opponent with two successive strikes. Listed power is per hit.",
+      "multiHit": {
+        "min": 2,
+        "max": 2
+      }
     },
     {
       "id": "mirror-shield",
@@ -5054,7 +5091,7 @@
         "fraction": 0.12,
         "chance": 100
       },
-      "description": "Crashes forward with heavy metallic force. Costs 12% of the user's maximum HP in recoil after a successful accuracy check."
+      "description": "Crashes forward with heavy metallic force. Costs 12% of the user's maximum HP in recoil on a damaging hit."
     },
     {
       "id": "titan-pulse",
@@ -5332,7 +5369,7 @@
         "fraction": 0.12,
         "chance": 100
       },
-      "description": "Crashes down with the force of shifting land. Costs 12% of the user's maximum HP in recoil after a successful accuracy check."
+      "description": "Crashes down with the force of shifting land. Costs 12% of the user's maximum HP in recoil on a damaging hit."
     },
     {
       "id": "starter-water-tidal-heart",
@@ -5414,6 +5451,55 @@
         "cr-009-starter-electric-3"
       ],
       "signatureMinLevel": 70
+    },
+    {
+      "id": "stillpoint-wave",
+      "name": "Stillpoint Wave",
+      "type": "Psychic",
+      "category": "status",
+      "power": 0,
+      "accuracy": null,
+      "pp": 20,
+      "target": "field",
+      "priority": 0,
+      "requiredLevelGuide": 28,
+      "effect": {
+        "id": "reset_stages",
+        "chance": 100
+      },
+      "description": "Releases a calming wave that resets all active Critters' stat stages to zero. Does not remove status ailments."
+    },
+    {
+      "id": "restorative-chorus",
+      "name": "Restorative Chorus",
+      "type": "Normal",
+      "category": "status",
+      "power": 0,
+      "accuracy": null,
+      "pp": 5,
+      "target": "ally_team",
+      "priority": 0,
+      "requiredLevelGuide": 30,
+      "effect": {
+        "id": "team_cure",
+        "chance": 100
+      },
+      "description": "Clears major status conditions from all non-egg Critters on the user's team, including reserves."
+    },
+    {
+      "id": "half-light",
+      "name": "Half Light",
+      "type": "Shadow",
+      "category": "special",
+      "power": 1,
+      "accuracy": 90,
+      "pp": 10,
+      "target": "enemy",
+      "priority": 0,
+      "requiredLevelGuide": 30,
+      "fixedDamage": "halfHP",
+      "effect": null,
+      "description": "Divides the target's remaining HP in half, dealing at least 1 damage unless the target is immune."
     }
   ],
   "damageCategorySystem": "gen3-type-v1"
