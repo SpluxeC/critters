@@ -1,0 +1,27 @@
+name: Tufto branching evolution browser QA
+on:
+  pull_request:
+    paths:
+      - 'game.js'
+      - 'data/critters.json'
+      - 'assets/critters/tufto/**'
+      - 'tests/tufto-browser.mjs'
+      - '.github/workflows/tufto-browser.yml'
+  workflow_dispatch:
+jobs:
+  tufto:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install mobile browser emulator
+        run: |
+          npm install --no-save --no-package-lock playwright
+          npx playwright install --with-deps chromium
+      - name: Verify local game in mobile viewports
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 &
+          node tests/tufto-browser.mjs
