@@ -4676,410 +4676,406 @@ function draw(){
    Outdoor maps are separate simulation chunks but share one continuous camera. */
 // Phase 1 expansion: geographical placeholders only; Gym types and story gates remain undecided.
 const REGIONAL_EXPANSION=Object.freeze({
- "coastRoute": {
-  "name": "Route 5 · Coastal Trail",
-  "col": 6,
-  "row": 1,
-  "biome": "coast",
-  "kind": "route"
- },
- "harborTown": {
-  "name": "Harbor Settlement",
-  "col": 7,
-  "row": 1,
-  "biome": "coast",
-  "kind": "town",
-  "gym": 2
- },
- "marshRoute": {
-  "name": "Route 6 · Wetlands",
-  "col": 8,
-  "row": 1,
-  "biome": "marsh",
-  "kind": "route"
- },
- "marshTown": {
-  "name": "Wetland Settlement",
-  "col": 9,
-  "row": 1,
-  "biome": "marsh",
-  "kind": "town",
-  "gym": 3
- },
- "canyonRoute": {
-  "name": "Route 7 · Canyon Pass",
-  "col": 10,
-  "row": 1,
-  "biome": "canyon",
-  "kind": "route"
- },
- "canyonTown": {
-  "name": "Canyon Settlement",
-  "col": 11,
-  "row": 1,
-  "biome": "canyon",
-  "kind": "town",
-  "gym": 4
- },
- "volcanicRoute": {
-  "name": "Route 8 · Volcanic Trail",
-  "col": 12,
-  "row": 1,
-  "biome": "volcanic",
-  "kind": "route"
- },
- "volcanicTown": {
-  "name": "Volcanic Settlement",
-  "col": 13,
-  "row": 1,
-  "biome": "volcanic",
-  "kind": "town",
-  "gym": 5
- },
- "ashPass": {
-  "name": "Route 9 · Ashen Pass",
-  "col": 13,
-  "row": 0,
-  "biome": "volcanic",
-  "kind": "route"
- },
- "snowTown": {
-  "name": "Snowfield Settlement",
-  "col": 12,
-  "row": 0,
-  "biome": "snow",
-  "kind": "town",
-  "gym": 6
- },
- "snowRoute": {
-  "name": "Route 10 · Snowfields",
-  "col": 11,
-  "row": 0,
-  "biome": "snow",
-  "kind": "route"
- },
- "highlandTown": {
-  "name": "Highland Settlement",
-  "col": 10,
-  "row": 0,
-  "biome": "highland",
-  "kind": "town",
-  "gym": 7
- },
- "ancientRoute": {
-  "name": "Route 11 · Ancient Trail",
-  "col": 9,
-  "row": 0,
-  "biome": "ancient",
-  "kind": "route"
- },
- "ancientTown": {
-  "name": "Ruins Settlement",
-  "col": 8,
-  "row": 0,
-  "biome": "ancient",
-  "kind": "town",
-  "gym": 8
- },
- "victoryRoad": {
-  "name": "Ascension Pass",
-  "col": 7,
-  "row": 0,
-  "biome": "highland",
-  "kind": "route"
- },
- "leagueGrounds": {
-  "name": "Championship Grounds",
-  "col": 6,
-  "row": 0,
-  "biome": "highland",
-  "kind": "landmark"
- },
- "legendaryReserveA": {
-  "name": "Remote Coastal Sanctuary",
-  "col": 7,
-  "row": 2,
-  "biome": "coast",
-  "kind": "reserve"
- },
- "legendaryReserveB": {
-  "name": "Secluded Wetland Sanctuary",
-  "col": 9,
-  "row": 2,
-  "biome": "marsh",
-  "kind": "reserve"
- },
- "eclipseSite": {
-  "name": "Secluded Facility Grounds",
-  "col": 10,
-  "row": 2,
-  "biome": "canyon",
-  "kind": "landmark"
- },
- "legendaryReserveC": {
-  "name": "Remote Volcanic Sanctuary",
-  "col": 13,
-  "row": 2,
-  "biome": "volcanic",
-  "kind": "reserve"
- }
+  "coastRoute": {
+    "name": "Route 5 · Coastal Trail",
+    "col": 7,
+    "row": 3,
+    "biome": "coast",
+    "kind": "route"
+  },
+  "harborTown": {
+    "name": "Harbor Settlement",
+    "col": 6,
+    "row": 3,
+    "biome": "coast",
+    "kind": "town",
+    "gym": 2
+  },
+  "marshRoute": {
+    "name": "Route 6 · Wetlands",
+    "col": 5,
+    "row": 3,
+    "biome": "marsh",
+    "kind": "route"
+  },
+  "marshTown": {
+    "name": "Wetland Settlement",
+    "col": 4,
+    "row": 3,
+    "biome": "marsh",
+    "kind": "town",
+    "gym": 3
+  },
+  "canyonRoute": {
+    "name": "Route 7 · Canyon Pass",
+    "col": 3,
+    "row": 3,
+    "biome": "canyon",
+    "kind": "route"
+  },
+  "canyonTown": {
+    "name": "Canyon Settlement",
+    "col": 2,
+    "row": 3,
+    "biome": "canyon",
+    "kind": "town",
+    "gym": 4
+  },
+  "volcanicRoute": {
+    "name": "Route 8 · Volcanic Trail",
+    "col": 1,
+    "row": 3,
+    "biome": "volcanic",
+    "kind": "route"
+  },
+  "volcanicTown": {
+    "name": "Volcanic Settlement",
+    "col": 1,
+    "row": 2,
+    "biome": "volcanic",
+    "kind": "town",
+    "gym": 5
+  },
+  "ashPass": {
+    "name": "Route 9 · Ashen Pass",
+    "col": 1,
+    "row": 1,
+    "biome": "volcanic",
+    "kind": "route"
+  },
+  "snowTown": {
+    "name": "Snowfield Settlement",
+    "col": 1,
+    "row": 0,
+    "biome": "snow",
+    "kind": "town",
+    "gym": 6
+  },
+  "snowRoute": {
+    "name": "Route 10 · Snowfields",
+    "col": 2,
+    "row": 0,
+    "biome": "snow",
+    "kind": "route"
+  },
+  "highlandTown": {
+    "name": "Highland Settlement",
+    "col": 3,
+    "row": 0,
+    "biome": "highland",
+    "kind": "town",
+    "gym": 7
+  },
+  "ancientRoute": {
+    "name": "Route 11 · Ancient Trail",
+    "col": 4,
+    "row": 0,
+    "biome": "ancient",
+    "kind": "route"
+  },
+  "ancientTown": {
+    "name": "Ruins Settlement",
+    "col": 5,
+    "row": 0,
+    "biome": "ancient",
+    "kind": "town",
+    "gym": 8
+  },
+  "victoryRoad": {
+    "name": "Ascension Pass",
+    "col": 6,
+    "row": 0,
+    "biome": "highland",
+    "kind": "route"
+  },
+  "leagueGrounds": {
+    "name": "Championship Grounds",
+    "col": 7,
+    "row": 0,
+    "biome": "highland",
+    "kind": "landmark"
+  },
+  "legendaryReserveA": {
+    "name": "Remote Coastal Sanctuary",
+    "col": 6,
+    "row": 4,
+    "biome": "coast",
+    "kind": "reserve"
+  },
+  "legendaryReserveB": {
+    "name": "Secluded Wetland Sanctuary",
+    "col": 4,
+    "row": 4,
+    "biome": "marsh",
+    "kind": "reserve"
+  },
+  "eclipseSite": {
+    "name": "Secluded Facility Grounds",
+    "col": 3,
+    "row": 4,
+    "biome": "canyon",
+    "kind": "landmark"
+  },
+  "legendaryReserveC": {
+    "name": "Remote Volcanic Sanctuary",
+    "col": 0,
+    "row": 2,
+    "biome": "volcanic",
+    "kind": "reserve"
+  }
 });
-const EXPANSION_LINKS=Object.freeze({
- "garden": {
-  "right": [
-   "coastRoute",
-   12,
-   14
-  ]
- },
- "coastRoute": {
-  "left": [
-   "garden",
-   12,
-   14
-  ],
-  "right": [
-   "harborTown",
-   12,
-   14
-  ]
- },
- "harborTown": {
-  "left": [
-   "coastRoute",
-   12,
-   14
-  ],
-  "right": [
-   "marshRoute",
-   12,
-   14
-  ],
-  "down": [
-   "legendaryReserveA",
-   17,
-   19
-  ]
- },
- "marshRoute": {
-  "left": [
-   "harborTown",
-   12,
-   14
-  ],
-  "right": [
-   "marshTown",
-   12,
-   14
-  ]
- },
- "marshTown": {
-  "left": [
-   "marshRoute",
-   12,
-   14
-  ],
-  "right": [
-   "canyonRoute",
-   12,
-   14
-  ],
-  "down": [
-   "legendaryReserveB",
-   17,
-   19
-  ]
- },
- "canyonRoute": {
-  "left": [
-   "marshTown",
-   12,
-   14
-  ],
-  "right": [
-   "canyonTown",
-   12,
-   14
-  ],
-  "down": [
-   "eclipseSite",
-   17,
-   19
-  ]
- },
- "canyonTown": {
-  "left": [
-   "canyonRoute",
-   12,
-   14
-  ],
-  "right": [
-   "volcanicRoute",
-   12,
-   14
-  ]
- },
- "volcanicRoute": {
-  "left": [
-   "canyonTown",
-   12,
-   14
-  ],
-  "right": [
-   "volcanicTown",
-   12,
-   14
-  ]
- },
- "volcanicTown": {
-  "left": [
-   "volcanicRoute",
-   12,
-   14
-  ],
-  "up": [
-   "ashPass",
-   17,
-   19
-  ],
-  "down": [
-   "legendaryReserveC",
-   17,
-   19
-  ]
- },
- "ashPass": {
-  "down": [
-   "volcanicTown",
-   17,
-   19
-  ],
-  "left": [
-   "snowTown",
-   12,
-   14
-  ]
- },
- "snowTown": {
-  "right": [
-   "ashPass",
-   12,
-   14
-  ],
-  "left": [
-   "snowRoute",
-   12,
-   14
-  ]
- },
- "snowRoute": {
-  "right": [
-   "snowTown",
-   12,
-   14
-  ],
-  "left": [
-   "highlandTown",
-   12,
-   14
-  ]
- },
- "highlandTown": {
-  "right": [
-   "snowRoute",
-   12,
-   14
-  ],
-  "left": [
-   "ancientRoute",
-   12,
-   14
-  ]
- },
- "ancientRoute": {
-  "right": [
-   "highlandTown",
-   12,
-   14
-  ],
-  "left": [
-   "ancientTown",
-   12,
-   14
-  ]
- },
- "ancientTown": {
-  "right": [
-   "ancientRoute",
-   12,
-   14
-  ],
-  "left": [
-   "victoryRoad",
-   12,
-   14
-  ]
- },
- "victoryRoad": {
-  "right": [
-   "ancientTown",
-   12,
-   14
-  ],
-  "left": [
-   "leagueGrounds",
-   12,
-   14
-  ]
- },
- "leagueGrounds": {
-  "right": [
-   "victoryRoad",
-   12,
-   14
-  ]
- },
- "legendaryReserveA": {
-  "up": [
-   "harborTown",
-   17,
-   19
-  ]
- },
- "legendaryReserveB": {
-  "up": [
-   "marshTown",
-   17,
-   19
-  ]
- },
- "eclipseSite": {
-  "up": [
-   "canyonRoute",
-   17,
-   19
-  ]
- },
- "legendaryReserveC": {
-  "up": [
-   "volcanicTown",
-   17,
-   19
-  ]
- }
-});
+// Compact town-first regional plan; coordinates are shared by movement and atlas.
 const AUTHORED_OUTDOOR_GRID=Object.freeze({
- homestead:[0,1],village:[1,1],route1:[2,1],town:[3,1],route4:[4,1],garden:[5,1],
- forest:[2,0],route2:[3,0],route3:[5,0],ridge:[4,0],
- ...Object.fromEntries(Object.entries(REGIONAL_EXPANSION).map(([id,d])=>[id,[d.col,d.row]]))
+  "homestead": [
+    2,
+    2
+  ],
+  "village": [
+    3,
+    2
+  ],
+  "route1": [
+    4,
+    2
+  ],
+  "town": [
+    5,
+    2
+  ],
+  "route4": [
+    6,
+    2
+  ],
+  "garden": [
+    7,
+    2
+  ],
+  "forest": [
+    4,
+    1
+  ],
+  "route2": [
+    5,
+    1
+  ],
+  "ridge": [
+    6,
+    1
+  ],
+  "route3": [
+    7,
+    1
+  ],
+  "coastRoute": [
+    7,
+    3
+  ],
+  "harborTown": [
+    6,
+    3
+  ],
+  "marshRoute": [
+    5,
+    3
+  ],
+  "marshTown": [
+    4,
+    3
+  ],
+  "canyonRoute": [
+    3,
+    3
+  ],
+  "canyonTown": [
+    2,
+    3
+  ],
+  "volcanicRoute": [
+    1,
+    3
+  ],
+  "volcanicTown": [
+    1,
+    2
+  ],
+  "ashPass": [
+    1,
+    1
+  ],
+  "snowTown": [
+    1,
+    0
+  ],
+  "snowRoute": [
+    2,
+    0
+  ],
+  "highlandTown": [
+    3,
+    0
+  ],
+  "ancientRoute": [
+    4,
+    0
+  ],
+  "ancientTown": [
+    5,
+    0
+  ],
+  "victoryRoad": [
+    6,
+    0
+  ],
+  "leagueGrounds": [
+    7,
+    0
+  ],
+  "legendaryReserveA": [
+    6,
+    4
+  ],
+  "legendaryReserveB": [
+    4,
+    4
+  ],
+  "eclipseSite": [
+    3,
+    4
+  ],
+  "legendaryReserveC": [
+    0,
+    2
+  ]
 });
 const OUTDOOR_GRID={...AUTHORED_OUTDOOR_GRID};
 const INTERIOR_REGION_IDS=new Set(['home','neighbor','lab','gym','cave','homesteadHome','grotto','ruins','cavern','willowHollow',...Object.keys(TOWN_ROOMS)]);
 
 /* Per-column widths and per-row heights keep outdoor sections edge-aligned
    while giving the seven areas substantially different playable footprints. */
-const LEGACY_OUTDOOR_COL_WIDTHS=[36,40,44,51,44,46,42,44,42,44,42,44,42,44],LEGACY_OUTDOOR_ROW_HEIGHTS=[34,40,38];
-const OUTDOOR_COL_WIDTHS=[36,56,108,78,96,104,115,88,132,74,106,116,145,90],OUTDOOR_ROW_HEIGHTS=[60,72,56];
+// Preserve local authored building, trainer and story coordinates while folding the world.
+const LEGACY_AREA_SIZES=Object.freeze({
+  "homestead": {
+    "w": 36,
+    "h": 40
+  },
+  "village": {
+    "w": 40,
+    "h": 40
+  },
+  "route1": {
+    "w": 44,
+    "h": 40
+  },
+  "town": {
+    "w": 51,
+    "h": 40
+  },
+  "route4": {
+    "w": 44,
+    "h": 40
+  },
+  "garden": {
+    "w": 46,
+    "h": 40
+  },
+  "forest": {
+    "w": 44,
+    "h": 34
+  },
+  "route2": {
+    "w": 51,
+    "h": 34
+  },
+  "route3": {
+    "w": 46,
+    "h": 34
+  },
+  "ridge": {
+    "w": 44,
+    "h": 34
+  },
+  "coastRoute": {
+    "w": 42,
+    "h": 40
+  },
+  "harborTown": {
+    "w": 44,
+    "h": 40
+  },
+  "marshRoute": {
+    "w": 42,
+    "h": 40
+  },
+  "marshTown": {
+    "w": 44,
+    "h": 40
+  },
+  "canyonRoute": {
+    "w": 42,
+    "h": 40
+  },
+  "canyonTown": {
+    "w": 44,
+    "h": 40
+  },
+  "volcanicRoute": {
+    "w": 42,
+    "h": 40
+  },
+  "volcanicTown": {
+    "w": 44,
+    "h": 40
+  },
+  "ashPass": {
+    "w": 44,
+    "h": 34
+  },
+  "snowTown": {
+    "w": 42,
+    "h": 34
+  },
+  "snowRoute": {
+    "w": 44,
+    "h": 34
+  },
+  "highlandTown": {
+    "w": 42,
+    "h": 34
+  },
+  "ancientRoute": {
+    "w": 44,
+    "h": 34
+  },
+  "ancientTown": {
+    "w": 42,
+    "h": 34
+  },
+  "victoryRoad": {
+    "w": 44,
+    "h": 34
+  },
+  "leagueGrounds": {
+    "w": 42,
+    "h": 34
+  },
+  "legendaryReserveA": {
+    "w": 44,
+    "h": 38
+  },
+  "legendaryReserveB": {
+    "w": 44,
+    "h": 38
+  },
+  "eclipseSite": {
+    "w": 42,
+    "h": 38
+  },
+  "legendaryReserveC": {
+    "w": 44,
+    "h": 38
+  }
+});
+const OUTDOOR_COL_WIDTHS=[48,64,64,68,72,72,72,72],OUTDOOR_ROW_HEIGHTS=[52,52,56,56,48];
 
 // Empty cells in the regional layout can be developed without shifting existing coordinates.
 const EDITOR_LAND_SLOTS=Object.freeze(Object.fromEntries(OUTDOOR_ROW_HEIGHTS.flatMap((_,row)=>OUTDOOR_COL_WIDTHS.flatMap((_,col)=>{
@@ -5094,7 +5090,7 @@ function editorLandAnchor(area){
 function editorLandName(area){const g=EDITOR_LAND_SLOTS[area];return g?'New land · '+(g[0]+1)+','+(g[1]+1):area}
 
 function legacyOutdoorSize(area){
- const g=OUTDOOR_GRID[area];return g?{w:LEGACY_OUTDOOR_COL_WIDTHS[g[0]],h:LEGACY_OUTDOOR_ROW_HEIGHTS[g[1]]}:roomSize(area);
+ return LEGACY_AREA_SIZES[area]||roomSize(area);
 }
 function editorBaseLayout(){return {cols:[...OUTDOOR_COL_WIDTHS],rows:[...OUTDOOR_ROW_HEIGHTS]}}
 function editorGridPosition(area){return AUTHORED_OUTDOOR_GRID[area]||EDITOR_LAND_SLOTS[area]||null}
@@ -5274,19 +5270,431 @@ function expandPlayableOutdoor(area){
  }
 }
 
-const OUTDOOR_LINKS={
- homestead:{right:['village',12,14]},
- village:{left:['homestead',12,14],right:['route1',12,14]},
- route1:{left:['village',12,14],right:['town',12,14],up:['forest',15,18]},
- town:{left:['route1',12,14],right:['route4',12,14],up:['route2',16,18]},
- route4:{left:['town',12,14],right:['garden',12,14]},
- forest:{down:['route1',15,18],right:['route2',12,14]},
- route2:{left:['forest',12,14],right:['ridge',12,14],down:['town',16,18]},
- ridge:{left:['route2',12,14],right:['route3',12,14]},
- route3:{left:['ridge',12,14],down:['garden',17,19],up:['cave',19,21]},
- garden:{left:['route4',12,14],up:['route3',17,19],...EXPANSION_LINKS.garden},
- ...Object.fromEntries(Object.entries(EXPANSION_LINKS).filter(([id])=>id!=='garden'))
-};
+const OUTDOOR_LINKS=Object.freeze({
+  "homestead": {
+    "right": [
+      "village",
+      12,
+      14
+    ],
+    "left": [
+      "volcanicTown",
+      26,
+      28
+    ]
+  },
+  "village": {
+    "left": [
+      "homestead",
+      12,
+      14
+    ],
+    "right": [
+      "route1",
+      12,
+      14
+    ]
+  },
+  "route1": {
+    "left": [
+      "village",
+      12,
+      14
+    ],
+    "right": [
+      "town",
+      12,
+      14
+    ],
+    "up": [
+      "forest",
+      15,
+      18
+    ]
+  },
+  "town": {
+    "left": [
+      "route1",
+      12,
+      14
+    ],
+    "right": [
+      "route4",
+      12,
+      14
+    ],
+    "up": [
+      "route2",
+      16,
+      18
+    ],
+    "down": [
+      "marshRoute",
+      31,
+      33
+    ]
+  },
+  "route4": {
+    "left": [
+      "town",
+      12,
+      14
+    ],
+    "right": [
+      "garden",
+      12,
+      14
+    ]
+  },
+  "garden": {
+    "left": [
+      "route4",
+      12,
+      14
+    ],
+    "up": [
+      "route3",
+      17,
+      19
+    ],
+    "down": [
+      "coastRoute",
+      25,
+      27
+    ]
+  },
+  "forest": {
+    "down": [
+      "route1",
+      15,
+      18
+    ],
+    "right": [
+      "route2",
+      12,
+      14
+    ],
+    "up": [
+      "ancientRoute",
+      27,
+      29
+    ]
+  },
+  "route2": {
+    "left": [
+      "forest",
+      12,
+      14
+    ],
+    "down": [
+      "town",
+      16,
+      18
+    ],
+    "right": [
+      "ridge",
+      12,
+      14
+    ]
+  },
+  "ridge": {
+    "left": [
+      "route2",
+      12,
+      14
+    ],
+    "right": [
+      "route3",
+      12,
+      14
+    ],
+    "up": [
+      "victoryRoad",
+      25,
+      27
+    ]
+  },
+  "route3": {
+    "left": [
+      "ridge",
+      12,
+      14
+    ],
+    "down": [
+      "garden",
+      17,
+      19
+    ],
+    "up": [
+      "cave",
+      19,
+      21
+    ]
+  },
+  "coastRoute": {
+    "up": [
+      "garden",
+      25,
+      27
+    ],
+    "left": [
+      "harborTown",
+      20,
+      22
+    ]
+  },
+  "harborTown": {
+    "right": [
+      "coastRoute",
+      20,
+      22
+    ],
+    "left": [
+      "marshRoute",
+      12,
+      14
+    ],
+    "down": [
+      "legendaryReserveA",
+      17,
+      19
+    ]
+  },
+  "marshRoute": {
+    "right": [
+      "harborTown",
+      12,
+      14
+    ],
+    "left": [
+      "marshTown",
+      24,
+      26
+    ],
+    "up": [
+      "town",
+      31,
+      33
+    ]
+  },
+  "marshTown": {
+    "right": [
+      "marshRoute",
+      24,
+      26
+    ],
+    "left": [
+      "canyonRoute",
+      12,
+      14
+    ],
+    "down": [
+      "legendaryReserveB",
+      17,
+      19
+    ]
+  },
+  "canyonRoute": {
+    "right": [
+      "marshTown",
+      12,
+      14
+    ],
+    "left": [
+      "canyonTown",
+      21,
+      23
+    ],
+    "down": [
+      "eclipseSite",
+      17,
+      19
+    ]
+  },
+  "canyonTown": {
+    "right": [
+      "canyonRoute",
+      21,
+      23
+    ],
+    "left": [
+      "volcanicRoute",
+      12,
+      14
+    ]
+  },
+  "volcanicRoute": {
+    "right": [
+      "canyonTown",
+      12,
+      14
+    ],
+    "up": [
+      "volcanicTown",
+      24,
+      26
+    ]
+  },
+  "volcanicTown": {
+    "down": [
+      "volcanicRoute",
+      24,
+      26
+    ],
+    "up": [
+      "ashPass",
+      17,
+      19
+    ],
+    "left": [
+      "legendaryReserveC",
+      23,
+      25
+    ],
+    "right": [
+      "homestead",
+      26,
+      28
+    ]
+  },
+  "ashPass": {
+    "down": [
+      "volcanicTown",
+      17,
+      19
+    ],
+    "up": [
+      "snowTown",
+      27,
+      29
+    ]
+  },
+  "snowTown": {
+    "down": [
+      "ashPass",
+      27,
+      29
+    ],
+    "right": [
+      "snowRoute",
+      19,
+      21
+    ]
+  },
+  "snowRoute": {
+    "left": [
+      "snowTown",
+      19,
+      21
+    ],
+    "right": [
+      "highlandTown",
+      12,
+      14
+    ]
+  },
+  "highlandTown": {
+    "left": [
+      "snowRoute",
+      12,
+      14
+    ],
+    "right": [
+      "ancientRoute",
+      20,
+      22
+    ]
+  },
+  "ancientRoute": {
+    "left": [
+      "highlandTown",
+      20,
+      22
+    ],
+    "right": [
+      "ancientTown",
+      12,
+      14
+    ],
+    "down": [
+      "forest",
+      27,
+      29
+    ]
+  },
+  "ancientTown": {
+    "left": [
+      "ancientRoute",
+      12,
+      14
+    ],
+    "right": [
+      "victoryRoad",
+      21,
+      23
+    ]
+  },
+  "victoryRoad": {
+    "left": [
+      "ancientTown",
+      21,
+      23
+    ],
+    "right": [
+      "leagueGrounds",
+      12,
+      14
+    ],
+    "down": [
+      "ridge",
+      25,
+      27
+    ]
+  },
+  "leagueGrounds": {
+    "left": [
+      "victoryRoad",
+      12,
+      14
+    ]
+  },
+  "legendaryReserveA": {
+    "up": [
+      "harborTown",
+      17,
+      19
+    ]
+  },
+  "legendaryReserveB": {
+    "up": [
+      "marshTown",
+      17,
+      19
+    ]
+  },
+  "eclipseSite": {
+    "up": [
+      "canyonRoute",
+      17,
+      19
+    ]
+  },
+  "legendaryReserveC": {
+    "right": [
+      "volcanicTown",
+      23,
+      25
+    ]
+  }
+});
+// Both directions share the same unlock, so shortcuts cannot bypass story order.
+const REGION_SHORTCUTS=Object.freeze([
+ {a:'town',b:'marshRoute',badges:2,name:'Wetland road'},
+ {a:'homestead',b:'volcanicTown',badges:5,name:'Western mountain road'},
+ {a:'forest',b:'ancientRoute',badges:7,name:'Ancient woodland passage'},
+ {a:'ridge',b:'victoryRoad',badges:8,name:'Ascension ridge shortcut'}
+]);
+function regionalShortcutGate(from,to,state=s){const q=REGION_SHORTCUTS.find(r=>r.a===from&&r.b===to||r.b===from&&r.a===to);return q&&(state.badges||0)<q.badges?q.name+' opens after '+q.badges+' Gym badges.':''}
 const outdoorChunks=new Map();
 const OUTDOOR_CHUNK_LIMIT=8;
 function rememberOutdoorChunk(area,chunk,activeArea=s?.area){outdoorChunks.delete(area);outdoorChunks.set(area,chunk);while(outdoorChunks.size>OUTDOOR_CHUNK_LIMIT){const victim=[...outdoorChunks.keys()].find(id=>id!==activeArea&&id!==area);if(!victim)break;outdoorChunks.delete(victim);}return chunk;}
@@ -6123,6 +6531,7 @@ function tryOutdoorExit(d,x,y){
  if(!dest)return tryEditorLandExit(d,x,y);
  const cross=d==='left'||d==='right'?y:x;
  if(cross<start||cross>end)return true;
+ const shortcut=regionalShortcutGate(s.area,dest);if(shortcut){notifyWorld(shortcut);return true}
  if((dest==='victoryRoad'||dest==='leagueGrounds')&&s.area!=='leagueGrounds'&&s.area!=='victoryRoad'&&!leagueEligible()){
   notifyWorld('Earn all eight regional Gym badges before entering Ascension Pass.');return true;
  }
@@ -7931,7 +8340,7 @@ function fastTravelToCenter(id){
 }
 
 function indexSettings(){
- return '<div class="watchSectionTitle">Game settings · v2.60</div>'
+ return '<div class="watchSectionTitle">Game settings · v2.61</div>'
    +''
   +'<div class="watchToolCard watchSettingsCard"><strong>Save game</strong><p>'+ (playtestSession?'Playtest changes are temporary and cannot overwrite your adventure.':'Save your adventure, party, inventory, and progress.') +'</p><button type="button" class="btn primary" id="settingsSaveGame" '+(playtestSession?'disabled':'')+'>Save Game</button></div>'
   +'<div class="watchToolCard watchSettingsCard"><strong>Controls</strong><p><b>Move:</b> Touch and slide anywhere on the overworld. Hold to keep moving; release to stop.</p><p><b>Double-tap:</b> Interact with the target you are facing, or use the equipped hand item if there is no target.</p><p><b>Interact:</b> Tap a nearby NPC or object to interact. A yellow exclamation point appears when you face an interactable target. Tap anywhere on the screen to advance active dialogue.</p><p><b>Critter Index:</b> Tap the watch to open the Critter Index. Hold it until the arrows appear, then drag to reposition it. It fades out while walking or running.</p><p><b>Keyboard:</b> WASD or arrow keys to move, E / Enter / Space to interact, I for Index, Esc to close menus.</p></div>'
@@ -11155,6 +11564,7 @@ function editorOverviewThumbnail(area){
   const sidePoint=(area,side,n)=>{const b=outdoorSize(area);return point(area,side==='left'?0:side==='right'?b.w-1:n,side==='up'?0:side==='down'?b.h-1:n)};
   const opposite={left:'right',right:'left',up:'down',down:'up'};
   function borderGate(from,to){
+   const shortcut=regionalShortcutGate(from,to);if(shortcut)return shortcut;
    if((to==='victoryRoad'||to==='leagueGrounds')&&!leagueEligible()&&(to==='leagueGrounds'||!['leagueGrounds','victoryRoad'].includes(from)))return 'Eight Gym badges required';
    if(from==='garden'&&to==='coastRoute'&&s.badges<1)return 'First Gym badge required';
    if(from==='village'&&!s.introComplete)return 'Laboratory tutorial required';
