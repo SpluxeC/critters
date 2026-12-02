@@ -2588,7 +2588,7 @@ let moveDataReady=false,speciesDataReady=false;
 const moveSlug=v=>String(v||'').toLowerCase().replace(/['’]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const isKnownType=t=>Object.prototype.hasOwnProperty.call(strengths,t);
 const defaultMoveIds=(type,level)=>{
- const options=[...moveRegistry.values()].filter(m=>m.type===type&&m.requiredLevelGuide<=level&&m.target==='enemy');
+ const options=[...moveRegistry.values()].filter(m=>m.type===type&&!m.exclusive&&m.requiredLevelGuide<=level&&m.target==='enemy');
  const basic=options.filter(m=>m.category==='physical')[0],special=options.find(m=>m.category==='special');
  const ids=['opening-flick'];if(basic)ids.push(basic.id);if(special&&level>=5)ids.push(special.id);
  if(level>=9)ids.push('brace-up');
@@ -2638,12 +2638,20 @@ function inheritedMoveFor(p){
  const id=p?.inheritedMoveId;
  return inheritableMove(id)&&id?id:null;
 }
+function moveAllowedFor(p,move){
+ if(!move)return false;
+ if(!move.exclusive)return true;
+ return Array.isArray(move.exclusiveSpeciesIds)&&move.exclusiveSpeciesIds.includes(p?.speciesId)&&p.level>=(move.signatureMinLevel||1);
+}
+function learnedSignature(p){
+ const id=speciesFor(p)?.signatureMoveId,move=validMove(id);
+ return move?.signature&&moveAllowedFor(p,move)&&registeredLearnset(speciesFor(p)).some(e=>e.moveId===id&&e.level<=p.level)?id:null;
+}
 function keepInheritedMove(p,ids){
- const id=inheritedMoveFor(p);const unique=[...new Set(ids)];
- if(!id)return unique.slice(-4);
- // Reserve one slot for the inherited move, retaining the newest three normal moves.
- const others=unique.filter(x=>x!==id).slice(-3);
- return [...others,id];
+ const unique=[...new Set(ids)].filter(id=>moveAllowedFor(p,validMove(id)));
+ const inherited=inheritedMoveFor(p),signature=opponentLoadouts.has(p)?null:learnedSignature(p);
+ const reserved=[...new Set([signature,inherited].filter(id=>id&&moveAllowedFor(p,validMove(id))))];
+ return [...unique.filter(id=>!reserved.includes(id)).slice(-(4-reserved.length)),...reserved];
 }
 function inheritedMoveHTML(p){
  const id=inheritedMoveFor(p);return id?'<div class="watchPartyMeta">Inherited move: '+escapeHtml(validMove(id).name)+'</div>':'';
@@ -2651,8 +2659,8 @@ function inheritedMoveHTML(p){
 // Authored opponent loadouts are battle-local, never a modification of player learnsets.
 const opponentLoadouts=new WeakMap();
 function legalLearnedMoves(p){
- const authored=opponentLoadouts.get(p);if(authored?.length)return authored.slice();
- const species=speciesFor(p),list=registeredLearnset(species).filter(e=>e.level<=p.level&&validMove(e.moveId)).map(e=>e.moveId);
+ const authored=opponentLoadouts.get(p);if(authored?.length)return authored.filter(id=>moveAllowedFor(p,validMove(id)));
+ const species=speciesFor(p),list=registeredLearnset(species).filter(e=>e.level<=p.level&&moveAllowedFor(p,validMove(e.moveId))).map(e=>e.moveId);
  if(species&&list.length)return [...new Set(list)].slice(-4);
  return defaultMoveIds(p.type,p.level);
 }
@@ -2677,7 +2685,7 @@ function normalizeMoves(p){
 }
 function gainLevelMoves(p){
  const spec=speciesFor(p);
- const options=registeredLearnset(spec).filter(e=>e.level===p.level&&validMove(e.moveId));
+ const options=registeredLearnset(spec).filter(e=>e.level===p.level&&moveAllowedFor(p,validMove(e.moveId)));
  const learned=[];
  for(const event of options){
   p.moves=Array.isArray(p.moves)?p.moves:[];
@@ -2697,7 +2705,7 @@ function getMove(p,id){
 function refillMovePP(p){if(!p||isEgg(p))return;normalizeMoves(p);for(const id of p.moves)p.movePP[id]=getMove(p,id).pp}
 async function loadCritterMoveData(){
  try{
-  const res=await fetch('data/moves.json?v=2.65-move-names',{cache:'no-store'});
+  const res=await fetch('data/moves.json?v=2.66-signatures',{cache:'no-store'});
   if(!res.ok)throw Error('moves HTTP '+res.status);
   const data=await res.json();
   if(!Array.isArray(data.moves)||data.moves.length<315)throw Error('move catalog missing moves');
@@ -2707,7 +2715,7 @@ async function loadCritterMoveData(){
   moveDataReady=true;
  }catch(err){moveDataReady=false;console.warn('Critter move database unavailable',err)}
  try{
-  const res=await fetch('data/critters.json?v=2.31-sprite-batch',{cache:'no-store'});
+  const res=await fetch('data/critters.json?v=2.66-signatures',{cache:'no-store'});
   if(!res.ok)throw Error('species HTTP '+res.status);
   const data=await res.json();
   const validated=validateActiveStatCatalog(data);
@@ -11120,7 +11128,7 @@ function queueBattleAction(action){
   const pp=s.party[actor].movePP||{};
   const hasMoves=(s.party[actor].moves||[]).some(id=>(pp[id]||0)>0);
   const chosen=validMove(action.moveId);
-   if(!chosen||(!charge&&(pp[action.moveId]||0)<=0&&(action.moveId!=='opening-flick'||hasMoves)))return;
+   if(!chosen||!moveAllowedFor(s.party[actor],chosen)||(!charge&&(pp[action.moveId]||0)<=0&&(action.moveId!=='opening-flick'||hasMoves)))return;
    if(chosen.target==='enemy'&&!activeEnemies().includes(action.target))return;
    if(chosen.target==='ally'&&action.target!==actor&&!activeAllies().includes(action.target))return;
  }
@@ -11475,6 +11483,18 @@ function battleDamageModel(actor,target,move,side,actorIndex,targetSide,targetIn
   typeFactor:move.type==='Typeless'?1:mult(move.type,target),stab:sameTypeBonus(actor,move),criticalChance:abilityCriticalChance(actor),
   other:activeModifier(side)*(1+focus)*terrain*ailmentAttack*ailmentDefense*(reduced?.5:1)*abilityDamageFactor(actor,target,move)*weatherDamageFactor(move)};
 }
+// Signature benefits are resolved only on a damaging hit, including a knockout.
+// Drain uses actual HP removed, not overkill damage; immunity yields no benefit.
+function applySignatureHitEffect(effect,actor,side,actorIndex,dealt,log,rng=Math.random){
+ if(!effect||!actor||actor.hp<=0||dealt<=0||rng()*100>=(effect.chance??100))return false;
+ if(effect.id==='drain'){
+  const heal=Math.min(actor.maxHp-actor.hp,Math.max(1,Math.floor(dealt*effect.fraction)));
+  if(heal>0){actor.hp+=heal;log.push((actor.name||actor.type)+' restored '+heal+' HP.');}
+  return heal>0;
+ }
+ if(effect.id==='raise_stat')return changeBattleStage(side,actorIndex,effect.stat,effect.stages,log)>0;
+ return false;
+}
 function performMove(actor,move,side,actorIndex,targetIndex,log){
  if(!battle||!actor||actor.hp<=0||!(side==='ally'?activeAllies():activeEnemies()).includes(actorIndex))return;
  const recharge=battle.recharges?.[side]?.[actorIndex]||0;
@@ -11485,6 +11505,7 @@ function performMove(actor,move,side,actorIndex,targetIndex,log){
  normalizeMoves(actor);
  const charging=chargedMove(side,actorIndex);if(charging){move=validMove(charging.moveId)||move;targetIndex=charging.target;}
  const moveId=move.id;
+ if(!moveAllowedFor(actor,move))return;
  if(!actor.moves.includes(moveId)&&moveId!=='opening-flick')return;
  if(!charging&&moveId!=='opening-flick'&&(actor.movePP[moveId]||0)<=0){
   log.push((actor.name||actor.type)+' has no PP left for '+move.name+'.');return;
@@ -11519,12 +11540,13 @@ function performMove(actor,move,side,actorIndex,targetIndex,log){
   battle.lastVfx.missed=true;
   log.push('It missed!');return;
  }
+ let landedDamage=0;
  if(move.category!=='status'&&move.power>0){
   const model=battleDamageModel(actor,target,move,side,actorIndex,targetSide,targetIndex);
   const {damage:dmg,critical}=rollMoveDamage(model);
   const factor=model.typeFactor;
   battle.lastVfx.critical=critical&&dmg>0;
-  target.hp=Math.max(0,target.hp-dmg);
+  landedDamage=Math.min(target.hp,dmg);target.hp=Math.max(0,target.hp-dmg);
   if(dmg>0&&move.type==='Fire'&&majorStatus(target)==='freeze'){cureMajorStatus(target);log.push((target.name||target.type)+' thawed out!');}
   if(side==='ally')battle.focus[actorIndex]=0;
   battle.impact=targetSide;battle.lastTarget=targetIndex;
@@ -11536,8 +11558,9 @@ function performMove(actor,move,side,actorIndex,targetIndex,log){
   else if(factor<=.25)log.push('Not very effective. (¼× damage)');
   else if(factor<1)log.push('Not very effective.');
   if(target.hp===0)recordFaint(targetSide,targetIndex,log);
+  if(move.onHit)applySignatureHitEffect(move.onHit,actor,side,actorIndex,landedDamage,log);
  }
- if(move.effect){
+ if(move.effect&&(!move.signature||move.category==='status'||landedDamage>0)){
   // Recoil and recharge refer to the user. Field effects use the battlefield.
   const selfEffect=['recoil','recharge','terrain','weather','switch','team_buff','team_guard','reveal'].includes(move.effect.id)&&move.effect.id!=='reveal';
   const effSide=selfEffect?side:targetSide,effIndex=selfEffect?actorIndex:targetIndex;
@@ -11697,6 +11720,8 @@ function trainerMoveScore(foe,move,enemyIndex,targetIndex,planned=[]){
   if(projected>=target.hp)score-=12;
   if(effect.id==='recoil')score-=Math.min(foe.hp,foe.maxHp*(effect.fraction||.2))*.55;
   if(effect.id==='recharge')score-=damage*.25;
+  if(move.onHit?.id==='drain')score+=Math.min(foe.maxHp-foe.hp,Math.min(damage,remaining)*move.onHit.fraction)*.6;
+  if(move.onHit?.id==='raise_stat'&&(battleStages('enemy',enemyIndex)[move.onHit.stat]||0)<6)score+=3*(move.onHit.chance??100)/100;
   if(tactics.aggressive){
    // Prefer reliable type coverage, immediate pressure and safe finishing blows.
    score+=Math.min(damage,remaining)*.65;
