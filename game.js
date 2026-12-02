@@ -2708,6 +2708,7 @@ function build(preview=false){
   for(let xx=dx-1;xx<=dx+1;xx++)for(let yy=dy+1;yy<=dy+2;yy++)if(tiles[yy]?.[xx]!==T.roof&&tiles[yy]?.[xx]!==T.wall)put(xx,yy,T.path);
  }
  expandPlayableOutdoor(s.area);
+ shapeRegionalWorld(s.area);
  extendEditorOutdoor(s.area);
  if(mapEditor)applyEditorBuild(s.area);
  restoreEditorExtensionPortals(s.area);
@@ -5173,6 +5174,106 @@ function extendedTownLots(area){
  p.south.forEach(([u,v],i)=>add(4+u*(a.w-14),a.h+3+v*Math.max(0,b.h-a.h-13),i+p.east.length));
  return lots;
 }
+
+ // Town-first regional trails. Preserve local buildings, quest coordinates and
+ // authored biome landmarks; the enlarged wilderness is no longer an empty strip.
+ const REGIONAL_TRAIL_PROFILES=Object.freeze({
+  route1:{hub:[.53,.53],bend:[.72,.32],fields:[[.64,.23,.24,.20],[.78,.64,.19,.23],[.31,.75,.23,.17]],plant:'rice'},
+  route2:{hub:[.57,.55],bend:[.73,.72],fields:[[.71,.29,.22,.20],[.47,.73,.27,.19],[.18,.49,.14,.25]],plant:'tall'},
+  forest:{hub:[.55,.49],bend:[.36,.73],fields:[[.29,.26,.19,.20],[.75,.64,.20,.27],[.49,.75,.18,.15]],plant:'tall'},
+  route3:{hub:[.56,.53],bend:[.76,.31],fields:[[.71,.52,.23,.18],[.35,.73,.20,.18],[.65,.20,.16,.13]],plant:'stone'},
+  route4:{hub:[.52,.58],bend:[.70,.76],fields:[[.73,.29,.22,.20],[.49,.75,.27,.19]],plant:'scenery'},
+  ridge:{hub:[.49,.48],bend:[.69,.26],fields:[[.70,.65,.22,.21],[.29,.76,.19,.14]],plant:'scenery'},
+  coastRoute:{hub:[.60,.35],bend:[.74,.48],fields:[[.68,.23,.26,.18],[.39,.40,.24,.20],[.85,.48,.12,.17]],plant:'tall'},
+  marshRoute:{hub:[.52,.55],bend:[.75,.72],fields:[[.32,.25,.21,.20],[.70,.30,.23,.19],[.65,.72,.22,.19]],plant:'tall'},
+  canyonRoute:{hub:[.62,.45],bend:[.37,.69],fields:[[.68,.26,.22,.14],[.73,.66,.21,.17],[.42,.67,.17,.19]],plant:'tall'},
+  volcanicRoute:{hub:[.48,.58],bend:[.70,.35],fields:[[.64,.24,.18,.15],[.76,.68,.21,.22],[.32,.68,.16,.16]],plant:'tall'},
+  ashPass:{hub:[.61,.51],bend:[.37,.34],fields:[[.63,.25,.22,.13],[.76,.70,.20,.19],[.29,.64,.15,.16]],plant:'tall'},
+  snowRoute:{hub:[.58,.35],bend:[.68,.66],fields:[[.74,.20,.22,.15],[.43,.68,.24,.18],[.83,.61,.13,.21]],plant:'tall'},
+  ancientRoute:{hub:[.48,.59],bend:[.75,.30],fields:[[.67,.20,.24,.15],[.72,.70,.19,.22],[.30,.66,.16,.19]],plant:'tall'},
+  victoryRoad:{hub:[.57,.46],bend:[.72,.68],fields:[[.67,.28,.20,.17],[.35,.73,.21,.15],[.82,.63,.13,.18]],plant:'tall'}
+ });
+ function shapeRegionalWorld(area){
+  if(!AUTHORED_OUTDOOR_GRID[area])return;
+  const profile=REGIONAL_TRAIL_PROFILES[area],base=legacyOutdoorSize(area),biome=REGIONAL_EXPANSION[area]?.biome||area;
+  const seed=[...area].reduce((n,c)=>n+c.charCodeAt(0),0);
+  const hard=new Set([T.roof,T.wall,T.door,T.desk,T.gate,T.fence,T.hedge,T.void]);
+  const reserved=new Set(),reserve=(x,y,w=1,h=1)=>{for(let yy=y;yy<y+h;yy++)for(let xx=x;xx<x+w;xx++)reserved.add(key(xx,yy))};
+  for(const b of area==='village'?VILLAGE_HOUSES:TOWN_EXTERIORS[area]||[])reserve(b.x,b.y,b.w,b.h+2);
+  for(const o of settlementPublicProps(area))reserve(o.x,o.y,o.w,o.h);
+  for(const o of EXPLORATION_OBJECTS)if(o.area===area)reserve(o.x,o.y);
+  for(const o of EXPLORATION_SITES)if(o.area===area)reserve(o.x,o.y);
+  for(const d of Object.values(SECRET_AREAS))if(d.parent===area)reserve(...d.entrance);
+  for(const p of npcs)reserve(p.x,p.y);
+  for(const k of villageObstacles)reserved.add(k);for(const k of route1Blocked)reserved.add(k);
+  // Rebuild only the former generic extension, not the original local map.
+  if(profile){
+   for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){
+    if(x<base.w-1&&y<base.h-1||reserved.has(key(x,y))||hard.has(tiles[y][x]))continue;
+    const u=x/W,v=y/H,n=Math.sin(x*.21+seed)*.50+Math.cos(y*.28-seed)*.30+Math.sin((x+y)*.14)*.20;
+    let t=T.grass;
+    if(biome==='coast'&&v>.72+.055*Math.sin(x*.22))t=T.water;
+    else if((biome==='marsh'||area==='route4')&&Math.min(((u-.30)/.18)**2+((v-.78)/.18)**2,((u-.79)/.12)**2+((v-.62)/.20)**2)<1+.10*n)t=T.water;
+    else if(['canyon','volcanic','highland','snow','ancient','ridge','route3'].includes(biome)&&n>.49)t=T.rock;
+    else if(['forest','route2','route1','route4','marsh','snow'].includes(biome)&&n>.46)t=T.tree;
+    else if(n<-.55)t=T.flower;
+    put(x,y,t);
+   }
+   // Broad connected habitat patches, with irregular boundaries and occasional
+   // clear grass. Preserve water, structures, and roads for each regional pool.
+   for(let y=2;y<H-2;y++)for(let x=2;x<W-2;x++){
+    const t=tiles[y][x];if(reserved.has(key(x,y))||![T.grass,T.flower].includes(t))continue;
+    const u=x/W,v=y/H,edge=.20*Math.sin(x*.41+y*.29)+.10*Math.cos(y*.65-x*.17);
+    const inField=profile.fields.some(([cx,cy,rx,ry])=>((u-cx)/rx)**2+((v-cy)/ry)**2<1+edge);
+    if(!inField)continue;
+    const n=naturalSeed(x+seed,y+seed);
+    if(profile.plant==='scenery')put(x,y,n%9===0?T.tree:n%4===0?T.flower:T.grass);
+    else if(n%11!==0)put(x,y,profile.plant==='rice'?(n%4?T.rice:T.tall):profile.plant==='stone'?(n%3?T.stone:T.tall):T.tall);
+   }
+  }
+  const pass=(x,y,edge=false)=>x>=0&&y>=0&&x<W&&y<H&&(edge||x>0&&y>0&&x<W-1&&y<H-1)&&!reserved.has(key(x,y))&&!hard.has(tiles[y][x]);
+  // Weighted tile routing avoids buildings, props and fixed story actors. It
+  // prefers existing streets/bridges and land, cutting rock only if needed.
+  function trace(from,to){
+   const count=W*H,dist=new Int32Array(count),prev=new Int32Array(count);dist.fill(2147483647);prev.fill(-1);
+   const a=from[1]*W+from[0],b=to[1]*W+to[0];dist[a]=0;const buckets=[[a]];let at=0;
+   while(at<buckets.length){const q=buckets[at];if(!q?.length){at++;continue}const i=q.pop();if(dist[i]!==at)continue;if(i===b)break;
+    const x=i%W,y=Math.floor(i/W);
+    for(const [dx,dy] of [[1,0],[0,1],[-1,0],[0,-1]]){
+     const nx=x+dx,ny=y+dy,j=ny*W+nx;
+     if(!pass(nx,ny))continue;const t=tiles[ny][nx],cost=t===T.path?1:t===T.grass||t===T.stone?3:t===T.tall||t===T.rice||t===T.flower?4:t===T.water?28:12;
+     const nd=at+cost;if(nd>=dist[j])continue;dist[j]=nd;prev[j]=i;(buckets[nd]||(buckets[nd]=[])).push(j);
+    }
+   }
+   if(a!==b&&prev[b]===-1)return null;
+   const path=[];for(let i=b;i!==-1;i=prev[i]){path.push([i%W,Math.floor(i/W)]);if(i===a)break}return path.reverse();
+  }
+  const nearest=(x,y)=>{let best=null,score=Infinity;for(let yy=2;yy<H-2;yy++)for(let xx=2;xx<W-2;xx++){
+   if(!pass(xx,yy)||terrainSolid(tiles[yy][xx]))continue;
+   const d=Math.abs(xx-x)+Math.abs(yy-y)+(tiles[yy][xx]===T.path?0:2);if(d<score){score=d;best=[xx,yy]}
+  }return best};
+  const paved=(path,width=0)=>{if(!path)return;for(const [x,y] of path){put(x,y,T.path);if(width)for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]])if(pass(x+dx,y+dy)&&![T.water,T.rock,T.tree].includes(tiles[y+dy][x+dx]))put(x+dx,y+dy,T.path)}};
+  const hub=nearest(...(profile?[Math.round(W*profile.hub[0]),Math.round(H*profile.hub[1])]:[18,13]));
+  if(!hub)return;
+  // Existing street junction remains connected to the new, region-specific trail.
+  const original=nearest(18,13);if(original)paved(trace(hub,original),0);
+  const bend=profile?nearest(Math.round(W*profile.bend[0]),Math.round(H*profile.bend[1])):null;
+  if(bend)paved(trace(hub,bend),0);
+  let n=0;
+  for(const [side,[dest,lo,hi]] of Object.entries(OUTDOOR_LINKS[area]||{})){
+   const mid=Math.floor((lo+hi)/2),x=side==='left'?2:side==='right'?W-3:mid,y=side==='up'?2:side==='down'?H-3:mid;
+   carveOutdoorPortal(side,lo,hi);
+   const start=[x,y],target=bend&&n++%2===1?bend:hub;
+   const path=trace(start,target)||trace(start,hub);paved(path,profile?0:1);
+  }
+  // Close obsolete legacy edge strips; the only walkable boundary cells are
+  // the explicit current region links. Avoid decorative paths ending in void.
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(x===0||y===0||x===W-1||y===H-1){
+   const side=x===0?'left':x===W-1?'right':y===0?'up':'down',link=OUTDOOR_LINKS[area]?.[side],cross=side==='left'||side==='right'?y:x;
+   if(!link||cross<link[1]||cross>link[2])put(x,y,['volcanic','canyon','highland','snow','ancient','ridge','route3'].includes(biome)?T.rock:T.tree);
+  }
+ }
+
 function expandPlayableOutdoor(area){
  if(!OUTDOOR_GRID[area])return;
  const oldW=W,oldH=H,{w,h}=baseOutdoorSize(area),old=tiles,links=OUTDOOR_LINKS[area]||{};
@@ -6469,13 +6570,7 @@ function buildSettlement(area){
  if(p.feature==='harbor'){rect(3,H-9,11,7,T.water);rect(8,H-9,2,7,T.path);rect(8,27,2,Math.max(1,H-34),T.path)}
  else if(p.feature==='pond'){rect(3,H-8,11,6,T.water);rect(8,H-8,2,6,T.path)}
  else {for(let x=3;x<15;x+=3)for(let y=H-8;y<H-3;y+=2)if(tiles[y]?.[x]===T.grass)put(x,y,T.flower)}
- // Preserve every original boundary crossing and connect it to the main street.
- for(const [side,[dest,a,b]] of Object.entries(OUTDOOR_LINKS[area]||{})){
-  if(side==='left')rect(0,a,20,b-a+1,T.path);
-  if(side==='right')rect(18,a,W-18,b-a+1,T.path);
-  if(side==='up')rect(a,0,b-a+1,14,T.path);
-  if(side==='down')rect(a,13,b-a+1,H-13,T.path);
- }
+ // Final portal approaches are routed around lots by shapeRegionalWorld.
 }
 function drawSettlementPublicSpace(ox,oy,w,h){
  for(const o of settlementPublicProps(s.area)){
