@@ -399,7 +399,8 @@
       "priority": 0,
       "requiredLevelGuide": 16,
       "effect": null,
-      "description": "Bursts a mass of pressurized foam."
+      "description": "Blasts all opposing active Critters with pressurized foam. Each target takes half normal damage when more than one active Critter is targeted.",
+      "spread": "opponents"
     },
     {
       "id": "drench-mark",
@@ -1022,7 +1023,8 @@
         "name": "flinch",
         "chance": 20
       },
-      "description": "Bursts a cluster of geode fragments. 20% chance to make the target flinch if it has not acted."
+      "description": "Scatters geode fragments across all opposing active Critters. Each hit has a 20% chance to make its target flinch if it has not acted. Each target takes half normal damage when more than one active Critter is targeted.",
+      "spread": "opponents"
     },
     {
       "id": "seismic-ridge",
@@ -1887,7 +1889,8 @@
       "priority": 0,
       "requiredLevelGuide": 37,
       "effect": null,
-      "description": "Sweeps the target with a cyclone."
+      "description": "Sweeps all opposing active Critters with a cyclone. Each target takes half normal damage when more than one active Critter is targeted.",
+      "spread": "opponents"
     },
     {
       "id": "aerial-rhythm",
@@ -4519,9 +4522,10 @@
       "requiredLevelGuide": 18,
       "effect": {
         "id": "cure_status",
-        "chance": 100
+        "chance": 100,
+        "clearRidges": true
       },
-      "description": "Clears its own status ailments. Clears the user's major and temporary status conditions."
+      "description": "Clears the user's major and temporary status conditions, including binding, and removes all ridge layers from the user's side."
     },
     {
       "id": "disrupt-pattern",
@@ -4721,7 +4725,8 @@
       "priority": 0,
       "requiredLevelGuide": 30,
       "effect": null,
-      "description": "Releases a burst of sound."
+      "description": "Releases a burst of sound at all opposing active Critters. Each target takes half normal damage when more than one active Critter is targeted.",
+      "spread": "opponents"
     },
     {
       "id": "heavy-tackle",
@@ -5183,7 +5188,9 @@
       "priority": 0,
       "requiredLevelGuide": 16,
       "effect": null,
-      "description": "Stomps the ground beneath the target."
+      "description": "Shakes the ground beneath every other active Critter, including the user's teammate. Flying Critters are unaffected. Each target takes half normal damage when more than one active Critter is targeted.",
+      "spread": "all_others",
+      "groundedOnly": true
     },
     {
       "id": "mud-snare",
@@ -5464,9 +5471,11 @@
       "requiredLevelGuide": 28,
       "effect": {
         "id": "reset_stages",
-        "chance": 100
+        "chance": 100,
+        "clearBarriers": true,
+        "clearTerrain": true
       },
-      "description": "Releases a calming wave that resets all active Critters' stat stages to zero. Does not remove status ailments."
+      "description": "Resets all active Critters' stat stages, removes both teams' protective barriers and clears temporary terrain. Does not remove weather, ridge hazards or status ailments."
     },
     {
       "id": "restorative-chorus",
