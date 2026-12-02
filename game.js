@@ -4679,7 +4679,7 @@ function draw(){
 const REGIONAL_EXPANSION=Object.freeze({
   "coastRoute": {
     "name": "Route 5 · Coastal Trail",
-    "col": 7,
+    "col": 8,
     "row": 3,
     "biome": "coast",
     "kind": "route"
@@ -4823,6 +4823,30 @@ const REGIONAL_EXPANSION=Object.freeze({
     "row": 2,
     "biome": "volcanic",
     "kind": "reserve"
+  },
+  "gardenApproach": {
+    "name": "Garden Meadow",
+    "col": 7,
+    "row": 2,
+    "biome": "meadow",
+    "kind": "route",
+    "pool": "route2"
+  },
+  "saltmarshTrail": {
+    "name": "Saltmarsh Trail",
+    "col": 7,
+    "row": 3,
+    "biome": "marsh",
+    "kind": "route",
+    "pool": "coastRoute"
+  },
+  "highlandWood": {
+    "name": "Highland Woodland",
+    "col": 3,
+    "row": 1,
+    "biome": "forest",
+    "kind": "route",
+    "pool": "ancientRoute"
   }
 });
 // Compact town-first regional plan; coordinates are shared by movement and atlas.
@@ -4848,7 +4872,7 @@ const AUTHORED_OUTDOOR_GRID=Object.freeze({
     2
   ],
   "garden": [
-    7,
+    8,
     2
   ],
   "forest": [
@@ -4868,7 +4892,7 @@ const AUTHORED_OUTDOOR_GRID=Object.freeze({
     1
   ],
   "coastRoute": [
-    7,
+    8,
     3
   ],
   "harborTown": [
@@ -4946,6 +4970,18 @@ const AUTHORED_OUTDOOR_GRID=Object.freeze({
   "legendaryReserveC": [
     0,
     2
+  ],
+  "gardenApproach": [
+    7,
+    2
+  ],
+  "saltmarshTrail": [
+    7,
+    3
+  ],
+  "highlandWood": [
+    3,
+    1
   ]
 });
 const OUTDOOR_GRID={...AUTHORED_OUTDOOR_GRID};
@@ -5074,9 +5110,21 @@ const LEGACY_AREA_SIZES=Object.freeze({
   "legendaryReserveC": {
     "w": 44,
     "h": 38
+  },
+  "gardenApproach": {
+    "w": 42,
+    "h": 38
+  },
+  "saltmarshTrail": {
+    "w": 42,
+    "h": 38
+  },
+  "highlandWood": {
+    "w": 42,
+    "h": 38
   }
 });
-const OUTDOOR_COL_WIDTHS=[48,64,64,68,72,72,72,72],OUTDOOR_ROW_HEIGHTS=[52,52,56,56,48];
+const OUTDOOR_COL_WIDTHS=[48,64,64,68,72,72,72,72,60],OUTDOOR_ROW_HEIGHTS=[52,52,56,56,48];
 
 // Empty cells in the regional layout can be developed without shifting existing coordinates.
 const EDITOR_LAND_SLOTS=Object.freeze(Object.fromEntries(OUTDOOR_ROW_HEIGHTS.flatMap((_,row)=>OUTDOOR_COL_WIDTHS.flatMap((_,col)=>{
@@ -5182,8 +5230,11 @@ function extendedTownLots(area){
   route2:{hub:[.57,.55],bend:[.73,.72],fields:[[.71,.29,.22,.20],[.47,.73,.27,.19],[.18,.49,.14,.25]],plant:'tall'},
   forest:{hub:[.55,.49],bend:[.36,.73],fields:[[.29,.26,.19,.20],[.75,.64,.20,.27],[.49,.75,.18,.15]],plant:'tall'},
   route3:{hub:[.56,.53],bend:[.76,.31],fields:[[.71,.52,.23,.18],[.35,.73,.20,.18],[.65,.20,.16,.13]],plant:'stone'},
-  route4:{hub:[.52,.58],bend:[.70,.76],fields:[[.73,.29,.22,.20],[.49,.75,.27,.19]],plant:'scenery'},
-  ridge:{hub:[.49,.48],bend:[.69,.26],fields:[[.70,.65,.22,.21],[.29,.76,.19,.14]],plant:'scenery'},
+  route4:{hub:[.52,.58],bend:[.70,.76],fields:[[.73,.29,.22,.20],[.49,.75,.27,.19]],plant:'tall'},
+  gardenApproach:{hub:[.52,.60],bend:[.74,.28],fields:[[.50,.40,.43,.30],[.65,.76,.30,.21]],plant:'tall'},
+  saltmarshTrail:{hub:[.45,.45],bend:[.70,.62],fields:[[.36,.29,.30,.26],[.66,.61,.32,.23]],plant:'tall'},
+  highlandWood:{hub:[.48,.53],bend:[.73,.31],fields:[[.50,.38,.37,.29],[.59,.72,.33,.23]],plant:'tall'},
+  ridge:{hub:[.49,.48],bend:[.69,.26],fields:[[.70,.65,.22,.21],[.29,.76,.19,.14]],plant:'tall'},
   coastRoute:{hub:[.60,.35],bend:[.74,.48],fields:[[.68,.23,.26,.18],[.39,.40,.24,.20],[.85,.48,.12,.17]],plant:'tall'},
   marshRoute:{hub:[.52,.55],bend:[.75,.72],fields:[[.32,.25,.21,.20],[.70,.30,.23,.19],[.65,.72,.22,.19]],plant:'tall'},
   canyonRoute:{hub:[.62,.45],bend:[.37,.69],fields:[[.68,.26,.22,.14],[.73,.66,.21,.17],[.42,.67,.17,.19]],plant:'tall'},
@@ -5442,26 +5493,21 @@ const OUTDOOR_LINKS=Object.freeze({
       14
     ],
     "right": [
-      "garden",
+      "gardenApproach",
       12,
       14
     ]
   },
   "garden": {
-    "left": [
-      "route4",
-      12,
-      14
-    ],
-    "up": [
-      "route3",
-      17,
-      19
-    ],
     "down": [
       "coastRoute",
       25,
       27
+    ],
+    "left": [
+      "gardenApproach",
+      22,
+      24
     ]
   },
   "forest": {
@@ -5479,6 +5525,11 @@ const OUTDOOR_LINKS=Object.freeze({
       "ancientRoute",
       27,
       29
+    ],
+    "left": [
+      "highlandWood",
+      23,
+      25
     ]
   },
   "route2": {
@@ -5521,15 +5572,15 @@ const OUTDOOR_LINKS=Object.freeze({
       12,
       14
     ],
-    "down": [
-      "garden",
-      17,
-      19
-    ],
     "right": [
       "cave",
       19,
       21
+    ],
+    "down": [
+      "gardenApproach",
+      17,
+      19
     ]
   },
   "coastRoute": {
@@ -5539,17 +5590,12 @@ const OUTDOOR_LINKS=Object.freeze({
       27
     ],
     "left": [
-      "harborTown",
+      "saltmarshTrail",
       20,
       22
     ]
   },
   "harborTown": {
-    "right": [
-      "coastRoute",
-      20,
-      22
-    ],
     "left": [
       "marshRoute",
       12,
@@ -5559,6 +5605,11 @@ const OUTDOOR_LINKS=Object.freeze({
       "legendaryReserveA",
       17,
       19
+    ],
+    "right": [
+      "saltmarshTrail",
+      30,
+      32
     ]
   },
   "marshRoute": {
@@ -5700,18 +5751,13 @@ const OUTDOOR_LINKS=Object.freeze({
       12,
       14
     ],
-    "right": [
-      "ancientRoute",
-      20,
-      22
+    "down": [
+      "highlandWood",
+      25,
+      27
     ]
   },
   "ancientRoute": {
-    "left": [
-      "highlandTown",
-      20,
-      22
-    ],
     "right": [
       "ancientTown",
       12,
@@ -5786,6 +5832,47 @@ const OUTDOOR_LINKS=Object.freeze({
       23,
       25
     ]
+  },
+  "gardenApproach": {
+    "left": [
+      "route4",
+      12,
+      14
+    ],
+    "right": [
+      "garden",
+      22,
+      24
+    ],
+    "up": [
+      "route3",
+      17,
+      19
+    ]
+  },
+  "saltmarshTrail": {
+    "right": [
+      "coastRoute",
+      20,
+      22
+    ],
+    "left": [
+      "harborTown",
+      30,
+      32
+    ]
+  },
+  "highlandWood": {
+    "up": [
+      "highlandTown",
+      25,
+      27
+    ],
+    "right": [
+      "forest",
+      23,
+      25
+    ]
   }
 });
 // Both directions share the same unlock, so shortcuts cannot bypass story order.
@@ -5793,6 +5880,8 @@ const REGION_SHORTCUTS=Object.freeze([
  {a:'town',b:'marshRoute',badges:2,name:'Wetland road'},
  {a:'homestead',b:'volcanicTown',badges:5,name:'Western mountain road'},
  {a:'forest',b:'ancientRoute',badges:7,name:'Ancient woodland passage'},
+ {a:'forest',b:'highlandWood',badges:7,name:'Highland woodland passage'},
+ {a:'highlandTown',b:'highlandWood',badges:7,name:'Highland woodland descent'},
  {a:'ridge',b:'victoryRoad',badges:8,name:'Ascension ridge shortcut'}
 ]);
 function regionalShortcutGate(from,to,state=s){const q=REGION_SHORTCUTS.find(r=>r.a===from&&r.b===to||r.b===from&&r.a===to);return q&&(state.badges||0)<q.badges?q.name+' opens after '+q.badges+' Gym badges.':''}
@@ -8435,7 +8524,7 @@ function fastTravelToCenter(id){
 }
 
 function indexSettings(){
- return '<div class="watchSectionTitle">Game settings · v2.61</div>'
+ return '<div class="watchSectionTitle">Game settings · v2.62</div>'
    +''
   +'<div class="watchToolCard watchSettingsCard"><strong>Save game</strong><p>'+ (playtestSession?'Playtest changes are temporary and cannot overwrite your adventure.':'Save your adventure, party, inventory, and progress.') +'</p><button type="button" class="btn primary" id="settingsSaveGame" '+(playtestSession?'disabled':'')+'>Save Game</button></div>'
   +'<div class="watchToolCard watchSettingsCard"><strong>Controls</strong><p><b>Move:</b> Touch and slide anywhere on the overworld. Hold to keep moving; release to stop.</p><p><b>Double-tap:</b> Interact with the target you are facing, or use the equipped hand item if there is no target.</p><p><b>Interact:</b> Tap a nearby NPC or object to interact. A yellow exclamation point appears when you face an interactable target. Tap anywhere on the screen to advance active dialogue.</p><p><b>Critter Index:</b> Tap the watch to open the Critter Index. Hold it until the arrows appear, then drag to reposition it. It fades out while walking or running.</p><p><b>Keyboard:</b> WASD or arrow keys to move, E / Enter / Space to interact, I for Index, Esc to close menus.</p></div>'
@@ -9680,12 +9769,12 @@ function shouldStartWildEncounter(steps,rate,roll=Math.random()){
  if(n>=Math.ceil(3/rate))return true;
  return roll<Math.min(.35,rate*(n>=20?1.5:1));
 }
-function wildEncounterChance(area){return WILD_AREA_BALANCE[SECRET_AREAS[area]?.parent||area]?.stepRate||0}
+function wildEncounterChance(area){return WILD_AREA_BALANCE[regionalEncounterPool(area)]?.stepRate||0}
 function areaTypes(){return {coastRoute:["Water","Flying"],marshRoute:["Venom","Water","Grass"],canyonRoute:["Rock","Ground","Steel","Fighting"],volcanicRoute:["Fire","Ground","Rock"],ashPass:["Fire","Shadow","Steel"],snowRoute:["Ice","Steel"],ancientRoute:["Ghost","Psychic","Rock"],victoryRoad:["Fighting","Steel","Ground","Flying","Electric","Rock"],route1:['Grass','Water','Flying'],route2:['Grass','Flying','Venom'],forest:['Grass','Ghost','Shadow'],route3:['Rock','Electric','Fighting'],cave:['Rock','Ghost','Ice'],garden:['Grass','Water','Psychic']}[s.area]||['Grass']}
 function startWild(zone=null){
  if(firstAlive()<0)return blackout();
  s.wildStepsSinceEncounter=0;
- const encounterArea=zone?.pool||SECRET_AREAS[s.area]?.parent||s.area;
+ const encounterArea=zone?.pool||regionalEncounterPool(s.area);
  const choice=chooseWildSpecies(encounterArea,Math.random(),zone);
  if(choice){
   const h=wildHabitat(choice,encounterArea);
@@ -11743,7 +11832,9 @@ function editorTileLayer(t){
  if([T.tree,T.rock,T.hedge,T.gate,T.desk,T.mat,T.fence].includes(t))return 'scenery';return 'terrain';
 }
 function editorPlacedLayer(o){return o.type==='npc'?'npcs':['sign','chest'].includes(o.type)?'interactables':o.animation?'animated':'scenery'}
+function regionalEncounterPool(area){return REGIONAL_EXPANSION[area]?.pool||({route4:'route2',ridge:'route3'}[area])||SECRET_AREAS[area]?.parent||area}
 function legacyEncounterTile(area,t){
+ if(regionalEncounterPool(area)!==area&&['route4','ridge','gardenApproach','saltmarshTrail','highlandWood'].includes(area))return t===T.tall;
  return (['route1','route2','route3','forest','cave','grotto','cavern'].includes(area)&&[T.tall,T.rice,T.stone].includes(t))||(area==='garden'&&t===T.flower)||!!(REGIONAL_EXPANSION[area]&&WILD_AREA_BALANCE[area]&&t===T.tall);
 }
 const aquaticPoolCache=new Map();let aquaticPoolStamp='';
@@ -11754,13 +11845,13 @@ function aquaticPool(area){
  const pool=eligible(parent)?parent:['route1','route2','coastRoute','marshRoute'].find(eligible)||'route1';aquaticPoolCache.set(parent,pool);return pool;
 }
 function wildZoneAt(area,x,y,t){
- const rule=mapEditor?.encounterAt?.(area,x,y),parent=SECRET_AREAS[area]?.parent||area,aquatic=swimmableWater(area,t);
+ const rule=mapEditor?.encounterAt?.(area,x,y),parent=regionalEncounterPool(area),aquatic=swimmableWater(area,t);
  if(rule){if(rule.off||(!aquatic&&terrainSolid(t))||t===T.door)return null;const pool=rule.pool||(aquatic?aquaticPool(area):parent);if(!Object.hasOwn(WILD_AREA_BALANCE,pool))return null;return {...rule,pool,...(aquatic?{aquatic:true}:{})};}
  if(aquatic)return {pool:aquaticPool(area),aquatic:true,legacy:true};
  return legacyEncounterTile(area,t)?{pool:parent,legacy:true}:null;
 }
 function editorEncounterPools(){return Object.entries(WILD_AREA_BALANCE).map(([id,c])=>({id,rate:c.stepRate,levels:c.levels,species:[...speciesRegistry.values()].filter(sp=>![DRAGON_LEGEND.speciesId,PRIMORDIAL_LEGEND.speciesId,BEAST_LEGEND.speciesId].includes(sp.speciesId)&&sp.habitats?.some(h=>h.areaId===id)).map(sp=>({id:sp.speciesId,name:sp.name,water:sp.types?.includes('Water')===true}))}));}
-function editorEncounterDefaultPool(area){const id=SECRET_AREAS[area]?.parent||area;return WILD_AREA_BALANCE[id]?id:null;}
+function editorEncounterDefaultPool(area){const id=regionalEncounterPool(area);return WILD_AREA_BALANCE[id]?id:null;}
 function editorRenderChunk(area,ox,oy,vw,vh,detail){
  editorWithArea(area,()=>{
   const x0=Math.max(0,Math.floor(ox/S)),x1=Math.min(W,Math.ceil((ox+vw)/S)),y0=Math.max(0,Math.floor(oy/S)),y1=Math.min(H,Math.ceil((oy+vh)/S));
