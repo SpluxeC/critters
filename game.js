@@ -3411,6 +3411,7 @@ function build(preview=false){
  }
  expandPlayableOutdoor(s.area);
  if(SETTLEMENT_PLANS[s.area]){buildSettlement(s.area);prepareExplorationGeometry();populateExpansionArea(s.area);}
+ shapeEarlyNeighborhood(s.area);
  shapeRegionalWorld(s.area);
  extendEditorOutdoor(s.area);
  if(mapEditor)applyEditorBuild(s.area);
@@ -4921,7 +4922,7 @@ const WEATHER_LABELS={clear:'Clear',rain:'Rain',storm:'Thunderstorm',fog:'Fog',s
 const weatherCache=new Map();
 let weatherCachePeriod='';
 function regionalWeather(area=s?.area,day=s?.worldDay||1,minutes=s?.worldMinutes??480){
- const profile=WEATHER_PROFILES[area];if(!profile)return 'sheltered';if(playtestSession?.weather)return playtestSession.weather;
+ const profile=WEATHER_PROFILES[area]||WEATHER_PROFILES[({gardenApproach:'garden',saltmarshTrail:'marshRoute',highlandWood:'forest'})[area]];if(!profile)return 'sheltered';if(playtestSession?.weather)return playtestSession.weather;
  const period=day+':'+Math.floor(minutes/180);if(period!==weatherCachePeriod){weatherCache.clear();weatherCachePeriod=period}
  if(weatherCache.has(area))return weatherCache.get(area);
  const zone=['village','town','route1','homestead'].includes(area)?'valley':area;
@@ -5912,7 +5913,30 @@ const WORLD_TOWN_LAYOUTS=Object.freeze({
  highlandTown:{bend:.70,plaza:.40,east:[[.10,.23],[.42,.38],[.70,.55],[.20,.81],[.74,.84]],south:[[.17,.26],[.53,.65],[.83,.27]],style:'highland'},
  ancientTown:{bend:.48,plaza:.60,east:[[.12,.22],[.74,.22],[.12,.74],[.74,.74]],south:[[.20,.35],[.75,.35],[.48,.78]],style:'ancient'}
 });
+
+ // Early settlements keep their story-critical doors and gain bespoke outer districts.
+ const EARLY_NEIGHBORHOODS=Object.freeze({
+  village:{streets:[[[39,13],[45,13],[45,32],[58,32]],[[45,32],[45,44],[16,44]]],greens:[[46,18,16,11],[7,41,9,9]],water:[[50,40,10,8]],lots:[]},
+  town:{streets:[[[50,13],[59,13],[59,32],[66,32]],[[59,32],[59,46],[8,46]]],greens:[[53,34,11,8]],stone:[[53,18,14,9],[21,43,13,8]],lots:[[54,4,7,4],[63,4,6,4],[8,40,7,4],[39,43,7,4]]},
+  garden:{streets:[[[45,13],[52,13],[52,36]],[[52,36],[52,49],[10,49]],[[26,41],[26,49]]],greens:[[47,17,9,13],[7,42,12,6],[31,43,12,7]],water:[[46,40,10,7]],stone:[[21,42,10,5]],lots:[[47,4,8,5],[5,40,6,3]]}
+ });
+ function shapeEarlyNeighborhood(area){
+  const p=EARLY_NEIGHBORHOODS[area];if(!p)return;
+  const base=legacyOutdoorSize(area),fresh=(x,y)=>x>0&&y>0&&x<W-1&&y<H-1&&(x>=base.w-1||y>=base.h-1);
+  for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++)if(fresh(x,y))put(x,y,T.grass);
+  for(const [x,y,w,h] of p.greens||[])for(let yy=y;yy<y+h;yy++)for(let xx=x;xx<x+w;xx++)if(fresh(xx,yy)){const n=naturalSeed(xx,yy);put(xx,yy,n%7===0?T.tree:n%3===0?T.flower:T.grass)}
+  for(const [x,y,w,h] of p.water||[])for(let yy=y;yy<y+h;yy++)for(let xx=x;xx<x+w;xx++)if(fresh(xx,yy)&&((xx-x-w/2)/(w/2))**2+((yy-y-h/2)/(h/2))**2<1)put(xx,yy,T.water);
+  for(const [x,y,w,h] of p.stone||[])for(let yy=y;yy<y+h;yy++)for(let xx=x;xx<x+w;xx++)if(fresh(xx,yy))put(xx,yy,T.stone);
+  for(const street of p.streets)for(let i=1;i<street.length;i++){const [ax,ay]=street[i-1],[bx,by]=street[i],n=Math.max(Math.abs(bx-ax),Math.abs(by-ay),1);for(let j=0;j<=n;j++){const x=Math.round(ax+(bx-ax)*j/n),y=Math.round(ay+(by-ay)*j/n);for(const [dx,dy] of [[0,0],[1,0],[0,1]])if(fresh(x+dx,y+dy))put(x+dx,y+dy,T.path)}}
+  for(const b of extendedTownLots(area)){
+   if(b.x+b.w>=W-1||b.y+b.h+2>=H-1)continue;
+   for(let y=b.y;y<b.y+b.h+2;y++)for(let x=b.x;x<b.x+b.w;x++)if(fresh(x,y))put(x,y,y<b.y+b.h?T.roof:T.wall);
+   for(let x=b.x+1;x<b.x+b.w-1;x++)if(fresh(x,b.y+b.h+2))put(x,b.y+b.h+2,T.path);
+  }
+ }
+
 function extendedTownLots(area){
+ const early=EARLY_NEIGHBORHOODS[area];if(early)return early.lots.map(([x,y,w,h],i)=>({x,y,w,h,art:['house-terracotta','house-slate','house-sage-porch'][i%3]}));
  const p=WORLD_TOWN_LAYOUTS[area];if(!p||SETTLEMENT_PLANS[area])return [];
  const a=legacyOutdoorSize(area),b=baseOutdoorSize(area),lots=[];
  function add(x,y,i){
@@ -5959,7 +5983,9 @@ function extendedTownLots(area){
   saltmarshTrail:{axis:'x',center:.50,width:10,ground:'tall'},
   marshRoute:{axis:'x',center:.50,width:8,ground:'tall'},
   canyonRoute:{axis:'x',center:.51,width:7,ground:'tall'},
-  volcanicRoute:{axis:'y',center:.48,width:8,ground:'tall'},
+  volcanicRoute:{axis:'x',center:.50,width:8,ground:'tall'},
+  route4:{axis:'x',center:.51,width:7,ground:'tall'},
+  ridge:{axis:'x',center:.49,width:7,ground:'tall'},
   ashPass:{axis:'y',center:.49,width:9,ground:'tall'},
   snowRoute:{axis:'x',center:.48,width:8,ground:'tall'},
   highlandWood:{axis:'x',center:.49,width:10,ground:'tall'},
@@ -6056,6 +6082,7 @@ function extendedTownLots(area){
   const bend=profile?nearest(Math.round(W*profile.bend[0]),Math.round(H*profile.bend[1])):null;
   if(bend)paved(trace(hub,bend),0);
   if(SETTLEMENT_PLANS[area])for(const b of settlementLots(area)){const apron=[b.door,b.y+b.h+2];paved(trace(apron,hub),0)}
+  if(EARLY_NEIGHBORHOODS[area])for(const b of extendedTownLots(area)){const apron=nearest(b.x+Math.floor(b.w/2),b.y+b.h+2);if(apron)paved(trace(apron,hub),0)}
   let n=0;
   for(const [side,[dest,lo,hi]] of Object.entries(OUTDOOR_LINKS[area]||{})){
    const mid=Math.floor((lo+hi)/2),x=side==='left'?2:side==='right'?W-3:mid,y=side==='up'?2:side==='down'?H-3:mid;
@@ -7332,10 +7359,11 @@ function populateExpansionArea(area){
   npc(x,y,lines,kind,id);const p=npcs[npcs.length-1];Object.assign(p,extra);return p;
  }
  if(SETTLEMENT_PLANS[area]){
+  const fallback=[];for(let y=3;y<H-3;y++)for(let x=3;x<W-3;x++)if(tiles[y]?.[x]===T.grass&&Object.values(dirs).some(([dx,dy])=>tiles[y+dy]?.[x+dx]===T.path))fallback.push([x,y]);
   const contact=ECLIPSE_INTRO_SITES.find(q=>q.area===area&&eclipseIntroAvailable());
-  if(contact)for(const [x,y] of [[12,16],[24,16],[15,18],[21,18],[12,18],[24,18],[15,10],[21,10]])if(add(x,y,contact.lines,contact.kind,contact.id))break;
+  if(contact)for(const [x,y] of [[12,16],[24,16],[15,18],[21,18],[12,18],[24,18],[15,10],[21,10],...fallback])if(add(x,y,contact.lines,contact.kind,contact.id))break;
   const rival=RIVAL_JOURNEY.find(q=>q.area===area&&rivalEncounterAvailable(q.id));
-  if(rival)for(const [x,y] of [[15,16],[21,16],[15,10],[21,10],[12,16],[24,16],[15,18],[21,18]])if(add(x,y,rival.lines,'rival',rival.id))break;
+  if(rival)for(const [x,y] of [[15,16],[21,16],[15,10],[21,10],[12,16],[24,16],[15,18],[21,18],...fallback])if(add(x,y,rival.lines,'rival',rival.id))break;
   const operation=ECLIPSE_OPERATIONS.find(q=>q.area===area&&s.introComplete&&s.badges>=q.badges);
   if(operation){
    const candidates=[[12,16],[24,16],[15,18],[21,18],[12,18],[24,18],[15,10],[21,10]];
@@ -7350,7 +7378,7 @@ function populateExpansionArea(area){
   }
   const [px,py]=SETTLEMENT_PLANS[area].public;
   for(const [x,y] of [[px-6,py],[px+6,py],[px-2,py-3]])if(add(x,y,['I help look after the public gardens. Please leave the paths clear.'],'groundskeeper',area+'-keeper',{workTask:({harborTown:'Checking harbor supplies',marshTown:'Maintaining boardwalks',canyonTown:'Inspecting terraces',volcanicTown:'Checking springs',snowTown:'Clearing snow',highlandTown:'Inspecting terraces',ancientTown:'Inspecting ruins'})[area],workPoints:[[x,y],[x,y-1],[x+1,y]]}))break;
-  for(const [x,y] of [[15,10],[21,16],[15,23]])if(add(x,y,['I coordinate optional regional surveys.'],'sidequest','regional-hub-'+area))break;
+  for(const [x,y] of [[15,10],[21,16],[15,23],...fallback])if(add(x,y,['I coordinate optional regional surveys.'],'sidequest','regional-hub-'+area))break;
   for(const [x,y] of [[21,10],[15,18],[21,23]])if(add(x,y,['I am traveling through the region. There is always another route to discover.'],'',area+'-traveler'))break;
   return;
  }
