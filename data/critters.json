@@ -13331,8 +13331,9 @@
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/early-grass/thistlehop-front.png",
+        "rearSpritePath": "assets/critters/early-grass/thistlehop-back.png"
       },
       "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
       "evolvesTo": {
@@ -13427,8 +13428,9 @@
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/early-grass/barkling-front.png",
+        "rearSpritePath": "assets/critters/early-grass/barkling-back.png"
       },
       "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
       "evolvesFrom": "cr-154-thistlehop",
