@@ -2754,7 +2754,7 @@ function critter(type,level=5){
  const starterType=Object.entries(STARTER_SPECIES_IDS).find(([,id])=>id===type)?.[0];
  const primary=spec?.types?.[0]||starterType||type;
  const hp=spec?.baseStats?.hp?Math.max(1,spec.baseStats.hp+(level-1)*4):20+level*4;
- const p={type:primary,types:spec?.types||[primary],speciesId:spec?.speciesId||(starterType?type:null),name:spec?.name||(starterType?starterType+' Starter':primary),baseStats:spec?.baseStats||null,level,hp,maxHp:hp,xp:0,status:'',moves:[],movePP:{},nature:rollNature(),individualValues:rollIndividualValues(),effortValues:effortValuesFor(null)};
+ const p={type:primary,types:spec?.types||[primary],speciesId:spec?.speciesId||(starterType?type:null),name:spec?.name||(starterType?starterType+' Starter':primary),baseStats:spec?.baseStats||null,level,hp,maxHp:hp,xp:0,xpSchema:1,status:'',moves:[],movePP:{},nature:rollNature(),individualValues:rollIndividualValues(),effortValues:effortValuesFor(null)};
  p.statSchema=STAT_FORMULA_VERSION;
  const created=refreshSpeciesMetadata(p);
  if(STAT_FORMULA_VERSION===2)created.hp=created.maxHp=combatStat(created,'hp');
@@ -2822,8 +2822,8 @@ function migrate(){
  ensureMapDiscovery();
  s.x=Number.isFinite(s.x)?s.x:17;s.y=Number.isFinite(s.y)?s.y:16;s.face=['up','down','left','right'].includes(s.face)?s.face:'down';
  if(!Array.isArray(s.party))s.party=s.starter?[critter(starterSpeciesId(s.starter),5)]:[];
- s.party=s.party.map(p=>isEgg(p)?eggPartyEntry(p.egg):normalizeMoves(refreshSpeciesMetadata({...critter(p.speciesId||p.type||'Rock',p.level||5),...p,statSchema:p.statSchema??1,nature:p.nature??'hardy',individualValues:p.individualValues??null,level:Math.min(MAX_CRITTER_LEVEL,Math.max(1,Math.floor(Number(p.level)||1))),xp:Number(p.level)>=MAX_CRITTER_LEVEL?0:p.xp,maxHp:p.maxHp||36,hp:typeof p.hp==='number'?p.hp:36}))); 
- if(!Array.isArray(s.storage))s.storage=[];s.storage=s.storage.map(p=>isEgg(p)?eggPartyEntry(p.egg):normalizeMoves(refreshSpeciesMetadata({...critter(p.speciesId||p.type||'Grass',p.level||3),...p,statSchema:p.statSchema??1,nature:p.nature??'hardy',individualValues:p.individualValues??null,level:Math.min(MAX_CRITTER_LEVEL,Math.max(1,Math.floor(Number(p.level)||1))),xp:Number(p.level)>=MAX_CRITTER_LEVEL?0:p.xp})));
+ s.party=s.party.map(p=>isEgg(p)?eggPartyEntry(p.egg):normalizeMoves(refreshSpeciesMetadata({...critter(p.speciesId||p.type||'Rock',p.level||5),...p,statSchema:p.statSchema??1,xpSchema:p.xpSchema??0,nature:p.nature??'hardy',individualValues:p.individualValues??null,level:Math.min(MAX_CRITTER_LEVEL,Math.max(1,Math.floor(Number(p.level)||1))),xp:Number(p.level)>=MAX_CRITTER_LEVEL?0:p.xp,maxHp:p.maxHp||36,hp:typeof p.hp==='number'?p.hp:36}))); 
+ if(!Array.isArray(s.storage))s.storage=[];s.storage=s.storage.map(p=>isEgg(p)?eggPartyEntry(p.egg):normalizeMoves(refreshSpeciesMetadata({...critter(p.speciesId||p.type||'Grass',p.level||3),...p,statSchema:p.statSchema??1,xpSchema:p.xpSchema??0,nature:p.nature??'hardy',individualValues:p.individualValues??null,level:Math.min(MAX_CRITTER_LEVEL,Math.max(1,Math.floor(Number(p.level)||1))),xp:Number(p.level)>=MAX_CRITTER_LEVEL?0:p.xp})));
  // Preserve excess Critters from older saves instead of silently dropping them.
  if(s.party.length>PARTY_LIMIT)s.storage.push(...s.party.splice(PARTY_LIMIT));
  s.wildStepsSinceEncounter=Number.isInteger(s.wildStepsSinceEncounter)?Math.max(0,Math.min(100,s.wildStepsSinceEncounter)):4;
@@ -8416,13 +8416,13 @@ function calculateScaledStat(key,base,level,iv=0,ev=0,nature=null){
  const b=boundedStatInteger(base,1,250,SCALED_BASE_DEFAULT[key]);
  const l=boundedStatInteger(level,1,100,1);
  const gene=boundedStatInteger(iv,0,31,0);
- const effort=boundedStatInteger(ev,0,252,0);
+ const effort=boundedStatInteger(ev,0,255,0);
  const core=Math.floor((2*b+gene+Math.floor(effort/4))*l/100);
  return key==='hp'?core+l+10:Math.max(1,Math.floor((core+5)*scaledNaturePercent(key,nature)/100));
 }
 // Phase 16.6 — EV rewards are authored from the staged species roles and
 // base stats, not the old live level-one profiles. No rewards depend on RNG.
-const EFFORT_PER_STAT_MAX=252, EFFORT_TOTAL_MAX=510;
+const EFFORT_PER_STAT_MAX=255, EFFORT_TOTAL_MAX=510;
 const EFFORT_YIELD_GROUPS=Object.freeze({
  "attack:1":["cr-053-poisonip","cr-075-junibun","cr-078-breezlet","cr-104-furnacat","cr-108-marblisk","cr-111-gravelark","cr-113-stormew","cr-116-frostip","cr-133-fogwisp","cr-136-brawlbit","cr-187-coilfin"],
  "attack:2":["cr-094-lucibun","cr-096-dimling","cr-122-crystip","cr-124-gustwing","cr-140-dashkick","cr-152-roundpaw","cr-175-marshling","cr-178-flarefox","cr-194-noctibun"],
@@ -8485,7 +8485,7 @@ function trainingItemChange(p,name){
  const item=trainingItemDefinition(name);
  if(!item||!p||isEgg(p))return 0;
  const values=effortValuesFor(p),current=values[item.stat];
- return item.delta>0?Math.min(item.delta,EFFORT_PER_STAT_MAX-current,EFFORT_TOTAL_MAX-effortTotal(values)):(current? -Math.min(-item.delta,current):0);
+ return item.delta>0?Math.max(0,Math.min(item.delta,100-current,EFFORT_TOTAL_MAX-effortTotal(values))):(current? -Math.min(-item.delta,current):0);
 }
 function applyTrainingItem(p,name){
  const delta=trainingItemChange(p,name);
@@ -8497,7 +8497,7 @@ function applyTrainingItem(p,name){
  return delta;
 }
 function trainingItemDescription(name){
- const item=trainingItemDefinition(name);return item?(item.delta>0?'Add up to 10 ':'Remove up to 10 ')+TRAINING_STAT_LABELS[item.stat]+' EVs':'';
+ const item=trainingItemDefinition(name);return item?(item.delta>0?'Add up to 10 (vitamin limit 100) ':'Remove up to 10 ')+TRAINING_STAT_LABELS[item.stat]+' EVs':'';
 }
 function trainingTargetDescription(p,name){
  const item=trainingItemDefinition(name),change=trainingItemChange(p,name);
@@ -9049,6 +9049,7 @@ function refreshSpeciesMetadata(p){
  }
  recalculateCritterHP(p,STAT_FORMULA_VERSION,previousSchema!==STAT_FORMULA_VERSION,oldHP,oldMax);
  p.statSchema=STAT_FORMULA_VERSION;
+ if(speciesDataReady||!p.speciesId)migrateGrowthExperience(p);
  return p;
 }
 
@@ -11035,14 +11036,14 @@ function defeatFoe(i,log){
  battle.rewardedEnemyIndices=battle.rewardedEnemyIndices||[];
  if(battle.rewardedEnemyIndices.includes(i))return;
  battle.rewardedEnemyIndices.push(i);
- const recipients=[...new Set(battle.participants)].filter(index=>s.party[index]&&!isEgg(s.party[index]));
+ const recipients=[...new Set(battle.effortParticipants?.[i]||battle.participants)].filter(index=>s.party[index]&&!isEgg(s.party[index])&&s.party[index].hp>0);
  const evRecipients=[...new Set(battle.effortParticipants?.[i]||recipients)].filter(index=>s.party[index]&&!isEgg(s.party[index])&&s.party[index].hp>0);
  const reward=effortYieldFor(enemy);
  for(const index of evRecipients){
   const p=s.party[index],gained=grantEffortValues(p,reward);
   if(effortTotal(gained)>0)log.push((p.name||p.type)+' earned '+effortTotal(gained)+' EV'+(effortTotal(gained)===1?'':'s')+'.');
  }
- const gain=Math.floor(enemy.level*13/Math.max(1,recipients.length));
+ const gain=emeraldExperienceGain(enemy,recipients.length,battle.kind==='trainer');
  log.push((enemy.name||enemy.type)+' fainted! Participating Critters gain '+gain+' XP each.');
  recipients.forEach(index=>{
   const p=s.party[index],events=awardExperience(p,gain);
@@ -11414,11 +11415,28 @@ function endOfTeamTurn(log){
  if(battle.terrain&&--battle.terrain.turns<=0)battle.terrain=null;
 }
 
-function captureChance(foe){
+// Gen III capture arithmetic with the existing battery-powered Capture Beam.
+function captureShakeThreshold(foe){
  if(!foe||!Number.isFinite(foe.maxHp)||foe.maxHp<=0||!Number.isFinite(foe.hp)||foe.hp<=0)return 0;
- const base=.14+.74*(1-Math.max(0,foe.hp)/foe.maxHp),status=foe.status;
- const bonus=['sleep','freeze','chill'].includes(status)?2:['burn','scorch','paralysis','jolt','poison','toxic','miasma','plague'].includes(status)?1.5:1;
- return Math.min(bonus>1?.95:.88,Math.max(.14,base*bonus));
+ const sp=speciesFor(foe),rarityRates={starter:45,common:255,uncommon:120,rare:45,legendary:3};
+ const rates=(sp?.habitats||[]).map(h=>rarityRates[h.rarity]).filter(Number.isFinite);
+ const catchRate=boundedStatInteger(sp?.catchRate,1,255,rates.length?Math.max(...rates):120);
+ const max=Math.floor(foe.maxHp),hp=Math.min(max,Math.floor(foe.hp));
+ let odds=Math.floor(catchRate*(3*max-2*hp)/(3*max));
+ const status=majorStatus(foe);
+ if(status==='sleep'||status==='freeze')odds*=2;
+ else if(['burn','paralysis','poison','toxic'].includes(status))odds=Math.floor(odds*1.5);
+ if(odds>=255)return 65536;
+ if(odds<=0)return 0;
+ const root=Math.floor(Math.sqrt(Math.floor(Math.sqrt(Math.floor(16711680/odds)))));
+ return Math.min(65536,Math.floor(1048560/root));
+}
+function captureChance(foe){return (captureShakeThreshold(foe)/65536)**4;}
+function rollCapture(foe,rng=Math.random){
+ const threshold=captureShakeThreshold(foe);
+ if(threshold>=65536)return true;
+ for(let i=0;i<4;i++)if(Math.floor(rng()*65536)>=threshold)return false;
+ return threshold>0;
 }
 function addCapturedCritter(caught){
  const destination=s.party.length<PARTY_LIMIT?'Party':'Home';
@@ -11465,8 +11483,7 @@ function performPlayerAction(action,log){
     if(!foe||foe.hp<=0){log.push('Capture target is unavailable.');return}
     if(!consumeBeamCharge(s)){log.push('Capture Beam battery empty. Recharge at a Critter Shop.');return}
     save(); // Persist a fired beam even if the page closes before battle narration ends.
-    const chance=captureChance(foe);
-    if(Math.random()<chance){
+    if(rollCapture(foe)){
      const caught={...foe,hp:Math.max(1,foe.hp),xp:0};
      const destination=addCapturedCritter(caught);
      s.questCaptureCounts=s.questCaptureCounts||{};
@@ -11831,7 +11848,40 @@ function partyEvolutionControls(p,i){
   +'<button class="btn" type="button" data-evolve-party="'+i+'" '+(!evolutionReady(p,true)?'disabled':'')+'>'+(rule.stone?'Use Stone & Evolve':'Evolve')+'</button></div>';
 }
 
-function experienceToNextLevel(p){return p?.level>=MAX_CRITTER_LEVEL?0:Math.max(12,(p?.level||1)*12)}
+// Gen III growth curves; original Critters default to medium-fast until species growth metadata is authored.
+function growthExperience(level,group='medium-fast'){
+ const n=boundedStatInteger(level,1,100,1),c=n*n*n;
+ if(n===1)return 0;
+ switch(group){
+  case 'fast':return Math.floor(4*c/5);
+  case 'medium-slow':return Math.max(0,Math.floor(6*c/5)-15*n*n+100*n-140);
+  case 'slow':return Math.floor(5*c/4);
+  case 'erratic':return n<=50?Math.floor(c*(100-n)/50):n<=68?Math.floor(c*(150-n)/100):n<=98?Math.floor(c*Math.floor((1911-10*n)/3)/500):Math.floor(c*(160-n)/100);
+  case 'fluctuating':return n<=15?Math.floor(c*(Math.floor((n+1)/3)+24)/50):n<=36?Math.floor(c*(n+14)/50):Math.floor(c*(Math.floor(n/2)+32)/50);
+  default:return c;
+ }
+}
+function experienceToNextLevel(p){
+ const n=boundedStatInteger(p?.level,1,100,1);if(n>=MAX_CRITTER_LEVEL)return 0;
+ const group=speciesFor(p)?.growthRate||'medium-fast';
+ return Math.max(1,growthExperience(n+1,group)-growthExperience(n,group));
+}
+function migrateGrowthExperience(p){
+ if(!p||isEgg(p)||p.xpSchema===1)return;
+ const oldNeed=Math.max(12,(p.level||1)*12),newNeed=experienceToNextLevel(p);
+ const oldProgress=Math.max(0,Math.min(oldNeed-1,Math.floor(Number(p.xp)||0)));
+ p.xp=newNeed?Math.min(newNeed-1,Math.floor(oldProgress*newNeed/oldNeed)):0;
+ p.xpSchema=1;
+}
+function emeraldExperienceGain(foe,participants,trainer=false){
+ if(participants<=0)return 0;
+ const sp=speciesFor(foe),stats=sp?.baseStats||foe?.baseStats;
+ const sum=Object.values(stats||{}).reduce((a,b)=>a+(Number(b)||0),0);
+ // Original-species provisional yields, not copied Pokémon species data.
+ const yieldValue=boundedStatInteger(sp?.baseExperience,1,255,Math.max(1,Math.min(255,Math.round(sum/3)||91)));
+ const shared=Math.max(1,Math.floor(Math.floor(yieldValue*boundedStatInteger(foe?.level,1,100,1)/7)/participants));
+ return trainer?Math.floor(shared*1.5):shared;
+}
 function nextLevelMove(p){
  if(p?.level>=MAX_CRITTER_LEVEL)return null;
  const spec=speciesFor(p);
@@ -11842,7 +11892,7 @@ function awardExperience(p,xp){
  if(p.level>=MAX_CRITTER_LEVEL){p.level=MAX_CRITTER_LEVEL;p.xp=0;return []}
  const events=[];
  p.xp=Math.max(0,Number.isFinite(p.xp)?p.xp:0)+Math.max(0,Math.floor(xp));
- // XP requirements are unchanged; the scaled engine derives HP from the new level.
+ // Gen III growth thresholds; preserve within-level XP and derive HP on level-up.
  while(p.level<MAX_CRITTER_LEVEL&&p.xp>=experienceToNextLevel(p)){
   p.xp-=experienceToNextLevel(p);
   p.level++;
