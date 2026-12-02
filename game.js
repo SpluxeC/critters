@@ -2715,7 +2715,7 @@ function getMove(p,id){
 function refillMovePP(p){if(!p||isEgg(p))return;normalizeMoves(p);for(const id of p.moves)p.movePP[id]=getMove(p,id).pp}
 async function loadCritterMoveData(){
  try{
-  const res=await fetch('data/moves.json?v=2.68-type-split',{cache:'no-store'});
+  const res=await fetch('data/moves.json?v=2.69-move-descriptions',{cache:'no-store'});
   if(!res.ok)throw Error('moves HTTP '+res.status);
   const data=await res.json();
   if(!Array.isArray(data.moves)||data.moves.length<315)throw Error('move catalog missing moves');
@@ -9123,13 +9123,13 @@ function applyBattleWeather(log){
 }
 function chargedMove(side,index){return battle?.charges?.[side]?.[index]||null;}
 const EMERALD_WEATHER_MOVES=Object.freeze([
- {id:'sunbreak',name:'Sunny Day',type:'Fire',category:'status',power:0,accuracy:null,pp:5,target:'field',effect:{id:'weather',name:'sun'},description:'Summons harsh sunlight for five turns.'},
- {id:'raincall',name:'Rain Dance',type:'Water',category:'status',power:0,accuracy:null,pp:5,target:'field',effect:{id:'weather',name:'rain'},description:'Summons rain for five turns.'},
- {id:'dust-gale',name:'Sandstorm',type:'Rock',category:'status',power:0,accuracy:null,pp:10,target:'field',effect:{id:'weather',name:'sandstorm'},description:'Summons a damaging sandstorm for five turns.'},
- {id:'frostfall',name:'Hail',type:'Ice',category:'status',power:0,accuracy:null,pp:10,target:'field',effect:{id:'weather',name:'hail'},description:'Summons damaging hail for five turns.'},
- {id:'sunlance',name:'Solar Beam',type:'Grass',category:'special',power:120,accuracy:100,pp:10,target:'enemy',solarCharge:true,description:'Charges for one turn unless sunny; halved power in rain, sandstorm or hail.'},
- {id:'stormbolt',name:'Thunder',type:'Electric',category:'special',power:120,accuracy:70,pp:10,target:'enemy',weatherThunder:true,effect:{id:'ailment',name:'paralysis',chance:30},description:'Always hits in rain; 50% base accuracy in sun. May paralyze.'},
- {id:'bloom-renewal',name:'Synthesis',type:'Grass',category:'status',power:0,accuracy:null,pp:5,target:'self',effect:{id:'heal',weatherHeal:true,fraction:.5},description:'Restores half HP normally, two-thirds in sun, one-quarter in other weather.'}
+ {id:'sunbreak',name:'Sunny Day',type:'Fire',category:'status',power:0,accuracy:null,pp:5,target:'field',effect:{id:'weather',name:'sun'},description:"Calls harsh sunlight onto the battlefield. For 5 turns, Fire damage increases by 50%, Water damage halves, and new freezes are prevented."},
+ {id:'raincall',name:'Rain Dance',type:'Water',category:'status',power:0,accuracy:null,pp:5,target:'field',effect:{id:'weather',name:'rain'},description:"Calls rain onto the battlefield. For 5 turns, Water damage increases by 50% and Fire damage halves."},
+ {id:'dust-gale',name:'Sandstorm',type:'Rock',category:'status',power:0,accuracy:null,pp:10,target:'field',effect:{id:'weather',name:'sandstorm'},description:"Raises a swirling sandstorm. For 5 turns, deals 1/16 maximum HP each turn to exposed Critters except Rock, Ground and Steel types."},
+ {id:'frostfall',name:'Hail',type:'Ice',category:'status',power:0,accuracy:null,pp:10,target:'field',effect:{id:'weather',name:'hail'},description:"Calls a shower of hail. For 5 turns, deals 1/16 maximum HP each turn to exposed Critters except Ice types."},
+ {id:'sunlance',name:'Solar Beam',type:'Grass',category:'special',power:120,accuracy:100,pp:10,target:'enemy',solarCharge:true,description:"Gathers sunlight into a concentrated beam. Charges for one turn unless the weather is sunny. Damage halves in rain, sandstorm or hail."},
+ {id:'stormbolt',name:'Thunder',type:'Electric',category:'special',power:120,accuracy:70,pp:10,target:'enemy',weatherThunder:true,effect:{id:'ailment',name:'paralysis',chance:30},description:"Calls down a powerful electrical strike. Bypasses accuracy checks in rain; base accuracy falls to 50% in sun. 30% chance to paralyze the target."},
+ {id:'bloom-renewal',name:'Synthesis',type:'Grass',category:'status',power:0,accuracy:null,pp:5,target:'self',effect:{id:'heal',weatherHeal:true,fraction:.5},description:"Draws energy from the surrounding light. Restores 50% of maximum HP normally, two-thirds in sun, or 25% in rain, sandstorm or hail."}
 ].map(m=>({...m,priority:0,requiredLevelGuide:15})));
 const EMERALD_MOVE_LEARNSETS=Object.freeze({
  'cr-026-emberpuff':[[15,'sunbreak']],'cr-210-magmole':[[18,'sunbreak']],'cr-211-volcanmole':[[18,'sunbreak']],
@@ -9869,7 +9869,7 @@ function indexMoves(){
  const buttons=types.map(type=>'<button type="button" class="watchTypeButton '+(moveBookType===type?'selected':'')+'" data-move-type="'+escapeHtml(type)+'">'+escapeHtml(type)+'</button>').join('');
  const list=[...moveRegistry.values()].filter(m=>m.type===moveBookType).sort((a,b)=>(a.requiredLevelGuide||0)-(b.requiredLevelGuide||0));
  const content=list.map(m=>'<div class="watchMoveRow"><div class="watchMoveTop"><strong>'+escapeHtml(m.name)+'</strong><span>'+escapeHtml(damageCategory(m)||m.category)+' · '+(m.pp||0)+' PP</span></div>'
- +'<div class="watchMoveStats">Power '+(m.power||'—')+' · Accuracy '+(m.accuracy??100)+'% · '+escapeHtml(m.target||'enemy')+'</div>'
+ +'<div class="watchMoveStats">Power '+(m.power||'—')+' · Accuracy '+(m.accuracy===null?'No check':(m.accuracy??100)+'%')+' · Priority '+((m.priority||0)>0?'+':'')+(m.priority||0)+' · '+escapeHtml(({enemy:'Opponent',self:'User',field:'Battlefield',ally:'Teammate',ally_team:'Active team'})[m.target]||m.target||'Opponent')+'</div>'
  +'<p>'+escapeHtml(m.description||'No description')+'</p></div>').join('');
  return '<div class="watchSectionTitle">Move library <small>'+moveRegistry.size+' registered</small></div>'
   +'<div class="watchTypeButtons">'+buttons+'</div><p class="muted">'+escapeHtml(TYPE_DAMAGE_CATEGORY[moveBookType]||'')+' damage type · status moves remain separate.</p>'+content
