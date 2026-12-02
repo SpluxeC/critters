@@ -24,12 +24,12 @@
     "Typeless"
   ],
   "typeNotes": "18 creature types, including Normal, Steel, Ground. Typeless is for universal moves only.",
-  "moveCount": 312,
-  "mechanicsNote": "All 312 moves use in-game PP, accuracy, power and supported effects. Existing matchup rules remain intact.",
+  "moveCount": 315,
+  "mechanicsNote": "All 315 moves use in-game PP, accuracy, power and supported effects. Existing matchup rules remain intact.",
   "moves": [
     {
       "id": "cinder-tap",
-      "name": "Cinder Tap",
+      "name": "Fire Jab",
       "type": "Fire",
       "category": "physical",
       "power": 35,
@@ -43,7 +43,7 @@
     },
     {
       "id": "embercoil",
-      "name": "Embercoil",
+      "name": "Ember",
       "type": "Fire",
       "category": "special",
       "power": 40,
@@ -99,7 +99,7 @@
     },
     {
       "id": "furnace-claw",
-      "name": "Furnace Claw",
+      "name": "Fire Claw",
       "type": "Fire",
       "category": "physical",
       "power": 55,
@@ -127,7 +127,7 @@
     },
     {
       "id": "singe-mark",
-      "name": "Singe Mark",
+      "name": "Burning Mark",
       "type": "Fire",
       "category": "status",
       "power": 0,
@@ -235,7 +235,7 @@
     },
     {
       "id": "flare-torrent",
-      "name": "Flare Torrent",
+      "name": "Flame Jet",
       "type": "Fire",
       "category": "special",
       "power": 95,
@@ -304,7 +304,7 @@
     },
     {
       "id": "ripple-jab",
-      "name": "Ripple Jab",
+      "name": "Water Jab",
       "type": "Water",
       "category": "physical",
       "power": 35,
@@ -318,7 +318,7 @@
     },
     {
       "id": "brook-dart",
-      "name": "Brook Dart",
+      "name": "Water Gun",
       "type": "Water",
       "category": "special",
       "power": 40,
@@ -384,7 +384,7 @@
     },
     {
       "id": "foam-burst",
-      "name": "Foam Burst",
+      "name": "Foam Blast",
       "type": "Water",
       "category": "special",
       "power": 60,
@@ -574,7 +574,7 @@
     },
     {
       "id": "leaf-nudge",
-      "name": "Leaf Nudge",
+      "name": "Vine Strike",
       "type": "Grass",
       "category": "physical",
       "power": 35,
@@ -644,7 +644,7 @@
     },
     {
       "id": "briar-swipe",
-      "name": "Briar Swipe",
+      "name": "Thorn Swipe",
       "type": "Grass",
       "category": "physical",
       "power": 55,
@@ -848,7 +848,7 @@
     },
     {
       "id": "pebble-knock",
-      "name": "Pebble Knock",
+      "name": "Rock Throw",
       "type": "Rock",
       "category": "physical",
       "power": 35,
@@ -914,7 +914,7 @@
     },
     {
       "id": "crag-tackle",
-      "name": "Crag Tackle",
+      "name": "Rock Tackle",
       "type": "Rock",
       "category": "physical",
       "power": 55,
@@ -1118,7 +1118,7 @@
     },
     {
       "id": "spark-nudge",
-      "name": "Spark Nudge",
+      "name": "Spark Jab",
       "type": "Electric",
       "category": "physical",
       "power": 35,
@@ -1132,7 +1132,7 @@
     },
     {
       "id": "circuit-flicker",
-      "name": "Circuit Flicker",
+      "name": "Electric Shock",
       "type": "Electric",
       "category": "special",
       "power": 40,
@@ -1212,7 +1212,7 @@
     },
     {
       "id": "nerve-jolt",
-      "name": "Nerve Jolt",
+      "name": "Thunder Wave",
       "type": "Electric",
       "category": "status",
       "power": 0,
@@ -1319,7 +1319,7 @@
     },
     {
       "id": "skywire-flash",
-      "name": "Skywire Flash",
+      "name": "Lightning Bolt",
       "type": "Electric",
       "category": "special",
       "power": 95,
@@ -1402,7 +1402,7 @@
     },
     {
       "id": "snowmelt-ray",
-      "name": "Snowmelt Ray",
+      "name": "Snow Blast",
       "type": "Ice",
       "category": "special",
       "power": 40,
@@ -1454,7 +1454,7 @@
     },
     {
       "id": "rime-claw",
-      "name": "Rime Claw",
+      "name": "Ice Claw",
       "type": "Ice",
       "category": "physical",
       "power": 55,
@@ -1468,7 +1468,7 @@
     },
     {
       "id": "glacier-lance",
-      "name": "Glacier Lance",
+      "name": "Ice Beam",
       "type": "Ice",
       "category": "special",
       "power": 60,
@@ -1593,7 +1593,7 @@
     },
     {
       "id": "frozen-arc",
-      "name": "Frozen Arc",
+      "name": "Ice Blast",
       "type": "Ice",
       "category": "special",
       "power": 95,
@@ -1662,7 +1662,7 @@
     },
     {
       "id": "feather-jab",
-      "name": "Feather Jab",
+      "name": "Peck",
       "type": "Flying",
       "category": "physical",
       "power": 35,
@@ -1676,7 +1676,7 @@
     },
     {
       "id": "gale-whisper",
-      "name": "Gale Whisper",
+      "name": "Gust",
       "type": "Flying",
       "category": "special",
       "power": 40,
@@ -1728,7 +1728,7 @@
     },
     {
       "id": "wingline-cut",
-      "name": "Wingline Cut",
+      "name": "Wing Attack",
       "type": "Flying",
       "category": "physical",
       "power": 55,
@@ -1756,7 +1756,7 @@
     },
     {
       "id": "airlock-gust",
-      "name": "Airlock Gust",
+      "name": "Confusing Gust",
       "type": "Flying",
       "category": "status",
       "power": 0,
@@ -2202,7 +2202,7 @@
     },
     {
       "id": "specter-tap",
-      "name": "Specter Tap",
+      "name": "Ghost Touch",
       "type": "Ghost",
       "category": "physical",
       "power": 35,
@@ -2472,7 +2472,7 @@
     },
     {
       "id": "scale-knock",
-      "name": "Scale Knock",
+      "name": "Scale Strike",
       "type": "Dragon",
       "category": "physical",
       "power": 35,
@@ -2552,7 +2552,7 @@
     },
     {
       "id": "draconic-pulse",
-      "name": "Draconic Pulse",
+      "name": "Dragon Blast",
       "type": "Dragon",
       "category": "special",
       "power": 60,
@@ -2742,7 +2742,7 @@
     },
     {
       "id": "toxin-pin",
-      "name": "Toxin Pin",
+      "name": "Poison Sting",
       "type": "Venom",
       "category": "physical",
       "power": 35,
@@ -2760,7 +2760,7 @@
     },
     {
       "id": "mire-spray",
-      "name": "Mire Spray",
+      "name": "Acid Jet",
       "type": "Venom",
       "category": "special",
       "power": 40,
@@ -2840,7 +2840,7 @@
     },
     {
       "id": "septic-sting",
-      "name": "Septic Sting",
+      "name": "Poison Powder",
       "type": "Venom",
       "category": "status",
       "power": 0,
@@ -2896,7 +2896,7 @@
     },
     {
       "id": "sporegas",
-      "name": "Sporegas",
+      "name": "Poison Blast",
       "type": "Venom",
       "category": "special",
       "power": 80,
@@ -3574,7 +3574,7 @@
     },
     {
       "id": "thought-needle",
-      "name": "Thought Needle",
+      "name": "Mind Blast",
       "type": "Psychic",
       "category": "special",
       "power": 40,
@@ -3658,7 +3658,7 @@
     },
     {
       "id": "confound",
-      "name": "Confound",
+      "name": "Confuse Ray",
       "type": "Psychic",
       "category": "status",
       "power": 0,
@@ -3834,7 +3834,7 @@
     },
     {
       "id": "training-jab",
-      "name": "Training Jab",
+      "name": "Jab",
       "type": "Fighting",
       "category": "physical",
       "power": 35,
@@ -3900,7 +3900,7 @@
     },
     {
       "id": "breaker-kick",
-      "name": "Breaker Kick",
+      "name": "Rolling Kick",
       "type": "Fighting",
       "category": "physical",
       "power": 55,
@@ -4122,7 +4122,7 @@
     },
     {
       "id": "measured-blow",
-      "name": "Measured Blow",
+      "name": "Pound",
       "type": "Typeless",
       "category": "physical",
       "power": 45,
@@ -4187,7 +4187,7 @@
     },
     {
       "id": "quickstep",
-      "name": "Quickstep",
+      "name": "Speed Up",
       "type": "Typeless",
       "category": "status",
       "power": 0,
@@ -4532,7 +4532,7 @@
     },
     {
       "id": "quick-nudge",
-      "name": "Quick Nudge",
+      "name": "Quick Attack",
       "type": "Normal",
       "category": "physical",
       "power": 40,
@@ -4542,11 +4542,11 @@
       "priority": 1,
       "requiredLevelGuide": 1,
       "effect": null,
-      "description": "Quick Nudge delivers a normal-type attack with controlled force."
+      "description": "Quick Attack delivers a normal-type attack with controlled force."
     },
     {
       "id": "tail-flick",
-      "name": "Tail Flick",
+      "name": "Tail Strike",
       "type": "Normal",
       "category": "physical",
       "power": 50,
@@ -4556,7 +4556,7 @@
       "priority": 0,
       "requiredLevelGuide": 4,
       "effect": null,
-      "description": "Tail Flick delivers a normal-type attack with controlled force."
+      "description": "Tail Strike delivers a normal-type attack with controlled force."
     },
     {
       "id": "calm-posture",
@@ -4579,7 +4579,7 @@
     },
     {
       "id": "paw-tap",
-      "name": "Paw Tap",
+      "name": "Tackle",
       "type": "Normal",
       "category": "physical",
       "power": 55,
@@ -4589,7 +4589,7 @@
       "priority": 0,
       "requiredLevelGuide": 12,
       "effect": null,
-      "description": "Paw Tap delivers a normal-type attack with controlled force."
+      "description": "Tackle delivers a normal-type attack with controlled force."
     },
     {
       "id": "echo-bark",
@@ -4608,7 +4608,7 @@
     },
     {
       "id": "sidestep",
-      "name": "Sidestep",
+      "name": "Double Team",
       "type": "Normal",
       "category": "status",
       "power": 0,
@@ -4623,7 +4623,7 @@
         "stages": 1,
         "chance": 100
       },
-      "description": "Sidestep changes the balance of the fight using normal techniques."
+      "description": "Double Team changes the balance of the fight using normal techniques."
     },
     {
       "id": "wide-swipe",
@@ -4674,7 +4674,7 @@
     },
     {
       "id": "heavy-tackle",
-      "name": "Heavy Tackle",
+      "name": "Headbutt",
       "type": "Normal",
       "category": "physical",
       "power": 75,
@@ -4688,7 +4688,7 @@
         "name": "flinch",
         "chance": 30
       },
-      "description": "Heavy Tackle delivers a normal-type attack with controlled force. Has a 30% chance to inflict flinch before the target acts."
+      "description": "Headbutt delivers a normal-type attack with controlled force. Has a 30% chance to inflict flinch before the target acts."
     },
     {
       "id": "rally-breath",
@@ -4797,7 +4797,7 @@
     },
     {
       "id": "tin-tap",
-      "name": "Tin Tap",
+      "name": "Metal Jab",
       "type": "Steel",
       "category": "physical",
       "power": 40,
@@ -4807,7 +4807,7 @@
       "priority": 1,
       "requiredLevelGuide": 1,
       "effect": null,
-      "description": "Tin Tap delivers a steel-type attack with controlled force."
+      "description": "Metal Jab delivers a steel-type attack with controlled force."
     },
     {
       "id": "rivet-jab",
@@ -4825,7 +4825,7 @@
     },
     {
       "id": "steel-iron-guard",
-      "name": "Steel Iron Guard",
+      "name": "Metal Guard",
       "type": "Steel",
       "category": "status",
       "power": 0,
@@ -4840,7 +4840,7 @@
         "stages": 1,
         "chance": 100
       },
-      "description": "Steel Iron Guard changes the balance of the fight using steel techniques."
+      "description": "Metal Guard changes the balance of the fight using steel techniques."
     },
     {
       "id": "chrome-beam",
@@ -5055,7 +5055,7 @@
     },
     {
       "id": "dust-kick",
-      "name": "Dust Kick",
+      "name": "Dust Strike",
       "type": "Ground",
       "category": "physical",
       "power": 40,
@@ -5065,7 +5065,7 @@
       "priority": 1,
       "requiredLevelGuide": 1,
       "effect": null,
-      "description": "Dust Kick delivers a ground-type attack with controlled force."
+      "description": "Dust Strike delivers a ground-type attack with controlled force."
     },
     {
       "id": "burrow-jab",
@@ -5102,7 +5102,7 @@
     },
     {
       "id": "clay-shot",
-      "name": "Clay Shot",
+      "name": "Clay Blast",
       "type": "Ground",
       "category": "physical",
       "power": 55,
@@ -5112,7 +5112,7 @@
       "priority": 0,
       "requiredLevelGuide": 12,
       "effect": null,
-      "description": "Clay Shot delivers a ground-type attack with controlled force."
+      "description": "Clay Blast delivers a ground-type attack with controlled force."
     },
     {
       "id": "quake-stomp",
@@ -5265,7 +5265,7 @@
     },
     {
       "id": "faultline",
-      "name": "Faultline",
+      "name": "Ground Quake",
       "type": "Ground",
       "category": "physical",
       "power": 75,
@@ -5275,7 +5275,7 @@
       "priority": 0,
       "requiredLevelGuide": 45,
       "effect": null,
-      "description": "Faultline delivers a ground-type attack with heavy force."
+      "description": "Ground Quake delivers a ground-type attack with heavy force."
     },
     {
       "id": "seismic-burst",
