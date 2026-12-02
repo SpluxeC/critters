@@ -2113,7 +2113,10 @@ function migrate(){
  // A returning player may click Continue after the catalogs already loaded.
  // Migrate before normalizing party metadata in either loading order.
  if(speciesRegistry.size)migrateSpeciesIds();
- s.area=s.area||'village';if(!['village','lab','home','neighbor','route1','town','route2','forest','route3','cave','garden','gym','homestead','homesteadHome','grotto','ruins','cavern','route4','ridge','willowHollow'].includes(s.area)&&!SECRET_AREAS[s.area]&&!TOWN_ROOMS[s.area]&&!OUTDOOR_GRID[s.area])s.area='village';
+ s.area=s.area||'village';
+ // A disabled or replaced map may no longer contain a saved construction sector.
+ if(editorLandSlot(s.area)&&!OUTDOOR_GRID[s.area]){s.area=s.introComplete?(editorLandAnchor(s.area)||'village'):'village';s.x=17;s.y=13;}
+ if(!['village','lab','home','neighbor','route1','town','route2','forest','route3','cave','garden','gym','homestead','homesteadHome','grotto','ruins','cavern','route4','ridge','willowHollow'].includes(s.area)&&!SECRET_AREAS[s.area]&&!TOWN_ROOMS[s.area]&&!OUTDOOR_GRID[s.area])s.area='village';
  ensureMapDiscovery();
  s.x=Number.isFinite(s.x)?s.x:17;s.y=Number.isFinite(s.y)?s.y:16;s.face=['up','down','left','right'].includes(s.face)?s.face:'down';
  if(!Array.isArray(s.party))s.party=s.starter?[critter(starterSpeciesId(s.starter),5)]:[];
@@ -7928,7 +7931,7 @@ function fastTravelToCenter(id){
 }
 
 function indexSettings(){
- return '<div class="watchSectionTitle">Game settings · v2.59</div>'
+ return '<div class="watchSectionTitle">Game settings · v2.60</div>'
    +''
   +'<div class="watchToolCard watchSettingsCard"><strong>Save game</strong><p>'+ (playtestSession?'Playtest changes are temporary and cannot overwrite your adventure.':'Save your adventure, party, inventory, and progress.') +'</p><button type="button" class="btn primary" id="settingsSaveGame" '+(playtestSession?'disabled':'')+'>Save Game</button></div>'
   +'<div class="watchToolCard watchSettingsCard"><strong>Controls</strong><p><b>Move:</b> Touch and slide anywhere on the overworld. Hold to keep moving; release to stop.</p><p><b>Double-tap:</b> Interact with the target you are facing, or use the equipped hand item if there is no target.</p><p><b>Interact:</b> Tap a nearby NPC or object to interact. A yellow exclamation point appears when you face an interactable target. Tap anywhere on the screen to advance active dialogue.</p><p><b>Critter Index:</b> Tap the watch to open the Critter Index. Hold it until the arrows appear, then drag to reposition it. It fades out while walking or running.</p><p><b>Keyboard:</b> WASD or arrow keys to move, E / Enter / Space to interact, I for Index, Esc to close menus.</p></div>'
@@ -10687,7 +10690,7 @@ $('continue').onclick=async()=>{
   if(!backUpStatSaveBeforeMigration()){alert('Save backup could not be created. Your original save is unchanged. Free browser storage and try again.');return;}
   backUpLegacySaveBeforeMigration();s=read();if(!s)return;
   editorTriggerStates.clear();editorTriggerArea=null;editorAnimationStarts.clear();
-  migrate();save();build();show('game');
+  migrate();build();save();show('game');
  }finally{openingSave=false;}
 };
 $('begin').onclick=async()=>{if(openingSave)return;openingSave=true;try{if(!await ensureStatCatalogReady())return;}finally{openingSave=false;}const name=$('playerName').value.trim().replace(/\s+/g,' ');if(!name){$('error').textContent='Please enter a name.';return}
