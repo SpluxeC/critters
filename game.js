@@ -2614,8 +2614,7 @@ function critterSpriteTag(p,cssClass){
  return path?'<img class="'+cssClass+'" src="'+escapeHtml(path)+'" alt="'+escapeHtml(p?.name||speciesFor(p)?.name||'Critter')+'" decoding="async">':'';
 }
 function registeredLearnset(spec){
- return Array.isArray(spec?.levelUp)?spec.levelUp.filter(q=>Number.isInteger(q.level)&&q.level>=1&&typeof q.moveId==='string')
-  .sort((a,b)=>a.level-b.level):[];
+ return Array.isArray(spec?.levelUp)?[...spec.levelUp,...(EMERALD_MOVE_LEARNSETS[spec.speciesId]||[]).map(([level,moveId])=>({level,moveId}))].filter(q=>Number.isInteger(q.level)&&q.level>=1&&typeof q.moveId==='string').sort((a,b)=>a.level-b.level):[];
 }
 // An offspring inherits at most one future level-up move from its base species.
 function inheritableMove(id){
@@ -2704,6 +2703,7 @@ async function loadCritterMoveData(){
   if(!Array.isArray(data.moves)||data.moves.length<315)throw Error('move catalog missing moves');
   for(const m of data.moves)if(m?.id&&typeof m.name==='string'&&typeof m.type==='string'&&Number.isFinite(m.pp)&&m.pp>0&&['physical','special','status'].includes(m.category))moveRegistry.set(m.id,m);
   if(moveRegistry.size<315)throw Error('Incomplete move catalog');
+  for(const m of EMERALD_WEATHER_MOVES)moveRegistry.set(m.id,m);
   moveDataReady=true;
  }catch(err){moveDataReady=false;console.warn('Critter move database unavailable',err)}
  try{
@@ -8088,7 +8088,7 @@ function advanceFarmBreeding(){
   if(!Number.isFinite(pair.required)||pair.required<1)continue;
   pair.progress=Math.min(pair.required,(Number(pair.progress)||0)+1);
   if(pair.progress>=pair.required){
-   pair.egg={speciesId:pair.speciesId,rarity:pair.rarity,parents:pair.parents.map(p=>JSON.parse(JSON.stringify(p))),progress:0,nature:rollNature(),individualValues:inheritIndividualValues(pair.parents)};
+   pair.egg={speciesId:pair.speciesId,rarity:pair.rarity,parents:pair.parents.map(p=>JSON.parse(JSON.stringify(p))),progress:0,nature:inheritedEggNature(pair.parents),individualValues:inheritIndividualValues(pair.parents)};
    normalizeEggGenetics(pair.egg);normalizeEggGender(pair.egg);normalizeEggMove(pair.egg);
    completed=true;notifyWorld('An egg is ready to collect at your farm!');
   }
@@ -8107,7 +8107,7 @@ function eggRequired(e){return 2*(HATCH_STEPS[e.rarity]||HATCH_STEPS.common)}
 function eggUnits(e){return Math.max(0,Math.min(eggRequired(e),Math.floor(Number(e.incubationUnits)||0)))}
 function eggReady(e){return !!e&&eggUnits(e)>=eggRequired(e)}
 function eggLabel(e){return escapeHtml(e.rarity||'common')+' egg'}
-function eggProgress(e,party){const rate=party?2:1;return Math.floor(eggUnits(e)/rate).toLocaleString()+' / '+(eggRequired(e)/rate).toLocaleString()+' steps'}
+function eggProgress(e,party){const rate=party?2:1;return Math.floor(eggUnits(e)/rate).toLocaleString()+' / '+(eggRequired(e)/rate).toLocaleString()+' incubation steps'+(party&&partyHatchRate()===4?' · 2× hatch speed':'')}
 function eggPartyEntry(e){return {isEgg:true,egg:e,name:'Egg',type:'Egg',types:[],hp:-1,maxHp:0,level:0,moves:[],movePP:{},xp:0}}
 function validIncubator(i){return Number.isInteger(i)&&i>=0&&i<farmCapacity().incubators}
 function collectFarmEgg(i,destination){
@@ -8130,11 +8130,11 @@ function transferEgg(from,index,to){
  save();return true;
 }
 function advanceEggIncubation(){
- if(!s?.homestead?.owned)return;
+ if(!s)return;
  let ready=false;
- const step=(e,rate)=>{if(!e||eggReady(e))return;e.incubationUnits=Math.min(eggRequired(e),eggUnits(e)+rate);if(eggReady(e)){ready=true;notifyWorld(rate===2?'An egg in your party is ready to hatch!':'An egg at your farm is ready to hatch!')}};
- for(const p of s.party)if(isEgg(p))step(p.egg,2);
- for(const e of farmSlots().incubators.slice(0,farmCapacity().incubators))step(e,1);
+ const step=(e,rate,party)=>{if(!e||eggReady(e))return;e.incubationUnits=Math.min(eggRequired(e),eggUnits(e)+rate);if(eggReady(e)){ready=true;notifyWorld(party?'An egg in your party is ready to hatch!':'An egg at your farm is ready to hatch!')}};
+ for(const p of s.party)if(isEgg(p))step(p.egg,partyHatchRate(),true);
+ if(s.homestead?.owned)for(const e of farmSlots().incubators.slice(0,farmCapacity().incubators))step(e,1,false);
  if(ready)save();
 }
 function hatchEgg(from,i){
@@ -8500,6 +8500,7 @@ function trainingItemDescription(name){
  const item=trainingItemDefinition(name);return item?(item.delta>0?'Add up to 10 (vitamin limit 100) ':'Remove up to 10 ')+TRAINING_STAT_LABELS[item.stat]+' EVs':'';
 }
 function trainingTargetDescription(p,name){
+ if(name===NATURE_STONE)return 'Equip held item';
  const item=trainingItemDefinition(name),change=trainingItemChange(p,name);
  if(!item)return 'HP '+p.hp+'/'+p.maxHp;
  const values=effortValuesFor(p),current=values[item.stat];
@@ -8998,12 +8999,136 @@ const SPECIES_ABILITY_GROUPS=Object.freeze({
  ]
 });
 const SPECIES_ABILITIES=new Map(Object.entries(SPECIES_ABILITY_GROUPS).flatMap(([key,ids])=>ids.map(id=>[id,key])));
+// Emerald-inspired field and weather mechanics. Secondary traits preserve the
+// original species passives; selected original Critter families have authored traits.
+const EMERALD_TRAITS=Object.freeze({
+ 'cr-020-sparkhorn':'Static','cr-021-thundelope':'Static','cr-041-glintgill':'Static',
+ 'cr-040-driftkip':'Magnet Pull','cr-062-parryfin':'Magnet Pull','cr-076-slatetail':'Magnet Pull',
+ 'cr-033-mindwink':'Synchronize','cr-034-seerclaw':'Synchronize','cr-056-thoughtip':'Synchronize',
+ 'cr-044-kiteclaw':'Compound Eyes','cr-045-soarwhisk':'Compound Eyes','cr-046-flitwing':'Compound Eyes',
+ 'cr-015-scruffin':'Intimidate','cr-016-ruffguard':'Intimidate','cr-017-barkwarden':'Intimidate',
+ 'cr-010-falquill':'Keen Eye','cr-011-falrift':'Keen Eye','cr-012-falgrath':'Keen Eye',
+ 'cr-026-emberpuff':'Flame Body','cr-043-icicleaf':'Flame Body','cr-210-magmole':'Magma Armor','cr-211-volcanmole':'Magma Armor',
+ 'cr-003-starter-water-3':'Drizzle','cr-066-cloverkin':'Drought','cr-023-mastolith':'Sand Stream',
+ 'cr-047-skyfin':'Cloud Nine','cr-070-thermalet':'Cloud Nine','cr-101-eonolith':'Air Lock'
+});
+const TRAIT_INFO=Object.freeze({
+ 'Static':'50% chance to favor Electric encounters on land.','Magnet Pull':'50% chance to favor Steel encounters on land.',
+ 'Synchronize':'50% chance to pass the first party slot’s nature to a wild Critter.',
+ 'Compound Eyes':'Wild held-item odds become 60% common / 20% rare.',
+ 'Intimidate':'50% chance to avoid wild Critters at least five levels lower.','Keen Eye':'50% chance to avoid wild Critters at least five levels lower.',
+ 'Flame Body':'Party eggs incubate twice as fast.','Magma Armor':'Party eggs incubate twice as fast.',
+ 'Drizzle':'Summons lasting rain upon entering battle.','Drought':'Summons lasting sun upon entering battle.',
+ 'Sand Stream':'Summons a lasting sandstorm upon entering battle.','Cloud Nine':'Suppresses weather effects while active.','Air Lock':'Suppresses weather effects while active.'
+});
+const NATURE_STONE='Nature Stone';
+const EMERALD_HELD_ITEMS=new Set([NATURE_STONE,'Potion','PP Potion','Revive','Bloom Berry']);
+function emeraldTrait(p){return p&&!isEgg(p)?EMERALD_TRAITS[p.speciesId]||'':'';}
+function fieldLeadTrait(state=s){return emeraldTrait(state?.party?.[0]);}
+function partyHatchRate(state=s){return (state?.party||[]).some(p=>['Flame Body','Magma Armor'].includes(emeraldTrait(p)))?4:2;}
+function inheritedEggNature(parents,rng=Math.random){
+ const mother=(parents||[]).find(p=>p?.gender==='female');
+ return mother?.heldItem===NATURE_STONE&&rng()<.5?(natureDefinition(mother.nature)?.id||'hardy'):rollNature(rng);
+}
+// Provisional species-specific item tables. Captured items remain held until
+// collected from the Index; no item is created for a species lacking a table.
+const WILD_HELD_ITEMS=Object.freeze({
+ 'cr-026-emberpuff':['Potion','Bloom Berry'],'cr-033-mindwink':['PP Potion',NATURE_STONE],
+ 'cr-034-seerclaw':['PP Potion',NATURE_STONE],'cr-044-kiteclaw':['Potion',NATURE_STONE],
+ 'cr-045-soarwhisk':['Potion',NATURE_STONE],'cr-046-flitwing':['Potion',NATURE_STONE],
+ 'cr-018-mossplate':['Potion','Bloom Berry'],'cr-022-pebblusk':['Potion','Revive'],
+ 'cr-069-streamink':['Potion','PP Potion'],'cr-077-winterpaw':['Potion','Revive']
+});
+function wildHeldItem(speciesId,trait,rng=Math.random){
+ const table=WILD_HELD_ITEMS[speciesId];if(!table)return '';
+ const roll=rng(),boost=trait==='Compound Eyes',common=boost?.6:.5,rare=boost?.2:.05;
+ return roll<rare?table[1]:roll<rare+common?table[0]:'';
+}
+function suppressWildLevel(level,lead,rng=Math.random){
+ return ['Intimidate','Keen Eye'].includes(emeraldTrait(lead))&&lead.level-level>=5&&rng()<.5;
+}
+function wildTypePreference(trait,aquatic,rng=Math.random){
+ if(aquatic||!['Static','Magnet Pull'].includes(trait))return '';
+ return rng()<.5?(trait==='Static'?'Electric':'Steel'):'';
+}
+const BATTLE_WEATHER_NAMES=Object.freeze({sun:'Harsh sunlight',rain:'Rain',sandstorm:'Sandstorm',hail:'Hail'});
+const ENTRY_WEATHER=Object.freeze({Drizzle:'rain',Drought:'sun','Sand Stream':'sandstorm'});
+function effectiveBattleWeather(){
+ if(!battle?.weather)return '';
+ for(const side of ['ally','enemy'])for(const i of side==='ally'?battle.allySlots:battle.enemySlots){
+  const p=getCombatant(side,i);if(p?.hp>0&&['Cloud Nine','Air Lock'].includes(emeraldTrait(p)))return '';
+ }
+ return battle.weather.kind;
+}
+function setBattleWeather(kind,turns,log){
+ if(!battle||!Object.hasOwn(BATTLE_WEATHER_NAMES,kind))return false;
+ if(battle.weather?.kind===kind){if(log)log.push(BATTLE_WEATHER_NAMES[kind]+' is already present.');return false;}
+ battle.weather={kind,turns};if(log)log.push(BATTLE_WEATHER_NAMES[kind]+' began!');return true;
+}
+function activateEntryWeather(side,index,log){
+ const p=getCombatant(side,index),kind=ENTRY_WEATHER[emeraldTrait(p)];
+ if(p?.hp>0&&kind&&battle.weather?.kind!==kind){
+  if(log)log.push((p.name||p.type)+' activated '+emeraldTrait(p)+'!');
+  setBattleWeather(kind,null,log);
+ }
+}
+function initializeBattleWeather(log){
+ const outside=!isInterior(s.area),sky=outside?regionalWeather(s.area):'';
+ if(['rain','storm','snow'].includes(sky))setBattleWeather(sky==='snow'?'hail':'rain',null,log);
+ const entries=[...battle.allySlots.map(index=>({side:'ally',index})),...battle.enemySlots.map(index=>({side:'enemy',index}))];
+ entries.sort((a,b)=>combatSpeed(b.side,b.index)-combatSpeed(a.side,a.index));
+ for(const q of entries)activateEntryWeather(q.side,q.index,log);
+}
+function weatherDamageFactor(move,weather=effectiveBattleWeather()){
+ if(move?.solarCharge&&['rain','sandstorm','hail'].includes(weather))return .5;
+ if(weather==='sun')return move?.type==='Fire'?1.5:move?.type==='Water'?.5:1;
+ if(weather==='rain')return move?.type==='Water'?1.5:move?.type==='Fire'?.5:1;
+ return 1;
+}
+function weatherHealFraction(weather=effectiveBattleWeather()){
+ return weather==='sun'?2/3:weather?.length?1/4:1/2;
+}
+function weatherChipDamage(p,weather=effectiveBattleWeather(),hidden=false){
+ if(!p||p.hp<=0||hidden)return 0;
+ const types=defendTypes(p);
+ if(weather==='sandstorm'&&!types.some(t=>['Rock','Ground','Steel'].includes(t))||weather==='hail'&&!types.includes('Ice'))return Math.min(p.hp,Math.max(1,Math.floor(p.maxHp/16)));
+ return 0;
+}
+function applyBattleWeather(log){
+ if(!battle?.weather)return;
+ const weather=effectiveBattleWeather();
+ for(const side of ['ally','enemy'])for(const i of side==='ally'?battle.allySlots:battle.enemySlots){
+  const p=getCombatant(side,i),damage=weatherChipDamage(p,weather,!!volatileState(side,i).semiInvulnerable);
+  if(damage){p.hp-=damage;log.push((p.name||p.type)+' lost '+damage+' HP to '+BATTLE_WEATHER_NAMES[weather]+'.');if(!p.hp)recordFaint(side,i,log);}
+ }
+ if(battle.weather.turns!==null&&--battle.weather.turns<=0){log.push(BATTLE_WEATHER_NAMES[battle.weather.kind]+' ended.');battle.weather=null;}
+}
+function chargedMove(side,index){return battle?.charges?.[side]?.[index]||null;}
+const EMERALD_WEATHER_MOVES=Object.freeze([
+ {id:'sunbreak',name:'Sunbreak',type:'Fire',category:'status',power:0,accuracy:null,pp:5,target:'field',effect:{id:'weather',name:'sun'},description:'Summons harsh sunlight for five turns.'},
+ {id:'raincall',name:'Raincall',type:'Water',category:'status',power:0,accuracy:null,pp:5,target:'field',effect:{id:'weather',name:'rain'},description:'Summons rain for five turns.'},
+ {id:'dust-gale',name:'Dust Gale',type:'Rock',category:'status',power:0,accuracy:null,pp:10,target:'field',effect:{id:'weather',name:'sandstorm'},description:'Summons a damaging sandstorm for five turns.'},
+ {id:'frostfall',name:'Frostfall',type:'Ice',category:'status',power:0,accuracy:null,pp:10,target:'field',effect:{id:'weather',name:'hail'},description:'Summons damaging hail for five turns.'},
+ {id:'sunlance',name:'Sunlance',type:'Grass',category:'special',power:120,accuracy:100,pp:10,target:'enemy',solarCharge:true,description:'Charges for one turn unless sunny; halved power in rain, sandstorm or hail.'},
+ {id:'stormbolt',name:'Stormbolt',type:'Electric',category:'special',power:120,accuracy:70,pp:10,target:'enemy',weatherThunder:true,effect:{id:'ailment',name:'paralysis',chance:30},description:'Always hits in rain; 50% base accuracy in sun. May paralyze.'},
+ {id:'bloom-renewal',name:'Bloom Renewal',type:'Grass',category:'status',power:0,accuracy:null,pp:5,target:'self',effect:{id:'heal',weatherHeal:true,fraction:.5},description:'Restores half HP normally, two-thirds in sun, one-quarter in other weather.'}
+].map(m=>({...m,priority:0,requiredLevelGuide:15})));
+const EMERALD_MOVE_LEARNSETS=Object.freeze({
+ 'cr-026-emberpuff':[[15,'sunbreak']],'cr-210-magmole':[[18,'sunbreak']],'cr-211-volcanmole':[[18,'sunbreak']],
+ 'cr-027-sludgip':[[16,'raincall']],'cr-028-toxotter':[[16,'raincall']],'cr-029-venomwake':[[16,'raincall']],
+ 'cr-022-pebblusk':[[18,'dust-gale']],'cr-023-mastolith':[[18,'dust-gale']],
+ 'cr-037-froststoat':[[18,'frostfall']],'cr-077-winterpaw':[[18,'frostfall']],
+ 'cr-018-mossplate':[[15,'bloom-renewal'],[24,'sunlance']],'cr-019-bramblevault':[[15,'bloom-renewal'],[24,'sunlance']],
+ 'cr-066-cloverkin':[[18,'bloom-renewal'],[28,'sunlance']],
+ 'cr-020-sparkhorn':[[24,'stormbolt']],'cr-021-thundelope':[[24,'stormbolt']],'cr-041-glintgill':[[24,'stormbolt']]
+});
+
 function abilityFor(p){
  const key=SPECIES_ABILITIES.get(p?.speciesId);
  return key?PASSIVE_ABILITIES[key]:null;
 }
 function abilityHTML(p){
- const a=abilityFor(p);return a?'<div class="watchPartyMeta"><strong>Ability: '+escapeHtml(a.name)+'</strong> · '+escapeHtml(a.description)+'</div>':'';
+ const a=abilityFor(p),trait=emeraldTrait(p);return (a?'<div class="watchPartyMeta"><strong>Ability: '+escapeHtml(a.name)+'</strong> · '+escapeHtml(a.description)+'</div>':'')+(trait?'<div class="watchPartyMeta"><strong>Trait: '+escapeHtml(trait)+'</strong> · '+escapeHtml(TRAIT_INFO[trait])+'</div>':'');
 }
 function abilitySpeedFactor(p){return abilityFor(p)?.speed??1;}
 function abilityHitFactor(actor,target){return (abilityFor(actor)?.accuracy??1)*(abilityFor(target)?.evasion??1);}
@@ -9037,6 +9162,7 @@ function refreshSpeciesMetadata(p){
  normalizeNature(p);
  normalizeEffortValues(p);
  normalizeCritterGender(p);
+ if(!EMERALD_HELD_ITEMS.has(p.heldItem))p.heldItem='';
  const species=speciesFor(p);
  if(species){
   p.type=species.types[0];
@@ -9405,7 +9531,7 @@ function indexParty(){
    +(battleIndexActive()?'<div class="watchPartyMeta">'+(battle.allySlots.includes(i)?'Currently battling':p.hp>0?'Available to switch':'Fainted')+'</div>'+(p.hp>0&&!battle.allySlots.includes(i)&&!battle.pending.some(q=>q.kind==='switch'&&q.target===i)?'<button type="button" class="btn watchBattleAction" data-index-battle-switch="'+i+'">Switch into battle</button>':''):'')
     +indexCurrentStatsHTML(p,battleIndexActive())+indexBattleStagesHTML(p,i)
    +'<div class="watchPartyMeta">'+(p.moves||[]).map(id=>{const m=getMove(p,id);return escapeHtml(m.name)+' ('+(p.movePP?.[id]??m.pp)+' PP)'}).join(' · ')+'</div>'
-    +abilityHTML(p)+(battleIndexActive()?'':natureHTML(p)+geneticsHTML(p)+effortValuesHTML(p)+inheritedMoveHTML(p)+partyEvolutionControls(p,i))+'</div>';
+    +abilityHTML(p)+(p.heldItem?'<div class="watchPartyMeta">Held item: '+escapeHtml(p.heldItem)+(!battleIndexActive()?'<button class="btn watchMinor" data-take-held="'+i+'">Take item</button>':'')+'</div>':'')+(battleIndexActive()?'':natureHTML(p)+geneticsHTML(p)+effortValuesHTML(p)+inheritedMoveHTML(p)+partyEvolutionControls(p,i))+'</div>';
  }).join('');
  return '<div class="watchSectionTitle">Active party <small>'+s.party.length+' / 8</small></div>'
   +'<div class="watchPartyGrid">'+cards+'</div><div class="watchReadOnly">⌁ Party rearranging and home storage retrieval require a Critter Center. Stored at home: '+s.storage.length+'</div>';
@@ -9472,7 +9598,7 @@ function bloomBerryXP(p){
 }
 function fieldBagItemUsable(name){
  if(!s||battle||!s.inventory?.[name])return false;
- if(name==='Bloom Berry')return fieldBagTargets(name).length>0;
+ if(name==='Bloom Berry'||name===NATURE_STONE)return fieldBagTargets(name).length>0;
  if(name==='Potion')return s.party.some(p=>p.hp>0&&p.hp<p.maxHp);
  if(name==='Revive')return s.party.some(p=>p.hp===0);
  if(name==='PP Potion')return s.party.some(p=>{
@@ -9487,6 +9613,7 @@ function fieldBagItemUsable(name){
 function fieldBagTargets(name){
  return s.party.map((p,i)=>({p,i})).filter(({p})=>{
   if(!p||isEgg(p)||!s.inventory?.[name])return false;
+  if(name===NATURE_STONE)return !p.heldItem;
   if(name==='Bloom Berry')return bloomBerryXP(p)>0;
   if(name==='Potion')return p.hp>0&&p.hp<p.maxHp;
   if(name==='Revive')return p.hp===0;
@@ -9500,6 +9627,7 @@ function useFieldBagItem(name,target,moveId=null){
  if(battle||!s||!Number.isInteger(target)||!s.inventory?.[name])return false;
  const p=s.party[target];
  if(!p||!fieldBagTargets(name).some(candidate=>candidate.i===target))return false;
+ if(name===NATURE_STONE){p.heldItem=name;s.inventory[name]--;fieldBagItem=null;fieldBagTarget=null;save();indexNotice((p.name||p.type)+' is holding '+name+'.');return true;}
  if(name==='Bloom Berry'){
   const xp=bloomBerryXP(p),level=p.level,originalName=p.name||p.type;
   if(!xp)return false;
@@ -9936,6 +10064,7 @@ function renderIndex(){
   if(!Object.keys(strengths).concat('Typeless').includes(b.dataset.moveType))return;
   moveBookType=b.dataset.moveType;renderIndex();
  });
+ document.querySelectorAll('[data-take-held]').forEach(el=>el.onclick=()=>{if(battleViewing)return;const p=s.party[Number(el.dataset.takeHeld)];if(!p||!EMERALD_HELD_ITEMS.has(p.heldItem))return;s.inventory[p.heldItem]=(s.inventory[p.heldItem]||0)+1;p.heldItem='';save();renderIndex()});
  document.querySelectorAll('[data-hatch-party]').forEach(el=>el.onclick=()=>{if(!battleViewing)hatchEggUI('party',Number(el.dataset.hatchParty))});
  document.querySelectorAll('[data-evolve-party]').forEach(b=>b.onclick=()=>{
   if(battleViewing)return;
@@ -10528,8 +10657,8 @@ function encounterWeight(sp,area){
  else if(known==='captured')weight*=.9;
  return Math.max(0,weight);
 }
-function chooseWildSpecies(area,roll=Math.random(),zone=null){
- const pool=encounterSpeciesFor(area).filter(sp=>(!zone?.aquatic||sp.types?.includes('Water'))&&(!zone?.species?.length||zone.species.includes(sp.speciesId))),weights=pool.map(sp=>{const weight=encounterWeight(sp,area);const rarity=wildHabitat(sp,area)?.rarity;return SECRET_AREAS[s?.area]?.parent===area&&['grotto','cavern'].includes(s.area)&&rarity==='rare'?weight*1.5:weight});
+function chooseWildSpecies(area,roll=Math.random(),zone=null,preferredType=''){
+ let pool=encounterSpeciesFor(area).filter(sp=>(!zone?.aquatic||sp.types?.includes('Water'))&&(!zone?.species?.length||zone.species.includes(sp.speciesId)));const preferred=preferredType?pool.filter(sp=>sp.types?.includes(preferredType)&&encounterWeight(sp,area)>0):[];if(preferred.length)pool=preferred;const weights=pool.map(sp=>{const weight=encounterWeight(sp,area);const rarity=wildHabitat(sp,area)?.rarity;return SECRET_AREAS[s?.area]?.parent===area&&['grotto','cavern'].includes(s.area)&&rarity==='rare'?weight*1.5:weight});
  const total=weights.reduce((a,b)=>a+b,0);if(total<=0)return null;
  let target=Math.max(0,Math.min(.999999999,roll))*total;
  for(let i=0;i<pool.length;i++){target-=weights[i];if(target<0)return pool[i]}
@@ -10548,12 +10677,15 @@ function startWild(zone=null){
  if(firstAlive()<0)return blackout();
  s.wildStepsSinceEncounter=0;
  const encounterArea=zone?.pool||regionalEncounterPool(s.area);
- const choice=chooseWildSpecies(encounterArea,Math.random(),zone);
+ const trait=fieldLeadTrait(),choice=chooseWildSpecies(encounterArea,Math.random(),zone,wildTypePreference(trait,zone?.aquatic));
  if(choice){
   const h=wildHabitat(choice,encounterArea);
   const min=zone?.min??Math.max(1,Math.floor(h.minLevel)),max=zone?.max??Math.max(min,Math.floor(h.maxLevel));
   const level=min+Math.floor(Math.random()*(max-min+1));
+  if(suppressWildLevel(level,s.party[0]))return;
   const foe=critter(choice.speciesId,level);
+  if(trait==='Synchronize'&&Math.random()<.5){foe.nature=normalizeNature(s.party[0]);recalculateCritterHP(foe);foe.hp=foe.maxHp;}
+  foe.heldItem=wildHeldItem(choice.speciesId,trait);
   return startBattle({kind:'wild',enemies:[foe],name:'Wild Critter',award:0},'A wild '+choice.name+' appeared!');
  }
  if(speciesRegistry.size||zone)return; // Never bypass authored conditions or custom pools with a placeholder.
@@ -10682,8 +10814,8 @@ function beginBattleAfterFade(data,msg){
  save();
  battle={...data,mode:doubles?2:1,allySlots,enemySlots:data.enemies.map((p,i)=>i).slice(0,doubles?2:1),
   nextEnemy:doubles?2:1,participants:[...allySlots],effortParticipants:Object.fromEntries(data.enemies.slice(0,doubles?2:1).map((_,i)=>[i,[...allySlots]])),rewardedEnemyIndices:[],pending:[],acting:0,turn:1,phase:'choose',lastTurnLog:[],
-  guards:{},focus:{},statStages:{ally:{},enemy:{}},volatileStatuses:{ally:{},enemy:{}},acted:{ally:{},enemy:{}},feedback:msg,impact:'',criticalSide:'',lastTarget:null,uiMenu:'root',environment:battleEnvironment()};
- renderBattle(msg);
+  guards:{},focus:{},statStages:{ally:{},enemy:{}},volatileStatuses:{ally:{},enemy:{}},charges:{ally:{},enemy:{}},weather:null,acted:{ally:{},enemy:{}},feedback:msg,impact:'',criticalSide:'',lastTarget:null,uiMenu:'root',environment:battleEnvironment()};
+ const weatherLog=[];initializeBattleWeather(weatherLog);renderBattle([msg,...weatherLog].join(' '));
 }
 function itemQty(name){return s.inventory[name]||0}
 function activeAllies(){return battle.allySlots.filter(i=>s.party[i]&&s.party[i].hp>0)}
@@ -10772,7 +10904,7 @@ function battleHeader(moveOverlay=''){
  const their=battle.enemySlots.map(i=>sceneFigure(battle.enemies[i],'enemy',i)).join('');
  const ours=battle.allySlots.map(i=>sceneFigure(s.party[i],'ally',i)).join('');
  const scene=battle.environment||{area:'route1',phase:'Day'};
- return '<div class="combatTop"><span>'+(battle.mode===2?'2v2 TRAINER BATTLE':'1v1 BATTLE')+' · '+escapeHtml(battle.paragon?'Championship Hall':BATTLE_AREA_LABELS[scene.area]||REGIONAL_EXPANSION[scene.area]?.name||'Wildlands')+'</span><span>TEAM TURN '+battle.turn+'</span></div>'
+ return '<div class="combatTop"><span>'+(battle.mode===2?'2v2 TRAINER BATTLE':'1v1 BATTLE')+' · '+escapeHtml(battle.paragon?'Championship Hall':BATTLE_AREA_LABELS[scene.area]||REGIONAL_EXPANSION[scene.area]?.name||'Wildlands')+'</span><span>TEAM TURN '+battle.turn+(battle.weather?' · '+BATTLE_WEATHER_NAMES[battle.weather.kind]+(effectiveBattleWeather()?'':' (suppressed)')+(battle.weather.turns===null?'':' '+battle.weather.turns+'t'):'')+'</span></div>'
   +'<div class="combatRoster"><div><div class="rosterTitle">'+battleTrainerPortrait(battle.id)+'OPPONENT TEAM</div>'+foe+'</div></div>'
   +'<div class="combatArena '+battleEnvironmentClass()+(battle.mode===2?' arena-doubles':'')+'"><div class="battleScenery" aria-hidden="true"><span class="sceneryCloud cloudA"></span><span class="sceneryCloud cloudB"></span><span class="sceneryTree treeA"></span><span class="sceneryTree treeB"></span><span class="sceneryTree treeC"></span><span class="sceneDetail detailA"></span><span class="sceneDetail detailB"></span><span class="sceneStructure"></span></div><div class="combatSide enemies">'+their+'</div><div class="combatSide allies">'+ours+'</div>'+battleVisual()+moveOverlay+'</div>'
   +'<div class="combatAllyStatus" aria-label="Your active Critter health">'+ally+'</div>';
@@ -10889,7 +11021,9 @@ function renderBattle(message){
   normalizeMoves(actor);
   const allMoves=actor.moves.filter(id=>validMove(id));
   const noUsableMoves=!allMoves.some(id=>(actor.movePP[id]||0)>0);
-  if(mode==='battle'){
+  if(chargedMove('ally',i)){
+   actions='<div class="classicMenu"><button class="btn primary" id="releaseChargedMove">Release '+escapeHtml(validMove(chargedMove('ally',i).moveId)?.name||'charged move')+'</button></div>';
+  }else if(mode==='battle'){
    const moveButtons=allMoves.flatMap(id=>{
     const m=getMove(actor,id),remaining=actor.movePP[id]||0;
     const targetsForMove=m.target==='enemy'?targets:
@@ -10934,6 +11068,7 @@ function renderBattle(message){
  attachCombatNarrator();
  if(battle.phase!=='choose')return;
  const undo=$('undoBattleAction');if(undo)undo.onclick=()=>{battle.pending.pop();battle.acting=Math.max(0,battle.acting-1);battle.uiMenu='root';renderBattle('Previous action removed. Choose again.')};
+ const release=$('releaseChargedMove');if(release)release.onclick=()=>{const charge=chargedMove('ally',i);if(charge)queueBattleAction({kind:'move',moveId:charge.moveId,target:activeEnemies().includes(charge.target)?charge.target:activeEnemies()[0]})};
  const menuTo=(next)=>{battle.uiMenu=next;renderBattle()};
  if($('menuBattle'))$('menuBattle').onclick=()=>{
   const next=mode==='battle'?'root':'battle';
@@ -10979,12 +11114,13 @@ function queueBattleAction(action){
  if(!battle||battle.phase!=='choose')return;
  const actor=battle.allySlots[battle.acting];
  if(actor==null||!s.party[actor]||s.party[actor].hp<=0)return;
+ const charge=chargedMove('ally',actor);if(charge)action={kind:'move',moveId:charge.moveId,target:activeEnemies().includes(charge.target)?charge.target:activeEnemies()[0]};
  if(action.kind==='capture'&&!canFireBeam())return;
  if(action.kind==='move'){
   const pp=s.party[actor].movePP||{};
   const hasMoves=(s.party[actor].moves||[]).some(id=>(pp[id]||0)>0);
   const chosen=validMove(action.moveId);
-   if(!chosen||((pp[action.moveId]||0)<=0&&(action.moveId!=='opening-flick'||hasMoves)))return;
+   if(!chosen||(!charge&&(pp[action.moveId]||0)<=0&&(action.moveId!=='opening-flick'||hasMoves)))return;
    if(chosen.target==='enemy'&&!activeEnemies().includes(action.target))return;
    if(chosen.target==='ally'&&action.target!==actor&&!activeAllies().includes(action.target))return;
  }
@@ -11085,13 +11221,15 @@ function changeBattleStage(side,index,stat,delta,log){
  return actual;
 }
 function resetBattleStages(side,index){
+ if(battle?.charges?.[side])delete battle.charges[side][index];
  if(battle?.statStages?.[side])delete battle.statStages[side][index];
  if(battle?.volatileStatuses?.[side])delete battle.volatileStatuses[side][index];
  // A departed infatuation source cannot keep a target immobilized.
  for(const table of Object.values(battle?.volatileStatuses||{}))for(const v of Object.values(table))if(v.infatuation?.sourceSide===side&&v.infatuation.sourceIndex===index)delete v.infatuation;
 }
 function moveHitChance(move,side,actorIndex,targetSide,targetIndex){
- const raw=move?.accuracy;
+ const weather=effectiveBattleWeather();if(move?.weatherThunder&&weather==='rain')return 100;
+ const raw=move?.weatherThunder&&weather==='sun'?50:move?.accuracy;
  if(raw===null||move?.alwaysHit===true)return 100;
  // Friendly, self and field utility should not miss due to opposing evasion.
  if(move?.target!=='enemy'&&targetSide===side)return 100;
@@ -11140,7 +11278,7 @@ function statusImmune(p,key){
 }
 function canInflictStatus(target,key,side,index,actor){
  key=canonicalStatus(key);
- if(!target||target.hp<=0||statusImmune(target,key))return false;
+ if(!target||target.hp<=0||statusImmune(target,key)||(key==='freeze'&&effectiveBattleWeather()==='sun'))return false;
  if(Object.hasOwn(MAJOR_STATUS_NAMES,key))return !majorStatus(target);
  if(!Object.hasOwn(VOLATILE_STATUS_NAMES,key)||volatileState(side,index)[key])return false;
  if(key==='flinch')return !battle?.acted?.[side]?.[index];
@@ -11218,6 +11356,7 @@ function runMoveEffect(effect,side,actorIndex,targetSide,targetIndex,log){
  const name=target.name||target.type;
  const stats=battleStages(targetSide,targetIndex);
  switch(effect.id){
+  case 'weather':setBattleWeather(effect.name,5,log);return;
   case 'raise_stat':
   case 'lower_stat':{
    const sign=effect.id==='raise_stat'?1:-1;
@@ -11226,7 +11365,7 @@ function runMoveEffect(effect,side,actorIndex,targetSide,targetIndex,log){
   case 'ailment':
    inflictStatus(target,effect.name,targetSide,targetIndex,actor,side,actorIndex,log);return;
   case 'heal':{
-   const healed=Math.min(target.maxHp-target.hp,Math.max(1,Math.floor(target.maxHp*(effect.fraction||.25))));
+   const healed=Math.min(target.maxHp-target.hp,Math.max(1,Math.floor(target.maxHp*(effect.weatherHeal?weatherHealFraction():effect.fraction||.25))));
    target.hp+=Math.max(0,healed);log.push(name+' restored '+Math.max(0,healed)+' HP.');return;
   }
   case 'recoil':{
@@ -11246,7 +11385,7 @@ function runMoveEffect(effect,side,actorIndex,targetSide,targetIndex,log){
    const slots=side==='ally'?battle.allySlots:battle.enemySlots;
    const spare=getRoster(side).findIndex((p,i)=>p&&!isEgg(p)&&p.hp>0&&!slots.includes(i));
    const pos=slots.indexOf(actorIndex);
-   if(spare>=0&&pos>=0){resetBattleStages(side,actorIndex);resetBattleStages(side,spare);slots[pos]=spare;if(side==='ally')claimParticipant(spare);else registerEffortParticipants(spare,activeAllies());log.push((actor.name||actor.type)+' retreats to its team.');}
+   if(spare>=0&&pos>=0){resetBattleStages(side,actorIndex);resetBattleStages(side,spare);slots[pos]=spare;if(side==='ally')claimParticipant(spare);else registerEffortParticipants(spare,activeAllies());log.push((actor.name||actor.type)+' retreats to its team.');activateEntryWeather(side,spare,log);}
    return;
   }
   case 'guard':
@@ -11334,7 +11473,7 @@ function battleDamageModel(actor,target,move,side,actorIndex,targetSide,targetIn
   attack:combatStat(actor,physical?'attack':'specialAttack',version),defense:combatStat(target,physical?'defense':'specialDefense',version),
   offenseStage:battleStages(side,actorIndex)[offense]||0,defenseStage:battleStages(targetSide,targetIndex)[defense]||0,
   typeFactor:move.type==='Typeless'?1:mult(move.type,target),stab:sameTypeBonus(actor,move),criticalChance:abilityCriticalChance(actor),
-  other:activeModifier(side)*(1+focus)*terrain*ailmentAttack*ailmentDefense*(reduced?.5:1)*abilityDamageFactor(actor,target,move)};
+  other:activeModifier(side)*(1+focus)*terrain*ailmentAttack*ailmentDefense*(reduced?.5:1)*abilityDamageFactor(actor,target,move)*weatherDamageFactor(move)};
 }
 function performMove(actor,move,side,actorIndex,targetIndex,log){
  if(!battle||!actor||actor.hp<=0||!(side==='ally'?activeAllies():activeEnemies()).includes(actorIndex))return;
@@ -11344,9 +11483,10 @@ function performMove(actor,move,side,actorIndex,targetIndex,log){
   log.push((actor.name||actor.type)+' is recovering and cannot act.');return;
  }
  normalizeMoves(actor);
+ const charging=chargedMove(side,actorIndex);if(charging){move=validMove(charging.moveId)||move;targetIndex=charging.target;}
  const moveId=move.id;
  if(!actor.moves.includes(moveId)&&moveId!=='opening-flick')return;
- if(moveId!=='opening-flick'&&(actor.movePP[moveId]||0)<=0){
+ if(!charging&&moveId!=='opening-flick'&&(actor.movePP[moveId]||0)<=0){
   log.push((actor.name||actor.type)+' has no PP left for '+move.name+'.');return;
  }
  // Last Resort is a temporary desperation action, not a learned move.
@@ -11367,8 +11507,10 @@ function performMove(actor,move,side,actorIndex,targetIndex,log){
  if(!target||target.hp<=0)return;
  const name=actor.name||actor.type;
  // Conditions can disrupt a turn without consuming PP.
- if(statusPreventsMove(actor,move,side,actorIndex,log))return;
- if(fallback)log.push(name+' has no remaining PP and uses Last Resort!');else actor.movePP[moveId]--;
+ if(statusPreventsMove(actor,move,side,actorIndex,log)){if(charging)delete battle.charges[side][actorIndex];return;}
+ if(charging)delete battle.charges[side][actorIndex];
+ else if(fallback)log.push(name+' has no remaining PP and uses Last Resort!');else actor.movePP[moveId]--;
+ if(move.solarCharge&&!charging&&effectiveBattleWeather()!=='sun'){battle.charges[side][actorIndex]={moveId,target:targetIndex};log.push(name+' is gathering sunlight for '+move.name+'!');return;}
  log.push(name+' uses '+move.name+'.');
  // Store the final animated action only; the damage and turn system are unchanged.
  battle.lastVfx={name:move.name,type:move.type,side,actorIndex,targetSide,targetIndex,category:move.category,effect:move.effect?.id,missed:false};
@@ -11397,13 +11539,14 @@ function performMove(actor,move,side,actorIndex,targetIndex,log){
  }
  if(move.effect){
   // Recoil and recharge refer to the user. Field effects use the battlefield.
-  const selfEffect=['recoil','recharge','terrain','switch','team_buff','team_guard','reveal'].includes(move.effect.id)&&move.effect.id!=='reveal';
+  const selfEffect=['recoil','recharge','terrain','weather','switch','team_buff','team_guard','reveal'].includes(move.effect.id)&&move.effect.id!=='reveal';
   const effSide=selfEffect?side:targetSide,effIndex=selfEffect?actorIndex:targetIndex;
   if(target.hp>0||selfEffect)runMoveEffect(move.effect,side,actorIndex,effSide,effIndex,log);
  }
 }
 function endOfTeamTurn(log){
  if(!battle)return;
+ applyBattleWeather(log);
  for(const side of ['ally','enemy']){
   const roster=getRoster(side),slots=side==='ally'?battle.allySlots:battle.enemySlots;
   for(const i of slots){
@@ -11457,7 +11600,7 @@ function performPlayerAction(action,log){
   case 'switch':{
    const to=action.target;if(!s.party[to]||isEgg(s.party[to])||s.party[to].hp<=0||battle.allySlots.includes(to)){log.push('Switch cancelled — that Critter is unavailable.');return}
    const slot=battle.allySlots.indexOf(action.actor);
-   if(slot>=0){resetBattleStages('ally',action.actor);resetBattleStages('ally',to);battle.allySlots[slot]=to;claimParticipant(to);log.push(actor.type+' switched out for '+s.party[to].type+'.')}
+   if(slot>=0){resetBattleStages('ally',action.actor);resetBattleStages('ally',to);battle.allySlots[slot]=to;claimParticipant(to);activateEntryWeather('ally',to,log);log.push(actor.type+' switched out for '+s.party[to].type+'.')}
    return;
   }
   case 'potion':if(itemQty('Potion')&&actor.hp<actor.maxHp){s.inventory.Potion--;const healed=Math.min(potionHealingAmount(actor),actor.maxHp-actor.hp);actor.hp+=healed;log.push(actor.type+' recovered '+healed+' HP.')}return;
@@ -11497,19 +11640,19 @@ function performPlayerAction(action,log){
   case 'failedEscape':if(battle.kind==='wild')log.push('You failed to escape!');return;
  }
 }
-function refillEnemyTeam(){
+function refillEnemyTeam(log=[]){
  while(battle.enemySlots.length<battle.mode){
   // Include previously switched-out opponents; never insert a duplicate slot.
   const i=battle.enemies.findIndex((p,index)=>p?.hp>0&&!battle.enemySlots.includes(index));
   if(i<0)break;
-  resetBattleStages('enemy',i);battle.enemySlots.push(i);registerEffortParticipants(i,activeAllies());
+  resetBattleStages('enemy',i);battle.enemySlots.push(i);registerEffortParticipants(i,activeAllies());activateEntryWeather('enemy',i,log);
  }
 }
 function refillAllyTeam(log){
  battle.allySlots=battle.allySlots.filter(i=>s.party[i]?.hp>0);
  for(let i=0;i<s.party.length&&battle.allySlots.length<battle.mode;i++){
   if(!isEgg(s.party[i])&&s.party[i].hp>0&&!battle.allySlots.includes(i)){
-   resetBattleStages('ally',i);battle.allySlots.push(i);claimParticipant(i);log.push(s.party[i].type+' joins your active team.');
+   resetBattleStages('ally',i);battle.allySlots.push(i);claimParticipant(i);activateEntryWeather('ally',i,log);log.push(s.party[i].type+' joins your active team.');
   }
  }
 }
@@ -11570,6 +11713,7 @@ function trainerMoveScore(foe,move,enemyIndex,targetIndex,planned=[]){
  if(effect.id==='lower_stat')utility=stage>-STAGE_LIMIT?(battle.turn<=3?8:4)*tactics.setup:0;
  if(effect.id==='raise_stat')utility=stage<STAGE_LIMIT?(battle.turn<=3?9:4)*tactics.setup:0;
  if(effect.id==='team_buff')utility=activeEnemies().reduce((sum,i)=>sum+((battleStages('enemy',i)[effect.stat||'attack']||0)<STAGE_LIMIT?5:0),0)*tactics.setup;
+ if(effect.id==='weather')utility=battle.weather?.kind===effect.name?0:9*tactics.setup;
  if(effect.id==='terrain')utility=battle.terrain?.type===foe.type?0:8*tactics.setup;
  if(effect.id==='guard'||effect.id==='team_guard')utility=1; // Retain conservative guard scoring.
  if(effect.id==='switch')utility=0;
@@ -11653,6 +11797,7 @@ function trainerMoveScore(foe,move,enemyIndex,targetIndex,planned=[]){
 function chooseTrainerAction(enemyIndex,planned=[]){
  const foe=battle?.enemies[enemyIndex],allies=activeAllies();
  if(!foe||!allies.length)return null;
+ const charge=chargedMove('enemy',enemyIndex);if(charge)return {enemyIndex,move:validMove(charge.moveId),target:allies.includes(charge.target)?charge.target:allies[0]};
  normalizeMoves(foe);
  const legal=foe.moves.map(id=>getMove(foe,id)).filter(m=>(foe.movePP?.[m.id]||0)>0);
  if(!legal.length)return {enemyIndex,move:moveFallbacks[0],target:allies[0]};
@@ -11733,7 +11878,7 @@ async function resolveTeamTurn(){
  if(!battle.enemies.some(p=>p.hp>0)){await narrateCombatEvents(['Victory!'],null);if(battle===currentBattle)return endBattle(true,'Victory!',true);return}
  if(!s.party.some(p=>!isEgg(p)&&p.hp>0))return blackout();
  battle.enemySlots=battle.enemySlots.filter(i=>battle.enemies[i]?.hp>0);
- refillEnemyTeam();refillAllyTeam(log);
+ refillEnemyTeam(log);refillAllyTeam(log);
  battle.lastTurnLog=log.slice(-30);
  battle.turn++;battle.acted={ally:{},enemy:{}};battle.acting=0;battle.phase='choose';battle.uiMenu='root';
  save();
@@ -12065,13 +12210,14 @@ function shop(){
  const stones=EVOLUTION_STONE_TYPES.map(type=>[type+' Stone',220]);
  const training=Object.entries(TRAINING_ITEMS).map(([name,item])=>[name,item.price]);
  const remedies=Object.entries(STATUS_REMEDIES).map(([name,item])=>[name,item.price]);
- const goods=[...supplies,...remedies,...modules,...stones,...training,...growth];
+ const heldGoods=[[NATURE_STONE,500]];
+ const goods=[...supplies,...remedies,...modules,...stones,...training,...growth,...heldGoods];
  const section=(title,items)=>'<h3>'+title+'</h3><div class="options">'
   +items.map(([name,price])=>'<button class="btn" data-buy="'+escapeHtml(name)+'" '+(s.money<price?'disabled':'')+'>'
    +escapeHtml(name)+' — '+price+' ◇'+(name==='Bloom Berry'||EVOLUTION_STONES[name]||trainingItemDefinition(name)||statusRemedy(name)?' · Owned '+(s.inventory[name]||0):'')+(trainingItemDefinition(name)?' · '+escapeHtml(trainingItemDescription(name)):statusRemedy(name)?' · '+escapeHtml(statusRemedy(name).description):'')+'</button>').join('')+'</div>';
  open('Critter Shop','<p>Open 07:00–20:00 · Money: '+s.money+' ◇</p>'
   +beamShopHTML()+'<h3>Travel equipment</h3><p>Reusable saddle: ride a Water-type Critter from your active party across water.</p><button class="btn" id="buySaddle" '+(ownsSaddle()||s.money<SADDLE_PRICE?'disabled':'')+'>'+(ownsSaddle()?'Saddle · Owned':'Saddle — '+SADDLE_PRICE+' ◇')+'</button><h3>Critter Index watch designs</h3><p>Permanent cosmetic unlocks. Equip owned designs here or in Index Tools.</p>'+watchDesignCards(true)+section('Healing items',supplies)+section('Status remedies',remedies)+section('Index modules',modules)
-  +section('Growth items',growth)+section('Evolution stones',stones)+section('Training vitamins',training.filter(([name])=>TRAINING_ITEMS[name].delta>0))+section('Training tonics',training.filter(([name])=>TRAINING_ITEMS[name].delta<0))
+  +section('Growth items',growth)+section('Breeding held items',heldGoods)+section('Evolution stones',stones)+section('Training vitamins',training.filter(([name])=>TRAINING_ITEMS[name].delta>0))+section('Training tonics',training.filter(([name])=>TRAINING_ITEMS[name].delta<0))
   +'<p class="muted">Evolution stones are used from the Critter Index Party screen after the required level is reached. Each successful stone evolution consumes one stone. Modules are installed at a Critter Center.</p>');
  const saddle=$('buySaddle');if(saddle)saddle.onclick=()=>{if(shopIsOpen()&&purchaseSaddle()){save();indexNotice('Purchased Saddle. You can now ride a Water-type party Critter across water.');shop()}};
  const recharge=$('beamRecharge');if(recharge)recharge.onclick=()=>{if(rechargeBeam(s)){save();indexNotice('Capture Beam fully recharged.');shop()}};
@@ -12790,7 +12936,7 @@ function editorProtected(area,x,y,w,h){
   if(!playtestSession)return;
   if(battle||worldTransitionBusy||doorTransition||trainerApproachLocked()||narratorBlocking()||modal){if(!battle&&!modal)notifyWorld('Finish the current interaction before opening playtest tools.');return;}
   const p=playtestSession,options=(list,selected)=>list.map(([v,l])=>'<option value="'+escapeHtml(v)+'" '+(String(v)===String(selected)?'selected':'')+'>'+escapeHtml(l)+'</option>').join('');
-  const items=[...new Set(['Potion','PP Potion','Revive','Bloom Berry',SADDLE_NAME,...Object.keys(STATUS_REMEDIES),...Object.keys(EVOLUTION_STONES),...Object.keys(TRAINING_ITEMS)])];
+  const items=[...new Set(['Potion','PP Potion','Revive','Bloom Berry',SADDLE_NAME,...Object.keys(STATUS_REMEDIES),...Object.keys(EVOLUTION_STONES),...Object.keys(TRAINING_ITEMS),NATURE_STONE])];
   const party=s.party.map((q,i)=>[i,(i+1)+'. '+q.name+' · Lv '+q.level]).filter(([i])=>!isEgg(s.party[i]));
   const species=[...speciesRegistry.values()].filter(q=>q.speciesId).sort((a,b)=>a.name.localeCompare(b.name)).map(q=>[q.speciesId,q.name+' · '+q.types.join('/')]);
   open('Playtest tools — temporary',
