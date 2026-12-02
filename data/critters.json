@@ -8171,9 +8171,8 @@
     },
     {
       "speciesId": "cr-099-bitterbun",
-      "name": "Bitterbun",
+      "name": "Shroomini",
       "types": [
-        "Normal",
         "Venom"
       ],
       "role": "swift",
@@ -8201,11 +8200,11 @@
         },
         {
           "level": 1,
-          "moveId": "quick-nudge"
+          "moveId": "toxin-pin"
         },
         {
           "level": 12,
-          "moveId": "toxin-pin"
+          "moveId": "septic-sting"
         },
         {
           "level": 13,
@@ -8245,10 +8244,11 @@
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/pending-battle/shroomini-front.png",
+        "rearSpritePath": "assets/critters/pending-battle/shroomini-back.png"
       },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves. v36: Normal typing and matching moves (editable).",
+      "notes": "Approved standalone mushroom Critter replacing the unused Bitterbun slot; preserves stable and legacy IDs.",
       "legacySpeciesId": "cr-160-bitterbun",
       "genderRatio": {
         "malePercent": 50
@@ -13331,8 +13331,9 @@
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/early-grass/thistlehop-front.png",
+        "rearSpritePath": "assets/critters/early-grass/thistlehop-back.png"
       },
       "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
       "evolvesTo": {
@@ -13427,8 +13428,9 @@
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/early-grass/barkling-front.png",
+        "rearSpritePath": "assets/critters/early-grass/barkling-back.png"
       },
       "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
       "evolvesFrom": "cr-154-thistlehop",
