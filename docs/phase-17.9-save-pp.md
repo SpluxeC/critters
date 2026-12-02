@@ -1,0 +1,7 @@
+# Phase 17.9 — Stable move IDs and PP migration (v2.73)
+
+All 322 historical move IDs from Phase 17.1 survive in the current 325-entry combined registry (318 JSON moves and seven runtime weather moves). No species IDs, authored learnsets, move statistics, signature ownership, save key or save version changed.
+
+Normalization resolves current labels and four verified intermediate labels. Exact IDs take precedence. Remaining PP is transferred by canonical ID, clamped to the current maximum, and zero remains zero. If no exact key exists, competing valid aliases use the lower PP; absent/invalid PP retains the established default of full PP. Saved move data is not normalized against a partially loaded catalog. Phase 17.8's authoritative learnset and four-slot selection behavior is unchanged; replaced moves are not kept equipped. Newly equipped moves with no prior PP receive their normal maximum. Center refills remain intentional.
+
+Regression coverage: 322 historic IDs; 325 active IDs and unique labels; 211 species' learnset references; 1,688 species/level combinations (1, 5, 10, 20, 35, 50, 70, 100); legacy labels, zero PP, changed caps, malformed range, repeated JSON reload, explicit refill, exclusive signatures, egg handling, delayed catalog readiness and authored opponent slots. Isolated production-function checks passed. Full smoke suite, device/browser playthrough and deployment remain unverified in this session.
