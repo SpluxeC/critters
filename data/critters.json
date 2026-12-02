@@ -2093,6 +2093,10 @@
         {
           "level": 16,
           "moveId": "neuron-prism"
+        },
+        {
+          "level": 28,
+          "moveId": "stillpoint-wave"
         }
       ],
       "art": {
@@ -2148,6 +2152,10 @@
         {
           "level": 16,
           "moveId": "gloam-dart"
+        },
+        {
+          "level": 30,
+          "moveId": "half-light"
         }
       ],
       "art": {
@@ -2206,6 +2214,10 @@
         {
           "level": 16,
           "moveId": "gloam-dart"
+        },
+        {
+          "level": 30,
+          "moveId": "half-light"
         }
       ],
       "art": {
@@ -3885,6 +3897,10 @@
           "moveId": "starlit-idea"
         },
         {
+          "level": 28,
+          "moveId": "stillpoint-wave"
+        },
+        {
           "level": 36,
           "moveId": "dreamfield"
         },
@@ -4932,6 +4948,10 @@
         {
           "level": 27,
           "moveId": "steady-rhythm"
+        },
+        {
+          "level": 30,
+          "moveId": "restorative-chorus"
         },
         {
           "level": 36,
@@ -10858,6 +10878,10 @@
         {
           "level": 27,
           "moveId": "wide-swipe"
+        },
+        {
+          "level": 30,
+          "moveId": "restorative-chorus"
         },
         {
           "level": 36,
