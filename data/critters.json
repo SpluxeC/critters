@@ -7223,79 +7223,73 @@
     },
     {
       "speciesId": "cr-088-venomoss",
-      "name": "Venomoss",
+      "name": "Vilemane",
       "types": [
         "Venom"
       ],
-      "role": "defender",
+      "role": "support",
       "baseStats": {
-        "hp": 77,
-        "attack": 53,
-        "defense": 72,
-        "specialAttack": 38,
-        "specialDefense": 72,
-        "speed": 35
+        "hp": 82,
+        "attack": 60,
+        "defense": 78,
+        "specialAttack": 96,
+        "specialDefense": 92,
+        "speed": 62
       },
       "habitats": [
         {
           "areaId": "forest",
           "areaName": "Hidden Forest",
-          "minLevel": 7,
-          "maxLevel": 13,
-          "rarity": "common"
+          "minLevel": 18,
+          "maxLevel": 18,
+          "rarity": "uncommon"
         }
       ],
       "levelUp": [
         {
           "level": 1,
-          "moveId": "brace-up"
-        },
-        {
-          "level": 1,
           "moveId": "toxin-pin"
         },
         {
-          "level": 13,
-          "moveId": "noxious-screen"
+          "level": 4,
+          "moveId": "mire-spray"
         },
         {
-          "level": 16,
+          "level": 8,
+          "moveId": "bitter-focus"
+        },
+        {
+          "level": 13,
+          "moveId": "fang-drip"
+        },
+        {
+          "level": 20,
           "moveId": "venom-hiss"
         },
         {
-          "level": 22,
-          "moveId": "corrode-claw"
-        },
-        {
-          "level": 22,
-          "moveId": "sporegas"
-        },
-        {
-          "level": 36,
+          "level": 27,
           "moveId": "antidote-skin"
         },
         {
-          "level": 37,
+          "level": 36,
+          "moveId": "sporegas"
+        },
+        {
+          "level": 45,
           "moveId": "miasma-lance"
-        },
-        {
-          "level": 38,
-          "moveId": "acidfall"
-        },
-        {
-          "level": 44,
-          "moveId": "plague-bloom"
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/tufto/venom-front.png",
+        "rearSpritePath": "assets/critters/tufto/venom-back.png"
       },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
+      "notes": "Approved Tufto family: replaces draft Venomoss with stable Index and save ID. Stone evolution at level 18; distinct stat and move identity.",
       "legacySpeciesId": "cr-158-venomoss",
       "genderRatio": {
         "malePercent": 50
-      }
+      },
+      "evolvesFrom": "cr-127-aerobun"
     },
     {
       "speciesId": "cr-089-rotwhisk",
@@ -7988,26 +7982,25 @@
     },
     {
       "speciesId": "cr-097-etherfin",
-      "name": "Etherfin",
+      "name": "Bloommane",
       "types": [
-        "Ghost",
         "Grass"
       ],
-      "role": "defender",
+      "role": "support",
       "baseStats": {
-        "hp": 90,
-        "attack": 51,
-        "defense": 80,
-        "specialAttack": 56,
-        "specialDefense": 90,
-        "speed": 51
+        "hp": 95,
+        "attack": 62,
+        "defense": 86,
+        "specialAttack": 78,
+        "specialDefense": 94,
+        "speed": 55
       },
       "habitats": [
         {
           "areaId": "forest",
           "areaName": "Hidden Forest",
-          "minLevel": 7,
-          "maxLevel": 13,
+          "minLevel": 18,
+          "maxLevel": 18,
           "rarity": "uncommon"
         },
         {
@@ -8028,58 +8021,48 @@
       "levelUp": [
         {
           "level": 1,
-          "moveId": "measured-blow"
-        },
-        {
-          "level": 1,
-          "moveId": "specter-tap"
-        },
-        {
-          "level": 12,
           "moveId": "leaf-nudge"
         },
         {
+          "level": 4,
+          "moveId": "pollen-stitch"
+        },
+        {
+          "level": 8,
+          "moveId": "green-vigor"
+        },
+        {
           "level": 13,
-          "moveId": "graveglass-ward"
+          "moveId": "briar-swipe"
         },
         {
-          "level": 22,
-          "moveId": "veil-ripper"
-        },
-        {
-          "level": 22,
-          "moveId": "moonlit-echo"
-        },
-        {
-          "level": 22,
-          "moveId": "thornpath"
+          "level": 20,
+          "moveId": "clover-gust"
         },
         {
           "level": 27,
-          "moveId": "verdant-field"
+          "moveId": "bark-shelter"
         },
         {
           "level": 36,
-          "moveId": "afterimage-waltz"
-        },
-        {
-          "level": 42,
           "moveId": "sunpetal"
         },
         {
           "level": 45,
-          "moveId": "grim-reprise"
+          "moveId": "canopy-ray"
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/tufto/grass-front.png",
+        "rearSpritePath": "assets/critters/tufto/grass-back.png"
       },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
+      "notes": "Approved Tufto family: replaces draft Etherfin with stable Index and save ID. Stone evolution at level 18; distinct stat and move identity.",
       "legacySpeciesId": "cr-148-etherfin",
       "genderRatio": {
         "malePercent": 50
-      }
+      },
+      "evolvesFrom": "cr-127-aerobun"
     },
     {
       "speciesId": "cr-098-echomind",
@@ -8256,83 +8239,73 @@
     },
     {
       "speciesId": "cr-100-visifin",
-      "name": "Visifin",
+      "name": "Mindmane",
       "types": [
         "Psychic"
       ],
-      "role": "balanced",
+      "role": "support",
       "baseStats": {
-        "hp": 88,
-        "attack": 71,
-        "defense": 66,
-        "specialAttack": 92,
-        "specialDefense": 83,
-        "speed": 76
+        "hp": 68,
+        "attack": 45,
+        "defense": 62,
+        "specialAttack": 115,
+        "specialDefense": 110,
+        "speed": 70
       },
       "habitats": [
         {
           "areaId": "forest",
           "areaName": "Hidden Forest",
-          "minLevel": 7,
-          "maxLevel": 13,
+          "minLevel": 18,
+          "maxLevel": 18,
           "rarity": "rare"
         }
       ],
       "levelUp": [
         {
           "level": 1,
-          "moveId": "measured-blow"
-        },
-        {
-          "level": 1,
           "moveId": "mind-tap"
         },
         {
-          "level": 6,
-          "moveId": "steady-breath"
-        },
-        {
-          "level": 8,
+          "level": 4,
           "moveId": "thought-needle"
         },
         {
-          "level": 13,
-          "moveId": "blurred-senses"
+          "level": 8,
+          "moveId": "calm-center"
         },
         {
-          "level": 16,
+          "level": 13,
+          "moveId": "psyche-push"
+        },
+        {
+          "level": 20,
           "moveId": "neuron-prism"
         },
         {
-          "level": 19,
-          "moveId": "confound"
-        },
-        {
-          "level": 22,
-          "moveId": "willbreaker"
-        },
-        {
           "level": 27,
-          "moveId": "astral-line"
-        },
-        {
-          "level": 36,
           "moveId": "thoughtwall"
         },
         {
+          "level": 36,
+          "moveId": "astral-line"
+        },
+        {
           "level": 45,
-          "moveId": "cerebral-crash"
+          "moveId": "starlit-idea"
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/tufto/psychic-front.png",
+        "rearSpritePath": "assets/critters/tufto/psychic-back.png"
       },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
+      "notes": "Approved Tufto family: replaces draft Visifin with stable Index and save ID. Stone evolution at level 18; distinct stat and move identity.",
       "legacySpeciesId": "cr-176-visifin",
       "genderRatio": {
         "malePercent": 50
-      }
+      },
+      "evolvesFrom": "cr-127-aerobun"
     },
     {
       "speciesId": "cr-101-eonolith",
@@ -8811,79 +8784,73 @@
     },
     {
       "speciesId": "cr-106-flametip",
-      "name": "Flametip",
+      "name": "Embermane",
       "types": [
         "Fire"
       ],
-      "role": "swift",
+      "role": "attacker",
       "baseStats": {
-        "hp": 58,
-        "attack": 65,
-        "defense": 38,
-        "specialAttack": 65,
-        "specialDefense": 47,
-        "speed": 79
+        "hp": 75,
+        "attack": 92,
+        "defense": 60,
+        "specialAttack": 105,
+        "specialDefense": 60,
+        "speed": 78
       },
       "habitats": [
         {
           "areaId": "route3",
           "areaName": "Route 3 — Mountain Foothills",
-          "minLevel": 10,
-          "maxLevel": 17,
-          "rarity": "common"
+          "minLevel": 18,
+          "maxLevel": 18,
+          "rarity": "uncommon"
         }
       ],
       "levelUp": [
         {
           "level": 1,
-          "moveId": "brace-up"
-        },
-        {
-          "level": 1,
           "moveId": "cinder-tap"
         },
         {
-          "level": 13,
-          "moveId": "ash-veil"
+          "level": 4,
+          "moveId": "embercoil"
         },
         {
-          "level": 13,
+          "level": 8,
           "moveId": "kindle-heart"
         },
         {
-          "level": 20,
+          "level": 13,
           "moveId": "furnace-claw"
         },
         {
-          "level": 25,
-          "moveId": "scorch-lunge"
-        },
-        {
-          "level": 27,
+          "level": 20,
           "moveId": "blazeline"
         },
         {
-          "level": 36,
+          "level": 27,
           "moveId": "coalguard"
         },
         {
-          "level": 38,
-          "moveId": "volcanic-rend"
+          "level": 36,
+          "moveId": "magma-whorl"
         },
         {
-          "level": 44,
-          "moveId": "sunforge-surge"
+          "level": 45,
+          "moveId": "flare-torrent"
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/tufto/fire-front.png",
+        "rearSpritePath": "assets/critters/tufto/fire-back.png"
       },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
+      "notes": "Approved Tufto family: replaces draft Flametip with stable Index and save ID. Stone evolution at level 18; distinct stat and move identity.",
       "legacySpeciesId": "cr-050-flametip",
       "genderRatio": {
         "malePercent": 50
-      }
+      },
+      "evolvesFrom": "cr-127-aerobun"
     },
     {
       "speciesId": "cr-107-sparkmoth",
@@ -8963,94 +8930,87 @@
     },
     {
       "speciesId": "cr-108-marblisk",
-      "name": "Marblisk",
+      "name": "Cragmane",
       "types": [
-        "Steel",
         "Rock"
       ],
-      "role": "attacker",
+      "role": "defender",
       "baseStats": {
-        "hp": 69,
-        "attack": 99,
-        "defense": 74,
-        "specialAttack": 30,
-        "specialDefense": 49,
-        "speed": 41
+        "hp": 94,
+        "attack": 90,
+        "defense": 125,
+        "specialAttack": 45,
+        "specialDefense": 76,
+        "speed": 40
       },
       "habitats": [
         {
           "areaId": "route3",
           "areaName": "Route 3 — Mountain Foothills",
-          "minLevel": 10,
-          "maxLevel": 17,
-          "rarity": "common"
+          "minLevel": 18,
+          "maxLevel": 18,
+          "rarity": "uncommon"
         },
         {
           "areaId": "volcanicRoute",
           "areaName": "Route 8 · Volcanic Trail",
           "minLevel": 28,
           "maxLevel": 35,
-          "rarity": "common"
+          "rarity": "uncommon"
         },
         {
           "areaId": "victoryRoad",
           "areaName": "Ascension Pass",
           "minLevel": 44,
           "maxLevel": 52,
-          "rarity": "common"
+          "rarity": "uncommon"
         }
       ],
       "levelUp": [
         {
           "level": 1,
-          "moveId": "brace-up"
+          "moveId": "pebble-knock"
         },
         {
-          "level": 1,
-          "moveId": "tin-tap"
+          "level": 4,
+          "moveId": "quartz-ray"
         },
         {
-          "level": 9,
-          "moveId": "shardbeam"
+          "level": 8,
+          "moveId": "stone-resolve"
         },
         {
           "level": 13,
-          "moveId": "steel-iron-guard"
+          "moveId": "crag-tackle"
+        },
+        {
+          "level": 20,
+          "moveId": "shardbeam"
         },
         {
           "level": 27,
-          "moveId": "mirror-shield"
-        },
-        {
-          "level": 30,
-          "moveId": "obsidian-edge"
-        },
-        {
-          "level": 30,
-          "moveId": "magnet-arc"
+          "moveId": "bedrock-brace"
         },
         {
           "level": 36,
-          "moveId": "bedrock-brace"
+          "moveId": "obsidian-edge"
         },
         {
           "level": 45,
           "moveId": "boulderfall"
-        },
-        {
-          "level": 52,
-          "moveId": "titan-pulse"
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/tufto/rock-front.png",
+        "rearSpritePath": "assets/critters/tufto/rock-back.png"
       },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves. v36: Steel typing and matching moves (editable).",
+      "notes": "Approved Tufto family: replaces draft Marblisk with stable Index and save ID. Stone evolution at level 18; distinct stat and move identity.",
       "legacySpeciesId": "cr-062-marblisk",
       "genderRatio": {
         "malePercent": 50
-      }
+      },
+      "evolvesFrom": "cr-127-aerobun"
     },
     {
       "speciesId": "cr-109-cliffmole",
@@ -9244,48 +9204,43 @@
     },
     {
       "speciesId": "cr-111-gravelark",
-      "name": "Gravelark",
+      "name": "Dunemane",
       "types": [
-        "Ground",
-        "Rock"
+        "Ground"
       ],
       "role": "attacker",
       "baseStats": {
-        "hp": 73,
-        "attack": 98,
-        "defense": 67,
-        "specialAttack": 26,
-        "specialDefense": 48,
-        "speed": 48
+        "hp": 90,
+        "attack": 105,
+        "defense": 90,
+        "specialAttack": 45,
+        "specialDefense": 68,
+        "speed": 72
       },
       "habitats": [
         {
           "areaId": "route3",
           "areaName": "Route 3 — Mountain Foothills",
-          "minLevel": 10,
-          "maxLevel": 17,
-          "rarity": "common"
+          "minLevel": 18,
+          "maxLevel": 18,
+          "rarity": "uncommon"
         },
         {
           "areaId": "volcanicRoute",
           "areaName": "Route 8 · Volcanic Trail",
           "minLevel": 28,
           "maxLevel": 35,
-          "rarity": "common"
+          "rarity": "uncommon"
         },
         {
           "areaId": "victoryRoad",
           "areaName": "Ascension Pass",
           "minLevel": 44,
           "maxLevel": 52,
-          "rarity": "common"
+          "rarity": "uncommon"
         }
       ],
       "levelUp": [
-        {
-          "level": 1,
-          "moveId": "quickstep"
-        },
         {
           "level": 1,
           "moveId": "dust-kick"
@@ -9295,47 +9250,41 @@
           "moveId": "burrow-jab"
         },
         {
-          "level": 9,
-          "moveId": "shardbeam"
+          "level": 8,
+          "moveId": "sand-veil"
         },
         {
           "level": 13,
           "moveId": "clay-shot"
         },
         {
+          "level": 20,
+          "moveId": "quake-stomp"
+        },
+        {
           "level": 27,
-          "moveId": "dust-cloud"
-        },
-        {
-          "level": 30,
-          "moveId": "obsidian-edge"
-        },
-        {
-          "level": 30,
-          "moveId": "earthen-armor"
+          "moveId": "mud-snare"
         },
         {
           "level": 36,
-          "moveId": "gravel-snare"
+          "moveId": "silt-wave"
         },
         {
           "level": 45,
-          "moveId": "continental-split"
-        },
-        {
-          "level": 52,
-          "moveId": "landfall"
+          "moveId": "faultline"
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/tufto/ground-front.png",
+        "rearSpritePath": "assets/critters/tufto/ground-back.png"
       },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves. v36: Ground typing and matching moves (editable).",
+      "notes": "Approved Tufto family: replaces draft Gravelark with stable Index and save ID. Stone evolution at level 18; distinct stat and move identity.",
       "legacySpeciesId": "cr-067-gravelark",
       "genderRatio": {
         "malePercent": 50
-      }
+      },
+      "evolvesFrom": "cr-127-aerobun"
     },
     {
       "speciesId": "cr-112-chargill",
@@ -9500,87 +9449,80 @@
     },
     {
       "speciesId": "cr-114-wirewhisk",
-      "name": "Wirewhisk",
+      "name": "Ironmane",
       "types": [
-        "Electric",
         "Steel"
       ],
       "role": "defender",
       "baseStats": {
-        "hp": 73,
-        "attack": 39,
-        "defense": 70,
-        "specialAttack": 54,
-        "specialDefense": 72,
+        "hp": 75,
+        "attack": 98,
+        "defense": 120,
+        "specialAttack": 45,
+        "specialDefense": 82,
         "speed": 50
       },
       "habitats": [
         {
           "areaId": "route3",
           "areaName": "Route 3 — Mountain Foothills",
-          "minLevel": 10,
-          "maxLevel": 17,
-          "rarity": "common"
+          "minLevel": 18,
+          "maxLevel": 18,
+          "rarity": "uncommon"
         },
         {
           "areaId": "victoryRoad",
           "areaName": "Ascension Pass",
           "minLevel": 44,
           "maxLevel": 52,
-          "rarity": "common"
+          "rarity": "uncommon"
         }
       ],
       "levelUp": [
         {
           "level": 1,
-          "moveId": "quickstep"
-        },
-        {
-          "level": 1,
-          "moveId": "spark-nudge"
+          "moveId": "tin-tap"
         },
         {
           "level": 4,
           "moveId": "rivet-jab"
         },
         {
+          "level": 8,
+          "moveId": "steel-iron-guard"
+        },
+        {
           "level": 13,
           "moveId": "chrome-beam"
         },
         {
-          "level": 22,
-          "moveId": "plasma-needle"
-        },
-        {
-          "level": 22,
-          "moveId": "moonlit-echo"
+          "level": 20,
+          "moveId": "gear-grind"
         },
         {
           "level": 27,
-          "moveId": "alloy-rush"
+          "moveId": "mirror-shield"
         },
         {
           "level": 36,
-          "moveId": "coil-charge"
-        },
-        {
-          "level": 42,
           "moveId": "steel-hammer"
         },
         {
           "level": 45,
-          "moveId": "tempest-conduit"
+          "moveId": "silver-torrent"
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/tufto/steel-front.png",
+        "rearSpritePath": "assets/critters/tufto/steel-back.png"
       },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves. v36: Steel typing and matching moves (editable).",
+      "notes": "Approved Tufto family: replaces draft Wirewhisk with stable Index and save ID. Stone evolution at level 18; distinct stat and move identity.",
       "legacySpeciesId": "cr-083-wirewhisk",
       "genderRatio": {
         "malePercent": 50
-      }
+      },
+      "evolvesFrom": "cr-127-aerobun"
     },
     {
       "speciesId": "cr-115-plasmip",
@@ -10727,19 +10669,18 @@
     },
     {
       "speciesId": "cr-127-aerobun",
-      "name": "Aerobun",
+      "name": "Tufto",
       "types": [
-        "Normal",
-        "Flying"
+        "Normal"
       ],
-      "role": "defender",
+      "role": "balanced",
       "baseStats": {
-        "hp": 84,
-        "attack": 53,
-        "defense": 71,
-        "specialAttack": 31,
-        "specialDefense": 67,
-        "speed": 49
+        "hp": 50,
+        "attack": 45,
+        "defense": 40,
+        "specialAttack": 45,
+        "specialDefense": 40,
+        "speed": 60
       },
       "habitats": [
         {
@@ -10747,14 +10688,10 @@
           "areaName": "Route 3 — Mountain Foothills",
           "minLevel": 10,
           "maxLevel": 17,
-          "rarity": "common"
+          "rarity": "uncommon"
         }
       ],
       "levelUp": [
-        {
-          "level": 1,
-          "moveId": "opening-flick"
-        },
         {
           "level": 1,
           "moveId": "quick-nudge"
@@ -10764,51 +10701,121 @@
           "moveId": "tail-flick"
         },
         {
-          "level": 12,
-          "moveId": "feather-jab"
+          "level": 8,
+          "moveId": "calm-posture"
         },
         {
           "level": 13,
           "moveId": "paw-tap"
         },
         {
-          "level": 22,
-          "moveId": "cloudpiercer"
+          "level": 20,
+          "moveId": "echo-bark"
         },
         {
           "level": 27,
           "moveId": "steady-rhythm"
         },
         {
-          "level": 30,
+          "level": 36,
           "moveId": "heavy-tackle"
         },
         {
-          "level": 36,
-          "moveId": "updraft-poise"
-        },
-        {
-          "level": 38,
-          "moveId": "stormtalon"
-        },
-        {
           "level": 45,
-          "moveId": "horizon-break"
-        },
-        {
-          "level": 52,
-          "moveId": "final-flourish"
+          "moveId": "rushing-steps"
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/tufto/normal-front.png",
+        "rearSpritePath": "assets/critters/tufto/normal-back.png"
       },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves. v36: Normal typing and matching moves (editable).",
+      "notes": "Approved Tufto family: replaces draft Aerobun with stable Index and save ID. Normal branching base; all ordinary forms use matching stones.",
       "legacySpeciesId": "cr-113-aerobun",
       "genderRatio": {
         "malePercent": 50
-      }
+      },
+      "evolutionBranches": [
+        {
+          "speciesId": "cr-106-flametip",
+          "minLevel": 18,
+          "stone": "Fire Stone"
+        },
+        {
+          "speciesId": "cr-156-tidewhisk",
+          "minLevel": 18,
+          "stone": "Water Stone"
+        },
+        {
+          "speciesId": "cr-150-buzzmink",
+          "minLevel": 18,
+          "stone": "Electric Stone"
+        },
+        {
+          "speciesId": "cr-097-etherfin",
+          "minLevel": 18,
+          "stone": "Grass Stone"
+        },
+        {
+          "speciesId": "cr-192-geliduck",
+          "minLevel": 18,
+          "stone": "Ice Stone"
+        },
+        {
+          "speciesId": "cr-114-wirewhisk",
+          "minLevel": 18,
+          "stone": "Steel Stone"
+        },
+        {
+          "speciesId": "cr-143-boxibun",
+          "minLevel": 18,
+          "stone": "Fighting Stone"
+        },
+        {
+          "speciesId": "cr-111-gravelark",
+          "minLevel": 18,
+          "stone": "Ground Stone"
+        },
+        {
+          "speciesId": "cr-108-marblisk",
+          "minLevel": 18,
+          "stone": "Rock Stone"
+        },
+        {
+          "speciesId": "cr-147-clouduck",
+          "minLevel": 18,
+          "stone": "Flying Stone"
+        },
+        {
+          "speciesId": "cr-100-visifin",
+          "minLevel": 18,
+          "stone": "Psychic Stone"
+        },
+        {
+          "speciesId": "cr-176-spooklet",
+          "minLevel": 18,
+          "stone": "Ghost Stone"
+        },
+        {
+          "speciesId": "cr-151-midnibug",
+          "minLevel": 18,
+          "stone": "Shadow Stone"
+        },
+        {
+          "speciesId": "cr-088-venomoss",
+          "minLevel": 18,
+          "stone": "Venom Stone"
+        },
+        {
+          "speciesId": "cr-152-roundpaw",
+          "minLevel": 45,
+          "condition": {
+            "kind": "badge",
+            "minimum": 8
+          },
+          "manualOnly": true
+        }
+      ]
     },
     {
       "speciesId": "cr-128-wispkin",
@@ -12225,90 +12232,80 @@
     },
     {
       "speciesId": "cr-143-boxibun",
-      "name": "Boxibun",
+      "name": "Brawlmane",
       "types": [
         "Fighting"
       ],
-      "role": "swift",
+      "role": "attacker",
       "baseStats": {
-        "hp": 56,
-        "attack": 79,
-        "defense": 48,
+        "hp": 75,
+        "attack": 120,
+        "defense": 75,
         "specialAttack": 45,
-        "specialDefense": 43,
-        "speed": 79
+        "specialDefense": 65,
+        "speed": 90
       },
       "habitats": [
         {
           "areaId": "route3",
           "areaName": "Route 3 — Mountain Foothills",
-          "minLevel": 10,
-          "maxLevel": 17,
-          "rarity": "common"
+          "minLevel": 18,
+          "maxLevel": 18,
+          "rarity": "uncommon"
         },
         {
           "areaId": "canyonRoute",
           "areaName": "Route 7 · Canyon Pass",
           "minLevel": 24,
           "maxLevel": 31,
-          "rarity": "common"
+          "rarity": "uncommon"
         }
       ],
       "levelUp": [
         {
           "level": 1,
-          "moveId": "brace-up"
-        },
-        {
-          "level": 1,
           "moveId": "training-jab"
         },
         {
-          "level": 13,
-          "moveId": "iron-guard"
+          "level": 4,
+          "moveId": "spirit-thrust"
         },
         {
-          "level": 13,
+          "level": 8,
           "moveId": "battle-breath"
         },
         {
           "level": 13,
-          "moveId": "spirit-thrust"
-        },
-        {
-          "level": 16,
-          "moveId": "roundhouse-sweep"
-        },
-        {
-          "level": 20,
           "moveId": "breaker-kick"
         },
         {
-          "level": 27,
+          "level": 20,
           "moveId": "force-palm"
         },
         {
+          "level": 27,
+          "moveId": "iron-guard"
+        },
+        {
           "level": 36,
-          "moveId": "second-wind"
+          "moveId": "comet-uppercut"
         },
         {
-          "level": 38,
+          "level": 45,
           "moveId": "final-roundhouse"
-        },
-        {
-          "level": 44,
-          "moveId": "victory-burst"
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/tufto/fighting-front.png",
+        "rearSpritePath": "assets/critters/tufto/fighting-back.png"
       },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
+      "notes": "Approved Tufto family: replaces draft Boxibun with stable Index and save ID. Stone evolution at level 18; distinct stat and move identity.",
       "legacySpeciesId": "cr-190-boxibun",
       "genderRatio": {
         "malePercent": 50
-      }
+      },
+      "evolvesFrom": "cr-127-aerobun"
     },
     {
       "speciesId": "cr-144-gemhorn",
@@ -12582,26 +12579,25 @@
     },
     {
       "speciesId": "cr-147-clouduck",
-      "name": "Clouduck",
+      "name": "Cloudmane",
       "types": [
-        "Flying",
-        "Rock"
+        "Flying"
       ],
-      "role": "support",
+      "role": "swift",
       "baseStats": {
-        "hp": 83,
-        "attack": 46,
-        "defense": 74,
-        "specialAttack": 60,
-        "specialDefense": 77,
-        "speed": 73
+        "hp": 68,
+        "attack": 70,
+        "defense": 62,
+        "specialAttack": 95,
+        "specialDefense": 65,
+        "speed": 110
       },
       "habitats": [
         {
           "areaId": "route3",
           "areaName": "Route 3 — Mountain Foothills",
-          "minLevel": 10,
-          "maxLevel": 17,
+          "minLevel": 18,
+          "maxLevel": 18,
           "rarity": "uncommon"
         },
         {
@@ -12629,58 +12625,48 @@
       "levelUp": [
         {
           "level": 1,
-          "moveId": "opening-flick"
-        },
-        {
-          "level": 1,
           "moveId": "feather-jab"
         },
         {
-          "level": 12,
-          "moveId": "pebble-knock"
+          "level": 4,
+          "moveId": "gale-whisper"
         },
         {
-          "level": 13,
+          "level": 8,
           "moveId": "updraft-poise"
         },
         {
+          "level": 13,
+          "moveId": "wingline-cut"
+        },
+        {
+          "level": 20,
+          "moveId": "zephyr-needle"
+        },
+        {
           "level": 27,
-          "moveId": "grit-cloud"
-        },
-        {
-          "level": 30,
-          "moveId": "raptor-dive"
-        },
-        {
-          "level": 30,
-          "moveId": "cyclone-sweep"
-        },
-        {
-          "level": 30,
-          "moveId": "crystal-fault"
+          "moveId": "tailwind-shroud"
         },
         {
           "level": 36,
-          "moveId": "airlock-gust"
-        },
-        {
-          "level": 42,
-          "moveId": "obsidian-edge"
+          "moveId": "cloudpiercer"
         },
         {
           "level": 45,
-          "moveId": "horizon-break"
+          "moveId": "cyclone-sweep"
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/tufto/flying-front.png",
+        "rearSpritePath": "assets/critters/tufto/flying-back.png"
       },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
+      "notes": "Approved Tufto family: replaces draft Clouduck with stable Index and save ID. Stone evolution at level 18; distinct stat and move identity.",
       "legacySpeciesId": "cr-109-clouduck",
       "genderRatio": {
         "malePercent": 50
-      }
+      },
+      "evolvesFrom": "cr-127-aerobun"
     },
     {
       "speciesId": "cr-148-sootsprite",
@@ -12881,101 +12867,95 @@
     },
     {
       "speciesId": "cr-150-buzzmink",
-      "name": "Buzzmink",
+      "name": "Boltmane",
       "types": [
         "Electric"
       ],
       "role": "swift",
       "baseStats": {
-        "hp": 68,
-        "attack": 88,
-        "defense": 59,
-        "specialAttack": 79,
-        "specialDefense": 62,
-        "speed": 115
+        "hp": 65,
+        "attack": 84,
+        "defense": 55,
+        "specialAttack": 75,
+        "specialDefense": 55,
+        "speed": 136
       },
       "habitats": [
         {
           "areaId": "route3",
           "areaName": "Route 3 — Mountain Foothills",
-          "minLevel": 10,
-          "maxLevel": 17,
+          "minLevel": 18,
+          "maxLevel": 18,
           "rarity": "rare"
         }
       ],
       "levelUp": [
         {
           "level": 1,
-          "moveId": "measured-blow"
-        },
-        {
-          "level": 1,
           "moveId": "spark-nudge"
         },
         {
-          "level": 13,
-          "moveId": "static-blur"
+          "level": 4,
+          "moveId": "circuit-flicker"
         },
         {
-          "level": 20,
+          "level": 8,
+          "moveId": "coil-charge"
+        },
+        {
+          "level": 13,
           "moveId": "arc-talon"
         },
         {
-          "level": 27,
+          "level": 20,
           "moveId": "voltstream"
         },
         {
-          "level": 28,
-          "moveId": "plasma-needle"
-        },
-        {
-          "level": 34,
-          "moveId": "thunderhook"
-        },
-        {
-          "level": 36,
+          "level": 27,
           "moveId": "grounding-field"
         },
         {
-          "level": 38,
-          "moveId": "overcurrent"
+          "level": 36,
+          "moveId": "thunderhook"
         },
         {
-          "level": 44,
-          "moveId": "tempest-conduit"
+          "level": 45,
+          "moveId": "overcurrent"
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/tufto/electric-front.png",
+        "rearSpritePath": "assets/critters/tufto/electric-back.png"
       },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
+      "notes": "Approved Tufto family: replaces draft Buzzmink with stable Index and save ID. Stone evolution at level 18; distinct stat and move identity.",
       "legacySpeciesId": "cr-080-buzzmink",
       "genderRatio": {
         "malePercent": 50
-      }
+      },
+      "evolvesFrom": "cr-127-aerobun"
     },
     {
       "speciesId": "cr-151-midnibug",
-      "name": "Midnibug",
+      "name": "Duskmane",
       "types": [
         "Shadow"
       ],
-      "role": "defender",
+      "role": "attacker",
       "baseStats": {
-        "hp": 99,
-        "attack": 74,
-        "defense": 91,
-        "specialAttack": 63,
-        "specialDefense": 94,
-        "speed": 55
+        "hp": 76,
+        "attack": 105,
+        "defense": 64,
+        "specialAttack": 64,
+        "specialDefense": 66,
+        "speed": 95
       },
       "habitats": [
         {
           "areaId": "route3",
           "areaName": "Route 3 — Mountain Foothills",
-          "minLevel": 10,
-          "maxLevel": 17,
+          "minLevel": 18,
+          "maxLevel": 18,
           "rarity": "rare"
         },
         {
@@ -12989,142 +12969,112 @@
       "levelUp": [
         {
           "level": 1,
-          "moveId": "measured-blow"
-        },
-        {
-          "level": 1,
           "moveId": "shade-scratch"
         },
         {
-          "level": 13,
-          "moveId": "blindfold-mist"
+          "level": 4,
+          "moveId": "dusk-thread"
+        },
+        {
+          "level": 8,
+          "moveId": "quiet-resolve"
         },
         {
           "level": 13,
           "moveId": "umbral-talon"
         },
         {
-          "level": 22,
-          "moveId": "eclipse-slice"
-        },
-        {
-          "level": 22,
-          "moveId": "blackglass-beam"
-        },
-        {
-          "level": 34,
-          "moveId": "nocturne-rend"
-        },
-        {
-          "level": 36,
-          "moveId": "nightmantle"
-        },
-        {
-          "level": 38,
-          "moveId": "abyssal-hook"
-        },
-        {
-          "level": 44,
-          "moveId": "midnight-bloom"
-        }
-      ],
-      "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
-      },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
-      "legacySpeciesId": "cr-128-midnibug",
-      "genderRatio": {
-        "malePercent": 50
-      }
-    },
-    {
-      "speciesId": "cr-152-roundpaw",
-      "name": "Roundpaw",
-      "types": [
-        "Normal",
-        "Fighting"
-      ],
-      "role": "attacker",
-      "baseStats": {
-        "hp": 91,
-        "attack": 140,
-        "defense": 71,
-        "specialAttack": 42,
-        "specialDefense": 61,
-        "speed": 76
-      },
-      "habitats": [
-        {
-          "areaId": "route3",
-          "areaName": "Route 3 — Mountain Foothills",
-          "minLevel": 10,
-          "maxLevel": 17,
-          "rarity": "rare"
-        },
-        {
-          "areaId": "canyonRoute",
-          "areaName": "Route 7 · Canyon Pass",
-          "minLevel": 26,
-          "maxLevel": 31,
-          "rarity": "rare"
-        }
-      ],
-      "levelUp": [
-        {
-          "level": 1,
-          "moveId": "measured-blow"
-        },
-        {
-          "level": 1,
-          "moveId": "quick-nudge"
-        },
-        {
-          "level": 9,
-          "moveId": "force-palm"
-        },
-        {
-          "level": 13,
-          "moveId": "calm-posture"
-        },
-        {
           "level": 20,
-          "moveId": "sidestep"
+          "moveId": "gloam-dart"
         },
         {
           "level": 27,
-          "moveId": "wide-swipe"
-        },
-        {
-          "level": 30,
-          "moveId": "comet-uppercut"
-        },
-        {
-          "level": 30,
-          "moveId": "restorative-chorus"
+          "moveId": "nightmantle"
         },
         {
           "level": 36,
-          "moveId": "feint-stare"
+          "moveId": "nocturne-rend"
         },
         {
           "level": 45,
-          "moveId": "final-roundhouse"
-        },
-        {
-          "level": 52,
-          "moveId": "final-flourish"
+          "moveId": "abyssal-hook"
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/tufto/shadow-front.png",
+        "rearSpritePath": "assets/critters/tufto/shadow-back.png"
       },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves. v36: Normal typing and matching moves (editable).",
-      "legacySpeciesId": "cr-192-roundpaw",
+      "notes": "Approved Tufto family: replaces draft Midnibug with stable Index and save ID. Stone evolution at level 18; distinct stat and move identity.",
+      "legacySpeciesId": "cr-128-midnibug",
       "genderRatio": {
         "malePercent": 50
-      }
+      },
+      "evolvesFrom": "cr-127-aerobun"
+    },
+    {
+      "speciesId": "cr-152-roundpaw",
+      "name": "Crownmane",
+      "types": [
+        "Beast"
+      ],
+      "role": "attacker",
+      "baseStats": {
+        "hp": 110,
+        "attack": 150,
+        "defense": 110,
+        "specialAttack": 65,
+        "specialDefense": 95,
+        "speed": 70
+      },
+      "habitats": [],
+      "levelUp": [
+        {
+          "level": 1,
+          "moveId": "paw-swat"
+        },
+        {
+          "level": 4,
+          "moveId": "howl-burst"
+        },
+        {
+          "level": 8,
+          "moveId": "pack-resolve"
+        },
+        {
+          "level": 13,
+          "moveId": "rending-pounce"
+        },
+        {
+          "level": 20,
+          "moveId": "primal-yowl"
+        },
+        {
+          "level": 27,
+          "moveId": "hideguard"
+        },
+        {
+          "level": 36,
+          "moveId": "feral-tusk"
+        },
+        {
+          "level": 45,
+          "moveId": "alpha-maul"
+        }
+      ],
+      "art": {
+        "status": "ready",
+        "spritePath": "assets/critters/tufto/beast-front.png",
+        "rearSpritePath": "assets/critters/tufto/beast-back.png"
+      },
+      "notes": "Approved Tufto family: replaces draft Roundpaw with stable Index and save ID. Legendary branch requires level 45 and eight badges; no wild spawn.",
+      "legacySpeciesId": "cr-192-roundpaw",
+      "genderRatio": {
+        "malePercent": null
+      },
+      "evolvesFrom": "cr-127-aerobun",
+      "catalogOnly": true,
+      "rarity": "legendary"
     },
     {
       "speciesId": "cr-153-feralune",
@@ -13441,79 +13391,73 @@
     },
     {
       "speciesId": "cr-156-tidewhisk",
-      "name": "Tidewhisk",
+      "name": "Tidemane",
       "types": [
         "Water"
       ],
-      "role": "swift",
+      "role": "balanced",
       "baseStats": {
-        "hp": 67,
-        "attack": 63,
-        "defense": 43,
-        "specialAttack": 53,
-        "specialDefense": 42,
-        "speed": 79
+        "hp": 78,
+        "attack": 72,
+        "defense": 65,
+        "specialAttack": 98,
+        "specialDefense": 94,
+        "speed": 63
       },
       "habitats": [
         {
           "areaId": "garden",
           "areaName": "Garden Town Outskirts",
-          "minLevel": 12,
+          "minLevel": 18,
           "maxLevel": 19,
-          "rarity": "common"
+          "rarity": "uncommon"
         }
       ],
       "levelUp": [
         {
           "level": 1,
-          "moveId": "brace-up"
-        },
-        {
-          "level": 1,
           "moveId": "ripple-jab"
         },
         {
-          "level": 13,
-          "moveId": "riverstep"
-        },
-        {
-          "level": 13,
+          "level": 4,
           "moveId": "brook-dart"
         },
         {
-          "level": 20,
+          "level": 8,
+          "moveId": "tidal-calm"
+        },
+        {
+          "level": 13,
           "moveId": "current-lash"
         },
         {
-          "level": 27,
+          "level": 20,
           "moveId": "foam-burst"
         },
         {
-          "level": 28,
-          "moveId": "rainneedle"
+          "level": 27,
+          "moveId": "reef-shell"
         },
         {
           "level": 36,
-          "moveId": "mist-curtain"
+          "moveId": "rainneedle"
         },
         {
-          "level": 38,
-          "moveId": "abyss-break"
-        },
-        {
-          "level": 44,
-          "moveId": "moonwell-deluge"
+          "level": 45,
+          "moveId": "tidewell"
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/tufto/water-front.png",
+        "rearSpritePath": "assets/critters/tufto/water-back.png"
       },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
+      "notes": "Approved Tufto family: replaces draft Tidewhisk with stable Index and save ID. Stone evolution at level 18; distinct stat and move identity.",
       "legacySpeciesId": "cr-030-tidewhisk",
       "genderRatio": {
         "malePercent": 50
-      }
+      },
+      "evolvesFrom": "cr-127-aerobun"
     },
     {
       "speciesId": "cr-157-splashowl",
@@ -15243,24 +15187,24 @@
     },
     {
       "speciesId": "cr-176-spooklet",
-      "name": "Spooklet",
+      "name": "Wraithmane",
       "types": [
         "Ghost"
       ],
       "role": "support",
       "baseStats": {
-        "hp": 107,
-        "attack": 61,
-        "defense": 82,
-        "specialAttack": 69,
-        "specialDefense": 92,
-        "speed": 71
+        "hp": 80,
+        "attack": 55,
+        "defense": 70,
+        "specialAttack": 108,
+        "specialDefense": 97,
+        "speed": 60
       },
       "habitats": [
         {
           "areaId": "garden",
           "areaName": "Garden Town Outskirts",
-          "minLevel": 12,
+          "minLevel": 18,
           "maxLevel": 19,
           "rarity": "rare"
         }
@@ -15268,58 +15212,48 @@
       "levelUp": [
         {
           "level": 1,
-          "moveId": "measured-blow"
-        },
-        {
-          "level": 1,
           "moveId": "specter-tap"
         },
         {
-          "level": 13,
-          "moveId": "afterimage-waltz"
-        },
-        {
-          "level": 13,
-          "moveId": "spirit-focus"
-        },
-        {
-          "level": 22,
-          "moveId": "disrupt-pattern"
-        },
-        {
-          "level": 27,
+          "level": 4,
           "moveId": "wisp-murmur"
         },
         {
-          "level": 30,
-          "moveId": "soulhook"
+          "level": 8,
+          "moveId": "spirit-focus"
         },
         {
-          "level": 30,
-          "moveId": "hollow-star"
+          "level": 13,
+          "moveId": "phantom-clasp"
         },
         {
-          "level": 31,
-          "moveId": "haunted-ground"
+          "level": 20,
+          "moveId": "ectoshard"
+        },
+        {
+          "level": 27,
+          "moveId": "graveglass-ward"
         },
         {
           "level": 36,
-          "moveId": "fading-curtain"
+          "moveId": "moonlit-echo"
         },
         {
           "level": 45,
-          "moveId": "grim-reprise"
+          "moveId": "hollow-star"
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/tufto/ghost-front.png",
+        "rearSpritePath": "assets/critters/tufto/ghost-back.png"
       },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
+      "notes": "Approved Tufto family: replaces draft Spooklet with stable Index and save ID. Stone evolution at level 18; distinct stat and move identity.",
       "legacySpeciesId": "cr-144-spooklet",
       "genderRatio": {
         "malePercent": 50
-      }
+      },
+      "evolvesFrom": "cr-127-aerobun"
     },
     {
       "speciesId": "cr-177-cindlet",
@@ -16746,79 +16680,73 @@
     },
     {
       "speciesId": "cr-192-geliduck",
-      "name": "Geliduck",
+      "name": "Frostmane",
       "types": [
         "Ice"
       ],
-      "role": "balanced",
+      "role": "attacker",
       "baseStats": {
-        "hp": 71,
-        "attack": 56,
-        "defense": 54,
-        "specialAttack": 70,
-        "specialDefense": 56,
-        "speed": 50
+        "hp": 80,
+        "attack": 109,
+        "defense": 70,
+        "specialAttack": 65,
+        "specialDefense": 81,
+        "speed": 65
       },
       "habitats": [
         {
           "areaId": "cave",
           "areaName": "Mountain Cave",
-          "minLevel": 15,
+          "minLevel": 18,
           "maxLevel": 24,
-          "rarity": "common"
+          "rarity": "uncommon"
         }
       ],
       "levelUp": [
         {
           "level": 1,
-          "moveId": "opening-flick"
-        },
-        {
-          "level": 1,
           "moveId": "frost-nip"
         },
         {
-          "level": 8,
+          "level": 4,
           "moveId": "snowmelt-ray"
         },
         {
-          "level": 13,
-          "moveId": "whiteout"
-        },
-        {
-          "level": 22,
-          "moveId": "sleet-slash"
-        },
-        {
-          "level": 27,
-          "moveId": "prism-flurry"
-        },
-        {
-          "level": 30,
-          "moveId": "glacier-lance"
-        },
-        {
-          "level": 36,
+          "level": 8,
           "moveId": "cold-focus"
         },
         {
-          "level": 44,
-          "moveId": "avalanche-rush"
+          "level": 13,
+          "moveId": "rime-claw"
+        },
+        {
+          "level": 20,
+          "moveId": "glacier-lance"
+        },
+        {
+          "level": 27,
+          "moveId": "permafrost-skin"
+        },
+        {
+          "level": 36,
+          "moveId": "icicle-rend"
         },
         {
           "level": 45,
-          "moveId": "polar-crown"
+          "moveId": "avalanche-rush"
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/tufto/ice-front.png",
+        "rearSpritePath": "assets/critters/tufto/ice-back.png"
       },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
+      "notes": "Approved Tufto family: replaces draft Geliduck with stable Index and save ID. Stone evolution at level 18; distinct stat and move identity.",
       "legacySpeciesId": "cr-101-geliduck",
       "genderRatio": {
         "malePercent": 50
-      }
+      },
+      "evolvesFrom": "cr-127-aerobun"
     },
     {
       "speciesId": "cr-193-umbrapip",

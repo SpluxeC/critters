@@ -1579,10 +1579,10 @@ const GYM_CHALLENGES=Object.freeze([
  {id:'ancientTown',room:'ancientTownGym',town:'ancientTown',number:8,type:'Ghost',active:true,badgeName:'Relic Badge',trainerIds:['ancient-g1','ancient-g2','ancient-g3','ancient-g4'],leaderId:'ancient-leader',puzzle:'relic-inscriptions',
  trainers:[
  {id:'ancient-g1',name:'Archive Keeper',x:5,y:20,award:430,team:[{speciesId:'cr-085-veiloo',level:53},{speciesId:'cr-132-echomoth',level:54}],dialogue:['Read the inscriptions; the past still has much to teach us.']},
- {id:'ancient-g2',name:'Relic Guardian',x:24,y:20,award:445,team:[{speciesId:'cr-097-etherfin',level:54},{speciesId:'cr-197-spectrill',level:55},{speciesId:'cr-130-hauntlet',level:55}],dialogue:['Not every obstacle can be overcome by brute strength.']},
+ {id:'ancient-g2',name:'Relic Guardian',x:24,y:20,award:445,team:[{speciesId:'cr-176-spooklet',level:54},{speciesId:'cr-197-spectrill',level:55},{speciesId:'cr-130-hauntlet',level:55}],dialogue:['Not every obstacle can be overcome by brute strength.']},
  {id:'ancient-g3',name:'Spirit Scholar',x:5,y:12,award:460,team:[{speciesId:'cr-128-wispkin',level:55},{speciesId:'cr-134-lanternik',level:56},{speciesId:'cr-089-rotwhisk',level:56}],dialogue:['Even the faintest echo can guide you forward.']},
  {id:'ancient-g4',name:'Sanctum Veteran',x:24,y:12,award:475,team:[{speciesId:'cr-206-kickquill',level:56},{speciesId:'cr-191-polarip',level:57},{speciesId:'cr-198-glimmergeist',level:57}],dialogue:['The last challenge demands everything you have learned.']}
- ],leader:{id:'ancient-leader',name:'Ancient Gym Leader',x:15,y:6,award:800,team:[{speciesId:'cr-128-wispkin',level:57},{speciesId:'cr-097-etherfin',level:58},{speciesId:'cr-197-spectrill',level:59},{speciesId:'cr-206-kickquill',level:60},{speciesId:'cr-198-glimmergeist',level:61},{speciesId:'cr-134-lanternik',level:62}],dialogue:['Your journey has brought you here. Show me what you have learned, and carry that wisdom onward.']}}
+ ],leader:{id:'ancient-leader',name:'Ancient Gym Leader',x:15,y:6,award:800,team:[{speciesId:'cr-128-wispkin',level:57},{speciesId:'cr-176-spooklet',level:58},{speciesId:'cr-197-spectrill',level:59},{speciesId:'cr-206-kickquill',level:60},{speciesId:'cr-198-glimmergeist',level:61},{speciesId:'cr-134-lanternik',level:62}],dialogue:['Your journey has brought you here. Show me what you have learned, and carry that wisdom onward.']}}
 ]);
 function gymChallenge(id){return GYM_CHALLENGES.find(g=>g.id===id||g.room===id)||null}
 function gymTrainerDefinition(id){
@@ -2753,7 +2753,7 @@ async function loadCritterMoveData(){
   moveDataReady=true;
  }catch(err){moveDataReady=false;console.warn('Critter move database unavailable',err)}
  try{
-  const res=await fetch('data/critters.json?v=2.72-learnsets',{cache:'no-store'});
+  const res=await fetch('data/critters.json?v=2.74-tufto-family',{cache:'no-store'});
   if(!res.ok)throw Error('species HTTP '+res.status);
   const data=await res.json();
   const validated=validateActiveStatCatalog(data);
@@ -8805,11 +8805,11 @@ const SPECIES_ABILITY_GROUPS=Object.freeze({
   "cr-029-venomwake",
   "cr-039-coraloo",
   "cr-069-streamink",
-  "cr-156-tidewhisk",
   "cr-157-splashowl",
   "cr-158-dewfin",
   "cr-159-brookettle",
-  "cr-175-marshling"
+  "cr-175-marshling",
+  "cr-156-tidewhisk"
  ],
  "Fire": [
   "cr-210-magmole",
@@ -8819,7 +8819,6 @@ const SPECIES_ABILITY_GROUPS=Object.freeze({
   "cr-102-kindlisk",
   "cr-103-charhoof",
   "cr-105-ignifawn",
-  "cr-106-flametip",
   "cr-107-sparkmoth",
   "cr-148-sootsprite",
   "cr-160-ashwhirl",
@@ -8828,7 +8827,8 @@ const SPECIES_ABILITY_GROUPS=Object.freeze({
   "cr-177-cindlet",
   "cr-178-flarefox",
   "cr-179-coalbit",
-  "cr-180-emberling"
+  "cr-180-emberling",
+  "cr-106-flametip"
  ],
  "Grass": [
   "cr-018-mossplate",
@@ -8842,7 +8842,8 @@ const SPECIES_ABILITY_GROUPS=Object.freeze({
   "cr-074-reedrill",
   "cr-095-leaflume",
   "cr-154-thistlehop",
-  "cr-155-barkling"
+  "cr-155-barkling",
+  "cr-097-etherfin"
  ],
  "Electric": [
   "cr-007-starter-electric-1",
@@ -8853,17 +8854,16 @@ const SPECIES_ABILITY_GROUPS=Object.freeze({
   "cr-041-glintgill",
   "cr-112-chargill",
   "cr-113-stormew",
-  "cr-114-wirewhisk",
   "cr-115-plasmip",
   "cr-145-ohmlet",
-  "cr-150-buzzmink",
   "cr-163-thundrill",
   "cr-171-staticat",
   "cr-184-zappet",
   "cr-185-sparkleap",
   "cr-186-voltrit",
   "cr-187-coilfin",
-  "cr-188-arcquill"
+  "cr-188-arcquill",
+  "cr-150-buzzmink"
  ],
  "Rock": [
   "cr-004-starter-rock-1",
@@ -8874,7 +8874,8 @@ const SPECIES_ABILITY_GROUPS=Object.freeze({
   "cr-040-driftkip",
   "cr-110-stonewisp",
   "cr-144-gemhorn",
-  "cr-182-quartzling"
+  "cr-182-quartzling",
+  "cr-108-marblisk"
  ],
  "Steel": [
   "cr-044-kiteclaw",
@@ -8882,14 +8883,14 @@ const SPECIES_ABILITY_GROUPS=Object.freeze({
   "cr-046-flitwing",
   "cr-062-parryfin",
   "cr-076-slatetail",
-  "cr-108-marblisk",
-  "cr-164-circuitip"
+  "cr-164-circuitip",
+  "cr-114-wirewhisk"
  ],
  "Ground": [
   "cr-109-cliffmole",
-  "cr-111-gravelark",
   "cr-149-rubblit",
-  "cr-183-rockoon"
+  "cr-183-rockoon",
+  "cr-111-gravelark"
  ],
  "Fighting": [
   "cr-015-scruffin",
@@ -8905,10 +8906,10 @@ const SPECIES_ABILITY_GROUPS=Object.freeze({
   "cr-140-dashkick",
   "cr-141-jabmink",
   "cr-142-pummelkin",
-  "cr-143-boxibun",
   "cr-170-fistip",
   "cr-206-kickquill",
-  "cr-207-comboon"
+  "cr-207-comboon",
+  "cr-143-boxibun"
  ],
  "Flying": [
   "cr-010-falquill",
@@ -8935,7 +8936,6 @@ const SPECIES_ABILITY_GROUPS=Object.freeze({
   "cr-054-corrofin",
   "cr-055-blightling",
   "cr-072-miasmoth",
-  "cr-088-venomoss",
   "cr-089-rotwhisk",
   "cr-090-sludgekip",
   "cr-165-fumefin",
@@ -8945,7 +8945,8 @@ const SPECIES_ABILITY_GROUPS=Object.freeze({
   "cr-200-toxipup",
   "cr-201-sporefang",
   "cr-202-vialisk",
-  "cr-203-noxmink"
+  "cr-203-noxmink",
+  "cr-088-venomoss"
  ],
  "Ghost": [
   "cr-031-wispurr",
@@ -8953,7 +8954,6 @@ const SPECIES_ABILITY_GROUPS=Object.freeze({
   "cr-085-veiloo",
   "cr-086-spiritick",
   "cr-087-hollowkin",
-  "cr-097-etherfin",
   "cr-128-wispkin",
   "cr-129-phantip",
   "cr-130-hauntlet",
@@ -8962,10 +8962,10 @@ const SPECIES_ABILITY_GROUPS=Object.freeze({
   "cr-133-fogwisp",
   "cr-134-lanternik",
   "cr-135-shroudbun",
-  "cr-176-spooklet",
   "cr-197-spectrill",
   "cr-198-glimmergeist",
-  "cr-205-pallowl"
+  "cr-205-pallowl",
+  "cr-176-spooklet"
  ],
  "Psychic": [
   "cr-033-mindwink",
@@ -8981,11 +8981,11 @@ const SPECIES_ABILITY_GROUPS=Object.freeze({
   "cr-093-prismew",
   "cr-094-lucibun",
   "cr-098-echomind",
-  "cr-100-visifin",
   "cr-167-clairling",
   "cr-168-astralkip",
   "cr-169-mesmeric",
-  "cr-174-psychelet"
+  "cr-174-psychelet",
+  "cr-100-visifin"
  ],
  "Shadow": [
   "cr-035-duskhound",
@@ -9001,11 +9001,11 @@ const SPECIES_ABILITY_GROUPS=Object.freeze({
   "cr-083-shadeleaf",
   "cr-084-blacket",
   "cr-096-dimling",
-  "cr-151-midnibug",
   "cr-193-umbrapip",
   "cr-194-noctibun",
   "cr-195-veilwhisk",
-  "cr-196-darklilt"
+  "cr-196-darklilt",
+  "cr-151-midnibug"
  ],
  "Ice": [
   "cr-037-froststoat",
@@ -9021,24 +9021,24 @@ const SPECIES_ABILITY_GROUPS=Object.freeze({
   "cr-189-powderowl",
   "cr-190-hailhorn",
   "cr-191-polarip",
-  "cr-192-geliduck",
   "cr-204-shiverkin",
-  "cr-208-blizzlet"
+  "cr-208-blizzlet",
+  "cr-192-geliduck"
  ],
  "Normal": [
   "cr-075-junibun",
   "cr-099-bitterbun",
   "cr-104-furnacat",
-  "cr-127-aerobun",
-  "cr-152-roundpaw",
   "cr-172-flashbun",
-  "cr-181-glowpup"
+  "cr-181-glowpup",
+  "cr-127-aerobun"
  ],
  "Primordial": [
   "cr-101-eonolith"
  ],
  "Beast": [
-  "cr-153-feralune"
+  "cr-153-feralune",
+  "cr-152-roundpaw"
  ],
  "Dragon": [
   "cr-209-drakoryn"
@@ -9644,7 +9644,7 @@ function fieldBagItemUsable(name){
   return p.moves.some(id=>p.movePP[id]<getMove(p,id).pp);
  });
  if(statusRemedy(name)||trainingItemDefinition(name))return fieldBagTargets(name).length>0;
- if(EVOLUTION_STONES[name])return s.party.some(p=>evolutionRule(p)?.stone===name&&evolutionReady(p,true));
+ if(EVOLUTION_STONES[name])return s.party.some(p=>evolutionRule(p,name)?.stone===name&&evolutionReady(p,true,name));
  return false;
 }
 function fieldBagTargets(name){
@@ -9657,7 +9657,7 @@ function fieldBagTargets(name){
   if(name==='PP Potion')return p.hp>0&&p.moves.some(id=>(p.movePP?.[id]??getMove(p,id).pp)<getMove(p,id).pp);
   if(statusRemedy(name))return canUseStatusRemedy(p,name);
   if(trainingItemDefinition(name))return trainingItemChange(p,name)!==0;
-  return !!EVOLUTION_STONES[name]&&evolutionRule(p)?.stone===name&&evolutionReady(p,true);
+  return !!EVOLUTION_STONES[name]&&evolutionRule(p,name)?.stone===name&&evolutionReady(p,true,name);
  });
 }
 function useFieldBagItem(name,target,moveId=null){
@@ -9696,7 +9696,7 @@ function useFieldBagItem(name,target,moveId=null){
   indexNotice((p.name||p.type)+': '+TRAINING_STAT_LABELS[trainingItemDefinition(name).stat]+' EVs '+(delta>0?'+':'')+delta+'.');
   fieldBagItem=null;fieldBagTarget=null;save();return true;
  }else if(EVOLUTION_STONES[name]){
-  const results=tryEvolveChain(p,1,true);
+  const results=tryEvolveChain(p,1,true,name);
   if(!results.length)return false;
   routeEvolutionNotices();
   fieldBagItem=null;fieldBagTarget=null;save();return true;
@@ -10105,8 +10105,8 @@ function renderIndex(){
  document.querySelectorAll('[data-hatch-party]').forEach(el=>el.onclick=()=>{if(!battleViewing)hatchEggUI('party',Number(el.dataset.hatchParty))});
  document.querySelectorAll('[data-evolve-party]').forEach(b=>b.onclick=()=>{
   if(battleViewing)return;
-  const i=Number(b.dataset.evolveParty),p=s.party[i];if(!p||!evolutionReady(p,true))return;
-  const result=tryEvolveChain(p,2,true);if(!result.length)return;
+  const i=Number(b.dataset.evolveParty),p=s.party[i],target=b.dataset.evolveTarget||null;if(!p||!evolutionReady(p,true,target))return;
+  const result=tryEvolveChain(p,2,true,target);if(!result.length)return;
   routeEvolutionNotices();save();close();
  });
  document.querySelectorAll('[data-critter-id]').forEach(b=>b.onclick=()=>{
@@ -10743,7 +10743,8 @@ function trainerCandidatePool(registry,type,level,area,used=new Set()){
   const habitats=(sp.habitats||[]).filter(h=>h.rarity!=='starter'&&h.rarity!=='legendary'&&!h.wildOnly&&Number.isFinite(h.minLevel));
   if(!habitats.some(h=>h.minLevel<=level))return false;
   const parent=registry.get(sp.evolvesFrom);
-  if(parent?.evolvesTo?.speciesId===sp.speciesId&&Number.isFinite(parent.evolvesTo.minLevel)&&parent.evolvesTo.minLevel>level)return false;
+  const parentRule=parent?.evolutionBranches?.find(r=>r.speciesId===sp.speciesId)||parent?.evolvesTo;
+  if(parentRule?.speciesId===sp.speciesId&&Number.isFinite(parentRule.minLevel)&&parentRule.minLevel>level)return false;
   return true;
  });
  const local=eligible.filter(sp=>sp.habitats.some(h=>h.areaId===area&&!h.wildOnly&&h.minLevel<=level));
@@ -12013,7 +12014,13 @@ function capture(){if(battle&&battle.kind==='wild')queueBattleAction({kind:'capt
 // use the existing world species plus the reserved starter families.
 const EVOLUTION_STONE_TYPES=['Grass','Water','Fire','Rock','Electric','Ice','Flying','Shadow','Ghost','Venom','Psychic','Fighting','Normal','Steel','Ground'];
 const EVOLUTION_STONES=Object.fromEntries(EVOLUTION_STONE_TYPES.map(type=>[type+' Stone',type]));
-function evolutionRule(p){return speciesFor(p)?.evolvesTo||null}
+function evolutionRules(sp){return Array.isArray(sp?.evolutionBranches)?sp.evolutionBranches:sp?.evolvesTo?[sp.evolvesTo]:[]}
+function evolutionRule(p,selector=null){
+ const sp=speciesFor(p),rules=evolutionRules(sp);
+ // Branches never select themselves; a matching stone or explicit target is required.
+ if(selector)return rules.find(r=>r.speciesId===selector||r.stone===selector)||null;
+ return sp?.evolvesTo||null;
+}
 function evolutionTarget(rule){return rule?.speciesId?speciesRegistry.get(rule.speciesId):null}
 function evolutionConditionLabel(rule){
  if(!rule)return '';
@@ -12026,11 +12033,13 @@ function evolutionConditionLabel(rule){
  if(condition.kind==='area')return level+' · '+(CRITTER_AREA_LABELS[condition.areaId]||condition.areaId);
  return level;
 }
-function evolutionReady(p,usingStone=false){
+function evolutionReady(p,usingStone=false,selector=null){
  if(!p?.speciesId||p.hp<=0)return false;
- const rule=evolutionRule(p),next=evolutionTarget(rule);
+ const rule=evolutionRule(p,selector),next=evolutionTarget(rule);
  if(!rule||!next||!Number.isInteger(rule.minLevel)||p.level<rule.minLevel)return false;
- if(next.speciesId===p.speciesId||!Array.isArray(next.types)||next.types.some(t=>['Dragon','Primordial','Beast'].includes(t)))return false;
+ if(rule.manualOnly&&(!usingStone||selector!==rule.speciesId))return false;
+ const specialBeast=p.speciesId==='cr-127-aerobun'&&next.speciesId==='cr-152-roundpaw'&&rule.manualOnly===true&&rule.condition?.kind==='badge'&&rule.condition.minimum===8&&rule.minLevel===45&&next.types?.length===1&&next.types[0]==='Beast';
+ if(next.speciesId===p.speciesId||!Array.isArray(next.types)||(!specialBeast&&next.types.some(t=>['Dragon','Primordial','Beast'].includes(t))))return false;
  if(rule.stone&&(!usingStone||!EVOLUTION_STONES[rule.stone]||(s.inventory?.[rule.stone]||0)<1))return false;
  const condition=rule.condition;
  if(!condition)return true;
@@ -12049,9 +12058,9 @@ function registerEvolution(p,fromId){
  if(!col.seen[id])col.seen[id]={firstArea:stamp.area,firstDay:stamp.day,encounters:0,lastArea:stamp.area,discoveredBy:'evolution'};
  if(!col.caught[id])col.caught[id]={firstArea:stamp.area,firstDay:stamp.day,firstLevel:p.level,captures:0,obtainedBy:'evolution',evolvedFrom:fromId};
 }
-function evolveCritter(p,usingStone=false){
- if(!evolutionReady(p,usingStone))return null;
- const from=speciesFor(p),rule=evolutionRule(p),to=evolutionTarget(rule);
+function evolveCritter(p,usingStone=false,selector=null){
+ if(!evolutionReady(p,usingStone,selector))return null;
+ const from=speciesFor(p),rule=evolutionRule(p,selector),to=evolutionTarget(rule);
  if(!from||!to)return null;
  // Only a deliberate party-screen evolution consumes a stone.
  if(rule.stone)s.inventory[rule.stone]--;
@@ -12069,8 +12078,8 @@ function evolveCritter(p,usingStone=false){
  save();
  return {from:from.name,to:to.name,level:p.level,toId:evolvedId};
 }
-function tryEvolveChain(p,limit=2,usingStone=false){
- const results=[];for(let i=0;i<limit;i++){const result=evolveCritter(p,usingStone);if(!result)break;results.push(result);usingStone=false}
+function tryEvolveChain(p,limit=2,usingStone=false,selector=null){
+ const results=[];for(let i=0;i<limit;i++){const result=evolveCritter(p,usingStone,selector);if(!result)break;results.push(result);usingStone=false;selector=null}
  if(results.length){s.evolutionNews=Array.isArray(s.evolutionNews)?s.evolutionNews:[];s.evolutionNews.push(...results);s.evolutionNews=s.evolutionNews.slice(-20)}
  return results;
 }
@@ -12086,6 +12095,12 @@ function evolutionNotification(){
 }
 function evolutionChainInfo(sp){
  if(!sp)return '';
+ const family=Array.isArray(sp.evolutionBranches)?sp:speciesRegistry.get(sp.evolvesFrom);
+ if(Array.isArray(family?.evolutionBranches)){
+  const heading='<div class="watchSectionTitle">Evolution family</div><div class="evoLine"><div class="evoStage"><strong>'+escapeHtml(family.name)+'</strong><small>Normal · Base form</small></div>';
+  const rows=family.evolutionBranches.map(rule=>{const next=evolutionTarget(rule);return next?'<div class="evoStage"><strong>'+escapeHtml(next.name)+'</strong><small>'+escapeHtml(next.types.join(' / '))+' · '+escapeHtml(evolutionConditionLabel(rule))+'</small></div>':''}).join('');
+  return heading+rows+'</div><div class="watchReadOnly">'+(sp.speciesId===family.speciesId?'Choose one evolution using its matching stone in Party or Bag. Crownmane is a deliberate Party evolution after eight badges at Lv 45.':'Final form; no further evolution.')+'</div>';
+ }
  const seen=new Set(),backward=[];let cursor=sp;
  while(cursor?.evolvesFrom&&!seen.has(cursor.speciesId)&&backward.length<3){
   seen.add(cursor.speciesId);const parent=speciesRegistry.get(cursor.evolvesFrom);if(!parent)break;backward.unshift(parent);cursor=parent;
@@ -12109,10 +12124,13 @@ function evolutionChainInfo(sp){
   :'<div class="watchReadOnly">No further evolution is currently assigned.</div>');
 }
 function partyEvolutionControls(p,i){
- const rule=evolutionRule(p),next=evolutionTarget(rule);
- if(!rule||!next)return '';
- return '<div class="evoPartyRow"><span>Evolution → '+escapeHtml(next.name)+' · '+escapeHtml(evolutionConditionLabel(rule))+'</span>'
-  +'<button class="btn" type="button" data-evolve-party="'+i+'" '+(!evolutionReady(p,true)?'disabled':'')+'>'+(rule.stone?'Use Stone & Evolve':'Evolve')+'</button></div>';
+ const sp=speciesFor(p),rules=evolutionRules(sp);
+ return rules.map(rule=>{
+  const next=evolutionTarget(rule);if(!next)return '';
+  const selector=Array.isArray(sp?.evolutionBranches)?rule.speciesId:null;
+  return '<div class="evoPartyRow"><span>Evolution → '+escapeHtml(next.name)+' · '+escapeHtml(evolutionConditionLabel(rule))+'</span>'
+   +'<button class="btn" type="button" data-evolve-party="'+i+'"'+(selector?' data-evolve-target="'+escapeHtml(selector)+'"':'')+' '+(!evolutionReady(p,true,selector)?'disabled':'')+'>'+(rule.stone?'Use Stone & Evolve':'Evolve')+'</button></div>';
+ }).join('');
 }
 
 // Gen III growth curves; original Critters default to medium-fast until species growth metadata is authored.

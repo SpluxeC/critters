@@ -569,8 +569,8 @@ test('v84 outdoor transitions keep world-space animation and a continuous damped
  for(const sp of species.filter(s=>s.art?.status==='ready'))for(const a of [sp.art,...Object.values(sp.art.genderVariants||{})])for(const p of [a.spritePath,a.rearSpritePath]){
  assert.match(p,/^assets\/critters\/[a-z0-9/_-]+\.png$/);const png=readFileSync(new URL('../'+p,import.meta.url));assert.equal(png.subarray(0,8).toString('hex'),'89504e470d0a1a0a');
  }
- const expectedReadyIds=["cr-001-starter-water-1","cr-002-starter-water-2","cr-003-starter-water-3","cr-004-starter-rock-1","cr-005-starter-rock-2","cr-006-starter-rock-3","cr-007-starter-electric-1","cr-008-starter-electric-2","cr-009-starter-electric-3","cr-010-falquill","cr-011-falrift","cr-012-falgrath","cr-013-toxidot","cr-014-mothoxin","cr-015-scruffin","cr-016-ruffguard","cr-017-barkwarden","cr-018-mossplate","cr-019-bramblevault","cr-020-sparkhorn","cr-021-thundelope","cr-022-pebblusk","cr-023-mastolith","cr-024-quilldash","cr-025-aerosaur","cr-026-emberpuff","cr-027-sludgip","cr-028-toxotter","cr-029-venomwake","cr-030-thornix","cr-031-wispurr","cr-032-phantompaw","cr-033-mindwink","cr-034-seerclaw","cr-035-duskhound","cr-036-noctirush","cr-037-froststoat","cr-038-brinefin","cr-039-coraloo","cr-040-driftkip","cr-041-glintgill","cr-042-wavetail","cr-043-icicleaf","cr-044-kiteclaw","cr-045-soarwhisk","cr-046-flitwing","cr-047-skyfin","cr-048-dusklet","cr-049-shadepaw","cr-050-gloomink","cr-051-crepuskit","cr-052-sablefin","cr-053-poisonip","cr-054-corrofin","cr-055-blightling","cr-056-thoughtip","cr-057-mindlet","cr-058-dreamquill","cr-059-starwhisp","cr-060-trancelot","cr-061-synapip","cr-062-parryfin","cr-063-martialet","cr-064-grapplet","cr-065-feintling","cr-066-cloverkin","cr-067-sapshrew","cr-068-willowink","cr-069-streamink","cr-070-thermalet","cr-071-ebonkip","cr-072-miasmoth","cr-073-petaloor","cr-074-reedrill","cr-075-junibun","cr-076-slatetail","cr-077-winterpaw","cr-078-breezlet","cr-079-plumehop","cr-080-skylarkit","cr-095-leaflume","cr-099-bitterbun","cr-154-thistlehop","cr-155-barkling","cr-210-magmole","cr-211-volcanmole"];
- assert.deepEqual(species.filter(s=>s.art?.status==='ready').map(s=>s.speciesId),expectedReadyIds);
+const expectedReadyIds=["cr-001-starter-water-1","cr-002-starter-water-2","cr-003-starter-water-3","cr-004-starter-rock-1","cr-005-starter-rock-2","cr-006-starter-rock-3","cr-007-starter-electric-1","cr-008-starter-electric-2","cr-009-starter-electric-3","cr-010-falquill","cr-011-falrift","cr-012-falgrath","cr-013-toxidot","cr-014-mothoxin","cr-015-scruffin","cr-016-ruffguard","cr-017-barkwarden","cr-018-mossplate","cr-019-bramblevault","cr-020-sparkhorn","cr-021-thundelope","cr-022-pebblusk","cr-023-mastolith","cr-024-quilldash","cr-025-aerosaur","cr-026-emberpuff","cr-027-sludgip","cr-028-toxotter","cr-029-venomwake","cr-030-thornix","cr-031-wispurr","cr-032-phantompaw","cr-033-mindwink","cr-034-seerclaw","cr-035-duskhound","cr-036-noctirush","cr-037-froststoat","cr-038-brinefin","cr-039-coraloo","cr-040-driftkip","cr-041-glintgill","cr-042-wavetail","cr-043-icicleaf","cr-044-kiteclaw","cr-045-soarwhisk","cr-046-flitwing","cr-047-skyfin","cr-048-dusklet","cr-049-shadepaw","cr-050-gloomink","cr-051-crepuskit","cr-052-sablefin","cr-053-poisonip","cr-054-corrofin","cr-055-blightling","cr-056-thoughtip","cr-057-mindlet","cr-058-dreamquill","cr-059-starwhisp","cr-060-trancelot","cr-061-synapip","cr-062-parryfin","cr-063-martialet","cr-064-grapplet","cr-065-feintling","cr-066-cloverkin","cr-067-sapshrew","cr-068-willowink","cr-069-streamink","cr-070-thermalet","cr-071-ebonkip","cr-072-miasmoth","cr-073-petaloor","cr-074-reedrill","cr-075-junibun","cr-076-slatetail","cr-077-winterpaw","cr-078-breezlet","cr-079-plumehop","cr-080-skylarkit","cr-095-leaflume","cr-099-bitterbun","cr-154-thistlehop","cr-155-barkling","cr-210-magmole","cr-211-volcanmole"];
+ assert.deepEqual(species.filter(s=>s.art?.status==='ready').map(s=>s.speciesId),[...expectedReadyIds,...['cr-127-aerobun','cr-106-flametip','cr-156-tidewhisk','cr-150-buzzmink','cr-097-etherfin','cr-192-geliduck','cr-114-wirewhisk','cr-143-boxibun','cr-111-gravelark','cr-108-marblisk','cr-147-clouduck','cr-100-visifin','cr-176-spooklet','cr-151-midnibug','cr-088-venomoss','cr-152-roundpaw']].sort());
  const addedArtwork={"cr-047-skyfin":"skyfin","cr-048-dusklet":"serpent-stage-1","cr-049-shadepaw":"serpent-stage-2","cr-050-gloomink":"serpent-stage-3","cr-051-crepuskit":"crepuskit","cr-052-sablefin":"owl-stage-2","cr-053-poisonip":"venolet","cr-055-blightling":"blightling","cr-056-thoughtip":"thoughtip","cr-057-mindlet":"mindlet","cr-058-dreamquill":"dreamquill","cr-064-grapplet":"grapplet","cr-068-willowink":"willowink","cr-069-streamink":"streamink","cr-059-starwhisp":"starwhisp","cr-060-trancelot":"trancelot","cr-061-synapip":"synapip","cr-062-parryfin":"ironknuck","cr-063-martialet":"rooshido","cr-054-corrofin":"corrofin","cr-065-feintling":"feintling","cr-066-cloverkin":"ivory-dinosaur-stage-1","cr-067-sapshrew":"ivory-dinosaur-stage-2","cr-075-junibun":"ivory-dinosaur-stage-3"};
  for(const [id,name] of Object.entries(addedArtwork)){
   const sp=species.find(s=>s.speciesId===id);assert.ok(sp,id);
@@ -3020,4 +3020,63 @@ test('v2.36 animation selection is persisted and untrusted IDs are rejected',()=
  vm.runInNewContext(editor,context);
  const e=context.window.createCrittersMapEditor({tileTypes:{grass:0},artPath:s=>s,areas:()=>[{id:'town'}],size:()=>({w:20,h:20})});
  assert.equal(e.added('town')[0].animation,a.id);assert.equal(e.added('town')[1].animation,undefined);
+});
+
+test('Tufto reuses 16 stable roster IDs with all 15 reciprocal, distinct evolutions and sprite pairs',()=>{
+ const base=species.find(x=>x.speciesId==='cr-127-aerobun'), byId=new Map(species.map(x=>[x.speciesId,x]));
+ assert.equal(base.name,'Tufto');assert.deepEqual(base.types,['Normal']); assert.equal(base.evolvesTo,undefined);
+ assert.equal(base.evolutionBranches.length,15);
+ const types=base.evolutionBranches.map(r=>byId.get(r.speciesId).types[0]);assert.equal(new Set(types).size,15);
+ assert.deepEqual(types.slice().sort(),['Fire','Water','Electric','Grass','Ice','Steel','Fighting','Ground','Rock','Flying','Psychic','Ghost','Shadow','Venom','Beast'].sort());
+ const sum=sp=>Object.values(sp.baseStats).reduce((a,b)=>a+b,0);
+ for(const rule of base.evolutionBranches){
+  const sp=byId.get(rule.speciesId);assert.equal(sp.evolvesFrom,base.speciesId);
+  assert.equal(sp.types.length,1);assert.equal(sp.evolutionBranches,undefined);
+  assert.ok(sum(sp)-sum(base)>=50);
+  if(sp.types[0]!=='Beast'){assert.equal(rule.stone,sp.types[0]+' Stone');assert.equal(rule.minLevel,18);assert.ok(sp.habitats.every(h=>h.minLevel>=18));}
+  else {assert.equal(sp.name,'Crownmane');assert.deepEqual(sp.habitats,[]);assert.equal(rule.manualOnly,true);assert.equal(rule.condition.minimum,8);assert.equal(rule.minLevel,45);}
+  assert.ok(sp.levelUp.some(e=>e.level<=18&&moves.some(m=>m.id===e.moveId&&m.type===sp.types[0]&&m.power>0)));
+  for(const path of [sp.art.spritePath,sp.art.rearSpritePath]){const png=readFileSync(new URL('../'+path,import.meta.url));assert.equal(png.readUInt32BE(16),96);assert.equal(png.readUInt32BE(20),96);assert.equal(png[25],6);}
+ }
+ assert.equal(species.filter(x=>x.art?.spritePath?.startsWith('assets/critters/tufto/')).length,16);
+ assert.equal(species.filter(x=>x.art?.status==='ready').length,102);
+ assert.equal(byId.get('cr-143-boxibun').name,'Brawlmane');
+ assert.equal(byId.get('cr-153-feralune').name,'Feralune');
+ assert.ok(byId.get('cr-150-buzzmink').baseStats.speed>Math.max(...base.evolutionBranches.filter(r=>r.speciesId!=='cr-150-buzzmink').map(r=>byId.get(r.speciesId).baseStats.speed)));
+});
+test('Tufto branch selection consumes only matching stone, no auto-evolution, and preserves save identity metadata',()=>{
+ const registry=new Map(species.map(x=>[x.speciesId,x])),base=registry.get('cr-127-aerobun');
+ const state={inventory:{},badges:0,worldDay:1,area:'route3',party:[]};
+ const ctx=extract('const EVOLUTION_STONE_TYPES=','// Gen III growth curves;',{
+  s:state,speciesRegistry:registry,speciesFor:p=>registry.get(p.speciesId),worldHour:()=>12,
+  refreshSpeciesMetadata:p=>{const sp=registry.get(p.speciesId);p.name=sp.name;p.type=sp.types[0];p.types=sp.types;},
+  recalculateCritterHP:(p,v,init,hp,max)=>{p.maxHp=max+30;p.hp=Math.round(hp/max*p.maxHp);},
+  normalizeMoves:()=>{},registerEvolution:()=>{},validCollectionSpecies:()=>false,save:()=>{},STAT_FORMULA_VERSION:2,
+  escapeHtml:v=>String(v),critterIndexNumber:sp=>Number(sp.speciesId.slice(3,6))
+ });
+ const fresh=(lv=18)=>({speciesId:base.speciesId,name:base.name,level:lv,hp:40,maxHp:80,nature:'jolly',individualValues:{speed:31},effortValues:{speed:10},moves:['quick-nudge'],movePP:{'quick-nudge':5}});
+ for(const rule of base.evolutionBranches.filter(r=>r.stone)){
+  const p=fresh();state.inventory={[rule.stone]:1,'Normal Stone':2};
+  assert.equal(ctx.evolutionReady(fresh(17),true,rule.speciesId),false);
+  assert.equal(ctx.evolutionReady(p,true),false);
+  assert.equal(ctx.evolutionReady(p,false,rule.speciesId),false);
+  assert.equal(ctx.evolutionReady(p,true,'Normal Stone'),false);
+  assert.equal(ctx.evolutionReady(p,true,rule.stone),true);
+  const result=ctx.tryEvolveChain(p,2,true,rule.stone);
+  assert.equal(result.length,1);assert.equal(p.speciesId,rule.speciesId);
+  assert.equal(state.inventory[rule.stone],0);assert.equal(state.inventory['Normal Stone'],2);
+  assert.equal(p.nature,'jolly');assert.equal(p.individualValues.speed,31);assert.equal(p.effortValues.speed,10);
+  assert.equal(p.hp/p.maxHp,.5);assert.equal(p.evolutionHistory[0].from,base.speciesId);
+  assert.equal(ctx.evolutionReady(p,true,rule.stone),false);
+  assert.equal(ctx.evolutionReady(fresh(),true,rule.stone),false);
+  assert.equal(ctx.evolutionReady({...fresh(),hp:0},true,rule.stone),false);
+ }
+ const beast=base.evolutionBranches.find(r=>r.manualOnly),p=fresh(45);
+ state.badges=7;assert.equal(ctx.evolutionReady(p,true,beast.speciesId),false);
+ state.badges=8;assert.equal(ctx.evolutionReady(fresh(44),true,beast.speciesId),false);
+ assert.equal(ctx.evolutionReady(p,false,beast.speciesId),false);
+ assert.equal(ctx.evolutionReady(p,true),false);assert.equal(ctx.evolutionReady(p,true,beast.speciesId),true);
+ assert.equal(ctx.tryEvolveChain(p,2,true,beast.speciesId).length,1);assert.equal(p.name,'Crownmane');
+ assert.equal(ctx.partyEvolutionControls(fresh(),0).match(/data-evolve-target=/g).length,15);
+ assert.ok(ctx.evolutionChainInfo(base).includes('Brawlmane'));assert.ok(ctx.evolutionChainInfo(registry.get(beast.speciesId)).includes('Tufto'));
 });

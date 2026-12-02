@@ -189,6 +189,10 @@
     "cr-153-feralune": {
       "role": "swift",
       "guidance": "Beast/Shadow; speed and offensive pressure, lower bulk."
+    },
+    "cr-152-roundpaw": {
+      "role": "attacker",
+      "guidance": "Crownmane; rare locked Beast branch. Physical offense, durable, lower special offense and speed."
     }
   },
   "plannedForms": {

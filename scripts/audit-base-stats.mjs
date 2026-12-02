@@ -4,6 +4,7 @@ const load=name=>JSON.parse(readFileSync(new URL('../data/'+name,import.meta.url
 export const standards=load('base-stat-standards.json');
 export function statTier(p,byId){
  if(standards.legendaryProfiles[p.speciesId])return 'legendary';
+ if(p.evolutionBranches?.length)return 'first';
  if(p.starterFamily){
   const tier=['starterFirst','starterMiddle','starterFinal'][Number(p.starterForm)-1];
   if(!tier)throw Error('Invalid starter form '+p.speciesId);return tier;
@@ -26,7 +27,7 @@ export function auditBaseStats(species){
   if(!standards.roles[p.role])issues.push({id:p.speciesId,rule:'role'});
   for(const k of standards.statKeys){const n=p.baseStats?.[k];if(!Number.isInteger(n)||n<standards.individualStatBounds.min||n>standards.individualStatBounds.max)issues.push({id:p.speciesId,rule:'individual',stat:k,value:n});}
   if(bst<budget.min||bst>budget.max)issues.push({id:p.speciesId,rule:'total',actual:bst,min:budget.min,max:budget.max});
-  if(p.evolvesTo){const next=byId.get(p.evolvesTo.speciesId);const increase=total(next)-bst;if(increase<standards.evolution.minimumTotalIncrease)issues.push({id:p.speciesId,rule:'evolutionIncrease',actual:increase});}
+  for(const rule of p.evolutionBranches||[p.evolvesTo].filter(Boolean)){const next=byId.get(rule.speciesId);if(!next){issues.push({id:p.speciesId,rule:'missingEvolutionTarget'});continue}const increase=total(next)-bst;if(increase<standards.evolution.minimumTotalIncrease)issues.push({id:p.speciesId,rule:'evolutionIncrease',actual:increase});}
  }
  return {count:species.length,tiers,issues};
 }
