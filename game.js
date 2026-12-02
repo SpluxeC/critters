@@ -10759,7 +10759,16 @@ function trainerSpecies(type,level,area,trainerId,slot,used){
  if(!pool.length)return critter(type,level);
  const seed=trainerId+':'+slot+':'+type;
  let hash=0;for(const char of seed)hash=(Math.imul(hash,31)+char.charCodeAt(0))>>>0;
- const chosen=pool[hash%pool.length];
+ // Later generated teams seek complementary secondary types and roles while
+ // keeping the requested gym/route type, habitat and level constraints.
+ let chosen=pool[hash%pool.length];
+ if(level>=18&&pool.length>1&&used.size){
+  const teammates=[...used].map(id=>speciesRegistry.get(id)).filter(Boolean);
+  const covered=new Set(teammates.flatMap(p=>p.types||[])),roles=new Set(teammates.map(p=>p.role));
+  const score=p=>(p.types||[]).filter(t=>t!==type&&!covered.has(t)).length*3+(!roles.has(p.role)?2:0);
+  const best=Math.max(...pool.map(score)),preferred=pool.filter(p=>score(p)===best);
+  chosen=preferred[hash%preferred.length];
+ }
  used.add(chosen.speciesId);
  return critter(chosen.speciesId,level);
 }
