@@ -2650,7 +2650,7 @@ function build(preview=false){
  borders();roads();rect(19,1,3,12,T.path);rect(6,15,2,8,T.path);
  for(let y=2;y<24;y++)for(let x=2;x<32;x++)if(tiles[y][x]===T.grass&&(x*17+y*13)%8<4)put(x,y,(x+y)%3===0?T.tall:T.rock);
  rect(19,1,3,12,T.path);rect(1,12,32,3,T.path);
- npc(25,13,['Mountain foothills rise above the trail.','A cave to the north is blocked by thick vines until you earn the first badge.']);npc(12,13,['A challenging battle ahead!'],'routetrainer','rt3');
+ npc(25,13,['Mountain foothills rise above the trail.','A cave to the east is blocked by thick vines until you earn the first badge.']);npc(12,13,['A challenging battle ahead!'],'routetrainer','rt3');
  break;
  case 'cave':
  borders(T.rock);rect(15,13,4,12,T.stone);rect(4,8,27,7,T.stone);rect(10,4,16,16,T.stone);
@@ -5526,7 +5526,7 @@ const OUTDOOR_LINKS=Object.freeze({
       17,
       19
     ],
-    "up": [
+    "right": [
       "cave",
       19,
       21
@@ -5871,12 +5871,12 @@ function buildExpansionArea(area){
   for(let x=4;x<W-3;x+=5)for(const y of [3,H-4])if(tiles[y]?.[x]===T.grass)put(x,y,biome==='volcanic'||biome==='canyon'?T.rock:T.tree);
  }
  // Each route has an optional scenic spur; reserve sites have a distinct open clearing.
- if(!urban){rect(8,cy,3,Math.min(12,H-cy-3),T.path);rect(8,cy+8,13,3,T.path);rect(18,cy,3,11,T.path)}
+ if(!urban&&d.kind!=='route'){rect(8,cy,3,Math.min(12,H-cy-3),T.path);rect(8,cy+8,13,3,T.path);rect(18,cy,3,11,T.path)}
  if(d.kind==='reserve'){rect(11,18,15,10,T.grass);rect(16,13,5,13,T.path)}
  if(area==='victoryRoad'){rect(7,18,3,9,T.stone);rect(7,24,24,3,T.stone);rect(28,16,3,11,T.stone)}
- // Main junction and every edge opening form a continuous three-cell-wide path.
+ // Main junction for settled areas; wilderness uses biome trails and final routed approaches.
  rect(cx-1,cy-1,3,3,T.path);
- for(const [side,[dest,a,b]] of Object.entries(OUTDOOR_LINKS[area]||{})){
+ if(d.kind!=='route')for(const [side,[dest,a,b]] of Object.entries(OUTDOOR_LINKS[area]||{})){
   if(side==='left')rect(0,a,cx+2,b-a+1,T.path);
   if(side==='right')rect(cx-1,a,W-cx+1,b-a+1,T.path);
   if(side==='up')rect(a,0,b-a+1,cy+2,T.path);
@@ -6993,7 +6993,7 @@ function move(d,sliding=false){
  if(['lab','home','neighbor'].includes(s.area)&&x===17&&y===25){
   const h=VILLAGE_HOUSES.find(b=>b.kind===s.area);if(h){recordWalkingStep();return region('village',h.door,h.y+h.h+2)}
  }
- if(s.area==='cave'&&d==='down'&&y>=H-2&&x>=15&&x<=18){recordWalkingStep();return region('route3',20,2)}
+ if(s.area==='cave'&&d==='down'&&y>=H-2&&x>=15&&x<=18){recordWalkingStep();return region('route3',outdoorSize('route3').w-3,20)}
  if(x<0||y<0||x>=W||y>=H)return;
  const door=villageDoorAt(x,y);
  if(door){recordWalkingStep();openVillageDoor(door);return}
@@ -8286,7 +8286,7 @@ function atlasPoint(area,x,y){
  return {x:100*(o.x+x+ATLAS_PADDING)/b.w,y:100*(o.y+y+ATLAS_PADDING)/b.h};
 }
 function atlasPlacePoint(id){
- if(id==='cave'){const o=OUTDOOR_LINKS.route3.up;return atlasPoint('route3',(o[1]+o[2])/2,-9)}
+ if(id==='cave'){const o=OUTDOOR_LINKS.route3.right;return atlasPoint('route3',outdoorSize('route3').w+9,(o[1]+o[2])/2)}
  const {w,h}=outdoorSize(id);return atlasPoint(id,w/2,h*.23);
 }
 for(const p of REGION_MAP_PLACES)Object.assign(p,atlasPlacePoint(p.id));
@@ -8378,8 +8378,8 @@ function atlasDraw(canvas){
    c.strokeStyle='#56706a';c.lineWidth=.45;c.strokeRect(px+1,py+1,aw-2,ah-2);
   }
  }
- // The Mountain Cave is an interior, connected to the actual north portal.
- if(s.discoveredAreas.route3){const o=outdoorOrigin('route3'),x=o.x+ATLAS_PADDING+20,y=o.y+ATLAS_PADDING;c.strokeStyle=s.cut?'#e9d0a2':'#a9956a';c.lineWidth=1.4;c.setLineDash(s.cut?[]:[1.5,1.5]);c.beginPath();c.moveTo(x,y);c.lineTo(x,y-9);c.stroke();c.setLineDash([])}
+ // The Mountain Cave is an interior, connected to the eastern foothills portal.
+ if(s.discoveredAreas.route3){const o=outdoorOrigin('route3'),x=o.x+ATLAS_PADDING+outdoorSize('route3').w,y=o.y+ATLAS_PADDING+20;c.strokeStyle=s.cut?'#e9d0a2':'#a9956a';c.lineWidth=1.4;c.setLineDash(s.cut?[]:[1.5,1.5]);c.beginPath();c.moveTo(x,y);c.lineTo(x+9,y);c.stroke();c.setLineDash([])}
 }
 function atlasMount(previous){
  const scroll=$('regionMapScroll'),board=$('regionMapBoard'),canvas=$('regionAtlasCanvas');if(!scroll||!board||!canvas)return;
@@ -11690,7 +11690,7 @@ function editorOverviewThumbnail(area){
   door('homestead',[9,9],'homesteadHome',[17,23],[17,25],[9,10],s.homestead?.owned?'':'Homestead ownership required');
   door('garden',[24,10],'gym',[17,23],[17,25],[24,12],s.rivalPassed?'':'Rival encounter required');
   for(const [id,d] of Object.entries(SECRET_AREAS))door(d.parent,d.entrance,id,d.spawn,[17,25],d.returnAt,!s.introComplete?'Laboratory tutorial required':s.badges<d.badge?d.badge+' Gym badge(s) required':'',true);
-  const cave=outdoorSize('cave');for(let x=15;x<=18;x++)link(point('cave',x,cave.h-2),point('route3',20,2),'step','cave → route3','','down');
+  const cave=outdoorSize('cave');for(let x=15;x<=18;x++)link(point('cave',x,cave.h-2),point('route3',outdoorSize('route3').w-3,20),'step','cave → route3','','down');
   return links;
  }
 
