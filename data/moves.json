@@ -1212,7 +1212,7 @@
     },
     {
       "id": "nerve-jolt",
-      "name": "Thunder Wave",
+      "name": "Paralyzing Pulse",
       "type": "Electric",
       "category": "status",
       "power": 0,
@@ -3679,7 +3679,7 @@
     },
     {
       "id": "confound",
-      "name": "Confuse Ray",
+      "name": "Disorienting Ray",
       "type": "Psychic",
       "category": "status",
       "power": 0,
@@ -3939,7 +3939,7 @@
     },
     {
       "id": "force-palm",
-      "name": "Force Palm",
+      "name": "Palm Strike",
       "type": "Fighting",
       "category": "physical",
       "power": 60,
@@ -4553,7 +4553,7 @@
     },
     {
       "id": "quick-nudge",
-      "name": "Quick Attack",
+      "name": "Quick Strike",
       "type": "Normal",
       "category": "physical",
       "power": 40,
@@ -4629,7 +4629,7 @@
     },
     {
       "id": "sidestep",
-      "name": "Double Team",
+      "name": "Mirage Step",
       "type": "Normal",
       "category": "status",
       "power": 0,
@@ -4898,7 +4898,7 @@
     },
     {
       "id": "gear-grind",
-      "name": "Gear Grind",
+      "name": "Grinding Gears",
       "type": "Steel",
       "category": "physical",
       "power": 75,
