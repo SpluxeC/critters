@@ -706,16 +706,16 @@
       "power": 0,
       "accuracy": 100,
       "pp": 15,
-      "target": "self",
+      "target": "ally_team",
       "priority": 0,
       "requiredLevelGuide": 22,
       "effect": {
-        "id": "raise_stat",
-        "stat": "defense",
-        "stages": 1,
+        "id": "screen",
+        "category": "physical",
+        "turns": 5,
         "chance": 100
       },
-      "description": "Braces behind a layer of bark. Raises the user's Defense by 1 stage."
+      "description": "Raises a bark barrier around the team for five turns. Reduces incoming physical damage by half in single battles or one-third in double battles. Critical hits bypass it."
     },
     {
       "id": "thornpath",
@@ -963,11 +963,10 @@
       "priority": 0,
       "requiredLevelGuide": 19,
       "effect": {
-        "id": "ailment",
-        "name": "stagger",
+        "id": "bind",
         "chance": 100
       },
-      "description": "Disrupts footing with loose gravel. Attempts to stagger the target."
+      "description": "Traps the target with loose gravel for two to five turns, preventing voluntary switching or escape and dealing 1/16 maximum HP each turn. Ends if the source leaves battle."
     },
     {
       "id": "bedrock-brace",
@@ -1037,12 +1036,10 @@
       "priority": 0,
       "requiredLevelGuide": 31,
       "effect": {
-        "id": "terrain",
-        "name": "rock-zone",
-        "turns": 4,
+        "id": "entry_hazard",
         "chance": 100
       },
-      "description": "Raises rocky ridges across the field. For 4 turns, moves matching the user's primary type deal 12% more damage on either side."
+      "description": "Scatters sharp ridges on the opposing field. Up to three layers damage grounded Critters entering battle for 1/8, 1/6 or 1/4 of their maximum HP. Flying Critters are unaffected."
     },
     {
       "id": "obsidian-edge",
@@ -1875,7 +1872,8 @@
       "priority": 0,
       "requiredLevelGuide": 34,
       "effect": null,
-      "description": "Dives toward the target."
+      "description": "Takes to the air for one turn, avoiding opposing moves, then dives on the target on the next turn. Costs PP only when taking flight.",
+      "chargeState": "airborne"
     },
     {
       "id": "cyclone-sweep",
@@ -3725,16 +3723,16 @@
       "power": 0,
       "accuracy": 100,
       "pp": 15,
-      "target": "self",
+      "target": "ally_team",
       "priority": 0,
       "requiredLevelGuide": 22,
       "effect": {
-        "id": "raise_stat",
-        "stat": "defense",
-        "stages": 1,
+        "id": "screen",
+        "category": "special",
+        "turns": 5,
         "chance": 100
       },
-      "description": "Forms a protective mental barrier. Raises the user's Defense by 1 stage."
+      "description": "Forms a mental barrier around the team for five turns. Reduces incoming special damage by half in single battles or one-third in double battles. Critical hits bypass it."
     },
     {
       "id": "willbreaker",
@@ -5137,7 +5135,8 @@
       "priority": 0,
       "requiredLevelGuide": 4,
       "effect": null,
-      "description": "Jabs from a low burrowing stance."
+      "description": "Burrows underground for one turn, avoiding opposing moves, then strikes the target on the next turn. Costs PP only when burrowing.",
+      "chargeState": "underground"
     },
     {
       "id": "sand-veil",
