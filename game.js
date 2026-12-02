@@ -2579,18 +2579,28 @@ function migrateSpeciesIds(){
  s.speciesIdSchema=2;
 }
 const moveRegistry=new Map(),speciesRegistry=new Map();
+// Phase 17.5: Gen III type-based damage classes, including the original
+// Critters types. Status is independent of type; Typeless never gains STAB.
+const TYPE_DAMAGE_CATEGORY=Object.freeze({"Normal":"physical","Fighting":"physical","Flying":"physical","Venom":"physical","Ground":"physical","Rock":"physical","Ghost":"physical","Steel":"physical","Beast":"physical","Typeless":"physical","Fire":"special","Water":"special","Grass":"special","Electric":"special","Psychic":"special","Ice":"special","Dragon":"special","Shadow":"special","Primordial":"special"});
+function damageCategory(move){
+ if(move?.category==='status')return 'status';
+ return Object.hasOwn(TYPE_DAMAGE_CATEGORY,move?.type)?TYPE_DAMAGE_CATEGORY[move.type]:null;
+}
+function registerClassifiedMove(move){
+ const category=damageCategory(move);if(!category)return false;
+ moveRegistry.set(move.id,{...move,category});return true;
+}
 const moveFallbacks=[
  {id:'opening-flick',name:'Opening Flick',type:'Typeless',category:'physical',power:30,accuracy:100,pp:35,target:'enemy',priority:1},
  {id:'brace-up',name:'Brace Up',type:'Typeless',category:'status',power:0,accuracy:100,pp:20,target:'self',priority:0,effect:{id:'raise_stat',stat:'defense',stages:1,chance:100}}
 ];
-moveFallbacks.forEach(m=>moveRegistry.set(m.id,m));
+moveFallbacks.forEach(registerClassifiedMove);
 let moveDataReady=false,speciesDataReady=false;
 const moveSlug=v=>String(v||'').toLowerCase().replace(/['’]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const isKnownType=t=>Object.prototype.hasOwnProperty.call(strengths,t);
 const defaultMoveIds=(type,level)=>{
- const options=[...moveRegistry.values()].filter(m=>m.type===type&&!m.exclusive&&m.requiredLevelGuide<=level&&m.target==='enemy');
- const basic=options.filter(m=>m.category==='physical')[0],special=options.find(m=>m.category==='special');
- const ids=['opening-flick'];if(basic)ids.push(basic.id);if(special&&level>=5)ids.push(special.id);
+ const options=[...moveRegistry.values()].filter(m=>m.type===type&&!m.exclusive&&m.requiredLevelGuide<=level&&m.target==='enemy'&&m.power>0&&damageCategory(m)!=='status'&&m.id!=='opening-flick').sort((a,b)=>a.requiredLevelGuide-b.requiredLevelGuide);
+ const ids=['opening-flick'];if(options.length)ids.push(options[0].id);if(level>=5&&options.length>1)ids.push(options[1].id);
  if(level>=9)ids.push('brace-up');
  return [...new Set(ids)].slice(0,4);
 };
@@ -2705,13 +2715,13 @@ function getMove(p,id){
 function refillMovePP(p){if(!p||isEgg(p))return;normalizeMoves(p);for(const id of p.moves)p.movePP[id]=getMove(p,id).pp}
 async function loadCritterMoveData(){
  try{
-  const res=await fetch('data/moves.json?v=2.67-move-values',{cache:'no-store'});
+  const res=await fetch('data/moves.json?v=2.68-type-split',{cache:'no-store'});
   if(!res.ok)throw Error('moves HTTP '+res.status);
   const data=await res.json();
   if(!Array.isArray(data.moves)||data.moves.length<315)throw Error('move catalog missing moves');
-  for(const m of data.moves)if(m?.id&&typeof m.name==='string'&&typeof m.type==='string'&&Number.isFinite(m.pp)&&m.pp>0&&['physical','special','status'].includes(m.category))moveRegistry.set(m.id,m);
+  for(const m of data.moves)if(m?.id&&typeof m.name==='string'&&typeof m.type==='string'&&Number.isFinite(m.pp)&&m.pp>0&&['physical','special','status'].includes(m.category))registerClassifiedMove(m);
   if(moveRegistry.size<315)throw Error('Incomplete move catalog');
-  for(const m of EMERALD_WEATHER_MOVES)moveRegistry.set(m.id,m);
+  for(const m of EMERALD_WEATHER_MOVES)registerClassifiedMove(m);
   moveDataReady=true;
  }catch(err){moveDataReady=false;console.warn('Critter move database unavailable',err)}
  try{
@@ -9143,7 +9153,7 @@ function abilityHitFactor(actor,target){return (abilityFor(actor)?.accuracy??1)*
 function abilityBlocksStatus(p,status){const immune=abilityFor(p)?.immune||[];const aliases={burn:'scorch',freeze:'chill',toxic:'poison'};return immune.includes(status)||immune.includes(aliases[status]);}
 function abilityDamageFactor(actor,target,move){
  const a=abilityFor(actor),d=abilityFor(target);
- const physical=move.category==='physical',special=move.category==='special';
+ const category=damageCategory(move),physical=category==='physical',special=category==='special';
  const low=actor.hp>0&&actor.maxHp>0&&actor.hp*3<=actor.maxHp;
  let factor=1;
  if(physical)factor*=(a?.physicalAttack??1)*(d?.physicalDefense??1);
@@ -9858,11 +9868,11 @@ function indexMoves(){
  if(!types.includes(moveBookType))moveBookType='Water';
  const buttons=types.map(type=>'<button type="button" class="watchTypeButton '+(moveBookType===type?'selected':'')+'" data-move-type="'+escapeHtml(type)+'">'+escapeHtml(type)+'</button>').join('');
  const list=[...moveRegistry.values()].filter(m=>m.type===moveBookType).sort((a,b)=>(a.requiredLevelGuide||0)-(b.requiredLevelGuide||0));
- const content=list.map(m=>'<div class="watchMoveRow"><div class="watchMoveTop"><strong>'+escapeHtml(m.name)+'</strong><span>'+escapeHtml(m.category)+' · '+(m.pp||0)+' PP</span></div>'
+ const content=list.map(m=>'<div class="watchMoveRow"><div class="watchMoveTop"><strong>'+escapeHtml(m.name)+'</strong><span>'+escapeHtml(damageCategory(m)||m.category)+' · '+(m.pp||0)+' PP</span></div>'
  +'<div class="watchMoveStats">Power '+(m.power||'—')+' · Accuracy '+(m.accuracy??100)+'% · '+escapeHtml(m.target||'enemy')+'</div>'
  +'<p>'+escapeHtml(m.description||'No description')+'</p></div>').join('');
  return '<div class="watchSectionTitle">Move library <small>'+moveRegistry.size+' registered</small></div>'
-  +'<div class="watchTypeButtons">'+buttons+'</div>'+content
+  +'<div class="watchTypeButtons">'+buttons+'</div><p class="muted">'+escapeHtml(TYPE_DAMAGE_CATEGORY[moveBookType]||'')+' damage type · status moves remain separate.</p>'+content
   +'<div class="watchReadOnly">This is a reference catalog. Each species learns its own curated moves at specific levels. Move editing happens in the repository.</div>';
 }
 
@@ -11043,7 +11053,7 @@ function renderBattle(message){
      return '<button class="btn combatAttack battleMove type-'+type+'" data-use-move="'+escapeHtml(id)+'" data-move-target="'+target+'" '
       +(remaining===0?'disabled':'')+' title="'+escapeHtml(m.description||'')+'">'
       +'<span class="moveName">'+escapeHtml(m.name)+'</span>'
-      +'<span class="moveMeta">'+escapeHtml(m.type)+' · '+remaining+'/'+m.pp+' PP'+(who?' · '+escapeHtml(who):'')+'</span></button>';
+      +'<span class="moveMeta">'+escapeHtml(m.type)+' · '+escapeHtml(damageCategory(m)||m.category)+' · '+remaining+'/'+m.pp+' PP'+(who?' · '+escapeHtml(who):'')+'</span></button>';
     });
    }).join('')+(noUsableMoves?'<button class="btn combatAttack battleMove type-typeless" data-use-move="opening-flick" data-move-target="'+(targets[0]??i)+'"><span class="moveName">Last Resort</span><span class="moveMeta">No PP needed</span></button>':'');
    moveOverlay='<div class="battleMovesAround" role="group" aria-label="Moves for '+escapeHtml(actor.name||actor.type)+'">'+moveButtons+'</div>';
@@ -11470,14 +11480,14 @@ function expectedMoveDamage(model,hitChance=100){
  return sum/16*Math.min(100,Math.max(0,hitChance))/100;
 }
 function battleDamageModel(actor,target,move,side,actorIndex,targetSide,targetIndex,version=STAT_FORMULA_VERSION){
- const physical=move.category==='physical',offense=physical?'attack':'special_attack',defense=physical?'defense':'special_defense';
+ const category=damageCategory(move),physical=category==='physical',offense=physical?'attack':'special_attack',defense=physical?'defense':'special_defense';
  const focus=side==='ally'?(battle.focus?.[actorIndex]||0):0;
  const terrain=battle.terrain?.type===move.type?1.12:1;
  const reduced=targetSide==='ally'?!!battle.guards?.[targetIndex]:!!battle.enemyGuards?.[targetIndex];
  const av=volatileState(side,actorIndex),dv=volatileState(targetSide,targetIndex);
  const ailmentAttack=((av.dread||av.intimidate)?0.85:1)*(physical&&majorStatus(actor)==='burn'?0.5:1);
  const ailmentDefense=(dv.drench||dv.fracture)?1.12:1;
- return {version,level:actor.level,targetLevel:target.level,power:move.category==='status'?0:move.power,
+ return {version,level:actor.level,targetLevel:target.level,power:category==='status'?0:move.power,
   attack:combatStat(actor,physical?'attack':'specialAttack',version),defense:combatStat(target,physical?'defense':'specialDefense',version),
   offenseStage:battleStages(side,actorIndex)[offense]||0,defenseStage:battleStages(targetSide,targetIndex)[defense]||0,
   typeFactor:move.type==='Typeless'?1:mult(move.type,target),stab:sameTypeBonus(actor,move),criticalChance:abilityCriticalChance(actor),
