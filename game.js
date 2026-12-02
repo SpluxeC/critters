@@ -485,321 +485,1023 @@ function buildVillageColliders(){
 let interiorObjects=[],interiorBlocked=new Set();
 // Phase 2 authored settlement plans. All future Gym types remain unassigned.
 const SETTLEMENT_PLANS=Object.freeze({
- "harborTown": {
-  "district": "Harbor",
-  "lots": [
-   [
-    4,
-    3,
-    9,
-    5,
-    "home"
-   ],
-   [
-    23,
-    3,
-    10,
-    5,
-    "center"
-   ],
-   [
-    4,
-    18,
-    9,
-    5,
-    "shop"
-   ],
-   [
-    23,
-    18,
-    11,
-    6,
-    "gym"
-   ],
-   [
-    34,
-    4,
-    6,
-    4,
-    "home"
-   ]
-  ],
-  "feature": "harbor",
-  "public": [
-   27,
-   31
-  ]
- },
- "marshTown": {
-  "district": "Wetlands",
-  "lots": [
-   [
-    4,
-    3,
-    8,
-    5,
-    "center"
-   ],
-   [
-    23,
-    3,
-    9,
-    5,
-    "home"
-   ],
-   [
-    4,
-    18,
-    9,
-    5,
-    "gym"
-   ],
-   [
-    23,
-    18,
-    9,
-    5,
-    "shop"
-   ],
-   [
-    34,
-    19,
-    6,
-    4,
-    "home"
-   ]
-  ],
-  "feature": "pond",
-  "public": [
-   29,
-   31
-  ]
- },
- "canyonTown": {
-  "district": "Canyon",
-  "lots": [
-   [
-    4,
-    3,
-    9,
-    5,
-    "shop"
-   ],
-   [
-    23,
-    3,
-    11,
-    5,
-    "gym"
-   ],
-   [
-    4,
-    18,
-    10,
-    5,
-    "center"
-   ],
-   [
-    23,
-    18,
-    9,
-    5,
-    "home"
-   ],
-   [
-    34,
-    18,
-    6,
-    4,
-    "home"
-   ]
-  ],
-  "feature": "court",
-  "public": [
-   27,
-   31
-  ]
- },
- "volcanicTown": {
-  "district": "Volcanic",
-  "lots": [
-   [
-    4,
-    3,
-    10,
-    5,
-    "gym"
-   ],
-   [
-    23,
-    3,
-    9,
-    5,
-    "center"
-   ],
-   [
-    4,
-    18,
-    9,
-    5,
-    "home"
-   ],
-   [
-    23,
-    18,
-    10,
-    5,
-    "shop"
-   ],
-   [
-    34,
-    3,
-    6,
-    4,
-    "home"
-   ]
-  ],
-  "feature": "court",
-  "public": [
-   27,
-   31
-  ]
- },
- "snowTown": {
-  "district": "Snowfield",
-  "lots": [
-   [
-    4,
-    3,
-    9,
-    5,
-    "center"
-   ],
-   [
-    23,
-    3,
-    9,
-    5,
-    "shop"
-   ],
-   [
-    4,
-    18,
-    9,
-    5,
-    "home"
-   ],
-   [
-    23,
-    18,
-    11,
-    5,
-    "gym"
-   ],
-   [
-    34,
-    3,
-    6,
-    4,
-    "home"
-   ]
-  ],
-  "feature": "garden",
-  "public": [
-   27,
-   29
-  ]
- },
- "highlandTown": {
-  "district": "Highland",
-  "lots": [
-   [
-    4,
-    3,
-    9,
-    5,
-    "home"
-   ],
-   [
-    23,
-    3,
-    10,
-    5,
-    "gym"
-   ],
-   [
-    4,
-    18,
-    9,
-    5,
-    "shop"
-   ],
-   [
-    23,
-    18,
-    10,
-    5,
-    "center"
-   ],
-   [
-    34,
-    18,
-    6,
-    4,
-    "home"
-   ]
-  ],
-  "feature": "garden",
-  "public": [
-   27,
-   29
-  ]
- },
- "ancientTown": {
-  "district": "Ruins",
-  "lots": [
-   [
-    4,
-    3,
-    10,
-    5,
-    "gym"
-   ],
-   [
-    23,
-    3,
-    9,
-    5,
-    "home"
-   ],
-   [
-    4,
-    18,
-    9,
-    5,
-    "center"
-   ],
-   [
-    23,
-    18,
-    9,
-    5,
-    "shop"
-   ],
-   [
-    34,
-    3,
-    6,
-    4,
-    "home"
-   ]
-  ],
-  "feature": "court",
-  "public": [
-   27,
-   29
-  ]
- }
+  "harborTown": {
+    "district": "Harbor",
+    "lots": [
+      [
+        6,
+        5,
+        9,
+        5,
+        "home"
+      ],
+      [
+        20,
+        5,
+        10,
+        5,
+        "center"
+      ],
+      [
+        39,
+        17,
+        9,
+        5,
+        "shop"
+      ],
+      [
+        48,
+        5,
+        11,
+        6,
+        "gym"
+      ],
+      [
+        5,
+        27,
+        7,
+        4,
+        "home"
+      ]
+    ],
+    "feature": "harbor",
+    "public": [
+      30,
+      30
+    ],
+    "streets": [
+      [
+        [
+          3,
+          15
+        ],
+        [
+          34,
+          15
+        ],
+        [
+          34,
+          25
+        ],
+        [
+          65,
+          25
+        ]
+      ],
+      [
+        [
+          13,
+          15
+        ],
+        [
+          13,
+          34
+        ],
+        [
+          30,
+          34
+        ]
+      ],
+      [
+        [
+          53,
+          15
+        ],
+        [
+          53,
+          25
+        ]
+      ],
+      [
+        [
+          30,
+          34
+        ],
+        [
+          30,
+          43
+        ],
+        [
+          58,
+          43
+        ]
+      ]
+    ],
+    "water": [
+      [
+        36,
+        44,
+        31,
+        8
+      ]
+    ],
+    "greens": [
+      [
+        5,
+        38,
+        12,
+        10
+      ]
+    ],
+    "stone": [
+      [
+        24,
+        27,
+        14,
+        9
+      ],
+      [
+        28,
+        41,
+        32,
+        3
+      ]
+    ]
+  },
+  "marshTown": {
+    "district": "Wetlands",
+    "lots": [
+      [
+        8,
+        4,
+        8,
+        5,
+        "center"
+      ],
+      [
+        29,
+        8,
+        9,
+        5,
+        "home"
+      ],
+      [
+        48,
+        24,
+        9,
+        5,
+        "gym"
+      ],
+      [
+        10,
+        29,
+        9,
+        5,
+        "shop"
+      ],
+      [
+        31,
+        39,
+        7,
+        4,
+        "home"
+      ]
+    ],
+    "feature": "pond",
+    "public": [
+      32,
+      24
+    ],
+    "streets": [
+      [
+        [
+          3,
+          13
+        ],
+        [
+          20,
+          13
+        ],
+        [
+          20,
+          22
+        ],
+        [
+          41,
+          22
+        ],
+        [
+          41,
+          33
+        ],
+        [
+          67,
+          33
+        ]
+      ],
+      [
+        [
+          20,
+          22
+        ],
+        [
+          20,
+          38
+        ],
+        [
+          36,
+          38
+        ],
+        [
+          36,
+          47
+        ]
+      ],
+      [
+        [
+          41,
+          22
+        ],
+        [
+          54,
+          22
+        ],
+        [
+          54,
+          33
+        ]
+      ]
+    ],
+    "water": [
+      [
+        3,
+        18,
+        13,
+        8
+      ],
+      [
+        45,
+        6,
+        20,
+        11
+      ],
+      [
+        42,
+        39,
+        20,
+        12
+      ]
+    ],
+    "greens": [
+      [
+        23,
+        30,
+        11,
+        6
+      ]
+    ],
+    "stone": [
+      [
+        26,
+        21,
+        12,
+        8
+      ]
+    ]
+  },
+  "canyonTown": {
+    "district": "Canyon",
+    "lots": [
+      [
+        8,
+        5,
+        9,
+        5,
+        "shop"
+      ],
+      [
+        37,
+        6,
+        11,
+        5,
+        "gym"
+      ],
+      [
+        16,
+        24,
+        10,
+        5,
+        "center"
+      ],
+      [
+        44,
+        29,
+        9,
+        5,
+        "home"
+      ],
+      [
+        6,
+        39,
+        7,
+        4,
+        "home"
+      ]
+    ],
+    "feature": "court",
+    "public": [
+      36,
+      34
+    ],
+    "streets": [
+      [
+        [
+          3,
+          16
+        ],
+        [
+          28,
+          16
+        ],
+        [
+          28,
+          23
+        ],
+        [
+          55,
+          23
+        ],
+        [
+          60,
+          23
+        ]
+      ],
+      [
+        [
+          28,
+          23
+        ],
+        [
+          28,
+          36
+        ],
+        [
+          43,
+          36
+        ]
+      ],
+      [
+        [
+          12,
+          16
+        ],
+        [
+          12,
+          46
+        ],
+        [
+          28,
+          46
+        ],
+        [
+          28,
+          36
+        ]
+      ]
+    ],
+    "rocks": [
+      [
+        3,
+        20,
+        7,
+        15
+      ],
+      [
+        48,
+        18,
+        11,
+        3
+      ],
+      [
+        31,
+        41,
+        11,
+        8
+      ]
+    ],
+    "greens": [
+      [
+        19,
+        38,
+        8,
+        6
+      ]
+    ],
+    "stone": [
+      [
+        31,
+        30,
+        12,
+        9
+      ]
+    ]
+  },
+  "volcanicTown": {
+    "district": "Volcanic",
+    "lots": [
+      [
+        37,
+        5,
+        10,
+        5,
+        "gym"
+      ],
+      [
+        11,
+        8,
+        9,
+        5,
+        "center"
+      ],
+      [
+        5,
+        29,
+        9,
+        5,
+        "home"
+      ],
+      [
+        44,
+        26,
+        10,
+        5,
+        "shop"
+      ],
+      [
+        26,
+        38,
+        7,
+        4,
+        "home"
+      ]
+    ],
+    "feature": "court",
+    "public": [
+      30,
+      23
+    ],
+    "streets": [
+      [
+        [
+          3,
+          24
+        ],
+        [
+          18,
+          24
+        ],
+        [
+          18,
+          17
+        ],
+        [
+          42,
+          17
+        ],
+        [
+          42,
+          23
+        ],
+        [
+          60,
+          23
+        ]
+      ],
+      [
+        [
+          18,
+          24
+        ],
+        [
+          18,
+          39
+        ],
+        [
+          29,
+          39
+        ],
+        [
+          29,
+          46
+        ]
+      ],
+      [
+        [
+          42,
+          23
+        ],
+        [
+          42,
+          36
+        ],
+        [
+          60,
+          36
+        ]
+      ]
+    ],
+    "water": [
+      [
+        23,
+        4,
+        10,
+        8
+      ],
+      [
+        49,
+        41,
+        10,
+        8
+      ]
+    ],
+    "rocks": [
+      [
+        4,
+        39,
+        9,
+        8
+      ],
+      [
+        48,
+        5,
+        10,
+        7
+      ]
+    ],
+    "greens": [
+      [
+        20,
+        29,
+        10,
+        7
+      ]
+    ],
+    "stone": [
+      [
+        24,
+        20,
+        12,
+        9
+      ]
+    ]
+  },
+  "snowTown": {
+    "district": "Snowfield",
+    "lots": [
+      [
+        6,
+        6,
+        9,
+        5,
+        "center"
+      ],
+      [
+        23,
+        22,
+        9,
+        5,
+        "shop"
+      ],
+      [
+        42,
+        6,
+        9,
+        5,
+        "home"
+      ],
+      [
+        44,
+        29,
+        11,
+        5,
+        "gym"
+      ],
+      [
+        9,
+        32,
+        7,
+        4,
+        "home"
+      ]
+    ],
+    "feature": "garden",
+    "public": [
+      30,
+      15
+    ],
+    "streets": [
+      [
+        [
+          3,
+          15
+        ],
+        [
+          56,
+          15
+        ],
+        [
+          60,
+          20
+        ]
+      ],
+      [
+        [
+          17,
+          15
+        ],
+        [
+          17,
+          28
+        ],
+        [
+          30,
+          28
+        ],
+        [
+          30,
+          42
+        ],
+        [
+          56,
+          42
+        ]
+      ],
+      [
+        [
+          40,
+          15
+        ],
+        [
+          40,
+          35
+        ],
+        [
+          50,
+          35
+        ]
+      ],
+      [
+        [
+          17,
+          28
+        ],
+        [
+          10,
+          28
+        ],
+        [
+          10,
+          41
+        ]
+      ]
+    ],
+    "water": [
+      [
+        5,
+        19,
+        10,
+        8
+      ]
+    ],
+    "greens": [
+      [
+        34,
+        4,
+        6,
+        8
+      ],
+      [
+        34,
+        43,
+        7,
+        6
+      ]
+    ],
+    "stone": [
+      [
+        25,
+        12,
+        12,
+        7
+      ]
+    ]
+  },
+  "highlandTown": {
+    "district": "Highland",
+    "lots": [
+      [
+        6,
+        8,
+        9,
+        5,
+        "home"
+      ],
+      [
+        42,
+        5,
+        10,
+        5,
+        "gym"
+      ],
+      [
+        20,
+        20,
+        9,
+        5,
+        "shop"
+      ],
+      [
+        42,
+        32,
+        10,
+        5,
+        "center"
+      ],
+      [
+        8,
+        36,
+        7,
+        4,
+        "home"
+      ]
+    ],
+    "feature": "garden",
+    "public": [
+      32,
+      37
+    ],
+    "streets": [
+      [
+        [
+          3,
+          14
+        ],
+        [
+          22,
+          14
+        ],
+        [
+          22,
+          17
+        ],
+        [
+          56,
+          17
+        ]
+      ],
+      [
+        [
+          22,
+          17
+        ],
+        [
+          22,
+          30
+        ],
+        [
+          35,
+          30
+        ],
+        [
+          35,
+          45
+        ],
+        [
+          60,
+          45
+        ]
+      ],
+      [
+        [
+          10,
+          30
+        ],
+        [
+          22,
+          30
+        ]
+      ],
+      [
+        [
+          53,
+          17
+        ],
+        [
+          53,
+          28
+        ],
+        [
+          60,
+          28
+        ]
+      ]
+    ],
+    "rocks": [
+      [
+        4,
+        22,
+        13,
+        4
+      ],
+      [
+        38,
+        22,
+        21,
+        4
+      ],
+      [
+        19,
+        40,
+        8,
+        3
+      ]
+    ],
+    "greens": [
+      [
+        26,
+        4,
+        11,
+        8
+      ],
+      [
+        6,
+        43,
+        12,
+        5
+      ]
+    ],
+    "stone": [
+      [
+        28,
+        34,
+        12,
+        8
+      ]
+    ]
+  },
+  "ancientTown": {
+    "district": "Ruins",
+    "lots": [
+      [
+        28,
+        5,
+        10,
+        5,
+        "gym"
+      ],
+      [
+        6,
+        7,
+        9,
+        5,
+        "home"
+      ],
+      [
+        9,
+        29,
+        9,
+        5,
+        "center"
+      ],
+      [
+        43,
+        26,
+        9,
+        5,
+        "shop"
+      ],
+      [
+        50,
+        7,
+        7,
+        4,
+        "home"
+      ]
+    ],
+    "feature": "court",
+    "public": [
+      33,
+      25
+    ],
+    "streets": [
+      [
+        [
+          3,
+          17
+        ],
+        [
+          23,
+          17
+        ],
+        [
+          23,
+          22
+        ],
+        [
+          42,
+          22
+        ],
+        [
+          42,
+          15
+        ],
+        [
+          67,
+          15
+        ]
+      ],
+      [
+        [
+          23,
+          22
+        ],
+        [
+          23,
+          39
+        ],
+        [
+          47,
+          39
+        ],
+        [
+          47,
+          33
+        ],
+        [
+          67,
+          33
+        ]
+      ],
+      [
+        [
+          14,
+          17
+        ],
+        [
+          14,
+          38
+        ]
+      ],
+      [
+        [
+          33,
+          13
+        ],
+        [
+          33,
+          22
+        ]
+      ]
+    ],
+    "rocks": [
+      [
+        3,
+        3,
+        2,
+        12
+      ],
+      [
+        28,
+        40,
+        12,
+        4
+      ],
+      [
+        58,
+        21,
+        8,
+        7
+      ]
+    ],
+    "greens": [
+      [
+        4,
+        20,
+        10,
+        6
+      ],
+      [
+        52,
+        40,
+        12,
+        8
+      ]
+    ],
+    "stone": [
+      [
+        27,
+        21,
+        13,
+        10
+      ],
+      [
+        26,
+        35,
+        14,
+        5
+      ]
+    ]
+  }
 });
 function settlementLots(area){
  const p=SETTLEMENT_PLANS[area];if(!p)return [];
@@ -2708,6 +3410,7 @@ function build(preview=false){
   for(let xx=dx-1;xx<=dx+1;xx++)for(let yy=dy+1;yy<=dy+2;yy++)if(tiles[yy]?.[xx]!==T.roof&&tiles[yy]?.[xx]!==T.wall)put(xx,yy,T.path);
  }
  expandPlayableOutdoor(s.area);
+ if(SETTLEMENT_PLANS[s.area]){buildSettlement(s.area);prepareExplorationGeometry();populateExpansionArea(s.area);}
  shapeRegionalWorld(s.area);
  extendEditorOutdoor(s.area);
  if(mapEditor)applyEditorBuild(s.area);
@@ -5210,7 +5913,7 @@ const WORLD_TOWN_LAYOUTS=Object.freeze({
  ancientTown:{bend:.48,plaza:.60,east:[[.12,.22],[.74,.22],[.12,.74],[.74,.74]],south:[[.20,.35],[.75,.35],[.48,.78]],style:'ancient'}
 });
 function extendedTownLots(area){
- const p=WORLD_TOWN_LAYOUTS[area];if(!p)return [];
+ const p=WORLD_TOWN_LAYOUTS[area];if(!p||SETTLEMENT_PLANS[area])return [];
  const a=legacyOutdoorSize(area),b=baseOutdoorSize(area),lots=[];
  function add(x,y,i){
   const w=5+i%3,h=3+i%2;x=Math.round(x);y=Math.round(y);
@@ -5352,6 +6055,7 @@ function extendedTownLots(area){
   const original=nearest(18,13);if(original)paved(trace(hub,original),0);
   const bend=profile?nearest(Math.round(W*profile.bend[0]),Math.round(H*profile.bend[1])):null;
   if(bend)paved(trace(hub,bend),0);
+  if(SETTLEMENT_PLANS[area])for(const b of settlementLots(area)){const apron=[b.door,b.y+b.h+2];paved(trace(apron,hub),0)}
   let n=0;
   for(const [side,[dest,lo,hi]] of Object.entries(OUTDOOR_LINKS[area]||{})){
    const mid=Math.floor((lo+hi)/2),x=side==='left'?2:side==='right'?W-3:mid,y=side==='up'?2:side==='down'?H-3:mid;
@@ -6014,7 +6718,7 @@ function buildExpansionArea(area){
   if(side==='up')rect(a,0,b-a+1,cy+2,T.path);
   if(side==='down')rect(a,cy-1,b-a+1,H-cy+1,T.path);
  }
- if(SETTLEMENT_PLANS[area])buildSettlement(area);
+ if(SETTLEMENT_PLANS[area])return; // final settlement uses its full authored dimensions
  if(area==='coastRoute'||area==='harborTown')buildCoastalLandscape(area);
  if(area==='marshRoute'||area==='marshTown')buildMarshLandscape(area);
  if(area==='canyonRoute'||area==='canyonTown')buildCanyonLandscape(area);
@@ -6673,36 +7377,33 @@ function populateExpansionArea(area){
 function settlementPublicProps(area){const items=baseSettlementPublicProps(area);return mapEditor?mapEditor.patchList(area,items,o=>'public:'+o.x+','+o.y+':'+o.name):items}
 function baseSettlementPublicProps(area){
  const p=SETTLEMENT_PLANS[area];if(!p)return [];
- const [x,rawY]=p.public,y=rawY;
- const center=p.feature==='court'?'outdoor-rock-3-073':'outdoor-fountain-1-141';
- const harbor=area==='harborTown'?[{x:3,y:27,w:2,h:2,name:'outdoor-market-stall-2-167'},{x:6,y:27,w:1,h:1,name:'outdoor-crate-1-151'},{x:12,y:27,w:2,h:2,name:'outdoor-market-stall-2-167'},{x:15,y:27,w:1,h:1,name:'outdoor-barrel-1-144'}]:[];
- const wetland=area==='marshTown'?[{x:4,y:28,w:2,h:1,name:'outdoor-bench-2-148'},{x:12,y:28,w:1,h:1,name:'outdoor-planter-1-161'},{x:14,y:28,w:1,h:1,name:'outdoor-noticeboard-2-143'}]:[];
- const canyon=area==='canyonTown'?[{x:5,y:29,w:2,h:1,name:'outdoor-bench-2-148'},{x:12,y:29,w:1,h:1,name:'outdoor-noticeboard-2-143'},{x:5,y:33,w:1,h:1,name:'outdoor-planter-1-161'}]:[];
- const thermal=area==='volcanicTown'?[{x:4,y:29,w:2,h:1,name:'outdoor-bench-2-148'},{x:11,y:29,w:1,h:1,name:'outdoor-noticeboard-2-143'},{x:4,y:36,w:1,h:1,name:'outdoor-rock-3-073'}]:[];
- const winter=area==='snowTown'?[{x:12,y:28,w:1,h:1,name:'outdoor-noticeboard-2-143'},{x:4,y:28,w:2,h:1,name:'outdoor-bench-2-148'}]:[];
- const highland=area==='highlandTown'?[{x:4,y:30,w:2,h:1,name:'outdoor-bench-2-148'},{x:13,y:28,w:1,h:1,name:'outdoor-noticeboard-2-143'},{x:12,y:29,w:1,h:1,name:'outdoor-planter-1-161'}]:[];
- const ancient=area==='ancientTown'?[{x:5,y:28,w:1,h:1,name:'outdoor-stone-lantern-3-217'},{x:13,y:28,w:1,h:1,name:'outdoor-noticeboard-2-143'},{x:6,y:32,w:1,h:1,name:'outdoor-rock-3-073'}]:[];
- return [...harbor,...wetland,...canyon,...thermal,...winter,...highland,...ancient,{x,y,w:2,h:2,name:center},{x:x-4,y:y+1,w:2,h:1,name:'outdoor-bench-2-148'},{x:x+4,y:y+1,w:2,h:1,name:'outdoor-bench-2-148'},{x:x-3,y:y,w:1,h:1,name:'outdoor-planter-1-161'},{x:x+4,y,w:1,h:1,name:'outdoor-planter-2-154'}];
+ const [x,y]=p.public,center=p.feature==='court'?'outdoor-rock-3-073':'outdoor-fountain-1-141';
+ const detail=({harborTown:'outdoor-market-stall-2-167',marshTown:'outdoor-noticeboard-2-143',canyonTown:'outdoor-rock-3-073',volcanicTown:'outdoor-barrel-1-144',snowTown:'outdoor-planter-1-161',highlandTown:'outdoor-planter-2-154',ancientTown:'outdoor-stone-lantern-3-217'})[area];
+ const props=[{x,y,w:2,h:2,name:center},{x:x-4,y:y+1,w:2,h:1,name:'outdoor-bench-2-148'},{x:x+4,y:y+1,w:2,h:1,name:'outdoor-bench-2-148'},{x:x-3,y:y-2,w:1,h:1,name:detail},{x:x+4,y:y-2,w:1,h:1,name:'outdoor-planter-2-154'}];
+ return props.filter(o=>!settlementLots(area).some(b=>o.x<b.x+b.w&&o.x+o.w>b.x&&o.y<b.y+b.h+3&&o.y+o.h>b.y));
 }
 function buildSettlement(area){
- const p=SETTLEMENT_PLANS[area],lots=settlementLots(area),[px,py]=p.public;
- // Reset the block geometry, then build actual perimeter streets and two sidewalk rows.
- rect(2,2,W-4,H-4,T.grass);
- rect(1,12,W-2,3,T.path);rect(17,1,3,H-2,T.path);
- rect(2,15,W-4,2,T.path);rect(2,26,W-4,2,T.path);
- for(const b of lots){
-  rect(b.x,b.y,b.w,b.h,T.roof);rect(b.x,b.y+b.h,b.w,2,T.wall);
-  put(b.door,b.y+b.h+1,T.door);
-  const roadY=b.y<12?12:26;
-  rect(b.door-1,b.y+b.h+2,3,Math.max(1,roadY-b.y-b.h-1),T.path);
+ const p=SETTLEMENT_PLANS[area],lots=settlementLots(area);
+ tiles=Array.from({length:H},()=>Array(W).fill(T.grass));npcs=[];villageObstacles.clear();route1Blocked.clear();
+ borders(['canyonTown','volcanicTown','snowTown','highlandTown','ancientTown'].includes(area)?T.rock:T.tree);
+ for(const [x,y,w,h] of p.water||[])for(let yy=y;yy<y+h;yy++)for(let xx=x;xx<x+w;xx++){
+  if(xx<1||yy<1||xx>=W-1||yy>=H-1)continue;
+  if(((xx-x-w/2)/(w/2))**2+((yy-y-h/2)/(h/2))**2<1+.12*Math.sin(xx*.7+yy*.5))put(xx,yy,T.water);
  }
- // A landscaped public square, with the main spine linking to its paved approach.
- rect(px-5,py-2,12,5,T.stone);rect(19,py,Math.max(1,px-23),2,T.path);
+ for(const [x,y,w,h] of p.rocks||[])for(let yy=y;yy<y+h;yy++)for(let xx=x;xx<x+w;xx++)if(naturalSeed(xx,yy)%7!==0)put(xx,yy,T.rock);
+ for(const [x,y,w,h] of p.greens||[])for(let yy=y;yy<y+h;yy++)for(let xx=x;xx<x+w;xx++)if(tiles[yy]?.[xx]===T.grass){const n=naturalSeed(xx,yy);if(n%7===0)put(xx,yy,T.tree);else if(n%3===0)put(xx,yy,T.flower)}
+ for(const [x,y,w,h] of p.stone||[])rect(x,y,w,h,T.stone);
+ const road=(x,y)=>{if(x>0&&y>0&&x<W-1&&y<H-1)put(x,y,T.path)};
+ for(const street of p.streets)for(let i=1;i<street.length;i++){
+  const [ax,ay]=street[i-1],[bx,by]=street[i],n=Math.max(Math.abs(bx-ax),Math.abs(by-ay),1);
+  for(let j=0;j<=n;j++){const x=Math.round(ax+(bx-ax)*j/n),y=Math.round(ay+(by-ay)*j/n);road(x,y);road(x+1,y);road(x,y+1)}
+ }
+ for(const b of lots){
+  rect(b.x,b.y,b.w,b.h,T.roof);rect(b.x,b.y+b.h,b.w,2,T.wall);put(b.door,b.y+b.h+1,T.door);
+  rect(b.door-1,b.y+b.h+2,3,2,T.path);
+ }
  for(const o of settlementPublicProps(area))rect(o.x,o.y,o.w,o.h,T.grass);
- if(p.feature==='harbor'){rect(3,H-9,11,7,T.water);rect(8,H-9,2,7,T.path);rect(8,27,2,Math.max(1,H-34),T.path)}
- else if(p.feature==='pond'){rect(3,H-8,11,6,T.water);rect(8,H-8,2,6,T.path)}
- else {for(let x=3;x<15;x+=3)for(let y=H-8;y<H-3;y+=2)if(tiles[y]?.[x]===T.grass)put(x,y,T.flower)}
- // Final portal approaches are routed around lots by shapeRegionalWorld.
+ for(const [side,[,lo,hi]] of Object.entries(OUTDOOR_LINKS[area]||{}))carveOutdoorPortal(side,lo,hi);
 }
 function drawSettlementPublicSpace(ox,oy,w,h){
  for(const o of settlementPublicProps(s.area)){
