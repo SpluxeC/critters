@@ -2743,7 +2743,7 @@ function getMove(p,id){
 function refillMovePP(p){if(!p||isEgg(p))return;normalizeMoves(p);for(const id of p.moves)p.movePP[id]=getMove(p,id).pp}
 async function loadCritterMoveData(){
  try{
-  const res=await fetch('data/moves.json?v=2.71-move-effects',{cache:'no-store'});
+  const res=await fetch('data/moves.json?v=2.75-advanced-effects',{cache:'no-store'});
   if(!res.ok)throw Error('moves HTTP '+res.status);
   const data=await res.json();
   if(!Array.isArray(data.moves)||data.moves.length<315)throw Error('move catalog missing moves');
@@ -2837,7 +2837,7 @@ function beamChargeLabel(){const b=beamStatus();return b.charge+'/'+b.capacity+'
 function beamMeterHTML(){
  const b=beamStatus();return '<div class="watchSelectionStats">Capture Beam · '+b.charge+' / '+b.capacity+' charges</div><div class="watchMeter" role="meter" aria-label="Capture Beam charge" aria-valuemin="0" aria-valuemax="'+b.capacity+'" aria-valuenow="'+b.charge+'"><div style="width:'+(100*b.charge/b.capacity)+'%"></div></div>';
 }
-function canFireBeam(){return !!(battle?.kind==='wild'&&battle.enemies[0]?.hp>0&&beamStatus().charge>0)}
+function canFireBeam(){return !!(battle?.kind==='wild'&&battle.enemies[0]?.hp>0&&!hiddenCharge('enemy',0)&&beamStatus().charge>0)}
 function beamBattleButton(id){
  if(battle.kind!=='wild')return '';
  return '<button type="button" class="btn" id="'+id+'" '+(canFireBeam()?'':'disabled')+'>Capture Beam · '+Math.round(captureChance(battle.enemies[0])*100)+'% · '+beamChargeLabel()+'</button>'+(beamStatus().charge===0?'<small>Battery empty. Recharge at a Critter Shop.</small>':'');
@@ -9144,7 +9144,7 @@ function applyBattleWeather(log){
  if(!battle?.weather)return;
  const weather=effectiveBattleWeather();
  for(const side of ['ally','enemy'])for(const i of side==='ally'?battle.allySlots:battle.enemySlots){
-  const p=getCombatant(side,i),damage=weatherChipDamage(p,weather,!!volatileState(side,i).semiInvulnerable);
+  const p=getCombatant(side,i),damage=weatherChipDamage(p,weather,!!volatileState(side,i).semiInvulnerable||!!hiddenCharge(side,i));
   if(damage){p.hp-=damage;log.push((p.name||p.type)+' lost '+damage+' HP to '+BATTLE_WEATHER_NAMES[weather]+'.');if(!p.hp)recordFaint(side,i,log);}
  }
  if(battle.weather.turns!==null&&--battle.weather.turns<=0){log.push(BATTLE_WEATHER_NAMES[battle.weather.kind]+' ended.');battle.weather=null;}
@@ -11144,6 +11144,8 @@ function finishWildEscape(){
 }
 function attemptWildEscape(){
  if(!battle||battle.kind!=='wild'||battle.phase!=='choose')return false;
+ const actor=battle.allySlots[battle.acting];if(activeBinding('ally',actor)){renderBattle('Your Critter is bound and cannot escape.');return false;}
+ if(chargedMove('ally',actor)){renderBattle('Release the charged move first.');return false;}
  if(Math.random()<.82)return finishWildEscape();
  queueBattleAction({kind:'failedEscape'});return false;
 }
@@ -11163,6 +11165,7 @@ function queueBattleAction(action){
    if(chosen.target==='ally'&&action.target!==actor&&!activeAllies().includes(action.target))return;
  }
  if(action.kind==='switch'){
+   if(activeBinding('ally',actor))return renderBattle('Your Critter is bound and cannot switch.');
    if(!Number.isInteger(action.target)||!s.party[action.target]||s.party[action.target].hp<=0
     ||battle.allySlots.includes(action.target)
     ||battle.pending.some(q=>q.kind==='switch'&&q.target===action.target))return;
@@ -11258,15 +11261,75 @@ function changeBattleStage(side,index,stat,delta,log){
  else log.push(label+(actual>0?' rose':' fell')+' by '+Math.abs(actual)+' stage'+(Math.abs(actual)===1?'':'s')+' ('+(to>0?'+':'')+to+').');
  return actual;
 }
+// Phase 19: battle-local side effects and source-linked bindings.
+function sideField(side){
+ battle.sideFields||={ally:{},enemy:{}};
+ return battle.sideFields[side]||={};
+}
+function screenDamageFactor(side,category){
+ const turns=battle?.sideFields?.[side]?.screens?.[category]||0;
+ return turns>0?(battle.mode===2?2/3:.5):1;
+}
+function setBattleScreen(side,category,turns,log){
+ if(!['physical','special'].includes(category))return false;
+ const field=sideField(side);field.screens||={};
+ if(field.screens[category]>0){log.push('That barrier is already active.');return false;}
+ field.screens[category]=turns;log.push((side==='ally'?'Your':'The opposing')+' team raised a '+category+' barrier!');return true;
+}
+function setEntryHazard(side,log){
+ const field=sideField(side),layers=field.ridges||0;
+ if(layers>=3){log.push('The field already has three ridge layers.');return false;}
+ field.ridges=layers+1;log.push((side==='ally'?'Your':'The opposing')+' field gained a ridge layer ('+field.ridges+'/3).');return true;
+}
+function entryHazardDamage(p,layers){
+ if(!p||p.hp<=0||!layers||defendTypes(p).includes('Flying'))return 0;
+ return Math.min(p.hp,Math.max(1,Math.floor(p.maxHp*([0,1/8,1/6,1/4][Math.min(3,layers)]))));
+}
+function applyEntryHazard(side,index,log){
+ const p=getCombatant(side,index),damage=entryHazardDamage(p,battle?.sideFields?.[side]?.ridges||0);
+ if(damage){p.hp-=damage;log.push((p.name||p.type)+' lost '+damage+' HP to field ridges.');if(!p.hp)recordFaint(side,index,log);}
+ return damage;
+}
+function activeBinding(side,index){
+ const binding=volatileState(side,index).binding;
+ if(!binding||binding.turns<=0)return null;
+ const slots=binding.sourceSide==='ally'?battle.allySlots:battle.enemySlots;
+ const source=getCombatant(binding.sourceSide,binding.sourceIndex);
+ return slots.includes(binding.sourceIndex)&&source?.hp>0?binding:null;
+}
+function bindCombatant(side,index,sourceSide,sourceIndex,log,rng=Math.random){
+ if(activeBinding(side,index)){log.push('The target is already bound.');return false;}
+ const p=getCombatant(side,index);if(!p||p.hp<=0)return false;
+ volatileState(side,index,true).binding={sourceSide,sourceIndex,turns:multiHitCount({multiHit:{min:2,max:5}},rng)};
+ log.push((p.name||p.type)+' was bound!');return true;
+}
+function tickAdvancedEffects(log){
+ for(const side of ['ally','enemy']){
+  const slots=side==='ally'?battle.allySlots:battle.enemySlots;
+  for(const i of slots){
+   const p=getCombatant(side,i),binding=activeBinding(side,i);
+   if(!p||p.hp<=0)continue;
+   if(!binding){delete volatileState(side,i).binding;continue;}
+   const damage=Math.min(p.hp,Math.max(1,Math.floor(p.maxHp/16)));
+   p.hp-=damage;log.push((p.name||p.type)+' lost '+damage+' HP while bound.');
+   if(!p.hp){recordFaint(side,i,log);continue;}
+   if(--binding.turns<=0){delete volatileState(side,i).binding;log.push((p.name||p.type)+' broke free!');}
+  }
+  const screens=battle.sideFields?.[side]?.screens||{};
+  for(const category of Object.keys(screens))if(--screens[category]<=0){delete screens[category];log.push((side==='ally'?'Your':'The opposing')+' '+category+' barrier faded.');}
+ }
+}
+function hiddenCharge(side,index){return battle?.charges?.[side]?.[index]?.hidden||null;}
 function resetBattleStages(side,index){
  if(battle?.charges?.[side])delete battle.charges[side][index];
  if(battle?.recharges?.[side])delete battle.recharges[side][index];
  if(battle?.statStages?.[side])delete battle.statStages[side][index];
  if(battle?.volatileStatuses?.[side])delete battle.volatileStatuses[side][index];
  // A departed infatuation source cannot keep a target immobilized.
- for(const table of Object.values(battle?.volatileStatuses||{}))for(const v of Object.values(table))if(v.infatuation?.sourceSide===side&&v.infatuation.sourceIndex===index)delete v.infatuation;
+ for(const table of Object.values(battle?.volatileStatuses||{}))for(const v of Object.values(table)){if(v.infatuation?.sourceSide===side&&v.infatuation.sourceIndex===index)delete v.infatuation;if(v.binding?.sourceSide===side&&v.binding.sourceIndex===index)delete v.binding;}
 }
 function moveHitChance(move,side,actorIndex,targetSide,targetIndex){
+ if(move?.target==='enemy'&&hiddenCharge(targetSide,targetIndex))return 0;
  const weather=effectiveBattleWeather();if(move?.weatherThunder&&weather==='rain')return 100;
  const raw=move?.weatherThunder&&weather==='sun'?50:move?.accuracy;
  if(raw===null||move?.alwaysHit===true)return 100;
@@ -11308,7 +11371,7 @@ function volatileState(side,index,create=false){
 }
 function statusLabel(p,side){
  const labels=[];const major=majorStatus(p);if(major)labels.push(MAJOR_STATUS_NAMES[major]);
- if(side&&battle){const i=getRoster(side).indexOf(p);if(i>=0){const state=volatileState(side,i);for(const key of Object.keys(VOLATILE_STATUS_NAMES))if(state[key])labels.push(VOLATILE_STATUS_NAMES[key]);}}
+ if(side&&battle){const i=getRoster(side).indexOf(p);if(i>=0){const state=volatileState(side,i);for(const key of Object.keys(VOLATILE_STATUS_NAMES))if(state[key])labels.push(VOLATILE_STATUS_NAMES[key]);if(activeBinding(side,i))labels.push('Bound');if(hiddenCharge(side,i))labels.push(hiddenCharge(side,i)==='airborne'?'Airborne':'Underground');}}
  return labels.join(' / ');
 }
 function statusImmune(p,key){
@@ -11396,6 +11459,9 @@ function runMoveEffect(effect,side,actorIndex,targetSide,targetIndex,log,dealt=0
  const stats=battleStages(targetSide,targetIndex);
  switch(effect.id){
   case 'weather':setBattleWeather(effect.name,5,log);return;
+  case 'screen':setBattleScreen(side,effect.category,effect.turns||5,log);return;
+  case 'entry_hazard':setEntryHazard(enemySide(side),log);return;
+  case 'bind':bindCombatant(targetSide,targetIndex,side,actorIndex,log);return;
   case 'stat_bundle':
    for(const [stat,delta] of Object.entries(effect.changes||{}))changeBattleStage(targetSide,targetIndex,stat,delta,log);
    return;
@@ -11434,10 +11500,11 @@ function runMoveEffect(effect,side,actorIndex,targetSide,targetIndex,log,dealt=0
    battle.terrain={name:effect.name||'field',type:actor.type,turns:effect.turns||4};
    log.push('The '+battle.terrain.name.replace(/-/g,' ')+' spreads across the field!');return;
   case 'switch':{
+   if(activeBinding(side,actorIndex)){log.push('The bound Critter cannot switch.');return;}
    const slots=side==='ally'?battle.allySlots:battle.enemySlots;
    const spare=getRoster(side).findIndex((p,i)=>p&&!isEgg(p)&&p.hp>0&&!slots.includes(i));
    const pos=slots.indexOf(actorIndex);
-   if(spare>=0&&pos>=0){resetBattleStages(side,actorIndex);resetBattleStages(side,spare);slots[pos]=spare;if(side==='ally')claimParticipant(spare);else registerEffortParticipants(spare,activeAllies());log.push((actor.name||actor.type)+' retreats to its team.');activateEntryWeather(side,spare,log);}
+   if(spare>=0&&pos>=0){resetBattleStages(side,actorIndex);resetBattleStages(side,spare);slots[pos]=spare;if(side==='ally')claimParticipant(spare);else registerEffortParticipants(spare,activeAllies());log.push((actor.name||actor.type)+' retreats to its team.');applyEntryHazard(side,spare,log);activateEntryWeather(side,spare,log);}
    return;
   }
   case 'guard':
@@ -11502,6 +11569,7 @@ function damageFromBase(model,base,critical=false,randomPercent=100){
   // Keep Critters' custom module/terrain/guard modifiers distinct from
   // the classic core. Truncate at each independent damage stage.
   let damage=Math.floor(base*(critical?CRITICAL_HIT_MULTIPLIER:1));
+  if(!critical)damage=Math.floor(damage*(model.screenFactor??1));
   damage=Math.floor(damage*(model.other??1));
   damage=Math.floor(damage*(model.stab??1));
   damage=Math.floor(damage*(model.typeFactor??1));
@@ -11564,7 +11632,7 @@ function battleDamageModel(actor,target,move,side,actorIndex,targetSide,targetIn
   attack:combatStat(actor,physical?'attack':'specialAttack',version),defense:combatStat(target,physical?'defense':'specialDefense',version),
   offenseStage:battleStages(side,actorIndex)[offense]||0,defenseStage:battleStages(targetSide,targetIndex)[defense]||0,
   typeFactor:move.type==='Typeless'?1:mult(move.type,target),stab:sameTypeBonus(actor,move),criticalChance:moveCriticalChance(actor,move),
-  burnFactor,weatherFactor,
+  burnFactor,weatherFactor,screenFactor:screenDamageFactor(targetSide,category),
   other:activeModifier(side)*(1+focus)*terrain*ailmentAttack*ailmentDefense*(reduced?.5:1)*abilityDamageFactor(actor,target,move)};
 }
 // Signature benefits are resolved only on a damaging hit, including a knockout.
@@ -11616,7 +11684,7 @@ function performMove(actor,move,side,actorIndex,targetIndex,log){
  if(statusPreventsMove(actor,move,side,actorIndex,log)){if(charging)delete battle.charges[side][actorIndex];return;}
  if(charging)delete battle.charges[side][actorIndex];
  else if(fallback)log.push(name+' has no remaining PP and uses Last Resort!');else actor.movePP[moveId]--;
- if(move.solarCharge&&!charging&&effectiveBattleWeather()!=='sun'){battle.charges[side][actorIndex]={moveId,target:targetIndex};log.push(name+' is gathering sunlight for '+move.name+'!');return;}
+ if(!charging&&(move.chargeState||move.solarCharge&&effectiveBattleWeather()!=='sun')){battle.charges[side][actorIndex]={moveId,target:targetIndex,hidden:move.chargeState||null};log.push(name+(move.chargeState==='airborne'?' took to the air!':move.chargeState==='underground'?' burrowed underground!':' is gathering sunlight for '+move.name+'!'));return;}
  log.push(name+' uses '+move.name+'.');
  // Store the final animated action only; the damage and turn system are unchanged.
  battle.lastVfx={name:move.name,type:move.type,side,actorIndex,targetSide,targetIndex,category:move.category,effect:move.effect?.id,missed:false};
@@ -11671,6 +11739,7 @@ function endOfTeamTurn(log){
    abilityEndTurn(p,log);
   }
  }
+ tickAdvancedEffects(log);
  if(battle.terrain&&--battle.terrain.turns<=0)battle.terrain=null;
 }
 
@@ -11714,9 +11783,10 @@ function performPlayerAction(action,log){
   case 'guard':battle.guards[action.actor]=true;log.push(actor.type+' braces for the opponent team.');return;
   case 'focus':battle.focus[action.actor]=Math.min(0.8,(battle.focus[action.actor]||0)+0.2);log.push(actor.type+' focuses its energy.');return;
   case 'switch':{
+   if(activeBinding('ally',action.actor)){log.push('The bound Critter cannot switch.');return;}
    const to=action.target;if(!s.party[to]||isEgg(s.party[to])||s.party[to].hp<=0||battle.allySlots.includes(to)){log.push('Switch cancelled — that Critter is unavailable.');return}
    const slot=battle.allySlots.indexOf(action.actor);
-   if(slot>=0){resetBattleStages('ally',action.actor);resetBattleStages('ally',to);battle.allySlots[slot]=to;claimParticipant(to);activateEntryWeather('ally',to,log);log.push(actor.type+' switched out for '+s.party[to].type+'.')}
+   if(slot>=0){resetBattleStages('ally',action.actor);resetBattleStages('ally',to);battle.allySlots[slot]=to;claimParticipant(to);applyEntryHazard('ally',to,log);activateEntryWeather('ally',to,log);log.push(actor.type+' switched out for '+s.party[to].type+'.')}
    return;
   }
   case 'potion':if(itemQty('Potion')&&actor.hp<actor.maxHp){s.inventory.Potion--;const healed=Math.min(potionHealingAmount(actor),actor.maxHp-actor.hp);actor.hp+=healed;log.push(actor.type+' recovered '+healed+' HP.')}return;
@@ -11739,7 +11809,7 @@ function performPlayerAction(action,log){
   case 'revive':if(itemQty('Revive')&&s.party[action.target]?.hp===0){s.inventory.Revive--;const q=s.party[action.target];q.hp=Math.max(1,Math.floor(q.maxHp/2));log.push(q.type+' was revived with '+q.hp+' HP.')}return;
   case 'capture':if(battle.kind==='wild'){
     const foe=battle.enemies[0];
-    if(!foe||foe.hp<=0){log.push('Capture target is unavailable.');return}
+    if(!foe||foe.hp<=0||hiddenCharge('enemy',0)){log.push('Capture target is unavailable.');return}
     if(!consumeBeamCharge(s)){log.push('Capture Beam battery empty. Recharge at a Critter Shop.');return}
     save(); // Persist a fired beam even if the page closes before battle narration ends.
     if(rollCapture(foe)){
@@ -11761,14 +11831,14 @@ function refillEnemyTeam(log=[]){
   // Include previously switched-out opponents; never insert a duplicate slot.
   const i=battle.enemies.findIndex((p,index)=>p?.hp>0&&!battle.enemySlots.includes(index));
   if(i<0)break;
-  resetBattleStages('enemy',i);battle.enemySlots.push(i);registerEffortParticipants(i,activeAllies());activateEntryWeather('enemy',i,log);
+  resetBattleStages('enemy',i);battle.enemySlots.push(i);registerEffortParticipants(i,activeAllies());applyEntryHazard('enemy',i,log);activateEntryWeather('enemy',i,log);if(!battle.enemies[i].hp)battle.enemySlots=battle.enemySlots.filter(n=>n!==i);
  }
 }
 function refillAllyTeam(log){
  battle.allySlots=battle.allySlots.filter(i=>s.party[i]?.hp>0);
  for(let i=0;i<s.party.length&&battle.allySlots.length<battle.mode;i++){
   if(!isEgg(s.party[i])&&s.party[i].hp>0&&!battle.allySlots.includes(i)){
-   resetBattleStages('ally',i);battle.allySlots.push(i);claimParticipant(i);activateEntryWeather('ally',i,log);log.push(s.party[i].type+' joins your active team.');
+   resetBattleStages('ally',i);battle.allySlots.push(i);claimParticipant(i);applyEntryHazard('ally',i,log);activateEntryWeather('ally',i,log);if(!s.party[i].hp)battle.allySlots=battle.allySlots.filter(n=>n!==i);else log.push(s.party[i].type+' joins your active team.');
   }
  }
 }
@@ -11838,6 +11908,10 @@ function trainerMoveScore(foe,move,enemyIndex,targetIndex,planned=[]){
  if(effect.id==='team_cure')utility=getRoster('enemy').filter(p=>p&&!isEgg(p)&&majorStatus(p)).length*10;
  if(effect.id==='reset_stages'){const tally=team=> (team==='ally'?activeAllies():activeEnemies()).reduce((sum,i)=>sum+Object.values(battleStages(team,i)).reduce((a,b)=>a+b,0),0);utility=Math.max(0,5*(tally('ally')-tally('enemy')));}
  if(effect.id==='terrain')utility=battle.terrain?.type===foe.type?0:8*tactics.setup;
+ if(effect.id==='screen')utility=screenDamageFactor('enemy',effect.category)<1||planned.some(a=>a.move.effect?.id==='screen'&&a.move.effect.category===effect.category)?0:12*tactics.setup;
+ if(effect.id==='entry_hazard')utility=(battle.sideFields?.ally?.ridges||0)>=3?0:s.party.filter((p,i)=>p.hp>0&&!isEgg(p)&&!battle.allySlots.includes(i)&&!defendTypes(p).includes('Flying')).length*4;
+ if(effect.id==='bind')utility=activeBinding('ally',targetIndex)?0:10;
+ if(move.chargeState&&!chargedMove('enemy',enemyIndex))score*=.65;
  if(effect.id==='guard'||effect.id==='team_guard')utility=1; // Retain conservative guard scoring.
  if(effect.id==='switch')utility=0;
  if(effect.id==='reveal')utility=(battleStages('ally',targetIndex).evasion||0)>0?7:0;
@@ -12001,7 +12075,10 @@ async function resolveTeamTurn(){
  if(!battle.enemies.some(p=>p.hp>0)){await narrateCombatEvents(['Victory!'],null);if(battle===currentBattle)return endBattle(true,'Victory!',true);return}
  if(!s.party.some(p=>!isEgg(p)&&p.hp>0))return blackout();
  battle.enemySlots=battle.enemySlots.filter(i=>battle.enemies[i]?.hp>0);
- refillEnemyTeam(log);refillAllyTeam(log);
+ const beforeEntry=log.length;refillEnemyTeam(log);refillAllyTeam(log);
+ await narrateCombatEvents(log.slice(beforeEntry),null);if(battle!==currentBattle)return;
+ if(!s.party.some(p=>!isEgg(p)&&p.hp>0))return blackout();
+ if(!battle.enemies.some(p=>p.hp>0)){await narrateCombatEvents(['Victory!'],null);if(battle===currentBattle)return endBattle(true,'Victory!',true);return;}
  battle.lastTurnLog=log.slice(-30);
  battle.turn++;battle.acted={ally:{},enemy:{}};battle.acting=0;battle.phase='choose';battle.uiMenu='root';
  save();
