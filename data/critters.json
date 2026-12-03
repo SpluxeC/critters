@@ -7458,8 +7458,9 @@
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/approved-evolutions/mirepuddle-front.png",
+        "rearSpritePath": "assets/critters/approved-evolutions/mirepuddle-back.png"
       },
       "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves. v36: Ground typing and matching moves (editable).",
       "legacySpeciesId": "cr-161-sludgekip",
@@ -12407,8 +12408,9 @@
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/approved-evolutions/gemhorn-front.png",
+        "rearSpritePath": "assets/critters/approved-evolutions/gemhorn-back.png"
       },
       "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves. v36: Steel typing and matching moves (editable).",
       "legacySpeciesId": "cr-068-gemhorn",
@@ -15176,8 +15178,9 @@
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/approved-evolutions/marshling-front.png",
+        "rearSpritePath": "assets/critters/approved-evolutions/marshling-back.png"
       },
       "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves. v36: Ground typing and matching moves (editable).",
       "legacySpeciesId": "cr-032-marshling",
@@ -15812,8 +15815,9 @@
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/approved-evolutions/quartzling-front.png",
+        "rearSpritePath": "assets/critters/approved-evolutions/quartzling-back.png"
       },
       "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves. v36: Steel typing and matching moves (editable).",
       "legacySpeciesId": "cr-059-quartzling",
