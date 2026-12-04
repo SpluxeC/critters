@@ -13780,8 +13780,9 @@
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/approved-evolutions/emberpuff-adult-front.png",
+        "rearSpritePath": "assets/critters/approved-evolutions/emberpuff-adult-back.png"
       },
       "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
       "legacySpeciesId": "cr-043-ashwhirl",
@@ -14545,8 +14546,9 @@
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/approved-evolutions/foamlark-adult-front.png",
+        "rearSpritePath": "assets/critters/approved-evolutions/foamlark-adult-back.png"
       },
       "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
       "legacySpeciesId": "cr-179-astralkip",
@@ -18207,8 +18209,9 @@
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/approved-evolutions/froststoat-adult-front.png",
+        "rearSpritePath": "assets/critters/approved-evolutions/froststoat-adult-back.png"
       },
       "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
       "legacySpeciesId": "cr-096-blizzlet",
