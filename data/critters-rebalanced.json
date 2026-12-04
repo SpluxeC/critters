@@ -1614,7 +1614,15 @@
         "specialDefense": 59,
         "speed": 65
       },
-      "habitats": [],
+      "habitats": [
+        {
+          "areaId": "garden",
+          "areaName": "Garden Town Outskirts",
+          "minLevel": 12,
+          "maxLevel": 19,
+          "rarity": "common"
+        }
+      ],
       "levelUp": [
         {
           "level": 1,
@@ -1647,10 +1655,13 @@
         "rearSpritePath": "assets/critters/battle-backs/roster/fire-red-panda-stage-1-back.png"
       },
       "notes": "Artwork-registered fire-red-panda design, stage 1. Draft name/stats/moves; habitat and evolution assignment pending regional design.",
-      "catalogOnly": true,
       "legacySpeciesId": "cr-226-emberpuff",
       "genderRatio": {
         "malePercent": 50
+      },
+      "evolvesTo": {
+        "speciesId": "cr-160-ashwhirl",
+        "minLevel": 20
       }
     },
     {
@@ -1843,7 +1854,15 @@
         "specialDefense": 82,
         "speed": 38
       },
-      "habitats": [],
+      "habitats": [
+        {
+          "areaId": "cave",
+          "areaName": "Mountain Cave",
+          "minLevel": 15,
+          "maxLevel": 21,
+          "rarity": "uncommon"
+        }
+      ],
       "levelUp": [
         {
           "level": 1,
@@ -1876,10 +1895,13 @@
         "rearSpritePath": "assets/critters/battle-backs/roster/venom-thorny-devil-stage-1-back.png"
       },
       "notes": "Artwork-registered venom-thorny-devil design, stage 1. Draft name/stats/moves; habitat and evolution assignment pending regional design.",
-      "catalogOnly": true,
       "legacySpeciesId": "cr-230-thornix",
       "genderRatio": {
         "malePercent": 50
+      },
+      "evolvesTo": {
+        "speciesId": "cr-204-shiverkin",
+        "minLevel": 22
       }
     },
     {
@@ -2236,7 +2258,15 @@
         "specialDefense": 50,
         "speed": 87
       },
-      "habitats": [],
+      "habitats": [
+        {
+          "areaId": "cave",
+          "areaName": "Mountain Cave",
+          "minLevel": 15,
+          "maxLevel": 21,
+          "rarity": "rare"
+        }
+      ],
       "levelUp": [
         {
           "level": 1,
@@ -2269,10 +2299,13 @@
         "rearSpritePath": "assets/critters/battle-backs/roster/ice-winter-stoat-stage-1-back.png"
       },
       "notes": "Artwork-registered ice-winter-stoat design, stage 1. Draft name/stats/moves; habitat and evolution assignment pending regional design.",
-      "catalogOnly": true,
       "legacySpeciesId": "cr-237-froststoat",
       "genderRatio": {
         "malePercent": 50
+      },
+      "evolvesTo": {
+        "speciesId": "cr-208-blizzlet",
+        "minLevel": 22
       }
     },
     {
@@ -2291,7 +2324,15 @@
         "specialDefense": 64,
         "speed": 62
       },
-      "habitats": [],
+      "habitats": [
+        {
+          "areaId": "route3",
+          "areaName": "Route 3 — Mountain Foothills",
+          "minLevel": 10,
+          "maxLevel": 17,
+          "rarity": "common"
+        }
+      ],
       "levelUp": [
         {
           "level": 1,
@@ -2328,7 +2369,10 @@
       "genderRatio": {
         "malePercent": 50
       },
-      "catalogOnly": true
+      "evolvesTo": {
+        "speciesId": "cr-113-stormew",
+        "minLevel": 20
+      }
     },
     {
       "speciesId": "cr-039-coraloo",
@@ -2346,7 +2390,22 @@
         "specialDefense": 68,
         "speed": 59
       },
-      "habitats": [],
+      "habitats": [
+        {
+          "areaId": "garden",
+          "areaName": "Garden Town Outskirts",
+          "minLevel": 12,
+          "maxLevel": 17,
+          "rarity": "common"
+        },
+        {
+          "areaId": "coastRoute",
+          "areaName": "Route 5 · Coastal Trail",
+          "minLevel": 17,
+          "maxLevel": 17,
+          "rarity": "common"
+        }
+      ],
       "levelUp": [
         {
           "level": 1,
@@ -2383,7 +2442,10 @@
       "genderRatio": {
         "malePercent": 50
       },
-      "catalogOnly": true
+      "evolvesTo": {
+        "speciesId": "cr-168-astralkip",
+        "minLevel": 18
+      }
     },
     {
       "speciesId": "cr-040-driftkip",
@@ -2401,7 +2463,15 @@
         "specialDefense": 61,
         "speed": 43
       },
-      "habitats": [],
+      "habitats": [
+        {
+          "areaId": "forest",
+          "areaName": "Hidden Forest",
+          "minLevel": 7,
+          "maxLevel": 13,
+          "rarity": "uncommon"
+        }
+      ],
       "levelUp": [
         {
           "level": 1,
@@ -2438,7 +2508,10 @@
       "genderRatio": {
         "malePercent": 50
       },
-      "catalogOnly": true
+      "evolvesTo": {
+        "speciesId": "cr-098-echomind",
+        "minLevel": 22
+      }
     },
     {
       "speciesId": "cr-041-glintgill",
@@ -2455,7 +2528,15 @@
         "specialDefense": 58,
         "speed": 71
       },
-      "habitats": [],
+      "habitats": [
+        {
+          "areaId": "route3",
+          "areaName": "Route 3 — Mountain Foothills",
+          "minLevel": 10,
+          "maxLevel": 17,
+          "rarity": "uncommon"
+        }
+      ],
       "levelUp": [
         {
           "level": 1,
@@ -2492,7 +2573,10 @@
       "genderRatio": {
         "malePercent": 50
       },
-      "catalogOnly": true
+      "evolvesTo": {
+        "speciesId": "cr-145-ohmlet",
+        "minLevel": 18
+      }
     },
     {
       "speciesId": "cr-042-wavetail",
@@ -2509,7 +2593,15 @@
         "specialDefense": 65,
         "speed": 57
       },
-      "habitats": [],
+      "habitats": [
+        {
+          "areaId": "forest",
+          "areaName": "Hidden Forest",
+          "minLevel": 7,
+          "maxLevel": 13,
+          "rarity": "uncommon"
+        }
+      ],
       "levelUp": [
         {
           "level": 1,
@@ -2546,7 +2638,10 @@
       "genderRatio": {
         "malePercent": 50
       },
-      "catalogOnly": true
+      "evolvesTo": {
+        "speciesId": "cr-096-dimling",
+        "minLevel": 22
+      }
     },
     {
       "speciesId": "cr-043-icicleaf",
@@ -2563,7 +2658,15 @@
         "specialDefense": 42,
         "speed": 47
       },
-      "habitats": [],
+      "habitats": [
+        {
+          "areaId": "garden",
+          "areaName": "Garden Town Outskirts",
+          "minLevel": 12,
+          "maxLevel": 17,
+          "rarity": "uncommon"
+        }
+      ],
       "levelUp": [
         {
           "level": 1,
@@ -2600,7 +2703,10 @@
       "genderRatio": {
         "malePercent": 50
       },
-      "catalogOnly": true
+      "evolvesTo": {
+        "speciesId": "cr-173-stinglet",
+        "minLevel": 18
+      }
     },
     {
       "speciesId": "cr-044-kiteclaw",
@@ -6057,6 +6163,13 @@
           "minLevel": 28,
           "maxLevel": 35,
           "rarity": "common"
+        },
+        {
+          "areaId": "garden",
+          "areaName": "Garden Town Outskirts",
+          "minLevel": 12,
+          "maxLevel": 17,
+          "rarity": "rare"
         }
       ],
       "levelUp": [
@@ -6102,6 +6215,10 @@
       "legacySpeciesId": "cr-161-sludgekip",
       "genderRatio": {
         "malePercent": 50
+      },
+      "evolvesTo": {
+        "speciesId": "cr-175-marshling",
+        "minLevel": 18
       }
     },
     {
@@ -6474,72 +6591,66 @@
     },
     {
       "speciesId": "cr-096-dimling",
-      "name": "Dimling",
+      "name": "Chirronin",
       "types": [
-        "Shadow",
+        "Grass",
         "Fighting"
       ],
       "role": "attacker",
       "baseStats": {
-        "hp": 72,
+        "hp": 85,
         "attack": 112,
-        "defense": 60,
-        "specialAttack": 42,
-        "specialDefense": 55,
-        "speed": 72
+        "defense": 72,
+        "specialAttack": 56,
+        "specialDefense": 65,
+        "speed": 82
       },
-      "habitats": [
-        {
-          "areaId": "forest",
-          "areaName": "Hidden Forest",
-          "minLevel": 7,
-          "maxLevel": 13,
-          "rarity": "uncommon"
-        }
-      ],
+      "habitats": [],
       "levelUp": [
         {
           "level": 1,
-          "moveId": "measured-blow"
+          "moveId": "brace-up"
         },
         {
           "level": 4,
-          "moveId": "umbral-talon"
+          "moveId": "ironwood-crash"
         },
         {
           "level": 8,
-          "moveId": "gloam-dart"
+          "moveId": "elderbloom"
         },
         {
           "level": 13,
-          "moveId": "cloakstep"
+          "moveId": "bark-shelter"
         },
         {
           "level": 20,
-          "moveId": "breaker-kick"
+          "moveId": "final-roundhouse"
         },
         {
           "level": 27,
-          "moveId": "battle-breath"
+          "moveId": "challenge-ring"
         },
         {
           "level": 36,
-          "moveId": "blindfold-mist"
+          "moveId": "rootbound-tempo"
         },
         {
           "level": 45,
-          "moveId": "abyssal-hook"
+          "moveId": "ironwood-crash"
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/approved-evolutions/cricket-adult-front.png",
+        "rearSpritePath": "assets/critters/approved-evolutions/cricket-adult-back.png"
       },
       "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
       "legacySpeciesId": "cr-132-dimling",
       "genderRatio": {
         "malePercent": 50
-      }
+      },
+      "evolvesFrom": "cr-042-wavetail"
     },
     {
       "speciesId": "cr-097-etherfin",
@@ -6627,28 +6738,21 @@
     },
     {
       "speciesId": "cr-098-echomind",
-      "name": "Echomind",
+      "name": "Steelmaw",
       "types": [
         "Rock",
         "Steel"
       ],
       "role": "defender",
       "baseStats": {
-        "hp": 94,
-        "attack": 42,
-        "defense": 79,
-        "specialAttack": 74,
-        "specialDefense": 83,
-        "speed": 51
+        "hp": 96,
+        "attack": 100,
+        "defense": 108,
+        "specialAttack": 46,
+        "specialDefense": 65,
+        "speed": 45
       },
       "habitats": [
-        {
-          "areaId": "forest",
-          "areaName": "Hidden Forest",
-          "minLevel": 7,
-          "maxLevel": 13,
-          "rarity": "uncommon"
-        },
         {
           "areaId": "ashPass",
           "areaName": "Route 9 · Ashen Pass",
@@ -6692,7 +6796,8 @@
       "legacySpeciesId": "cr-173-echomind",
       "genderRatio": {
         "malePercent": 50
-      }
+      },
+      "evolvesFrom": "cr-040-driftkip"
     },
     {
       "speciesId": "cr-099-bitterbun",
@@ -7745,29 +7850,21 @@
     },
     {
       "speciesId": "cr-113-stormew",
-      "name": "Stormew",
+      "name": "Voltbloom",
       "types": [
         "Grass",
         "Electric"
       ],
-      "role": "attacker",
+      "role": "defender",
       "baseStats": {
-        "hp": 56,
-        "attack": 90,
-        "defense": 45,
-        "specialAttack": 43,
-        "specialDefense": 43,
-        "speed": 76
+        "hp": 100,
+        "attack": 63,
+        "defense": 95,
+        "specialAttack": 83,
+        "specialDefense": 75,
+        "speed": 36
       },
-      "habitats": [
-        {
-          "areaId": "route3",
-          "areaName": "Route 3 — Mountain Foothills",
-          "minLevel": 10,
-          "maxLevel": 17,
-          "rarity": "common"
-        }
-      ],
+      "habitats": [],
       "levelUp": [
         {
           "level": 1,
@@ -7803,7 +7900,8 @@
       "legacySpeciesId": "cr-082-stormew",
       "genderRatio": {
         "malePercent": 50
-      }
+      },
+      "evolvesFrom": "cr-038-brinefin"
     },
     {
       "speciesId": "cr-114-wirewhisk",
@@ -10259,13 +10357,6 @@
       },
       "habitats": [
         {
-          "areaId": "route3",
-          "areaName": "Route 3 — Mountain Foothills",
-          "minLevel": 10,
-          "maxLevel": 17,
-          "rarity": "uncommon"
-        },
-        {
           "areaId": "canyonRoute",
           "areaName": "Route 7 · Canyon Pass",
           "minLevel": 25,
@@ -10337,32 +10428,25 @@
       "legacySpeciesId": "cr-068-gemhorn",
       "genderRatio": {
         "malePercent": 50
-      }
+      },
+      "evolvesFrom": "cr-182-quartzling"
     },
     {
       "speciesId": "cr-145-ohmlet",
-      "name": "Ohmlet",
+      "name": "Lumivolt",
       "types": [
         "Electric"
       ],
-      "role": "support",
+      "role": "swift",
       "baseStats": {
         "hp": 80,
-        "attack": 62,
+        "attack": 75,
         "defense": 65,
-        "specialAttack": 66,
-        "specialDefense": 77,
-        "speed": 70
+        "specialAttack": 95,
+        "specialDefense": 65,
+        "speed": 95
       },
-      "habitats": [
-        {
-          "areaId": "route3",
-          "areaName": "Route 3 — Mountain Foothills",
-          "minLevel": 10,
-          "maxLevel": 17,
-          "rarity": "uncommon"
-        }
-      ],
+      "habitats": [],
       "levelUp": [
         {
           "level": 1,
@@ -10398,14 +10482,16 @@
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/approved-evolutions/luminix-adult-front.png",
+        "rearSpritePath": "assets/critters/approved-evolutions/luminix-adult-back.png"
       },
       "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
       "legacySpeciesId": "cr-084-ohmlet",
       "genderRatio": {
         "malePercent": 50
-      }
+      },
+      "evolvesFrom": "cr-041-glintgill"
     },
     {
       "speciesId": "cr-146-flurryfin",
@@ -11463,28 +11549,20 @@
     },
     {
       "speciesId": "cr-160-ashwhirl",
-      "name": "Ashwhirl",
+      "name": "Sootsnooze",
       "types": [
         "Fire"
       ],
       "role": "defender",
       "baseStats": {
-        "hp": 82,
-        "attack": 44,
-        "defense": 65,
-        "specialAttack": 53,
-        "specialDefense": 61,
-        "speed": 45
+        "hp": 120,
+        "attack": 80,
+        "defense": 105,
+        "specialAttack": 65,
+        "specialDefense": 75,
+        "speed": 25
       },
-      "habitats": [
-        {
-          "areaId": "garden",
-          "areaName": "Garden Town Outskirts",
-          "minLevel": 12,
-          "maxLevel": 19,
-          "rarity": "common"
-        }
-      ],
+      "habitats": [],
       "levelUp": [
         {
           "level": 1,
@@ -11528,7 +11606,8 @@
       "legacySpeciesId": "cr-043-ashwhirl",
       "genderRatio": {
         "malePercent": 50
-      }
+      },
+      "evolvesFrom": "cr-026-emberpuff"
     },
     {
       "speciesId": "cr-161-torchmink",
@@ -12114,32 +12193,32 @@
     },
     {
       "speciesId": "cr-168-astralkip",
-      "name": "Astralkip",
+      "name": "Psybell",
       "types": [
         "Psychic",
         "Water"
       ],
       "role": "support",
       "baseStats": {
-        "hp": 71,
-        "attack": 33,
-        "defense": 61,
-        "specialAttack": 71,
-        "specialDefense": 73,
-        "speed": 47
+        "hp": 90,
+        "attack": 48,
+        "defense": 72,
+        "specialAttack": 105,
+        "specialDefense": 100,
+        "speed": 50
       },
       "habitats": [
         {
           "areaId": "garden",
           "areaName": "Garden Town Outskirts",
-          "minLevel": 12,
+          "minLevel": 18,
           "maxLevel": 19,
           "rarity": "common"
         },
         {
           "areaId": "coastRoute",
           "areaName": "Route 5 · Coastal Trail",
-          "minLevel": 17,
+          "minLevel": 18,
           "maxLevel": 23,
           "rarity": "common"
         },
@@ -12194,7 +12273,8 @@
       "legacySpeciesId": "cr-179-astralkip",
       "genderRatio": {
         "malePercent": 50
-      }
+      },
+      "evolvesFrom": "cr-039-coraloo"
     },
     {
       "speciesId": "cr-169-mesmeric",
@@ -12486,25 +12566,25 @@
     },
     {
       "speciesId": "cr-173-stinglet",
-      "name": "Stinglet",
+      "name": "Emberwing",
       "types": [
-        "Venom",
+        "Fire",
         "Flying"
       ],
       "role": "attacker",
       "baseStats": {
-        "hp": 82,
-        "attack": 45,
-        "defense": 51,
+        "hp": 76,
+        "attack": 60,
+        "defense": 55,
         "specialAttack": 99,
-        "specialDefense": 57,
-        "speed": 73
+        "specialDefense": 62,
+        "speed": 95
       },
       "habitats": [
         {
           "areaId": "garden",
           "areaName": "Garden Town Outskirts",
-          "minLevel": 12,
+          "minLevel": 18,
           "maxLevel": 19,
           "rarity": "uncommon"
         }
@@ -12516,19 +12596,19 @@
         },
         {
           "level": 4,
-          "moveId": "fang-drip"
+          "moveId": "pyre-talon"
         },
         {
           "level": 8,
-          "moveId": "venom-hiss"
+          "moveId": "flare-torrent"
         },
         {
           "level": 13,
-          "moveId": "bitter-focus"
+          "moveId": "kindle-heart"
         },
         {
           "level": 20,
-          "moveId": "zephyr-needle"
+          "moveId": "cyclone-sweep"
         },
         {
           "level": 27,
@@ -12536,22 +12616,24 @@
         },
         {
           "level": 36,
-          "moveId": "septic-sting"
+          "moveId": "singe-mark"
         },
         {
           "level": 45,
-          "moveId": "plague-bloom"
+          "moveId": "sunforge-surge"
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/approved-evolutions/firebat-adult-front.png",
+        "rearSpritePath": "assets/critters/approved-evolutions/firebat-adult-back.png"
       },
       "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
       "legacySpeciesId": "cr-157-stinglet",
       "genderRatio": {
         "malePercent": 50
-      }
+      },
+      "evolvesFrom": "cr-043-icicleaf"
     },
     {
       "speciesId": "cr-174-psychelet",
@@ -12649,7 +12731,7 @@
         {
           "areaId": "garden",
           "areaName": "Garden Town Outskirts",
-          "minLevel": 12,
+          "minLevel": 18,
           "maxLevel": 19,
           "rarity": "rare"
         },
@@ -12732,7 +12814,8 @@
       "legacySpeciesId": "cr-032-marshling",
       "genderRatio": {
         "malePercent": 50
-      }
+      },
+      "evolvesFrom": "cr-090-sludgekip"
     },
     {
       "speciesId": "cr-176-spooklet",
@@ -13232,6 +13315,13 @@
           "minLevel": 32,
           "maxLevel": 39,
           "rarity": "common"
+        },
+        {
+          "areaId": "route3",
+          "areaName": "Route 3 — Mountain Foothills",
+          "minLevel": 10,
+          "maxLevel": 17,
+          "rarity": "uncommon"
         }
       ],
       "levelUp": [
@@ -13277,6 +13367,10 @@
       "legacySpeciesId": "cr-059-quartzling",
       "genderRatio": {
         "malePercent": 50
+      },
+      "evolvesTo": {
+        "speciesId": "cr-144-gemhorn",
+        "minLevel": 18
       }
     },
     {
@@ -14918,25 +15012,24 @@
     },
     {
       "speciesId": "cr-204-shiverkin",
-      "name": "Shiverkin",
+      "name": "Venofrill",
       "types": [
-        "Ice",
         "Venom"
       ],
-      "role": "swift",
+      "role": "defender",
       "baseStats": {
-        "hp": 70,
-        "attack": 73,
-        "defense": 50,
+        "hp": 105,
+        "attack": 65,
+        "defense": 100,
         "specialAttack": 65,
-        "specialDefense": 58,
-        "speed": 93
+        "specialDefense": 96,
+        "speed": 39
       },
       "habitats": [
         {
           "areaId": "cave",
           "areaName": "Mountain Cave",
-          "minLevel": 15,
+          "minLevel": 22,
           "maxLevel": 24,
           "rarity": "uncommon"
         }
@@ -14944,46 +15037,40 @@
       "levelUp": [
         {
           "level": 1,
-          "moveId": "measured-blow"
+          "moveId": "toxin-pin"
         },
         {
           "level": 4,
-          "moveId": "avalanche-rush"
+          "moveId": "mire-spray"
         },
         {
-          "level": 8,
-          "moveId": "polar-crown"
+          "level": 7,
+          "moveId": "bitter-focus"
+        },
+        {
+          "level": 10,
+          "moveId": "noxious-screen"
         },
         {
           "level": 13,
-          "moveId": "permafrost-skin"
+          "moveId": "fang-drip"
         },
         {
-          "level": 20,
-          "moveId": "acidfall"
-        },
-        {
-          "level": 27,
-          "moveId": "poison-marsh"
-        },
-        {
-          "level": 36,
-          "moveId": "winter-stillness"
-        },
-        {
-          "level": 45,
-          "moveId": "avalanche-rush"
+          "level": 16,
+          "moveId": "venom-hiss"
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/approved-evolutions/thornix-adult-front.png",
+        "rearSpritePath": "assets/critters/approved-evolutions/thornix-adult-back.png"
       },
       "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
       "legacySpeciesId": "cr-100-shiverkin",
       "genderRatio": {
         "malePercent": 50
-      }
+      },
+      "evolvesFrom": "cr-030-thornix"
     },
     {
       "speciesId": "cr-205-pallowl",
@@ -15229,7 +15316,7 @@
     },
     {
       "speciesId": "cr-208-blizzlet",
-      "name": "Blizzlet",
+      "name": "Glacifang",
       "types": [
         "Ice"
       ],
@@ -15246,7 +15333,7 @@
         {
           "areaId": "cave",
           "areaName": "Mountain Cave",
-          "minLevel": 15,
+          "minLevel": 22,
           "maxLevel": 24,
           "rarity": "rare"
         },
@@ -15301,7 +15388,8 @@
       "legacySpeciesId": "cr-096-blizzlet",
       "genderRatio": {
         "malePercent": 50
-      }
+      },
+      "evolvesFrom": "cr-037-froststoat"
     },
     {
       "speciesId": "cr-209-drakoryn",
