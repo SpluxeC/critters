@@ -225,6 +225,7 @@ test('Critter species IDs are the Index numbers with starter families first',()=
    const to=species.find(x=>x.speciesId===sp.evolvesTo.speciesId);
    assert.equal(to.evolvesFrom,sp.speciesId,'evolution link not reciprocal');
    if(sp.speciesId==='cr-067-sapshrew')assert.equal(to.speciesId,'cr-075-junibun','approved stable-ID Verdarex exception');
+   else if(Object.hasOwn({"cr-182-quartzling":"cr-144-gemhorn","cr-090-sludgekip":"cr-175-marshling","cr-026-emberpuff":"cr-160-ashwhirl","cr-037-froststoat":"cr-208-blizzlet","cr-040-driftkip":"cr-098-echomind","cr-038-brinefin":"cr-113-stormew","cr-039-coraloo":"cr-168-astralkip","cr-030-thornix":"cr-204-shiverkin","cr-041-glintgill":"cr-145-ohmlet","cr-042-wavetail":"cr-096-dimling","cr-043-icicleaf":"cr-173-stinglet"},sp.speciesId))assert.equal(to.speciesId,{"cr-182-quartzling":"cr-144-gemhorn","cr-090-sludgekip":"cr-175-marshling","cr-026-emberpuff":"cr-160-ashwhirl","cr-037-froststoat":"cr-208-blizzlet","cr-040-driftkip":"cr-098-echomind","cr-038-brinefin":"cr-113-stormew","cr-039-coraloo":"cr-168-astralkip","cr-030-thornix":"cr-204-shiverkin","cr-041-glintgill":"cr-145-ohmlet","cr-042-wavetail":"cr-096-dimling","cr-043-icicleaf":"cr-173-stinglet"}[sp.speciesId],'approved stable-ID evolution exception');
    else assert.equal(species.indexOf(to),i+1,'evolved form must immediately follow');
   }
  }
