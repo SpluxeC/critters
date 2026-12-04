@@ -7508,8 +7508,8 @@ function expansionGroundColor(area,t){
  if(area==='ashPass')return t===T.path?'#b1a9a1':'#817d7d';
  if(isVolcanicDistrict(area))return t===T.path?'#aca398':'#66635f';
  if(!biome)return null;
- const colors={coast:['#b6b98a','#cdb892'],marsh:['#779b71','#b5a787'],canyon:['#b49a70','#cbb58d'],volcanic:['#777772','#aaa394'],snow:['#d5e1dc','#b8c7c9'],highland:['#8da779','#c4b596'],ancient:['#8a9c75','#b6aa92']};
- const c=colors[biome];return t===T.path?c[1]:c[0];
+ const colors={coast:['#b6b98a','#cdb892'],marsh:['#779b71','#b5a787'],canyon:['#b49a70','#cbb58d'],volcanic:['#777772','#aaa394'],snow:['#d5e1dc','#b8c7c9'],highland:['#8da779','#c4b596'],ancient:['#8a9c75','#b6aa92'],meadow:['#91b477','#c6ae82'],forest:['#668f60','#b6a27c']};
+ const c=Object.hasOwn(colors,biome)?colors[biome]:null;return c?(t===T.path?c[1]:c[0]):null;
 }
 function outdoorChunk(area){
  if(area==='homestead'&&outdoorChunks.get(area)?.constructionKey!==homesteadGeometryKey())outdoorChunks.delete(area);
@@ -12852,7 +12852,27 @@ function renderWorldFrame(now){
  if(renderCostAverage>19)renderInterval=1000/30;
  else if(renderCostAverage<10)renderInterval=1000/60;
 }
-function loop(now=performance.now()){if(mapEditor?.active){mapEditor.tick(now);requestAnimationFrame(loop);return}tickAmbient();if(screen==='game'&&!document.hidden){tickStoryScenes();finishDoorAnimation();tickNpcRoutines();tickEditorTriggers(now);if(snowSlideTick(now)){}else if(stickActive&&stickDirection&&!modal&&!narratorBlocking()&&Date.now()>=stickRepeatAt){move(stickDirection);stickRepeatAt=Date.now()+movementStepInterval();last=Date.now()}else if(!stickActive){for(const d of ['up','down','left','right'])if(held[d]&&Date.now()-last>movementStepInterval()){move(d);last=Date.now();break}}if(!battle)renderWorldFrame(now);else{atmospherePreviousFrame=0;lastWorldRender=-Infinity}}else{atmospherePreviousFrame=0;lastWorldRender=-Infinity}requestAnimationFrame(loop)}
+// Keep the frame pump alive even if a transient simulation/rendering error occurs.
+// Log the actual exception; do not hide it or reset the player's save.
+let lastWorldFrameError='',lastWorldFrameErrorAt=-Infinity;
+function loop(now=performance.now()){
+ try{
+  if(mapEditor?.active){mapEditor.tick(now);return}
+  tickAmbient();
+  if(screen==='game'&&!document.hidden){
+   tickStoryScenes();finishDoorAnimation();tickNpcRoutines();tickEditorTriggers(now);
+   if(snowSlideTick(now)){}else if(stickActive&&stickDirection&&!modal&&!narratorBlocking()&&Date.now()>=stickRepeatAt){move(stickDirection);stickRepeatAt=Date.now()+movementStepInterval();last=Date.now()}
+   else if(!stickActive){for(const d of ['up','down','left','right'])if(held[d]&&Date.now()-last>movementStepInterval()){move(d);last=Date.now();break}}
+   if(!battle)renderWorldFrame(now);else{atmospherePreviousFrame=0;lastWorldRender=-Infinity}
+  }else{atmospherePreviousFrame=0;lastWorldRender=-Infinity}
+  lastWorldFrameError='';
+ }catch(error){
+  const message=String(error?.stack||error);
+  if(message!==lastWorldFrameError||now-lastWorldFrameErrorAt>=5000){console.error('Critters world frame failed:',error);lastWorldFrameError=message;lastWorldFrameErrorAt=now;}
+  // Clear transient render caches so the next frame can draw a fresh scene.
+  lastWorldRender=-Infinity;canvasSizeDirty=true;atmospherePreviousFrame=0;
+ }finally{requestAnimationFrame(loop)}
+}
 // --- Temporary map editor bridge (remove UI separately from map patches) ---
 const editorChunks=new Map();
 const editorBaseObjects=EXPLORATION_OBJECTS.map(o=>({...o})),editorBaseRouteSites=ROUTE1_SITES.map(o=>({...o}));
