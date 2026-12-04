@@ -8812,6 +8812,7 @@ const SPECIES_ABILITY_GROUPS=Object.freeze({
   "cr-156-tidewhisk"
  ],
  "Fire": [
+  "cr-173-stinglet",
   "cr-210-magmole",
   "cr-211-volcanmole",
   "cr-026-emberpuff",
@@ -8831,6 +8832,7 @@ const SPECIES_ABILITY_GROUPS=Object.freeze({
   "cr-106-flametip"
  ],
  "Grass": [
+  "cr-096-dimling",
   "cr-018-mossplate",
   "cr-019-bramblevault",
   "cr-038-brinefin",
@@ -8930,6 +8932,7 @@ const SPECIES_ABILITY_GROUPS=Object.freeze({
   "cr-147-clouduck"
  ],
  "Venom": [
+  "cr-204-shiverkin",
   "cr-013-toxidot",
   "cr-014-mothoxin",
   "cr-030-thornix",
@@ -8941,7 +8944,6 @@ const SPECIES_ABILITY_GROUPS=Object.freeze({
   "cr-090-sludgekip",
   "cr-165-fumefin",
   "cr-166-acidillo",
-  "cr-173-stinglet",
   "cr-199-mirelet",
   "cr-200-toxipup",
   "cr-201-sporefang",
@@ -9000,7 +9002,6 @@ const SPECIES_ABILITY_GROUPS=Object.freeze({
   "cr-082-nightquill",
   "cr-083-shadeleaf",
   "cr-084-blacket",
-  "cr-096-dimling",
   "cr-193-umbrapip",
   "cr-194-noctibun",
   "cr-195-veilwhisk",
@@ -9021,7 +9022,6 @@ const SPECIES_ABILITY_GROUPS=Object.freeze({
   "cr-189-powderowl",
   "cr-190-hailhorn",
   "cr-191-polarip",
-  "cr-204-shiverkin",
   "cr-208-blizzlet",
   "cr-192-geliduck"
  ],
