@@ -7458,8 +7458,9 @@
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/approved-evolutions/mirepuddle-front.png",
+        "rearSpritePath": "assets/critters/approved-evolutions/mirepuddle-back.png"
       },
       "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves. v36: Ground typing and matching moves (editable).",
       "legacySpeciesId": "cr-161-sludgekip",
@@ -8068,8 +8069,8 @@
       "speciesId": "cr-098-echomind",
       "name": "Echomind",
       "types": [
-        "Psychic",
-        "Shadow"
+        "Rock",
+        "Steel"
       ],
       "role": "defender",
       "baseStats": {
@@ -8099,52 +8100,49 @@
       "levelUp": [
         {
           "level": 1,
-          "moveId": "opening-flick"
+          "moveId": "pebble-knock"
         },
         {
-          "level": 1,
-          "moveId": "mind-tap"
+          "level": 4,
+          "moveId": "quartz-ray"
+        },
+        {
+          "level": 7,
+          "moveId": "stone-resolve"
+        },
+        {
+          "level": 10,
+          "moveId": "grit-cloud"
         },
         {
           "level": 12,
-          "moveId": "shade-scratch"
+          "moveId": "tin-tap"
         },
         {
-          "level": 13,
-          "moveId": "dreamfield"
-        },
-        {
-          "level": 22,
-          "moveId": "willbreaker"
+          "level": 16,
+          "moveId": "rivet-jab"
         },
         {
           "level": 22,
-          "moveId": "astral-line"
+          "moveId": "shardbeam"
         },
         {
-          "level": 22,
-          "moveId": "blackglass-beam"
-        },
-        {
-          "level": 27,
-          "moveId": "cloakstep"
-        },
-        {
-          "level": 36,
-          "moveId": "calm-center"
+          "level": 26,
+          "moveId": "gravel-snare"
         },
         {
           "level": 42,
-          "moveId": "void-lantern"
+          "moveId": "obsidian-edge"
         },
         {
-          "level": 45,
-          "moveId": "infinite-focus"
+          "level": 42,
+          "moveId": "silver-torrent"
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/approved-evolutions/granipup-adult-front.png",
+        "rearSpritePath": "assets/critters/approved-evolutions/granipup-adult-back.png"
       },
       "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
       "legacySpeciesId": "cr-173-echomind",
@@ -9366,8 +9364,8 @@
       "speciesId": "cr-113-stormew",
       "name": "Stormew",
       "types": [
-        "Electric",
-        "Shadow"
+        "Grass",
+        "Electric"
       ],
       "role": "attacker",
       "baseStats": {
@@ -9390,56 +9388,49 @@
       "levelUp": [
         {
           "level": 1,
-          "moveId": "brace-up"
+          "moveId": "leaf-nudge"
         },
         {
-          "level": 1,
-          "moveId": "spark-nudge"
+          "level": 4,
+          "moveId": "pollen-stitch"
         },
         {
-          "level": 9,
-          "moveId": "arc-talon"
+          "level": 7,
+          "moveId": "green-vigor"
         },
         {
-          "level": 9,
-          "moveId": "voltstream"
+          "level": 10,
+          "moveId": "frond-screen"
         },
         {
           "level": 12,
-          "moveId": "shade-scratch"
+          "moveId": "spark-nudge"
         },
         {
-          "level": 13,
-          "moveId": "grounding-field"
+          "level": 16,
+          "moveId": "circuit-flicker"
         },
         {
-          "level": 20,
-          "moveId": "umbral-talon"
+          "level": 22,
+          "moveId": "briar-swipe"
         },
         {
-          "level": 27,
-          "moveId": "long-shadow"
+          "level": 38,
+          "moveId": "rootbound-tempo"
         },
         {
-          "level": 28,
-          "moveId": "plasma-needle"
+          "level": 44,
+          "moveId": "sunlance"
         },
         {
-          "level": 36,
-          "moveId": "surge-cycle"
-        },
-        {
-          "level": 42,
-          "moveId": "void-lantern"
-        },
-        {
-          "level": 45,
-          "moveId": "overcurrent"
+          "level": 44,
+          "moveId": "stormbolt"
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/approved-evolutions/bloomtail-adult-front.png",
+        "rearSpritePath": "assets/critters/approved-evolutions/bloomtail-adult-back.png"
       },
       "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
       "legacySpeciesId": "cr-082-stormew",
@@ -12407,8 +12398,9 @@
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/approved-evolutions/gemhorn-front.png",
+        "rearSpritePath": "assets/critters/approved-evolutions/gemhorn-back.png"
       },
       "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves. v36: Steel typing and matching moves (editable).",
       "legacySpeciesId": "cr-068-gemhorn",
@@ -13778,8 +13770,9 @@
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/approved-evolutions/emberpuff-adult-front.png",
+        "rearSpritePath": "assets/critters/approved-evolutions/emberpuff-adult-back.png"
       },
       "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
       "legacySpeciesId": "cr-043-ashwhirl",
@@ -14543,8 +14536,9 @@
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/approved-evolutions/foamlark-adult-front.png",
+        "rearSpritePath": "assets/critters/approved-evolutions/foamlark-adult-back.png"
       },
       "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
       "legacySpeciesId": "cr-179-astralkip",
@@ -15176,8 +15170,9 @@
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/approved-evolutions/marshling-front.png",
+        "rearSpritePath": "assets/critters/approved-evolutions/marshling-back.png"
       },
       "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves. v36: Ground typing and matching moves (editable).",
       "legacySpeciesId": "cr-032-marshling",
@@ -15812,8 +15807,9 @@
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/approved-evolutions/quartzling-front.png",
+        "rearSpritePath": "assets/critters/approved-evolutions/quartzling-back.png"
       },
       "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves. v36: Steel typing and matching moves (editable).",
       "legacySpeciesId": "cr-059-quartzling",
@@ -18203,8 +18199,9 @@
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/approved-evolutions/froststoat-adult-front.png",
+        "rearSpritePath": "assets/critters/approved-evolutions/froststoat-adult-back.png"
       },
       "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
       "legacySpeciesId": "cr-096-blizzlet",
