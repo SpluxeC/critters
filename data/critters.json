@@ -2011,12 +2011,12 @@
       ],
       "role": "balanced",
       "baseStats": {
-        "hp": 80,
-        "attack": 65,
-        "defense": 54,
-        "specialAttack": 72,
-        "specialDefense": 59,
-        "speed": 65
+        "hp": 66,
+        "attack": 54,
+        "defense": 46,
+        "specialAttack": 59,
+        "specialDefense": 50,
+        "speed": 25
       },
       "habitats": [
         {
@@ -2351,12 +2351,12 @@
       ],
       "role": "defender",
       "baseStats": {
-        "hp": 96,
-        "attack": 52,
-        "defense": 82,
-        "specialAttack": 48,
-        "specialDefense": 82,
-        "speed": 38
+        "hp": 72,
+        "attack": 39,
+        "defense": 62,
+        "specialAttack": 36,
+        "specialDefense": 62,
+        "speed": 29
       },
       "habitats": [
         {
@@ -2871,12 +2871,12 @@
       ],
       "role": "swift",
       "baseStats": {
-        "hp": 69,
-        "attack": 64,
-        "defense": 42,
-        "specialAttack": 70,
-        "specialDefense": 50,
-        "speed": 87
+        "hp": 54,
+        "attack": 50,
+        "defense": 33,
+        "specialAttack": 55,
+        "specialDefense": 39,
+        "speed": 69
       },
       "habitats": [
         {
@@ -2953,12 +2953,12 @@
       ],
       "role": "balanced",
       "baseStats": {
-        "hp": 80,
-        "attack": 58,
-        "defense": 57,
-        "specialAttack": 66,
-        "specialDefense": 64,
-        "speed": 62
+        "hp": 64,
+        "attack": 47,
+        "defense": 47,
+        "specialAttack": 54,
+        "specialDefense": 52,
+        "speed": 36
       },
       "habitats": [
         {
@@ -3035,12 +3035,12 @@
       ],
       "role": "balanced",
       "baseStats": {
-        "hp": 82,
-        "attack": 54,
-        "defense": 57,
-        "specialAttack": 72,
-        "specialDefense": 68,
-        "speed": 59
+        "hp": 63,
+        "attack": 41,
+        "defense": 44,
+        "specialAttack": 55,
+        "specialDefense": 52,
+        "speed": 45
       },
       "habitats": [
         {
@@ -3124,12 +3124,12 @@
       ],
       "role": "balanced",
       "baseStats": {
-        "hp": 88,
-        "attack": 78,
-        "defense": 80,
-        "specialAttack": 47,
-        "specialDefense": 61,
-        "speed": 43
+        "hp": 67,
+        "attack": 59,
+        "defense": 60,
+        "specialAttack": 36,
+        "specialDefense": 46,
+        "speed": 32
       },
       "habitats": [
         {
@@ -3205,12 +3205,12 @@
       ],
       "role": "balanced",
       "baseStats": {
-        "hp": 74,
-        "attack": 61,
-        "defense": 53,
-        "specialAttack": 68,
-        "specialDefense": 58,
-        "speed": 71
+        "hp": 58,
+        "attack": 48,
+        "defense": 41,
+        "specialAttack": 53,
+        "specialDefense": 45,
+        "speed": 55
       },
       "habitats": [
         {
@@ -3286,12 +3286,12 @@
       ],
       "role": "balanced",
       "baseStats": {
-        "hp": 84,
-        "attack": 60,
-        "defense": 61,
-        "specialAttack": 63,
-        "specialDefense": 65,
-        "speed": 57
+        "hp": 65,
+        "attack": 46,
+        "defense": 47,
+        "specialAttack": 48,
+        "specialDefense": 50,
+        "speed": 44
       },
       "habitats": [
         {
@@ -7495,12 +7495,12 @@
       ],
       "role": "balanced",
       "baseStats": {
-        "hp": 72,
-        "attack": 65,
-        "defense": 54,
-        "specialAttack": 49,
-        "specialDefense": 60,
-        "speed": 57
+        "hp": 61,
+        "attack": 55,
+        "defense": 45,
+        "specialAttack": 41,
+        "specialDefense": 50,
+        "speed": 48
       },
       "habitats": [
         {
@@ -13154,7 +13154,7 @@
         },
         {
           "level": 45,
-          "moveId": "alpha-maul"
+          "moveId": "predators-roar"
         }
       ],
       "art": {
@@ -15862,12 +15862,12 @@
       ],
       "role": "support",
       "baseStats": {
-        "hp": 82,
-        "attack": 45,
-        "defense": 83,
-        "specialAttack": 46,
-        "specialDefense": 65,
-        "speed": 37
+        "hp": 70,
+        "attack": 39,
+        "defense": 71,
+        "specialAttack": 39,
+        "specialDefense": 55,
+        "speed": 26
       },
       "habitats": [
         {
