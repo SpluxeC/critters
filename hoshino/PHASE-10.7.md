@@ -1,0 +1,9 @@
+# Phase 10.7 — Routes and transitions
+
+Authored route index covers 66 regional routes and two local bridges, 1,896 distinct map cells. Dirt surfaces on path routes only; bridge deck follows the existing collision footprint on water. Wilderness, swimming routes and tunnel lines remain unpaved. Routes are visual metadata; route surfaces never override restrictions, cliffs or water collision. Route availability is exposed for inspection. Narrow paths are not exclusive movement corridors and full regional badge-zone enforcement is Phase 10.15. Large regional bridge footprint retained deliberately for consistency with the approved collision model.
+
+Seven cave systems bind exact regional anchor coordinates to existing interior door destinations. Six through-passages and the single-entrance Route 30 quarry use explicit interactions at the portal tile. Badge and cutter requirements apply both directions; physical source and destination must be safe. The caves are traversed using existing collision and elevation. No automatic teleport or direct jump between surface entrances. Preview has debug entrance focus, gear controls, route surface toggle and Enter/exit cave interaction; debug focus is not an in-game travel feature.
+
+Tests: Node 22+, node hoshino/test-routes.mjs with unchanged hoshino-world-v1.json adjacent. 137 maps, 68 routes, 1,896 indexed cells, 26 portal directions, 6 dry through-caves and 1 return-only quarry verified. Phase 10.5 collision and Phase 10.6 elevation tests passed again. Standalone Chromium at 390×844: all 13 entrance round trips, badge and cutter denial, surface toggle, invalid source rejection, zero page errors. Runtime pack unchanged SHA-256 ed79e9a2293daee1f7509a22e93351ab9eedf73c332a5160ef5267de59323a10. The development branch preview is not deployed or tested on physical mobile hardware. Settlement/interior entry and native gameplay integration are later phases.
+
+Next: Phase 10.8 — Settlement construction.
