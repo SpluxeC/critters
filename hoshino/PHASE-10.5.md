@@ -1,0 +1,11 @@
+# Phase 10.5 — Physical collision and boundaries
+
+The isolated Hoshino collision adapter uses existing authored restrictions, impassable wall/counter/void terrain and cliff markers. Unmarked forest, rock and mountain terrain remain traversable as in the planner; future scenery and building collision can supply an occupancy callback. Every restriction overrides water equipment and bridge access. Both a Water Critter and Saddle must be present to swim. Seven authored bridge footprints (five regional, two local) allow walking on otherwise unrestricted water when the bridge requirement is met. Underground tunnel routes do not open surface collision. Full gate/progression checks remain Phase 10.15; bridge metadata alone does not prevent swimming around a locked bridge. Regional bridge footprint granularity follows the authored macro-cells and will be refined in Phase 10.7. Height transitions, stairs and ledges are Phase 10.6.
+
+CollisionWorld.inspect returns walk/swim/blocked and a reason; step validates cardinal single-tile movement, move sweeps every tile and stops at first blocker. nearest is exclusively a debug spawn helper. The probe does not read/write saves. Actual game equipment and NPC/scenery occupancy integration remain pending. Preview includes collision overlay, simulated gear, badge count, 1/8-tile steps, cardinal controls and debug probe placement.
+
+Run node hoshino/test-collision.mjs with the unchanged hoshino-world-v1.json next to it. Passed 1,121,632 equipment/badge collision assertions across 140,204 authored cells and 137 maps; 38,456 explicit restriction cells, 962 cliff cells, 21,389 water cells, 36 unrestricted bridge water cells, 7 bridges. Synthetic checks cover boundaries, walls, diagonal and multi-tile jump rejection, sweep stopping, equipment validation, occupancy callback and tunnel separation. Standalone Chromium at 390×844 passed movement, gear toggles, overlay, blocked placement, map switching and invalid file rejection without JS errors. The standalone preview was tested locally; branch-served version and actual mobile hardware remain untested.
+
+Runtime JSON SHA-256 ed79e9a2293daee1f7509a22e93351ab9eedf73c332a5160ef5267de59323a10 unchanged. No legacy world files modified. Do not deploy before final release tests.
+
+Next: Phase 10.6 — Elevation transitions, directional stairs and ledges.
