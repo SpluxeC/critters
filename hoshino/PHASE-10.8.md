@@ -1,0 +1,9 @@
+# Phase 10.8 — Settlement construction
+
+14 authored villages, towns and cities, 109 building footprints, roads, plazas, yards, canals and open landmarks preserved from the Phase 9 blueprint. The settlement collision adapter blocks solid footprint tiles while retaining exact authored door positions. Original house and laboratory assets are referenced by the development preview; other buildings and the standalone preview use provisional exterior artwork. No building interiors enterable yet (10.9), nor final scenery and animation (10.11).
+
+29 explicit paired boundary-door transitions: 58 directions. Each regional gateway is offset toward the corresponding side of its existing 25×25 settlement cell. This is a provisional within-cell mapping, not a new regional route, and avoids teleportation between badge zones. Named exit descriptions remain as authored. Interior Gym approaches and other non-boundary doors are reserved for later phases. Entrance requirements use the settlement badge zone, explicitly named later-badge exits and starting village tutorial requirement; full gates/progression remain 10.15. Debug focus and map switching are test-only.
+
+Node 22+: place unchanged hoshino-world-v1.json alongside test-settlements.mjs and run node hoshino/test-settlements.mjs. Verified 14 maps, 109 buildings, 5854 solid footprint tiles, all 139 authored doors and 29 exits reachable under fully unlocked state, all 58 transition directions, badge/tutorial rejection, no cave endpoint overlaps and source immutability. Chromium standalone at 390×844 passed 29 entrance round trips, tutorial denial, exterior toggle and cave transition regression with zero page errors. Actual repository image loading and device performance not tested. Source pack and legacy game unchanged.
+
+Next: Phase 10.9 — Building interiors.
