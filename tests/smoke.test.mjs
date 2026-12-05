@@ -2575,7 +2575,7 @@ test('Phase 17 all nine standard statuses are reachable using the existing move 
  for(const key of ['burn','freeze','paralysis','poison','toxic','sleep','confusion','flinch','infatuation'])assert.ok(conditions.has(key),key);
  assert.ok(moves.some(m=>m.usableWhileAsleep));assert.ok(moves.some(m=>m.thawsUser));
  assert.equal(moves.length,318);
- assert.match(game,/majorStatus\(actor\)==='burn'\?0\.5:1/);
+ assert.match(game,/majorStatus\(actor\)==='burn'\?0?\.5:1/);
  assert.match(game,/actor.status==='paralysis'\?\.25:1/);
 });
 
