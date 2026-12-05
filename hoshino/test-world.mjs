@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {decode} from './codec.mjs';
+import {HoshinoWorld,TILE_CHUNK} from './world.mjs';
+const pack=JSON.parse(readFileSync(new URL('./hoshino-world-v1.json',import.meta.url)));
+const project=decode(pack),world=new HoshinoWorld(pack);
+const sources=new Map();function visit(m,id){sources.set(id,m);for(const [i,p] of m.places.entries())if(p.interior)visit(p.interior,pack.maps[id].interiors[i])}visit(project.region,pack.region);for(const [k,v] of Object.entries(project.details))visit(v,pack.details[k]);
+assert.equal(sources.size,137);assert.deepEqual(world.dimensions('region'),{w:5000,h:5000,scale:25});assert.equal(world.stats().tiles.size,0);assert.equal(world.stats().source.size,0);
+let count=0,chunks=0,anchorCount=0;
+for(const [id,m] of sources){const d=world.dimensions(id),a=world.anchors(id);assert.equal(a.places.length,m.places.length);assert.equal(a.routes.length,m.routes.length);for(const key of ['places','gates','npcs','interactive'])for(const p of a[key]){assert.ok(p.world, id+' '+p.name);const c=world.worldToAuthored(id,p.world.x,p.world.y);assert.equal(c.x,p.x);assert.equal(c.y,p.y);anchorCount++}for(const r of a.routes)for(const [i,p] of r.worldPoints.entries()){assert.ok(p);assert.equal(world.worldToAuthored(id,p.x,p.y).x,r.points[i].x);assert.equal(world.worldToAuthored(id,p.x,p.y).y,r.points[i].y)}
+ for(let cy=0;cy<Math.ceil(d.h/TILE_CHUNK);cy++)for(let cx=0;cx<Math.ceil(d.w/TILE_CHUNK);cx++){const c=world.chunk(id,cx,cy);assert.equal(c.terrain.length,c.w*c.h);for(let j=0;j<c.h;j++)for(let i=0;i<c.w;i++){const ax=Math.floor((c.x+i)/d.scale),ay=Math.floor((c.y+j)/d.scale);if(world.palette[c.terrain[j*c.w+i]]!==m.terrain[ay*m.w+ax])throw Error('Terrain mismatch');count++}chunks++;assert.ok(world.stats().tiles.size<=48);assert.ok(world.stats().source.size<=24)}
+ for(const [layer] of Object.entries(pack.dictionaries)){if(layer==='terrain')continue;for(const [key,v] of Object.entries(m[layer]||{})){const [x,y]=key.split(',').map(Number),pt=world.authoredToWorld(id,x,y);assert.deepEqual(world.tile(id,pt.x,pt.y)[layer],v)}}
+ assert.equal(world.tile(id,-1,0),null);assert.equal(world.tile(id,d.w,0),null);assert.equal(world.chunk(id,Math.ceil(d.w/TILE_CHUNK),0),null);
+}
+const a=world.anchors('region');assert.equal(a.routes.length,66);assert.equal(a.places.length,40);assert.equal(a.portals.length,7);assert.ok(a.portals.every(p=>p.detailId&&world.map(p.detailId)));const legends=a.npcs.filter(n=>n.type.startsWith('legendary'));assert.equal(legends.length,3);assert.ok(legends.every(n=>n.team.endsWith('Lv. 70')));assert.deepEqual(world.authoredToWorld('region',25,89),{x:637,y:2237});assert.equal(world.chunk('missing',0,0),null);assert.throws(()=>new HoshinoWorld({...pack,version:2}));
+const w=new HoshinoWorld(pack,{tileCache:2,sourceCache:1});const first=w.chunk('region',0,0);assert.equal(w.chunk('region',0,0),first);w.chunk('region',1,0);w.chunk('region',2,0);assert.equal(w.stats().tiles.size,2);assert.equal(w.stats().tiles.evictions,1);assert.notEqual(w.chunk('region',0,0),first);assert.deepEqual(w.chunk('region',0,0).terrain,first.terrain);w.clear();assert.equal(w.stats().tiles.size,0);
+console.log(JSON.stringify({maps:sources.size,generatedTiles:count,generatedChunks:chunks,anchors:anchorCount,portals:a.portals.length,legendary:legends.map(n=>({name:n.name,world:n.world,team:n.team})),cache:world.stats()},null,2));
