@@ -5306,7 +5306,9 @@ function syncWatchHUDPosition(force=false){
 }
 function setWatchHUDMoving(moving){
  const b=$('index2');if(!b?.classList.contains('indexWatch'))return;
- if(moving&&watchGesture)finishWatchGesture(false);
+ // The watch already owns this pointer; a transient interpolation frame must
+ // not cancel its tap or drag. Movement is released when the gesture begins.
+ if(watchGesture)return;
  b.classList.toggle('watchMoving',!!moving);
 }
 function finishWatchGesture(commit=false){
@@ -5329,9 +5331,9 @@ function bindWatchHUD(){
   if((e.detail===0||performance.now()>=suppressClickUntil)&&canOpen())index();
  });
  b.addEventListener('pointerdown',e=>{
-  if(e.button!==0||e.isPrimary===false||!canOpen())return;
+  if((e.pointerType==='mouse'&&e.button!==0)||!canOpen())return;
   suppressClickUntil=0;
-  e.stopPropagation();releaseMovement();
+  e.preventDefault();e.stopPropagation();releaseMovement();
   const g={id:e.pointerId,button:b,state:s,x:e.clientX,y:e.clientY,dragging:false,canceled:false,position:watchSavedPosition(),timer:null};
   watchGesture=g;
   try{b.setPointerCapture(e.pointerId)}catch{}
@@ -5376,7 +5378,8 @@ function drawAtmosphereHUD(){
  const location=watchLocationLabel();
  const design=activeWatchDesign(),key=[clock,weather,location,design].join('|');
  button.disabled=!!(modal||battle||narratorBlocking()||trainerApproachLocked());
- if(key===lastWatchHUDKey)return;
+ // Keep the original pointer target alive until the gesture completes.
+ if(key===lastWatchHUDKey||watchGesture)return;
  lastWatchHUDKey=key;button.dataset.design=design;
  button.innerHTML=watchFaceHTML(clock,weather,location)+'<span class="watchDragArrows" aria-hidden="true"><span class="watchDragArrow up"></span><span class="watchDragArrow down"></span><span class="watchDragArrow left"></span><span class="watchDragArrow right"></span></span>';
  const weatherName=weather==='night'?'Clear night':WEATHER_LABELS[weather]||weather;
