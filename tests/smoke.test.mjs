@@ -627,16 +627,17 @@ test('v82 outer route graph has two loops and a cave fade',()=>{
  const names=['village','route1','town','route2','route3','garden','forest'];
  for(const id of names)assert.match(game,new RegExp(id+':\\['));
  assert.match(game,/region\('cave',17,23/);
- assert.match(game,/\['forest',15,18\]/);
- assert.match(game,/\['garden',12,14\]/);
+ assert.match(game,/\[\s*"forest",\s*15,\s*18\s*\]/);
+ assert.match(game,/\[\s*"gardenApproach",\s*12,\s*14\s*\]/);
  assert.match(game,/id="regionAtlasCanvas"/);
 });
 
 test('v83 region sections have distinct dimensions, asymmetric borders, area HUD and longer fade',()=>{
  const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
  const atlas=readFileSync(new URL('../assets/region-map.svg',import.meta.url),'utf8');
- assert.match(game,/const LEGACY_OUTDOOR_COL_WIDTHS=\[36,40,44,51,44,46,42,44,42,44,42,44,42,44\]/);
- assert.match(game,/LEGACY_OUTDOOR_ROW_HEIGHTS=\[34,40,38\]/);
+ const map=extract('const REGIONAL_EXPANSION=','const outdoorChunks=',{TOWN_ROOMS:{},mapEditor:null});
+ assert.deepEqual(Array.from(vm.runInContext('OUTDOOR_COL_WIDTHS',map)),[48,64,64,68,72,72,72,72,60]);
+ assert.deepEqual(Array.from(vm.runInContext('OUTDOOR_ROW_HEIGHTS',map)),[52,52,56,56,48]);
  assert.match(game,/function outdoorSize\(area\)/);
  assert.match(game,/function outdoorOrigin\(area\)/);
  assert.match(game,/function decorateExpandedOutdoor\(\)/);
@@ -719,9 +720,9 @@ test('scenery and actors share stable ground-depth ordering',()=>{
 test('expanded world has unique coordinates, reciprocal portals and reachable districts',()=>{
  const sandbox=extract('const REGIONAL_EXPANSION=','const outdoorChunks=',{TOWN_ROOMS:{},mapEditor:null});
  const world=vm.runInContext('({grid:OUTDOOR_GRID,links:OUTDOOR_LINKS,expansion:REGIONAL_EXPANSION})',sandbox);
- assert.equal(Object.keys(world.grid).length,30);
- assert.equal(Object.keys(world.expansion).length,20);
- assert.equal(new Set(Object.values(world.grid).map(p=>p.join(','))).size,30);
+ assert.equal(Object.keys(world.grid).length,33);
+ assert.equal(Object.keys(world.expansion).length,23);
+ assert.equal(new Set(Object.values(world.grid).map(p=>p.join(','))).size,33);
  assert.equal(Object.values(world.expansion).filter(p=>p.gym).map(p=>p.gym).sort((a,b)=>a-b).join(','),'2,3,4,5,6,7,8');
  const delta={left:[-1,0],right:[1,0],up:[0,-1],down:[0,1]},opposite={left:'right',right:'left',up:'down',down:'up'};
  for(const [id,links] of Object.entries(world.links))for(const [dir,[to,a,b]] of Object.entries(links)){
@@ -736,12 +737,13 @@ test('expanded world has unique coordinates, reciprocal portals and reachable di
  assert.equal(seen.size,30);
 });
 test('every expanded district has a continuous path between all its portals',()=>{
- const T={grass:0,path:1,tree:2,rock:3,stone:4,water:5,tall:6,flower:7};
- const context={T,TOWN_ROOMS:{},npcs:[],EXPANSION_TRAINERS:{},naturalSeed:(x,y)=>Math.abs((x*73856093^y*19349663)>>>0),W:0,H:0,tiles:[]};
+ const T=vm.runInNewContext('('+game.match(/const T=(\{[^;]+\});/)[1]+')');
+ const context={T,TOWN_ROOMS:{},mapEditor:null,s:{},villageObstacles:new Set(),route1Blocked:new Set(),key:(x,y)=>x+','+y,VILLAGE_HOUSES:[],TOWN_EXTERIORS:{},EXPLORATION_OBJECTS:[],EXPLORATION_SITES:[],SECRET_AREAS:{},settlementPublicProps:()=>[],settlementLots:()=>[],npcs:[],EXPANSION_TRAINERS:{},naturalSeed:(x,y)=>Math.abs((x*73856093^y*19349663)>>>0),W:0,H:0,tiles:[]};
  const sandbox=extract('const REGIONAL_EXPANSION=','const outdoorChunks=',context);
  const planStart=game.indexOf('const SETTLEMENT_PLANS='),planEnd=game.indexOf('const TOWN_ROOMS=',planStart);
  vm.runInContext(game.slice(planStart,planEnd),sandbox);
- T.roof=8;T.wall=9;T.door=10;
+ vm.runInContext(game.slice(game.indexOf('const ELEVATION_DIRECTIONS='),game.indexOf('function terrainArtPath(')),sandbox);
+ vm.runInContext(game.slice(game.indexOf('function carveOutdoorPortal('),game.indexOf('function buildExpansionArea(')),sandbox);
  const reserveStart=game.indexOf('function npcReservedCell('),reserveEnd=game.indexOf('function npcStepAllowed(',reserveStart);
  vm.runInContext(game.slice(reserveStart,reserveEnd),sandbox);
  const start=game.indexOf('function buildExpansionArea('),end=game.indexOf('function outdoorChunk(',start);
@@ -758,9 +760,9 @@ test('every expanded district has a continuous path between all its portals',()=
  const ids=vm.runInContext('Object.keys(REGIONAL_EXPANSION)',sandbox);
  for(const id of ids){
   sandbox.area=id;
-  const data=vm.runInContext(`(()=>{const size=legacyOutdoorSize(area);W=size.w;H=size.h;npcs=[];tiles=Array.from({length:H},()=>Array(W).fill(T.grass));buildExpansionArea(area);expandPlayableOutdoor(area);return {tiles,W,H,links:OUTDOOR_LINKS[area]}})()`,sandbox);
+  const data=vm.runInContext(`(()=>{const size=legacyOutdoorSize(area);W=size.w;H=size.h;npcs=[];tiles=Array.from({length:H},()=>Array(W).fill(T.grass));s.area=area;buildExpansionArea(area);prepareOutdoorPortals();expandPlayableOutdoor(area);shapeRegionalWorld(area);return {tiles,W,H,links:OUTDOOR_LINKS[area]}})()`,sandbox);
   const {tiles,W,H,links}=data,queue=[[18,13]],seen=new Set(['18,13']);
-  for(let i=0;i<queue.length;i++){const [x,y]=queue[i];for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy,key=nx+','+ny;if(tiles[ny]?.[nx]!==T.path||seen.has(key))continue;seen.add(key);queue.push([nx,ny])}}
+  for(let i=0;i<queue.length;i++){const [x,y]=queue[i];for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy,key=nx+','+ny;if(sandbox.terrainSolid(tiles[ny]?.[nx])||!sandbox.elevationStepAllowed(tiles[y][x],tiles[ny]?.[nx],dx===1?'right':dx===-1?'left':dy===1?'down':'up')||seen.has(key))continue;seen.add(key);queue.push([nx,ny])}}
   for(const [side,[dest,a,b]] of Object.entries(links))for(let n=a;n<=b;n++){
    const x=side==='left'?0:side==='right'?W-1:n,y=side==='up'?0:side==='down'?H-1:n;
    assert.ok(seen.has(x+','+y),id+' disconnected from '+dest+' at '+x+','+y);
@@ -788,7 +790,7 @@ test('expansion route habitats preserve original roster and exclude starters and
 
 test('Phase 5 special sites have accessible stationary attendants and no battle or capture triggers',()=>{
  const T={grass:0,path:1,tree:2,rock:3,stone:4,water:5,tall:6,flower:7,roof:8,wall:9,door:10};
- const context={T,W:42,H:38,tiles:[],npcs:[],naturalSeed:(x,y)=>x*31+y*17,s:{},DRAGON_LEGEND:{area:'legendaryReserveC'},PRIMORDIAL_LEGEND:{area:'legendaryReserveA'},BEAST_LEGEND:{area:'legendaryReserveB'},dragonEncounterAvailable:()=>false,primordialEncounterAvailable:()=>false,beastEncounterAvailable:()=>false};
+ const context={T,W:42,H:38,tiles:[],npcs:[],naturalSeed:(x,y)=>x*31+y*17,s:{},leagueEligible:()=>false,DRAGON_LEGEND:{area:'legendaryReserveC'},PRIMORDIAL_LEGEND:{area:'legendaryReserveA'},BEAST_LEGEND:{area:'legendaryReserveB'},dragonEncounterAvailable:()=>false,primordialEncounterAvailable:()=>false,beastEncounterAvailable:()=>false};
  const ctx=extract('function sanctuaryKind(','function populateExpansionArea(',context);
  vm.runInContext(`
  function put(x,y,t){if(x>=0&&y>=0&&x<W&&y<H)tiles[y][x]=t}
@@ -3049,7 +3051,7 @@ test('v2.33 atlas uses exact tile coordinates and scaled area footprints',()=>{
  const start=game.indexOf('const ATLAS_PADDING='),end=game.indexOf('for(const p of REGION_MAP_PLACES)Object.assign',start);
  vm.runInContext(game.slice(start,end),ctx);
  const data=vm.runInContext(`(()=>{const b=atlasBounds(),a=atlasPoint('route1',0,0),z=atlasPoint('route1',outdoorSize('route1').w,0),next=atlasPoint('town',0,0),c=atlasPlacePoint('cave');return {b,a,z,next,c,areas:Object.keys(OUTDOOR_GRID).length}})()`,ctx);
- assert.equal(data.areas,30);assert.ok(Math.abs(data.z.x-data.next.x)<1e-10);assert.ok(data.a.x<data.z.x);assert.ok(data.c.y>0);assert.ok(data.c.y<data.a.y);
+ assert.equal(data.areas,33);assert.ok(Math.abs(data.z.x-data.next.x)<1e-10);assert.ok(data.a.x<data.z.x);assert.ok(data.c.y>0);assert.ok(data.c.y<data.a.y);
  assert.match(game,/outdoorChunk\(area\)/);assert.match(game,/chunk\.tiles\[y\]\[x\]/);assert.match(game,/if\(s\.discoveredAreas\[area\]\)/);assert.match(game,/atlasPoint\(state\.area,state\.x\+\.5,state\.y\+\.5\)/);
  assert.match(game,/id="atlasLocate"/);assert.match(game,/id="atlasZoomIn"/);assert.match(game,/id="regionMapConfirm"/);
 });
@@ -3098,7 +3100,7 @@ test('v2.35 all elevation tiles have four orientations and enforce traversal',()
 test('v2.35 blank land fills vacant sectors without moving authored map origins',()=>{
  const c=extract('const REGIONAL_EXPANSION=','const outdoorChunks=',{TOWN_ROOMS:{},mapEditor:null});
  const info=vm.runInContext(`(()=>{const ids=Object.keys(EDITOR_LAND_SLOTS),first=ids[0],a=outdoorOrigin(first),size=outdoorSize(first);return {count:ids.length,first,origin:a,size,anchor:editorLandAnchor(first),existing:Object.keys(OUTDOOR_GRID).length}})()`,c);
- assert.equal(info.count,12);assert.equal(info.existing,30);assert.ok(info.size.w>0&&info.size.h>0);assert.ok(info.anchor);
+ assert.equal(info.count,12);assert.equal(info.existing,33);assert.ok(info.size.w>0&&info.size.h>0);assert.ok(info.anchor);
  assert.match(game,/Array\(w\)\.fill\(T\.void\)/);assert.match(game,/editorLandAnchor\(from\)!==editorLandAnchor\(q\.area\)/);
 });
 
