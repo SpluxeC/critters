@@ -15,7 +15,7 @@ try{
  for(const [label,profile] of [['portrait',devices['iPhone 13']],['landscape',{...devices['iPhone 13'],viewport:{width:844,height:390},screen:{width:844,height:390}}]]){
   const context=await browser.newContext(profile);
   const page=await context.newPage();
-  page.on('pageerror',e=>errors.push(label+': '+e.message));
+  page.on('pageerror',e=>{const message=label+': '+(e.stack||e.message);errors.push(message);console.error(message)});
   page.on('response',r=>{if(r.status()>=400&&/\.(png|svg|js|json)(\?|$)/.test(r.url()))errors.push(label+': HTTP '+r.status()+' '+r.url())});
   await page.goto(url,{waitUntil:'domcontentloaded'});
   await page.waitForFunction(expected=>document.querySelector('script[src*="game.js"]')?.src.includes(expected),expected,{timeout:90000});
@@ -100,8 +100,15 @@ try{
    const b=document.querySelector('#index2'),r=b.getBoundingClientRect(),style=getComputedStyle(b);
    return !b.disabled&&!b.classList.contains('watchMoving')&&Number(style.opacity)>.99&&style.pointerEvents!=='none'&&document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.closest('#index2')===b;
   });
+  // Record actual input events before the real touch, without invoking game handlers.
+  const trace=await page.evaluateHandle(()=>{const events=[];for(const type of ['pointerdown','pointerup','pointercancel','gotpointercapture','lostpointercapture','click'])document.addEventListener(type,e=>{const b=document.querySelector('#index2');events.push({type,target:e.target.id||e.target.tagName,pointerId:e.pointerId,pointerType:e.pointerType,isPrimary:e.isPrimary,disabled:b.disabled,moving:b.classList.contains('watchMoving'),shade:document.querySelector('#shade').classList.contains('show')});if(events.length>40)events.shift()},{capture:true});return events});
   await watch.tap();
-  await page.locator('#shade.show').waitFor();
+  try{await page.locator('#shade.show').waitFor({timeout:5000})}catch(error){
+   console.error(label+' watch activation trace',JSON.stringify(await trace.jsonValue()));
+   console.error(label+' watch activation state',await page.evaluate(()=>({dialog:document.querySelector('#dialogText')?.textContent,watch:document.querySelector('#index2')?.outerHTML,shade:document.querySelector('#shade')?.className})));
+   await page.screenshot({path:output+'/'+label+'-watch-activation-failed.png'});
+   throw error;
+  }finally{await trace.dispose()}
   await page.locator('.indexDeviceHeader').waitFor();
   assert.equal(await page.locator('[data-index-slot]').count(),12);
   assert.equal(await page.locator('[data-watch-tab]').count(),4);
