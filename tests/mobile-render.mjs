@@ -110,6 +110,9 @@ try{
    throw error;
   }finally{await trace.dispose()}
   await page.locator('.indexDeviceHeader').waitFor();
+  // The opening touch must not click through to a newly rendered control.
+  await page.waitForTimeout(800);
+  assert.ok(await page.locator('#shade.show').isVisible(),label+' Index closed after opening touch');
   assert.equal(await page.locator('[data-index-slot]').count(),12);
   assert.equal(await page.locator('[data-watch-tab]').count(),4);
   assert.ok(await page.locator('#indexScene').evaluate(el=>getComputedStyle(el).display!=='none'));
