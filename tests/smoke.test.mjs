@@ -7,6 +7,20 @@ const game=readFileSync(new URL('../game.js',import.meta.url),'utf8');
 const species=JSON.parse(readFileSync(new URL('../data/critters.json',import.meta.url),'utf8')).species;
 const moves=JSON.parse(readFileSync(new URL('../data/moves.json',import.meta.url),'utf8')).moves;
 
+// Capture fixtures load the actual status, rounding, and shake functions.
+function captureFixture(speciesFor=()=>null){
+ const ctx=vm.createContext({speciesFor});
+ for(const [first,last] of [
+  ['function boundedStatInteger(','// Phase 16.4'],
+  ['const MAJOR_STATUS_NAMES=','function normalizeMajorStatus('],
+  ['function captureShakeThreshold(','function addCapturedCritter(']
+ ]){
+  const a=game.indexOf(first),b=game.indexOf(last,a);
+  assert.ok(a>=0&&b>a,first);
+  vm.runInContext(game.slice(a,b),ctx);
+ }
+ return ctx;
+}
 function extract(start,end,context){
  const at=game.indexOf(start),finish=game.indexOf(end,at);
  assert.ok(at>=0&&finish>at,'Expected game function boundaries '+start);
@@ -47,11 +61,12 @@ test('species, moves, and evolution links have valid IDs',()=>{
  assert.equal(species.filter(sp=>sp.evolvesTo?.stone).length,11); // Current catalog; do not restore superseded evolution rules.
 });
 test('capture odds stay bounded and favor weakened targets',()=>{
- const {captureChance}=extract('function captureChance(','function addCapturedCritter(',{});
+ const {captureChance}=captureFixture();
  const full=captureChance({hp:100,maxHp:100});
  const low=captureChance({hp:1,maxHp:100});
- assert.equal(full,.14);
- assert.ok(low>full&&low<=.88);
+ assert.equal(full,(Math.floor(1048560/25)/65536)**4);
+ assert.equal(low,(Math.floor(1048560/19)/65536)**4);
+ assert.ok(low>full&&low<=1);
  assert.equal(captureChance({hp:0,maxHp:0}),0);
 });
 test('eighth party slot is the limit, extra captures go home',()=>{
@@ -1849,10 +1864,10 @@ test('Phase 15 bounded chunk cache preserves active world geometry',()=>{
 });
 
 test('Phase 15 invalid or fainted targets cannot produce capture probability',()=>{
- const ctx=extract('function captureChance(','function addCapturedCritter(',{});
+ const ctx=captureFixture();
  for(const hp of [0,-1,NaN,Infinity,undefined])assert.equal(ctx.captureChance({hp,maxHp:100}),0);
- assert.equal(ctx.captureChance({hp:100,maxHp:100}),.14);
- assert.ok(ctx.captureChance({hp:1,maxHp:100})>.8);
+ assert.equal(ctx.captureChance({hp:100,maxHp:100}),(Math.floor(1048560/25)/65536)**4);
+ assert.ok(ctx.captureChance({hp:1,maxHp:100})>ctx.captureChance({hp:100,maxHp:100}));
 });
 
 test('Phase 16.2 active stat catalog matches the approved staged budgets without changing species identity',async()=>{
@@ -2513,9 +2528,10 @@ test('Phase 17 major status migration and walking poison are safe, capture bonus
  p.status='poison';const egg={isEgg:true,hp:3,status:'poison'};
  assert.equal(ctx.applyWalkingPoison([p,egg]),true);assert.equal(p.hp,2);assert.equal(egg.hp,3);
  ctx.applyWalkingPoison([p]);ctx.applyWalkingPoison([p]);assert.equal(p.hp,1);
- const capture=extract('function captureChance(','function addCapturedCritter(',{}).captureChance;
+ const capture=captureFixture().captureChance;
  const base=capture({hp:100,maxHp:100});
- assert.equal(capture({hp:100,maxHp:100,status:'sleep'}),base*2);
+ assert.equal(capture({hp:100,maxHp:100,status:'sleep'}),(Math.floor(1048560/21)/65536)**4);
+ assert.ok(capture({hp:100,maxHp:100,status:'sleep'})>base);
  assert.ok(capture({hp:100,maxHp:100,status:'burn'})>base);
  assert.equal(capture({hp:100,maxHp:100,status:'confusion'}),base);
  assert.equal(capture({hp:0,maxHp:100,status:'sleep'}),0);
