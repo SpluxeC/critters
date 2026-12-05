@@ -1,0 +1,6 @@
+# Phase 10.6 — Elevation
+ElevationCollision extends Phase 10.5 physical collision without overriding restriction, cliff, water or occupancy checks. Levels 0–8, cardinal one-level stair transitions and directional downhill ledges follow planner v1.8.4. Swept movement validates each intervening tile and records each height transition. Same-height movement is unchanged. Visual relief draws authored cliff faces, step markings and height shading; it does not move map cells. This is not yet native sprite elevation or jump animation.
+
+Run node hoshino/test-elevation.mjs with hoshino-world-v1.json from Phase 10.2/10.6 package placed beside it. Local tests: 137 maps, 546960 directed authored neighbor transitions, 14689 elevation markers, 80 stairs, 962 cliffs, 3392 additional height-blocked edges, 144 allowed height-changing edges. No authored ledges; all four directions tested with synthetic fixtures. Previous 1121632 physical collision assertions passed again. Chromium mobile-width standalone preview passed real stair ascent, blocked height crossing, relief toggle, map switch, home and invalid source rejection with no page errors. Source pack unchanged. No actual device or native game integration testing yet.
+
+Next: Phase 10.7 — Route surfaces, bridges, cave entrances and transitions.
