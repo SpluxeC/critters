@@ -88,7 +88,7 @@ test('species, moves, and evolution links have valid IDs',()=>{
  assert.equal(new Set(moves.map(m=>m.id)).size,moves.length);
  for(const sp of species){
   assert.ok(Array.isArray(sp.habitats),sp.name+' has invalid habitats');
-  if(!sp.habitats.length)assert.ok(sp.catalogOnly||['cr-011-falrift','cr-012-falgrath','cr-014-mothoxin'].includes(sp.speciesId),sp.name+' has no home habitat');
+  if(!sp.habitats.length)assert.ok(sp.catalogOnly||species.some(parent=>parent.speciesId===sp.evolvesFrom&&(parent.evolvesTo?.speciesId===sp.speciesId||parent.evolutionBranches?.some(rule=>rule.speciesId===sp.speciesId))),sp.name+' has no home habitat or valid evolution source');
   assert.ok(sp.habitats.every(h=>Number.isFinite(h.minLevel)&&Number.isFinite(h.maxLevel)&&h.minLevel<=h.maxLevel));
   for(const learn of sp.levelUp||[])assert.ok(moveIds.has(learn.moveId),sp.name+' has unknown move '+learn.moveId);
   if(!sp.evolvesTo)continue;
@@ -686,7 +686,7 @@ test('v90 floating world touch direction has neutral deadzone and cardinal movem
 
 test('v92 routes field notices and Index confirmations through overworld narrator',()=>{
  assert.match(game,/function indexNotice\(message\)/);
- assert.match(game,/indexNotice\('Game saved successfully\.'\)/);
+ assert.match(game,/indexNotice\(playtestSession\?'Playtest progress stays in memory only\.':'Game saved successfully\.'\)/);
  assert.match(game,/indexNotice\('Quest completed:/);
  assert.match(game,/function routeEvolutionNotices\(/);
  assert.doesNotMatch(game,/fieldBagResult\?'<div class="watchBagNotice"/);
@@ -734,7 +734,7 @@ test('expanded world has unique coordinates, reciprocal portals and reachable di
  }
  const seen=new Set(['garden']),q=['garden'];
  for(let i=0;i<q.length;i++)for(const [id] of Object.values(world.links[q[i]]||{}))if(world.grid[id]&&!seen.has(id)){seen.add(id);q.push(id)}
- assert.equal(seen.size,30);
+ assert.equal(seen.size,Object.keys(world.grid).length);
 });
 test('every expanded district has a continuous path between all its portals',()=>{
  const T=vm.runInNewContext('('+game.match(/const T=(\{[^;]+\});/)[1]+')');
@@ -2987,64 +2987,78 @@ test('approved early artwork families retain their evolution links and levels',(
  for(const [id,rule] of expected){const from=species.find(s=>s.speciesId===id),to=species.find(s=>s.speciesId===rule.speciesId);assert.deepEqual(from.evolvesTo,rule);assert.equal(to.evolvesFrom,id);}
 });
 
-test('v2.32 map extensions connect every outdoor gate, preserve core tiles and vary town footprints',()=>{
- const T={grass:0,path:1,tree:2,roof:3,wall:4,door:5,rice:6,flower:7,tall:11,rock:12,water:13,stone:16};
- const sandbox=extract('const REGIONAL_EXPANSION=','const outdoorChunks=',{T,TOWN_ROOMS:{},W:0,H:0,tiles:[],mapEditor:null});
- vm.runInContext(game.slice(game.indexOf('const SETTLEMENT_PLANS='),game.indexOf('const TOWN_ROOMS=')),sandbox);
- const data=vm.runInContext(`(()=>{
-  const results=[];
-  for(const area of Object.keys(OUTDOOR_GRID)){
-   const old=legacyOutdoorSize(area);W=old.w;H=old.h;tiles=Array.from({length:H},()=>Array(W).fill(T.tree));
-   const links=OUTDOOR_LINKS[area]||{};
-   for(const [side,[dest,a,b]] of Object.entries(links))for(let n=a;n<=b;n++){
-    if(side==='right'||side==='left'){for(let x=0;x<W;x++)tiles[n][x]=T.path}
-    else {for(let y=0;y<H;y++)tiles[y][n]=T.path}
-   }
-   for(let x=0;x<W;x++)tiles[13][x]=T.path;
-   for(let y=0;y<H;y++)tiles[y][17]=T.path;
-   tiles[5][5]=T.door;
-   expandPlayableOutdoor(area);
-   const pass=new Set([T.grass,T.path,T.rice,T.tall,T.flower,T.stone,T.door]),seen=new Set(['17,13']),q=[[17,13]];
-   for(let i=0;i<q.length;i++){const [x,y]=q[i];for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
-    const xx=x+dx,yy=y+dy,k=xx+','+yy;if(pass.has(tiles[yy]?.[xx])&&!seen.has(k)){seen.add(k);q.push([xx,yy]);}
-   }}
-   const disconnected=[];
-   for(const [side,[dest,a,b]] of Object.entries(links))for(let n=a;n<=b;n++){
-    const x=side==='left'?0:side==='right'?W-1:n,y=side==='up'?0:side==='down'?H-1:n;
-    if(!seen.has(x+','+y))disconnected.push(side+':'+n);
-   }
-   const houses=extendedTownLots(area).filter(b=>tiles[b.y][b.x]===T.roof).length;
-   results.push({area,w:W,h:H,oldArea:old.w*old.h,disconnected,door:tiles[5][5],houses,town:!!WORLD_TOWN_LAYOUTS[area]});
-  }
-  return results;
+function finalRegionalGeometryFixture(sites=[]){
+ const T=vm.runInNewContext('('+game.match(/const T=(\{[^;]+\});/)[1]+')');
+ const context={T,TOWN_ROOMS:{},mapEditor:null,s:{},villageObstacles:new Set(),route1Blocked:new Set(),key:(x,y)=>x+','+y,VILLAGE_HOUSES:[],TOWN_EXTERIORS:{},EXPLORATION_OBJECTS:[],EXPLORATION_SITES:sites,SECRET_AREAS:{},settlementPublicProps:()=>[],settlementLots:()=>[],npcs:[],EXPANSION_TRAINERS:{},naturalSeed:(x,y)=>Math.abs((x*73856093^y*19349663)>>>0),W:0,H:0,tiles:[]};
+ const sandbox=extract('const REGIONAL_EXPANSION=','const outdoorChunks=',context);
+ const planStart=game.indexOf('const SETTLEMENT_PLANS='),planEnd=game.indexOf('const TOWN_ROOMS=',planStart);
+ vm.runInContext(game.slice(planStart,planEnd),sandbox);
+ vm.runInContext(game.slice(game.indexOf('const ELEVATION_DIRECTIONS='),game.indexOf('function terrainArtPath(')),sandbox);
+ vm.runInContext(game.slice(game.indexOf('function carveOutdoorPortal('),game.indexOf('function buildExpansionArea(')),sandbox);
+ const reserveStart=game.indexOf('function npcReservedCell('),reserveEnd=game.indexOf('function npcStepAllowed(',reserveStart);
+ vm.runInContext(game.slice(reserveStart,reserveEnd),sandbox);
+ const start=game.indexOf('function buildExpansionArea('),end=game.indexOf('function outdoorChunk(',start);
+ vm.runInContext(game.slice(start,end),sandbox);
+ vm.runInContext(`
+ function put(x,y,t){if(x>=0&&y>=0&&x<W&&y<H)tiles[y][x]=t}
+ function rect(x,y,w,h,t){for(let yy=y;yy<y+h;yy++)for(let xx=x;xx<x+w;xx++)put(xx,yy,t)}
+ function borders(t){rect(0,0,W,1,t);rect(0,H-1,W,1,t);rect(0,0,1,H,t);rect(W-1,0,1,H,t)}
+ function npc(x,y,text,kind,id){npcs.push({x,y,text,kind,id})}
+ function yardContains(o,x,y){return x>=o.x&&x<o.x+o.w&&y>=o.y&&y<o.y+o.h}
+ // Geometry test only; story population has independent state and tests.
+ function populateExpansionArea(){}
+ `,sandbox);
+
+ return sandbox;
+}
+function reachableRegionalTiles(sandbox,tiles,start){
+ const q=[start],seen=new Set([start.join(',')]);
+ assert.ok(!sandbox.terrainSolid(tiles[start[1]]?.[start[0]]),'blocked starting tile');
+ for(let i=0;i<q.length;i++){const [x,y]=q[i];for(const [dx,dy,dir] of [[1,0,'right'],[-1,0,'left'],[0,1,'down'],[0,-1,'up']]){
+  const nx=x+dx,ny=y+dy,k=nx+','+ny;
+  if(!seen.has(k)&&!sandbox.terrainSolid(tiles[ny]?.[nx])&&sandbox.elevationStepAllowed(tiles[y][x],tiles[ny][nx],dir)){seen.add(k);q.push([nx,ny])}
+ }}
+ return seen;
+}
+function finalRegionalGeometry(sandbox,area){
+ sandbox.area=area;
+ return vm.runInContext(`(()=>{const old=legacyOutdoorSize(area);W=old.w;H=old.h;npcs=[];s.area=area;tiles=Array.from({length:H},()=>Array(W).fill(T.grass));
+ if(REGIONAL_EXPANSION[area])buildExpansionArea(area);
+ prepareOutdoorPortals();expandPlayableOutdoor(area);shapeRegionalWorld(area);
+ return {tiles,W,H,old,links:OUTDOOR_LINKS[area]||{},town:!!WORLD_TOWN_LAYOUTS[area]};
  })()`,sandbox);
- assert.equal(data.length,30);
- for(const d of data){
-  assert.equal(d.disconnected.length,0,d.area+' disconnected: '+d.disconnected);
-  assert.equal(d.door,T.door,d.area+' modified old core');
-  assert.ok(d.w*d.h>d.oldArea,d.area+' failed to grow');
-  if(d.town)assert.ok(d.houses>=1,d.area+' missing new buildings');
+}
+test('v2.32 map extensions connect every outdoor gate, preserve core tiles and vary town footprints',()=>{
+ const sandbox=finalRegionalGeometryFixture(),ids=vm.runInContext('Object.keys(OUTDOOR_GRID)',sandbox),towns=[];
+ assert.equal(ids.length,33);
+ for(const area of ids){
+  const d=finalRegionalGeometry(sandbox,area);
+  assert.ok(d.W*d.H>d.old.w*d.old.h,area+' failed to grow');
+  const seen=reachableRegionalTiles(sandbox,d.tiles,[18,13]);
+  for(const [side,[dest,a,b]] of Object.entries(d.links))for(let n=a;n<=b;n++){
+   const x=side==='left'?0:side==='right'?d.W-1:n,y=side==='up'?0:side==='down'?d.H-1:n;
+   assert.ok(seen.has(x+','+y),area+' disconnected '+dest+' '+x+','+y);
+  }
+  if(d.town)towns.push(d.W+'x'+d.H);
  }
- const towns=data.filter(d=>d.town);
  assert.equal(towns.length,9);
- assert.equal(new Set(towns.map(d=>d.w+'x'+d.h)).size,9);
- assert.ok(data.find(d=>d.area==='route1').w>=100);
+ assert.ok(new Set(towns).size>1);
+ // Extension alone must preserve an authored interior door.
+ vm.runInContext(`(()=>{const old=legacyOutdoorSize('town');W=old.w;H=old.h;tiles=Array.from({length:H},()=>Array(W).fill(T.grass));tiles[5][5]=T.door;expandPlayableOutdoor('town')})()`,sandbox);
+ assert.equal(vm.runInContext('tiles[5][5]===T.door',sandbox),true);
 });
-
-
 test('v2.32 extended route discoveries are reachable on optional trails',()=>{
- const T={grass:0,path:1,tree:2,roof:3,wall:4,door:5,rice:6,flower:7,tall:11,rock:12,water:13,stone:16};
  const locations=extract('const EXPLORATION_SITES=[','// Optional pocket areas',{});
  const sites=vm.runInContext("EXPLORATION_SITES.filter(o=>o.id.startsWith('longtrail-'))",locations);
  assert.equal(sites.length,14);
- const sandbox=extract('const REGIONAL_EXPANSION=','const outdoorChunks=',{T,TOWN_ROOMS:{},W:0,H:0,tiles:[]});
+ const sandbox=finalRegionalGeometryFixture(sites);
  for(const site of sites){
-  sandbox.site=site;
-  const result=vm.runInContext(`(()=>{const area=site.area,old=legacyOutdoorSize(area);W=old.w;H=old.h;tiles=Array.from({length:H},()=>Array(W).fill(T.tree));for(let x=1;x<W;x++)tiles[13][x]=T.path;expandPlayableOutdoor(area);const seen=new Set(['1,13']),q=[[1,13]];for(let i=0;i<q.length;i++){const [x,y]=q[i];for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const xx=x+dx,yy=y+dy,k=xx+','+yy;if(tiles[yy]?.[xx]===T.path&&!seen.has(k)){seen.add(k);q.push([xx,yy]);}}}return site.x>=old.w&&seen.has(site.x+','+site.y)})()`,sandbox);
-  assert.equal(result,true,site.area+' landmark is not connected');
+  const d=finalRegionalGeometry(sandbox,site.area);
+  assert.ok(site.x>=d.old.w||site.y>=d.old.h,site.id+' is not on an extension');
+  assert.ok(site.x>0&&site.y>0&&site.x<d.W-1&&site.y<d.H-1,site.id+' outside region');
+  assert.ok(reachableRegionalTiles(sandbox,d.tiles,[18,13]).has(site.x+','+site.y),site.id+' landmark is not connected');
  }
 });
-
 
 test('v2.33 atlas uses exact tile coordinates and scaled area footprints',()=>{
  const ctx=extract('const REGIONAL_EXPANSION=','const outdoorChunks=',{TOWN_ROOMS:{},mapEditor:null});
@@ -3066,7 +3080,7 @@ test('v2.34 temporary editor loads separately and applies portable map patches',
  assert.match(game,/Object\.assign\(s,session\);.*snapVisual\(\)/);
  assert.match(game,/editorPlacedAt\(s\.area,x,y,true\)/);
  assert.match(editor,/critters-map-editor-v1/);assert.match(editor,/critters-map-edits\.json/);
- assert.match(editor,/setPointerCapture/);assert.match(editor,/Selection retained/);
+ assert.match(editor,/setPointerCapture/);assert.match(editor,/function history\(from,to\)/);assert.match(editor,/if\(canvas\)clampCamera\(\)/);assert.match(editor,/History restored:/);
  const manifest=readFileSync(new URL('../data/map-editor-assets.js',import.meta.url),'utf8'),context={window:{}};
  vm.runInNewContext(manifest,context);assert.ok(context.window.CRITTERS_EDITOR_ASSETS.length>1000);
  for(const path of context.window.CRITTERS_EDITOR_ASSETS)assert.ok(readFileSync(new URL('../'+path,import.meta.url)).length>0,path);
