@@ -2007,9 +2007,9 @@ test('Phase 16.3 all staged species have valid monotonic scaled stats through le
  assert.match(game,/const STAT_FORMULA_VERSION=2;/);
 });
 test('Phase 16.3 fainted Critters do not revive when receiving experience',()=>{
- const ctx=extract('function experienceToNextLevel(','function endBattle(',{MAX_CRITTER_LEVEL:100,STAT_FORMULA_VERSION:1,isEgg:()=>false,geneticValue:()=>0,gainLevelMoves:()=>[],tryEvolveChain:()=>[]});
+ const ctx=extract('function growthExperience(','function endBattle(',{boundedStatInteger:(v,min,max,fallback=min)=>Number.isFinite(v)?Math.min(max,Math.max(min,Math.floor(v))):fallback,speciesFor:()=>null,MAX_CRITTER_LEVEL:100,STAT_FORMULA_VERSION:1,isEgg:()=>false,geneticValue:()=>0,gainLevelMoves:()=>[],tryEvolveChain:()=>[]});
  const p={level:5,hp:0,maxHp:40,xp:0,name:'Test'};
- ctx.awardExperience(p,60);assert.equal(p.level,6);assert.equal(p.maxHp,44);assert.equal(p.hp,0);
+ ctx.awardExperience(p,91);assert.equal(p.level,6);assert.equal(p.maxHp,44);assert.equal(p.hp,0);
 });
 
 test('Phase 16.4 all 25 Natures cover the 20 distinct pairs and five neutral outcomes',()=>{
@@ -2097,7 +2097,7 @@ test('Phase 16.6 all 211 species grant 1–3 EVs in a valid stat',()=>{
 });
 test('Phase 16.6 EV gain clamps each stat and the combined total, including partial rewards',()=>{
  const ctx=extract('const STAT_FORMULA_VERSION=','function defendTypes(',{speciesFor:()=>null,isEgg:p=>!!p?.isEgg});
- const p={effortValues:{hp:251,attack:252,speed:5}};
+ const p={effortValues:{hp:254,attack:250,speed:4}};
  const gain=ctx.grantEffortValues(p,{hp:3,defense:3});
  assert.equal(gain.hp,1);assert.equal(gain.defense,1);assert.equal(ctx.effortTotal(p.effortValues),510);
  assert.equal(ctx.effortTotal(ctx.grantEffortValues(p,{speed:3})),0);
@@ -2111,8 +2111,10 @@ test('Phase 16.6 rewards are once per defeated foe and only living participants 
  const battle={participants:[0,1,2,3,4],effortParticipants:{0:[0,0,1,2,4],1:[1,3]},enemies:[{...species[0],hp:0,level:5},{...species[1],hp:0,level:10}]};
  let xp=0;
  const ctx=extract('function defeatFoe(','// One effect executor',{battle,s:state,isEgg:p=>!!p?.isEgg,awardExperience:()=>{xp++;return []},effortYieldFor:stats.effortYieldFor,grantEffortValues:stats.grantEffortValues,effortTotal:stats.effortTotal});
+ ctx.speciesFor=()=>null;ctx.boundedStatInteger=stats.boundedStatInteger;
+ vm.runInContext(game.slice(game.indexOf('function emeraldExperienceGain('),game.indexOf('function nextLevelMove(')),ctx);
  ctx.defeatFoe(0,[]);ctx.defeatFoe(0,[]);ctx.defeatFoe(1,[]);
- assert.equal(xp,8);assert.equal(state.party[0].effortValues.specialAttack,1);assert.equal(state.party[1].effortValues.specialAttack,3);
+ assert.equal(xp,4);assert.equal(state.party[0].effortValues.specialAttack,1);assert.equal(state.party[1].effortValues.specialAttack,3);
  assert.equal(state.party[2].effortValues,undefined);assert.equal(state.party[3].effortValues.specialAttack,2);assert.equal(state.party[4].effortValues,undefined);
 });
 
@@ -2136,32 +2138,32 @@ test('Phase 16.7 all six vitamins and tonics modify only their intended training
 });
 test('Phase 16.7 vitamins respect both EV limits and tonics free capacity without underflow',()=>{
  const ctx=extract('const STAT_FORMULA_VERSION=','function defendTypes(',{speciesFor:()=>null,isEgg:p=>!!p?.isEgg});
- const p={effortValues:{hp:250,attack:252,speed:7}};
+ const p={effortValues:{hp:98,attack:255,defense:148,speed:8}};
  assert.equal(ctx.applyTrainingItem(p,'Vitality Vitamin'),1);
  assert.equal(ctx.applyTrainingItem(p,'Swift Vitamin'),0);
- assert.equal(ctx.applyTrainingItem(p,'Speed Tonic'),-7);
+ assert.equal(ctx.applyTrainingItem(p,'Speed Tonic'),-8);
  assert.equal(ctx.applyTrainingItem(p,'Speed Tonic'),0);
  assert.equal(ctx.applyTrainingItem(p,'Vitality Vitamin'),1);
  assert.equal(ctx.applyTrainingItem(p,'Vitality Vitamin'),0);
- assert.equal(ctx.applyTrainingItem(p,'Swift Vitamin'),6);
+ assert.equal(ctx.applyTrainingItem(p,'Swift Vitamin'),7);
  assert.equal(ctx.effortTotal(p.effortValues),510);
 });
 test('Phase 16.7 field training consumes one item only on a real modification and saves',()=>{
  let saves=0;
- const state={party:[{name:'Test',hp:10,maxHp:20,effortValues:{hp:250}},{isEgg:true}],inventory:{'Vitality Vitamin':2,'HP Tonic':1}};
+ const state={party:[{name:'Test',hp:10,maxHp:20,effortValues:{hp:98}},{isEgg:true}],inventory:{'Vitality Vitamin':2,'HP Tonic':1}};
  const ctx=extract('const STAT_FORMULA_VERSION=','function defendTypes(',{speciesFor:()=>null,isEgg:p=>!!p?.isEgg,s:state,battle:null,EVOLUTION_STONES:{},save:()=>{saves++},indexNotice:()=>{}});
  vm.runInContext(game.slice(game.indexOf('const NATURE_STONE='),game.indexOf('function emeraldTrait(')),ctx);
  vm.runInContext(game.slice(game.indexOf('const STATUS_REMEDIES='),game.indexOf('function fieldBagUI(')),ctx);
  assert.equal(ctx.fieldBagItemUsable('Vitality Vitamin'),true);
  assert.equal(ctx.useFieldBagItem('Vitality Vitamin',1),false);
  assert.equal(ctx.useFieldBagItem('Vitality Vitamin',0),true);
- assert.equal(state.party[0].effortValues.hp,252);
+ assert.equal(state.party[0].effortValues.hp,100);
  assert.equal(state.inventory['Vitality Vitamin'],1);
  assert.equal(ctx.useFieldBagItem('Vitality Vitamin',0),false);
  assert.equal(ctx.fieldBagItemUsable('Vitality Vitamin'),false);
  ctx.battle={};assert.equal(ctx.useFieldBagItem('HP Tonic',0),false);
  ctx.battle=null;assert.equal(ctx.useFieldBagItem('HP Tonic',0),true);
- assert.equal(state.party[0].effortValues.hp,242);
+ assert.equal(state.party[0].effortValues.hp,90);
  assert.equal(state.inventory['HP Tonic'],0);assert.equal(saves,2);
  assert.match(game,/section\('Training vitamins'/);
  assert.match(game,/section\('Training tonics'/);
@@ -2523,9 +2525,12 @@ test('Phase 16.14 saved Critters retain HP proportion, fainting, nature, IVs, EV
  const ctx=extract('const STAT_FORMULA_VERSION=','function defendTypes(',{
   speciesFor:p=>registry.get(p?.speciesId),isEgg:p=>!!p?.isEgg,normalizeCritterGender:()=>{},defendTypes:p=>p.types||[p.type]
  });
+ vm.runInContext(game.slice(game.indexOf('const NATURE_STONE='),game.indexOf('function emeraldTrait(')),ctx);
+ vm.runInContext(game.slice(game.indexOf('function growthExperience('),game.indexOf('function nextLevelMove(')),ctx);
+ ctx.speciesDataReady=true;ctx.MAX_CRITTER_LEVEL=100;
  vm.runInContext(game.slice(game.indexOf('function refreshSpeciesMetadata('),game.indexOf('function activeModifier(')),ctx);
  for(const hp of [0,1,50,100]){
-  const p={speciesId:species[0].speciesId,level:25,hp,maxHp:100,xp:47,nature:'adamant',individualValues:{hp:31,attack:25},effortValues:{hp:40,attack:80},genetics:{hp:10},moves:['opening-flick'],movePP:{'opening-flick':12},status:'poison'};
+  const p={speciesId:species[0].speciesId,level:25,hp,maxHp:100,xp:47,xpSchema:1,nature:'adamant',individualValues:{hp:31,attack:25},effortValues:{hp:40,attack:80},genetics:{hp:10},moves:['opening-flick'],movePP:{'opening-flick':12},status:'poison'};
   ctx.refreshSpeciesMetadata(p);
   assert.equal(p.statSchema,2);assert.equal(p.maxHp,ctx.combatStat(p,'hp'));
   assert.equal(p.hp,ctx.resizedCritterHP(hp,100,p.maxHp,true));
@@ -2917,10 +2922,10 @@ test('Bloom Berry grants precisely one level and respects existing XP, eggs and 
  const a={level:5,xp:53,hp:20,maxHp:40,name:'Test'},b={level:99,xp:0,hp:0,maxHp:90,name:'Fainted'},c={level:100,xp:0,hp:1,maxHp:100},egg={isEgg:true};
  const state={party:[a,b,c,egg],inventory:{'Bloom Berry':3}};
  let saves=0;const notices=[];
- const ctx=extract('function experienceToNextLevel(','function endBattle(',{MAX_CRITTER_LEVEL:100,STAT_FORMULA_VERSION:1,isEgg:p=>!!p?.isEgg,geneticValue:()=>0,gainLevelMoves:()=>['New move'],tryEvolveChain:()=>[],s:state,battle:null,save:()=>saves++,indexNotice:msg=>notices.push(msg),routeEvolutionNotices:()=>{}});
+ const ctx=extract('function growthExperience(','function endBattle(',{boundedStatInteger:(v,min,max,fallback=min)=>Number.isFinite(v)?Math.min(max,Math.max(min,Math.floor(v))):fallback,speciesFor:()=>null,MAX_CRITTER_LEVEL:100,STAT_FORMULA_VERSION:1,isEgg:p=>!!p?.isEgg,geneticValue:()=>0,gainLevelMoves:()=>['New move'],tryEvolveChain:()=>[],s:state,battle:null,save:()=>saves++,indexNotice:msg=>notices.push(msg),routeEvolutionNotices:()=>{}});
  vm.runInContext(game.slice(game.indexOf('const NATURE_STONE='),game.indexOf('function emeraldTrait(')),ctx);
  vm.runInContext(game.slice(game.indexOf('let fieldBagItem='),game.indexOf('function fieldBagUI(')),ctx);
- assert.equal(ctx.bloomBerryXP(a),7);
+ assert.equal(ctx.bloomBerryXP(a),38);
  assert.deepEqual(Array.from(ctx.fieldBagTargets('Bloom Berry'),q=>q.i),[0,1]);
  assert.equal(ctx.useFieldBagItem('Bloom Berry',2),false);
  assert.equal(ctx.useFieldBagItem('Bloom Berry',3),false);
