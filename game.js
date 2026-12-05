@@ -2188,20 +2188,20 @@ const EXPLORATION_SITES=[
 ];
 // Optional discoveries lie on the new winding side trails; the original story gates are unchanged.
 EXPLORATION_SITES.push(
- {id:'longtrail-route1',area:'route1',x:79,y:57,title:"Paddyfield Rest Stop",text:"A quiet trail winds between the rice fields.",credits:45},
- {id:'longtrail-route4',area:'route4',x:73,y:60,title:"Willow River Bend",text:"A sheltered bend offers a view of the river.",credits:60},
- {id:'longtrail-forest',area:'forest',x:79,y:48,title:"Old Growth Clearing",text:"The forest opens around an ancient grove.",credits:65},
+ {id:'longtrail-route1',area:'route1',x:67,y:51,title:"Paddyfield Rest Stop",text:"A quiet trail winds between the rice fields.",credits:45},
+ {id:'longtrail-route4',area:'route4',x:67,y:51,title:"Willow River Bend",text:"A sheltered bend offers a view of the river.",credits:60},
+ {id:'longtrail-forest',area:'forest',x:67,y:47,title:"Old Growth Clearing",text:"The forest opens around an ancient grove.",credits:65},
  {id:'longtrail-route2',area:'route2',x:67,y:43,title:"Bamboo Hollow",text:"The dense bamboo gives way to a sunny clearing.",credits:55},
- {id:'longtrail-route3',area:'route3',x:78,y:44,title:"Foothill Overlook",text:"The mountains rise beyond this sheltered trail.",credits:70},
- {id:'longtrail-ridge',area:'ridge',x:73,y:48,title:"Ridge Trail Cairn",text:"Travelers have marked this high trail with stones.",credits:65},
- {id:'longtrail-coastRoute',area:'coastRoute',x:82,y:49,title:"Dune Lookout",text:"Sea breezes reach this secluded coastal path.",credits:75},
- {id:'longtrail-marshRoute',area:'marshRoute',x:91,y:51,title:"Reedbed Clearing",text:"A quiet clearing overlooks the wetlands.",credits:75},
- {id:'longtrail-canyonRoute',area:'canyonRoute',x:77,y:60,title:"Sandstone Bend",text:"Layered canyon walls surround the trail.",credits:85},
- {id:'longtrail-volcanicRoute',area:'volcanicRoute',x:98,y:44,title:"Lava Ridge Lookout",text:"Old volcanic rock rises from the landscape.",credits:90},
- {id:'longtrail-ashPass',area:'ashPass',x:70,y:43,title:"Ashen Rest Stop",text:"A sheltered hollow offers respite from the ash.",credits:90},
- {id:'longtrail-snowRoute',area:'snowRoute',x:83,y:44,title:"Snowfield Lookout",text:"Snow-covered slopes stretch beyond the trail.",credits:95},
- {id:'longtrail-ancientRoute',area:'ancientRoute',x:62,y:48,title:"Weathered Stone Trail",text:"The old trail passes the remains of a forgotten settlement.",credits:100},
- {id:'longtrail-victoryRoad',area:'victoryRoad',x:69,y:44,title:"Ascension Pass Overlook",text:"The distant championship grounds can be seen from here.",credits:110}
+ {id:'longtrail-route3',area:'route3',x:67,y:44,title:"Foothill Overlook",text:"The mountains rise beyond this sheltered trail.",credits:70},
+ {id:'longtrail-ridge',area:'ridge',x:67,y:47,title:"Ridge Trail Cairn",text:"Travelers have marked this high trail with stones.",credits:65},
+ {id:'longtrail-coastRoute',area:'coastRoute',x:55,y:49,title:"Dune Lookout",text:"Sea breezes reach this secluded coastal path.",credits:75},
+ {id:'longtrail-marshRoute',area:'marshRoute',x:67,y:51,title:"Reedbed Clearing",text:"A quiet clearing overlooks the wetlands.",credits:75},
+ {id:'longtrail-canyonRoute',area:'canyonRoute',x:63,y:51,title:"Sandstone Bend",text:"Layered canyon walls surround the trail.",credits:85},
+ {id:'longtrail-volcanicRoute',area:'volcanicRoute',x:59,y:44,title:"Lava Ridge Lookout",text:"Old volcanic rock rises from the landscape.",credits:90},
+ {id:'longtrail-ashPass',area:'ashPass',x:59,y:43,title:"Ashen Rest Stop",text:"A sheltered hollow offers respite from the ash.",credits:90},
+ {id:'longtrail-snowRoute',area:'snowRoute',x:59,y:44,title:"Snowfield Lookout",text:"Snow-covered slopes stretch beyond the trail.",credits:95},
+ {id:'longtrail-ancientRoute',area:'ancientRoute',x:62,y:47,title:"Weathered Stone Trail",text:"The old trail passes the remains of a forgotten settlement.",credits:100},
+ {id:'longtrail-victoryRoad',area:'victoryRoad',x:67,y:44,title:"Ascension Pass Overlook",text:"The distant championship grounds can be seen from here.",credits:110}
 );
 // Optional pocket areas use existing regional encounter catalogs; no new
 // species assignments, time restrictions, or main-story prerequisites.
@@ -6135,6 +6135,14 @@ function extendedTownLots(area){
    carveOutdoorPortal(side,lo,hi);
    const start=[x,y],target=bend&&n++%2===1?bend:hub;
    const path=trace(start,target)||trace(start,hub);paved(path,profile?0:1);
+  }
+  // Connect each optional discovery to the existing trail without changing its reward or ID.
+  for(const site of EXPLORATION_SITES)if(site.area===area&&site.id.startsWith('longtrail-')){
+   const {x,y}=site;if(x<2||y<2||x>=W-2||y>=H-2)continue;
+   if(hard.has(tiles[y][x]))continue;
+   reserved.delete(key(x,y));
+   const path=trace(hub,[x,y]);if(path)paved(path,0);
+   reserved.add(key(x,y));
   }
   finishWildernessTerrain(area,reserved);
   // Close obsolete legacy edge strips; the only walkable boundary cells are
