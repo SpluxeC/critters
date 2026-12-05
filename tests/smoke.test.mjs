@@ -39,13 +39,51 @@ function extract(start,end,context){
  if(start==='const PASSIVE_ABILITIES=')load('const TYPE_DAMAGE_CATEGORY=','function registerClassifiedMove(');
  return sandbox;
 }
+// Recreate the same registry order used at runtime: fallbacks, JSON, weather.
+function effectiveMoveCatalog(){
+ const ctx=vm.createContext({moveRegistry:new Map()});
+ const a=game.indexOf('const TYPE_DAMAGE_CATEGORY='),b=game.indexOf('let moveDataReady=',a);
+ const c=game.indexOf('const EMERALD_WEATHER_MOVES='),d=game.indexOf('function abilityFor(',c);
+ assert.ok(a>=0&&b>a&&c>=0&&d>c);
+ vm.runInContext(game.slice(a,b)+game.slice(c,d),ctx);
+ for(const move of moves)assert.equal(ctx.registerClassifiedMove(move),true,move.id);
+ const weather=vm.runInContext('EMERALD_WEATHER_MOVES',ctx);
+ assert.equal(weather.length,7);
+ for(const move of weather){
+  assert.equal(ctx.moveRegistry.has(move.id),false,'Runtime move ID collision: '+move.id);
+  assert.equal(ctx.registerClassifiedMove(move),true,move.id);
+ }
+ return Array.from(ctx.moveRegistry.values());
+}
+test('effective move registry includes all weather moves and resolves every authored learner',()=>{
+ const catalog=effectiveMoveCatalog(),ids=new Map(catalog.map(m=>[m.id,m]));
+ assert.equal(ids.size,325); // 318 JSON moves (including both fallbacks) + 7 weather moves.
+ for(const m of catalog){
+  assert.ok(typeof m.name==='string'&&m.name.length&&Number.isInteger(m.pp)&&m.pp>0,m.id);
+  assert.ok(['physical','special','status'].includes(m.category),m.id);
+ }
+ for(const sp of species)for(const entry of sp.levelUp||[]){
+  const m=ids.get(entry.moveId);
+  assert.ok(m,sp.name+' unresolved move '+entry.moveId);
+  if(m.exclusive){
+   assert.ok(m.exclusiveSpeciesIds.includes(sp.speciesId),sp.name+' illegal exclusive move '+m.id);
+   assert.ok(entry.level>=(m.signatureMinLevel||1),sp.name+' learns exclusive move too early');
+  }
+ }
+ for(const [id,weather] of [['sunbreak','sun'],['raincall','rain'],['dust-gale','sandstorm'],['frostfall','hail']]){
+  assert.equal(ids.get(id).effect.id,'weather');assert.equal(ids.get(id).effect.name,weather);
+ }
+ assert.equal(ids.get('sunlance').solarCharge,true);
+ assert.equal(ids.get('stormbolt').weatherThunder,true);
+ assert.equal(ids.get('bloom-renewal').effect.weatherHeal,true);
+});
 const stones=['Grass','Water','Fire','Rock','Electric','Ice','Flying','Shadow','Ghost','Venom','Psychic','Fighting','Normal','Steel','Ground'];
 test('game source parses',()=>assert.doesNotThrow(()=>new Function(game)));
 test('species, moves, and evolution links have valid IDs',()=>{
  assert.equal(species.length,211);
  assert.equal(moves.length,318);
  const speciesIds=new Set(species.map(s=>s.speciesId));
- const moveIds=new Set(moves.map(m=>m.id).concat('opening-flick','brace-up'));
+ const moveIds=new Set(effectiveMoveCatalog().map(m=>m.id));
  assert.equal(speciesIds.size,species.length);
  assert.equal(new Set(moves.map(m=>m.id)).size,moves.length);
  for(const sp of species){
