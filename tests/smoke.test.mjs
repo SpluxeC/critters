@@ -12,6 +12,17 @@ function extract(start,end,context){
  assert.ok(at>=0&&finish>at,'Expected game function boundaries '+start);
  const sandbox=vm.createContext(context);
  vm.runInContext(game.slice(at,finish),sandbox);
+ // Load production dependencies that now live outside the original extracted blocks.
+ const load=(first,last)=>{
+  const a=game.indexOf(first),b=game.indexOf(last,a);
+  assert.ok(a>=0&&b>a,'Missing production dependency '+first);
+  vm.runInContext(game.slice(a,b),sandbox);
+ };
+ if(start==='const STAGE_LIMIT='){
+  if(!('emeraldTrait' in context))sandbox.emeraldTrait=()=>''; // neutral trait fixture
+  load('const BATTLE_WEATHER_NAMES=','function weatherDamageFactor(');
+ }
+ if(start==='const PASSIVE_ABILITIES=')load('const TYPE_DAMAGE_CATEGORY=','function registerClassifiedMove(');
  return sandbox;
 }
 const stones=['Grass','Water','Fire','Rock','Electric','Ice','Flying','Shadow','Ghost','Venom','Psychic','Fighting','Normal','Steel','Ground'];
@@ -96,7 +107,7 @@ test('classic battle menus keep the three choices, move overlay and Index action
  const battle={phase:'choose',uiMenu:'root',allySlots:[0],enemySlots:[0],enemies:[{name:'Wildling',type:'Grass',hp:30,maxHp:35}],pending:[],acting:0,kind:'wild',mode:1,turn:1,feedback:'A wild Critter appeared!'};
  let screen='';
  const context={battle,s,
-  activeEnemies:()=>[0],activeAllies:()=>[0],normalizeMoves:()=>{},
+  activeEnemies:()=>[0],activeAllies:()=>[0],normalizeMoves:()=>{},chargedMove:()=>null,damageCategory:m=>m.category,
   validMove:id=>id==='tide-splash'?{id,name:'Tide Splash',type:'Water',target:'enemy',category:'special',power:40,pp:15}:null,
   getMove:()=>({name:'Tide Splash',type:'Water',target:'enemy',category:'special',power:40,pp:15}),
   escapeHtml:v=>String(v),battleHeader:v=>'<div class="combatArena">'+v+'</div>',battleMessage:v=>v||'',attachCombatNarrator:()=>{},
@@ -126,7 +137,7 @@ test('battle environments use the actual map area, nearby tile and time',()=>{
  assert.ok(start>=0&&end>start);
  const s={area:'route1',x:8,y:9},T={rice:6,tall:11,stone:16,flower:7,path:1,water:13};
  const tiles=Array.from({length:26},()=>Array(34).fill(0));tiles[9][8]=T.rice;
- const ctx=vm.createContext({s,tiles,T,SECRET_AREAS:{},REGIONAL_EXPANSION:{},worldPhase:()=> 'Dusk'});
+ const ctx=vm.createContext({s,tiles,T,SECRET_AREAS:{},REGIONAL_EXPANSION:{},TOWN_ROOMS:{},worldPhase:()=> 'Dusk'});
  vm.runInContext(game.slice(start,end),ctx);
  const first=ctx.battleEnvironment();
  assert.equal(first.area,'route1');assert.equal(first.terrain,'rice');assert.equal(first.phase,'Dusk');
@@ -619,7 +630,7 @@ test('scenery and actors share stable ground-depth ordering',()=>{
 });
 
 test('expanded world has unique coordinates, reciprocal portals and reachable districts',()=>{
- const sandbox=extract('const REGIONAL_EXPANSION=','const outdoorChunks=',{TOWN_ROOMS:{}});
+ const sandbox=extract('const REGIONAL_EXPANSION=','const outdoorChunks=',{TOWN_ROOMS:{},mapEditor:null});
  const world=vm.runInContext('({grid:OUTDOOR_GRID,links:OUTDOOR_LINKS,expansion:REGIONAL_EXPANSION})',sandbox);
  assert.equal(Object.keys(world.grid).length,30);
  assert.equal(Object.keys(world.expansion).length,20);
@@ -2883,7 +2894,8 @@ test('approved early artwork families retain their evolution links and levels',(
 
 test('v2.32 map extensions connect every outdoor gate, preserve core tiles and vary town footprints',()=>{
  const T={grass:0,path:1,tree:2,roof:3,wall:4,door:5,rice:6,flower:7,tall:11,rock:12,water:13,stone:16};
- const sandbox=extract('const REGIONAL_EXPANSION=','const outdoorChunks=',{T,TOWN_ROOMS:{},W:0,H:0,tiles:[]});
+ const sandbox=extract('const REGIONAL_EXPANSION=','const outdoorChunks=',{T,TOWN_ROOMS:{},W:0,H:0,tiles:[],mapEditor:null});
+ vm.runInContext(game.slice(game.indexOf('const SETTLEMENT_PLANS='),game.indexOf('const TOWN_ROOMS=')),sandbox);
  const data=vm.runInContext(`(()=>{
   const results=[];
   for(const area of Object.keys(OUTDOOR_GRID)){
@@ -2940,7 +2952,7 @@ test('v2.32 extended route discoveries are reachable on optional trails',()=>{
 
 
 test('v2.33 atlas uses exact tile coordinates and scaled area footprints',()=>{
- const ctx=extract('const REGIONAL_EXPANSION=','const outdoorChunks=',{TOWN_ROOMS:{}});
+ const ctx=extract('const REGIONAL_EXPANSION=','const outdoorChunks=',{TOWN_ROOMS:{},mapEditor:null});
  const start=game.indexOf('const ATLAS_PADDING='),end=game.indexOf('for(const p of REGION_MAP_PLACES)Object.assign',start);
  vm.runInContext(game.slice(start,end),ctx);
  const data=vm.runInContext(`(()=>{const b=atlasBounds(),a=atlasPoint('route1',0,0),z=atlasPoint('route1',outdoorSize('route1').w,0),next=atlasPoint('town',0,0),c=atlasPlacePoint('cave');return {b,a,z,next,c,areas:Object.keys(OUTDOOR_GRID).length}})()`,ctx);
@@ -2970,7 +2982,9 @@ test('v2.34 editor patch validation, native object identity and tile writes are 
  const editor=readFileSync(new URL('../map-editor.js',import.meta.url),'utf8');
  const initial={version:1,areas:{town:{tiles:{'3,4':1,'999,999':2},native:{'object:chest':{x:7,y:9,art:'assets/barrel.png'},'npc:guard':{deleted:true}},added:[{id:'editor-abc',type:'sign',art:'assets/barrel.png',x:3,y:6,w:1,h:1,text:'Hello'}]}}};
  const window={CRITTERS_EDITOR_ASSETS:['assets/barrel.png']},storage={getItem:k=>k==='critters-map-editor-v1'?JSON.stringify(initial):null,setItem(){throw Error('Not used during validation')}};
- vm.runInNewContext(editor,{window,localStorage:storage});
+ const editorContext=vm.createContext({window,localStorage:storage});
+ vm.runInContext(readFileSync(new URL('../world-map-data.js',import.meta.url),'utf8'),editorContext);
+ vm.runInContext(editor,editorContext);
  const e=window.createCrittersMapEditor({tileTypes:{grass:0,path:1},artPath:s=>s,areas:()=>[{id:'town'}],size:()=>({w:20,h:20})});
  const tiles=Array.from({length:20},()=>Array(20).fill(0));e.applyTilePatch('town',tiles);assert.equal(tiles[4][3],1);
  assert.equal(e.areaPatch('town').tiles['999,999'],undefined);
@@ -2989,7 +3003,7 @@ test('v2.35 all elevation tiles have four orientations and enforce traversal',()
  for(let n=17;n<=29;n++){const path=vm.runInContext('terrainArtPath('+n+')',c);assert.match(readFileSync(new URL('../'+path,import.meta.url),'utf8'),/<svg/)}
 });
 test('v2.35 blank land fills vacant sectors without moving authored map origins',()=>{
- const c=extract('const REGIONAL_EXPANSION=','const outdoorChunks=',{TOWN_ROOMS:{}});
+ const c=extract('const REGIONAL_EXPANSION=','const outdoorChunks=',{TOWN_ROOMS:{},mapEditor:null});
  const info=vm.runInContext(`(()=>{const ids=Object.keys(EDITOR_LAND_SLOTS),first=ids[0],a=outdoorOrigin(first),size=outdoorSize(first);return {count:ids.length,first,origin:a,size,anchor:editorLandAnchor(first),existing:Object.keys(OUTDOOR_GRID).length}})()`,c);
  assert.equal(info.count,12);assert.equal(info.existing,30);assert.ok(info.size.w>0&&info.size.h>0);assert.ok(info.anchor);
  assert.match(game,/Array\(w\)\.fill\(T\.void\)/);assert.match(game,/editorLandAnchor\(from\)!==editorLandAnchor\(q\.area\)/);
@@ -3021,6 +3035,7 @@ test('v2.36 animation selection is persisted and untrusted IDs are rejected',()=
  const a=context.window.CRITTERS_EDITOR_ANIMATIONS.find(a=>a.kind==='door');
  const base={id:'editor-a',type:'sign',art:a.frames[0],x:2,y:2,w:1,h:1,text:''};
  context.localStorage.getItem=()=>JSON.stringify({version:1,areas:{town:{added:[{...base,animation:a.id},{...base,id:'editor-b',animation:'bogus'}]}}});
+ vm.runInNewContext(readFileSync(new URL('../world-map-data.js',import.meta.url),'utf8'),context);
  vm.runInNewContext(editor,context);
  const e=context.window.createCrittersMapEditor({tileTypes:{grass:0},artPath:s=>s,areas:()=>[{id:'town'}],size:()=>({w:20,h:20})});
  assert.equal(e.added('town')[0].animation,a.id);assert.equal(e.added('town')[1].animation,undefined);
