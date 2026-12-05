@@ -12803,6 +12803,16 @@ function center(){
 // Center-only storage browser. Filters are ephemeral UI state, not save data.
 let centerStorageSearch='',centerStorageSort='recent',centerStoragePage=0,centerSwapSlot=0;
 const CENTER_STORAGE_PAGE_SIZE=16;
+// Commit party transfers as a single saved change. A failed storage write
+// must not leave the UI showing a transfer that will disappear on reload.
+function commitCenterPartyChange(change){
+ if(!s||battle)return false;
+ const party=s.party.slice(),storage=s.storage.slice();
+ change();
+ if(save())return true;
+ s.party=party;s.storage=storage;
+ return false;
+}
 function manageParty(){
  const partyCount=s.party.length;
  const regularCount=s.party.filter(p=>!isEgg(p)).length;
@@ -12813,7 +12823,7 @@ function manageParty(){
   +'<button class="btn" data-party-down="'+i+'" '+(i===partyCount-1?'disabled':'')+'>↓</button> '
   +'<button class="btn" data-store="'+i+'" '+(regularCount<=1?'disabled':'')+'>Send Home</button></div>').join('');
  const term=centerStorageSearch.trim().toLowerCase();
- const matching=s.storage.map((p,i)=>({p,i})).filter(({p})=>!term||
+ const matching=s.storage.map((p,i)=>({p,i})).filter(({p})=>!isEgg(p)).filter(({p})=>!term||
   (p.name||p.type||'').toLowerCase().includes(term)||defendTypes(p).some(t=>t.toLowerCase().includes(term))||
   String(p.level).includes(term));
  if(centerStorageSort==='name')matching.sort((a,b)=>(a.p.name||a.p.type).localeCompare(b.p.name||b.p.type)||a.i-b.i);
@@ -12848,21 +12858,20 @@ function manageParty(){
  document.querySelectorAll('[data-party-up],[data-party-down]').forEach(b=>b.onclick=()=>{
   const i=Number(b.dataset.partyUp??b.dataset.partyDown),j=b.hasAttribute('data-party-up')?i-1:i+1;
   if(i<0||j<0||i>=s.party.length||j>=s.party.length)return;
-  [s.party[i],s.party[j]]=[s.party[j],s.party[i]];save();manageParty();
+  commitCenterPartyChange(()=>{[s.party[i],s.party[j]]=[s.party[j],s.party[i]]});manageParty();
  });
  document.querySelectorAll('[data-store]').forEach(b=>b.onclick=()=>{
   const i=Number(b.dataset.store);if(s.party.length<=1||i<0||i>=s.party.length||isEgg(s.party[i])||s.party.filter(p=>!isEgg(p)).length<=1)return;
-  const p=s.party.splice(i,1)[0];s.storage.push(p);save();indexNotice((p.name||p.type)+' sent to home storage.');manageParty()
+  const p=s.party[i];if(commitCenterPartyChange(()=>{s.storage.push(s.party.splice(i,1)[0])}))indexNotice((p.name||p.type)+' sent to home storage.');manageParty()
  });
  document.querySelectorAll('[data-retrieve]').forEach(b=>b.onclick=()=>{
   const i=Number(b.dataset.retrieve);if(s.party.length>=PARTY_LIMIT||i<0||i>=s.storage.length||isEgg(s.storage[i]))return;
-  const p=s.storage.splice(i,1)[0];s.party.push(p);save();indexNotice((p.name||p.type)+' added to your party.');manageParty()
+  const p=s.storage[i];if(commitCenterPartyChange(()=>{s.party.push(s.storage.splice(i,1)[0])}))indexNotice((p.name||p.type)+' added to your party.');manageParty()
  });
  document.querySelectorAll('[data-swap-storage]').forEach(b=>b.onclick=()=>{
   const i=Number(b.dataset.swapStorage),slot=centerSwapSlot;
   if(!Number.isInteger(i)||!Number.isInteger(slot)||!s.storage[i]||!s.party[slot]||isEgg(s.party[slot])||isEgg(s.storage[i]))return;
-  [s.party[slot],s.storage[i]]=[s.storage[i],s.party[slot]];
-  save();indexNotice((s.party[slot].name||s.party[slot].type)+' joined your party; '+(s.storage[i].name||s.storage[i].type)+' sent home.');manageParty();
+  if(commitCenterPartyChange(()=>{[s.party[slot],s.storage[i]]=[s.storage[i],s.party[slot]]}))indexNotice((s.party[slot].name||s.party[slot].type)+' joined your party; '+(s.storage[i].name||s.storage[i].type)+' sent home.');manageParty();
  });
  $('partyBack').onclick=center
 }
