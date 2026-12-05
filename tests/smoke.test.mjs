@@ -60,6 +60,40 @@ test('species, moves, and evolution links have valid IDs',()=>{
  }
  assert.equal(species.filter(sp=>sp.evolvesTo?.stone).length,11); // Current catalog; do not restore superseded evolution rules.
 });
+test('capture shake boundaries use four independent rolls and guarantee only at full threshold',()=>{
+ const ctx=captureFixture(p=>({catchRate:p.catchRate}));
+ const foe={hp:100,maxHp:100,catchRate:120};
+ const threshold=ctx.captureShakeThreshold(foe);
+ let rolls=0;
+ assert.equal(ctx.rollCapture(foe,()=>{rolls++;return (threshold-1)/65536}),true);
+ assert.equal(rolls,4);
+ for(let failure=0;failure<4;failure++){
+  rolls=0;
+  assert.equal(ctx.rollCapture(foe,()=>rolls++===failure?threshold/65536:0),false);
+  assert.equal(rolls,failure+1);
+ }
+ assert.equal(ctx.rollCapture({hp:1,maxHp:100,catchRate:255,status:'sleep'},()=>{throw Error('Guaranteed capture should not roll')}),true);
+ assert.equal(ctx.rollCapture({hp:0,maxHp:100,catchRate:255},()=>0),false);
+ assert.ok(ctx.captureChance({...foe,catchRate:3})<ctx.captureChance(foe));
+ assert.equal(ctx.captureChance({...foe,status:'freeze'}),ctx.captureChance({...foe,status:'sleep'}));
+ for(const status of ['poison','toxic','burn','paralysis'])assert.equal(ctx.captureChance({...foe,status}),ctx.captureChance({...foe,status:'burn'}));
+});
+test('capture beam eligibility and charge consumption preserve the battery rules',()=>{
+ const state={beamBattery:{tier:0,charge:1},money:100};
+ const battle={kind:'wild',enemies:[{hp:1,maxHp:20}]};
+ const ctx=extract('const BEAM_BATTERIES=','function beamBattleButton(',{s:state,battle,hiddenCharge:()=>null});
+ assert.equal(ctx.canFireBeam(),true);
+ assert.equal(ctx.consumeBeamCharge(state),true);
+ assert.equal(ctx.canFireBeam(),false);
+ assert.equal(ctx.consumeBeamCharge(state),false);
+ assert.equal(state.beamBattery.charge,0);
+ assert.equal(ctx.rechargeBeam(state),true);
+ assert.equal(state.money,70);
+ assert.equal(state.beamBattery.charge,10);
+ battle.kind='trainer';assert.equal(ctx.canFireBeam(),false);
+ battle.kind='wild';battle.enemies[0].hp=0;assert.equal(ctx.canFireBeam(),false);
+ battle.enemies[0].hp=1;ctx.hiddenCharge=()=> 'airborne';assert.equal(ctx.canFireBeam(),false);
+});
 test('capture odds stay bounded and favor weakened targets',()=>{
  const {captureChance}=captureFixture();
  const full=captureChance({hp:100,maxHp:100});
