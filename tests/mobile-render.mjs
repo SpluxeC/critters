@@ -94,7 +94,12 @@ try{
   assert.ok(await page.locator('#world').evaluate(el=>el.hasPointerCapture(Number(el.dataset.qaPointer))),'Crossing the watch canceled movement');
   await client.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
   await client.detach();
-  await page.waitForFunction(()=>!document.querySelector('#index2').classList.contains('watchMoving'));
+  // The movement class can clear before the fade-in and before the next animation
+  // frame updates the disabled state. Wait for the actual interactive HUD.
+  await page.waitForFunction(()=>{
+   const b=document.querySelector('#index2'),r=b.getBoundingClientRect(),style=getComputedStyle(b);
+   return !b.disabled&&!b.classList.contains('watchMoving')&&Number(style.opacity)>.99&&style.pointerEvents!=='none'&&document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.closest('#index2')===b;
+  });
   await watch.tap();
   await page.locator('#shade.show').waitFor();
   await page.locator('.indexDeviceHeader').waitFor();
