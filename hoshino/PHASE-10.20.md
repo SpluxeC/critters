@@ -1,0 +1,11 @@
+# Phase 10.20 — Integration candidate; release gate remains open
+
+**Do not merge or deploy.** Development candidate only. Legacy game.js and main remain unchanged.
+
+Implemented separate versioned preview checkpoints using critters-hoshino-preview-v1, preserving map location and door return context, progression, Gym and story state, Paragon/property state, claims, economy, party/storage, native collection metadata and encounter counter. No legacy save reads or writes by checkpoint code. Restores construct and validate a fresh runtime before replacing the current one. Debug progression is still permitted in preview checkpoints; these are not production saves.
+
+Native battle host generated from original game.js blob d0434b5d95121088b37338d0700edcca4d936784. The host uses ephemeral storage, original combat routines/catalogs and explicit same-origin iframe handoff. Validated origin/source/token and single-use result envelope. Hoshino retains map progression and rewards. Native battlefield uses provisional lab context. Native game execution remains unverified. Hosted preview can request native combat; standalone disables native combat and retains simulated outcomes. Serve the development checkout root locally, open hoshino/preview.html and load hoshino-world-v1.json from the runtime package.
+
+Validation: test-release, test-native-host-hook (fixture only), test-championship, test-story, test-gyms and test-mobile passed locally. Native host compiles, 126 blueprint species IDs and all 34 championship roster rows and move IDs verified in the current catalogs. Chromium 390x844: preview checkpoint UI with storage fixture, fresh session restore, invalid restore protection, 100 movements, 80 doorway directions, tap/hold/blur and no page errors. Real served browser navigation and actual native asset/catalog loading unavailable in test environment. Runtime SHA-256 ed79e9a2293daee1f7509a22e93351ab9eedf73c332a5160ef5267de59323a10 unchanged.
+
+Remaining release blockers: real native tutorial/wild/trainer/Gym/legendary/Paragon battles; actual persistent browser saves; authoritative earned progression without debug controls; party and item management; full continuous non-debug playthrough; physical iOS/Android profiling and stability; final user approval. No claim that the earlier legacy freeze is fixed. No merge or deployment.
