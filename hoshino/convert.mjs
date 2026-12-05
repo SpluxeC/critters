@@ -1,0 +1,16 @@
+import {readFile,writeFile} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+import assert from 'node:assert/strict';
+import {readSource,encode,decode,readCell,REGISTRY_BLOB} from './codec.mjs';
+const [source,registryPath,out]=process.argv.slice(2);
+if(!source||!registryPath||!out)throw Error('Usage: node hoshino/convert.mjs SOURCE.json data/critters.json OUTPUT.json');
+const bytes=await readFile(source),raw=await readFile(registryPath);
+const blob=createHash('sha1').update('blob '+raw.length+'\0').update(raw).digest('hex');
+assert.equal(blob,REGISTRY_BLOB,'Registry differs from pinned development baseline');
+const project=await readSource(bytes),pack=encode(project,JSON.parse(raw));
+const text=JSON.stringify(pack),reloaded=JSON.parse(text);
+assert.deepStrictEqual(decode(reloaded),project,'Lossless round-trip failed');
+assert.equal(readCell(reloaded,'region',-1,0),null);
+assert.equal(readCell(reloaded,'region',200,0),null);
+await writeFile(out,text+'\n',{flag:'wx'});
+console.log(JSON.stringify({...pack.summary,sourceBytes:bytes.length,outputBytes:Buffer.byteLength(text+'\n'),encounterSpecies:Object.keys(pack.bindings.encounterSpecies).length,teamBindings:pack.bindings.teamBindings.length,deferredTeams:pack.bindings.deferredTeams},null,2));
