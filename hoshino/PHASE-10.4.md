@@ -1,0 +1,10 @@
+# Phase 10.4 — Terrain rendering
+
+- Visual-only rasterizer: 4 pixels per game tile, world-coordinate variation, one-tile neighboring halo, soft biome blending and water-side shallows/foam. Hard architectural boundaries remain crisp; no collision or route geometry edits.
+- Six existing asset files mapped to seven terrain labels: grass, water, beach/sand, rice, floor, plaza. Repository asset loader uses original paths. Procedural textures cover unsupported surfaces or unavailable assets. Standalone HTML embeds the original water tile (Git blob 51b416891c4502f78122fd1aa3a714b25ea485d4) and uses procedural fallbacks elsewhere.
+- Raster chunks are 32×32 game tiles, 128×128 pixels, max 128 cached surfaces (~8 MiB raw RGBA, excluding canvas overhead). Source and world-tile caches retain their original limits. Render surfaces use aligned destination edges; global sampling avoids texture restart at tile/chunk boundaries.
+- Tests: put hoshino-world-v1.json next to test-terrain.mjs and run node hoshino/test-terrain.mjs. Passed 178 pixel-exact split-raster comparisons covering all 137 maps, water-side-only shoreline, source immutability and cache bounds. Standalone Chromium at 390×844 passed original water texture decode, 137 maps, zoom, pan, tile inspect, home, map switch, marker toggle and rejection of invalid input. No page errors. Actual mobile device and repo-served all-asset loading remain untested; browser network access is unavailable in the testing environment.
+- Source runtime pack SHA-256: ed79e9a2293daee1f7509a22e93351ab9eedf73c332a5160ef5267de59323a10 (unchanged from Phase 10.3). Regional macro-cell silhouettes remain as authored, so some stepped terrain boundaries are intentional. Scenery sprites, dynamic water animation, elevation rendering, route surfaces, collision and interiors' final artwork are later stages.
+- Serve the development checkout over localhost and open hoshino/preview.html, then select the existing runtime JSON. Preview is isolated from existing game and saves. Do not deploy the development branch before release tests.
+
+Next: Phase 10.5 — Collision and boundaries.
