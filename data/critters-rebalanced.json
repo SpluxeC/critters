@@ -5572,18 +5572,102 @@
     },
     {
       "speciesId": "cr-082-nightquill",
-      "name": "Nightquill",
+      "name": "Carnaxe",
       "types": [
-        "Shadow"
+        "Ground",
+        "Fighting"
       ],
-      "role": "swift",
+      "role": "attacker",
       "baseStats": {
-        "hp": 58,
-        "attack": 69,
-        "defense": 38,
-        "specialAttack": 60,
-        "specialDefense": 40,
-        "speed": 86
+        "hp": 91,
+        "attack": 130,
+        "defense": 81,
+        "specialAttack": 52,
+        "specialDefense": 72,
+        "speed": 124
+      },
+      "habitats": [
+        {
+          "areaId": "victoryRoad",
+          "areaName": "Ascension Pass",
+          "minLevel": 44,
+          "maxLevel": 52,
+          "rarity": "rare"
+        }
+      ],
+      "levelUp": [
+        {
+          "level": 1,
+          "moveId": "dust-kick"
+        },
+        {
+          "level": 1,
+          "moveId": "training-jab"
+        },
+        {
+          "level": 8,
+          "moveId": "burrow-jab"
+        },
+        {
+          "level": 14,
+          "moveId": "battle-breath"
+        },
+        {
+          "level": 20,
+          "moveId": "breaker-kick"
+        },
+        {
+          "level": 24,
+          "moveId": "quake-stomp"
+        },
+        {
+          "level": 30,
+          "moveId": "force-palm"
+        },
+        {
+          "level": 36,
+          "moveId": "rift-strike"
+        },
+        {
+          "level": 44,
+          "moveId": "comet-uppercut"
+        },
+        {
+          "level": 48,
+          "moveId": "seismic-burst"
+        },
+        {
+          "level": 54,
+          "moveId": "final-roundhouse"
+        }
+      ],
+      "art": {
+        "status": "ready",
+        "spritePath": "assets/critters/three-stage-families/predator-3-front.png",
+        "rearSpritePath": "assets/critters/three-stage-families/predator-3-back.png"
+      },
+      "notes": "Kyle-approved original three-stage family, December 5, 2026.",
+      "legacySpeciesId": "cr-130-nightquill",
+      "genderRatio": {
+        "malePercent": 50
+      },
+      "evolvesFrom": "cr-170-fistip"
+    },
+    {
+      "speciesId": "cr-083-shadeleaf",
+      "name": "Spikitt",
+      "types": [
+        "Venom",
+        "Ground"
+      ],
+      "role": "balanced",
+      "baseStats": {
+        "hp": 49,
+        "attack": 61,
+        "defense": 50,
+        "specialAttack": 32,
+        "specialDefense": 42,
+        "speed": 46
       },
       "habitats": [
         {
@@ -5591,196 +5675,151 @@
           "areaName": "Hidden Forest",
           "minLevel": 7,
           "maxLevel": 13,
-          "rarity": "common"
+          "rarity": "uncommon"
         },
+        {
+          "areaId": "route3",
+          "areaName": "Route 3 — Mountain Foothills",
+          "minLevel": 10,
+          "maxLevel": 15,
+          "rarity": "uncommon"
+        }
+      ],
+      "levelUp": [
+        {
+          "level": 1,
+          "moveId": "toxin-pin"
+        },
+        {
+          "level": 1,
+          "moveId": "dust-kick"
+        },
+        {
+          "level": 8,
+          "moveId": "mire-spray"
+        },
+        {
+          "level": 12,
+          "moveId": "sand-veil"
+        },
+        {
+          "level": 16,
+          "moveId": "fang-drip"
+        },
+        {
+          "level": 22,
+          "moveId": "dune-spear"
+        },
+        {
+          "level": 28,
+          "moveId": "corrode-claw"
+        },
+        {
+          "level": 34,
+          "moveId": "earthen-armor"
+        },
+        {
+          "level": 40,
+          "moveId": "viper-rend"
+        },
+        {
+          "level": 48,
+          "moveId": "seismic-burst"
+        }
+      ],
+      "art": {
+        "status": "ready",
+        "spritePath": "assets/critters/three-stage-families/venom-1-front.png",
+        "rearSpritePath": "assets/critters/three-stage-families/venom-1-back.png"
+      },
+      "notes": "Kyle-approved original three-stage family, December 5, 2026.",
+      "legacySpeciesId": "cr-131-shadeleaf",
+      "genderRatio": {
+        "malePercent": 50
+      },
+      "evolvesTo": {
+        "speciesId": "cr-104-furnacat",
+        "minLevel": 16
+      }
+    },
+    {
+      "speciesId": "cr-084-blacket",
+      "name": "Tyranmire",
+      "types": [
+        "Venom",
+        "Ground"
+      ],
+      "role": "attacker",
+      "baseStats": {
+        "hp": 99,
+        "attack": 118,
+        "defense": 100,
+        "specialAttack": 62,
+        "specialDefense": 83,
+        "speed": 68
+      },
+      "habitats": [
         {
           "areaId": "ashPass",
           "areaName": "Route 9 · Ashen Pass",
           "minLevel": 32,
           "maxLevel": 39,
-          "rarity": "common"
+          "rarity": "rare"
         }
       ],
       "levelUp": [
         {
           "level": 1,
-          "moveId": "brace-up"
+          "moveId": "toxin-pin"
         },
-        {
-          "level": 4,
-          "moveId": "abyssal-hook"
-        },
-        {
-          "level": 8,
-          "moveId": "midnight-bloom"
-        },
-        {
-          "level": 13,
-          "moveId": "nightmantle"
-        },
-        {
-          "level": 20,
-          "moveId": "umbral-talon"
-        },
-        {
-          "level": 27,
-          "moveId": "gloam-dart"
-        },
-        {
-          "level": 36,
-          "moveId": "cloakstep"
-        },
-        {
-          "level": 45,
-          "moveId": "abyssal-hook"
-        }
-      ],
-      "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
-      },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
-      "legacySpeciesId": "cr-130-nightquill",
-      "genderRatio": {
-        "malePercent": 50
-      }
-    },
-    {
-      "speciesId": "cr-083-shadeleaf",
-      "name": "Shadeleaf",
-      "types": [
-        "Shadow",
-        "Psychic"
-      ],
-      "role": "balanced",
-      "baseStats": {
-        "hp": 76,
-        "attack": 49,
-        "defense": 49,
-        "specialAttack": 71,
-        "specialDefense": 55,
-        "speed": 56
-      },
-      "habitats": [
-        {
-          "areaId": "forest",
-          "areaName": "Hidden Forest",
-          "minLevel": 7,
-          "maxLevel": 13,
-          "rarity": "common"
-        }
-      ],
-      "levelUp": [
         {
           "level": 1,
-          "moveId": "quickstep"
-        },
-        {
-          "level": 4,
-          "moveId": "shade-scratch"
+          "moveId": "dust-kick"
         },
         {
           "level": 8,
-          "moveId": "dusk-thread"
+          "moveId": "mire-spray"
         },
         {
-          "level": 13,
-          "moveId": "long-shadow"
+          "level": 12,
+          "moveId": "sand-veil"
         },
         {
-          "level": 20,
-          "moveId": "thought-needle"
+          "level": 16,
+          "moveId": "fang-drip"
         },
         {
-          "level": 27,
-          "moveId": "clairvoyant-beat"
+          "level": 22,
+          "moveId": "dune-spear"
         },
         {
-          "level": 36,
-          "moveId": "quiet-resolve"
+          "level": 28,
+          "moveId": "corrode-claw"
         },
         {
-          "level": 45,
-          "moveId": "midnight-bloom"
+          "level": 34,
+          "moveId": "earthen-armor"
+        },
+        {
+          "level": 40,
+          "moveId": "viper-rend"
+        },
+        {
+          "level": 48,
+          "moveId": "seismic-burst"
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/three-stage-families/venom-3-front.png",
+        "rearSpritePath": "assets/critters/three-stage-families/venom-3-back.png"
       },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
-      "legacySpeciesId": "cr-131-shadeleaf",
-      "genderRatio": {
-        "malePercent": 50
-      }
-    },
-    {
-      "speciesId": "cr-084-blacket",
-      "name": "Blacket",
-      "types": [
-        "Shadow"
-      ],
-      "role": "defender",
-      "baseStats": {
-        "hp": 80,
-        "attack": 41,
-        "defense": 72,
-        "specialAttack": 59,
-        "specialDefense": 65,
-        "speed": 44
-      },
-      "habitats": [
-        {
-          "areaId": "forest",
-          "areaName": "Hidden Forest",
-          "minLevel": 7,
-          "maxLevel": 13,
-          "rarity": "common"
-        }
-      ],
-      "levelUp": [
-        {
-          "level": 1,
-          "moveId": "opening-flick"
-        },
-        {
-          "level": 4,
-          "moveId": "eclipse-slice"
-        },
-        {
-          "level": 8,
-          "moveId": "blackglass-beam"
-        },
-        {
-          "level": 13,
-          "moveId": "quiet-resolve"
-        },
-        {
-          "level": 20,
-          "moveId": "abyssal-hook"
-        },
-        {
-          "level": 27,
-          "moveId": "midnight-bloom"
-        },
-        {
-          "level": 36,
-          "moveId": "dread-whisper"
-        },
-        {
-          "level": 45,
-          "moveId": "midnight-bloom"
-        }
-      ],
-      "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
-      },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
+      "notes": "Kyle-approved original three-stage family, December 5, 2026.",
       "legacySpeciesId": "cr-133-blacket",
       "genderRatio": {
         "malePercent": 50
-      }
+      },
+      "evolvesFrom": "cr-104-furnacat"
     },
     {
       "speciesId": "cr-085-veiloo",
@@ -5852,71 +5891,88 @@
     },
     {
       "speciesId": "cr-086-spiritick",
-      "name": "Spiritick",
+      "name": "Tuskitt",
       "types": [
-        "Ghost",
+        "Ground",
         "Fighting"
       ],
-      "role": "attacker",
+      "role": "swift",
       "baseStats": {
-        "hp": 61,
-        "attack": 44,
-        "defense": 51,
-        "specialAttack": 86,
-        "specialDefense": 47,
-        "speed": 65
+        "hp": 50,
+        "attack": 65,
+        "defense": 42,
+        "specialAttack": 35,
+        "specialDefense": 42,
+        "speed": 66
       },
       "habitats": [
         {
-          "areaId": "forest",
-          "areaName": "Hidden Forest",
-          "minLevel": 7,
-          "maxLevel": 13,
-          "rarity": "common"
+          "areaId": "cave",
+          "areaName": "Mountain Cave",
+          "minLevel": 15,
+          "maxLevel": 23,
+          "rarity": "rare"
         }
       ],
       "levelUp": [
         {
           "level": 1,
-          "moveId": "quickstep"
+          "moveId": "dust-kick"
         },
         {
-          "level": 4,
-          "moveId": "phantom-clasp"
+          "level": 1,
+          "moveId": "training-jab"
         },
         {
           "level": 8,
-          "moveId": "ectoshard"
+          "moveId": "burrow-jab"
         },
         {
-          "level": 13,
-          "moveId": "haunt-mark"
+          "level": 14,
+          "moveId": "battle-breath"
         },
         {
           "level": 20,
+          "moveId": "breaker-kick"
+        },
+        {
+          "level": 24,
+          "moveId": "quake-stomp"
+        },
+        {
+          "level": 30,
           "moveId": "force-palm"
         },
         {
-          "level": 27,
-          "moveId": "iron-guard"
-        },
-        {
           "level": 36,
-          "moveId": "haunted-ground"
+          "moveId": "rift-strike"
         },
         {
-          "level": 45,
-          "moveId": "beyondlight"
+          "level": 44,
+          "moveId": "comet-uppercut"
+        },
+        {
+          "level": 48,
+          "moveId": "seismic-burst"
+        },
+        {
+          "level": 54,
+          "moveId": "final-roundhouse"
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/three-stage-families/predator-1-front.png",
+        "rearSpritePath": "assets/critters/three-stage-families/predator-1-back.png"
       },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
+      "notes": "Kyle-approved original three-stage family, December 5, 2026.",
       "legacySpeciesId": "cr-147-spiritick",
       "genderRatio": {
         "malePercent": 50
+      },
+      "evolvesTo": {
+        "speciesId": "cr-170-fistip",
+        "minLevel": 24
       }
     },
     {
@@ -7165,71 +7221,92 @@
     },
     {
       "speciesId": "cr-104-furnacat",
-      "name": "Furnacat",
+      "name": "Fangburrow",
       "types": [
-        "Normal",
-        "Fire"
+        "Venom",
+        "Ground"
       ],
       "role": "attacker",
       "baseStats": {
-        "hp": 63,
-        "attack": 91,
-        "defense": 50,
-        "specialAttack": 42,
-        "specialDefense": 51,
-        "speed": 62
+        "hp": 72,
+        "attack": 87,
+        "defense": 75,
+        "specialAttack": 43,
+        "specialDefense": 60,
+        "speed": 73
       },
       "habitats": [
         {
           "areaId": "route3",
           "areaName": "Route 3 — Mountain Foothills",
-          "minLevel": 10,
+          "minLevel": 16,
           "maxLevel": 17,
-          "rarity": "common"
+          "rarity": "uncommon"
+        },
+        {
+          "areaId": "canyonRoute",
+          "areaName": "Route 7 · Canyon Pass",
+          "minLevel": 24,
+          "maxLevel": 29,
+          "rarity": "uncommon"
         }
       ],
       "levelUp": [
         {
           "level": 1,
-          "moveId": "quickstep"
+          "moveId": "toxin-pin"
         },
         {
-          "level": 4,
-          "moveId": "tail-flick"
+          "level": 1,
+          "moveId": "dust-kick"
         },
         {
           "level": 8,
-          "moveId": "blazeline"
+          "moveId": "mire-spray"
         },
         {
-          "level": 13,
-          "moveId": "paw-tap"
+          "level": 12,
+          "moveId": "sand-veil"
         },
         {
-          "level": 20,
-          "moveId": "pyre-talon"
+          "level": 16,
+          "moveId": "fang-drip"
         },
         {
-          "level": 27,
-          "moveId": "steady-rhythm"
+          "level": 22,
+          "moveId": "dune-spear"
         },
         {
-          "level": 36,
-          "moveId": "kindle-heart"
+          "level": 28,
+          "moveId": "corrode-claw"
         },
         {
-          "level": 45,
-          "moveId": "sunforge-surge"
+          "level": 34,
+          "moveId": "earthen-armor"
+        },
+        {
+          "level": 40,
+          "moveId": "viper-rend"
+        },
+        {
+          "level": 48,
+          "moveId": "seismic-burst"
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/three-stage-families/venom-2-front.png",
+        "rearSpritePath": "assets/critters/three-stage-families/venom-2-back.png"
       },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves. v36: Normal typing and matching moves (editable).",
+      "notes": "Kyle-approved original three-stage family, December 5, 2026.",
       "legacySpeciesId": "cr-047-furnacat",
       "genderRatio": {
         "malePercent": 50
+      },
+      "evolvesFrom": "cr-083-shadeleaf",
+      "evolvesTo": {
+        "speciesId": "cr-084-blacket",
+        "minLevel": 30
       }
     },
     {
@@ -9473,78 +9550,86 @@
     },
     {
       "speciesId": "cr-133-fogwisp",
-      "name": "Fogwisp",
+      "name": "Titanclad",
       "types": [
-        "Ghost"
+        "Rock",
+        "Steel"
       ],
-      "role": "attacker",
+      "role": "defender",
       "baseStats": {
-        "hp": 55,
-        "attack": 88,
-        "defense": 47,
-        "specialAttack": 44,
-        "specialDefense": 55,
-        "speed": 62
+        "hp": 102,
+        "attack": 105,
+        "defense": 145,
+        "specialAttack": 42,
+        "specialDefense": 100,
+        "speed": 36
       },
       "habitats": [
-        {
-          "areaId": "route3",
-          "areaName": "Route 3 — Mountain Foothills",
-          "minLevel": 10,
-          "maxLevel": 17,
-          "rarity": "common"
-        },
         {
           "areaId": "ancientRoute",
           "areaName": "Route 11 · Ancient Trail",
           "minLevel": 40,
           "maxLevel": 47,
-          "rarity": "common"
+          "rarity": "rare"
         }
       ],
       "levelUp": [
         {
           "level": 1,
-          "moveId": "brace-up"
+          "moveId": "pebble-knock"
         },
         {
-          "level": 4,
-          "moveId": "phantom-clasp"
+          "level": 1,
+          "moveId": "tin-tap"
         },
         {
-          "level": 8,
-          "moveId": "ectoshard"
+          "level": 7,
+          "moveId": "stone-resolve"
         },
         {
-          "level": 13,
-          "moveId": "graveglass-ward"
+          "level": 12,
+          "moveId": "rivet-jab"
         },
         {
-          "level": 20,
-          "moveId": "soulhook"
+          "level": 18,
+          "moveId": "crag-tackle"
         },
         {
-          "level": 27,
-          "moveId": "hollow-star"
+          "level": 22,
+          "moveId": "steel-iron-guard"
         },
         {
-          "level": 36,
-          "moveId": "afterimage-waltz"
+          "level": 28,
+          "moveId": "flint-hammer"
         },
         {
-          "level": 45,
-          "moveId": "grim-reprise"
+          "level": 32,
+          "moveId": "steel-hammer"
+        },
+        {
+          "level": 38,
+          "moveId": "bedrock-brace"
+        },
+        {
+          "level": 44,
+          "moveId": "obsidian-edge"
+        },
+        {
+          "level": 52,
+          "moveId": "foundry-crash"
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/three-stage-families/rock-3-front.png",
+        "rearSpritePath": "assets/critters/three-stage-families/rock-3-back.png"
       },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
+      "notes": "Kyle-approved original three-stage family, December 5, 2026.",
       "legacySpeciesId": "cr-142-fogwisp",
       "genderRatio": {
         "malePercent": 50
-      }
+      },
+      "evolvesFrom": "cr-159-brookettle"
     },
     {
       "speciesId": "cr-134-lanternik",
@@ -11337,71 +11422,95 @@
     },
     {
       "speciesId": "cr-157-splashowl",
-      "name": "Splashowl",
+      "name": "Pebblit",
       "types": [
-        "Water",
-        "Electric"
+        "Rock",
+        "Steel"
       ],
-      "role": "balanced",
+      "role": "defender",
       "baseStats": {
-        "hp": 71,
-        "attack": 43,
-        "defense": 49,
-        "specialAttack": 68,
-        "specialDefense": 59,
-        "speed": 62
+        "hp": 54,
+        "attack": 51,
+        "defense": 78,
+        "specialAttack": 30,
+        "specialDefense": 49,
+        "speed": 28
       },
       "habitats": [
+        {
+          "areaId": "route3",
+          "areaName": "Route 3 — Mountain Foothills",
+          "minLevel": 10,
+          "maxLevel": 17,
+          "rarity": "uncommon"
+        },
         {
           "areaId": "garden",
           "areaName": "Garden Town Outskirts",
           "minLevel": 12,
-          "maxLevel": 19,
-          "rarity": "common"
+          "maxLevel": 17,
+          "rarity": "uncommon"
         }
       ],
       "levelUp": [
         {
           "level": 1,
-          "moveId": "quickstep"
+          "moveId": "pebble-knock"
         },
         {
-          "level": 4,
-          "moveId": "ripple-jab"
+          "level": 1,
+          "moveId": "tin-tap"
         },
         {
-          "level": 8,
-          "moveId": "brook-dart"
+          "level": 7,
+          "moveId": "stone-resolve"
         },
         {
-          "level": 13,
-          "moveId": "tidal-calm"
+          "level": 12,
+          "moveId": "rivet-jab"
         },
         {
-          "level": 20,
-          "moveId": "circuit-flicker"
+          "level": 18,
+          "moveId": "crag-tackle"
         },
         {
-          "level": 27,
-          "moveId": "static-blur"
+          "level": 22,
+          "moveId": "steel-iron-guard"
         },
         {
-          "level": 36,
-          "moveId": "drench-mark"
+          "level": 28,
+          "moveId": "flint-hammer"
         },
         {
-          "level": 45,
-          "moveId": "moonwell-deluge"
+          "level": 32,
+          "moveId": "steel-hammer"
+        },
+        {
+          "level": 38,
+          "moveId": "bedrock-brace"
+        },
+        {
+          "level": 44,
+          "moveId": "obsidian-edge"
+        },
+        {
+          "level": 52,
+          "moveId": "foundry-crash"
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/three-stage-families/rock-1-front.png",
+        "rearSpritePath": "assets/critters/three-stage-families/rock-1-back.png"
       },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
+      "notes": "Kyle-approved original three-stage family, December 5, 2026.",
       "legacySpeciesId": "cr-031-splashowl",
       "genderRatio": {
         "malePercent": 50
+      },
+      "evolvesTo": {
+        "speciesId": "cr-159-brookettle",
+        "minLevel": 18
       }
     },
     {
@@ -11474,77 +11583,96 @@
     },
     {
       "speciesId": "cr-159-brookettle",
-      "name": "Brookettle",
+      "name": "Ferradon",
       "types": [
-        "Water"
+        "Rock",
+        "Steel"
       ],
-      "role": "support",
+      "role": "defender",
       "baseStats": {
-        "hp": 73,
-        "attack": 49,
-        "defense": 66,
-        "specialAttack": 49,
-        "specialDefense": 73,
-        "speed": 52
+        "hp": 75,
+        "attack": 77,
+        "defense": 108,
+        "specialAttack": 37,
+        "specialDefense": 75,
+        "speed": 34
       },
       "habitats": [
         {
-          "areaId": "garden",
-          "areaName": "Garden Town Outskirts",
-          "minLevel": 12,
-          "maxLevel": 19,
-          "rarity": "common"
+          "areaId": "cave",
+          "areaName": "Mountain Cave",
+          "minLevel": 18,
+          "maxLevel": 24,
+          "rarity": "uncommon"
         },
         {
           "areaId": "marshRoute",
           "areaName": "Route 6 · Wetlands",
           "minLevel": 20,
           "maxLevel": 27,
-          "rarity": "common"
+          "rarity": "uncommon"
         }
       ],
       "levelUp": [
         {
           "level": 1,
-          "moveId": "brace-up"
+          "moveId": "pebble-knock"
         },
         {
-          "level": 4,
-          "moveId": "breaker-fang"
+          "level": 1,
+          "moveId": "tin-tap"
         },
         {
-          "level": 8,
-          "moveId": "tidewell"
+          "level": 7,
+          "moveId": "stone-resolve"
         },
         {
-          "level": 13,
-          "moveId": "reef-shell"
+          "level": 12,
+          "moveId": "rivet-jab"
         },
         {
-          "level": 20,
-          "moveId": "ripple-jab"
+          "level": 18,
+          "moveId": "crag-tackle"
         },
         {
-          "level": 27,
-          "moveId": "brook-dart"
+          "level": 22,
+          "moveId": "steel-iron-guard"
         },
         {
-          "level": 36,
-          "moveId": "riverstep"
+          "level": 28,
+          "moveId": "flint-hammer"
         },
         {
-          "level": 45,
-          "moveId": "abyss-break"
+          "level": 32,
+          "moveId": "steel-hammer"
+        },
+        {
+          "level": 38,
+          "moveId": "bedrock-brace"
+        },
+        {
+          "level": 44,
+          "moveId": "obsidian-edge"
+        },
+        {
+          "level": 52,
+          "moveId": "foundry-crash"
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/three-stage-families/rock-2-front.png",
+        "rearSpritePath": "assets/critters/three-stage-families/rock-2-back.png"
       },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
+      "notes": "Kyle-approved original three-stage family, December 5, 2026.",
       "legacySpeciesId": "cr-034-brookettle",
       "genderRatio": {
         "malePercent": 50
+      },
+      "evolvesFrom": "cr-157-splashowl",
+      "evolvesTo": {
+        "speciesId": "cr-133-fogwisp",
+        "minLevel": 32
       }
     },
     {
@@ -12353,71 +12481,89 @@
     },
     {
       "speciesId": "cr-170-fistip",
-      "name": "Fistip",
+      "name": "Ravorn",
       "types": [
-        "Fighting",
-        "Psychic"
+        "Ground",
+        "Fighting"
       ],
-      "role": "balanced",
+      "role": "swift",
       "baseStats": {
-        "hp": 65,
-        "attack": 58,
-        "defense": 57,
-        "specialAttack": 54,
+        "hp": 69,
+        "attack": 95,
+        "defense": 63,
+        "specialAttack": 45,
         "specialDefense": 56,
-        "speed": 59
+        "speed": 92
       },
       "habitats": [
         {
-          "areaId": "garden",
-          "areaName": "Garden Town Outskirts",
-          "minLevel": 12,
-          "maxLevel": 19,
-          "rarity": "common"
+          "areaId": "ashPass",
+          "areaName": "Route 9 · Ashen Pass",
+          "minLevel": 32,
+          "maxLevel": 39,
+          "rarity": "rare"
         }
       ],
       "levelUp": [
         {
           "level": 1,
-          "moveId": "quickstep"
+          "moveId": "dust-kick"
         },
         {
-          "level": 4,
+          "level": 1,
           "moveId": "training-jab"
         },
         {
           "level": 8,
-          "moveId": "spirit-thrust"
+          "moveId": "burrow-jab"
         },
         {
-          "level": 13,
-          "moveId": "challenge-ring"
-        },
-        {
-          "level": 20,
-          "moveId": "thought-needle"
-        },
-        {
-          "level": 27,
-          "moveId": "clairvoyant-beat"
-        },
-        {
-          "level": 36,
+          "level": 14,
           "moveId": "battle-breath"
         },
         {
-          "level": 45,
-          "moveId": "victory-burst"
+          "level": 20,
+          "moveId": "breaker-kick"
+        },
+        {
+          "level": 24,
+          "moveId": "quake-stomp"
+        },
+        {
+          "level": 30,
+          "moveId": "force-palm"
+        },
+        {
+          "level": 36,
+          "moveId": "rift-strike"
+        },
+        {
+          "level": 44,
+          "moveId": "comet-uppercut"
+        },
+        {
+          "level": 48,
+          "moveId": "seismic-burst"
+        },
+        {
+          "level": 54,
+          "moveId": "final-roundhouse"
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/three-stage-families/predator-2-front.png",
+        "rearSpritePath": "assets/critters/three-stage-families/predator-2-back.png"
       },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
+      "notes": "Kyle-approved original three-stage family, December 5, 2026.",
       "legacySpeciesId": "cr-191-fistip",
       "genderRatio": {
         "malePercent": 50
+      },
+      "evolvesFrom": "cr-086-spiritick",
+      "evolvesTo": {
+        "speciesId": "cr-082-nightquill",
+        "minLevel": 44
       }
     },
     {
