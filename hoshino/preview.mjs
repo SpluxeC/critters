@@ -11,6 +11,7 @@ import {WildWorld} from './encounters.mjs';
 import {ServiceWorld,GOODS,BATTERIES} from './services.mjs';
 import {ProgressionWorld,tutorialReady} from './progression.mjs';
 import {MOBILE_LIMITS,createRuntime,MobileClock,stableOptions} from './mobile.mjs';
+import {installReleaseUI} from './release-ui.mjs';
 const $=id=>document.getElementById(id),canvas=$('view'),ctx=canvas.getContext('2d');
 const colors={water:'#4e88a6',volcanic:'#90513b',mountain:'#8a8880',desert:'#d9bc79',beach:'#e5d5a4',grass:'#91b67b',forest:'#406e48',rock:'#777b78',snow:'#d7e6e9',rice:'#acb95c',swamp:'#708d69',wall:'#4e5055',floor:'#c1b69b',door:'#ac784c',yard:'#a8b782',road:'#b6a78c',plaza:'#d1c5b0',counter:'#795844',cavewall:'#4b4745',cavefloor:'#9e8e7b',sand:'#d8c29a'};
 let world,renderer,collision,routes,environment,npcs,wild,services,npcTick=0,battleRequest=null,exteriorImages={},interiorImages={},arrival=null,probe=null,moveMessage="",id,anchors,x=0,y=0,zoom=4,drag=null,loadId=0,selected=null;
@@ -58,7 +59,7 @@ function draw(visualOnly=false){if(!world||!renderer||!id)return;const started=p
  renderServices();renderStory();renderChampionship();
  const s=world.stats();$('status').textContent=(id==='region'?'Region':$('map').selectedOptions[0]?.textContent)+' · '+d.w+' × '+d.h+' tiles · cache '+s.tiles.size+'/'+s.tiles.limit+' · source '+s.source.size+'/'+s.source.limit+' · raster '+renderer.stats().size+'/'+renderer.limit+' · assets '+renderer.stats().assetTextures;
  $('info').textContent='Origin: '+Math.floor(x)+', '+Math.floor(y)+' · zoom '+zoom+'×\n'+(selected?JSON.stringify(selected,null,2):'Drag to pan. Click to inspect a tile.');
- renderMobile();recordDraw(started);
+ renderMobile();releaseUI.refresh();recordDraw(started);
 }
 function recordDraw(started){lastDrawMs=performance.now()-started;peakDrawMs=Math.max(peakDrawMs,lastDrawMs);}
 
@@ -130,3 +131,6 @@ $('mobileDebug').onclick=()=>{$('debugPanel').open=!$('debugPanel').open;if($('d
 window.addEventListener('blur',releaseHold);document.addEventListener('visibilitychange',()=>{releaseHold();drag=null;clock.reset(performance.now());if(!document.hidden)clock.invalidate()});
 function mobileFrame(){const now=performance.now(),visible=!!world&&!document.hidden,ne=npcs?.encounter,runNPC=visible&&!wild?.pending&&(!ne&&$('animateNPCs').checked&&npcs.maps.get(id)?.some(a=>a.n.routine!=='stationary'||a.n.sight>0)||['alert','approach'].includes(ne?.stage)),runEnv=visible&&environment?.outdoor(id)&&$('environmentDecor').checked&&$('animateEnv').checked;const f=clock.poll(now,{visible,environment:runEnv,npc:runNPC,hold:!!held});if(f.npc)npcs.tick(id,probe,gear(),++npcTick);if(f.hold&&held){const h=held;moveProbe(h.dx,h.dy)}else if(f.draw)draw(!f.npc&&!clock.dirty);setTimeout(mobileFrame,50)}
 setTimeout(mobileFrame,50);
+
+// Native battle results are applied once, after the native engine has finished. Hoshino owns map and reward progression.
+const releaseUI=installReleaseUI({hosted:location.protocol!=="file:"&&document.documentElement.dataset.nativeHost==='enabled',runtime:()=>({world,collision,routes,npcs,wild,services,environment}),context:()=>({map:id,position:probe,arrival,state:gear()}),request:()=>wild.pending||battleRequest||npcs.storyPending,restore:q=>{releaseHold();({world,collision,routes,npcs,wild,services,environment}=q.runtime);renderer=new TerrainRenderer(world,{limit:MOBILE_LIMITS.rasterCache});const s=q.state;for(const k of ['firstCritter','tutorial','cutter','waterCritter','saddle'])$(k).checked=({firstCritter:s.firstCritter,tutorial:s.tutorialComplete,cutter:s.vegetationCutter,waterCritter:s.hasWaterCritter,saddle:s.hasSaddle})[k];$('badges').value=String(s.badges);$('paragonTrials').value=String(s.paragonTrials);for(const f of [...EXPLORATION_FLAGS,'eclipseIntroduced','regionalHistoryRevealed','gardenRival'])$('flag-'+f).checked=s.flags[f]===true;choose(q.location.map,q.location.position,q.location.arrival);},apply:result=>{const {state:s,outcome}=result;services.money=s.money;services.inventory=s.inventory;services.modules=s.modules;services.party=s.party;services.storage=s.storage;services.native=s.native;const beam=s.beam;if(wild.pending){wild.finish();}else if(npcs.storyPending){finishStory(outcome)}else finishChallenge(outcome==='won');services.beam=beam;$('saddle').checked=!!services.inventory.Saddle;$('waterCritter').checked=services.party.some(p=>!p.isEgg&&p.types?.includes('Water'));draw()}});
