@@ -18,7 +18,7 @@ window.combatQA={
   startBattle({kind,id:kind==='trainer'?'rt2':undefined,name:'QA opponent',enemies,award:0},'QA encounter');
  },
  state:()=>JSON.parse(JSON.stringify({party:s.party,charge:beamStatus().charge,battle:battle&&{mode:battle.mode,turn:battle.turn,phase:battle.phase,acting:battle.acting,pending:battle.pending,allySlots:battle.allySlots,enemySlots:battle.enemySlots},busy:worldTransitionBusy,modal})),
- damageMove:()=>{const p=s.party[battle.allySlots[battle.acting]];return p.moves.find(id=>{const m=validMove(id);return m.power>0&&m.target==='enemy'&&!m.chargeState&&!m.solarCharge&&m.accuracy===100})},
+ damageMove:()=>{const p=s.party[battle.allySlots[battle.acting]];return p.moves.find(id=>{const m=validMove(id);return m.power>0&&m.target==='enemy'&&!m.chargeState&&!m.solarCharge&&!m.spread&&m.accuracy===100})},
  rng:()=>{Math.random=()=>0.01;}
 };
 `;
@@ -54,12 +54,12 @@ try{
    assert.equal(await page.locator('#modalBody').innerHTML(),'');
    assert.ok(await page.locator('#world').isVisible());
   };
-  await start('wild',[45],[2]);
+  await start('wild',[20],[2]);
   const before=await state();
   const id=await attack(0);
   await returned();
   assert.equal((await state()).party[0].movePP[id],before.party[0].movePP[id]-1);
-  await start('trainer',[45,45],[2,2]);
+  await start('trainer',[20,20],[2,2]);
   assert.equal((await state()).battle.mode,2);
   assert.equal(await page.locator('#menuEscape').isDisabled(),true);
   await attack(0);
@@ -68,7 +68,7 @@ try{
   assert.equal((await state()).battle.pending.length,0);
   await attack(0);await attack(1);
   await returned();
-  await start('wild',[45],[2]);
+  await start('wild',[20],[2]);
   assert.equal((await state()).battle.turn,1);
   assert.equal((await state()).battle.pending.length,0);
   await page.locator('#menuUse').tap();
@@ -76,7 +76,7 @@ try{
   await returned();
   assert.equal((await state()).charge,9);
   assert.equal((await state()).party.length,2);
-  await start('wild',[45],[2]);
+  await start('wild',[20],[2]);
   await page.locator('#menuEscape').tap();await returned();
   assert.equal((await state()).charge,10);
   assert.deepEqual(errors,[]);
