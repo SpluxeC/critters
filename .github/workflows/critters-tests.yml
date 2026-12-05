@@ -12,4 +12,4 @@ jobs:
         with:
           node-version: '22'
       - name: Validate game and progression systems
-        run: node --test tests/smoke.test.mjs tests/move-save.test.mjs tests/combat-formulas.test.mjs tests/advanced-effects.test.mjs tests/spread-combat.test.mjs tests/trainer-strategy.test.mjs tests/held-equipment.test.mjs tests/world-freeze.test.mjs
+        run: node --test tests/*.test.mjs
