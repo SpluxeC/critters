@@ -86,3 +86,19 @@ test('Phase 11.3: regional checkpoints deny unmet requirements',()=>{
   assert.equal(m.passable(m.tile(g.x*25,g.y*25),{}),false,g.name);
  }
 });
+
+vm.runInNewContext(readFileSync(new URL('../hoshino-settlements.js',import.meta.url),'utf8'),{window:root});
+test('Phase 11.3: settlement portals are explicit, unique and reversible when unlocked',()=>{
+ const m=create(blueprint),nav=root.CRITTERS_HOSHINO_SETTLEMENTS.create(blueprint,m);
+ const cap={badges:8,starterReceived:true,rivalBattleCompleted:true,vegetationCutter:true,waterCritter:true,saddle:true};
+ const portals=nav.portals();assert.equal(portals.length,30);
+ assert.equal(new Set(portals.map(p=>p.id)).size,30);
+ for(const p of portals){
+  const out=nav.leave(p.placeId,p.id,cap);assert.ok(out,p.id);
+  const back=nav.enter(p.id,out.x,out.y,cap);assert.ok(back,p.id);
+  assert.equal(back.detailId,p.placeId);assert.equal(back.x,p.local.x);assert.equal(back.y,p.local.y);
+  assert.equal(nav.enter(p.id,out.x+1,out.y,cap),null);
+  assert.equal(nav.leave('invalid',p.id,cap),null);
+  if(p.requirements.length)assert.equal(nav.leave(p.placeId,p.id,{}),null);
+ }
+});
