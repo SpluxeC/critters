@@ -5997,10 +5997,10 @@ function hoshinoGroundSurface(kind){
  hoshinoSurfaceCache.set(key,c);return c;
 }
 function hoshinoSurfaceOffset(x){return ((x%HOSHINO_SURFACE_SIZE)+HOSHINO_SURFACE_SIZE)%HOSHINO_SURFACE_SIZE;}
-function drawHoshinoSurface(surface,x,y,sx,sy){
+function drawHoshinoSurface(surface,x,y,sx,sy,target=ctx){
  // Use world coordinates for source sampling, including cells straddling a wrap.
  const a=hoshinoSurfaceOffset(x*S),b=hoshinoSurfaceOffset(y*S),w=Math.min(S,HOSHINO_SURFACE_SIZE-a),h=Math.min(S,HOSHINO_SURFACE_SIZE-b);
- for(const [u,sw,dx] of [[a,w,0],[0,S-w,w]])for(const [v,sh,dy] of [[b,h,0],[0,S-h,h]])if(sw&&sh)ctx.drawImage(surface,u,v,sw,sh,sx+dx,sy+dy,sw,sh);
+ for(const [u,sw,dx] of [[a,w,0],[0,S-w,w]])for(const [v,sh,dy] of [[b,h,0],[0,S-h,h]])if(sw&&sh)target.drawImage(surface,u,v,sw,sh,sx+dx,sy+dy,sw,sh);
 }
 function hoshinoGroundEdges(nav,kind,x,y){
  const key=hoshinoSurfaceKey(kind);
@@ -6009,27 +6009,47 @@ function hoshinoGroundEdges(nav,kind,x,y){
   return !!adjacent&&hoshinoSurfaceKey(adjacent)!==key&&!(kind==='water'&&['bridge','road','path'].includes(adjacent));
  });
 }
-function drawHoshinoGround(nav,kind,x,y,sx,sy,colors,gymName=''){
- const gym=HOSHINO_GYM_STYLES[gymName],surface=hoshinoGroundSurface(kind);
- ctx.fillStyle=HOSHINO_SURFACE_COLORS[hoshinoSurfaceKey(kind)]?.[0]||colors[kind]||'#87977b';ctx.fillRect(sx,sy,S,S);
- if(surface)drawHoshinoSurface(surface,x,y,sx,sy);
+function drawHoshinoGround(nav,kind,x,y,sx,sy,colors,gymName='',target=ctx){
+ const gym=HOSHINO_GYM_STYLES[gymName],surface=hoshinoGroundSurface(kind);let pending=false;
+ target.fillStyle=HOSHINO_SURFACE_COLORS[hoshinoSurfaceKey(kind)]?.[0]||colors[kind]||'#87977b';target.fillRect(sx,sy,S,S);
+ if(surface)drawHoshinoSurface(surface,x,y,sx,sy,target);
  else{
   const asset=hoshinoGroundAsset(kind,x,y),im=asset&&uploadedArt(asset);
-  if(im)ctx.drawImage(im,sx,sy,S,S);
+  if(im)target.drawImage(im,sx,sy,S,S);else if(asset&&!failedUploadedArt.has(asset))pending=true;
  }
- if(gym&&kind==='floor'){ctx.fillStyle=gym[0]+'18';ctx.fillRect(sx,sy,S,S);}
- if(gym&&kind==='wall'){ctx.fillStyle=gym[0];ctx.fillRect(sx,sy,S,S*.16);ctx.fillStyle=gym[2];ctx.fillRect(sx,sy+S*.16,S,2);}
+ if(gym&&kind==='floor'){target.fillStyle=gym[0]+'18';target.fillRect(sx,sy,S,S);}
+ if(gym&&kind==='wall'){target.fillStyle=gym[0];target.fillRect(sx,sy,S,S*.16);target.fillStyle=gym[2];target.fillRect(sx,sy+S*.16,S,2);}
  // Edges only at changes of material, never at shared grass/yard or road/stone edges.
  if(['water','path','road','stone','plaza'].includes(kind)){
   const edges=hoshinoGroundEdges(nav,kind,x,y),water=kind==='water';
   for(let i=0;i<4;i++)if(edges[i]){
    const [x0,y0,x1,y1]=[[sx,sy,sx,sy+4],[sx+S,sy,sx+S-4,sy],[sx,sy+S,sx,sy+S-4],[sx,sy,sx+4,sy]][i];
-   const gradient=ctx.createLinearGradient(x0,y0,x1,y1);
+   const gradient=target.createLinearGradient(x0,y0,x1,y1);
    gradient.addColorStop(0,water?'rgba(213,235,224,.42)':'rgba(76,66,46,.20)');gradient.addColorStop(1,'rgba(0,0,0,0)');
-   ctx.fillStyle=gradient;
-   if(i===0||i===2)ctx.fillRect(sx,i===0?sy:sy+S-4,S,4);else ctx.fillRect(i===1?sx+S-4:sx,sy,4,S);
+   target.fillStyle=gradient;
+   if(i===0||i===2)target.fillRect(sx,i===0?sy:sy+S-4,S,4);else target.fillRect(i===1?sx+S-4:sx,sy,4,S);
   }
  }
+ return pending;
+}
+// Rasterize at native world-pixel resolution, then scale the entire terrain as
+// one image. Independent scaled tile edges cannot leave fractional-pixel gaps.
+function drawHoshinoGroundLayer(r,p,ox,oy,vw,vh,colors,gymName){
+ const left=Math.floor(ox/S),top=Math.floor(oy/S),right=Math.ceil((ox+vw)/S),bottom=Math.ceil((oy+vh)/S);
+ let layer=r.groundLayer;
+ if(!layer||layer.map!==p.map||layer.gymName!==gymName||left<layer.left||top<layer.top||right>layer.right||bottom>layer.bottom||layer.pending){
+  const canvas=layer?.canvas||document.createElement('canvas'),margin=2;
+  layer={canvas,map:p.map,gymName,left:left-margin,top:top-margin,right:right+margin,bottom:bottom+margin,pending:false};
+  canvas.width=(layer.right-layer.left)*S;canvas.height=(layer.bottom-layer.top)*S;
+  const g=canvas.getContext('2d');g.imageSmoothingEnabled=false;
+  g.fillStyle='#263d3c';g.fillRect(0,0,canvas.width,canvas.height);
+  for(let y=layer.top;y<layer.bottom;y++)for(let x=layer.left;x<layer.right;x++){
+   const tile=r.nav.tile(x,y),kind=hoshinoVisualKind(tile);if(!kind)continue;
+   layer.pending=drawHoshinoGround(r.nav,kind,x,y,(x-layer.left)*S,(y-layer.top)*S,colors,gymName,g)||layer.pending;
+  }
+  r.groundLayer=layer;
+ }
+ ctx.drawImage(layer.canvas,layer.left*S-ox,layer.top*S-oy);
 }
 function drawHoshinoLight(inside,w,h){
  const phase=worldPhase(),dark=skyDarkness();
@@ -6048,9 +6068,9 @@ function drawHoshino(){
  const ox=Math.round((v.x*S+S/2-vw/2)*zoom)/zoom,oy=Math.round((v.y*S+S/2-vh/2)*zoom)/zoom;
  const colors={grass:'#78a568',forest:'#375d43',water:'#438db5',beach:'#d7c18c',mountain:'#827d75',rock:'#777b75',volcanic:'#79564a',desert:'#c8a76e',snow:'#e1eaf0',rice:'#8ba76a',swamp:'#617c69',path:'#bdab83',bridge:'#a88b61',wall:'#555b59',cavewall:'#474b50',floor:'#89857a',stone:'#96978c',wood:'#ae875f',road:'#c7b69a',yard:'#85a96b',plaza:'#c4c4af',sand:'#d7c18c',cavefloor:'#827e70',counter:'#795d43',door:'#b69565'};
  ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#263d3c';ctx.fillRect(0,0,C.width,C.height);ctx.setTransform(zoom,0,0,zoom,0,0);ctx.imageSmoothingEnabled=false;
+ drawHoshinoGroundLayer(hoshinoRuntime,p,ox,oy,vw,vh,colors,gymName);
  for(let y=Math.floor(oy/S);y<Math.ceil((oy+vh)/S);y++)for(let x=Math.floor(ox/S);x<Math.ceil((ox+vw)/S);x++){
   const t=nav.tile(x,y);if(!t)continue;const kind=typeof t==='string'?t:t.overlay||t.terrain;
-  drawHoshinoGround(nav,kind,x,y,x*S-ox,y*S-oy,colors,gymName);
   const regional=typeof t==='object',k=x+','+y,e=regional?t:detail?.elevation?.[k],restriction=regional?(t.bridge?null:t.restriction):detail?.restrictions?.[k];
   if((e?.level||restriction||t.cutter)&&!t.overlay)drawHoshinoElevation(e,restriction,!!t.cutter&&!terrain.meets('Vegetation cutter learned',cap),x*S-ox,y*S-oy);
   if(detail?.gates.some(g=>g.x===x&&g.y===y&&!hoshinoRuntime.terrain.meets(g.requirement,hoshinoCapabilities()))){ctx.fillStyle='#6c777d';ctx.fillRect(x*S-ox,y*S-oy+S*.35,S,S*.3);ctx.fillStyle='#d0ac62';ctx.fillRect(x*S-ox+S*.4,y*S-oy+S*.24,S*.2,S*.5);}
