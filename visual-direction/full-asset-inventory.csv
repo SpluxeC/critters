@@ -1919,13 +1919,13 @@ assets2/laboratory/lab-vent-132.png,9f99d03381b0dd467687941ff413327c8602f557,958
 assets2/laboratory/lab-vent-133.png,f75b4daaad263f135dad304c142f8abd064c83f7,6922,yes,1,inspected,retain square horizontal-louver vent; compare with 131 and normalize frame,license unverified
 assets2/laboratory/lab-vent-fan-226.png,3d1d5bef5f9625a14617169ce5902f08f5e51558,11162,yes,1,inspected,retain rounded-square fan housing; isolate rotor animation and simplify metal shading,license unverified
 assets2/laboratory/lab-wall-monitor-112.png,4c649f598079f293909cc1279c68315cb483d3f7,7833,yes,1,inspected,retain cyan waveform wall monitor; simplify waveform and isolate animated display,license unverified
-assets2/laboratory/lab-wall-monitor-113.png,22b63849de084950542828b0a8b49f5aa5306e79,9860,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-wall-monitor-114.png,217d0a31dfdb063a72b68df15718fd1121b889b2,19058,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-wall-monitor-115.png,b6b0583df96ce030ee0b57bd4e0ff33445c67aef,15105,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-wooden-crate-245.png,1559a895a6edd2d34780de7867d1c0b0c1978440,12279,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-wooden-crate-246.png,901d5440f3692c607f1a3b1f7814c6debf1e84dc,9835,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-wooden-crate-247.png,2efbf47f7f9827bdbd3d7542b3f665330542312d,12682,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-wooden-crate-249.png,56f8bf6fe6e9dca991b2e7cc209891a5ca4ff1bb,10010,yes,1,pending,review pending,license unverified
+assets2/laboratory/lab-wall-monitor-113.png,22b63849de084950542828b0a8b49f5aa5306e79,9860,yes,1,inspected,retain blue waveform monitor; simplify display and isolate animated trace,license unverified
+assets2/laboratory/lab-wall-monitor-114.png,217d0a31dfdb063a72b68df15718fd1121b889b2,19058,yes,1,inspected,retain dual-screen creature and DNA motif; simplify glyphs and isolate active pixels,license unverified
+assets2/laboratory/lab-wall-monitor-115.png,b6b0583df96ce030ee0b57bd4e0ff33445c67aef,15105,yes,1,inspected,retain wide blue research display; simplify diagram and isolate active pixels,license unverified
+assets2/laboratory/lab-wooden-crate-245.png,1559a895a6edd2d34780de7867d1c0b0c1978440,12279,yes,1,inspected,retain wide wooden crate with diagonal brace; simplify grain and align base,license unverified
+assets2/laboratory/lab-wooden-crate-246.png,901d5440f3692c607f1a3b1f7814c6debf1e84dc,9835,yes,1,inspected,retain square wooden crate with diagonal brace; simplify grain and align base,license unverified
+assets2/laboratory/lab-wooden-crate-247.png,2efbf47f7f9827bdbd3d7542b3f665330542312d,12682,yes,1,inspected,retain wide wooden crate with V brace; simplify grain and align base,license unverified
+assets2/laboratory/lab-wooden-crate-249.png,56f8bf6fe6e9dca991b2e7cc209891a5ca4ff1bb,10010,yes,1,inspected,retain square wooden crate with X brace; simplify grain and align base,license unverified
 bamboo-01.png,a22b0d217defb66f965e79a9cfcfd4fff709a9c9,2474,no,1,pending,review pending,license unverified
 bamboo-02.png,c7808632b023bf9fbe5a746c2223708fe4a1ace9,2693,no,1,pending,review pending,license unverified
 bamboo-03.png,e9dd92f909150aaa25635727e2ebe4e3ca9c68b5,2665,no,1,pending,review pending,license unverified
