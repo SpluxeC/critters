@@ -54,7 +54,9 @@ test('11.13 fresh adventure reaches authored home door, village and research lab
  assert.ok(walkTo(nav,lab.a,starterCap),'lab exterior reachable');
  assert.ok(nav.transition(lab.id,starterCap));equal(nav.position(),lab.b);
  const researcher=nav.detail().npcs.find(n=>n.name==='Researcher');
- assert.ok(walkTo(nav,{x:researcher.x,y:researcher.y+1},starterCap),'researcher reachable');
+ assert.equal(nav.tile(researcher.x,researcher.y+1),'counter');
+ assert.ok(walkTo(nav,{x:researcher.x,y:researcher.y+2},starterCap),'researcher counter interaction reachable');
+ assert.match(source,/n\.name==='Researcher'&&nav\.mapName\(\)==='Research laboratory'\)\s*&&n\.x===x\+v\[0\]/);
  assert.ok(walkTo(nav,lab.b,starterCap));assert.ok(nav.transition(lab.exitId,starterCap));
  const rival=nav.detail().npcs.find(n=>n.quest==='Introductory rival battle');
  assert.ok(walkTo(nav,{x:rival.x,y:rival.y+1},{...starterCap,starterReceived:true}),'authored rival reachable');

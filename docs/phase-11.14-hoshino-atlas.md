@@ -5,3 +5,5 @@
 - Owned Personal Home resolves to its authored interior and requires Badge 4. Existing ownership is respected; additional homestead NPC interactions are outside this atlas phase.
 - Fast travel updates native navigation and saved position, without granting healing, badges or other rewards. Failed save restores the old location and discovery.
 - No changes to the supplied blueprint. Added automated tests; physical-device UI and full gameplay verification remain separate.
+
+- Regression follow-up: the original 11.13 researcher test attempted to walk onto an authored counter. The player can now speak across that counter, like at a Center, and the test walks to the actual interaction tile. Legacy atlas geometry remains independently testable.

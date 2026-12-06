@@ -5789,7 +5789,7 @@ function hoshinoMove(d){
 function hoshinoInteraction(){
  const nav=hoshinoRuntime.nav,p=nav.position(),v=dirs[s.face]||[0,0],detail=nav.detail();
  const x=p.x+v[0],y=p.y+v[1];
- const npc=hoshinoRuntime.population.actors().find(n=>n.x===x&&n.y===y||['healer','shopkeeper'].includes(n.type)&&n.x===x+v[0]&&n.y===y+v[1]&&nav.tile(x,y)==='counter');
+ const npc=hoshinoRuntime.population.actors().find(n=>n.x===x&&n.y===y||(['healer','shopkeeper'].includes(n.type)||n.name==='Researcher'&&nav.mapName()==='Research laboratory')&&n.x===x+v[0]&&n.y===y+v[1]&&nav.tile(x,y)==='counter');
  if(npc)return {kind:'npc',npc};
  const object=hoshinoRuntime.population.props().find(o=>o.x===x&&o.y===y&&o.type!=='door'&&(o.type!=='furniture'||o.name==='Critter storage access'));
  if(object)return {kind:'object',object};
@@ -10095,7 +10095,7 @@ const REGION_MAP_PLACES=[
 ];
 // Live atlas: coordinates are derived from the same tile grid and portals as movement.
 const ATLAS_PADDING=18,ATLAS_SCALES=[2,3,5,8];
-function atlasBounds(){if(hoshinoActive())return hoshinoRuntime.atlas.bounds();const b=outdoorWorldBounds();return {w:b.width+ATLAS_PADDING*2,h:b.height+ATLAS_PADDING*2}}
+function atlasBounds(){if(typeof hoshinoActive==='function'&&hoshinoActive())return hoshinoRuntime.atlas.bounds();const b=outdoorWorldBounds();return {w:b.width+ATLAS_PADDING*2,h:b.height+ATLAS_PADDING*2}}
 function atlasPoint(area,x,y){
  const b=atlasBounds(),o=outdoorOrigin(area);
  return {x:100*(o.x+x+ATLAS_PADDING)/b.w,y:100*(o.y+y+ATLAS_PADDING)/b.h};
@@ -10135,7 +10135,7 @@ function ensureMapDiscovery(){
  const last=centerArrival(s.lastCenter);if(last){s.lastCenter=last.parent;s.discoveredAreas[last.parent]=true;s.discoveredCenters[last.parent]=true;}
 }
 function mapCanFastTravel(id){
- if(hoshinoActive())return !!hoshinoFastTravelTarget(id);
+ if(typeof hoshinoActive==='function'&&hoshinoActive())return !!hoshinoFastTravelTarget(id);
  if(battle||screen!=='game'||!s||worldTransitionBusy||doorTransition||trainerApproachLocked())return false;
  if(id==='homestead')return !!s.homestead?.owned&&s.area!=='homestead'&&s.area!=='homesteadHome';
  const target=centerArrival(id);return !!target&&id===target.parent&&s.area!==target.room&&!!s.discoveredCenters?.[id]&&REGION_MAP_PLACES.some(p=>p.id===id&&p.kind==='center'&&p.spawn);
