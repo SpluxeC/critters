@@ -1823,54 +1823,54 @@ assets2/laboratory/lab-microscope-table-160.png,c0b4228bc9ff9ce8a0a2e1a0daf00b75
 assets2/laboratory/lab-noticeboard-116.png,9a0cc847f83c2043bb6d53f7887fdb66d0401900,11307,yes,1,inspected,retain framed cork noticeboard and pinned notes; simplify marks and align wall anchor,license unverified
 assets2/laboratory/lab-pipe-092.png,b24789a1b05747fe444cea11fb84c9d6102642b8,10701,yes,1,inspected,retain right-angle silver pipe; normalize connector width and simplify metallic highlights,license unverified
 assets2/laboratory/lab-pipe-093.png,ea1da0decdae36c3dcd461984dfbba9b11d915cb,4004,yes,1,inspected,retain straight vertical silver pipe; align connector widths and seamless modular joints,license unverified
-assets2/laboratory/lab-pipe-094.png,6ca28b67a3f1881599cb81d68625dcaecb9aec91,8919,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-pipe-095.png,af95d6c8adb700409279ce5da1e887047f0a3d6c,9400,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-pipe-096.png,50d298dcd4322e36f4af089dd79f8abba50118fa,10208,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-pipe-218.png,c48ed8c6ac82c78d2358900af8a4e78c18ba163c,5702,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-pipe-219.png,b53342f61ccde7151feb3163234e18343b94457b,5435,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-pipe-220.png,0ebb4d084987e4c74392ac83fbf253f198ea41f6,10956,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-pipe-221.png,db5c3bebcd4d5c83c464933ef0022ad1e86c388f,10272,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-pipe-222.png,ceab4fc579b9fabe3f3f42dea0159fd102d0d6b7,6889,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-pipe-223.png,2299853b28dbe9370e8c540ce0139961526a8a57,7673,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-pipe-224.png,5039f63cd17fa1d499c4425f419dfd774af3bcb2,12319,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-pipe-225.png,197986f963444c1c877b9c642f9d3cd9551e310a,14981,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-pipe-235.png,0d280704611f2413c9d6810594840fce5e038349,11307,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-pipe-236.png,8b43dd72e236de7b56ce5bc894008192337a40f3,7942,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-pipe-237.png,872a559447affefa03efd2958f7bd0e4599cb49e,11289,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-pipe-238.png,e3365e81c2f8da7466d6b10bff8e4b25e9740e58,10885,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-plant-chamber-211.png,23d3aac3a686dd7b9f0c64e07ab0458a52356495,27319,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-plant-chamber-212.png,5c2cd8203c93f2727ed9db51f973369abc417939,22700,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-plant-chamber-213.png,58d98283c1dada1183e8c2fd70128c9a5e46643e,26828,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-reference-books-119.png,3187126f1ced57d005434e0fc13f01d6a1e56e5c,10587,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-research-bench-137.png,fbc45d7837df0618add5383dfaa9b4a832af0bc2,34860,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-research-bench-138.png,acd1ed898f41edd05574469101b643d13d48984a,20282,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-research-bench-139.png,1b10b3a03f1065e9b71e14928161eda22d742880,19965,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-research-bench-140.png,d4a44b4971c914f77ee903f3f469f70d1c6b2531,33677,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-research-bench-141.png,8125aea97f49a7d8e3326b653840082d13ff8a8a,19818,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-research-bench-142.png,f317f2296453def4c81b3d42a707475280123c57,19568,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-research-bench-143.png,a522967b54b45e568b6c24a55f91803b8d1020ee,18045,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-research-bench-144.png,92727e525cb1f74c8879a18be27cf3a50fd46f6b,18970,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-research-bench-145.png,5899cfe9ea57891c13c8ecd318c77979795cb2d5,18513,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-research-console-073.png,6c35b5e65a759ec187132dbb28b9dfefc551959d,67397,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-research-console-075.png,ec29083b8c829d5ed7e2862325d7c0a0f1fc0ce5,47644,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-sample-cylinder-048.png,3bee6011f4d596ef60b5c060450dfe0805c1c436,13122,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-sample-cylinder-049.png,a6e878c7aa6cb4b134d91fcd478dc615159aa62b,12713,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-sample-cylinder-050.png,0b3b7b1d42d7fbc8f0f128e9c18dd1b0dc616cc8,12899,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-sample-cylinder-051.png,c7d80240ac268d30e9cef03b8a113a3d8f70bf90,12991,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-sample-fridge-194.png,83bcaa6b905614b6c35323db7c3d9cb04d4d9156,18009,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-sample-fridge-195.png,905ebe6dd4065a8895d9f986928ea674937c0738,18360,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-sample-jar-031.png,cfb61513ac3bd3922e1a6748d2ec2b6b35cc9a12,5297,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-sample-jar-032.png,bd0adf730a70b0644d1b490f25561947447ad4c5,5168,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-sample-jar-033.png,6b0c3dc24e0988ea8e05a353f05e05d6d209af5a,4165,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-sample-jar-034.png,727b91993b303fd2aea259477acc7c4269ae69af,4377,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-sample-jar-035.png,cd80002146d50fa7e3fc6149e6123db844cde1d3,4823,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-sample-table-152.png,6abf9aa4da1776551ef1c2595c1288a10dbe8128,33480,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-sample-table-153.png,673f382aa12555b219022c33c1e6b2db92482fbf,28862,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-sample-table-155.png,f2f49e7a951184e43c772593082deb1df498f064,27274,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-sample-table-156.png,1b24ebbe3d76fe83dc65f48322fcfd5f13134395,39258,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-scanner-platform-084.png,a1ff6b6b47c2080fb55fc3c4c72aacd14bb501ff,23316,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-security-door-135.png,fd669e523e251c5f11fb57409564833438244442,12479,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-security-door-136.png,8bf473689abcb1dab7bdb45894756f053b265425,11511,yes,1,pending,review pending,license unverified
+assets2/laboratory/lab-pipe-094.png,6ca28b67a3f1881599cb81d68625dcaecb9aec91,8919,yes,1,inspected,retain opposite right-angle pipe; normalize connector widths and align modular joins,license unverified
+assets2/laboratory/lab-pipe-095.png,af95d6c8adb700409279ce5da1e887047f0a3d6c,9400,yes,1,inspected,retain four-way silver pipe junction; align connector axes and compare near duplicate silhouettes,license unverified
+assets2/laboratory/lab-pipe-096.png,50d298dcd4322e36f4af089dd79f8abba50118fa,10208,yes,1,inspected,retain four-way silver pipe junction; align connector axes and compare near duplicate silhouettes,license unverified
+assets2/laboratory/lab-pipe-218.png,c48ed8c6ac82c78d2358900af8a4e78c18ba163c,5702,yes,1,inspected,retain horizontal straight pipe; align end collars and simplify highlights; compare near duplicates,license unverified
+assets2/laboratory/lab-pipe-219.png,b53342f61ccde7151feb3163234e18343b94457b,5435,yes,1,inspected,retain horizontal straight pipe; align end collars and simplify highlights; compare near duplicates,license unverified
+assets2/laboratory/lab-pipe-220.png,0ebb4d084987e4c74392ac83fbf253f198ea41f6,10956,yes,1,inspected,retain branched horizontal pipe with lower crossbar; align all exposed connectors,license unverified
+assets2/laboratory/lab-pipe-221.png,db5c3bebcd4d5c83c464933ef0022ad1e86c388f,10272,yes,1,inspected,retain side elbow and vertical pipe junction; normalize connection width and simplify markings,license unverified
+assets2/laboratory/lab-pipe-222.png,ceab4fc579b9fabe3f3f42dea0159fd102d0d6b7,6889,yes,1,inspected,retain offset S-shaped pipe; align end axes and simplify metal shading,license unverified
+assets2/laboratory/lab-pipe-223.png,2299853b28dbe9370e8c540ce0139961526a8a57,7673,yes,1,inspected,retain compact four-way pipe junction; align connector widths,license unverified
+assets2/laboratory/lab-pipe-224.png,5039f63cd17fa1d499c4425f419dfd774af3bcb2,12319,yes,1,inspected,retain curved two-sided pipe with downward branch; align three connector axes,license unverified
+assets2/laboratory/lab-pipe-225.png,197986f963444c1c877b9c642f9d3cd9551e310a,14981,yes,1,inspected,retain inverted U-shaped pipe and yellow markings; align lower ends and simplify stripes,license unverified
+assets2/laboratory/lab-pipe-235.png,0d280704611f2413c9d6810594840fce5e038349,11307,yes,1,inspected,retain U-shaped pipe with red valve wheel; isolate interaction-only wheel animation,license unverified
+assets2/laboratory/lab-pipe-236.png,8b43dd72e236de7b56ce5bc894008192337a40f3,7942,yes,1,inspected,retain compact right-angle pipe; align end collars and simplify highlights,license unverified
+assets2/laboratory/lab-pipe-237.png,872a559447affefa03efd2958f7bd0e4599cb49e,11289,yes,1,inspected,retain T-shaped pipe with red valve wheel; isolate wheel animation and align junction,license unverified
+assets2/laboratory/lab-pipe-238.png,e3365e81c2f8da7466d6b10bff8e4b25e9740e58,10885,yes,1,inspected,retain horizontal T-shaped pipe; align all three connectors,license unverified
+assets2/laboratory/lab-plant-chamber-211.png,23d3aac3a686dd7b9f0c64e07ab0458a52356495,27319,yes,1,inspected,retain green plant specimen chamber; simplify leaf and glass detail; isolate glow and compare width variants,license unverified
+assets2/laboratory/lab-plant-chamber-212.png,5c2cd8203c93f2727ed9db51f973369abc417939,22700,yes,1,inspected,retain green plant specimen chamber; simplify leaf and glass detail; isolate glow and compare width variants,license unverified
+assets2/laboratory/lab-plant-chamber-213.png,58d98283c1dada1183e8c2fd70128c9a5e46643e,26828,yes,1,inspected,retain green plant specimen chamber; simplify leaf and glass detail; isolate glow and compare width variants,license unverified
+assets2/laboratory/lab-reference-books-119.png,3187126f1ced57d005434e0fc13f01d6a1e56e5c,10587,yes,1,inspected,retain multicolor upright reference books; simplify spine markings and preserve shelf silhouette,license unverified
+assets2/laboratory/lab-research-bench-137.png,fbc45d7837df0618add5383dfaa9b4a832af0bc2,34860,yes,1,inspected,retain wide research desk with tubes and books; simplify page marks and normalize counter height,license unverified
+assets2/laboratory/lab-research-bench-138.png,acd1ed898f41edd05574469101b643d13d48984a,20282,yes,1,inspected,retain narrow research bench with flask and two racks; simplify equipment and align directional footprint,license unverified
+assets2/laboratory/lab-research-bench-139.png,1b10b3a03f1065e9b71e14928161eda22d742880,19965,yes,1,inspected,retain narrow bench with red and green flasks; simplify glass highlights and align footprint,license unverified
+assets2/laboratory/lab-research-bench-140.png,d4a44b4971c914f77ee903f3f469f70d1c6b2531,33677,yes,1,inspected,retain wide research desk with two flasks and open book; simplify equipment and match counter height,license unverified
+assets2/laboratory/lab-research-bench-141.png,8125aea97f49a7d8e3326b653840082d13ff8a8a,19818,yes,1,inspected,retain narrow bench with red flask and tube rack; simplify labels and align footprint,license unverified
+assets2/laboratory/lab-research-bench-142.png,f317f2296453def4c81b3d42a707475280123c57,19568,yes,1,inspected,retain narrow bench with two blue flasks; simplify liquid highlights and align footprint,license unverified
+assets2/laboratory/lab-research-bench-143.png,a522967b54b45e568b6c24a55f91803b8d1020ee,18045,yes,1,inspected,retain narrow bench with rear rack and red flask; simplify equipment and align footprint,license unverified
+assets2/laboratory/lab-research-bench-144.png,92727e525cb1f74c8879a18be27cf3a50fd46f6b,18970,yes,1,inspected,retain narrow bench with blue flask and front rack; simplify equipment and align footprint,license unverified
+assets2/laboratory/lab-research-bench-145.png,5899cfe9ea57891c13c8ecd318c77979795cb2d5,18513,yes,1,inspected,retain narrow bench with notes and sample rack; simplify paper detail and align footprint,license unverified
+assets2/laboratory/lab-research-console-073.png,6c35b5e65a759ec187132dbb28b9dfefc551959d,67397,yes,1,inspected,retain wide three-screen console with two seats; simplify interfaces and separate seat footprints and screen animation,license unverified
+assets2/laboratory/lab-research-console-075.png,ec29083b8c829d5ed7e2862325d7c0a0f1fc0ce5,47644,yes,1,inspected,retain compact three-screen console with one seat; simplify interfaces and isolate screen animation,license unverified
+assets2/laboratory/lab-sample-cylinder-048.png,3bee6011f4d596ef60b5c060450dfe0805c1c436,13122,yes,1,inspected,retain cyan sample cylinder with plant; simplify glass and leaf details,license unverified
+assets2/laboratory/lab-sample-cylinder-049.png,a6e878c7aa6cb4b134d91fcd478dc615159aa62b,12713,yes,1,inspected,retain cyan sample cylinder with spotted egg; simplify glass and egg shading,license unverified
+assets2/laboratory/lab-sample-cylinder-050.png,0b3b7b1d42d7fbc8f0f128e9c18dd1b0dc616cc8,12899,yes,1,inspected,retain cyan sample cylinder with blue specimen; simplify glass and isolate specimen if animated,license unverified
+assets2/laboratory/lab-sample-cylinder-051.png,c7d80240ac268d30e9cef03b8a113a3d8f70bf90,12991,yes,1,inspected,retain cyan sample cylinder with green coiled specimen; simplify glass and specimen details,license unverified
+assets2/laboratory/lab-sample-fridge-194.png,83bcaa6b905614b6c35323db7c3d9cb04d4d9156,18009,yes,1,inspected,retain tall blue-window sample fridge; simplify glass reflections and compare near duplicates,license unverified
+assets2/laboratory/lab-sample-fridge-195.png,905ebe6dd4065a8895d9f986928ea674937c0738,18360,yes,1,inspected,retain tall blue-window sample fridge; simplify glass reflections and compare near duplicates,license unverified
+assets2/laboratory/lab-sample-jar-031.png,cfb61513ac3bd3922e1a6748d2ec2b6b35cc9a12,5297,yes,1,inspected,retain round yellow sample jar; simplify liquid highlights and normalize tabletop scale,license unverified
+assets2/laboratory/lab-sample-jar-032.png,bd0adf730a70b0644d1b490f25561947447ad4c5,5168,yes,1,inspected,retain round green sample jar; simplify liquid highlights and normalize tabletop scale,license unverified
+assets2/laboratory/lab-sample-jar-033.png,6b0c3dc24e0988ea8e05a353f05e05d6d209af5a,4165,yes,1,inspected,retain tall red sample jar; simplify glass highlights and normalize tabletop scale,license unverified
+assets2/laboratory/lab-sample-jar-034.png,727b91993b303fd2aea259477acc7c4269ae69af,4377,yes,1,inspected,retain tall purple sample jar; simplify glass highlights and normalize tabletop scale,license unverified
+assets2/laboratory/lab-sample-jar-035.png,cd80002146d50fa7e3fc6149e6123db844cde1d3,4823,yes,1,inspected,retain tall green sample jar; simplify glass highlights and normalize tabletop scale,license unverified
+assets2/laboratory/lab-sample-table-152.png,6abf9aa4da1776551ef1c2595c1288a10dbe8128,33480,yes,1,inspected,retain two-seat sample table with flask and notes; simplify equipment and separate stool footprints,license unverified
+assets2/laboratory/lab-sample-table-153.png,673f382aa12555b219022c33c1e6b2db92482fbf,28862,yes,1,inspected,retain narrow two-seat sample table with tube rack; separate stool footprints and simplify equipment,license unverified
+assets2/laboratory/lab-sample-table-155.png,f2f49e7a951184e43c772593082deb1df498f064,27274,yes,1,inspected,retain two-seat sample table with red flask; simplify equipment and separate stool footprints,license unverified
+assets2/laboratory/lab-sample-table-156.png,1b24ebbe3d76fe83dc65f48322fcfd5f13134395,39258,yes,1,inspected,retain three-seat sample table; simplify equipment and preserve directional seat placement,license unverified
+assets2/laboratory/lab-scanner-platform-084.png,a1ff6b6b47c2080fb55fc3c4c72aacd14bb501ff,23316,yes,1,inspected,retain circular blue scanner on cabinet; isolate scan animation and simplify interface,license unverified
+assets2/laboratory/lab-security-door-135.png,fd669e523e251c5f11fb57409564833438244442,12479,yes,1,inspected,retain cyan-panel security door; align doorway dimensions and create fixed-canvas opening states; compare near duplicates,license unverified
+assets2/laboratory/lab-security-door-136.png,8bf473689abcb1dab7bdb45894756f053b265425,11511,yes,1,inspected,retain cyan-panel security door; align doorway dimensions and create fixed-canvas opening states; compare near duplicates,license unverified
 assets2/laboratory/lab-seed-incubator-208.png,4b63f6d0a8ad7b3f76fa850d42f9d8758f1337ef,28555,yes,1,pending,review pending,license unverified
 assets2/laboratory/lab-seed-incubator-209.png,16a041407efa351aba4f4535a0a01f5bfe589192,22495,yes,1,pending,review pending,license unverified
 assets2/laboratory/lab-seed-incubator-210.png,a32bcac8f7493813fff902bf26d354cb8c1fb84a,29416,yes,1,pending,review pending,license unverified
