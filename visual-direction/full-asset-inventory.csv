@@ -86,16 +86,16 @@ assets/battle-scenes/mountain-foothills.svg,ae5bd7753d25357ab545ce85298dec25462a
 assets/battle-scenes/research-lab.svg,8ea49c5f124f115d57fcadd802467020f6742bba,212054,no,1,pending,review pending,license unverified
 assets/battle-scenes/rice-fields.svg,763257969a2ea1bb77560384ef500565965c3073,273650,no,1,pending,review pending,license unverified
 assets/battle-scenes/town-garden.svg,63abdf63e0c96bdf70275b7ad72e617f5f6ae708,312602,no,1,pending,review pending,license unverified
-assets/book-shelf.png,a1b4af5c3d132879eb486913ea318b4f13cb9683,9215,yes,1,pending,review pending,license unverified
+assets/book-shelf.png,a1b4af5c3d132879eb486913ea318b4f13cb9683,9215,yes,1,inspected,retain shelf silhouette; simplify bottle detail and verify furniture anchor,license unverified
 assets/brick-path.png,8641b217134d63d77f197851849efc0c8f300c1e,3025,yes,1,inspected,replace framed brick repeat with seamless staggered joints,license unverified
 assets/centrifuge.png,55280c7329ad1756373c1bccf64590c47e06afb6,8896,yes,1,pending,review pending,license unverified
-assets/ceramic-floor-01.png,dd31160103fdf203b827c0dc2d49a8477652aba2,1661,yes,1,pending,review pending,license unverified
-assets/checker-floor.png,0c76c7cbd201043cf0319cd2b1f9d50601be7ef6,1621,yes,1,pending,review pending,license unverified
+assets/ceramic-floor-01.png,dd31160103fdf203b827c0dc2d49a8477652aba2,1661,yes,1,inspected,retain flooring candidate; verify seamless repeat and consistent pixel density,license unverified
+assets/checker-floor.png,0c76c7cbd201043cf0319cd2b1f9d50601be7ef6,1621,yes,1,inspected,retain flooring candidate; verify seamless repeat and consistent pixel density,license unverified
 assets/chemistry-bench.png,efca9872c8d0fa8f103ce9138a40cdb50998fe38,16616,yes,1,pending,review pending,license unverified
 assets/cliff-high-01.png,1eefac293b302da334b7e79f88684e9e58c0c183,2326,yes,1,inspected,correct repetitive rock face,license unverified
 assets/cliff-high-02.png,4efaf04793ab767d1b6545a960abacb349eff740,2299,yes,1,inspected,redesign repetitive rock face,license unverified
 assets/cobblestone.png,a37d2366cd587f97c9f3a9b3f07da87f5053b5bc,3187,yes,1,inspected,replace bordered cobblestone,license unverified
-assets/counter-straight.png,f4b489559dbf55a796f0799062df2766db752520,9558,yes,1,pending,review pending,license unverified
+assets/counter-straight.png,f4b489559dbf55a796f0799062df2766db752520,9558,yes,1,inspected,retain service furniture silhouette; harmonize metal palette and footprint,license unverified
 assets/crate-cross.png,ec1216865efb0100f16ca31d3db0f69ff570a9f6,8736,yes,1,pending,review pending,license unverified
 assets/crate-small-tall.png,0c0efbbe5a0e90765f8ac3ffcc78e9bf10688fa1,7787,yes,1,pending,review pending,license unverified
 assets/crate-small-wide.png,a2a1d32cc805e3004197519cba2a68fee435c152,6992,yes,1,pending,review pending,license unverified
@@ -373,7 +373,7 @@ assets/dirt-turn-01.png,9d785a4415e700844f9590946019c321e424ecd9,2188,yes,1,insp
 assets/dirt-turn-02.png,59ce9b0cc94e0126192075c4dc82476b515baaa9,2161,yes,1,inspected,retain path geometry candidate; match seamless base grass and verify mask connectivity,license unverified
 assets/dirt-turn-03.png,985b1ab7bae3dd839502f62daaf90e06b94ca8b0,2224,yes,1,inspected,retain path geometry candidate; match seamless base grass and verify mask connectivity,license unverified
 assets/dirt-turn-04.png,76e1b741f03836fe70b5c13d9ca94376ca9ea4c0,2221,yes,1,inspected,retain path geometry candidate; match seamless base grass and verify mask connectivity,license unverified
-assets/double-hanging-lamp.png,d1a11f233d2c0659985221d45fc283f4fb08d405,22007,yes,1,pending,review pending,license unverified
+assets/double-hanging-lamp.png,d1a11f233d2c0659985221d45fc283f4fb08d405,22007,yes,1,inspected,retain suspended lamp motif; remove backing where applicable and separate glow from fixed sprite,license unverified
 assets/editor-terrain/cliff-east.svg,7700a56c62e9411ae353cc5cf835738ce73db657,633,yes,1,pending,review pending,license unverified
 assets/editor-terrain/cliff-north.svg,de8346b716172ff981d6e41d3529663cfa3e9fc1,634,yes,1,pending,review pending,license unverified
 assets/editor-terrain/cliff-south.svg,19c62564f8adaaafefb5ee86184f25c17af8373a,632,yes,1,pending,review pending,license unverified
@@ -394,10 +394,10 @@ assets/fence-timber-horizontal.png,c1c490593e9920992353d11984a492be46b79962,4934
 assets/fence-white-horizontal.png,5db79e59d1534940991afe5f33a662bf637301ff,6055,yes,1,inspected,retain transparent fence motif; create connecting posts and directional variants,license unverified
 assets/flagstone-grass.png,0c3c03f9b39a15098b21a48b3af1cbed3b1b1f8b,3203,yes,1,inspected,retain stepping stone motif; remove hard repeat boundaries,license unverified
 assets/flask-rug.png,e8b05fa8b5676d60eb1a87dd7c57f95bb556478f,24886,yes,1,pending,review pending,license unverified
-assets/floor-1.png,2de3db56c67fe08a0451c860e10a442eec95a578,1797,yes,1,pending,review pending,license unverified
-assets/floor-2.png,d75a459c5d5d1101d6ab0fc1f0091a8190a86610,1859,yes,1,pending,review pending,license unverified
-assets/floor-3.png,b102dc47837a6a5b8ed7119f53c46a13769f2f56,1995,yes,1,pending,review pending,license unverified
-assets/floor-4.png,8ccab61cb053934869eef475409a8abe3cb28e12,2713,yes,1,pending,review pending,license unverified
+assets/floor-1.png,2de3db56c67fe08a0451c860e10a442eec95a578,1797,yes,1,inspected,retain flooring candidate; verify seamless repeat and consistent pixel density,license unverified
+assets/floor-2.png,d75a459c5d5d1101d6ab0fc1f0091a8190a86610,1859,yes,1,inspected,retain flooring candidate; verify seamless repeat and consistent pixel density,license unverified
+assets/floor-3.png,b102dc47837a6a5b8ed7119f53c46a13769f2f56,1995,yes,1,inspected,retain flooring candidate; verify seamless repeat and consistent pixel density,license unverified
+assets/floor-4.png,8ccab61cb053934869eef475409a8abe3cb28e12,2713,yes,1,inspected,retain hazard stripe motif as edge overlay rather than repeating every floor cell,license unverified
 assets/flowerbed-blue.png,2d3248297dc4b9c4831e3b3b2dc3ede8b4095dbe,9358,yes,1,inspected,retain planter motif; simplify shading and verify footprint; 64x64,license unverified
 assets/flowerbed-pink.png,cc348008bd55694251fd71e45e00d92f7755134a,9176,yes,1,inspected,retain planter motif; simplify shading and verify footprint; 64x64,license unverified
 assets/flowerbed-sunflower.png,1301a35fffc16df0d42dbbc8e22454d4d3f34955,9401,yes,1,inspected,retain planter motif; simplify shading and verify footprint; 64x64,license unverified
@@ -425,13 +425,13 @@ assets/grass-tuft-dense.png,7b5e71f234672b84a681df0c1b6aa511e7a41ca0,2404,yes,1,
 assets/grass-tuft-large.png,501d03623c5d83c397711bbd6cd3ca25e8836c98,2447,yes,1,inspected,retain transparent broadleaf prop; harmonize palette and anchor; 32x32,license unverified
 assets/grass-white-flowers.png,8a1167f5f2dd937dd9740fcf45f642455b4367cc,3162,yes,1,inspected,retain flower motif; remove visible tile border; 32x32,license unverified
 assets/grass-white-pink-flowers.png,2f6b27a475a556e1e940498dcb52f5830eac1981,3187,yes,1,inspected,retain flower motif; remove visible tile border; 32x32,license unverified
-assets/hanging-lamp.png,5b17935946c8c8120991a60ac0b09c593a36d7b3,8567,yes,1,pending,review pending,license unverified
+assets/hanging-lamp.png,5b17935946c8c8120991a60ac0b09c593a36d7b3,8567,yes,1,inspected,retain suspended lamp motif; remove backing where applicable and separate glow from fixed sprite,license unverified
 assets/hay-bale.png,f77c551b6ebff0c0a57db5c518422e0252007426,3633,yes,1,pending,review pending,license unverified
 assets/hay-bales.png,6ee065d7cba7eef99bfb2a82f420f2737b4b2869,2354,yes,1,pending,review pending,license unverified
 assets/hay-cone.png,47f53b7bc2bbc81817e68743e73abdfbf4de229d,2546,yes,1,pending,review pending,license unverified
 assets/hay-shelter.png,0e257a0fa4e91da2d3beaff5e6eaea56e5ee9238,13497,yes,1,inspected,retain shelter motif; validate roof occlusion and footprint,license unverified
 assets/hay-stack.png,663b63614bf704f159b170964c8ed0c76d6c2171,2538,yes,1,pending,review pending,license unverified
-assets/hazard-wall.png,8d2c2d4c7cd220bed8d0e9706e40e083009c9e21,13000,yes,1,pending,review pending,license unverified
+assets/hazard-wall.png,8d2c2d4c7cd220bed8d0e9706e40e083009c9e21,13000,yes,1,inspected,retain safety wall motif; align stripe and upper trim across adjacent segments,license unverified
 assets/hedge-01.png,4f5f02b88594763e38971eaa0536d989fe675862,2550,yes,1,inspected,retain hedge motif; create connected foliage without repeated block borders,license unverified
 assets/hedge-02.png,e73ca2964ae7ca3bf9fb57eb94698393edff1e5c,2516,yes,1,inspected,retain hedge motif; create connected foliage without repeated block borders,license unverified
 assets/hedge-03.png,73d61ae2dfdc531b889d4cb31ea9a13287818e12,2463,yes,1,inspected,retain hedge motif; create connected foliage without repeated block borders,license unverified
@@ -447,16 +447,16 @@ assets/lab-blue.png,f83361bbc221dba8192ba9fb9c17dc688ed5a64c,131297,yes,1,inspec
 assets/lab-green.png,871273c4d5baade0cbc161064477c4f8d32b895e,131620,yes,1,inspected,replace high-detail facade rendering; preserve laboratory dome and emblem; create consistent pixel-scale door set,license unverified
 assets/lab-purple.png,465390743e93ad92d487116478d5297129a2b35d,132007,yes,1,inspected,replace high-detail facade rendering; preserve laboratory dome and emblem; create consistent pixel-scale door set,license unverified
 assets/lab-red.png,529e7731a86be22f2f61510fd5d831b917c19895,132355,yes,1,inspected,replace high-detail facade rendering; preserve laboratory dome and emblem; create consistent pixel-scale door set,license unverified
-assets/lantern-arch.png,0f6470244268253456cf8acdd63143fcca5e27a5,5551,yes,1,pending,review pending,license unverified
-assets/lantern-post.png,f06158f122ccaf7baa1de531fed9ab13abf46aa1,2358,yes,1,pending,review pending,license unverified
-assets/lantern-short-a.png,fc9a5e0f633d5f344ad4b1814ff6efccfa21a286,4022,yes,1,pending,review pending,license unverified
-assets/lantern-short-b.png,ddcd72aa23f81d3e3acf0be71d94d0bdda8593e7,3861,yes,1,pending,review pending,license unverified
-assets/lantern-stone.png,bcbc0eaa2cf67a25bcf64ad9a65f929e5d245788,2414,yes,1,pending,review pending,license unverified
+assets/lantern-arch.png,0f6470244268253456cf8acdd63143fcca5e27a5,5551,yes,1,inspected,retain arch motif; verify overhead occlusion and separate glow,license unverified
+assets/lantern-post.png,f06158f122ccaf7baa1de531fed9ab13abf46aa1,2358,yes,1,inspected,retain post motif; separate baked grass and stabilize flame animation,license unverified
+assets/lantern-short-a.png,fc9a5e0f633d5f344ad4b1814ff6efccfa21a286,4022,yes,1,inspected,retain lantern silhouette; unify lighting direction and separate glow from static frame,license unverified
+assets/lantern-short-b.png,ddcd72aa23f81d3e3acf0be71d94d0bdda8593e7,3861,yes,1,inspected,retain lantern silhouette; unify lighting direction and separate glow from static frame,license unverified
+assets/lantern-stone.png,bcbc0eaa2cf67a25bcf64ad9a65f929e5d245788,2414,yes,1,inspected,retain stone lantern motif; separate baked grass and unify stone palette,license unverified
 assets/laptop.png,9007a6f1beba95977d2f73d9a9e66ac74bfc6e70,7894,yes,1,pending,review pending,license unverified
 assets/leafy-plant.png,c2a1043d8406efa3bcc3db6018c66de71fd24a49,2514,yes,1,pending,review pending,license unverified
 assets/lily-flowers.png,d0641ea91d77d72121fcf0e01635b15aac150abf,2610,yes,1,pending,review pending,license unverified
 assets/lily-pads.png,0f2fe3888dca183faead15913b9438f7d687817d,2413,yes,1,pending,review pending,license unverified
-assets/low-cabinet.png,fb252ecc95f041d0ed193ffcc8ed0c016f4c700c,8921,yes,1,pending,review pending,license unverified
+assets/low-cabinet.png,fb252ecc95f041d0ed193ffcc8ed0c016f4c700c,8921,yes,1,inspected,retain service furniture silhouette; harmonize metal palette and footprint,license unverified
 assets/male.png,a33084c80e1a11b7a6b0dbca260763e5d68f651a,2611,no,1,inspected,retain character; validate anchors,license unverified
 assets/merchandise-sack.png,833a938e318ac7f6974f1c44185c327a60b3b68b,9227,yes,1,pending,review pending,license unverified
 assets/microscope.png,9e6079ecc6bf896e7f227523d8ce3276d39196a2,6872,yes,1,pending,review pending,license unverified
@@ -1085,9 +1085,9 @@ assets/pipe-corner-b.png,2fb2e1a7c5e8360df7da77ab54b626183dba383e,8995,yes,1,pen
 assets/pipe-corner-c.png,ea73fa6ab9ab7d4b5976e1fc32c8ee0260177378,16204,yes,1,pending,review pending,license unverified
 assets/pipe-corner-d.png,4b60d6245ab40d829f485e70a34e8eb43a66406b,8076,yes,1,pending,review pending,license unverified
 assets/pitchfork.png,1947ac972d10ad7b03be2b8ca8921e43a9089bc7,2582,yes,1,pending,review pending,license unverified
-assets/planks-01.png,d7ec9fcdafc765cbbd78f0fda20de3b7f0dfe57a,1926,yes,1,pending,review pending,license unverified
-assets/planks-02.png,b81acf20b195af1a2bd5e83f1b6d54e97e106d96,1967,yes,1,pending,review pending,license unverified
-assets/planks-03.png,c2c6f8d890aa126ede08e1163c352664b6cc0567,1830,yes,1,pending,review pending,license unverified
+assets/planks-01.png,d7ec9fcdafc765cbbd78f0fda20de3b7f0dfe57a,1926,yes,1,inspected,retain plank palette variants; remove perimeter seams and align joints,license unverified
+assets/planks-02.png,b81acf20b195af1a2bd5e83f1b6d54e97e106d96,1967,yes,1,inspected,retain plank palette variants; remove perimeter seams and align joints,license unverified
+assets/planks-03.png,c2c6f8d890aa126ede08e1163c352664b6cc0567,1830,yes,1,inspected,retain plank palette variants; remove perimeter seams and align joints,license unverified
 assets/plant-a.png,e86e69d056ba07871c6afc429fc42d79d0d515bd,8622,yes,1,pending,review pending,license unverified
 assets/plant-b.png,d8935f1aaadd955ad76cb88feb3814a604167dbe,9801,yes,1,pending,review pending,license unverified
 assets/plant-large.png,48688892d7159c58dc7eb99f90257c2fd035b7c7,3784,yes,1,pending,review pending,license unverified
@@ -1313,18 +1313,18 @@ assets/stone-stairs-02.png,226a039fea7172adcbfb63009a576fb1023a7c7f,2704,yes,1,i
 assets/stone-stairs-03.png,c6f01926a4e021806afec6ad7b2d5fda715b98ee,2705,yes,1,inspected,retain stair motif; integrate with cliff height and directional collision,license unverified
 assets/stone-water-trough.png,874e96ec557d27642804e3d11e4b378ead542c5e,4945,yes,1,pending,review pending,license unverified
 assets/stones-scattered.png,281f7de77fd96ecd14394a7ba43c1d4a4518f0e9,2521,yes,1,inspected,retain rock decoration motif; separate baked grass and match terrain palette,license unverified
-assets/stool-1.png,8046157186f1e0f92ebe37ad828fe874c3c983d3,2502,yes,1,pending,review pending,license unverified
-assets/stool-2.png,83476e53e2f98379962a4b80b23d454f93d46d9d,2501,yes,1,pending,review pending,license unverified
-assets/stool-3.png,8aa6963a96fa742e62553c287a8cc4e5f01153c1,2482,yes,1,pending,review pending,license unverified
-assets/stool-4.png,c3d8e091e9790314c446635ae32e07bb1cd4da67,2525,yes,1,pending,review pending,license unverified
+assets/stool-1.png,8046157186f1e0f92ebe37ad828fe874c3c983d3,2502,yes,1,inspected,retain stool silhouette; consolidate near-identical variants where appropriate and align foot anchor,license unverified
+assets/stool-2.png,83476e53e2f98379962a4b80b23d454f93d46d9d,2501,yes,1,inspected,retain stool silhouette; consolidate near-identical variants where appropriate and align foot anchor,license unverified
+assets/stool-3.png,8aa6963a96fa742e62553c287a8cc4e5f01153c1,2482,yes,1,inspected,retain stool silhouette; consolidate near-identical variants where appropriate and align foot anchor,license unverified
+assets/stool-4.png,c3d8e091e9790314c446635ae32e07bb1cd4da67,2525,yes,1,inspected,retain stool silhouette; consolidate near-identical variants where appropriate and align foot anchor,license unverified
 assets/storage-crate.png,07cbbe8f3559883085f6d5b13568270bcdfa7889,12240,yes,1,pending,review pending,license unverified
-assets/street-lantern-tall.png,11b34f7196821af561f629c75e311c156ad4bddb,2536,yes,1,pending,review pending,license unverified
+assets/street-lantern-tall.png,11b34f7196821af561f629c75e311c156ad4bddb,2536,yes,1,inspected,retain lantern silhouette; unify lighting direction and separate glow from static frame,license unverified
 assets/tall-grass-01.png,79afcfe6650b159d9fe0a882562fc073b5ba6abd,2573,yes,1,inspected,retain dense encounter grass candidate; verify patch tiling and traversal animation,license unverified
 assets/tall-grass-02.png,56598e22d8c983fb08c34a865a4cfee201c704ad,2651,yes,1,inspected,retain dense encounter grass candidate; verify patch tiling and traversal animation,license unverified
 assets/tall-grass-03.png,2354212abe5f07ef0abedc411ee6742dac1f9424,2665,yes,1,inspected,retain dense encounter grass candidate; verify patch tiling and traversal animation,license unverified
 assets/tall-grass.png,c36ea6d71f3cbd515b140f413338c07b04a738fd,2620,yes,1,inspected,correct isolated tuft into dense encounter patch,license unverified
-assets/tatami-01.png,7ce80af9dfc2563bf9e9ce018c944a9017b8a87c,1593,yes,1,pending,review pending,license unverified
-assets/tatami-02.png,f03d4724d35f421d9901fe04877b9b9ac7d18d55,1572,yes,1,pending,review pending,license unverified
+assets/tatami-01.png,7ce80af9dfc2563bf9e9ce018c944a9017b8a87c,1593,yes,1,inspected,retain Japanese tatami motif; align mat joints and border orientation,license unverified
+assets/tatami-02.png,f03d4724d35f421d9901fe04877b9b9ac7d18d55,1572,yes,1,inspected,retain Japanese tatami motif; align mat joints and border orientation,license unverified
 assets/tree-stump.png,8606c8d4190e1f9d5cca59096e51103cb3aedf72,2001,yes,1,inspected,retain stump motif; simplify shading and align foot anchor,license unverified
 assets/trees/broadleaf.svg,f7c8e8f5cfad6d24b57ffb368e2f86704298b14e,38301,yes,1,pending,review pending,license unverified
 assets/trees/round.svg,a19dbd7157933792ccce009bb58175d9c0db4593,33209,yes,1,pending,review pending,license unverified
@@ -1335,18 +1335,18 @@ assets/village-home.svg,4388edc9274a2d2866217585a9f7f0eccee4f82f,3040,yes,1,pend
 assets/village-lab.svg,9f272f7e62643ee3813bab268c1b4db5c6cf771f,3241,yes,1,pending,review pending,license unverified
 assets/village-neighbor.svg,5e6e137d56474f1154859ded9b278d292a57dc98,3032,yes,1,pending,review pending,license unverified
 assets/wagon-wheel.png,b7468865cc258e64217a3b1e58a77112f5f549b9,2957,yes,1,pending,review pending,license unverified
-assets/wall-1.png,e55a3a1f5b2a3bcf61a2d172387bc5403cbc365c,19076,yes,1,pending,review pending,license unverified
-assets/wall-2.png,61fce98bf73a277ebeca53875a33819d578e806e,18060,yes,1,pending,review pending,license unverified
-assets/wall-3.png,0e7df5037dd4ab9cc7ea4e6032a7a07fce60b9e7,22139,yes,1,pending,review pending,license unverified
-assets/wall-4.png,26472575d4dd37acc30d34941db5cf555cf6170e,21958,yes,1,pending,review pending,license unverified
-assets/wall-5.png,fb9f18d6fd283f0f7855097b9b1adc9d73a9ff1d,13369,yes,1,pending,review pending,license unverified
-assets/wall-6.png,e44e1bf5d04894bc900089f03ddc6b96bee6031c,20405,yes,1,pending,review pending,license unverified
-assets/wall-7.png,7b010c7decd0cff1f313482950c8ad4e30e209ad,13872,yes,1,pending,review pending,license unverified
-assets/wall-8.png,ef3cf99ab5d33cd8da7b8ee1d1665e406801c8fd,13683,yes,1,pending,review pending,license unverified
-assets/wall-narrow.png,a18cc1635e16cd5f73cd1d780b35d89b6fd5367e,9396,yes,1,pending,review pending,license unverified
-assets/wall-short-1.png,a81fdb67a821316324d7185c257aca738232e0fe,9168,yes,1,pending,review pending,license unverified
-assets/wall-short-2.png,1497a2f23e8a4fb00c976c2842f782771737c28f,8838,yes,1,pending,review pending,license unverified
-assets/wall-wide.png,68ec3267d01b5735f086ca4e4cccfc968727ca24,12642,yes,1,pending,review pending,license unverified
+assets/wall-1.png,e55a3a1f5b2a3bcf61a2d172387bc5403cbc365c,19076,yes,1,inspected,retain residential wall motif; remove backing margins and create continuous trim with consistent height,license unverified
+assets/wall-2.png,61fce98bf73a277ebeca53875a33819d578e806e,18060,yes,1,inspected,retain residential wall motif; remove backing margins and create continuous trim with consistent height,license unverified
+assets/wall-3.png,0e7df5037dd4ab9cc7ea4e6032a7a07fce60b9e7,22139,yes,1,inspected,retain window wall motif; separate window overlay and align continuous trim,license unverified
+assets/wall-4.png,26472575d4dd37acc30d34941db5cf555cf6170e,21958,yes,1,inspected,retain window wall motif; separate window overlay and align continuous trim,license unverified
+assets/wall-5.png,fb9f18d6fd283f0f7855097b9b1adc9d73a9ff1d,13369,yes,1,inspected,retain residential wall motif; remove backing margins and create continuous trim with consistent height,license unverified
+assets/wall-6.png,e44e1bf5d04894bc900089f03ddc6b96bee6031c,20405,yes,1,inspected,retain residential wall motif; remove backing margins and create continuous trim with consistent height,license unverified
+assets/wall-7.png,7b010c7decd0cff1f313482950c8ad4e30e209ad,13872,yes,1,inspected,retain residential wall motif; remove backing margins and create continuous trim with consistent height,license unverified
+assets/wall-8.png,ef3cf99ab5d33cd8da7b8ee1d1665e406801c8fd,13683,yes,1,inspected,retain residential wall motif; remove backing margins and create continuous trim with consistent height,license unverified
+assets/wall-narrow.png,a18cc1635e16cd5f73cd1d780b35d89b6fd5367e,9396,yes,1,inspected,retain laboratory wall motif; unify trim height and remove edge margins,license unverified
+assets/wall-short-1.png,a81fdb67a821316324d7185c257aca738232e0fe,9168,yes,1,inspected,retain short wall motif; align trim and remove backing margins,license unverified
+assets/wall-short-2.png,1497a2f23e8a4fb00c976c2842f782771737c28f,8838,yes,1,inspected,retain short wall motif; align trim and remove backing margins,license unverified
+assets/wall-wide.png,68ec3267d01b5735f086ca4e4cccfc968727ca24,12642,yes,1,inspected,retain laboratory wall motif; unify trim height and remove edge margins,license unverified
 assets/water-01.png,51b416891c4502f78122fd1aa3a714b25ea485d4,1681,yes,1,inspected,retain motif; review tiling and animation,license unverified
 assets/water-02.png,c2edf90989c7ced6cc67dcb1d74d20e8e0b709eb,2022,yes,1,inspected,retain water pattern candidate; verify seamless loop,license unverified
 assets/water-03.png,c9e00d88b004e12912ce6279d9cad329eda0c3fc,2400,yes,1,inspected,retain water motif candidate; verify palette and loop; 32x32,license unverified
@@ -1362,16 +1362,16 @@ assets/whiteboard.png,e023f2d6de08861032b96683dddaf216525e9b82,9671,yes,1,pendin
 assets/windmill.png,24a4521aa1c821dc8bba86bc441581dfaad987c8,11620,yes,1,pending,review pending,license unverified
 assets/window-narrow.png,13d7029936a899e1a0e3ef05914a406389be9974,10673,yes,1,pending,review pending,license unverified
 assets/window-wide.png,96ee832487afb9c6a13423bb57c4b3ed2ccd86e5,16771,yes,1,pending,review pending,license unverified
-assets/wood-floor-01.png,3448a29de22d70c83a397fa9516f16e5ceb99fff,1631,yes,1,pending,review pending,license unverified
-assets/wood-floor-02.png,383831a590095d832d2440c261e09a42506e0f66,1661,yes,1,pending,review pending,license unverified
-assets/wood-floor-03.png,69a42f18e36bac14f73ece7b5f670895119bf45e,2156,yes,1,pending,review pending,license unverified
-assets/wood-horizontal.png,59759908aea63ca6c3f3ef5559080b0309b155e0,2031,yes,1,pending,review pending,license unverified
-assets/wood-panel-1.png,c5fdefd4307af6c704b46b7b0adc55f9e26e18df,14403,yes,1,pending,review pending,license unverified
-assets/wood-panel-2.png,4dc8cc375a016102b15243518cf2574512fa2211,13911,yes,1,pending,review pending,license unverified
-assets/wood-panel-3.png,6f4eb77c38f08b99e4f1f2ba5445af8a18d8988c,13293,yes,1,pending,review pending,license unverified
+assets/wood-floor-01.png,3448a29de22d70c83a397fa9516f16e5ceb99fff,1631,yes,1,inspected,retain wood patterns; verify repeat continuity and simplify grain,license unverified
+assets/wood-floor-02.png,383831a590095d832d2440c261e09a42506e0f66,1661,yes,1,inspected,retain wood patterns; verify repeat continuity and simplify grain,license unverified
+assets/wood-floor-03.png,69a42f18e36bac14f73ece7b5f670895119bf45e,2156,yes,1,inspected,retain wood patterns; verify repeat continuity and simplify grain,license unverified
+assets/wood-horizontal.png,59759908aea63ca6c3f3ef5559080b0309b155e0,2031,yes,1,inspected,retain board orientation; align edge joints and eliminate framed repeat,license unverified
+assets/wood-panel-1.png,c5fdefd4307af6c704b46b7b0adc55f9e26e18df,14403,yes,1,inspected,retain panel motif; remove tile perimeter and align panel seams,license unverified
+assets/wood-panel-2.png,4dc8cc375a016102b15243518cf2574512fa2211,13911,yes,1,inspected,retain panel motif; remove tile perimeter and align panel seams,license unverified
+assets/wood-panel-3.png,6f4eb77c38f08b99e4f1f2ba5445af8a18d8988c,13293,yes,1,inspected,retain panel motif; remove tile perimeter and align panel seams,license unverified
 assets/wood-stairs.png,e253de6a9997bbe15f2ceadca3639bd46e3fe1d6,2321,yes,1,inspected,retain stair motif; integrate directional variants and consistent wood palette,license unverified
-assets/wood-vertical.png,3a7991900d325d868b8c9bc340c1d44917de30c9,1864,yes,1,pending,review pending,license unverified
-assets/wooden-bench.png,f39119e852f8dc46abcec7f057c3a09a07c44117,3835,yes,1,pending,review pending,license unverified
+assets/wood-vertical.png,3a7991900d325d868b8c9bc340c1d44917de30c9,1864,yes,1,inspected,retain board orientation; align edge joints and eliminate framed repeat,license unverified
+assets/wooden-bench.png,f39119e852f8dc46abcec7f057c3a09a07c44117,3835,yes,1,inspected,retain bench silhouette; simplify wood grain and verify foot anchor,license unverified
 assets/workstation.png,a69788f831a73bab9c5234ed52384d72e886f6b1,20850,yes,1,pending,review pending,license unverified
 assets/worn-dirt-horizontal.png,2dd241ff33341f8306b63092bbe96d563a6db8d1,2219,yes,1,inspected,retain worn path motif; harmonize edge palette and reduce speckling,license unverified
 assets/worn-dirt-island.png,3125e2010fdd22bbcde04a8a72245677829af7e9,2276,yes,1,inspected,retain worn path motif; harmonize edge palette and reduce speckling,license unverified
