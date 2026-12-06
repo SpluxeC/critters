@@ -24,6 +24,8 @@ function create(blueprint,terrain,nav,settlements){
   return places.get(map)||places.get(buildings.find(l=>l.b.map===map)?.a.map);
  }
  function location(state,p=nav.position()){
+  const world=nav.surface?.project(p);
+  if(world)return {x:(world.x+.5)/scale,y:(world.y+.5)/scale};
   if(p.map==='region')return {x:p.x/scale+.5/scale,y:p.y/scale+.5/scale};
   const a=progress(state),place=localPlace(p.map,a);return place?{x:place.x+.5,y:place.y+.5}:null;
  }
