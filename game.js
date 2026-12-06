@@ -5549,7 +5549,10 @@ async function loadHoshino(){
   const response=await fetch('data/hoshino-world-design-09.critters.json');
   if(!response.ok)throw Error('Hoshino map unavailable');
   const {blueprint,overlay}=configureHoshinoRuntime(await response.json());const terrain=window.CRITTERS_HOSHINO_TERRAIN.create(blueprint),settlements=window.CRITTERS_HOSHINO_SETTLEMENTS.create(blueprint,terrain);
-  return {blueprint,terrain,settlements,overlay};
+  const connectorResponse=await fetch('data/hoshino-world-connectors.json');
+  if(!connectorResponse.ok)throw Error('Hoshino connector data unavailable');
+  const layout=window.CRITTERS_HOSHINO_WORLD_LAYOUT.create(blueprint,terrain,settlements),surface=window.CRITTERS_HOSHINO_WORLD_SURFACE.create(terrain,layout,await connectorResponse.json());
+  return {blueprint,terrain,settlements,overlay,layout,surface};
  })().catch(e=>{hoshinoLoading=null;throw e});
  return hoshinoLoading;
 }
@@ -5624,7 +5627,7 @@ async function enterHoshino(restore=false,fresh=false){
   prepareHoshinoOpening(s);
   const cap=hoshinoCapabilities(),home=data.blueprint.region.places.find(p=>p.type==='start');
   const initial={map:home.id,x:8,y:6};
-  const nav=window.CRITTERS_HOSHINO_NAVIGATION.create(data.blueprint,data.terrain,data.settlements,initial);
+  const nav=window.CRITTERS_HOSHINO_NAVIGATION.create(data.blueprint,data.terrain,data.settlements,initial,{surface:data.surface});
   const population=window.CRITTERS_HOSHINO_POPULATION.create(data.blueprint,nav,data.terrain,n=>hoshinoLegendForActor(n)?.available(owner)===true);
   const destination=hoshinoArrival(data.blueprint,nav,cap,s,fresh);
   if(!nav.restore(destination,cap))throw Error('Invalid Hoshino arrival');
@@ -5837,34 +5840,16 @@ function hoshinoMotionStart(m,from,to,now,interval){
  const v=hoshinoMotionSample(m,now);
  return {map:to.map,fromX:v.x,fromY:v.y,toX:to.x,toY:to.y,start:now,duration:Math.max(1,interval),distance:v.distance};
 }
+function hoshinoMotionPoint(r,p){const q=r.surface?.project(p);return q?{map:'outdoor',...q}:p;}
 function hoshinoVisualPosition(r,p,now=performance.now()){
+ p=hoshinoMotionPoint(r,p);
  if(!r.motion||r.motion.map!==p.map||r.motion.toX!==p.x||r.motion.toY!==p.y)r.motion=hoshinoMotionReset(p,now);
  return hoshinoMotionSample(r.motion,now);
-}
-// Settlement links are outdoor walk-through connections, not doors.
-function hoshinoOutdoorEndpoint(nav,p){
- return nav.endpoints().find(e=>e.kind==='settlement'&&e.x===p.x&&e.y===p.y)||null;
-}
-function hoshinoOutwardDirection(detail,p){
- if(!detail)return null;
- const sides=[[p.x,'left'],[detail.w-1-p.x,'right'],[p.y,'up'],[detail.h-1-p.y,'down']];
- sides.sort((a,b)=>a[0]-b[0]);return sides[0][1];
-}
-function hoshinoOutdoorCross(r,endpoint,cap){
- const nav=r.nav,from=nav.position();
- if(!nav.transition(endpoint.id,cap))return false;
- // Retain the last rendered frame for a short cross-dissolve; no door or fade to black.
- if(C.width&&C.height){const canvas=document.createElement('canvas');canvas.width=C.width;canvas.height=C.height;canvas.getContext('2d').drawImage(C,0,0);r.outdoorBlend={canvas,start:performance.now()};}
- s.hoshinoPosition=nav.position();r.motion=hoshinoMotionReset(s.hoshinoPosition,performance.now());
- r.groundLayer=null;r.atlas.record(s,s.hoshinoPosition,from);worldInteractionHits=[];save();
- return true;
 }
 function hoshinoMove(d){
  if(hoshinoRuntime.approach)return;
  const v=dirs[d];if(!v)return;s.face=d;
  const r=hoshinoRuntime,nav=r.nav,cap=hoshinoCapabilities(),p=nav.position(),next=nav.tile(p.x+v[0],p.y+v[1]);
- const currentExit=hoshinoOutdoorEndpoint(nav,p);
- if(currentExit&&p.map!=='region'&&d===hoshinoOutwardDirection(nav.detail(),p)){if(!hoshinoOutdoorCross(r,currentExit,cap))notifyWorld('This route is not accessible yet.');return;}
  const gym=currentHoshinoGym(),sealY=nav.detail()?.hoshinoGym?.sealY;
  if(gym&&!hoshinoGymOpen(gym)&&p.y>sealY&&p.y+v[1]<=sealY)return;
  if((next==='water'||next?.terrain==='water'&&!next.overlay)&&!canSwim()){
@@ -5874,10 +5859,9 @@ function hoshinoMove(d){
  }
  if(!nav.step(v[0],v[1],cap))return;
  s.hoshinoPosition=nav.position();watchLastStep=performance.now();
- r.motion=hoshinoMotionStart(r.motion,p,s.hoshinoPosition,watchLastStep,movementStepInterval());
+ r.motion=hoshinoMotionStart(r.motion,hoshinoMotionPoint(r,p),hoshinoMotionPoint(r,s.hoshinoPosition),watchLastStep,movementStepInterval());
+ if(p.map!==s.hoshinoPosition.map){r.atlas.record(s,s.hoshinoPosition,p);worldInteractionHits=[];}
  setWatchHUDMoving(true);recordWalkingStep();visitHoshinoGymBeacon();
- const outdoor=hoshinoOutdoorEndpoint(nav,s.hoshinoPosition);
- if(outdoor){if(hoshinoOutdoorCross(r,outdoor,cap))return;notifyWorld('This route is not accessible yet.');save();return;}
  // A trainer sightline takes priority over a random encounter.
  const now=performance.now();
  if(now>=r.trainerCooldown&&s.introComplete&&firstAlive()>=0&&r.population.actors().some(a=>!s.defeated?.[a.id]&&(!a.requirement||r.terrain.meets(a.requirement,cap))&&r.population.sight(a,s.hoshinoPosition,cap))){
@@ -6112,19 +6096,26 @@ function drawHoshinoGround(nav,kind,x,y,sx,sy,colors,gymName='',target=ctx){
 }
 // Rasterize at native world-pixel resolution, then scale the entire terrain as
 // one image. Independent scaled tile edges cannot leave fractional-pixel gaps.
-function hoshinoOutdoorTile(r,p,x,y,detail=r.nav.detail(),exits=r.nav.endpoints().filter(e=>e.kind==='settlement')){
- const nav=r.nav,t=nav.tile(x,y);
- if(p.map==='region')return t;
- if(!detail||detail.kind==='interior')return t;
- if(!exits.length)return t;
- // Replace old authored door paint with road; extend the road visually beyond
- // each outdoor boundary. Outside-map pixels are scenery only, never walkable.
- if(exits.some(e=>e.x===x&&e.y===y))return 'road';
- if(t)return t;
- const exit=exits.find(e=>{const d=hoshinoOutwardDirection(detail,e);return (d==='left'&&x<0||d==='right'&&x>=detail.w)&&Math.abs(y-e.y)<=2||(d==='up'&&y<0||d==='down'&&y>=detail.h)&&Math.abs(x-e.x)<=2;});
- if(exit)return 'road';
- const edge=nav.tile(Math.max(0,Math.min(detail.w-1,x)),Math.max(0,Math.min(detail.h-1,y)));
- return ['road','door','plaza','yard','floor'].includes(edge)?'grass':edge||'grass';
+function hoshinoOutdoorTile(r,p,x,y){
+ return p.map==='outdoor'?r.surface.sample(x,y)?.tile||null:r.nav.tile(x,y);
+}
+// Convert only visible charts to render coordinates; logic, patrols and saves
+// retain their original chart-local coordinate system.
+function hoshinoRenderView(r,p,ox,oy,vw,vh){
+ const {nav,surface,population}=r,outdoor=!!surface?.project(p);
+ const maps=outdoor?['region',...surface.visible(Math.floor(ox/S)-4,Math.floor(oy/S)-4,Math.ceil(vw/S)+9,Math.ceil(vh/S)+9).map(c=>c.id)]:[p.map];
+ const project=(map,o)=>{
+  const q=outdoor?surface.project({map,x:o.x,y:o.y}):o;
+  return {...o,x:q.x,y:q.y,sourceMap:map,localX:o.x,localY:o.y,source:o};
+ };
+ const sample=(x,y)=>outdoor?surface.sample(x,y):{position:{map:p.map,x,y},tile:nav.tile(x,y)};
+ const gather=fn=>maps.flatMap(map=>fn(map).map(o=>project(map,o)));
+ return {outdoor,sample,
+  endpoints:gather(map=>nav.endpoints(map)).filter(e=>e.kind!=='settlement'),
+  places:gather(map=>nav.mapDetail(map)?.places||[]),
+  furniture:gather(map=>(nav.mapDetail(map)?.interactive||[]).filter(o=>o.type==='furniture')),
+  props:gather(map=>population.props(map)),
+  actors:gather(map=>population.actors(map))};
 }
 function drawHoshinoGroundLayer(r,p,ox,oy,vw,vh,colors,gymName){
  const left=Math.floor(ox/S),top=Math.floor(oy/S),right=Math.ceil((ox+vw)/S),bottom=Math.ceil((oy+vh)/S);
@@ -6135,8 +6126,7 @@ function drawHoshinoGroundLayer(r,p,ox,oy,vw,vh,colors,gymName){
   canvas.width=(layer.right-layer.left)*S;canvas.height=(layer.bottom-layer.top)*S;
   const g=canvas.getContext('2d');g.imageSmoothingEnabled=false;
   g.fillStyle='#263d3c';g.fillRect(0,0,canvas.width,canvas.height);
-  const detail=r.nav.detail(),exits=p.map==='region'?[]:r.nav.endpoints().filter(e=>e.kind==='settlement');
-  const visualNav={tile:(a,b)=>hoshinoOutdoorTile(r,p,a,b,detail,exits)};
+  const visualNav={tile:(a,b)=>hoshinoOutdoorTile(r,p,a,b)};
   for(let y=layer.top;y<layer.bottom;y++)for(let x=layer.left;x<layer.right;x++){
    const tile=visualNav.tile(x,y),kind=hoshinoVisualKind(tile);if(!kind)continue;
    layer.pending=drawHoshinoGround(visualNav,kind,x,y,(x-layer.left)*S,(y-layer.top)*S,colors,gymName,g)||layer.pending;
@@ -6162,25 +6152,27 @@ function drawHoshino(){
  const ox=Math.round((v.x*S+S/2-vw/2)*zoom)/zoom,oy=Math.round((v.y*S+S/2-vh/2)*zoom)/zoom;
  const colors={grass:'#78a568',forest:'#375d43',water:'#438db5',beach:'#d7c18c',mountain:'#827d75',rock:'#777b75',volcanic:'#79564a',desert:'#c8a76e',snow:'#e1eaf0',rice:'#8ba76a',swamp:'#617c69',path:'#bdab83',bridge:'#a88b61',wall:'#555b59',cavewall:'#474b50',floor:'#89857a',stone:'#96978c',wood:'#ae875f',road:'#c7b69a',yard:'#85a96b',plaza:'#c4c4af',sand:'#d7c18c',cavefloor:'#827e70',counter:'#795d43',door:'#b69565'};
  ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#263d3c';ctx.fillRect(0,0,C.width,C.height);ctx.setTransform(zoom,0,0,zoom,0,0);ctx.imageSmoothingEnabled=false;
- drawHoshinoGroundLayer(hoshinoRuntime,p,ox,oy,vw,vh,colors,gymName);
+ const view=hoshinoRenderView(hoshinoRuntime,p,ox,oy,vw,vh);
+ drawHoshinoGroundLayer(hoshinoRuntime,hoshinoMotionPoint(hoshinoRuntime,p),ox,oy,vw,vh,colors,gymName);
  for(let y=Math.floor(oy/S);y<Math.ceil((oy+vh)/S);y++)for(let x=Math.floor(ox/S);x<Math.ceil((ox+vw)/S);x++){
-  const t=nav.tile(x,y);if(!t)continue;const kind=typeof t==='string'?t:t.overlay||t.terrain;
-  const regional=typeof t==='object',k=x+','+y,e=regional?t:detail?.elevation?.[k],restriction=regional?(t.bridge?null:t.restriction):detail?.restrictions?.[k];
+  const sample=view.sample(x,y),t=sample?.tile;if(!t)continue;const kind=typeof t==='string'?t:t.overlay||t.terrain;
+  const q=sample.position,local=nav.mapDetail(q.map),regional=typeof t==='object',k=q.x+','+q.y,e=regional?t:local?.elevation?.[k],restriction=regional?(t.bridge?null:t.restriction):t==='bridge'?null:local?.restrictions?.[k];
   if((e?.level||restriction||t.cutter)&&!t.overlay)drawHoshinoElevation(e,restriction,!!t.cutter&&!terrain.meets('Vegetation cutter learned',cap),x*S-ox,y*S-oy);
-  if(detail?.gates.some(g=>g.x===x&&g.y===y&&!hoshinoRuntime.terrain.meets(g.requirement,hoshinoCapabilities()))){ctx.fillStyle='#6c777d';ctx.fillRect(x*S-ox,y*S-oy+S*.35,S,S*.3);ctx.fillStyle='#d0ac62';ctx.fillRect(x*S-ox+S*.4,y*S-oy+S*.24,S*.2,S*.5);}
+  if(local?.gates.some(g=>g.x===q.x&&g.y===q.y&&!hoshinoRuntime.terrain.meets(g.requirement,cap))){ctx.fillStyle='#6c777d';ctx.fillRect(x*S-ox,y*S-oy+S*.35,S,S*.3);ctx.fillStyle='#d0ac62';ctx.fillRect(x*S-ox+S*.4,y*S-oy+S*.24,S*.2,S*.5);}
   const gym=currentHoshinoGym();if(gym&&!hoshinoGymOpen(gym)&&y===detail.hoshinoGym.sealY&&['floor','yard','plaza','stone','wood'].includes(kind)&&!detail.restrictions[x+','+y]){ctx.fillStyle='#5d6664';ctx.fillRect(x*S-ox,y*S-oy+S*.45,S+1,S*.2);ctx.fillStyle='#c5a56b';ctx.fillRect(x*S-ox+S*.44,y*S-oy+S*.28,S*.12,S*.54);}
  }
- const endpoints=nav.endpoints(),depth=[],props=hoshinoRuntime.population.props(),propTiles=new Set(props.map(o=>o.x+','+o.y));
+ const {endpoints,props,places}=view,depth=[],propTiles=new Set(props.map(o=>o.x+','+o.y));
  // Stable, sparse biome decoration; tall objects only on obstructed terrain.
  // Render the visible area only and preserve the authored walkable network.
- const seed=window.CRITTERS_HOSHINO_POPULATION.hash(p.map);
+ const seed=window.CRITTERS_HOSHINO_POPULATION.hash(view.outdoor?'outdoor':p.map);
  const decoration=(x,y)=>{let h=Math.imul(x+seed,374761393)^Math.imul(y+17,668265263);h=Math.imul(h^(h>>>13),1274126177);return (h^(h>>>16))>>>0;};
  for(let y=Math.floor(oy/S)-1;y<Math.ceil((oy+vh)/S);y++)for(let x=Math.floor(ox/S)-1;x<Math.ceil((ox+vw)/S);x++){
-  const t=nav.tile(x,y);if(!t||typeof t==='object'&&t.overlay)continue;
+  const sample=view.sample(x,y),t=sample?.tile;if(!t||typeof t==='object'&&t.overlay)continue;
+  const q=sample.position,local=nav.mapDetail(q.map),k=q.x+','+q.y;
   const kind=typeof t==='string'?t:t.terrain,h=decoration(x,y);
-  if(hoshinoTallGrassTile(t,detail,x,y)&&!endpoints.some(e=>e.x===x&&e.y===y)&&!propTiles.has(x+','+y)&&!(detail?.places||[]).some(b=>x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h)){
-   const restriction=typeof t==='object'?t.restriction:detail?.restrictions?.[x+','+y],e=typeof t==='object'?t:detail?.elevation?.[x+','+y];
-   if(!restriction&&!(typeof t==='object'?t.elevationKind==='cliff':e?.kind==='cliff')&&nav.valid({map:p.map,x,y},cap)){
+  if(hoshinoTallGrassTile(t,local,q.x,q.y)&&!endpoints.some(e=>e.x===x&&e.y===y)&&!propTiles.has(x+','+y)&&!places.some(b=>x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h)){
+   const restriction=typeof t==='object'?t.restriction:local?.restrictions?.[k],e=typeof t==='object'?t:local?.elevation?.[k];
+   if(!restriction&&!(typeof t==='object'?t.elevationKind==='cliff':e?.kind==='cliff')&&nav.valid(q,cap)){
     const sx=x*S-ox,sy=y*S-oy;
     drawHoshinoTallGrass(x,y,sx,sy,false);
     // The foreground sits just after the player/actor depth at this tile.
@@ -6188,16 +6180,16 @@ function drawHoshino(){
    }
   }
   if(endpoints.some(e=>Math.abs(e.x-x)+Math.abs(e.y-y)<=1))continue;
-  if((detail?.places||[]).some(b=>(b.interior||b.type==='gym'||b.name==='Player home')&&x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h))continue;
+  if(places.some(b=>(b.interior||b.type==='gym'||b.name==='Player home')&&x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h))continue;
   let art=null,w=S,hg=S;
-  if(kind==='forest'&&h%9===0&&!nav.valid({map:p.map,x,y},hoshinoCapabilities())){art=h%2?'outdoor-tree-1-017':'outdoor-tree-3-018';w=S*1.7;hg=S*1.8;}
-  else if(['rock','mountain','volcanic'].includes(kind)&&h%17===0&&!nav.valid({map:p.map,x,y},hoshinoCapabilities())){art='outdoor-rock-1-058';w=S;hg=S;}
+  if(kind==='forest'&&h%9===0&&!nav.valid(q,cap)){art=h%2?'outdoor-tree-1-017':'outdoor-tree-3-018';w=S*1.7;hg=S*1.8;}
+  else if(['rock','mountain','volcanic'].includes(kind)&&h%17===0&&!nav.valid(q,cap)){art='outdoor-rock-1-058';w=S;hg=S;}
   else if(['grass','yard','rice','swamp'].includes(kind)&&h%23===0){art=h%3?'outdoor-grass-1-001':'outdoor-flowers-grass-1-045';w=S*.64;hg=S*.55;}
   if(art){const draw=()=>drawUploadedFit(art,x*S-ox+(S-w)/2,y*S-oy+S-hg,w,hg);if(hg>S)depth.push({y:y+1,draw});else draw();}
  }
  const box=(x,y,w,h,color)=>{ctx.fillStyle=color;ctx.fillRect(x,y,w,h);};
  const visible=(x,y,w,h)=>x+w>=0&&y+h>=0&&x<=vw&&y<=vh;
- for(const b of detail?.places||[]){
+ for(const b of places){
   if(!(b.interior||b.type==='gym'||b.name==='Player home'))continue;
   const x=b.x*S-ox,y=b.y*S-oy,w=b.w*S,h=b.h*S;if(!visible(x,y,w,h))continue;
   const style=HOSHINO_GYM_STYLES[b.name];
@@ -6206,7 +6198,7 @@ function drawHoshino(){
   const base=hoshinoDoorBase(b);
   depth.push({y:b.y+b.h,draw:()=>{
   if(base&&entrance){
-   const art=hoshinoDoorArt(base,p.map,entrance.x,entrance.y),im=uploadedArt(art);
+   const art=hoshinoDoorArt(base,entrance.sourceMap,entrance.localX,entrance.localY),im=uploadedArt(art);
    if(im){const iw=artWidth(im),ih=artHeight(im),cx=(entrance.x+.5)*S-ox,by=(entrance.y+1)*S-oy;
     const width=Math.min(w,2*Math.min(cx-x,x+w-cx)),height=width*ih/iw;
     if(width>0&&height>0&&drawUploadedArt(art,cx-width/2,by-height,width,height))return;
@@ -6221,7 +6213,7 @@ function drawHoshino(){
   if(entrance){const ex=entrance.x*S-ox,ey=entrance.y*S-oy;box(ex+3,ey-3,S-6,S+3,'#493f36');box(ex+6,ey,S-12,S,'#80654c');box(ex+S-10,ey+S/2,3,3,'#d8b878');}
   }});
  }
- for(const o of detail?.interactive||[]){
+ for(const o of view.furniture){
   if(o.type!=='furniture')continue;const x=o.x*S-ox,y=o.y*S-oy;if(!visible(x,y,S,S))continue;
   const asset=hoshinoFurnitureAsset(o.name,inside);
   depth.push({y:o.y+1,draw:()=>{if(!asset||!drawUploadedFit(asset,x,y,S,S)){box(x+3,y+4,S-6,S-6,'#816a51');box(x+5,y+6,S-10,5,'#c0a17b');}}});
@@ -6230,10 +6222,10 @@ function drawHoshino(){
   if(q.kind==='settlement')continue;
   const x=q.x*S-ox,y=q.y*S-oy;if(!visible(x,y,S,S))continue;
   // Exterior door is part of the facade, not a second detached sprite.
-  const facade=(detail?.places||[]).some(b=>q.kind==='building'&&q.name===b.name&&q.x>=b.x&&q.x<b.x+b.w&&q.y>=b.y&&q.y<=b.y+b.h);
+  const facade=places.some(b=>q.kind==='building'&&q.name===b.name&&q.x>=b.x&&q.x<b.x+b.w&&q.y>=b.y&&q.y<=b.y+b.h);
   if(facade)continue;
   depth.push({y:q.y+1,draw:()=>{
-   if(q.kind==='cave'&&p.map==='region'){ctx.fillStyle='#5d5a50';ctx.beginPath();ctx.arc(x+S/2,y+S*.62,S*.47,Math.PI,0);ctx.lineTo(x+S*.97,y+S);ctx.lineTo(x+S*.03,y+S);ctx.closePath();ctx.fill();box(x+S*.25,y+S*.5,S*.5,S*.5,'#282d2d');}
+   if(q.kind==='cave'&&q.sourceMap==='region'){ctx.fillStyle='#5d5a50';ctx.beginPath();ctx.arc(x+S/2,y+S*.62,S*.47,Math.PI,0);ctx.lineTo(x+S*.97,y+S);ctx.lineTo(x+S*.03,y+S);ctx.closePath();ctx.fill();box(x+S*.25,y+S*.5,S*.5,S*.5,'#282d2d');}
    else if(inside){box(x+4,y+S*.7,S-8,S*.24,'#8c7557');box(x+4,y+S*.7,S-8,2,'#c6ae82');}
    else{box(x+5,y+2,S-10,S-4,'#534334');box(x+S-10,y+S/2,3,3,'#edce88');}
   }});
@@ -6250,8 +6242,8 @@ function drawHoshino(){
   else if(o.type==='beacon'){box(x+4,y+4,S-8,S-8,'#668a9a');box(x+9,y+9,S-18,S-18,s.gymProgress?.snowBeacons?.[o.gymAction]?'#c6f5ff':'#456879');}
   }});
  }
- const actors=hoshinoRuntime.population.actors().filter(n=>visible(n.x*S-ox,n.y*S-oy,S,S)).sort((a,b)=>a.y-b.y);
- const drawActor=n=>{const x=n.x*S-ox,y=n.y*S-oy;drawNpc(n,x+16,y+32);if(hoshinoRuntime.approach?.actor===n){ctx.font='bold 18px sans-serif';ctx.textAlign='center';ctx.fillStyle='#ffe177';ctx.fillText('!',x+16,y-14);}};
+ const actors=view.actors.filter(n=>visible(n.x*S-ox,n.y*S-oy,S,S)).sort((a,b)=>a.y-b.y);
+ const drawActor=n=>{const x=n.x*S-ox,y=n.y*S-oy;drawNpc(n,x+16,y+32);if(hoshinoRuntime.approach?.actor===n.source){ctx.font='bold 18px sans-serif';ctx.textAlign='center';ctx.fillStyle='#ffe177';ctx.fillText('!',x+16,y-14);}};
  for(const n of actors)depth.push({y:n.y+1,draw:()=>drawActor(n)});
  const gait=v.moving?[0,1,2,3][Math.floor(v.distance/(s.movementMode==='walk'?2:2.5)*4)%4]:0;
  depth.push({y:v.y+1,draw:()=>drawPlayerTravel(v.x*S+16-ox,v.y*S+32-oy,gait)});
@@ -6260,7 +6252,6 @@ function drawHoshino(){
  const prompt=hoshinoInteraction();
  if(prompt){ctx.font='bold 18px sans-serif';ctx.textAlign='center';ctx.fillStyle='#ffe177';ctx.fillText('!',v.x*S+16-ox,v.y*S-oy-8);}
  worldInteractionHits=[];
- const blend=hoshinoRuntime.outdoorBlend;if(blend){const t=(performance.now()-blend.start)/150;if(t>=1)hoshinoRuntime.outdoorBlend=null;else{ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1-Math.max(0,t);ctx.drawImage(blend.canvas,0,0,C.width,C.height);ctx.restore();}}
  drawAtmosphereHUD();
 }
 
