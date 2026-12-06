@@ -93,21 +93,30 @@ test('Hoshino interpolates accepted moves and snaps only when navigation changes
  assert.equal(a.hoshinoVisualPosition(runtime,next,280).moving,false);
 });
 
-test('outdoor boundary rendering uses open roads, not detached door sprites',()=>{
- const c=vm.createContext({});
+test('outdoor renderer samples both charts and interpolates across the seam without a transition',()=>{
+ const c=vm.createContext({S:32});
  const load=(start,end)=>{const a=game.indexOf(start),b=game.indexOf(end,a);assert.ok(a>=0&&b>a);vm.runInContext(game.slice(a,b),c);};
- load('function hoshinoOutwardDirection(','function hoshinoOutdoorCross(');
  load('function hoshinoOutdoorTile(','function drawHoshinoGroundLayer(');
- const detail={w:46,h:34,kind:'settlement'},p={map:'village'},exit={kind:'settlement',x:23,y:33};
- const nav={detail:()=>detail,endpoints:()=>[exit],tile:(x,y)=>x>=0&&x<46&&y>=0&&y<34?(x===23&&y===33?'door':'grass'):null};
- assert.equal(c.hoshinoOutwardDirection(detail,exit),'down');
- assert.equal(c.hoshinoOutdoorTile({nav},p,23,33),'road');
- assert.equal(c.hoshinoOutdoorTile({nav},p,23,34),'road');
- assert.equal(c.hoshinoOutdoorTile({nav},p,26,34),'grass');
+ load('function hoshinoMotionSample(','function hoshinoMove(');
+ const p={map:'village',x:23,y:33},q={map:'region',x:612,y:2254};
+ const project=p=>p.map==='village'?{x:p.x+589,y:p.y+2220}:p.map==='region'?{x:p.x,y:p.y}:null;
+ const surface={project,visible:()=>[{id:'village'}],sample:(x,y)=>y===2253?{position:p,tile:'road'}:y===2254?{position:q,tile:{terrain:'grass',overlay:'path'}}:{position:{map:'region',x,y},tile:'grass'}};
+ const nav={endpoints:map=>map==='village'?[{kind:'settlement',x:23,y:33},{kind:'building',x:8,y:9}]:[],mapDetail:map=>map==='village'?{places:[{type:'home',x:8,y:7}],interactive:[]}:null,tile:()=>null};
+ const population={actors:map=>map==='village'?[{id:'local',x:22,y:31}]:[{id:'regional',x:610,y:2256}],props:()=>[]};
+ const r={surface,nav,population};
+ assert.equal(c.hoshinoOutdoorTile(r,{map:'outdoor'},612,2253),'road');
+ assert.equal(c.hoshinoOutdoorTile(r,{map:'outdoor'},612,2254).overlay,'path');
+ const view=c.hoshinoRenderView(r,p,611*32,2252*32,5*32,5*32);
+ assert.equal(view.outdoor,true);assert.equal(view.endpoints.length,1);assert.equal(view.endpoints[0].kind,'building');
+ assert.equal(view.places[0].x,597);assert.equal(view.actors.find(a=>a.id==='local').y,2251);
+ assert.equal(view.actors.find(a=>a.id==='regional').y,2256);
+ r.motion=c.hoshinoMotionStart(null,c.hoshinoMotionPoint(r,p),c.hoshinoMotionPoint(r,q),0,100);
+ assert.equal(c.hoshinoVisualPosition(r,q,50).y,2253.5);
+ assert.equal(c.hoshinoVisualPosition(r,q,100).y,2254);
  const move=game.slice(game.indexOf('function hoshinoMove('),game.indexOf('function hoshinoInteraction('));
- assert.match(move,/hoshinoOutdoorCross/);
+ assert.match(move,/nav\\.step\\(/);assert.doesNotMatch(move,/nav\\.transition|hoshinoOutdoorCross|outdoorBlend/);
  const interaction=game.slice(game.indexOf('function hoshinoInteraction('),game.indexOf('function openHoshinoCenter('));
- assert.match(interaction,/l\.kind!=='settlement'/);
+ assert.match(interaction,/l\\.kind!=='settlement'/);
 });
 test('six animated building families have all four existing facade frames',()=>{
  const start=game.indexOf('function hoshinoDoorBase('),end=game.indexOf('function hoshinoDoorArt(',start);
