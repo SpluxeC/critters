@@ -12,17 +12,25 @@ function create(blueprint,nav,terrain,legendaryVisible=()=>false){
  const regionalPoint=(p,dx=0,dy=0)=>({x:p.x*25+12+dx,y:p.y*25+12+dy});
  const reserved=new Set([...nav.links().map(l=>l.regional),...nav.buildingLinks().map(l=>l.a).filter(p=>p.map==='region')].map(p=>p.x+','+p.y));
  const used=new Set(reserved);
- const at=(x,y)=>terrain.passable(terrain.tile(x,y),full);
+ const surface=nav.surface;
+ const at=(x,y)=>surface?surface.locate(x,y)?.map==='region'&&surface.regionalPassable(x,y,full):terrain.passable(terrain.tile(x,y),full);
+ const free=(x,y)=>!surface||surface.locate(x,y)?.map==='region'&&!surface.regionalTile(x,y)?.connectorIds?.length;
  const adjacent=q=>Object.values(DIR).some(([dx,dy])=>at(q.x+dx,q.y+dy)&&!used.has((q.x+dx)+','+(q.y+dy)));
  function place(p,preferred,actor){
   const offsets=[...preferred];
   for(let d=0;d<=24;d++)for(let y=-12;y<=12;y++)for(let x=-12;x<=12;x++)if(Math.abs(x)+Math.abs(y)===d)offsets.push([x,y]);
   const candidates=offsets.map(([dx,dy])=>regionalPoint(p,dx,dy));
-  const available=q=>!used.has(q.x+','+q.y);
+  const available=q=>!used.has(q.x+','+q.y)&&free(q.x,q.y);
   let home=candidates.find(q=>available(q)&&at(q.x,q.y)&&adjacent(q));
   let exception='';
   // Preserve inaccessible authored markers at an interaction edge, without changing terrain.
   if(!home){home=candidates.find(q=>available(q)&&adjacent(q));exception='adjacent interaction only; authored terrain blocks standing';}
+  // Preserve source IDs while moving markers outside projected settlement footprints.
+  if(!home&&surface){
+   outer:for(let d=13;d<=100;d++)for(let dx=-d;dx<=d;dx++)for(const dy of new Set([d-Math.abs(dx),Math.abs(dx)-d])){
+    const q=regionalPoint(p,dx,dy);if(available(q)&&at(q.x,q.y)&&adjacent(q)){home=q;exception='relocated outside projected settlement';break outer;}
+   }
+  }
   if(!home)throw Error('No in-cell interaction position for '+p.name+' '+p.id);
   used.add(home.x+','+home.y);
   placements.set(p.id,{source:{x:p.x,y:p.y},runtime:{...home},actor,exception});
@@ -65,7 +73,7 @@ function create(blueprint,nav,terrain,legendaryVisible=()=>false){
   const p=nav.position();
   for(const a of list(p.map)){
    if(a.walking&&now-a.walkStart>180)a.walking=false;
-   if(a.id===skip||placements.get(a.id)?.exception||a.routine==='stationary'||!a.patrol.length||Math.abs(a.x-p.x)+Math.abs(a.y-p.y)>48)continue;
+   if(a.id===skip||placements.get(a.id)?.exception?.startsWith('adjacent interaction only')||a.routine==='stationary'||!a.patrol.length||Math.abs(a.x-p.x)+Math.abs(a.y-p.y)>48)continue;
    if(!a.nextAt){a.nextAt=now+300+a.seed%1700;continue;}
    if(now<a.nextAt)continue;
    const points=[...a.patrol,a.home],target=points[a.patrolIndex%points.length];
@@ -82,7 +90,7 @@ function create(blueprint,nav,terrain,legendaryVisible=()=>false){
   for(let i=1;i<distance;i++)if(!nav.valid({map:p.map,x:a.x+i*v[0],y:a.y+i*v[1]},cap,a.id))return false;
   return true;
  }
- return {actors:()=>list(nav.position().map),props:()=>props(nav.position().map),placements:()=>[...placements].map(([id,p])=>({id,...p,source:{...p.source},runtime:{...p.runtime}})),tick,walk,sight};
+ return {actors:(map=nav.position().map)=>list(map),props:(map=nav.position().map)=>props(map),placements:()=>[...placements].map(([id,p])=>({id,...p,source:{...p.source},runtime:{...p.runtime}})),tick,walk,sight};
 }
 root.CRITTERS_HOSHINO_POPULATION={create,hash};
 })(typeof window==='undefined'?globalThis:window);
