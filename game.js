@@ -5412,12 +5412,95 @@ function resizeGameCanvas(){
    until authored building and story integrations are available. */
 let hoshinoRuntime=null,hoshinoOwner=null,hoshinoLoading=null;
 const hoshinoActive=()=>!!(s&&hoshinoOwner===s&&hoshinoRuntime&&s.hoshinoPosition);
-const hoshinoCapabilities=()=>({badges:Number(s.badges)||0,starterReceived:!!s.starter,rivalBattleCompleted:!!s.defeated?.rival,vegetationCutter:!!s.cut,waterCritter:!!waterMount(),saddle:ownsSaddle()});
+const hoshinoCapabilities=()=>({badges:Number(s.badges)||0,starterReceived:!!s.starter,rivalBattleCompleted:!!s.defeated?.rival,vegetationCutter:!!s.cut,waterCritter:!!waterMount(),saddle:ownsSaddle(),introComplete:!!s.introComplete,storyFlags:s.story?.flags,puzzles:s.puzzles,defeated:s.defeated,paragonCleared:s.paragonProgress?.cleared,paragonRegistered:!!s.paragonProgress?.registered,homesteadOwned:!!s.homestead?.owned});
+// Resolve legacy story area aliases against the authored map without mutating
+// the saved legacy coordinates or replacing the active Hoshino navigation.
+const HOSHINO_STORY_AREAS={'Mizuhama City':'harborTown','Kirisawa Town':'marshTown','Ishimine City':'canyonTown','Akebana City':'volcanicTown','Kazehara Village':'highlandTown','Research laboratory':'lab','Memorial archive':'oldArchive','Forgotten Ruins':'ruins','Veil Directorate survey facility':'eclipseHQ','The Paragon':'championshipHall'};
+function storyAreaMatches(area,state=s){
+ return state===s&&hoshinoActive()?HOSHINO_STORY_AREAS[hoshinoRuntime.nav.mapName()]===area:state.area===area;
+}
+function configureHoshinoStory(blueprint){
+ const maps=Object.values(blueprint.details).flatMap(m=>[m,...(m.places||[]).filter(p=>p.interior).map(p=>p.interior)]);
+ for(const m of maps){
+  for(const n of m.npcs||[]){
+   if(ECLIPSE_OPERATIONS.some(q=>q.id===n.quest)||ECLIPSE_HQ_OPPONENTS.some(q=>q.id===n.quest))n.id=n.quest;
+   const match=/Preserve runtime (paragon-[1-4])\b/.exec(n.notes||'');if(match)n.id=match[1];
+  }
+  for(const o of [...(m.interactive||[])]){
+   const ruins=o.name==='Ruins mechanism',archive=o.name==='Archive mechanism';
+   if(!ruins&&!archive)continue;
+   o.interaction=ruins?'Read the runes: Sun, Water, Stone.':'Read the archive: Water, Stone, Sun.';
+   o.type='sign';
+   const labels=['sun','water','stone'],used=new Set([...m.npcs,...m.interactive].map(p=>p.x+','+p.y));
+   for(let i=0;i<labels.length;i++){
+    const candidates=[[o.x+2+i*2,o.y],[o.x+2+i*2,o.y+1],[o.x+2+i*2,o.y+2],[o.x-2-i,o.y],[o.x+2+i*2,o.y+3]];
+    const p=candidates.find(([x,y])=>x>0&&x<m.w-1&&y>0&&y<m.h-1&&m.terrain[y*m.w+x]==='floor'&&!m.restrictions[x+','+y]&&!used.has(x+','+y));
+    if(!p)throw Error('Missing rune tile '+o.name);
+    const [x,y]=p;used.add(x+','+y);m.interactive.push({id:o.id+'-'+labels[i],type:'switch',name:labels[i]+' rune',x,y,requirement:'Badge 1',storyRune:labels[i],storyRuneKind:ruins?'rune':'archive-rune',interaction:labels[i]+' rune'});
+   }
+  }
+ }
+ const paragon=blueprint.region.places.find(p=>p.type==='league'),m=blueprint.details[paragon?.id];
+ if(m&&!m.gates.some(g=>g.requirement==='Paragon registered'))m.gates.push({id:'hoshino-paragon-registration',name:'Registration seal',x:23,y:74,requirement:'Paragon registered'});
+ const lab=blueprint.details[blueprint.region.places.find(p=>p.name==='Village')?.id]?.places.find(p=>p.name==='Research laboratory')?.interior;
+ if(lab){const used=new Set([...lab.npcs,...lab.interactive].map(o=>o.x+','+o.y));let tile;for(let y=2;y<lab.h-2&&!tile;y++)for(let x=2;x<lab.w-2&&!tile;x++)if(lab.terrain[y*lab.w+x]==='floor'&&!lab.restrictions[x+','+y]&&!used.has(x+','+y)&&[[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy])=>lab.terrain[(y+dy)*lab.w+x+dx]==='floor'&&!used.has((x+dx)+','+(y+dy))))tile={x,y};if(tile)lab.npcs.push({id:'hoshino-veteran-rival',type:'rival',name:'Veteran rival',...tile,routine:'stationary',facing:'S',patrol:[],dialogue:'Come back after the championship and the sanctuary restoration.',quest:'postgame-rival',requirement:'',sight:0});}
+}
+function hoshinoStoryNpc(n){
+ const q=n.quest||'';
+ if(ECLIPSE_INTRO_SITES.some(p=>p.id===q)){eclipseContactDialogue(q);return true;}
+ if(ECLIPSE_OPERATIONS.some(p=>p.id===q)){eclipseOperationDialogue(q);return true;}
+ if(ECLIPSE_HQ_OPPONENTS.some(p=>p.id===q)){eclipseHQOpponentDialogue(q);return true;}
+ if(n.name==='Survey facility attendant'){eclipseHQEntranceDialogue();return true;}
+ if(n.name==='Paragon registrar'){championshipReception();return true;}
+ if(PARAGON_MEMBERS.some(p=>p.id===n.id)){if(s.paragonProgress?.cleared?.includes(n.id))say(['You have already cleared this trial.']);else startParagonBattle(n.id);return true;}
+ if(n.name==='Champion rival'){championDialogue();return true;}
+ if(q==='postgame-rival'){if(postgameRivalAvailable(s))postgameRivalDialogue();else say([n.dialogue]);return true;}
+ if(n.name==='Researcher'){researcherStoryDialogue();return true;}
+ if(q==='Introductory rival battle'){
+  if(!s.starter)say(['Choose your starter at the research laboratory first.']);
+  else if(!s.introComplete)startTrainer('tutorial');
+  else if(!s.defeated?.rival)rivalGardenScene();
+  else say(['You have already won our first challenge. See you on the road!']);
+  return true;
+ }
+ if(n.type==='rival'){
+  const rival=RIVAL_JOURNEY.find(p=>(n.notes||'').includes(p.id));
+  if(rival&&rivalEncounterAvailable(rival.id)&&!s.defeated?.[rival.id]){
+   // These meetings are optional; dialogue alone cannot force a battle.
+   open('Childhood Rival','<p>'+escapeHtml(n.dialogue||rival.lines[0])+'</p><button class="btn primary" id="hoshinoRivalFight">Challenge rival</button> <button class="btn" id="hoshinoRivalLeave">Not now</button>');
+   $('hoshinoRivalFight').onclick=()=>{close();rivalEncounterDialogue(rival.id);};$('hoshinoRivalLeave').onclick=close;
+  }else say([n.dialogue||'See you on the road.']);
+  return true;
+ }
+ if(q==='Vegetation cutter learned'){say(['Your first badge unlocks the vegetation cutter. Use it to reach the forest clearing.']);return true;}
+ const survey=POSTGAME_SANCTUARIES.find(p=>({'Summit observer':'postgameVolcanicSurvey','Wetland observer':'postgameMarshSurvey','Island observer':'postgameCoastSurvey'}[n.name])===p.flag);
+ if(survey){if(storyFlag('storyResolved')){if(storyFlag(survey.flag))say(['The sanctuary remains healthy.']);else storyScene(survey.flag,survey.lines,()=>{normalizeStoryState(s);if(storyFlag('postgameSanctuariesComplete'))say(['All three restoration surveys are recorded. Return to the researcher.']);});}else say([n.dialogue]);return true;}
+ if(q.startsWith('rp8-forest-report')||q.startsWith('rp8-western-shore-report')){
+  const forest=q.startsWith('rp8-forest-report'),flag=forest?'rp8-forest-report':'rp8-western-shore-report',reward=forest?'Potion':'Bloom Berry',qty=forest?2:1;
+  if(storyFlag(flag+'-reward'))say(['Thank you for your report.']);
+  else if(storyFlag(forest?'history-ruins-tablet':flag)){if(setStoryFlag(flag+'-reward',s)){s.inventory[reward]=(s.inventory[reward]||0)+qty;save();notifyWorld('Report complete. Received '+qty+' '+reward+'.');}}
+  else say([n.dialogue]);
+  return true;
+ }
+ if(q.startsWith('Repeatable training')){hoshinoTrainerDialogue({...n,quest:'',notes:'first-win award: 0',practice:true});return true;}
+ return false;
+}
+function hoshinoStoryObject(o){
+ if(o.storyRune){inspectExplorationObject({kind:o.storyRuneKind,rune:o.storyRune});return true;}
+ if(o.name==='Founders Tablet'||o.name==='Keepers Tablet'){regionalHistoryDialogue(o.name==='Founders Tablet'?'history-ruins-tablet':'history-archive-tablet');return true;}
+ if(o.name==='Resonance device terminal'){eclipseShutdownDialogue();return true;}
+ if(o.name==='Western shore survey marker'){if(markStory('rp8-western-shore-report'))notifyWorld('Shoreline survey recorded. Return to Inaho Village.');else notifyWorld('The shoreline survey is already recorded.');return true;}
+ if(o.name==='Storage terminal'){manageParty();return true;}
+ if(['hidden','container'].includes(o.type)&&o.item&&Number.isInteger(o.quantity)&&o.quantity>0&&!o.repeatable){
+  s.discoveries=s.discoveries||{};if(s.discoveries[o.id])notifyWorld('You already collected this cache.');else{s.discoveries[o.id]=true;s.inventory[o.item]=(s.inventory[o.item]||0)+o.quantity;save();notifyWorld('Found '+o.quantity+' '+o.item+'.');}return true;
+ }
+ return false;
+}
 async function loadHoshino(){
  if(!hoshinoLoading)hoshinoLoading=(async()=>{
   const response=await fetch('data/hoshino-world-design-09.critters.json');
   if(!response.ok)throw Error('Hoshino map unavailable');
-  const blueprint=await response.json();configureHoshinoGyms(blueprint);const terrain=window.CRITTERS_HOSHINO_TERRAIN.create(blueprint),settlements=window.CRITTERS_HOSHINO_SETTLEMENTS.create(blueprint,terrain);
+  const blueprint=await response.json();configureHoshinoGyms(blueprint);configureHoshinoStory(blueprint);const terrain=window.CRITTERS_HOSHINO_TERRAIN.create(blueprint),settlements=window.CRITTERS_HOSHINO_SETTLEMENTS.create(blueprint,terrain);
   return {blueprint,terrain,settlements};
  })().catch(e=>{hoshinoLoading=null;throw e});
  return hoshinoLoading;
@@ -5531,11 +5614,11 @@ function hoshinoTrainerDialogue(n){
  if(!hoshinoActive())return;
  if(['gymtrainer','leader'].includes(n.type))return hoshinoGymDialogue(n);
  if(!n.team)return;
- const defeated=!!s.defeated?.[n.id];
+ const defeated=!!s.defeated?.[n.id]&&!n.practice;
  const team=n.team.split(';').map(t=>{const m=/^(.+) Lv\. (\d+)$/.exec(t.trim());if(!m)return null;const sp=[...speciesRegistry.values()].find(q=>q.name.toLowerCase()===m[1].toLowerCase());return sp?{id:sp.speciesId,level:Math.min(100,+m[2]+(defeated?2:0))}:null;});
  if(!team.length||team.some(t=>!t))return notifyWorld('Trainer roster is unavailable.');
  const amount=Number(/first-win award: (\d+)/i.exec(n.notes||'')?.[1]||35+Math.floor(team[0].level/10)*15);
- const fight=()=>startBattle({kind:'trainer',id:n.id,name:n.name,enemies:team.map(t=>critter(t.id,t.level)),award:defeated?Math.floor(amount/2):amount},n.name+' challenges you!');
+ const fight=()=>startBattle({kind:'trainer',id:n.id,name:n.name,enemies:team.map(t=>critter(t.id,t.level)),award:n.practice?0:defeated?Math.floor(amount/2):amount},n.name+' challenges you!');
  if(defeated){
   open('Trainer Rematch','<p>Challenge this trainer again?</p><button class="btn primary" id="hoshinoRematch">Battle</button> <button class="btn" id="hoshinoRematchNo">Not now</button>');
   $('hoshinoRematch').onclick=()=>{close();fight()};$('hoshinoRematchNo').onclick=close;
@@ -5638,6 +5721,7 @@ function hoshinoInteract(){
  if(!target)return;
  if(target.kind==='npc'){
   const n=target.npc;if(n.requirement&&!hoshinoRuntime.terrain.meets(n.requirement,cap))return notifyWorld('This interaction is not available yet.');
+  if(hoshinoStoryNpc(n))return;
   if(['gymtrainer','leader'].includes(n.type)||n.type==='trainer'&&!n.quest)return hoshinoTrainerDialogue(n);
   if(n.type==='healer'){s.hoshinoLastCenter=nav.position();return center();}
   if(n.type==='shopkeeper')return shop();
@@ -5648,11 +5732,13 @@ function hoshinoInteract(){
   const o=target.object;
   if(o.requirement&&!hoshinoRuntime.terrain.meets(o.requirement,cap))return notifyWorld('This interaction is not available yet.');
   if(o.gymAction)return hoshinoGymControl(o);
+  if(hoshinoStoryObject(o))return;
   if(o.name==='Starter selection station')return researcherStoryDialogue();
   return notifyWorld(o.interaction||o.name);
  }
  const link=nav.buildingLinks().find(l=>l.id===target.id),gym=link&&gymChallenge(nav.mapDetail(link.b.map)?.hoshinoGym?.id);
  if(gym&&!hoshinoGymOrderAllowed(gym))return notifyWorld('Earn the previous regional badges before entering this Gym.');
+ if(link&&nav.mapDetail(link.b.map)&&link.name==='Veil Directorate survey facility'&&!eclipseHQAvailable(s))return notifyWorld('Complete the three field operations and all three legendary chapters before entering headquarters.');
  if(target.step){const v=dirs[s.face];if(!nav.step(v[0],v[1],cap))return notifyWorld('This entrance is not accessible yet.');}
  if(!nav.transition(target.id,cap)){s.hoshinoPosition=nav.position();save();return notifyWorld('This entrance is not accessible yet.');}
  s.hoshinoPosition=nav.position();worldInteractionHits=[];save();
@@ -5666,6 +5752,7 @@ function drawHoshino(){
  for(let y=Math.floor(oy/S);y<Math.ceil((oy+vh)/S);y++)for(let x=Math.floor(ox/S);x<Math.ceil((ox+vw)/S);x++){
   const t=nav.tile(x,y);if(!t)continue;const kind=typeof t==='string'?t:t.overlay||t.terrain;
   ctx.fillStyle=colors[kind]||'#87977b';ctx.fillRect(x*S-ox,y*S-oy,S+0.5,S+0.5);
+  if(detail?.gates.some(g=>g.x===x&&g.y===y&&!hoshinoRuntime.terrain.meets(g.requirement,hoshinoCapabilities()))){ctx.fillStyle='#6c777d';ctx.fillRect(x*S-ox,y*S-oy+S*.35,S,S*.3);ctx.fillStyle='#d0ac62';ctx.fillRect(x*S-ox+S*.4,y*S-oy+S*.24,S*.2,S*.5);}
   const gym=currentHoshinoGym();if(gym&&!hoshinoGymOpen(gym)&&y===detail.hoshinoGym.sealY&&['floor','yard','plaza','stone','wood'].includes(kind)&&!detail.restrictions[x+','+y]){ctx.fillStyle='#5d6664';ctx.fillRect(x*S-ox,y*S-oy+S*.45,S+1,S*.2);ctx.fillStyle='#c5a56b';ctx.fillRect(x*S-ox+S*.44,y*S-oy+S*.28,S*.12,S*.54);}
  }
  const endpoints=nav.endpoints();
@@ -7646,7 +7733,7 @@ function championDialogue(){
  return say(['Remember our first match at the laboratory? We have both come a long way.','I kept training with my original partner, just as I promised.','The Paragon tested your skill. Now show me everything you have learned.'],()=>startChampionBattle());
 }
 function startChampionBattle(){
- if(s.area!=='championshipHall'||!championBattleReady(s))return notifyWorld('The Champion challenge is not available.');
+ if(!storyAreaMatches('championshipHall')||!championBattleReady(s))return notifyWorld('The Champion challenge is not available.');
  const roster=championRoster(s);
  if(!speciesDataReady||!moveDataReady||roster.some(t=>!speciesRegistry.has(t.speciesId)||t.moves.some(id=>!validMove(id))))return notifyWorld('Critter data is not ready. Please try again.');
  if(firstAlive()<0)return notifyWorld('Heal your party before challenging the Champion.');
@@ -7664,7 +7751,7 @@ function openParagonRegistration(){
  $('paragonClose').onclick=close;
 }
 function startParagonBattle(id){
- if(s.area!=='championshipHall'||!paragonBattleReady(id,s))return notifyWorld('This Paragon opponent is not ready to challenge.');
+ if(!storyAreaMatches('championshipHall')||!paragonBattleReady(id,s))return notifyWorld('This Paragon opponent is not ready to challenge.');
  const m=PARAGON_MEMBERS.find(q=>q.id===id);
  if(!speciesDataReady||!moveDataReady||m.team.some(t=>!speciesRegistry.has(t.speciesId)||t.moves?.some(id=>!validMove(id))))return notifyWorld('Critter data is not ready. Please try again.');
  if(firstAlive()<0)return notifyWorld('Heal your party before challenging The Paragon.');
@@ -7674,7 +7761,7 @@ function startParagonBattle(id){
 function recoverParagonDefeat(){
  recordParagonLoss(s);
  s.party.forEach(p=>{if(!isEgg(p)){p.hp=p.maxHp;cureMajorStatus(p);refillMovePP(p);}});
- s.area='championshipHall';s.x=19;s.y=30;s.face='up';build();resetOutdoorCamera();
+ if(hoshinoActive()){const nav=hoshinoRuntime.nav,p=nav.position(),exit=nav.endpoints().find(e=>e.kind==='facility');if(exit)nav.restore({map:p.map,x:exit.x,y:exit.y},hoshinoCapabilities());s.hoshinoPosition=nav.position();}else{s.area='championshipHall';s.x=19;s.y=30;}s.face='up';build();resetOutdoorCamera();
 }
 function championshipHallGeometry(state=s){
  borders(T.wall);rect(1,4,W-2,H-5,T.stone);
@@ -10890,13 +10977,13 @@ function rivalEncounterAvailable(id,state=s){
 }
 function rivalEncounterDialogue(id){
  const q=RIVAL_JOURNEY.find(r=>r.id===id);
- if(!q||!rivalEncounterAvailable(id)||s.area!==q.area)return;
+ if(!q||!rivalEncounterAvailable(id)||!storyAreaMatches(q.area))return;
  if(s.defeated?.[id])return say([q.after]);
  return say(q.lines,()=>startRivalEncounter(id));
 }
 function startRivalEncounter(id){
  const q=RIVAL_JOURNEY.find(r=>r.id===id);
- if(!q||!rivalEncounterAvailable(id)||s.area!==q.area||s.defeated?.[id])return;
+ if(!q||!rivalEncounterAvailable(id)||!storyAreaMatches(q.area)||s.defeated?.[id])return;
  if(!speciesDataReady||!moveDataReady||q.team.some(([id])=>!speciesRegistry.has(id)))return notifyWorld('Critter data is loading. Try again shortly.');
  if(firstAlive()<0)return notifyWorld('Heal your party before challenging your rival.');
  const enemies=[...q.team.map(([id,level])=>critter(id,level)),rivalPartnerAtLevel(q.level)];
@@ -10913,7 +11000,7 @@ function eclipseIntroAvailable(state=s){
 }
 function eclipseContactDialogue(id){
  const q=ECLIPSE_INTRO_SITES.find(p=>p.id===id);
- if(!q||s.area!==q.area)return;
+ if(!q||!storyAreaMatches(q.area))return;
  if(!eclipseIntroAvailable(s))return say(['There is nothing further to report at present.']);
  const flag='eclipseContact:'+id;
  if(storyFlag(flag)){if(storyChapterStatus('eclipseIntro',s)==='available')markStory('eclipseIntroduced');return say(q.lines);}
@@ -10933,14 +11020,14 @@ function eclipseOperationAvailable(id,state=s){
 }
 function eclipseOperationDialogue(id){
  const q=ECLIPSE_OPERATIONS.find(p=>p.id===id);
- if(!q||s.area!==q.area)return;
+ if(!q||!storyAreaMatches(q.area))return;
  if(!eclipseOperationAvailable(id))return say(['A survey worker turns away. Speak with the harbor dock worker or wetland contact to learn more about the Veil Directorate.']);
  if(s.defeated?.[id])return say(['This field operation has ended.',q.after]);
  return say(q.lines,()=>startEclipseOperation(id));
 }
 function startEclipseOperation(id){
  const q=ECLIPSE_OPERATIONS.find(p=>p.id===id);
- if(!q||s.area!==q.area||!eclipseOperationAvailable(id)||s.defeated?.[id]||battle)return;
+ if(!q||!storyAreaMatches(q.area)||!eclipseOperationAvailable(id)||s.defeated?.[id]||battle)return;
  if(!speciesDataReady||!moveDataReady||q.team.some(([id])=>!speciesRegistry.has(id)))return notifyWorld('Critter data is loading. Try again shortly.');
  if(firstAlive()<0)return notifyWorld('Heal your party before challenging the Veil Directorate.');
  startBattle({kind:'trainer',id,name:'The Veil Directorate Operative',award:q.award,enemies:q.team.map(([id,level])=>critter(id,level)),eclipseOperation:true},'The Veil Directorate challenges you!');
@@ -10953,7 +11040,7 @@ const REGIONAL_HISTORY_RECORDS=Object.freeze([
 function regionalHistoryAvailable(state=s){return state.introComplete===true&&state.badges>=1;}
 function regionalHistoryDialogue(id){
  const q=REGIONAL_HISTORY_RECORDS.find(r=>r.id===id);
- if(!q||s.area!==q.area)return;
+ if(!q||!storyAreaMatches(q.area))return;
  if(!regionalHistoryAvailable(s))return say(['The script is difficult to interpret. Complete your first regional Gym challenge and return.']);
  if(s.puzzles?.[q.puzzle]!==true)return say(['The inscription remains sealed behind the archive barrier.']);
  if(storyFlag(id))return say(q.lines);
@@ -11080,20 +11167,20 @@ function eclipseHQEntranceDialogue(){
 }
 function eclipseHQOpponentDialogue(id){
  const q=ECLIPSE_HQ_OPPONENTS.find(p=>p.id===id);
- if(!q||s.area!=='eclipseHQ')return;
+ if(!q||!storyAreaMatches('eclipseHQ'))return;
  if(s.defeated?.[id])return say([q.after]);
  if(!eclipseHQOpponentReady(id))return say(['Access is restricted.']);
  return say(q.lines,()=>startEclipseHQBattle(id));
 }
 function startEclipseHQBattle(id){
  const q=ECLIPSE_HQ_OPPONENTS.find(p=>p.id===id);
- if(!q||s.area!=='eclipseHQ'||!eclipseHQOpponentReady(id)||battle)return;
+ if(!q||!storyAreaMatches('eclipseHQ')||!eclipseHQOpponentReady(id)||battle)return;
  if(!speciesDataReady||!moveDataReady||q.team.some(([id])=>!speciesRegistry.has(id)))return notifyWorld('Critter data is loading. Try again shortly.');
  if(firstAlive()<0)return notifyWorld('Heal your party before challenging the Veil Directorate.');
  startBattle({kind:'trainer',id,name:q.name,award:q.award,enemies:q.team.map(([id,level])=>critter(id,level)),eclipseHQ:true},q.name+' challenges you!');
 }
 function completeEclipseShutdown(state){
- if(!eclipseHQPrerequisites(state)||state.area!=='eclipseHQ'||!ECLIPSE_HQ_OPPONENTS.every(q=>state.defeated?.[q.id]===true)||storyFlag('eclipseDeviceShutdown',state))return false;
+ if(!eclipseHQPrerequisites(state)||!storyAreaMatches('eclipseHQ',state)||!ECLIPSE_HQ_OPPONENTS.every(q=>state.defeated?.[q.id]===true)||storyFlag('eclipseDeviceShutdown',state))return false;
  normalizeStoryState(state);state.story.flags.eclipseDeviceShutdown=true;normalizeStoryState(state);return true;
 }
 function eclipseShutdownDialogue(){
@@ -11117,7 +11204,7 @@ const POSTGAME_SANCTUARIES=Object.freeze([
 const POSTGAME_RIVAL_TEAM=Object.freeze([['cr-012-falgrath',69],['cr-046-flitwing',70],['cr-073-petaloor',71],['cr-062-parryfin',72],['cr-188-arcquill',73]]);
 function completeStoryResolution(state){
  normalizeStoryState(state);
- if(state.area!=='lab'||!storyFlag('eclipseResolved',state)||storyFlag('storyResolved',state))return false;
+ if(!storyAreaMatches('lab',state)||!storyFlag('eclipseResolved',state)||storyFlag('storyResolved',state))return false;
  state.story.flags.storyResolved=true;
  state.story.resolutionDay=Math.max(1,Math.floor(Number(state.worldDay)||1));
  state.money=(Number(state.money)||0)+1500;
@@ -11134,13 +11221,13 @@ function storyResolutionDialogue(){
 }
 function postgameSanctuaryDialogue(id){
  const q=POSTGAME_SANCTUARIES.find(r=>r.npc===id);
- if(!q||s.area!==q.area||!storyFlag('storyResolved'))return;
+ if(!q||!storyAreaMatches(q.area)||!storyFlag('storyResolved'))return;
  if(storyFlag(q.flag))return say(['The sanctuary remains healthy. Thank you for helping preserve it.']);
  return storyScene(q.flag,q.lines,()=>{normalizeStoryState(s);if(storyFlag('postgameSanctuariesComplete'))say(['All three restoration surveys are recorded. Return to the researcher for your reward.']);});
 }
 function claimPostgameSurvey(state){
  normalizeStoryState(state);
- if(state.area!=='lab'||!storyFlag('postgameSanctuariesComplete',state)||storyFlag('postgameSurveyReward',state))return false;
+ if(!storyAreaMatches('lab',state)||!storyFlag('postgameSanctuariesComplete',state)||storyFlag('postgameSurveyReward',state))return false;
  state.story.flags.postgameSurveyReward=true;
  state.money=(Number(state.money)||0)+1200;
  state.inventory=state.inventory||{};
@@ -11151,12 +11238,12 @@ function postgameRivalAvailable(state=s){
  return storyFlag('storyResolved',state)&&storyFlag('championVictory',state);
 }
 function postgameRivalDialogue(){
- if(!postgameRivalAvailable(s)||s.area!=='lab')return;
+ if(!postgameRivalAvailable(s)||!storyAreaMatches('lab'))return;
  if(s.defeated?.['postgame-rival'])return say(['Rival: That was our best battle yet. Let us keep training and enjoy the journey.']);
  return say(['Rival: We have both finished the championship and helped protect the region.','How about one more friendly battle, right where it all began?'],()=>startPostgameRival());
 }
 function startPostgameRival(){
- if(!postgameRivalAvailable(s)||s.area!=='lab'||s.defeated?.['postgame-rival']||battle)return;
+ if(!postgameRivalAvailable(s)||!storyAreaMatches('lab')||s.defeated?.['postgame-rival']||battle)return;
  if(!speciesDataReady||!moveDataReady||POSTGAME_RIVAL_TEAM.some(([id])=>!speciesRegistry.has(id)))return notifyWorld('Critter data is loading. Try again shortly.');
  if(firstAlive()<0)return notifyWorld('Heal your party before challenging your rival.');
  startBattle({kind:'trainer',id:'postgame-rival',name:'Veteran Rival',award:1800,enemies:[...POSTGAME_RIVAL_TEAM.map(([id,level])=>critter(id,level)),rivalPartnerAtLevel(75)],postgameRival:true},'Your childhood rival challenges you!');
@@ -11200,7 +11287,7 @@ function researcherStoryDialogue(){
  return say(['Researcher: Your Critter Index is functioning well. Good luck!']);
 }
 function rivalGardenScene(){
- if(s.rivalPassed)return;
+ if(s.rivalPassed&&(!hoshinoActive()||s.defeated?.rival))return;
  s.rivalPassed=true;normalizeStoryState();save();
  say(['Your childhood rival greets you outside the Grass Gym.','Rival: We have both come a long way since the laboratory.','Rival: Let us see how much we have improved!'],()=>startTrainer('rival'));
 }
