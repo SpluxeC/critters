@@ -31,8 +31,8 @@ window.hoshinoAcceptance={
  },
  moveChoice:()=>{if(!battle)return null;const p=s.party[battle.allySlots[battle.acting]];return p.moves.map(id=>({id,m:validMove(id)})).filter(q=>q.m?.power>0&&q.m.target==='enemy'&&p.movePP[q.id]>0).sort((a,b)=>b.m.power-a.m.power)[0]?.id||null},
  geometry:()=>{
-  const {nav,terrain,atlas}=hoshinoRuntime;
-  return {regional:Array.from({length:terrain.width*terrain.height},(_,i)=>terrain.cell(i%terrain.width,Math.floor(i/terrain.width)).terrain),maps:Object.entries(hoshinoRuntime.blueprint.details).flatMap(([id,m])=>[id,...m.places.filter(p=>p.interior).map(p=>'interior:'+p.id)]).map(id=>{const m=nav.mapDetail(id);return {id,w:m.w,h:m.h,terrain:m.terrain,footprints:nav.footprints(id)}}),bounds:atlas.bounds()};
+  const {nav,terrain,atlas,blueprint}=hoshinoRuntime,r=blueprint.region;
+  return {regional:Array.from({length:r.w*r.h},(_,i)=>terrain.cell(i%r.w,Math.floor(i/r.w)).terrain),maps:Object.entries(hoshinoRuntime.blueprint.details).flatMap(([id,m])=>[id,...m.places.filter(p=>p.interior).map(p=>'interior:'+p.id)]).map(id=>{const m=nav.mapDetail(id);return {id,w:m.w,h:m.h,terrain:m.terrain,footprints:nav.footprints(id)}}),bounds:atlas.bounds()};
  },
  atlasImage:()=>{const {atlas,blueprint}=hoshinoRuntime,canvas=document.createElement('canvas'),cells={};for(let i=0;i<blueprint.region.w*blueprint.region.h;i++)cells[i]=true;atlas.draw(canvas,{hoshinoAtlas:{cells}});return canvas.toDataURL()},
  viewport:()=>({w:C.width,h:C.height,tile:S,position:hoshinoRuntime.nav.position()})
@@ -117,6 +117,28 @@ try{
    row.steps.push('40000 regional cells and 136 local maps exact terrain/footprints');
    const data=await page.evaluate(()=>window.hoshinoAcceptance.atlasImage());
    await writeFile(out+'/'+device+'-atlas-full-discovery-fixture.png',Buffer.from(data.split(',')[1],'base64'));
+   const reference=await page.evaluate(async({r,actual})=>{
+    const palette={water:'#548ea9',beach:'#dac698',mountain:'#827d75',grass:'#78a568',volcanic:'#79564a',desert:'#c8a76e',forest:'#477958',rock:'#777b75',snow:'#e1eaf0',rice:'#a0b879',swamp:'#617c69',path:'#e9d0a2',bridge:'#b58d59'};
+    const c=document.createElement('canvas');c.width=r.w*3;c.height=r.h*3;const g=c.getContext('2d');
+    const paint=(x,y,k)=>{g.fillStyle=palette[k];g.fillRect(x*3,y*3,3,3)};
+    r.terrain.forEach((t,i)=>paint(i%r.w,Math.floor(i/r.w),t));
+    // Independently rasterize authored line segments; bridge art wins over paths.
+    for(const type of ['path','bridge'])for(const route of r.routes.filter(q=>q.type===type)){
+     let previous=route.points[0];paint(previous.x,previous.y,type);
+     for(const point of route.points.slice(1)){
+      let x=previous.x,y=previous.y,dx=Math.abs(point.x-x),dy=Math.abs(point.y-y),sx=x<point.x?1:-1,sy=y<point.y?1:-1,err=dx-dy;
+      while(x!==point.x||y!==point.y){const e=2*err;if(e>=-dy){err-=dy;x+=sx}if(e<=dx){err+=dx;y+=sy}paint(x,y,type);}
+      previous=point;
+     }
+    }
+    const im=new Image();im.src=actual;await im.decode();
+    const other=document.createElement('canvas');other.width=c.width;other.height=c.height;const o=other.getContext('2d');o.drawImage(im,0,0);
+    const a=g.getImageData(0,0,c.width,c.height).data,b=o.getImageData(0,0,c.width,c.height).data;
+    let mismatch=0;for(let i=0;i<a.length;i+=4)if(a[i]!==b[i]||a[i+1]!==b[i+1]||a[i+2]!==b[i+2]||a[i+3]!==b[i+3])mismatch++;
+    return {png:c.toDataURL(),mismatch};
+   },{r:{w:blueprint.region.w,h:blueprint.region.h,terrain:blueprint.region.terrain,routes:blueprint.region.routes},actual:data});
+   await writeFile(out+'/'+device+'-atlas-source-reference.png',Buffer.from(reference.png.split(',')[1],'base64'));
+   assert.equal(reference.mismatch,0,'Source-derived regional atlas raster mismatch');row.steps.push('regional source and game atlas pixel comparison');
    const links=await page.evaluate(()=>window.hoshinoAcceptance.links());
    const homeLink=links.buildings.find(l=>l.b.map===home.id),lab=links.buildings.find(l=>l.a.map===village.id&&l.name==='Research laboratory'),portal=links.portals.find(l=>l.detailId===village.id&&l.local.y===33);
    assert.ok(homeLink&&lab&&portal);
@@ -134,7 +156,7 @@ try{
    const rival=await page.evaluate(()=>window.hoshinoAcceptance.actor('Rival'));
    await walk({x:rival.x,y:rival.y+1});await face('ArrowUp');await use();await dialogue();
    await page.locator('#menuBattle').waitFor({timeout:30000});
-   for(let turn=0;turn<35&&(await state()).battle;turn++){
+   for(let turn=0,attempt=0;turn<35&&attempt<160&&(await state()).battle;turn++,attempt++){
     const root=page.locator('#menuBattle');
     const release=page.locator('#releaseChargedMove');
     if(await release.isVisible()){await release.tap();continue;}
@@ -158,6 +180,21 @@ try{
    await page.evaluate(v=>localStorage.setItem('critters-v1',JSON.stringify(v)),legacy);await page.reload({waitUntil:'domcontentloaded'});await page.locator('#continue').tap();await page.waitForFunction(()=>window.hoshinoAcceptance?.ready(),null,{timeout:30000});
    const migrated=await stored();assert.equal(migrated.hoshinoWorldVersion,1);assert.equal(migrated.money,1234);assert.equal(migrated.starter,legacy.starter);assert.ok(await page.evaluate(()=>localStorage.getItem('critters-v1-before-hoshino-migration')));
    row.steps.push('legacy migration via Continue');await shot('migrated-village');
+   // Late-game scene fixtures only: normal Continue and screenshot capture,
+   // not earned badges, solved puzzles, or completed battles.
+   const late={...migrated,badges:8,introComplete:true,hoshinoRivalCompleted:true,cut:true};
+   const places=blueprint.region.places.filter(p=>p.type==='gym'||['Mizuhama City','Yukimine City','The Paragon','Forgotten Ruins / Hidden Forest','Veil Directorate survey facility'].includes(p.name));
+   const cave=blueprint.region.places.find(p=>p.type==='cave'&&blueprint.details[p.id]);if(cave)places.push(cave);
+   for(const p of places){
+    const map=blueprint.details[p.id];if(!map)continue;
+    const door=map.interactive.find(o=>o.type==='door');assert.ok(door,p.name);
+    const pos={map:p.id,x:door.x,y:door.y};
+    await page.evaluate(v=>localStorage.setItem('critters-v1',JSON.stringify(v)),{...late,hoshinoPosition:pos});
+    await page.reload({waitUntil:'domcontentloaded'});await page.locator('#continue').tap();await page.waitForFunction(()=>window.hoshinoAcceptance?.ready(),null,{timeout:30000});
+    assert.deepEqual((await state()).pos,pos,'Fixture restore '+p.name);
+    await shot('fixture-'+p.name.toLowerCase().replace(/[^a-z0-9]+/g,'-')+'-'+p.id.slice(0,6));
+   }
+   row.steps.push('late-game visual fixtures (not gameplay completion)');
    assert.deepEqual(errors,[]);row.status='pass';
   }catch(e){row.status='fail';row.error=e.stack||e.message;await page.screenshot({path:out+'/'+device+'-failure.png'}).catch(()=>{});console.error(device,row.error);}
   finally{row.errors=errors;await context.close();}
