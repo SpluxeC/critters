@@ -5,11 +5,12 @@ import vm from 'node:vm';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const game=read('game.js'),assets=new Set(JSON.parse(read('data/map-editor-assets.js').match(/\[[\s\S]*?\];/)[0].slice(0,-1)));
 function harness(){
- const calls=[],ctx={fillRect:(...a)=>calls.push(['fill',...a]),drawImage:(...a)=>calls.push(['image',...a]),save(){},restore(){}};
- const c=vm.createContext({ctx,S:32,uploadedArt:path=>({path}),worldPhase:()=> 'Night',skyDarkness:()=>.52});
+ const calls=[],ctx={fillRect:(...a)=>calls.push(['fill',...a]),drawImage:(...a)=>calls.push(['image',...a]),save(){},restore(){},createLinearGradient(){return {addColorStop(){}}}};
+ const document={createElement(){return {getContext(){return {fillRect(){}}}}}};
+ const c=vm.createContext({ctx,document,S:32,uploadedArt:path=>({path}),worldPhase:()=> 'Night',skyDarkness:()=>.52});
  const start=game.indexOf('const HOSHINO_GROUND_ART='),end=game.indexOf('function drawHoshino(){',start);
  assert.ok(start>=0&&end>start);
- vm.runInContext(game.slice(start,end)+'\nglobalThis.api={HOSHINO_GROUND_ART,HOSHINO_GYM_STYLES,hoshinoElevationAsset,hoshinoFurnitureAsset,hoshinoGroundAsset,hoshinoVisualKind,drawHoshinoGround,drawHoshinoLight};',c);
+ vm.runInContext(game.slice(start,end)+'\nglobalThis.api={HOSHINO_GROUND_ART,HOSHINO_GYM_STYLES,hoshinoElevationAsset,hoshinoFurnitureAsset,hoshinoGroundAsset,hoshinoVisualKind,drawHoshinoGround,drawHoshinoLight,hoshinoGroundSurface,hoshinoSurfaceKey,hoshinoSurfaceOffset,drawHoshinoSurface,hoshinoGroundEdges};',c);
  return {api:c.api,calls};
 }
 test('11.17 ground art references existing manifest paths and selection is stable',()=>{
@@ -26,7 +27,7 @@ test('11.17 shoreline accent stays on water and skips authored bridge or road',(
  const nav={tile:(x,y)=>x===1?'bridge':x===-1?'grass':y===1?'road':'water'};
  api.drawHoshinoGround(nav,'water',0,0,0,0,{water:'#438db5'});
  assert.equal(calls.filter(c=>c[0]==='image').length,1);
- assert.deepEqual(calls.filter(c=>c[0]==='fill'),[['fill',0,0,32.5,32.5],['fill',0,0,2,32]]);
+ assert.deepEqual(calls.filter(c=>c[0]==='fill'),[['fill',0,0,32,32],['fill',0,0,4,32]]);
 });
 test('11.17 lighting is render-only and depth ordering is wired into Hoshino',()=>{
  const {api,calls}=harness();
@@ -55,4 +56,39 @@ test('11.17 every authored terrain and all eight Gym styles reference existing a
   if(art)assert.ok(assets.has(art),p.name);
  }
  assert.equal(api.hoshinoFurnitureAsset('Wind vane',false),null);
+});
+
+test('seamless materials share a cached surface and world-aligned texture offsets',()=>{
+ const {api,calls}=harness();
+ assert.equal(api.hoshinoGroundSurface('grass'),api.hoshinoGroundSurface('yard'));
+ assert.equal(api.hoshinoGroundSurface('road'),api.hoshinoGroundSurface('stone'));
+ assert.equal(api.hoshinoSurfaceOffset(-32),208);
+ const surface=api.hoshinoGroundSurface('road');
+ api.drawHoshinoSurface(surface,7,0,0,0);
+ assert.deepEqual(calls.map(c=>c.slice(2)),[[224,0,16,32,0,0,16,32],[0,0,16,32,16,0,16,32]]);
+});
+test('no internal material borders at grass/yard or road/stone joins',()=>{
+ const {api}=harness();
+ assert.deepEqual(Array.from(api.hoshinoGroundEdges({tile:()=> 'yard'},'grass',0,0)),[false,false,false,false]);
+ assert.deepEqual(Array.from(api.hoshinoGroundEdges({tile:()=> 'stone'},'road',0,0)),[false,false,false,false]);
+ assert.deepEqual(Array.from(api.hoshinoGroundEdges({tile:(x,y)=>x===1?'grass':'road'},'road',0,0)),[false,true,false,false]);
+});
+test('Hoshino interpolates accepted moves and snaps only when navigation changes maps or teleports',()=>{
+ const start=game.indexOf('function hoshinoMotionSample('),end=game.indexOf('function hoshinoMove(',start);
+ assert.ok(start>=0&&end>start);
+ const c=vm.createContext({});
+ vm.runInContext(game.slice(start,end)+'\nglobalThis.motion={hoshinoMotionSample,hoshinoMotionStart,hoshinoMotionReset,hoshinoVisualPosition};',c);
+ const a=c.motion,p={map:'region',x:12,y:15},q={map:'region',x:13,y:15},r={map:'region',x:14,y:15};
+ let m=a.hoshinoMotionStart(null,p,q,0,135);
+ assert.equal(a.hoshinoMotionSample(m,0).x,12);
+ assert.equal(a.hoshinoMotionSample(m,67.5).x,12.5);
+ assert.equal(a.hoshinoMotionSample(m,135).x,13);
+ assert.equal(a.hoshinoMotionSample(m,135).moving,false);
+ m=a.hoshinoMotionStart(m,q,r,135,135);
+ assert.equal(a.hoshinoMotionSample(m,202.5).x,13.5);
+ assert.equal(a.hoshinoMotionSample(m,270).distance,2);
+ assert.equal(a.hoshinoMotionSample(m,270).moving,false);
+ const runtime={motion:m},next={map:'interior:test',x:4,y:8};
+ assert.equal(a.hoshinoVisualPosition(runtime,next,280).x,4);
+ assert.equal(a.hoshinoVisualPosition(runtime,next,280).moving,false);
 });
