@@ -40,36 +40,36 @@ asset-archive/legacy-scenery/cliff-low-02.png,67d4f1df16f4abe82755ccddab8fe2c750
 asset-archive/legacy-scenery/cliff-low-03.png,4b7e8622cdb714eb920d464f5ac3991d3c9e9434,2357,no,1,inspected,archive; retain source; reference only; rounded low cliff edge; align directional corner joins,license unverified
 asset-archive/legacy-scenery/cliff-low-04.png,6acc154e9b5bfd6d2c9533638297b11e7f927949,2265,no,1,inspected,archive; retain source; reference only; low cliff corner with rightward grass rise; align directional joins,license unverified
 asset-archive/legacy-scenery/cliff-low-05.png,680f27b423258b5bdde8506603e891b8c6d1923d,2362,no,1,inspected,archive; retain source; reference only; deeper curved low cliff face; normalize ledge height and collision,license unverified
-asset-archive/legacy-scenery/cliff-low-06.png,c0fe53b5230cca6d541426544af5ba64f816afc0,2329,no,1,pending,archive; retain source,license unverified
-asset-archive/legacy-scenery/cliff-low-07.png,f2fff38336f7792b6471e6bde38abbac5697a5a5,2295,no,1,pending,archive; retain source,license unverified
-asset-archive/legacy-scenery/cliff-low-08.png,66d9281d6e44157d1ed9d87cba6a6ee281509b28,2319,no,1,pending,archive; retain source,license unverified
-asset-archive/legacy-scenery/cliff-low-09.png,235ce6c56a6dbdeeed7e54dfb5b152348e28c3a8,2217,no,1,pending,archive; retain source,license unverified
-asset-archive/legacy-scenery/cliff-low-10.png,4144fb3f0c119a128a167b3a82c9357523c9b486,2323,no,1,pending,archive; retain source,license unverified
-asset-archive/legacy-scenery/cliff-low-11.png,09c59cf9ad1ecb284ea65eeef0d61b504d043dde,2289,no,1,pending,archive; retain source,license unverified
-asset-archive/legacy-scenery/cliff-low-12.png,526e1ec561fc723e28e1e92ede5cefe0383bece2,2267,no,1,pending,archive; retain source,license unverified
-asset-archive/legacy-scenery/cliff-outward-corner.png,1c0f8b5ea35bfad5f5ee77f04fd838d350138b42,13265,no,1,pending,archive; retain source,license unverified
-asset-archive/legacy-scenery/cliff-single-column.png,a348c138fa16dd59a8572e1966ddfc7bf07646ba,3361,no,1,pending,archive; retain source,license unverified
-asset-archive/legacy-scenery/cliff-straight.png,ebe63b743f460d4203a852b43a353d3cd40fadd9,9802,no,1,pending,archive; retain source,license unverified
-asset-archive/legacy-scenery/counter-corner-left.png,15940bc1995af3a9e8dbdb33fa545678a77a7f49,9228,no,1,pending,archive; retain source,license unverified
-asset-archive/legacy-scenery/counter-corner-right.png,62f14e9d580c060cf974af9106e471149ac3b556,6835,no,1,pending,archive; retain source,license unverified
-asset-archive/legacy-scenery/counter-corner.png,a30651ea8f4149788b373c4b00887448cc0663ee,14699,no,1,pending,archive; retain source,license unverified
-asset-archive/legacy-scenery/counter-u.png,1c4e25913bb4b7fc49d23567b438537d2519f72f,26399,no,1,pending,archive; retain source,license unverified
-asset-archive/legacy-scenery/fence-corner-01.png,57ee263514976abb7bf5e3c2b1c1df67949a9456,2336,no,1,pending,archive; retain source,license unverified
-asset-archive/legacy-scenery/fence-corner-02.png,dfddd0a3bf3f1ce0260888d8c7858f0c13151341,2328,no,1,pending,archive; retain source,license unverified
-asset-archive/legacy-scenery/fence-diagonal.png,674ab8c3c23cbb3b9a496af4013f1323d167e7ec,2472,no,1,pending,archive; retain source,license unverified
-asset-archive/legacy-scenery/flower-planter-low.png,44989c6e2a64ec8e13b24ce92ca7e18339a7c722,2408,no,1,pending,archive; retain source,license unverified
-asset-archive/legacy-scenery/flower-planter-tall.png,1043b50d35cdd5c38e699ff404f96eb30baa5bc8,3529,no,1,pending,archive; retain source,license unverified
-asset-archive/legacy-scenery/flowers-mixed.png,709bd5882a7a3a6b2951b3eea3872e2390182790,2471,no,1,pending,archive; retain source,license unverified
-asset-archive/legacy-scenery/grass-tuft-small.png,e5a2fa85e5ce07135a61281062f18fc3a5e40393,2033,no,1,pending,archive; retain source,license unverified
-asset-archive/legacy-scenery/grass-tuft-sparse.png,4627bbdaac9ed991ccf9e68554fa6a0e859d8a6a,2156,no,1,pending,archive; retain source,license unverified
-asset-archive/legacy-scenery/rug-green.png,7d1f66185cb700019c33e1733a9ba4f3ef4af08f,2030,no,1,pending,archive; retain source,license unverified
-asset-archive/legacy-scenery/shrub-red-flowers.png,9644fdb22c741d458aa6255213d63a67a308d1a9,2605,no,1,pending,archive; retain source,license unverified
-asset-archive/legacy-scenery/sign-arrow.png,ecab28c2ea3a41ca55cedd1138a9b63a9657141a,2292,no,1,pending,archive; retain source,license unverified
-asset-archive/legacy-scenery/sign-board.png,5a677e0809033940ce65d878b60a68a75d091e40,2215,no,1,pending,archive; retain source,license unverified
-asset-archive/legacy-scenery/tree-autumn.png,c07432c0689994dc0e914521a519edef0fa29413,9908,no,1,pending,archive; retain source,license unverified
-asset-archive/legacy-scenery/tree-cherry-blossom.png,c2d7d01c2b79ed73d9bb64318a03891c2c4dadf0,9758,no,1,pending,archive; retain source,license unverified
-asset-archive/legacy-scenery/tree-green.png,7e1808c5a0d30b5b9079a9273cbd5804bb339506,9963,no,1,pending,archive; retain source,license unverified
-asset-archive/legacy-scenery/tree-pine.png,164c2e437ac14c143ccb3e512c96cbadd491b9fe,10675,no,1,pending,archive; retain source,license unverified
+asset-archive/legacy-scenery/cliff-low-06.png,c0fe53b5230cca6d541426544af5ba64f816afc0,2329,no,1,inspected,archive; retain source; reference only; low cliff inward notch; align grass cap and rock face,license unverified
+asset-archive/legacy-scenery/cliff-low-07.png,f2fff38336f7792b6471e6bde38abbac5697a5a5,2295,no,1,inspected,archive; retain source; reference only; low cliff rising right edge; align ledge height and directional joins,license unverified
+asset-archive/legacy-scenery/cliff-low-08.png,66d9281d6e44157d1ed9d87cba6a6ee281509b28,2319,no,1,inspected,archive; retain source; reference only; low cliff descending right edge; align directional joins,license unverified
+asset-archive/legacy-scenery/cliff-low-09.png,235ce6c56a6dbdeeed7e54dfb5b152348e28c3a8,2217,no,1,inspected,archive; retain source; reference only; low cliff inner corner with narrow face; preserve corner geometry,license unverified
+asset-archive/legacy-scenery/cliff-low-10.png,4144fb3f0c119a128a167b3a82c9357523c9b486,2323,no,1,inspected,archive; retain source; reference only; low cliff rounded outer edge; align rock base and grass cap,license unverified
+asset-archive/legacy-scenery/cliff-low-11.png,09c59cf9ad1ecb284ea65eeef0d61b504d043dde,2289,no,1,inspected,archive; retain source; reference only; low cliff rising edge; align rock and grass seams,license unverified
+asset-archive/legacy-scenery/cliff-low-12.png,526e1ec561fc723e28e1e92ede5cefe0383bece2,2267,no,1,inspected,archive; retain source; reference only; low cliff steep rising corner; align ledge height and direction,license unverified
+asset-archive/legacy-scenery/cliff-outward-corner.png,1c0f8b5ea35bfad5f5ee77f04fd838d350138b42,13265,no,1,inspected,archive; retain source; reference only; wide projecting grass-covered cliff corner; normalize modular seams,license unverified
+asset-archive/legacy-scenery/cliff-single-column.png,a348c138fa16dd59a8572e1966ddfc7bf07646ba,3361,no,1,inspected,archive; retain source; reference only; isolated grassy rock column; preserve silhouette and collision footprint,license unverified
+asset-archive/legacy-scenery/cliff-straight.png,ebe63b743f460d4203a852b43a353d3cd40fadd9,9802,no,1,inspected,archive; retain source; reference only; straight grassy cliff face; align grass repeat and rock base,license unverified
+asset-archive/legacy-scenery/counter-corner-left.png,15940bc1995af3a9e8dbdb33fa545678a77a7f49,9228,no,1,inspected,archive; retain source; reference only; gray left curved counter corner; align adjoining counter height,license unverified
+asset-archive/legacy-scenery/counter-corner-right.png,62f14e9d580c060cf974af9106e471149ac3b556,6835,no,1,inspected,archive; retain source; reference only; gray right curved counter corner; align adjoining counter height,license unverified
+asset-archive/legacy-scenery/counter-corner.png,a30651ea8f4149788b373c4b00887448cc0663ee,14699,no,1,inspected,archive; retain source; reference only; wood rounded corner and side segment; separate modules and normalize joins,license unverified
+asset-archive/legacy-scenery/counter-u.png,1c4e25913bb4b7fc49d23567b438537d2519f72f,26399,no,1,inspected,archive; retain source; reference only; wood U-shaped counter; preserve opening and align collision,license unverified
+asset-archive/legacy-scenery/fence-corner-01.png,57ee263514976abb7bf5e3c2b1c1df67949a9456,2336,no,1,inspected,archive; retain source; reference only; wood fence corner on grass; separate grass backing and align posts,license unverified
+asset-archive/legacy-scenery/fence-corner-02.png,dfddd0a3bf3f1ce0260888d8c7858f0c13151341,2328,no,1,inspected,archive; retain source; reference only; opposite wood fence corner on grass; separate backing and align posts,license unverified
+asset-archive/legacy-scenery/fence-diagonal.png,674ab8c3c23cbb3b9a496af4013f1323d167e7ec,2472,no,1,inspected,archive; retain source; reference only; diagonal wood fence on grass; align directional posts and separate backing,license unverified
+asset-archive/legacy-scenery/flower-planter-low.png,44989c6e2a64ec8e13b24ce92ca7e18339a7c722,2408,no,1,inspected,archive; retain source; reference only; low flower planter; simplify flowers and align ground anchor,license unverified
+asset-archive/legacy-scenery/flower-planter-tall.png,1043b50d35cdd5c38e699ff404f96eb30baa5bc8,3529,no,1,inspected,archive; retain source; reference only; tall rectangular flower planter; simplify foliage and align ground anchor,license unverified
+asset-archive/legacy-scenery/flowers-mixed.png,709bd5882a7a3a6b2951b3eea3872e2390182790,2471,no,1,inspected,archive; retain source; reference only; mixed flowers on grass; create transparent overlay and seamless ground variants,license unverified
+asset-archive/legacy-scenery/grass-tuft-small.png,e5a2fa85e5ce07135a61281062f18fc3a5e40393,2033,no,1,inspected,archive; retain source; reference only; small isolated grass tuft; simplify blades and align ground anchor,license unverified
+asset-archive/legacy-scenery/grass-tuft-sparse.png,4627bbdaac9ed991ccf9e68554fa6a0e859d8a6a,2156,no,1,inspected,archive; retain source; reference only; sparse grass tufts on ground; verify seamless repeat,license unverified
+asset-archive/legacy-scenery/rug-green.png,7d1f66185cb700019c33e1733a9ba4f3ef4af08f,2030,no,1,inspected,archive; retain source; reference only; green rectangular rug with gold edge; simplify border and normalize footprint,license unverified
+asset-archive/legacy-scenery/shrub-red-flowers.png,9644fdb22c741d458aa6255213d63a67a308d1a9,2605,no,1,inspected,archive; retain source; reference only; round red-flowering shrub; simplify foliage and align base,license unverified
+asset-archive/legacy-scenery/sign-arrow.png,ecab28c2ea3a41ca55cedd1138a9b63a9657141a,2292,no,1,inspected,archive; retain source; reference only; wood arrow sign on grass; separate ground backing and clarify arrow,license unverified
+asset-archive/legacy-scenery/sign-board.png,5a677e0809033940ce65d878b60a68a75d091e40,2215,no,1,inspected,archive; retain source; reference only; wood signboard on grass; separate ground backing and preserve interaction anchor,license unverified
+asset-archive/legacy-scenery/tree-autumn.png,c07432c0689994dc0e914521a519edef0fa29413,9908,no,1,inspected,archive; retain source; reference only; orange deciduous tree; preserve canopy silhouette and simplify leaf clusters,license unverified
+asset-archive/legacy-scenery/tree-cherry-blossom.png,c2d7d01c2b79ed73d9bb64318a03891c2c4dadf0,9758,no,1,inspected,archive; retain source; reference only; pink cherry blossom tree; preserve canopy silhouette and simplify petal clusters,license unverified
+asset-archive/legacy-scenery/tree-green.png,7e1808c5a0d30b5b9079a9273cbd5804bb339506,9963,no,1,inspected,archive; retain source; reference only; green deciduous tree; simplify leaf clusters and match trunk anchor,license unverified
+asset-archive/legacy-scenery/tree-pine.png,164c2e437ac14c143ccb3e512c96cbadd491b9fe,10675,no,1,inspected,archive; retain source; reference only; evergreen pine; simplify layered branches and align trunk anchor,license unverified
 assets/barn-blue.png,25c65c04bf777a949a4a52e91b8f10fd7bd271ce,18503,yes,1,inspected,retain barn silhouette and color options; simplify fine roof and timber detail; align footprint,license unverified
 assets/barn-cream.png,ac9f5c19df1e4cfa6b553e297029a283db4973d2,18992,yes,1,inspected,retain barn silhouette and color options; simplify fine roof and timber detail; align footprint,license unverified
 assets/barn-red.png,02d194cd11613a79e66bf43387d4277081ddad05,18465,yes,1,inspected,retain barn silhouette and color options; simplify fine roof and timber detail; align footprint,license unverified
@@ -78,14 +78,14 @@ assets/barrel-b.png,09e6403e867ab01ff8d07cc949c197a7ef49b1d1,7312,yes,1,inspecte
 assets/barrel.png,5a7a84b12fe539359b3b4cb2f3e0a80613fb900e,2544,yes,1,inspected,retain transparent barrel candidate; align anchor and scale,license unverified
 assets/barrier-corner.png,25b36e8383fe545fd0d010c6e7e7ed2912bdae9c,9138,yes,1,inspected,simplify glossy metal shading; retain connected barrier geometry,license unverified
 assets/barrier-straight.png,5b94e315866ed47aafe638a9955d57ab9e4804d6,8738,yes,1,inspected,simplify glossy metal shading; retain connected barrier geometry,license unverified
-assets/battle-scenes/bamboo-forest.svg,90a375b87ff8a4e7b028c2cbc7eaaf65096b450b,294330,no,1,pending,review pending,license unverified
-assets/battle-scenes/grass-gym.svg,85d9a1ba8bcec06c11b8cd225b0311ff8cc78467,281390,no,1,pending,review pending,license unverified
-assets/battle-scenes/hidden-forest.svg,37e50f00bfc8dc2e7fe6d09e6731c2f1459e5e34,260482,no,1,pending,review pending,license unverified
-assets/battle-scenes/mountain-cave.svg,d7de688a703a85e918c782e72ed10a23a10c15b0,255106,no,1,pending,review pending,license unverified
-assets/battle-scenes/mountain-foothills.svg,ae5bd7753d25357ab545ce85298dec25462a4e27,268458,no,1,pending,review pending,license unverified
-assets/battle-scenes/research-lab.svg,8ea49c5f124f115d57fcadd802467020f6742bba,212054,no,1,pending,review pending,license unverified
-assets/battle-scenes/rice-fields.svg,763257969a2ea1bb77560384ef500565965c3073,273650,no,1,pending,review pending,license unverified
-assets/battle-scenes/town-garden.svg,63abdf63e0c96bdf70275b7ad72e617f5f6ae708,312602,no,1,pending,review pending,license unverified
+assets/battle-scenes/bamboo-forest.svg,90a375b87ff8a4e7b028c2cbc7eaaf65096b450b,294330,no,1,inspected,redraw painterly bamboo clearing in limited-palette pixel art; preserve open combat foreground and layered bamboo depth,license unverified
+assets/battle-scenes/grass-gym.svg,85d9a1ba8bcec06c11b8cd225b0311ff8cc78467,281390,no,1,inspected,redraw realistic grass gym arena in pixel art; retain original leaf banners and open fighting space,license unverified
+assets/battle-scenes/hidden-forest.svg,37e50f00bfc8dc2e7fe6d09e6731c2f1459e5e34,260482,no,1,inspected,redraw painterly hidden forest in pixel art; retain dark canopy and clear combat floor,license unverified
+assets/battle-scenes/mountain-cave.svg,d7de688a703a85e918c782e72ed10a23a10c15b0,255106,no,1,inspected,redraw realistic cave and pool in pixel art; preserve rocky silhouettes and clear foreground,license unverified
+assets/battle-scenes/mountain-foothills.svg,ae5bd7753d25357ab545ce85298dec25462a4e27,268458,no,1,inspected,redraw realistic mountain foothills in pixel art; retain mountain layers and open combat ground,license unverified
+assets/battle-scenes/research-lab.svg,8ea49c5f124f115d57fcadd802467020f6742bba,212054,no,1,inspected,redraw realistic lab arena in pixel art; replace capture-ball-like floor and wall emblems with original Critters branding,license unverified
+assets/battle-scenes/rice-fields.svg,763257969a2ea1bb77560384ef500565965c3073,273650,no,1,inspected,redraw painterly rice fields in pixel art; retain paddy rows and distinct dry combat ground,license unverified
+assets/battle-scenes/town-garden.svg,63abdf63e0c96bdf70275b7ad72e617f5f6ae708,312602,no,1,inspected,redraw realistic town garden in pixel art; retain regional architecture and blossoms; review circular emblems for originality,license unverified
 assets/book-shelf.png,a1b4af5c3d132879eb486913ea318b4f13cb9683,9215,yes,1,inspected,retain shelf silhouette; simplify bottle detail and verify furniture anchor,license unverified
 assets/brick-path.png,8641b217134d63d77f197851849efc0c8f300c1e,3025,yes,1,inspected,replace framed brick repeat with seamless staggered joints,license unverified
 assets/centrifuge.png,55280c7329ad1756373c1bccf64590c47e06afb6,8896,yes,1,inspected,retain equipment motif; simplify shading and match laboratory palette; verify transparent margins and footprint,license unverified
@@ -103,16 +103,16 @@ assets/crate-tall.png,27291bf14d1c60e1e6fa2169cff319c4ed40f502,7731,yes,1,inspec
 assets/crate-wide.png,2730482038a3ad002f2aebe01d6e49c749ed37f4,9733,yes,1,inspected,retain crate shapes; remove backing margins and simplify wood texture,license unverified
 assets/crate.png,3858ff629bcb530f22f2b234f6424fe7734bc838,2600,yes,1,inspected,retain small transparent crate candidate; harmonize with larger crate family,license unverified
 assets/critter-banner.png,10843be7323a3fc45fa82cc0e494097644ab083f,3806,yes,1,inspected,retain sign motif; simplify fine details and align anchor,license unverified
-assets/critters/approved-evolutions/bloomtail-adult-back.png,75191858fc7f787ecfc5dd11c01b5fe82207bccf,14669,no,1,pending,preserve species identity; review,license unverified
-assets/critters/approved-evolutions/bloomtail-adult-front.png,133cd028057798c82852f1ff6553be25efceab1a,15895,no,1,pending,preserve species identity; review,license unverified
-assets/critters/approved-evolutions/cricket-adult-back.png,56aabfad444114c2fddfca0d6b100d22bc9be99b,8596,no,1,pending,preserve species identity; review,license unverified
-assets/critters/approved-evolutions/cricket-adult-front.png,f0a469d43decf58ef16a497607930c8840ee7246,9895,no,1,pending,preserve species identity; review,license unverified
-assets/critters/approved-evolutions/emberpuff-adult-back.png,f0926c94cea760c71eb2de2307f25dad47f6649f,11600,no,1,pending,preserve species identity; review,license unverified
-assets/critters/approved-evolutions/emberpuff-adult-front.png,e13292f6eebf5fb99ef78d6577b464c5b9048372,12241,no,1,pending,preserve species identity; review,license unverified
-assets/critters/approved-evolutions/firebat-adult-back.png,7d7600a2815f9db345722b748b59d518a97576fc,6145,no,1,pending,preserve species identity; review,license unverified
-assets/critters/approved-evolutions/firebat-adult-front.png,e0e3fffaf47256eb8866ada05fa9d673befadb21,8061,no,1,pending,preserve species identity; review,license unverified
-assets/critters/approved-evolutions/foamlark-adult-back.png,3fe652f4af116c98c0bab6bae6b045958bc4c68e,14286,no,1,pending,preserve species identity; review,license unverified
-assets/critters/approved-evolutions/foamlark-adult-front.png,6af53be4c026ad1d6fb150a9eed88c5d1243b802,14924,no,1,pending,preserve species identity; review,license unverified
+assets/critters/approved-evolutions/bloomtail-adult-back.png,75191858fc7f787ecfc5dd11c01b5fe82207bccf,14669,no,1,inspected,retain approved Bloomtail rear shell silhouette and gold branching marks; check front-back palette and ground anchor,license unverified
+assets/critters/approved-evolutions/bloomtail-adult-front.png,133cd028057798c82852f1ff6553be25efceab1a,15895,no,1,inspected,retain approved Bloomtail front purple body and green shell; preserve identity and match rear markings,license unverified
+assets/critters/approved-evolutions/cricket-adult-back.png,56aabfad444114c2fddfca0d6b100d22bc9be99b,8596,no,1,inspected,retain approved Cricket rear wing and antenna silhouette; check front-back scale and palette,license unverified
+assets/critters/approved-evolutions/cricket-adult-front.png,f0a469d43decf58ef16a497607930c8840ee7246,9895,no,1,inspected,retain approved Cricket front insect silhouette and wing palette; match rear anatomy,license unverified
+assets/critters/approved-evolutions/emberpuff-adult-back.png,f0926c94cea760c71eb2de2307f25dad47f6649f,11600,no,1,inspected,retain approved Emberpuff rear curled glowing tail and round body; match front markings,license unverified
+assets/critters/approved-evolutions/emberpuff-adult-front.png,e13292f6eebf5fb99ef78d6577b464c5b9048372,12241,no,1,inspected,retain approved Emberpuff front face and glowing curled tail; preserve identity and align battle anchor,license unverified
+assets/critters/approved-evolutions/firebat-adult-back.png,7d7600a2815f9db345722b748b59d518a97576fc,6145,no,1,inspected,retain approved Firebat rear spread wing silhouette; match front wing markings and scale,license unverified
+assets/critters/approved-evolutions/firebat-adult-front.png,e0e3fffaf47256eb8866ada05fa9d673befadb21,8061,no,1,inspected,retain approved Firebat front angular wings and red accents; check pose and rear consistency,license unverified
+assets/critters/approved-evolutions/foamlark-adult-back.png,3fe652f4af116c98c0bab6bae6b045958bc4c68e,14286,no,1,inspected,retain approved Foamlark rear cyan bell and purple tentacles; match front palette and silhouette,license unverified
+assets/critters/approved-evolutions/foamlark-adult-front.png,6af53be4c026ad1d6fb150a9eed88c5d1243b802,14924,no,1,inspected,retain approved Foamlark front cyan bell and purple tentacles; check meaningful front-back distinction,license unverified
 assets/critters/approved-evolutions/froststoat-adult-back.png,c5e2b30178db560fbbb1981f63f0198724fc3a55,8306,no,1,pending,preserve species identity; review,license unverified
 assets/critters/approved-evolutions/froststoat-adult-front.png,5bf18eaf0f39dd459565640cff0ee7ef317599f1,8291,no,1,pending,preserve species identity; review,license unverified
 assets/critters/approved-evolutions/gemhorn-back.png,f03ac5f22de9445213138a8034cedde1299cb9d6,11405,no,1,pending,preserve species identity; review,license unverified
