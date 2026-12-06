@@ -5963,8 +5963,11 @@ function drawHoshino(){
  }
  for(const q of endpoints){
   const x=q.x*S-ox,y=q.y*S-oy;if(!visible(x,y,S,S))continue;
-  box(x+5,y+2,S-10,S-4,q.kind==='building'?'#534334':'#bda467');
-  box(x+S-10,y+S/2,3,3,'#edce88');
+  const footprint=(detail?.places||[]).find(b=>q.x>=b.x&&q.x<b.x+b.w&&q.y>=b.y&&q.y<b.y+b.h);
+  depth.push({y:Math.max(q.y+1,footprint?footprint.y+footprint.h:0),draw:()=>{
+   box(x+5,y+2,S-10,S-4,q.kind==='building'?'#534334':'#bda467');
+   box(x+S-10,y+S/2,3,3,'#edce88');
+  }});
  }
  for(const o of hoshinoRuntime.population.props()){
   if(o.type==='furniture'||o.type==='hidden')continue;
