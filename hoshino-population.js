@@ -5,16 +5,18 @@ const DIR={N:[0,-1],S:[0,1],E:[1,0],W:[-1,0]};
 const FACE={N:'up',S:'down',E:'right',W:'left'};
 const hash=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0;};
 const full={badges:8,starterReceived:true,rivalBattleCompleted:true,vegetationCutter:true,waterCritter:true,saddle:true};
-function create(blueprint,nav,terrain){
+function create(blueprint,nav,terrain,legendaryVisible=()=>false){
  const maps=new Map(),objects=new Map();
+ // Reevaluate story/capture state for every actor query, including collision.
+ const visibleActors=out=>out.filter(n=>!n.legendarySpeciesId||legendaryVisible(n));
  const regionalPoint=(p,dx=0,dy=0)=>({x:p.x*25+12+dx,y:p.y*25+12+dy});
  function list(map){
-  if(maps.has(map))return maps.get(map);
+  if(maps.has(map))return visibleActors(maps.get(map));
   const raw=map==='region'?blueprint.region.npcs:nav.mapDetail(map)?.npcs;
   const out=[];maps.set(map,out);
   for(const n of raw||[]){
-   // Legendary encounters use their native scripts in phase 11.9.
-   if(n.type.startsWith('legendary'))continue;
+   // Only runtime-bound legendary markers may become visible actors.
+   if(n.type.startsWith('legendary')&&!n.legendarySpeciesId)continue;
    let home={x:n.x,y:n.y};
    if(map==='region'){
     const offset=[[4,0],[-4,0],[0,4],[0,-4],[5,3],[-5,-3],[3,-5],[-3,5]];
@@ -26,7 +28,7 @@ function create(blueprint,nav,terrain){
    const kind=n.type==='healer'?'center':n.type==='shopkeeper'?'shop':n.type==='trainer'?'routetrainer':n.type;
    out.push({...n,...home,home,patrol,kind,face:FACE[n.facing]||'down',sprite:h%4,seed:h,nextAt:0,patrolIndex:0});
   }
-  return out;
+  return visibleActors(out);
  }
  function props(map){
   if(objects.has(map))return objects.get(map);
