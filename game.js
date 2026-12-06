@@ -6180,7 +6180,7 @@ function drawHoshino(){
   const kind=typeof t==='string'?t:t.terrain,h=decoration(x,y);
   if(hoshinoTallGrassTile(t,detail,x,y)&&!endpoints.some(e=>e.x===x&&e.y===y)&&!propTiles.has(x+','+y)&&!(detail?.places||[]).some(b=>x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h)){
    const restriction=typeof t==='object'?t.restriction:detail?.restrictions?.[x+','+y],e=typeof t==='object'?t:detail?.elevation?.[x+','+y];
-   if(!restriction&&!(typeof t==='object'?t.elevationKind==='cliff':e?.kind==='cliff')&& !['wall','forest','rock','counter'].includes(typeof t==='string'?t:'')){
+   if(!restriction&&!(typeof t==='object'?t.elevationKind==='cliff':e?.kind==='cliff')&&nav.valid({map:p.map,x,y},cap)){
     const sx=x*S-ox,sy=y*S-oy;
     drawHoshinoTallGrass(x,y,sx,sy,false);
     // The foreground sits just after the player/actor depth at this tile.
