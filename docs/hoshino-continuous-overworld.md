@@ -7,13 +7,17 @@ Owner requested a single continuous outdoor world rather than section changes, a
 - Habitat classification is shared with wild encounters. Land paint on traversable outdoor tiles receives tall grass; water, caves, interiors, roads, bridges, doors, safe unpainted areas, restrictions and objects are excluded. Encounter rates, species, collision and source geography are unchanged.
 - Shared-world layout module projects all 14 portal-linked settlements to their exact regional marker centers at native tile resolution. Every local tile is addressable in world space, with viewport queries and reverse lookup. All 30 existing route links retain their original junction, requirement and direction. Tests cover every local tile in these settlements.
 
+## Continuous geometry and navigation implemented
+- All 30 connectors have deterministic, contiguous regional paths (3,318 tiles across the paths), respecting authored terrain restrictions, regional elevation steps, and progression-zone bounds. Baked data avoids runtime pathfinding.
+- Mizuhama west joins the nearest reachable Route 15 footprint outside the settlement at (1848,4035), retaining the original junction in the source. Its Route 17 pier uses a precisely scoped four-tile bridge overlay on the existing restricted water strip. Neither changes the uploaded blueprint.
+- The shared surface resolves tiles by global coordinates, applies connector requirements in addition to original regional collision, and permits only registered settlement seam edges.
+- Navigation now supports opt-in continuous movement through the shared surface. It steps across adjacent tiles rather than teleporting, disables outdoor portal transitions in that mode, and keeps existing local save coordinates. The regression tests walk all 30 complete connector paths in both directions, verify gate rejection, and check the baked geometry. Source-level test assertions passed in a JavaScript execution environment; full GitHub CI and browser/mobile verification are separate.
+ 
 ## Not yet active in production
-The existing outdoor cross-dissolve/portal runtime remains active. The layout module is a tested foundation, not a completed seamless overworld. The regional source is a coarse 200×200 planning grid and the local maps are separate detailed sketches. The old links can span hundreds of runtime tiles. Simply removing the transition would teleport the player or create disconnected roads.
+The live game still uses the existing outdoor transition mode. The new navigation option is not enabled until rendering, camera tracking and gameplay integration are ready.
 
-Next implementation gates:
-1. Derive continuous connector paths from local exits to authored regional junctions. Preserve source boundaries, elevations, all progression requirements, regional actor/prop placements and water access. Do not create unapproved shortcuts.
-2. Resolve Mizuhama's western junction inside the projected footprint and its pier exit with four water tiles between the authored endpoint and the edge. Validate all other connections, including remote gates.
-3. Integrate global navigation, viewport rendering of neighboring settlements and region together, and continuous camera movement. Only actual interiors/caves should use separate scenes. Preserve save compatibility, local encounters, doors, Gym access, atlas coordinates and trainer routines.
-4. Validate every route in both directions, all progression stages, real mobile walking/running across boundaries, and mobile performance. Verify no new impassable seams, gates bypassed, or outdoor transitions remain.
-
-The proposed world projection is a derived runtime arrangement, not a modification to the uploaded blueprint. No production corridor geometry has been invented or approved.
+Remaining acceptance gates:
+1. Render adjacent settlement and regional tiles, buildings, actors and props in a shared global viewport; preserve smooth motion, texture sampling, and depth sorting across chart boundaries.
+2. Wire the shared surface into production initialization and remove the outdoor transition/cross-dissolve path. Keep true interiors and caves separate. Handle saved regional positions now covered by a settlement chart and confirm atlas and encounter behavior.
+3. Verify regional actor/prop visibility and collision, all progression-stage access (including off-route gate bypass), save migration, trainer routines, building entries, and aquatic access. Confirm the derived route geometry visually matches the intended world.
+4. Complete regression and real browser/mobile walking and running tests across all seams. Do not call the continuous overworld released until these checks pass.
