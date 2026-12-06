@@ -5946,21 +5946,88 @@ function hoshinoGroundAsset(kind,x,y){
  const options=HOSHINO_GROUND_ART[kind];if(!options)return null;
  return 'assets/'+options[((Math.imul(x,73856093)^Math.imul(y,19349663))>>>0)%options.length]+'.png';
 }
+// World-space ground materials. A cached 240px repeating surface uses a lattice
+// deliberately independent of the 32px gameplay grid. Never stamp bordered sprites
+// on individual ground cells. The texture cache is small and independent of map size.
+const HOSHINO_SURFACE_SIZE=240;
+const HOSHINO_SURFACE_COLORS=Object.freeze({
+ grass:['#78a568','#6a975c','#8db575'],yard:['#78a568','#6a975c','#8db575'],forest:['#496e48','#3c613e','#5f8051'],
+ path:['#bdaa83','#aa9572','#d0bc96'],road:['#a9a492','#8b877b','#c6beaa'],stone:['#a9a492','#8b877b','#c6beaa'],
+ plaza:['#b9b5a4','#99968a','#d1cabb'],floor:['#aca18b','#958b78','#c4b9a1'],wood:['#ae875f','#876747','#c5a17b'],
+ bridge:['#ae875f','#876747','#c5a17b'],door:['#ae875f','#876747','#c5a17b'],
+ sand:['#d7c18c','#c4ab78','#e3d0a2'],beach:['#d7c18c','#c4ab78','#e3d0a2'],desert:['#c8a76e','#b79865','#d7b980'],
+ snow:['#dce7e6','#c2d5d6','#f1f5f3'],swamp:['#617c69','#506c59','#78937a'],rice:['#8ba76a','#729058','#b1bf84'],
+ water:['#438db5','#3d82a5','#72adc6'],mountain:['#827d75','#6f6b65','#9b9386'],rock:['#777b75','#676c67','#91958c'],
+ volcanic:['#79564a','#62463f','#967266'],cavefloor:['#827e70','#706d61','#a39b86']
+});
+const hoshinoSurfaceCache=new Map();
+function hoshinoSurfaceKey(kind){return ({yard:'grass',stone:'road',beach:'sand',bridge:'wood',door:'wood'})[kind]||kind;}
+function hoshinoGroundSurface(kind){
+ const key=hoshinoSurfaceKey(kind),colors=HOSHINO_SURFACE_COLORS[key];if(!colors)return null;
+ if(hoshinoSurfaceCache.has(key))return hoshinoSurfaceCache.get(key);
+ const size=HOSHINO_SURFACE_SIZE,c=document.createElement('canvas');c.width=c.height=size;
+ const g=c.getContext('2d');if(!g)return null;
+ g.fillStyle=colors[0];g.fillRect(0,0,size,size);
+ let seed=1729;const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+ // Draw each mark across the texture wrap as needed so the repeated surface has no borders.
+ const mark=(x,y,w,h,color)=>{g.fillStyle=color;for(const dx of [0,-size])for(const dy of [0,-size]){if(x+dx+w>0&&y+dy+h>0)g.fillRect(x+dx,y+dy,w,h);}};
+ if(['road','plaza','floor','wood'].includes(key)){
+  const wood=key==='wood',bw=wood?48:20,bh=wood?8:12;
+  // Staggered joints cross game-cell boundaries; no outline surrounds a 32px tile.
+  for(let row=0;row<size/bh;row++){
+   const offset=row%2?bw/2:0;
+   for(let x=0;x<size;x+=bw){
+    const left=(x+offset)%size,y=row*bh;
+    mark(left,y,bw,bh,colors[0]);mark(left,y,bw,1,colors[1]);mark(left,y,1,bh,colors[1]);
+    mark((left+1)%size,y+1,bw-1,1,colors[2]);
+    if(rand()>.55)mark((left+3+Math.floor(rand()*(bw-6)))%size,y+3,2,1,colors[2]);
+   }
+  }
+ }else{
+  const count=key==='water'?135:720;
+  for(let i=0;i<count;i++){
+   const x=Math.floor(rand()*size),y=Math.floor(rand()*size);
+   const w=key==='water'?4+Math.floor(rand()*10):1+Math.floor(rand()*3);
+   const h=key==='water'?1:1+Math.floor(rand()*2);
+   g.globalAlpha=key==='water'?.23:.26+rand()*.22;
+   mark(x,y,w,h,colors[i%2+1]);
+  }
+  g.globalAlpha=1;
+ }
+ hoshinoSurfaceCache.set(key,c);return c;
+}
+function hoshinoSurfaceOffset(x){return ((x%HOSHINO_SURFACE_SIZE)+HOSHINO_SURFACE_SIZE)%HOSHINO_SURFACE_SIZE;}
+function drawHoshinoSurface(surface,x,y,sx,sy){
+ // Use world coordinates for source sampling, including cells straddling a wrap.
+ const a=hoshinoSurfaceOffset(x*S),b=hoshinoSurfaceOffset(y*S),w=Math.min(S,HOSHINO_SURFACE_SIZE-a),h=Math.min(S,HOSHINO_SURFACE_SIZE-b);
+ for(const [u,sw,dx] of [[a,w,0],[0,S-w,w]])for(const [v,sh,dy] of [[b,h,0],[0,S-h,h]])if(sw&&sh)ctx.drawImage(surface,u,v,sw,sh,sx+dx,sy+dy,sw,sh);
+}
+function hoshinoGroundEdges(nav,kind,x,y){
+ const key=hoshinoSurfaceKey(kind);
+ return [[0,-1],[1,0],[0,1],[-1,0]].map(([dx,dy])=>{
+  const adjacent=hoshinoVisualKind(nav.tile(x+dx,y+dy));
+  return !!adjacent&&hoshinoSurfaceKey(adjacent)!==key&&!(kind==='water'&&['bridge','road','path'].includes(adjacent));
+ });
+}
 function drawHoshinoGround(nav,kind,x,y,sx,sy,colors,gymName=''){
- ctx.fillStyle=colors[kind]||'#87977b';ctx.fillRect(sx,sy,S+.5,S+.5);
- const gym=HOSHINO_GYM_STYLES[gymName];
- const asset=gym&&kind==='floor'?'assets2/grass-gym/'+gym[3]+'.png':hoshinoGroundAsset(kind,x,y),im=asset&&uploadedArt(asset);
- // Ground tiles are opaque artwork, not trimmed scenery sprites.
- if(im){ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(im,sx,sy,S+.5,S+.5);ctx.restore();if(HOSHINO_TINT[kind]){ctx.fillStyle=HOSHINO_TINT[kind];ctx.fillRect(sx,sy,S+.5,S+.5);}}
- if(gym&&kind==='wall'){ctx.fillStyle=gym[0];ctx.fillRect(sx,sy,S+.5,S*.16);ctx.fillStyle=gym[2];ctx.fillRect(sx,sy+S*.16,S+.5,2);}
- // Shore accents are on water only and never cross an authored road or bridge.
- if(kind==='water'){
-  ctx.fillStyle='rgba(213,235,224,.38)';
-  for(const [dx,dy] of [[0,-1],[1,0],[0,1],[-1,0]]){
-   const adjacent=hoshinoVisualKind(nav.tile(x+dx,y+dy));
-   if(!adjacent||['water','bridge','road','path'].includes(adjacent))continue;
-   if(dx)ctx.fillRect(sx+(dx>0?S-2:0),sy,2,S);
-   else ctx.fillRect(sx,sy+(dy>0?S-2:0),S,2);
+ const gym=HOSHINO_GYM_STYLES[gymName],surface=hoshinoGroundSurface(kind);
+ ctx.fillStyle=HOSHINO_SURFACE_COLORS[hoshinoSurfaceKey(kind)]?.[0]||colors[kind]||'#87977b';ctx.fillRect(sx,sy,S,S);
+ if(surface)drawHoshinoSurface(surface,x,y,sx,sy);
+ else{
+  const asset=hoshinoGroundAsset(kind,x,y),im=asset&&uploadedArt(asset);
+  if(im)ctx.drawImage(im,sx,sy,S,S);
+ }
+ if(gym&&kind==='floor'){ctx.fillStyle=gym[0]+'18';ctx.fillRect(sx,sy,S,S);}
+ if(gym&&kind==='wall'){ctx.fillStyle=gym[0];ctx.fillRect(sx,sy,S,S*.16);ctx.fillStyle=gym[2];ctx.fillRect(sx,sy+S*.16,S,2);}
+ // Edges only at changes of material, never at shared grass/yard or road/stone edges.
+ if(['water','path','road','stone','plaza'].includes(kind)){
+  const edges=hoshinoGroundEdges(nav,kind,x,y),water=kind==='water';
+  for(let i=0;i<4;i++)if(edges[i]){
+   const [x0,y0,x1,y1]=[[sx,sy,sx,sy+4],[sx+S,sy,sx+S-4,sy],[sx,sy+S,sx,sy+S-4],[sx,sy,sx+4,sy]][i];
+   const gradient=ctx.createLinearGradient(x0,y0,x1,y1);
+   gradient.addColorStop(0,water?'rgba(213,235,224,.42)':'rgba(76,66,46,.20)');gradient.addColorStop(1,'rgba(0,0,0,0)');
+   ctx.fillStyle=gradient;
+   if(i===0||i===2)ctx.fillRect(sx,i===0?sy:sy+S-4,S,4);else ctx.fillRect(i===1?sx+S-4:sx,sy,4,S);
   }
  }
 }
@@ -5980,7 +6047,7 @@ function drawHoshino(){
  // Snap the camera only to physical canvas pixels, never to game tiles.
  const ox=Math.round((v.x*S+S/2-vw/2)*zoom)/zoom,oy=Math.round((v.y*S+S/2-vh/2)*zoom)/zoom;
  const colors={grass:'#78a568',forest:'#375d43',water:'#438db5',beach:'#d7c18c',mountain:'#827d75',rock:'#777b75',volcanic:'#79564a',desert:'#c8a76e',snow:'#e1eaf0',rice:'#8ba76a',swamp:'#617c69',path:'#bdab83',bridge:'#a88b61',wall:'#555b59',cavewall:'#474b50',floor:'#89857a',stone:'#96978c',wood:'#ae875f',road:'#c7b69a',yard:'#85a96b',plaza:'#c4c4af',sand:'#d7c18c',cavefloor:'#827e70',counter:'#795d43',door:'#b69565'};
- ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#263d3c';ctx.fillRect(0,0,C.width,C.height);ctx.setTransform(zoom,0,0,zoom,0,0);
+ ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#263d3c';ctx.fillRect(0,0,C.width,C.height);ctx.setTransform(zoom,0,0,zoom,0,0);ctx.imageSmoothingEnabled=false;
  for(let y=Math.floor(oy/S);y<Math.ceil((oy+vh)/S);y++)for(let x=Math.floor(ox/S);x<Math.ceil((ox+vw)/S);x++){
   const t=nav.tile(x,y);if(!t)continue;const kind=typeof t==='string'?t:t.overlay||t.terrain;
   drawHoshinoGround(nav,kind,x,y,x*S-ox,y*S-oy,colors,gymName);
