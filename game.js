@@ -10525,13 +10525,16 @@ function atlasDraw(canvas){
 }
 function atlasMount(previous){
  const scroll=$('regionMapScroll'),board=$('regionMapBoard'),canvas=$('regionAtlasCanvas');if(!scroll||!board||!canvas)return;
- const b=atlasBounds(),player=atlasPlayerPoint();
+ const b=atlasBounds(),player=atlasPlayerPoint(),native=hoshinoActive();
  atlasDraw(canvas);
- function size(){const scale=ATLAS_SCALES[atlasZoom];board.style.width=b.w*scale+'px';board.style.height=b.h*scale+'px';const label=$('atlasScale');if(label)label.textContent=scale+(hoshinoActive()?' px / map cell':' px / tile');const minus=$('atlasZoomOut'),plus=$('atlasZoomIn');if(minus)minus.disabled=atlasZoom===0;if(plus)plus.disabled=atlasZoom===ATLAS_SCALES.length-1}
+ const fitScale=()=>Math.max(.5,Math.min(scroll.clientWidth/b.w,scroll.clientHeight/b.h));
+ const scales=()=>native?[fitScale(),2,3,5,8]:ATLAS_SCALES;
+ function size(){const levels=scales(),scale=levels[atlasZoom];board.style.width=b.w*scale+'px';board.style.height=b.h*scale+'px';const label=$('atlasScale');if(label)label.textContent=native&&atlasZoom===0?'Overview':scale+' px / '+(native?'map cell':'tile');const minus=$('atlasZoomOut'),plus=$('atlasZoomIn');if(minus)minus.disabled=atlasZoom===0;if(plus)plus.disabled=atlasZoom===levels.length-1}
  function center(p){if(!p)return;scroll.scrollLeft=board.offsetWidth*p.x/100-scroll.clientWidth/2;scroll.scrollTop=board.offsetHeight*p.y/100-scroll.clientHeight/2}
- function zoom(delta){const p={x:100*(scroll.scrollLeft+scroll.clientWidth/2)/board.offsetWidth,y:100*(scroll.scrollTop+scroll.clientHeight/2)/board.offsetHeight};atlasZoom=Math.max(0,Math.min(ATLAS_SCALES.length-1,atlasZoom+delta));size();center(p)}
- size();if(previous){scroll.scrollLeft=previous.x;scroll.scrollTop=previous.y}else center(player);
- $('atlasZoomOut').onclick=()=>zoom(-1);$('atlasZoomIn').onclick=()=>zoom(1);$('atlasLocate').onclick=()=>center(player);
+ function zoom(delta){const p={x:100*(scroll.scrollLeft+scroll.clientWidth/2)/board.offsetWidth,y:100*(scroll.scrollTop+scroll.clientHeight/2)/board.offsetHeight};atlasZoom=Math.max(0,Math.min(scales().length-1,atlasZoom+delta));size();center(p)}
+ size();if(previous){scroll.scrollLeft=previous.x;scroll.scrollTop=previous.y}else if(!native||atlasZoom!==0)center(player);
+ $('atlasZoomOut').onclick=()=>zoom(-1);$('atlasZoomIn').onclick=()=>zoom(1);$('atlasLocate').onclick=()=>{if(native&&atlasZoom===0){atlasZoom=2;size();}center(player);};
+ if($('atlasOverview'))$('atlasOverview').onclick=()=>{atlasZoom=0;size();scroll.scrollLeft=0;scroll.scrollTop=0;};
 }
 function hoshinoFastTravelTarget(id){
  if(!hoshinoActive()||battle||screen!=='game'||worldTransitionBusy||doorTransition||trainerApproachLocked()||hoshinoRuntime.approach||narratorBlocking())return null;
@@ -10551,18 +10554,19 @@ function fastTravelHoshino(id){
 }
 function indexHoshinoRegionMap(){
  const {atlas}=hoshinoRuntime;atlas.record(s);
- const places=atlas.seenPlaces(s),routes=atlas.seenRoutes(s),maps=atlas.seenMaps(s),player=atlas.point(s),bounds=atlas.bounds();
- const selected=places.find(p=>p.id===mapTravelSelection)||routes.find(p=>p.id===mapTravelSelection);
+ const places=atlas.seenPlaces(s),overview=atlas.overviewPlaces(),routes=atlas.seenRoutes(s),maps=atlas.seenMaps(s),player=atlas.point(s),bounds=atlas.bounds();
+ const discovered=new Set(places.map(p=>p.id));
+ const selected=overview.find(p=>p.id===mapTravelSelection)||routes.find(p=>p.id===mapTravelSelection);
  const name=p=>atlas.isHome(p.id)&&s.homestead?.owned?'Personal Home':p.name;
  const unlocked=p=>!!atlas.destination(s,p.id);
- const label=p=>unlocked(p)?'Fast Travel unlocked':atlas.hasCenter(p.id)?'Speak to the Critter Center attendant to unlock Fast Travel':atlas.isHome(p.id)?'Purchase the Personal Home to unlock Fast Travel':'Discovered location';
- const pin=p=>'<button type="button" class="regionMapPin discovered '+(unlocked(p)?'unlocked ':'')+(p.id===mapTravelSelection?'picked':'')+'" data-map-place="'+escapeHtml(p.id)+'" aria-pressed="'+(p.id===mapTravelSelection)+'" aria-label="'+escapeHtml(name(p))+'" style="left:'+100*(p.x+.5)/bounds.w+'%;top:'+100*(p.y+.5)/bounds.h+'%"><span class="regionMapPinSymbol">'+(unlocked(p)?'✚':p.type==='gym'?'▲':'◆')+'</span><span class="regionMapPinName">'+escapeHtml(name(p))+'</span></button>';
+ const label=p=>unlocked(p)?'Fast Travel unlocked':!discovered.has(p.id)&&!routes.some(r=>r.id===p.id)?'Not yet visited':atlas.hasCenter(p.id)?'Speak to the Critter Center attendant to unlock Fast Travel':atlas.isHome(p.id)?'Purchase the Personal Home to unlock Fast Travel':'Discovered location';
+ const pin=p=>'<button type="button" class="regionMapPin '+(discovered.has(p.id)?'discovered ':'fogged ') +(unlocked(p)?'unlocked ':'')+(p.id===mapTravelSelection?'picked':'')+'" data-map-place="'+escapeHtml(p.id)+'" aria-pressed="'+(p.id===mapTravelSelection)+'" aria-label="'+escapeHtml(name(p))+'" title="'+escapeHtml(name(p))+'" style="left:'+100*(p.x+.5)/bounds.w+'%;top:'+100*(p.y+.5)/bounds.h+'%"><span class="regionMapPinSymbol">'+(unlocked(p)?'✚':p.type==='gym'?'▲':'◆')+'</span><span class="regionMapPinName">'+escapeHtml(name(p))+'</span></button>';
  const list=(p,sub)=>'<button type="button" class="btn regionMapLocation" data-map-place="'+escapeHtml(p.id)+'" aria-pressed="'+(p.id===mapTravelSelection)+'"><strong>'+escapeHtml(name(p))+'</strong><small>'+escapeHtml(sub)+'</small></button>';
  const travel=selected&&mapCanFastTravel(selected.id);
  return '<div class="regionMapIntro"><strong>HOSHINO REGION</strong><span>Explore the authored region · Visit attendants to unlock fast travel</span></div>'
- +'<div class="atlasControls"><button type="button" class="btn" id="atlasZoomOut" aria-label="Zoom out">−</button><span id="atlasScale"></span><button type="button" class="btn" id="atlasZoomIn" aria-label="Zoom in">+</button><button type="button" class="btn" id="atlasLocate">Locate me</button></div>'
- +'<div class="regionMapScroll" id="regionMapScroll"><div class="regionMapBoard expandedRegionMap liveRegionAtlas" id="regionMapBoard" style="width:'+bounds.w*ATLAS_SCALES[atlasZoom]+'px;height:'+bounds.h*ATLAS_SCALES[atlasZoom]+'px" role="group" aria-label="Authored Hoshino regional atlas"><canvas class="regionMapArt" id="regionAtlasCanvas" aria-label="Explored Hoshino terrain"></canvas>'+places.map(pin).join('')+(player?'<span class="atlasPlayer" role="img" aria-label="Your current position" style="left:'+player.x+'%;top:'+player.y+'%"></span>':'')+'</div></div>'
- +'<div class="regionMapLegend"><span>◆ Location</span><span>▲ Gym</span><span>✚ Fast travel</span><span>● You</span></div><p class="muted atlasHint">Drag to explore. Unexplored terrain is hidden. Each map cell represents 25 × 25 regional tiles.</p>'
+ +'<div class="atlasControls"><button type="button" class="btn" id="atlasOverview">Overview</button><button type="button" class="btn" id="atlasZoomOut" aria-label="Zoom out">−</button><span id="atlasScale"></span><button type="button" class="btn" id="atlasZoomIn" aria-label="Zoom in">+</button><button type="button" class="btn" id="atlasLocate">Locate me</button></div>'
+ +'<div class="regionMapScroll hoshinoAtlasScroll" id="regionMapScroll"><div class="regionMapBoard expandedRegionMap liveRegionAtlas" id="regionMapBoard" style="width:'+bounds.w*2+'px;height:'+bounds.h*2+'px" role="group" aria-label="Authored Hoshino regional atlas"><canvas class="regionMapArt" id="regionAtlasCanvas" aria-label="Hoshino regional terrain"></canvas>'+overview.filter(p=>discovered.has(p.id)||['village','town','city','gym','league'].includes(p.type)).map(pin).join('')+(player?'<span class="atlasPlayer" role="img" aria-label="Your current position" style="left:'+player.x+'%;top:'+player.y+'%"></span>':'')+'</div></div>'
+ +'<div class="regionMapLegend"><span>◆ Location</span><span>▲ Gym</span><span>✚ Fast travel</span><span>● You</span></div><p class="muted atlasHint">Drag in either direction or zoom in. Unvisited terrain is dimmed; fast travel still requires discovery.</p>'
  +(selected?'<div class="regionMapTravel" role="status"><strong>'+escapeHtml(name(selected))+'</strong><p>'+escapeHtml(travel?'Confirm travel to this destination?':unlocked(selected)?'Fast Travel is unavailable here or you are already at the destination.':label(selected))+'</p>'+(travel?'<button type="button" class="btn primary" id="regionMapConfirm">Confirm Fast Travel</button>':'')+'<button type="button" class="btn" id="regionMapCancel">Cancel</button></div>':'')
  +'<div class="watchSectionTitle">Discovered locations</div><div class="regionMapLocationList">'+places.map(p=>list(p,label(p))).join('')+routes.map(p=>list(p,'Explored route')).join('')+maps.map(p=>'<div class="regionMapLocation"><strong>'+escapeHtml(p.name)+'</strong><small>'+escapeHtml(p.parent)+'</small></div>').join('')+'</div>';
 }
@@ -10627,7 +10631,7 @@ let critterBookType='All',critterBookArea='all',critterBookPage=0,critterBookSel
 function index(){if(trainerApproachLocked())return;
  if(screen!=='game'||modal||battle||narratorBlocking())return;
  routeEvolutionNotices();
- indexTab='clock';indexMainSection='clock';mapTravelSelection=null;atlasZoom=1;settingsSavedMessage=false;playerIndexSection='bag';fieldBagItem=null;fieldBagTarget=null;fieldBagResult='';indexSelection=0;renderIndex();
+ indexTab='clock';indexMainSection='clock';mapTravelSelection=null;atlasZoom=hoshinoActive()?0:1;settingsSavedMessage=false;playerIndexSection='bag';fieldBagItem=null;fieldBagTarget=null;fieldBagResult='';indexSelection=0;renderIndex();
 }
 function indexSlotContent(i){
  if(i<8){
