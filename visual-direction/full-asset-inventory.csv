@@ -1948,38 +1948,38 @@ cave-crystal-03.png,103a1692e03f5e84d8c813239f7fde782159d4e6,2499,no,1,inspected
 cave-crystal.png,3ea94acec4beeff179cdb0d42d6905343f1edd2b,2387,no,1,inspected,retain broad blue crystal cluster on cave floor; separate background and simplify highlights,license unverified
 cave-floor-01.png,4f4649f5ed62679c5a6c7e48c6825581065575ae,2393,no,1,inspected,retain dark pebbled cave floor; verify seamless horizontal and vertical repeat and avoid perimeter outlines,license unverified
 cave-floor-02.png,2974d2360ac7a60bc7a2d10ca69088f95e9fbda9,2471,no,1,inspected,retain larger scattered stone cave floor variant; verify seamless repeat and harmonize floor palette,license unverified
-cave-pool.png,0d1282e8f885bdf4c1476fed3e44215bdb1b2fa1,2525,no,1,pending,review pending,license unverified
-cave-wall-01.png,c53a6f4e238d7829dac425439f7f2339bd2fa481,2223,no,1,pending,review pending,license unverified
-cave-wall-02.png,8d63aad0f6cb932fcb63235e17691c5da148d3ae,2434,no,1,pending,review pending,license unverified
-cave-wall-03.png,51bbeab06e441a0cc021d4a938ebb167ad4e5dff,2434,no,1,pending,review pending,license unverified
-cave-wall-04.png,b32736c32e76fa5770e635265d791d0339907a03,2450,no,1,pending,review pending,license unverified
-cave-wall-05.png,f128fe3ecde6aaa847b9567f37fd1c3fabbdee44,2429,no,1,pending,review pending,license unverified
-cave-wall-06.png,a35197e8580acb642d7174bf574d6b25acdcd8a7,2476,no,1,pending,review pending,license unverified
-cave-wall-07.png,5702c306156c06dedc2e6aa73f5644b12ba15dda,2444,no,1,pending,review pending,license unverified
-cave-wall-08.png,22e8c8895c05e7e8186d05476d2b11f96a77ea9f,2331,no,1,pending,review pending,license unverified
-column-01.png,593e04f6e12c281219202ac4ad257a34d7022849,2310,no,1,pending,review pending,license unverified
-column-02.png,8211fa701a3dbb3645d4ddfab9601b42830f9100,2476,no,1,pending,review pending,license unverified
-column-broken.png,cd776037a05928d73546322e3309a3a7d6c2eca4,2447,no,1,pending,review pending,license unverified
-column-fallen.png,d104dab98a70f9772b2f512de99cfe18565000ca,2560,no,1,pending,review pending,license unverified
-crate-closed.png,e55b351a61d5b27c8000919b926f2557c4bf3a1f,2534,no,1,pending,review pending,license unverified
-crate-metal.png,4efc4fa53d3f6d249255859ca06a20d4c6328e34,2512,no,1,pending,review pending,license unverified
-crate-open.png,cedc468f9f9ac183695764069b7fc4bd1d004b7a,2309,no,1,pending,review pending,license unverified
-crate-stack.png,5fdb31582977f1c7cd26209fcc06800f682e5afe,2474,no,1,pending,review pending,license unverified
-dock-01.png,e3a9005c98fcb5706ad0a2724f19866ccb7baa79,1828,no,1,pending,review pending,license unverified
-dock-02.png,9540f0e4f8705ecffab2ceecf9e7876d49eba9e5,2446,no,1,pending,review pending,license unverified
-dock-03.png,170b14af8121ac36c7a277ed6ca79a7c970907e1,2456,no,1,pending,review pending,license unverified
-dock-ladder.png,dddc0c387acaad94758aefe5afd4cec8c563835f,2571,no,1,pending,review pending,license unverified
-dock-posts.png,b1b3d386063e31b90a83699729e861386292171b,2387,no,1,pending,review pending,license unverified
-dock-support.png,bca78e1da0ba6cd9892cacf7c76c6a9c6cac4b6d,2497,no,1,pending,review pending,license unverified
-drying-rack.png,84b5a07b01ead30235a87947e9fdc172e6c644bd,2511,no,1,pending,review pending,license unverified
-farm-cabbage.png,f34280ff466e23b1353f75e9a7b86c6c8a438d2c,2663,no,1,pending,review pending,license unverified
-farm-carrots.png,fbdd73e990b91075ac7bb59482f76bc07badc70f,2583,no,1,pending,review pending,license unverified
-farm-leaves.png,33e4f9153248d50b9cee35acb03ae887b3565796,2636,no,1,pending,review pending,license unverified
-farm-seeds.png,c4e80c7cf9c9f8a7e0bcffbf593a251cb8bd46fd,2457,no,1,pending,review pending,license unverified
-farm-soil.png,06352e83e3ef1907b7562354a1809bc0777a8ae8,2222,no,1,pending,review pending,license unverified
-farm-sprouts-01.png,71fd3a27fd5a9b91ee823870fc6ca5211cb659cb,2408,no,1,pending,review pending,license unverified
-farm-sprouts-02.png,13bcc2640e32c996d08b48267948817a89a2bdac,2566,no,1,pending,review pending,license unverified
-farm-trellis.png,98a349891c46a39b8a5a133b361d0815900a1d3f,2708,no,1,pending,review pending,license unverified
-farm-turnips.png,53fd2a0bae5134d3b0d915b2748c79de18b80df7,2651,no,1,pending,review pending,license unverified
-fence-01.png,cdc8b353dbc94c6d43938086cc9a043b98f75b0e,2313,no,1,pending,review pending,license unverified
-fence-02.png,46e17b0e422dab3fbcb3ef62c85f68ff2b6bf847,2323,no,1,pending,review pending,license unverified
+cave-pool.png,0d1282e8f885bdf4c1476fed3e44215bdb1b2fa1,2525,no,1,inspected,retain small blue cave pool with irregular stone rim; separate surrounding ground and verify shoreline transitions,license unverified
+cave-wall-01.png,c53a6f4e238d7829dac425439f7f2339bd2fa481,2223,no,1,inspected,retain upper cave wall with hanging rock formations; align dark ceiling and floor boundary,license unverified
+cave-wall-02.png,8d63aad0f6cb932fcb63235e17691c5da148d3ae,2434,no,1,inspected,retain straight tall cave rock face; align repeating rock columns and floor boundary,license unverified
+cave-wall-03.png,51bbeab06e441a0cc021d4a938ebb167ad4e5dff,2434,no,1,inspected,retain irregular cave face with central notch; align adjoining rock edges,license unverified
+cave-wall-04.png,b32736c32e76fa5770e635265d791d0339907a03,2450,no,1,inspected,retain diagonal cave wall rising toward right; preserve directional transition and align ceiling,license unverified
+cave-wall-05.png,f128fe3ecde6aaa847b9567f37fd1c3fabbdee44,2429,no,1,inspected,retain shallow diagonal cave wall; match rock palette and adjoining floor,license unverified
+cave-wall-06.png,a35197e8580acb642d7174bf574d6b25acdcd8a7,2476,no,1,inspected,retain inward V-shaped cave wall corner; align both directional edges and rock height,license unverified
+cave-wall-07.png,5702c306156c06dedc2e6aa73f5644b12ba15dda,2444,no,1,inspected,retain projecting cave wall corner; align both directional edges and floor,license unverified
+cave-wall-08.png,22e8c8895c05e7e8186d05476d2b11f96a77ea9f,2331,no,1,inspected,retain isolated stalagmite on cave floor; separate ground backing and define collision footprint,license unverified
+column-01.png,593e04f6e12c281219202ac4ad257a34d7022849,2310,no,1,inspected,retain tall fluted stone column; separate grass backing and align base anchor,license unverified
+column-02.png,8211fa701a3dbb3645d4ddfab9601b42830f9100,2476,no,1,inspected,retain shorter fluted column; preserve height distinction and separate grass backing,license unverified
+column-broken.png,cd776037a05928d73546322e3309a3a7d6c2eca4,2447,no,1,inspected,retain broken low column stump; separate grass backing and align base footprint,license unverified
+column-fallen.png,d104dab98a70f9772b2f512de99cfe18565000ca,2560,no,1,inspected,retain fallen column and scattered fragment; separate grass backing and preserve horizontal collision footprint,license unverified
+crate-closed.png,e55b351a61d5b27c8000919b926f2557c4bf3a1f,2534,no,1,inspected,retain closed wooden crate with slatted lid; separate grass backing and align ground anchor,license unverified
+crate-metal.png,4efc4fa53d3f6d249255859ca06a20d4c6328e34,2512,no,1,inspected,retain reinforced wooden crate with metal-colored bands; separate grass backing and distinguish hardware,license unverified
+crate-open.png,cedc468f9f9ac183695764069b7fc4bd1d004b7a,2309,no,1,inspected,retain open wooden crate with dark interior; separate grass backing and align with closed variant,license unverified
+crate-stack.png,5fdb31582977f1c7cd26209fcc06800f682e5afe,2474,no,1,inspected,retain stacked wooden crates; separate grass backing and preserve stacked silhouette,license unverified
+dock-01.png,e3a9005c98fcb5706ad0a2724f19866ccb7baa79,1828,no,1,inspected,retain horizontal wooden dock planks; verify seamless plank repeat and align deck edges,license unverified
+dock-02.png,9540f0e4f8705ecffab2ceecf9e7876d49eba9e5,2446,no,1,inspected,retain dock end with posts over blue water; separate water layer and align deck and post anchors,license unverified
+dock-03.png,170b14af8121ac36c7a277ed6ca79a7c970907e1,2456,no,1,inspected,retain narrow dock walkway with rails; align repeating plank and rail joins and separate water backing,license unverified
+dock-ladder.png,dddc0c387acaad94758aefe5afd4cec8c563835f,2571,no,1,inspected,retain wooden dock ladder; separate water backing and verify climb interaction anchor,license unverified
+dock-posts.png,b1b3d386063e31b90a83699729e861386292171b,2387,no,1,inspected,retain paired dock posts; separate water backing and align post positions with dock modules,license unverified
+dock-support.png,bca78e1da0ba6cd9892cacf7c76c6a9c6cac4b6d,2497,no,1,inspected,retain cross-braced dock support; separate water backing and align deck attachment,license unverified
+drying-rack.png,84b5a07b01ead30235a87947e9fdc172e6c644bd,2511,no,1,inspected,retain wooden drying rack with hanging produce; separate grass backing and simplify hanging silhouettes,license unverified
+farm-cabbage.png,f34280ff466e23b1353f75e9a7b86c6c8a438d2c,2663,no,1,inspected,retain cabbage crop clusters; align planting grid and separate crop overlay from soil,license unverified
+farm-carrots.png,fbdd73e990b91075ac7bb59482f76bc07badc70f,2583,no,1,inspected,retain carrot crop rows with orange roots; align planting grid and separate crop overlay from soil,license unverified
+farm-leaves.png,33e4f9153248d50b9cee35acb03ae887b3565796,2636,no,1,inspected,retain leafy crop rows; align planting grid and preserve growth-stage distinction,license unverified
+farm-seeds.png,c4e80c7cf9c9f8a7e0bcffbf593a251cb8bd46fd,2457,no,1,inspected,retain seeded soil with evenly spaced marks; verify seamless field joins and planting grid,license unverified
+farm-soil.png,06352e83e3ef1907b7562354a1809bc0777a8ae8,2222,no,1,inspected,retain bare cultivated soil with horizontal furrows; align furrows across repeating tiles,license unverified
+farm-sprouts-01.png,71fd3a27fd5a9b91ee823870fc6ca5211cb659cb,2408,no,1,inspected,retain early sparse sprouts in furrows; align planting positions with seeds and mature crops,license unverified
+farm-sprouts-02.png,13bcc2640e32c996d08b48267948817a89a2bdac,2566,no,1,inspected,retain denser green sprouts; match planting grid and preserve growth-stage progression,license unverified
+farm-trellis.png,98a349891c46a39b8a5a133b361d0815900a1d3f,2708,no,1,inspected,retain wooden trellis with climbing foliage; separate grass backing and define support footprint,license unverified
+farm-turnips.png,53fd2a0bae5134d3b0d915b2748c79de18b80df7,2651,no,1,inspected,retain turnip crop rows with pale roots; align planting grid and separate crop overlay from soil,license unverified
+fence-01.png,cdc8b353dbc94c6d43938086cc9a043b98f75b0e,2313,no,1,inspected,retain straight wooden fence with two posts; separate grass backing and align modular rail height,license unverified
+fence-02.png,46e17b0e422dab3fbcb3ef62c85f68ff2b6bf847,2323,no,1,inspected,retain straight wooden fence variant; compare near duplicate with fence-01 and align rail and post joins,license unverified
