@@ -33,7 +33,7 @@ test('11.17 lighting is render-only and depth ordering is wired into Hoshino',()
  const {api,calls}=harness();
  api.drawHoshinoLight(false,100,200);assert.deepEqual(calls,[['fill',0,0,100,200]]);
  const body=game.slice(game.indexOf('function drawHoshino(){'),game.indexOf('\nfunction draw(){',game.indexOf('function drawHoshino(){')));
- assert.match(body,/depth\.sort\(/);assert.match(body,/drawHoshinoLight\(/);assert.match(body,/drawHoshinoGround\(/);
+ assert.match(body,/depth\.sort\(/);assert.match(body,/drawHoshinoLight\(/);assert.match(body,/drawHoshinoGroundLayer\(/);
 });
 
 test('11.17 every authored terrain and all eight Gym styles reference existing artwork',()=>{
