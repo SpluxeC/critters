@@ -73,9 +73,9 @@ asset-archive/legacy-scenery/tree-pine.png,164c2e437ac14c143ccb3e512c96cbadd491b
 assets/barn-blue.png,25c65c04bf777a949a4a52e91b8f10fd7bd271ce,18503,yes,1,inspected,retain barn silhouette and color options; simplify fine roof and timber detail; align footprint,license unverified
 assets/barn-cream.png,ac9f5c19df1e4cfa6b553e297029a283db4973d2,18992,yes,1,inspected,retain barn silhouette and color options; simplify fine roof and timber detail; align footprint,license unverified
 assets/barn-red.png,02d194cd11613a79e66bf43387d4277081ddad05,18465,yes,1,inspected,retain barn silhouette and color options; simplify fine roof and timber detail; align footprint,license unverified
-assets/barrel-a.png,5c5a4cab0fb21e973c465d51aad3fbf202d128ac,7117,yes,1,pending,review pending,license unverified
-assets/barrel-b.png,09e6403e867ab01ff8d07cc949c197a7ef49b1d1,7312,yes,1,pending,review pending,license unverified
-assets/barrel.png,5a7a84b12fe539359b3b4cb2f3e0a80613fb900e,2544,yes,1,pending,review pending,license unverified
+assets/barrel-a.png,5c5a4cab0fb21e973c465d51aad3fbf202d128ac,7117,yes,1,inspected,retain barrel motif; remove backing margins and harmonize shading,license unverified
+assets/barrel-b.png,09e6403e867ab01ff8d07cc949c197a7ef49b1d1,7312,yes,1,inspected,retain barrel motif; remove backing margins and harmonize shading,license unverified
+assets/barrel.png,5a7a84b12fe539359b3b4cb2f3e0a80613fb900e,2544,yes,1,inspected,retain transparent barrel candidate; align anchor and scale,license unverified
 assets/barrier-corner.png,25b36e8383fe545fd0d010c6e7e7ed2912bdae9c,9138,yes,1,inspected,simplify glossy metal shading; retain connected barrier geometry,license unverified
 assets/barrier-straight.png,5b94e315866ed47aafe638a9955d57ab9e4804d6,8738,yes,1,inspected,simplify glossy metal shading; retain connected barrier geometry,license unverified
 assets/battle-scenes/bamboo-forest.svg,90a375b87ff8a4e7b028c2cbc7eaaf65096b450b,294330,no,1,pending,review pending,license unverified
@@ -88,20 +88,20 @@ assets/battle-scenes/rice-fields.svg,763257969a2ea1bb77560384ef500565965c3073,27
 assets/battle-scenes/town-garden.svg,63abdf63e0c96bdf70275b7ad72e617f5f6ae708,312602,no,1,pending,review pending,license unverified
 assets/book-shelf.png,a1b4af5c3d132879eb486913ea318b4f13cb9683,9215,yes,1,inspected,retain shelf silhouette; simplify bottle detail and verify furniture anchor,license unverified
 assets/brick-path.png,8641b217134d63d77f197851849efc0c8f300c1e,3025,yes,1,inspected,replace framed brick repeat with seamless staggered joints,license unverified
-assets/centrifuge.png,55280c7329ad1756373c1bccf64590c47e06afb6,8896,yes,1,pending,review pending,license unverified
+assets/centrifuge.png,55280c7329ad1756373c1bccf64590c47e06afb6,8896,yes,1,inspected,retain equipment motif; simplify shading and match laboratory palette; verify transparent margins and footprint,license unverified
 assets/ceramic-floor-01.png,dd31160103fdf203b827c0dc2d49a8477652aba2,1661,yes,1,inspected,retain flooring candidate; verify seamless repeat and consistent pixel density,license unverified
 assets/checker-floor.png,0c76c7cbd201043cf0319cd2b1f9d50601be7ef6,1621,yes,1,inspected,retain flooring candidate; verify seamless repeat and consistent pixel density,license unverified
-assets/chemistry-bench.png,efca9872c8d0fa8f103ce9138a40cdb50998fe38,16616,yes,1,pending,review pending,license unverified
+assets/chemistry-bench.png,efca9872c8d0fa8f103ce9138a40cdb50998fe38,16616,yes,1,inspected,retain equipment motif; simplify shading and match laboratory palette; verify transparent margins and footprint,license unverified
 assets/cliff-high-01.png,1eefac293b302da334b7e79f88684e9e58c0c183,2326,yes,1,inspected,correct repetitive rock face,license unverified
 assets/cliff-high-02.png,4efaf04793ab767d1b6545a960abacb349eff740,2299,yes,1,inspected,redesign repetitive rock face,license unverified
 assets/cobblestone.png,a37d2366cd587f97c9f3a9b3f07da87f5053b5bc,3187,yes,1,inspected,replace bordered cobblestone,license unverified
 assets/counter-straight.png,f4b489559dbf55a796f0799062df2766db752520,9558,yes,1,inspected,retain service furniture silhouette; harmonize metal palette and footprint,license unverified
-assets/crate-cross.png,ec1216865efb0100f16ca31d3db0f69ff570a9f6,8736,yes,1,pending,review pending,license unverified
-assets/crate-small-tall.png,0c0efbbe5a0e90765f8ac3ffcc78e9bf10688fa1,7787,yes,1,pending,review pending,license unverified
-assets/crate-small-wide.png,a2a1d32cc805e3004197519cba2a68fee435c152,6992,yes,1,pending,review pending,license unverified
-assets/crate-tall.png,27291bf14d1c60e1e6fa2169cff319c4ed40f502,7731,yes,1,pending,review pending,license unverified
-assets/crate-wide.png,2730482038a3ad002f2aebe01d6e49c749ed37f4,9733,yes,1,pending,review pending,license unverified
-assets/crate.png,3858ff629bcb530f22f2b234f6424fe7734bc838,2600,yes,1,pending,review pending,license unverified
+assets/crate-cross.png,ec1216865efb0100f16ca31d3db0f69ff570a9f6,8736,yes,1,inspected,retain crate shapes; remove backing margins and simplify wood texture,license unverified
+assets/crate-small-tall.png,0c0efbbe5a0e90765f8ac3ffcc78e9bf10688fa1,7787,yes,1,inspected,retain crate shapes; remove backing margins and simplify wood texture,license unverified
+assets/crate-small-wide.png,a2a1d32cc805e3004197519cba2a68fee435c152,6992,yes,1,inspected,retain crate shapes; remove backing margins and simplify wood texture,license unverified
+assets/crate-tall.png,27291bf14d1c60e1e6fa2169cff319c4ed40f502,7731,yes,1,inspected,retain crate shapes; remove backing margins and simplify wood texture,license unverified
+assets/crate-wide.png,2730482038a3ad002f2aebe01d6e49c749ed37f4,9733,yes,1,inspected,retain crate shapes; remove backing margins and simplify wood texture,license unverified
+assets/crate.png,3858ff629bcb530f22f2b234f6424fe7734bc838,2600,yes,1,inspected,retain small transparent crate candidate; harmonize with larger crate family,license unverified
 assets/critter-banner.png,10843be7323a3fc45fa82cc0e494097644ab083f,3806,yes,1,pending,review pending,license unverified
 assets/critters/approved-evolutions/bloomtail-adult-back.png,75191858fc7f787ecfc5dd11c01b5fe82207bccf,14669,no,1,pending,preserve species identity; review,license unverified
 assets/critters/approved-evolutions/bloomtail-adult-front.png,133cd028057798c82852f1ff6553be25efceab1a,15895,no,1,pending,preserve species identity; review,license unverified
@@ -409,7 +409,7 @@ assets/gate-lattice.png,d483289e69b6b702cda9361631d9f3dd2d02e0e4,2502,yes,1,insp
 assets/gate-solid.png,c984f57dc392da16f6f5579c934c70f32b01acf4,2325,yes,1,inspected,retain gate motif; separate grass base and provide interaction-compatible open state,license unverified
 assets/gate-timber-closed.png,808ea542da1fb0dc1332379ab98144187caf171a,3595,yes,1,inspected,retain timber gate motif; provide anchored open state,license unverified
 assets/glass-display.png,db00df65fcc3f4339490c1d79afbf5762d1c98a8,23928,yes,1,pending,review pending,license unverified
-assets/grain-sack.png,c4478443f887a6e0a63c7b99f253263ba7350f83,2316,yes,1,pending,review pending,license unverified
+assets/grain-sack.png,c4478443f887a6e0a63c7b99f253263ba7350f83,2316,yes,1,inspected,retain transparent farm prop; simplify shading and match farm palette,license unverified
 assets/grass-01.png,bc14ffb488d3122d34e2f0ac8c4265e8a207c881,2094,yes,1,inspected,retain candidate grass variation,license unverified
 assets/grass-02.png,9c97f1656d80a98802151dbe6d8f9fde7e23ed54,2364,yes,1,inspected,retain candidate flower grass variation,license unverified
 assets/grass-03.png,3eecce4bd0aa61d5e19856fcd12bc6097259d803,2552,yes,1,inspected,retain candidate flower grass variation,license unverified
@@ -426,11 +426,11 @@ assets/grass-tuft-large.png,501d03623c5d83c397711bbd6cd3ca25e8836c98,2447,yes,1,
 assets/grass-white-flowers.png,8a1167f5f2dd937dd9740fcf45f642455b4367cc,3162,yes,1,inspected,retain flower motif; remove visible tile border; 32x32,license unverified
 assets/grass-white-pink-flowers.png,2f6b27a475a556e1e940498dcb52f5830eac1981,3187,yes,1,inspected,retain flower motif; remove visible tile border; 32x32,license unverified
 assets/hanging-lamp.png,5b17935946c8c8120991a60ac0b09c593a36d7b3,8567,yes,1,inspected,retain suspended lamp motif; remove backing where applicable and separate glow from fixed sprite,license unverified
-assets/hay-bale.png,f77c551b6ebff0c0a57db5c518422e0252007426,3633,yes,1,pending,review pending,license unverified
-assets/hay-bales.png,6ee065d7cba7eef99bfb2a82f420f2737b4b2869,2354,yes,1,pending,review pending,license unverified
-assets/hay-cone.png,47f53b7bc2bbc81817e68743e73abdfbf4de229d,2546,yes,1,pending,review pending,license unverified
+assets/hay-bale.png,f77c551b6ebff0c0a57db5c518422e0252007426,3633,yes,1,inspected,retain transparent farm prop; simplify shading and match farm palette,license unverified
+assets/hay-bales.png,6ee065d7cba7eef99bfb2a82f420f2737b4b2869,2354,yes,1,inspected,retain hay motif; separate baked grass from prop and verify scale,license unverified
+assets/hay-cone.png,47f53b7bc2bbc81817e68743e73abdfbf4de229d,2546,yes,1,inspected,retain hay motif; separate baked grass from prop and verify scale,license unverified
 assets/hay-shelter.png,0e257a0fa4e91da2d3beaff5e6eaea56e5ee9238,13497,yes,1,inspected,retain shelter motif; validate roof occlusion and footprint,license unverified
-assets/hay-stack.png,663b63614bf704f159b170964c8ed0c76d6c2171,2538,yes,1,pending,review pending,license unverified
+assets/hay-stack.png,663b63614bf704f159b170964c8ed0c76d6c2171,2538,yes,1,inspected,retain hay motif; separate baked grass from prop and verify scale,license unverified
 assets/hazard-wall.png,8d2c2d4c7cd220bed8d0e9706e40e083009c9e21,13000,yes,1,inspected,retain safety wall motif; align stripe and upper trim across adjacent segments,license unverified
 assets/hedge-01.png,4f5f02b88594763e38971eaa0536d989fe675862,2550,yes,1,inspected,retain hedge motif; create connected foliage without repeated block borders,license unverified
 assets/hedge-02.png,e73ca2964ae7ca3bf9fb57eb94698393edff1e5c,2516,yes,1,inspected,retain hedge motif; create connected foliage without repeated block borders,license unverified
@@ -442,7 +442,7 @@ assets/hedge-horizontal.png,57699c1a25ad95802c93f02aa96601df25fae575,2451,yes,1,
 assets/house-sage-porch.png,342e34dad1bca51eb2be5a7fd1d43cf8c9c22ec2,21023,yes,1,inspected,retain residential silhouette and roof variants; harmonize character scale and doorway anchors,license unverified
 assets/house-slate.png,bf959e04dd56cd7869261c49fa1eb4776181d5eb,21242,yes,1,inspected,retain residential silhouette and roof variants; harmonize character scale and doorway anchors,license unverified
 assets/house-terracotta.png,a17f67333c32c335393e951df6765053c62e5033,20400,yes,1,inspected,retain residential silhouette and roof variants; harmonize character scale and doorway anchors,license unverified
-assets/instrument-cabinet.png,f8d78067a67a791f4fa518443cb56d250ac07e76,6798,yes,1,pending,review pending,license unverified
+assets/instrument-cabinet.png,f8d78067a67a791f4fa518443cb56d250ac07e76,6798,yes,1,inspected,retain equipment motif; simplify shading and match laboratory palette; verify transparent margins and footprint,license unverified
 assets/lab-blue.png,f83361bbc221dba8192ba9fb9c17dc688ed5a64c,131297,yes,1,inspected,replace high-detail facade rendering; preserve laboratory dome and emblem; create consistent pixel-scale door set,license unverified
 assets/lab-green.png,871273c4d5baade0cbc161064477c4f8d32b895e,131620,yes,1,inspected,replace high-detail facade rendering; preserve laboratory dome and emblem; create consistent pixel-scale door set,license unverified
 assets/lab-purple.png,465390743e93ad92d487116478d5297129a2b35d,132007,yes,1,inspected,replace high-detail facade rendering; preserve laboratory dome and emblem; create consistent pixel-scale door set,license unverified
@@ -452,27 +452,27 @@ assets/lantern-post.png,f06158f122ccaf7baa1de531fed9ab13abf46aa1,2358,yes,1,insp
 assets/lantern-short-a.png,fc9a5e0f633d5f344ad4b1814ff6efccfa21a286,4022,yes,1,inspected,retain lantern silhouette; unify lighting direction and separate glow from static frame,license unverified
 assets/lantern-short-b.png,ddcd72aa23f81d3e3acf0be71d94d0bdda8593e7,3861,yes,1,inspected,retain lantern silhouette; unify lighting direction and separate glow from static frame,license unverified
 assets/lantern-stone.png,bcbc0eaa2cf67a25bcf64ad9a65f929e5d245788,2414,yes,1,inspected,retain stone lantern motif; separate baked grass and unify stone palette,license unverified
-assets/laptop.png,9007a6f1beba95977d2f73d9a9e66ac74bfc6e70,7894,yes,1,pending,review pending,license unverified
+assets/laptop.png,9007a6f1beba95977d2f73d9a9e66ac74bfc6e70,7894,yes,1,inspected,retain equipment motif; simplify shading and match laboratory palette; verify transparent margins and footprint,license unverified
 assets/leafy-plant.png,c2a1043d8406efa3bcc3db6018c66de71fd24a49,2514,yes,1,pending,review pending,license unverified
 assets/lily-flowers.png,d0641ea91d77d72121fcf0e01635b15aac150abf,2610,yes,1,pending,review pending,license unverified
 assets/lily-pads.png,0f2fe3888dca183faead15913b9438f7d687817d,2413,yes,1,pending,review pending,license unverified
 assets/low-cabinet.png,fb252ecc95f041d0ed193ffcc8ed0c016f4c700c,8921,yes,1,inspected,retain service furniture silhouette; harmonize metal palette and footprint,license unverified
 assets/male.png,a33084c80e1a11b7a6b0dbca260763e5d68f651a,2611,no,1,inspected,retain character; validate anchors,license unverified
-assets/merchandise-sack.png,833a938e318ac7f6974f1c44185c327a60b3b68b,9227,yes,1,pending,review pending,license unverified
-assets/microscope.png,9e6079ecc6bf896e7f227523d8ce3276d39196a2,6872,yes,1,pending,review pending,license unverified
-assets/monitor-dna.png,ab0cf0178f0806d7106555a6d495d4c64c371e76,8020,yes,1,pending,review pending,license unverified
-assets/monitor-wave.png,716187e40b893922c8d1028fcdb30b331f4eeb21,8105,yes,1,pending,review pending,license unverified
+assets/merchandise-sack.png,833a938e318ac7f6974f1c44185c327a60b3b68b,9227,yes,1,inspected,retain shop sack motif; simplify shading and remove backing margins,license unverified
+assets/microscope.png,9e6079ecc6bf896e7f227523d8ce3276d39196a2,6872,yes,1,inspected,retain equipment motif; simplify shading and match laboratory palette; verify transparent margins and footprint,license unverified
+assets/monitor-dna.png,ab0cf0178f0806d7106555a6d495d4c64c371e76,8020,yes,1,inspected,retain equipment motif; simplify shading and match laboratory palette; verify transparent margins and footprint,license unverified
+assets/monitor-wave.png,716187e40b893922c8d1028fcdb30b331f4eeb21,8105,yes,1,inspected,retain equipment motif; simplify shading and match laboratory palette; verify transparent margins and footprint,license unverified
 assets/mushrooms-brown.png,8ee8a7237b7f84ce69ff5be51b6f02fcd4f24ce6,2471,yes,1,pending,review pending,license unverified
 assets/mushrooms-red.png,a049b2730d404f307dee8f5f06140748cb37918e,2533,yes,1,pending,review pending,license unverified
-assets/npc-center-nurse.png,ce313ffdb4bdf16ead9154d0c9276ace530c6a87,29066,yes,1,pending,review pending,license unverified
+assets/npc-center-nurse.png,ce313ffdb4bdf16ead9154d0c9276ace530c6a87,29066,yes,1,inspected,retain original character design and four-direction sheet; verify foot anchors and walk cadence,license unverified
 assets/npc-characters.svg,f2d61e6a42bd2e9324a874770be1deb8f9f95cce,136482,yes,1,pending,review pending,license unverified
-assets/npc-gym-leader-grass.png,a3c230e8acf4bb3eb728379959a6ce945bae4478,18517,yes,1,pending,review pending,license unverified
-assets/npc-gym-leader-water.png,5134da496260dcb24076473d5e70b5e902bf2d0a,26627,yes,1,pending,review pending,license unverified
-assets/npc-lab-assistant.png,dae02287d946e057ffe6bd8ecdac206b735b8824,5390,yes,1,pending,review pending,license unverified
-assets/npc-mother.png,dc674e0e952ec800b2b23b5230051fb8bc50cf50,19460,yes,1,pending,review pending,license unverified
+assets/npc-gym-leader-grass.png,a3c230e8acf4bb3eb728379959a6ce945bae4478,18517,yes,1,inspected,retain original character design and four-direction sheet; verify foot anchors and walk cadence,license unverified
+assets/npc-gym-leader-water.png,5134da496260dcb24076473d5e70b5e902bf2d0a,26627,yes,1,inspected,retain original character design and four-direction sheet; verify foot anchors and walk cadence,license unverified
+assets/npc-lab-assistant.png,dae02287d946e057ffe6bd8ecdac206b735b8824,5390,yes,1,inspected,retain original character design and four-direction sheet; verify foot anchors and walk cadence,license unverified
+assets/npc-mother.png,dc674e0e952ec800b2b23b5230051fb8bc50cf50,19460,yes,1,inspected,retain original character design and four-direction sheet; verify foot anchors and walk cadence,license unverified
 assets/npc-researcher.png,87b47df653d5936d3517ece9abfbf7fdb35c6b28,5379,yes,1,inspected,retain character; harmonize scale,license unverified
-assets/npc-rice-farmer.png,58e887e08b02a848d397bb37d66bf63b660a909c,27568,yes,1,pending,review pending,license unverified
-assets/npc-rival.png,f2911e11f31ffe04c709cbe7fd331a663c26550d,3744,yes,1,pending,review pending,license unverified
+assets/npc-rice-farmer.png,58e887e08b02a848d397bb37d66bf63b660a909c,27568,yes,1,inspected,retain original character design and four-direction sheet; verify foot anchors and walk cadence,license unverified
+assets/npc-rival.png,f2911e11f31ffe04c709cbe7fd331a663c26550d,3744,yes,1,inspected,retain original character design and four-direction sheet; verify foot anchors and walk cadence,license unverified
 assets/open-shelter.png,c45bb0ff9adff0f5928011de68cce643cd4d8500,12719,yes,1,inspected,retain shelter motif; validate roof occlusion and footprint,license unverified
 assets/outdoor-scenery/outdoor-bamboo-3-059.png,bfde15aa9cc0bfe366307ddc7b88ba73d2d76a95,7949,yes,1,inspected,retain motif; simplify palette and shading,license unverified
 assets/outdoor-scenery/outdoor-bamboo-3-060.png,291d0d476a701698b4cead19233f034baea6df3d,8370,yes,1,pending,review pending,license unverified
@@ -1096,11 +1096,11 @@ assets/plant-small.png,3e97c6bf06deb99ddfc220c9ef7321247a87979b,3903,yes,1,pendi
 assets/plant-terracotta.png,a73f1283a8d104ac93ff57a7c4b68e755751526a,6291,yes,1,pending,review pending,license unverified
 assets/pond-waterfall.png,d88426dfcf5c302863e05be04d85342e680f54de,14205,yes,1,inspected,redesign isolated ornamental pond to match connected terrain and animate water independently,license unverified
 assets/potted-flower.png,6bc888baa7425dde37fe9b698fd74201ece87f96,3646,yes,1,pending,review pending,license unverified
-assets/reagent-shelf.png,edbc08841382f61106e9a5b1866c475d5e5d497f,9296,yes,1,pending,review pending,license unverified
+assets/reagent-shelf.png,edbc08841382f61106e9a5b1866c475d5e5d497f,9296,yes,1,inspected,retain equipment motif; simplify shading and match laboratory palette; verify transparent margins and footprint,license unverified
 assets/region-map-expanded.svg,509402320a1f83b5f6e87f5f13528a282a907bd6,19419,no,1,pending,review pending,license unverified
 assets/region-map.svg,d9d108b74e3d651e350d32ee3704a599f9e584a8,53065,no,1,pending,review pending,license unverified
-assets/research-crate-side.png,37e106b9dab8bbfd9e62cb2b1dea12c9fe5e8652,10450,yes,1,pending,review pending,license unverified
-assets/research-crate.png,3cf73e3cf000cfb4cdff89293428e3242c41b624,12510,yes,1,pending,review pending,license unverified
+assets/research-crate-side.png,37e106b9dab8bbfd9e62cb2b1dea12c9fe5e8652,10450,yes,1,inspected,retain laboratory crate motif; normalize scale and depth anchor,license unverified
+assets/research-crate.png,3cf73e3cf000cfb4cdff89293428e3242c41b624,12510,yes,1,inspected,retain laboratory crate motif; normalize scale and depth anchor,license unverified
 assets/residential-furniture/armchair-front-alt.png,22c1fed84cb453a1dcef9e32b42961c396c56f7d,9783,yes,1,pending,review pending,license unverified
 assets/residential-furniture/armchair-front.png,13d667de6fc4be3fdbce9407dfb883957b7a17f8,9297,yes,1,inspected,correct scale and shading,license unverified
 assets/residential-furniture/bamboo-screen.png,e3668f1613d5ed04b1f96279b396f0e792f31436,9221,yes,1,pending,review pending,license unverified
@@ -1245,15 +1245,15 @@ assets/ruin-square.png,ab7e0723fb7e88213d3c10e58e63ca8325c77765,2373,yes,1,pendi
 assets/ruin-wall-01.png,6c49c9dfac663e0ec19f0d1237147100171225d5,2448,yes,1,pending,review pending,license unverified
 assets/ruin-wall-02.png,4af2e4c66541ebb38a08288e507b4678d3ba5eae,2484,yes,1,pending,review pending,license unverified
 assets/ruin-wall-03.png,2a2b1b6bfd4d40595d3aa5881a74e83b015a8c6d,2596,yes,1,pending,review pending,license unverified
-assets/sack-patch.png,b2169d43d232f20292f7e1d297509c676b9cf9f6,2556,yes,1,pending,review pending,license unverified
-assets/sack-spill.png,7e8fdf8ff24807463aba1e53c2b240d378f465c6,2435,yes,1,pending,review pending,license unverified
-assets/sack.png,348ecc87dd6380719c8da3e233410e40368bc5e4,2420,yes,1,pending,review pending,license unverified
+assets/sack-patch.png,b2169d43d232f20292f7e1d297509c676b9cf9f6,2556,yes,1,inspected,retain sack variants; separate baked grass from prop and verify footprint,license unverified
+assets/sack-spill.png,7e8fdf8ff24807463aba1e53c2b240d378f465c6,2435,yes,1,inspected,retain sack variants; separate baked grass from prop and verify footprint,license unverified
+assets/sack.png,348ecc87dd6380719c8da3e233410e40368bc5e4,2420,yes,1,inspected,retain sack variants; separate baked grass from prop and verify footprint,license unverified
 assets/sand-edge.png,0b714d14000b528ef51e8a7d8238c3fc9f1a409d,2157,yes,1,inspected,refine straight transition,license unverified
 assets/sand-full.png,1a65ed05c34a653082630483cefe2a542c3b4d14,1615,yes,1,inspected,retain candidate sand fill,license unverified
 assets/sand-turn-01.png,d859099141f3c986ea7461f6c261de301e27c871,1875,yes,1,inspected,refine corner transition,license unverified
 assets/sand-turn-02.png,aec28d06df0320a5a48d956cd9cdc210be397c75,2088,yes,1,inspected,refine corner transition,license unverified
-assets/server-cabinet.png,b68c7a949e28bb8558401d720156d3e61c3dc1b9,9732,yes,1,pending,review pending,license unverified
-assets/server.png,4ac0a29db39f3531490e9c518e992474b89b6fda,10061,yes,1,pending,review pending,license unverified
+assets/server-cabinet.png,b68c7a949e28bb8558401d720156d3e61c3dc1b9,9732,yes,1,inspected,retain equipment motif; simplify shading and match laboratory palette; verify transparent margins and footprint,license unverified
+assets/server.png,4ac0a29db39f3531490e9c518e992474b89b6fda,10061,yes,1,inspected,retain equipment motif; simplify shading and match laboratory palette; verify transparent margins and footprint,license unverified
 assets/shallow-water-01.png,7dfef54ec09eaec47af552d5d8e4057d3f7ccb06,2193,yes,1,inspected,retain submerged rock motif; match water palette and verify swim collision independent of decoration,license unverified
 assets/shallow-water-rocks-01.png,6e75d7acfd565dd06f0d95f8d204f3420e4ecb68,2201,yes,1,inspected,retain submerged rock motif; match water palette and verify swim collision independent of decoration,license unverified
 assets/shallow-water-rocks-02.png,6d88f47a12cf2d36053b639501cc0a41a5ce13ba,2205,yes,1,inspected,retain submerged rock motif; match water palette and verify swim collision independent of decoration,license unverified
@@ -1284,14 +1284,14 @@ assets/shore-12.png,9de6e97b9cdff8d6ef9ec3cdfcbfd9ddcbb4c00a,2262,yes,1,inspecte
 assets/shrub-white-flowers.png,ec997fad5e5b1896204735d6ceaf5469f724e831,2288,yes,1,pending,review pending,license unverified
 assets/shrub-yellow-flowers.png,7828e1628c394ea81567c94e1e783ed052ed5710,2488,yes,1,pending,review pending,license unverified
 assets/sign-paw.png,eaacdcbf00c34d403c854fcb21d8cbffd64bbee8,9844,yes,1,pending,review pending,license unverified
-assets/specimen-pod-egg-gold.png,4c43504e8a4f47f3e0827d82fb89c1a871e0bb27,10657,yes,1,pending,review pending,license unverified
-assets/specimen-pod-egg-white.png,8de2dfd2f323f9e7800d37ad0bcaf3e77129657f,10859,yes,1,pending,review pending,license unverified
-assets/specimen-pod-hologram.png,4e8501050d977a45c8af729b5b772fd3563a6515,12255,yes,1,pending,review pending,license unverified
-assets/specimen-shelf-1.png,8c34223b9da8e7a36c95c7d77268285a81d82ce9,12049,yes,1,pending,review pending,license unverified
-assets/specimen-shelf-2.png,d8ae8ec107881aa318567909a8440bfe98591563,13358,yes,1,pending,review pending,license unverified
-assets/specimen-shelf-3.png,3a5881efa11f1002b86e3b0f6230e07da3ef21da,12624,yes,1,pending,review pending,license unverified
-assets/specimen-shelf-4.png,f0d0b457c9af4537cad9d2b9c01ff57867be3941,12582,yes,1,pending,review pending,license unverified
-assets/specimen-shelf-5.png,f6eba42b19ca828b447c251a5faaed1739de0631,12360,yes,1,pending,review pending,license unverified
+assets/specimen-pod-egg-gold.png,4c43504e8a4f47f3e0827d82fb89c1a871e0bb27,10657,yes,1,inspected,retain specimen pod motif; simplify shading and separate illuminated contents from fixed housing,license unverified
+assets/specimen-pod-egg-white.png,8de2dfd2f323f9e7800d37ad0bcaf3e77129657f,10859,yes,1,inspected,retain specimen pod motif; simplify shading and separate illuminated contents from fixed housing,license unverified
+assets/specimen-pod-hologram.png,4e8501050d977a45c8af729b5b772fd3563a6515,12255,yes,1,inspected,retain specimen pod motif; simplify shading and separate illuminated contents from fixed housing,license unverified
+assets/specimen-shelf-1.png,8c34223b9da8e7a36c95c7d77268285a81d82ce9,12049,yes,1,inspected,retain shelf motif and contents variants; harmonize palette and scale,license unverified
+assets/specimen-shelf-2.png,d8ae8ec107881aa318567909a8440bfe98591563,13358,yes,1,inspected,retain shelf motif and contents variants; harmonize palette and scale,license unverified
+assets/specimen-shelf-3.png,3a5881efa11f1002b86e3b0f6230e07da3ef21da,12624,yes,1,inspected,retain shelf motif and contents variants; harmonize palette and scale,license unverified
+assets/specimen-shelf-4.png,f0d0b457c9af4537cad9d2b9c01ff57867be3941,12582,yes,1,inspected,retain shelf motif and contents variants; harmonize palette and scale,license unverified
+assets/specimen-shelf-5.png,f6eba42b19ca828b447c251a5faaed1739de0631,12360,yes,1,inspected,retain shelf motif and contents variants; harmonize palette and scale,license unverified
 assets/stalactite-01.png,0440c2707a92cd47f74413a1583abab970578b68,2411,yes,1,pending,review pending,license unverified
 assets/stalactite-02.png,b0a9b6699ad65fac57f63d29f4400a13504acc76,2415,yes,1,pending,review pending,license unverified
 assets/stalagmite-01.png,c498f8224f851291f203a9c2007327db31ca3cf5,2355,yes,1,pending,review pending,license unverified
@@ -1317,7 +1317,7 @@ assets/stool-1.png,8046157186f1e0f92ebe37ad828fe874c3c983d3,2502,yes,1,inspected
 assets/stool-2.png,83476e53e2f98379962a4b80b23d454f93d46d9d,2501,yes,1,inspected,retain stool silhouette; consolidate near-identical variants where appropriate and align foot anchor,license unverified
 assets/stool-3.png,8aa6963a96fa742e62553c287a8cc4e5f01153c1,2482,yes,1,inspected,retain stool silhouette; consolidate near-identical variants where appropriate and align foot anchor,license unverified
 assets/stool-4.png,c3d8e091e9790314c446635ae32e07bb1cd4da67,2525,yes,1,inspected,retain stool silhouette; consolidate near-identical variants where appropriate and align foot anchor,license unverified
-assets/storage-crate.png,07cbbe8f3559883085f6d5b13568270bcdfa7889,12240,yes,1,pending,review pending,license unverified
+assets/storage-crate.png,07cbbe8f3559883085f6d5b13568270bcdfa7889,12240,yes,1,inspected,retain laboratory crate motif; normalize scale and depth anchor,license unverified
 assets/street-lantern-tall.png,11b34f7196821af561f629c75e311c156ad4bddb,2536,yes,1,inspected,retain lantern silhouette; unify lighting direction and separate glow from static frame,license unverified
 assets/tall-grass-01.png,79afcfe6650b159d9fe0a882562fc073b5ba6abd,2573,yes,1,inspected,retain dense encounter grass candidate; verify patch tiling and traversal animation,license unverified
 assets/tall-grass-02.png,56598e22d8c983fb08c34a865a4cfee201c704ad,2651,yes,1,inspected,retain dense encounter grass candidate; verify patch tiling and traversal animation,license unverified
@@ -1358,7 +1358,7 @@ assets/water-foam-01.png,d3c9c8163360f1f4eddaa2b0ef300105bd3c2d83,2380,yes,1,ins
 assets/water-foam-02.png,6b2470d256ee181aaa9af381690f93b2aa207f55,2432,yes,1,inspected,retain foam candidate; verify shoreline continuity and animation; 32x32,license unverified
 assets/watering-can.png,01f901bfcdcf48406182c46cc189fcfa1e399b4b,2418,yes,1,pending,review pending,license unverified
 assets/wheat.png,5b08a2998e03fe5d395e28648505e8997ff29b18,2602,yes,1,pending,review pending,license unverified
-assets/whiteboard.png,e023f2d6de08861032b96683dddaf216525e9b82,9671,yes,1,pending,review pending,license unverified
+assets/whiteboard.png,e023f2d6de08861032b96683dddaf216525e9b82,9671,yes,1,inspected,retain equipment motif; simplify shading and match laboratory palette; verify transparent margins and footprint,license unverified
 assets/windmill.png,24a4521aa1c821dc8bba86bc441581dfaad987c8,11620,yes,1,pending,review pending,license unverified
 assets/window-narrow.png,13d7029936a899e1a0e3ef05914a406389be9974,10673,yes,1,pending,review pending,license unverified
 assets/window-wide.png,96ee832487afb9c6a13423bb57c4b3ed2ccd86e5,16771,yes,1,pending,review pending,license unverified
@@ -1372,7 +1372,7 @@ assets/wood-panel-3.png,6f4eb77c38f08b99e4f1f2ba5445af8a18d8988c,13293,yes,1,ins
 assets/wood-stairs.png,e253de6a9997bbe15f2ceadca3639bd46e3fe1d6,2321,yes,1,inspected,retain stair motif; integrate directional variants and consistent wood palette,license unverified
 assets/wood-vertical.png,3a7991900d325d868b8c9bc340c1d44917de30c9,1864,yes,1,inspected,retain board orientation; align edge joints and eliminate framed repeat,license unverified
 assets/wooden-bench.png,f39119e852f8dc46abcec7f057c3a09a07c44117,3835,yes,1,inspected,retain bench silhouette; simplify wood grain and verify foot anchor,license unverified
-assets/workstation.png,a69788f831a73bab9c5234ed52384d72e886f6b1,20850,yes,1,pending,review pending,license unverified
+assets/workstation.png,a69788f831a73bab9c5234ed52384d72e886f6b1,20850,yes,1,inspected,retain equipment motif; simplify shading and match laboratory palette; verify transparent margins and footprint,license unverified
 assets/worn-dirt-horizontal.png,2dd241ff33341f8306b63092bbe96d563a6db8d1,2219,yes,1,inspected,retain worn path motif; harmonize edge palette and reduce speckling,license unverified
 assets/worn-dirt-island.png,3125e2010fdd22bbcde04a8a72245677829af7e9,2276,yes,1,inspected,retain worn path motif; harmonize edge palette and reduce speckling,license unverified
 assets/worn-dirt-turn-01.png,7ba2c135b70667b5a0e7a5b10c24ce27beef9865,2217,yes,1,inspected,retain worn path motif; harmonize edge palette and reduce speckling,license unverified
