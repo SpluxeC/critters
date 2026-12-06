@@ -41,7 +41,7 @@ function create(blueprint,terrain,settlements,initial){
  // Authored special facilities with independent regional entrances.
  for(const p of blueprint.region.places.filter(p=>['secret','league','landmark'].includes(p.type)&&maps[p.id])){
   const exit=doors(maps[p.id]).find(d=>!occupied.has(d.id));if(!exit)continue;
-  const requirement=p.type==='league'?'Badge 8':p.type==='secret'?'Vegetation cutter learned':/survey facility/i.test(p.name)?'Badge 6':'';
+  const requirement=p.type==='league'?'Badge 8':p.type==='secret'?'Vegetation cutter learned':/survey facility/i.test(p.name)?'Badge 6 + eclipseOperationsComplete + dragonStoryComplete + primordialStoryComplete + beastStoryComplete':'';
   buildingLinks.push({id:'regional:'+p.id,exitId:exit.id,kind:'facility',name:p.name,a:{map:'region',x:p.x*25+12,y:p.y*25+12},b:{map:p.id,...point(exit)},requirement});
  }
  const endpoints=map=>[
