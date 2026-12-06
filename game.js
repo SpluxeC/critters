@@ -11221,7 +11221,7 @@ function renderIndex(){
  });
  document.querySelectorAll('[data-map-place]').forEach(b=>b.onclick=()=>{
   if(battleViewing||indexTab!=='clock'||indexMainSection!=='map')return;
-  if(hoshinoActive()?(!hoshinoRuntime.atlas.seenPlaces(s).some(p=>p.id===b.dataset.mapPlace)&&!hoshinoRuntime.atlas.seenRoutes(s).some(p=>p.id===b.dataset.mapPlace)):!REGION_MAP_PLACES.some(p=>p.id===b.dataset.mapPlace))return;
+  if(hoshinoActive()?(!hoshinoRuntime.atlas.overviewPlaces().some(p=>p.id===b.dataset.mapPlace)&&!hoshinoRuntime.atlas.seenRoutes(s).some(p=>p.id===b.dataset.mapPlace)):!REGION_MAP_PLACES.some(p=>p.id===b.dataset.mapPlace))return;
   mapTravelSelection=b.dataset.mapPlace;renderIndex();
  });
  const mapConfirm=$('regionMapConfirm');if(mapConfirm)mapConfirm.onclick=()=>{
