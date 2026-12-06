@@ -1,9 +1,19 @@
-# Phase 11.17 — Hoshino visual fidelity (initial implementation)
+# Phase 11.17 — Hoshino visual fidelity
 
-Started, not complete. The 11.12 audit defines this phase as reuse of existing approved art, coherent terrain boundaries and interiors, elevation, daylight effects and depth ordering, with no changes to authored coordinates.
+Implementation complete; final CI and phase 11.18 visual acceptance are separate gates. The uploaded blueprint, terrain geometry, collision, authored coordinates, progression, encounters and save format are unchanged.
 
-- Native Hoshino renderer now selects existing repository ground art for grass/yard/forest, water, sand/beach/desert, rice, road/path, bridge, stone, wall, floor, wood and plaza. Missing or loading textures retain the previous palette fallback. Water-only shore accents avoid bridges and paths.
-- Building images preserve their aspect ratios; tall scenery, buildings, entrance markers and characters share a depth queue. Day/night tint uses the existing world clock, with reduced tint indoors. Signs reuse existing art.
-- Added tests for asset references, deterministic selection, overlay precedence, shoreline bounds and rendering integration. The blueprint, navigation, encounters, saves and battle logic are unchanged by this pass.
-- Remaining: inspect existing dedicated terrain/elevation assets and their exact orientation; refine transition artwork (including water/cliffs), snow, mountain, rock, volcanic and swamp ground, cave walls/floor, counters and door art; review regional and local building art, all Gym facades and interiors, furniture depth ordering and missing asset inventory. Fit-to-footprint building art, shoreline accents and tint require visual review; no pixel-level match to the planner or physical device verification claimed. Existing geometric fallback buildings still remain where no mapped art is available.
-- Full visual/reference comparison and real UI walkthrough are phase 11.18.
+## Implemented
+- All authored terrain kinds and route overlays have a deterministic existing-art mapping, with palette fallback while textures load. Forest, swamp, mountain, volcanic, snow, desert and cave materials have distinct presentation tints; water-edge accents stay on water and avoid bridges and roads.
+- Directional stairs and cliffs reuse the four existing directional elevation assets. Elevation and restriction logic remains authoritative; rendering does not alter a tile's passability.
+- Each of the eight Gyms has a distinct facade palette, accent trim and interior flooring/wall treatment. The Grass Gym uses its existing dedicated facade; other Gym facades are procedural because bespoke approved exterior art has not been supplied. Shared floor textures are reused.
+- Existing homes, labs, Centers, Shops and suitable public buildings use existing proportionally fitted artwork. Unmapped monumental/public architecture retains a labeled geometric fallback.
+- Furniture and interactive equipment select existing matching sprites where available. Buildings, tall scenery, doors, furniture, props and characters share a stable depth queue. Interior detection and day/night lighting are based on the native map, not legacy area metadata.
+- Cache version refreshed. Regression coverage checks all authored terrain kinds, all eight Gym styles, all elevation directions, referenced furniture paths, shoreline bounds, overlay precedence, and renderer wiring.
+
+## Explicit art gaps
+- Dedicated facades for Water, Venom, Rock, Fire, Ice, Flying and Ghost Gyms; unique monumental/public architecture (e.g. Forgotten Ruins, Memorial archive, Championship information hall); dedicated wind vane and other unmatched story/puzzle props.
+- Bespoke snow, volcanic and swamp textures and purpose-built cave art are not present as mapped dedicated textures; existing assets and tints are used. Some public buildings reuse residential facade art. These are deliberate interim art choices, not creator-approved new bespoke art.
+- Existing geometric fallbacks remain for unrepresented or temporarily unloaded assets. No new source geometry or new unapproved asset files were introduced.
+
+## Verification boundary
+Phase 11.18 must capture planner/game reference comparisons, representative local/interior screenshots and actual UI-driven fresh and migrated adventure walkthroughs, plus mobile emulation and progression coverage. Physical device testing remains deferred. This phase does not claim pixel fidelity, a full playthrough, or final asset approval.
