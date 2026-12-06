@@ -54,3 +54,35 @@ test('Hoshino collision enforces stairs, cliffs, badges, swimming and bridge rul
  assert.equal(m.passable(m.tile(50,25)),true);
  assert.equal(m.tile(75,0).routeIds.length,0);
 });
+
+test('Phase 11.3: requirements fail closed and tutorial requires both events',()=>{
+ const m=create(blueprint);
+ assert.equal(m.meets('Starter received and rival battle completed',{starterReceived:true}),false);
+ assert.equal(m.meets('Starter received and rival battle completed',{starterReceived:true,rivalBattleCompleted:true}),true);
+ assert.equal(m.meets('Vegetation cutter learned',{vegetationCutter:true,badges:0}),false);
+ assert.equal(m.meets('Vegetation cutter learned',{vegetationCutter:true,badges:1}),true);
+ assert.equal(m.meets('Water Critter + saddle',{waterCritter:true}),false);
+ assert.equal(m.meets('unknown requirement',{badges:8}),false);
+});
+test('Phase 11.3: all cave entrances share their canonical detail and enforce access',()=>{
+ const m=create(blueprint),cap={badges:8,vegetationCutter:true};
+ assert.equal(m.caves().length,7);
+ for(const c of m.caves()){
+  assert.ok(blueprint.details[c.detailId]);
+  for(const e of c.ends){
+   assert.equal(m.caveEntrance(e.placeId,{}),null);
+   assert.equal(m.caveExit(c.id,e.placeId,{}),null);
+   assert.equal(m.caveEntrance(e.placeId,cap).detailId,c.detailId);
+   assert.equal(m.caveExit(c.id,e.placeId,cap).x,e.x);
+  }
+  assert.equal(m.caveExit(c.id,'invalid',cap),null);
+ }
+ assert.equal(m.caves().find(c=>c.name==='Route 30').ends[0].placeId,m.caves().find(c=>c.name==='Route 30').ends[1].placeId);
+});
+test('Phase 11.3: regional checkpoints deny unmet requirements',()=>{
+ const m=create(blueprint);
+ for(const g of blueprint.region.gates){
+  if(/admission$/i.test(g.name))continue;
+  assert.equal(m.passable(m.tile(g.x*25,g.y*25),{}),false,g.name);
+ }
+});
