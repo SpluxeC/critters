@@ -5495,6 +5495,8 @@ function drawHoshino(){
   if(!(b.interior||b.type==='gym'||b.name==='Player home'))continue;
   const x=b.x*S-ox,y=b.y*S-oy,w=b.w*S,h=b.h*S;if(!visible(x,y,w,h))continue;
   const accent={home:'#8d5043',lab:'#466e80',shop:'#42678b',center:'#ad5d61',gym:'#567256',public:'#7b705c'}[b.type]||'#7b705c';
+  const art=b.type==='home'?(b.name==='Player home'?'family-home-closed':['house-terracotta','house-slate','house-sage-porch'][(b.x+b.y)%3]):b.type==='lab'?'research-laboratory-closed':b.type==='center'?'critter-center-closed':b.type==='shop'?'critter-shop-closed':b.name==='Grass Gym'?'grass-gym-closed':null;
+  if(art&&drawUploadedArt(art,x,y,w,h))continue;
   box(x+2,y+h*.35,w-4,h*.65,'#d9ccb3');
   ctx.fillStyle=accent;ctx.beginPath();ctx.moveTo(x,y+h*.38);ctx.lineTo(x+w*.12,y);ctx.lineTo(x+w*.88,y);ctx.lineTo(x+w,y+h*.38);ctx.closePath();ctx.fill();
   box(x+2,y+h*.35,w-4,5,'#493f36');
@@ -5503,7 +5505,7 @@ function drawHoshino(){
  }
  for(const o of detail?.interactive||[]){
   if(o.type!=='furniture')continue;const x=o.x*S-ox,y=o.y*S-oy;if(!visible(x,y,S,S))continue;
-  const asset=/bed/i.test(o.name)?'home-bed':/table/i.test(o.name)?'home-tea':/shelf|book/i.test(o.name)?'home-bookcase':'home-storage';
+  const asset=/waiting bench/i.test(o.name)?'critter-center-bench-047':/supply shelf/i.test(o.name)?'critter-center-supply-shelf-005':/bed/i.test(o.name)?'bed-south':/table/i.test(o.name)?'round-tea-table-a':/shelf|book/i.test(o.name)?'bookshelf-front':'storage-chest';
   if(!drawUploadedFit(asset,x,y,S,S)){box(x+3,y+4,S-6,S-6,'#816a51');box(x+5,y+6,S-10,5,'#c0a17b');}
  }
  for(const q of endpoints){
