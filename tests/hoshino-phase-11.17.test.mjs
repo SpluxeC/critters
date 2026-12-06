@@ -92,3 +92,30 @@ test('Hoshino interpolates accepted moves and snaps only when navigation changes
  assert.equal(a.hoshinoVisualPosition(runtime,next,280).x,4);
  assert.equal(a.hoshinoVisualPosition(runtime,next,280).moving,false);
 });
+
+test('outdoor boundary rendering uses open roads, not detached door sprites',()=>{
+ const c=vm.createContext({});
+ const load=(start,end)=>{const a=game.indexOf(start),b=game.indexOf(end,a);assert.ok(a>=0&&b>a);vm.runInContext(game.slice(a,b),c);};
+ load('function hoshinoOutwardDirection(','function hoshinoOutdoorCross(');
+ load('function hoshinoOutdoorTile(','function drawHoshinoGroundLayer(');
+ const detail={w:46,h:34,kind:'settlement'},p={map:'village'},exit={kind:'settlement',x:23,y:33};
+ const nav={detail:()=>detail,endpoints:()=>[exit],tile:(x,y)=>x>=0&&x<46&&y>=0&&y<34?(x===23&&y===33?'door':'grass'):null};
+ assert.equal(c.hoshinoOutwardDirection(detail,exit),'down');
+ assert.equal(c.hoshinoOutdoorTile({nav},p,23,33),'road');
+ assert.equal(c.hoshinoOutdoorTile({nav},p,23,34),'road');
+ assert.equal(c.hoshinoOutdoorTile({nav},p,26,34),'grass');
+ const move=game.slice(game.indexOf('function hoshinoMove('),game.indexOf('function hoshinoInteraction('));
+ assert.match(move,/hoshinoOutdoorCross/);
+ const interaction=game.slice(game.indexOf('function hoshinoInteraction('),game.indexOf('function openHoshinoCenter('));
+ assert.match(interaction,/l\.kind!=='settlement'/);
+});
+test('six animated building families have all four existing facade frames',()=>{
+ const start=game.indexOf('function hoshinoDoorBase('),end=game.indexOf('function hoshinoDoorArt(',start);
+ const c=vm.createContext({});vm.runInContext(game.slice(start,end),c);
+ const examples=[{type:'home',name:'Player home'},{type:'home',name:'Neighbor cottage'},{type:'lab'},{type:'center'},{type:'shop'},{type:'gym',name:'Grass Gym'}];
+ for(const b of examples){
+  const base=c.hoshinoDoorBase(b);assert.ok(base);
+  for(const frame of ['closed','ajar','half-open','open'])assert.ok(assets.has('assets2/interactive-animated/building-doors/'+base+'-'+frame+'.png'),base+' '+frame);
+ }
+ assert.equal(c.hoshinoDoorBase({type:'gym',name:'Water Gym'}),null);
+});
