@@ -1349,13 +1349,13 @@ assets/wall-short-2.png,1497a2f23e8a4fb00c976c2842f782771737c28f,8838,yes,1,pend
 assets/wall-wide.png,68ec3267d01b5735f086ca4e4cccfc968727ca24,12642,yes,1,pending,review pending,license unverified
 assets/water-01.png,51b416891c4502f78122fd1aa3a714b25ea485d4,1681,yes,1,inspected,retain motif; review tiling and animation,license unverified
 assets/water-02.png,c2edf90989c7ced6cc67dcb1d74d20e8e0b709eb,2022,yes,1,inspected,retain water pattern candidate; verify seamless loop,license unverified
-assets/water-03.png,c9e00d88b004e12912ce6279d9cad329eda0c3fc,2400,yes,1,pending,review pending,license unverified
-assets/water-04.png,7aff03d6d0a5f5f9cfa7e425566d74bb3b5b7fa6,2211,yes,1,pending,review pending,license unverified
-assets/water-05.png,bd927d2ca567b21b4711f73e96ab28fd6b808f43,2199,yes,1,pending,review pending,license unverified
-assets/water-06.png,972b7921195720ac6b631d30926ae9f687aa5821,2263,yes,1,pending,review pending,license unverified
-assets/water-07.png,ff16a4cd29c0c9568742c9f84c57dad400f20804,2225,yes,1,pending,review pending,license unverified
-assets/water-foam-01.png,d3c9c8163360f1f4eddaa2b0ef300105bd3c2d83,2380,yes,1,pending,review pending,license unverified
-assets/water-foam-02.png,6b2470d256ee181aaa9af381690f93b2aa207f55,2432,yes,1,pending,review pending,license unverified
+assets/water-03.png,c9e00d88b004e12912ce6279d9cad329eda0c3fc,2400,yes,1,inspected,retain water motif candidate; verify palette and loop; 32x32,license unverified
+assets/water-04.png,7aff03d6d0a5f5f9cfa7e425566d74bb3b5b7fa6,2211,yes,1,inspected,retain water motif candidate; verify palette and loop; 32x32,license unverified
+assets/water-05.png,bd927d2ca567b21b4711f73e96ab28fd6b808f43,2199,yes,1,inspected,retain water motif candidate; verify palette and loop; 32x32,license unverified
+assets/water-06.png,972b7921195720ac6b631d30926ae9f687aa5821,2263,yes,1,inspected,retain water motif candidate; verify palette and loop; 32x32,license unverified
+assets/water-07.png,ff16a4cd29c0c9568742c9f84c57dad400f20804,2225,yes,1,inspected,retain water motif candidate; verify palette and loop; 32x32,license unverified
+assets/water-foam-01.png,d3c9c8163360f1f4eddaa2b0ef300105bd3c2d83,2380,yes,1,inspected,retain foam candidate; verify shoreline continuity and animation; 32x32,license unverified
+assets/water-foam-02.png,6b2470d256ee181aaa9af381690f93b2aa207f55,2432,yes,1,inspected,retain foam candidate; verify shoreline continuity and animation; 32x32,license unverified
 assets/watering-can.png,01f901bfcdcf48406182c46cc189fcfa1e399b4b,2418,yes,1,pending,review pending,license unverified
 assets/wheat.png,5b08a2998e03fe5d395e28648505e8997ff29b18,2602,yes,1,pending,review pending,license unverified
 assets/whiteboard.png,e023f2d6de08861032b96683dddaf216525e9b82,9671,yes,1,pending,review pending,license unverified
@@ -1606,19 +1606,19 @@ assets2/grass-gym/gym-wall-pillar-02.png,d40a03019a1d99e466b2b227227108b340fcf8e
 assets2/grass-gym/gym-wall-pillar-03.png,865f0fa612b7920724a8ea50cd35cbe49f9a0953,17064,yes,1,pending,review pending,license unverified
 assets2/grass-gym/gym-window-wall-01.png,c4a24d10544289f5124e641ada4d8ea96a5ee11b,37938,yes,1,pending,review pending,license unverified
 assets2/grass-gym/gym-window-wall-02.png,a2cb6acdb2bb6225da2c029cba43e8d1729fe640,26206,yes,1,pending,review pending,license unverified
-assets2/interactive-animated/building-doors/critter-center-ajar.png,9815711165660367ce4586cc1b051f72f76485b6,99840,yes,1,pending,review pending,license unverified
+assets2/interactive-animated/building-doors/critter-center-ajar.png,9815711165660367ce4586cc1b051f72f76485b6,99840,yes,1,inspected,replace high-detail facade frame; normalize canvas and static facade anchor; 279x202,license unverified
 assets2/interactive-animated/building-doors/critter-center-closed.png,bbf23600a8d5c656b89bd74dbc8308b7748c6340,99812,yes,1,inspected,replace facade rendering; preserve identity and threshold,license unverified
-assets2/interactive-animated/building-doors/critter-center-half-open.png,98d9a08901635e0877a7f52bf440a1fb4d49a4b4,99563,yes,1,pending,review pending,license unverified
-assets2/interactive-animated/building-doors/critter-center-open.png,5b47c33bcc0d6f030052931d99da3595a036f634,97857,yes,1,pending,review pending,license unverified
-assets2/interactive-animated/building-doors/critter-shop-ajar.png,47fb0c3d174bff15a0145da9ed31b015a5b52a88,100151,yes,1,pending,review pending,license unverified
+assets2/interactive-animated/building-doors/critter-center-half-open.png,98d9a08901635e0877a7f52bf440a1fb4d49a4b4,99563,yes,1,inspected,replace high-detail facade frame; normalize canvas and static facade anchor; 278x221,license unverified
+assets2/interactive-animated/building-doors/critter-center-open.png,5b47c33bcc0d6f030052931d99da3595a036f634,97857,yes,1,inspected,replace high-detail facade frame; normalize canvas and static facade anchor; 267x204,license unverified
+assets2/interactive-animated/building-doors/critter-shop-ajar.png,47fb0c3d174bff15a0145da9ed31b015a5b52a88,100151,yes,1,inspected,replace high-detail facade frame; normalize canvas and static facade anchor; 258x218,license unverified
 assets2/interactive-animated/building-doors/critter-shop-closed.png,d9e689b483b14e6cb9fd94676b7b2025818935fa,100455,yes,1,inspected,replace facade rendering; preserve identity and threshold,license unverified
-assets2/interactive-animated/building-doors/critter-shop-half-open.png,0e7294356b0045d4582db6a549d20e1182bc4546,99789,yes,1,pending,review pending,license unverified
-assets2/interactive-animated/building-doors/critter-shop-open.png,d7abb1518362a0bf89884cc02ca45144f0c2acda,97880,yes,1,pending,review pending,license unverified
-assets2/interactive-animated/building-doors/family-home-ajar.png,a87538f07639719c195cff96fff433638f906d07,102930,yes,1,pending,review pending,license unverified
+assets2/interactive-animated/building-doors/critter-shop-half-open.png,0e7294356b0045d4582db6a549d20e1182bc4546,99789,yes,1,inspected,replace high-detail facade frame; normalize canvas and static facade anchor; 256x202,license unverified
+assets2/interactive-animated/building-doors/critter-shop-open.png,d7abb1518362a0bf89884cc02ca45144f0c2acda,97880,yes,1,inspected,replace high-detail facade frame; normalize canvas and static facade anchor; 255x198,license unverified
+assets2/interactive-animated/building-doors/family-home-ajar.png,a87538f07639719c195cff96fff433638f906d07,102930,yes,1,inspected,replace high-detail facade frame; normalize canvas and static facade anchor; 266x218,license unverified
 assets2/interactive-animated/building-doors/family-home-closed.png,a427a8a047f31135016ea7f740ab0de322a3b529,103259,yes,1,inspected,replace facade rendering; preserve identity and threshold,license unverified
-assets2/interactive-animated/building-doors/family-home-half-open.png,40ba0997d759d34f7c18e988d6c820d9df8e6119,103177,yes,1,pending,review pending,license unverified
+assets2/interactive-animated/building-doors/family-home-half-open.png,40ba0997d759d34f7c18e988d6c820d9df8e6119,103177,yes,1,inspected,replace high-detail facade frame; normalize canvas and static facade anchor; 269x221,license unverified
 assets2/interactive-animated/building-doors/family-home-open.png,d62795485ae00f05f2ddceaaff0c0f1cf828e5c0,100593,yes,1,inspected,replace facade rendering; preserve identity and threshold,license unverified
-assets2/interactive-animated/building-doors/grass-gym-ajar.png,407e0713d3cfc97efd6b8b0c04cea3fa5d6be37c,102045,yes,1,pending,review pending,license unverified
+assets2/interactive-animated/building-doors/grass-gym-ajar.png,407e0713d3cfc97efd6b8b0c04cea3fa5d6be37c,102045,yes,1,inspected,replace high-detail facade frame; normalize canvas and static facade anchor; 273x211,license unverified
 assets2/interactive-animated/building-doors/grass-gym-closed.png,bce604d435c0003c9bb01b4791439dbea8d56d54,101992,yes,1,inspected,replace facade rendering; preserve identity and threshold,license unverified
 assets2/interactive-animated/building-doors/grass-gym-half-open.png,b92e4a3d27812a6ac2329eb1c00c327d47461db7,101916,yes,1,pending,review pending,license unverified
 assets2/interactive-animated/building-doors/grass-gym-open.png,e09e2dcff83fdcbebcdae002ab49dda295594a4b,100257,yes,1,pending,review pending,license unverified
