@@ -1871,54 +1871,54 @@ assets2/laboratory/lab-sample-table-156.png,1b24ebbe3d76fe83dc65f48322fcfd5f1313
 assets2/laboratory/lab-scanner-platform-084.png,a1ff6b6b47c2080fb55fc3c4c72aacd14bb501ff,23316,yes,1,inspected,retain circular blue scanner on cabinet; isolate scan animation and simplify interface,license unverified
 assets2/laboratory/lab-security-door-135.png,fd669e523e251c5f11fb57409564833438244442,12479,yes,1,inspected,retain cyan-panel security door; align doorway dimensions and create fixed-canvas opening states; compare near duplicates,license unverified
 assets2/laboratory/lab-security-door-136.png,8bf473689abcb1dab7bdb45894756f053b265425,11511,yes,1,inspected,retain cyan-panel security door; align doorway dimensions and create fixed-canvas opening states; compare near duplicates,license unverified
-assets2/laboratory/lab-seed-incubator-208.png,4b63f6d0a8ad7b3f76fa850d42f9d8758f1337ef,28555,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-seed-incubator-209.png,16a041407efa351aba4f4535a0a01f5bfe589192,22495,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-seed-incubator-210.png,a32bcac8f7493813fff902bf26d354cb8c1fb84a,29416,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-server-rack-077.png,fdb64ea905b68b54f65d32718a3a2a48e6dddc10,17155,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-server-rack-078.png,113c676aac85c0994b0e4122c4828e1894cd6f0b,20445,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-server-rack-079.png,ee5353187203670defc82cab5a1c0ad21652c1f8,18197,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-server-rack-196.png,66f731e45d623adf58988c0668a862ba975417f4,14038,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-server-rack-197.png,6b82d2ce8f4902eae4de570a073ae21c465a913a,14457,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-server-rack-198.png,9eb15544939620f08413c953f13af99622317ea1,13897,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-sink-013.png,1e22f99422f37d1d68e7c3c05190ee88578929f7,12124,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-sink-014.png,68929ec13c51459035f62369db25ee6399cf6a46,10532,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-sink-015.png,982195b12e324cdb0f81e2939041b07ce5dc8003,11012,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-specimen-cabinet-036.png,8fc0c6d1a3d8a53e3f953f82f4ae6e4e782fe251,28866,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-specimen-cabinet-038.png,b0491b7e262d21fb0f6adf8e0007f27febfcb5a8,24600,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-specimen-cabinet-039.png,862eabf0a6e3a0428e01f3638a7dad335164fbcf,20593,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-specimen-cabinet-041.png,2b1cb6fdef1099650a6a467b2489f1cd8ca61b22,8398,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-specimen-cabinet-042.png,fe48c8902ba4fa6dc22614571a32475bc7638aab,21553,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-specimen-cabinet-043.png,7fe4626bbfd38fe9a32bdcfe2e7c225f4b4bc527,15498,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-specimen-cabinet-044.png,40b7d0a8d16efab6bff5f6abb7eb6a032bce4368,9238,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-supply-cabinet-174.png,6ffef3351ad08e5bb369f888a080444c90daa253,21791,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-supply-cabinet-175.png,91ae19b6aa81b6fdd0276e3cea98beecfe4cbd24,21580,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-supply-cabinet-176.png,5fdfd98814c12bbd9fc82a1894b1eacbda072c05,11145,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-supply-cabinet-177.png,95698d6d0e4da76ce1f35540d5dbe2563c4fc6b4,21254,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-supply-cabinet-178.png,a2bae7f455bcc52234c0a60ebc59544c503827a1,17709,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-supply-cabinet-179.png,203f9d8c2c8ccb010d2c8f2a32c310b6717ea9bc,15003,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-supply-cabinet-180.png,06ce2161c7aef91ff652cc7938caaad106a86d92,20854,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-supply-cabinet-181.png,93e9b2391076cf3a062b8a3a27b43464f4af2159,21303,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-supply-cabinet-182.png,76d38818d678e176f230b660ca350ea1cf3aff72,13366,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-supply-cabinet-183.png,2b4273c5aeedd1def2571b0877621bae601e44d0,13286,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-supply-cabinet-184.png,4dc642216fdac1152ab7997e622d5b8f674e160f,12081,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-test-tube-rack-019.png,da3b9fed61092f91b2e4239276dfcb5ef0fed638,6957,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-test-tube-rack-020.png,09af3a426aef6279fa8b71129661e09d6dd8a2b8,7054,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-test-tube-rack-small-029.png,5a9180e8939d6e65e74e91402b34b8c070656039,6660,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-test-tube-rack-small-030.png,448e0e516161b04acefcd77ed88c4956530066c0,6863,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-vent-097.png,a59437720ebefb49c00e022ebb35e784750b6103,7317,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-vent-098.png,ae70e72fd59896c49082298b0de7a47d334f154b,6671,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-vent-099.png,3c42158f795ce278884d9c0dd8d4565622867045,11423,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-vent-100.png,143a32f046014f4cca8c97f362fe2026e742706f,8699,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-vent-101.png,a1aefa72dca1689c16c38d2ab946f559152f617b,8349,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-vent-127.png,75696d8bfb5f456f219b74f99819947f3277ae14,5425,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-vent-128.png,2d08ba52ea921b3d113366a42f8bc564be824050,5674,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-vent-129.png,8530e7fe159e4d961240fbd8eebcd33df83c2ad6,6125,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-vent-130.png,3ebf67dcb1d32ce60cfeeb3150d640aed047d3be,5475,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-vent-131.png,cf21a15d627ac9876334b250108e13c0e1b70a16,5745,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-vent-132.png,9f99d03381b0dd467687941ff413327c8602f557,9586,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-vent-133.png,f75b4daaad263f135dad304c142f8abd064c83f7,6922,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-vent-fan-226.png,3d1d5bef5f9625a14617169ce5902f08f5e51558,11162,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-wall-monitor-112.png,4c649f598079f293909cc1279c68315cb483d3f7,7833,yes,1,pending,review pending,license unverified
+assets2/laboratory/lab-seed-incubator-208.png,4b63f6d0a8ad7b3f76fa850d42f9d8758f1337ef,28555,yes,1,inspected,retain broad cyan incubator and green seed; simplify glass and isolate internal glow,license unverified
+assets2/laboratory/lab-seed-incubator-209.png,16a041407efa351aba4f4535a0a01f5bfe589192,22495,yes,1,inspected,retain narrow empty incubator with seed tray; establish compatible occupied state and align housing,license unverified
+assets2/laboratory/lab-seed-incubator-210.png,a32bcac8f7493813fff902bf26d354cb8c1fb84a,29416,yes,1,inspected,retain alternate broad green seed incubator; compare near duplicate and simplify glass,license unverified
+assets2/laboratory/lab-server-rack-077.png,fdb64ea905b68b54f65d32718a3a2a48e6dddc10,17155,yes,1,inspected,retain server rack with three equipment rows and lower doors; simplify indicators and isolate status lights,license unverified
+assets2/laboratory/lab-server-rack-078.png,113c676aac85c0994b0e4122c4828e1894cd6f0b,20445,yes,1,inspected,retain broad full-height server rack; simplify repeated bays and isolate status lights,license unverified
+assets2/laboratory/lab-server-rack-079.png,ee5353187203670defc82cab5a1c0ad21652c1f8,18197,yes,1,inspected,retain narrow full-height server rack; align cabinet scale and simplify indicator clusters,license unverified
+assets2/laboratory/lab-server-rack-196.png,66f731e45d623adf58988c0668a862ba975417f4,14038,yes,1,inspected,retain five-bay server cabinet with cyan indicators; simplify display pixels and compare near duplicates,license unverified
+assets2/laboratory/lab-server-rack-197.png,6b82d2ce8f4902eae4de570a073ae21c465a913a,14457,yes,1,inspected,retain five-bay server cabinet with cyan indicators; simplify display pixels and compare near duplicates,license unverified
+assets2/laboratory/lab-server-rack-198.png,9eb15544939620f08413c953f13af99622317ea1,13897,yes,1,inspected,retain dim five-bay server cabinet; establish inactive state matching illuminated variants,license unverified
+assets2/laboratory/lab-sink-013.png,1e22f99422f37d1d68e7c3c05190ee88578929f7,12124,yes,1,inspected,retain sink with enclosed lower cabinet; simplify faucet and align counter height,license unverified
+assets2/laboratory/lab-sink-014.png,68929ec13c51459035f62369db25ee6399cf6a46,10532,yes,1,inspected,retain open-legged sink variant; simplify faucet and compare near duplicate silhouettes,license unverified
+assets2/laboratory/lab-sink-015.png,982195b12e324cdb0f81e2939041b07ce5dc8003,11012,yes,1,inspected,retain open-legged sink variant; simplify faucet and compare near duplicate silhouettes,license unverified
+assets2/laboratory/lab-specimen-cabinet-036.png,8fc0c6d1a3d8a53e3f953f82f4ae6e4e782fe251,28866,yes,1,inspected,retain wide double glass specimen cabinet with two shelf rows; simplify jars and reflections,license unverified
+assets2/laboratory/lab-specimen-cabinet-038.png,b0491b7e262d21fb0f6adf8e0007f27febfcb5a8,24600,yes,1,inspected,retain broad glass specimen cabinet with three shelf rows; simplify jars and align cabinet height,license unverified
+assets2/laboratory/lab-specimen-cabinet-039.png,862eabf0a6e3a0428e01f3638a7dad335164fbcf,20593,yes,1,inspected,retain narrower glass cabinet with lower drawer; simplify reflections and contents,license unverified
+assets2/laboratory/lab-specimen-cabinet-041.png,2b1cb6fdef1099650a6a467b2489f1cd8ca61b22,8398,yes,1,inspected,retain plain narrow side-view specimen cabinet; align directional footprint,license unverified
+assets2/laboratory/lab-specimen-cabinet-042.png,fe48c8902ba4fa6dc22614571a32475bc7638aab,21553,yes,1,inspected,retain double glass specimen cabinet with broad drawer; simplify handles and jar details,license unverified
+assets2/laboratory/lab-specimen-cabinet-043.png,7fe4626bbfd38fe9a32bdcfe2e7c225f4b4bc527,15498,yes,1,inspected,retain narrow double glass specimen cabinet; simplify jar silhouettes and align height,license unverified
+assets2/laboratory/lab-specimen-cabinet-044.png,40b7d0a8d16efab6bff5f6abb7eb6a032bce4368,9238,yes,1,inspected,retain alternate narrow side-view specimen cabinet; compare directional anchors with 041,license unverified
+assets2/laboratory/lab-supply-cabinet-174.png,6ffef3351ad08e5bb369f888a080444c90daa253,21791,yes,1,inspected,retain open supply cabinet with jars and boxes; simplify product details and normalize cabinet height,license unverified
+assets2/laboratory/lab-supply-cabinet-175.png,91ae19b6aa81b6fdd0276e3cea98beecfe4cbd24,21580,yes,1,inspected,retain open supply cabinet with mixed bottles and boxes; simplify labels and align height,license unverified
+assets2/laboratory/lab-supply-cabinet-176.png,5fdfd98814c12bbd9fc82a1894b1eacbda072c05,11145,yes,1,inspected,retain narrow closed cabinet with paired handles; simplify panel detail and align footprint,license unverified
+assets2/laboratory/lab-supply-cabinet-177.png,95698d6d0e4da76ce1f35540d5dbe2563c4fc6b4,21254,yes,1,inspected,retain open supply cabinet with yellow boxes and blue bottles; simplify contents and align height,license unverified
+assets2/laboratory/lab-supply-cabinet-178.png,a2bae7f455bcc52234c0a60ebc59544c503827a1,17709,yes,1,inspected,retain narrow open supply cabinet with colored containers; simplify labels and align height,license unverified
+assets2/laboratory/lab-supply-cabinet-179.png,203f9d8c2c8ccb010d2c8f2a32c310b6717ea9bc,15003,yes,1,inspected,retain closed double-door supply cabinet; simplify handles and align footprint,license unverified
+assets2/laboratory/lab-supply-cabinet-180.png,06ce2161c7aef91ff652cc7938caaad106a86d92,20854,yes,1,inspected,retain open cabinet with jars and books; simplify contents and match cabinet palette,license unverified
+assets2/laboratory/lab-supply-cabinet-181.png,93e9b2391076cf3a062b8a3a27b43464f4af2159,21303,yes,1,inspected,retain open cabinet with storage boxes and bottles; simplify contents and align height,license unverified
+assets2/laboratory/lab-supply-cabinet-182.png,76d38818d678e176f230b660ca350ea1cf3aff72,13366,yes,1,inspected,retain narrow open cabinet with paired yellow boxes and cyan jars; simplify contents,license unverified
+assets2/laboratory/lab-supply-cabinet-183.png,2b4273c5aeedd1def2571b0877621bae601e44d0,13286,yes,1,inspected,retain narrow open cabinet with blue bin and yellow boxes; simplify contents,license unverified
+assets2/laboratory/lab-supply-cabinet-184.png,4dc642216fdac1152ab7997e622d5b8f674e160f,12081,yes,1,inspected,retain narrow closed cabinet with horizontal panel seams; simplify shading and match cabinet height,license unverified
+assets2/laboratory/lab-test-tube-rack-019.png,da3b9fed61092f91b2e4239276dfcb5ef0fed638,6957,yes,1,inspected,retain wooden rack with three multicolor tubes; simplify liquid pixels and match tabletop scale,license unverified
+assets2/laboratory/lab-test-tube-rack-020.png,09af3a426aef6279fa8b71129661e09d6dd8a2b8,7054,yes,1,inspected,retain wooden rack with three blue tubes; match rack silhouette and simplify highlights,license unverified
+assets2/laboratory/lab-test-tube-rack-small-029.png,5a9180e8939d6e65e74e91402b34b8c070656039,6660,yes,1,inspected,retain small rack with cyan red and purple tubes; simplify glass and normalize scale,license unverified
+assets2/laboratory/lab-test-tube-rack-small-030.png,448e0e516161b04acefcd77ed88c4956530066c0,6863,yes,1,inspected,retain small rack with cyan red and yellow tubes; simplify glass and normalize scale,license unverified
+assets2/laboratory/lab-vent-097.png,a59437720ebefb49c00e022ebb35e784750b6103,7317,yes,1,inspected,retain square horizontal-louver vent; simplify metal highlights and align wall anchor,license unverified
+assets2/laboratory/lab-vent-098.png,ae70e72fd59896c49082298b0de7a47d334f154b,6671,yes,1,inspected,retain square vertical-louver vent; simplify grille detail and match frame scale,license unverified
+assets2/laboratory/lab-vent-099.png,3c42158f795ce278884d9c0dd8d4565622867045,11423,yes,1,inspected,retain circular exposed fan; isolate rotor animation from fixed frame,license unverified
+assets2/laboratory/lab-vent-100.png,143a32f046014f4cca8c97f362fe2026e742706f,8699,yes,1,inspected,retain wide horizontal-louver vent; normalize frame and simplify grille detail,license unverified
+assets2/laboratory/lab-vent-101.png,a1aefa72dca1689c16c38d2ab946f559152f617b,8349,yes,1,inspected,retain compact horizontal-louver vent; normalize frame and compare similar variants,license unverified
+assets2/laboratory/lab-vent-127.png,75696d8bfb5f456f219b74f99819947f3277ae14,5425,yes,1,inspected,retain shallow vertical-louver vent; simplify grille and align wall anchor,license unverified
+assets2/laboratory/lab-vent-128.png,2d08ba52ea921b3d113366a42f8bc564be824050,5674,yes,1,inspected,retain shallow two-slat horizontal vent; simplify metal highlights,license unverified
+assets2/laboratory/lab-vent-129.png,8530e7fe159e4d961240fbd8eebcd33df83c2ad6,6125,yes,1,inspected,retain shallow three-slat horizontal vent; compare near duplicate and align frame,license unverified
+assets2/laboratory/lab-vent-130.png,3ebf67dcb1d32ce60cfeeb3150d640aed047d3be,5475,yes,1,inspected,retain shallow horizontal vent variant; compare with 129 and normalize frame,license unverified
+assets2/laboratory/lab-vent-131.png,cf21a15d627ac9876334b250108e13c0e1b70a16,5745,yes,1,inspected,retain compact square horizontal vent; simplify grille and align mounting anchor,license unverified
+assets2/laboratory/lab-vent-132.png,9f99d03381b0dd467687941ff413327c8602f557,9586,yes,1,inspected,retain square framed fan with corner screws; isolate rotor animation and simplify frame,license unverified
+assets2/laboratory/lab-vent-133.png,f75b4daaad263f135dad304c142f8abd064c83f7,6922,yes,1,inspected,retain square horizontal-louver vent; compare with 131 and normalize frame,license unverified
+assets2/laboratory/lab-vent-fan-226.png,3d1d5bef5f9625a14617169ce5902f08f5e51558,11162,yes,1,inspected,retain rounded-square fan housing; isolate rotor animation and simplify metal shading,license unverified
+assets2/laboratory/lab-wall-monitor-112.png,4c649f598079f293909cc1279c68315cb483d3f7,7833,yes,1,inspected,retain cyan waveform wall monitor; simplify waveform and isolate animated display,license unverified
 assets2/laboratory/lab-wall-monitor-113.png,22b63849de084950542828b0a8b49f5aa5306e79,9860,yes,1,pending,review pending,license unverified
 assets2/laboratory/lab-wall-monitor-114.png,217d0a31dfdb063a72b68df15718fd1121b889b2,19058,yes,1,pending,review pending,license unverified
 assets2/laboratory/lab-wall-monitor-115.png,b6b0583df96ce030ee0b57bd4e0ff33445c67aef,15105,yes,1,pending,review pending,license unverified
