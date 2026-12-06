@@ -1143,54 +1143,54 @@ assets/residential-furniture/folding-screen-c.png,b7fbc53ff8b022acc481124822c5b5
 assets/residential-furniture/fridge-front-alt.png,df20b236f8fc1a3c32404c8ebd0b0f19d89e2a6f,10479,yes,1,inspected,retain appliance motif; simplify magnets and align base,license unverified
 assets/residential-furniture/fridge-front.png,60d8324658ff16d7251bc5f03cef34559bd5cbf5,12704,yes,1,inspected,retain appliance motif; simplify magnets and align base,license unverified
 assets/residential-furniture/futon-east.png,a2c98a76423bfeef92b6bbc8ae113632f0214226,10170,yes,1,inspected,retain futon motif; simplify fabric pattern and align directional footprint,license unverified
-assets/residential-furniture/futon-north.png,c9b38cf8726112a1793408eccc9490dc58a941db,13770,yes,1,pending,review pending,license unverified
-assets/residential-furniture/futon-south.png,c99ae855a9b7e60f8f50949f801359a3a020f550,14004,yes,1,pending,review pending,license unverified
-assets/residential-furniture/futon-west.png,56978c3ea3231d4d5818295a8e5d0f64f80cbe64,10785,yes,1,pending,review pending,license unverified
-assets/residential-furniture/hide-rug.png,32e09af3a940a0e50a83cd84363fa1d1cea1a7b0,12454,yes,1,pending,review pending,license unverified
-assets/residential-furniture/hutch-front-narrow.png,962e94e25469d6d2a2e45a36af6cf3d1e92fbd62,11538,yes,1,pending,review pending,license unverified
-assets/residential-furniture/hutch-front.png,853b40ad61643281a1e43edc1a20ce1e6cb4f073,15237,yes,1,pending,review pending,license unverified
-assets/residential-furniture/hutch-side.png,90dd8400cb80604536bf4fd5fa6a3e84c4cf241d,8503,yes,1,pending,review pending,license unverified
-assets/residential-furniture/low-table-seats-a.png,1baed80ce06ddbebbc6fe4483da1403e715d8295,14285,yes,1,pending,review pending,license unverified
-assets/residential-furniture/low-table-seats-b.png,099719703fd892d528162285ab246004a7a72573,10150,yes,1,pending,review pending,license unverified
-assets/residential-furniture/low-table-seats-c.png,c6366c17623e70fa05b6af2890e58d3e03e881ca,12977,yes,1,pending,review pending,license unverified
-assets/residential-furniture/low-table-seats-d.png,878a79d1a50665894118977bc6e8a0f7b4d5f791,10510,yes,1,pending,review pending,license unverified
-assets/residential-furniture/nightstand-front.png,18d88797193f2960949c963e00cb6624ee0f139b,8780,yes,1,pending,review pending,license unverified
-assets/residential-furniture/nightstand-variant-2.png,faaa03a152d277df98cf2f1177806b144fd55a04,7857,yes,1,pending,review pending,license unverified
-assets/residential-furniture/nightstand-variant-3.png,c0ad946f87317183c4e69448e1206c28f9c435a7,9361,yes,1,pending,review pending,license unverified
-assets/residential-furniture/nightstand-variant-4.png,d69d7121248aae8ae13e4cc2eebc419b1e1af7c9,7982,yes,1,pending,review pending,license unverified
-assets/residential-furniture/plant-brown-pot.png,c0c58086a2af07adf66bd289159910dbeeee16b3,10311,yes,1,pending,review pending,license unverified
-assets/residential-furniture/plant-tall-a.png,0921dab1695cb65ea693d8653c108a7636801bf8,9678,yes,1,pending,review pending,license unverified
-assets/residential-furniture/plant-tall-b.png,f577663bf8bb471766136b9cd362910f789b91f9,9761,yes,1,pending,review pending,license unverified
-assets/residential-furniture/prep-counter-front.png,f883e02ec6a86b0f596a05568d310fce1db7d988,15323,yes,1,pending,review pending,license unverified
-assets/residential-furniture/prep-counter-narrow.png,c93a13238272dae489d4241e51442f19d0acf8da,10090,yes,1,pending,review pending,license unverified
-assets/residential-furniture/round-rug-blue.png,beb1424d8e507f9c7006d31956750f38b8ef6b99,12599,yes,1,pending,review pending,license unverified
-assets/residential-furniture/round-rug-cream.png,c19d4575cd9526e1d0a16f44ef76b95c6ad348cf,11713,yes,1,pending,review pending,license unverified
-assets/residential-furniture/round-tea-table-a.png,b20ddf27b71cd4d7ea906b7407815aa1d4a2fea2,12981,yes,1,pending,review pending,license unverified
-assets/residential-furniture/round-tea-table-b.png,34de476e99b53134090798e3ffcb602087153ccb,10666,yes,1,pending,review pending,license unverified
-assets/residential-furniture/round-tea-table-c.png,852a551da81a565383ab5a48425cb1a06fae962a,11869,yes,1,pending,review pending,license unverified
-assets/residential-furniture/round-tea-table-d.png,046b5a7483c0f75b6ca1d4fc7d504a2b81235e5a,8644,yes,1,pending,review pending,license unverified
-assets/residential-furniture/rug-blue.png,1e36415f1a52a009b47aa911a73bacd72d53040a,22480,yes,1,pending,review pending,license unverified
-assets/residential-furniture/rug-red.png,fa7deca31deb96809ac7196d28774636e050db07,18168,yes,1,pending,review pending,license unverified
-assets/residential-furniture/sink-front-alt.png,2aac8b79095cde11f368fab0f81a1287525df55d,11736,yes,1,pending,review pending,license unverified
-assets/residential-furniture/sink-front.png,265424b8efd1f058e5e0d5f9c687a13585d664b2,11992,yes,1,pending,review pending,license unverified
-assets/residential-furniture/sink-side-a.png,f393874df26556f026818d5beb502284663a332d,7265,yes,1,pending,review pending,license unverified
-assets/residential-furniture/sink-side-b.png,e68a7ae10613a0f839b02032a0a26e651dfaebed,7338,yes,1,pending,review pending,license unverified
-assets/residential-furniture/small-chest.png,6f52ad7cfbc357da1d2438297ff02dea671744bb,5501,yes,1,pending,review pending,license unverified
-assets/residential-furniture/small-flower-pot.png,56848bed6c74f5ed39ce6d8d08bf8f6c61f5e442,7209,yes,1,pending,review pending,license unverified
-assets/residential-furniture/sofa-front-alt.png,146471e5d08746071cabf0bbed177dc7a1f0675b,17030,yes,1,pending,review pending,license unverified
-assets/residential-furniture/sofa-front.png,a4d3a887a84a8b42c9a13c2856a97df84be00c7b,15640,yes,1,pending,review pending,license unverified
-assets/residential-furniture/sofa-side-a.png,578396b21cc7210136997354373fe07464d16443,9663,yes,1,pending,review pending,license unverified
-assets/residential-furniture/sofa-side-b.png,f1dcb0781963d8c5b56cb6a3b3fe9708d2b013c7,9415,yes,1,pending,review pending,license unverified
-assets/residential-furniture/square-lantern.png,0af152187d5930bb32cfcbc1236b42e7338d2f72,7588,yes,1,pending,review pending,license unverified
-assets/residential-furniture/storage-chest.png,310e3e79c0273fec36d6a34805ddf3f54e1b2c47,10215,yes,1,pending,review pending,license unverified
-assets/residential-furniture/stove-front-alt.png,06967f28207a7f961382b36863946adea68ed83d,11179,yes,1,pending,review pending,license unverified
-assets/residential-furniture/stove-front.png,4df0cc1c89fe7cf04e58dd03ab4a96dfe5973f47,13084,yes,1,pending,review pending,license unverified
-assets/residential-furniture/stove-side-a.png,41ee2682f2a24313297f21e5e7cd8c41da1d35ca,8571,yes,1,pending,review pending,license unverified
-assets/residential-furniture/stove-side-b.png,066cc1051082f54df601b673dc9ab65271b04569,9605,yes,1,pending,review pending,license unverified
-assets/residential-furniture/table-horizontal-a.png,b4b2ddb87c097b941525ff649ba790a69387761e,15559,yes,1,pending,review pending,license unverified
-assets/residential-furniture/table-horizontal-b.png,b5c7814781f9c0f33b82efbc608bfdad91c74405,13270,yes,1,pending,review pending,license unverified
-assets/residential-furniture/table-vertical-a.png,88693e66042c54bb24313ddd382cb56e37440c86,13115,yes,1,pending,review pending,license unverified
-assets/residential-furniture/table-vertical-b.png,3c7a79519f5df4fc8a77e19c0e5a41c9dfb6f54b,12163,yes,1,pending,review pending,license unverified
+assets/residential-furniture/futon-north.png,c9b38cf8726112a1793408eccc9490dc58a941db,13770,yes,1,inspected,retain directional futon motif; standardize fabric pattern and mattress footprint,license unverified
+assets/residential-furniture/futon-south.png,c99ae855a9b7e60f8f50949f801359a3a020f550,14004,yes,1,inspected,retain directional futon motif; standardize fabric pattern and mattress footprint,license unverified
+assets/residential-furniture/futon-west.png,56978c3ea3231d4d5818295a8e5d0f64f80cbe64,10785,yes,1,inspected,retain directional futon motif; standardize fabric pattern and mattress footprint,license unverified
+assets/residential-furniture/hide-rug.png,32e09af3a940a0e50a83cd84363fa1d1cea1a7b0,12454,yes,1,inspected,retain organic rug silhouette; simplify fur texture and verify floor palette,license unverified
+assets/residential-furniture/hutch-front-narrow.png,962e94e25469d6d2a2e45a36af6cf3d1e92fbd62,11538,yes,1,inspected,retain glass hutch motif; simplify crockery and reflections; align directional footprint,license unverified
+assets/residential-furniture/hutch-front.png,853b40ad61643281a1e43edc1a20ce1e6cb4f073,15237,yes,1,inspected,retain glass hutch motif; simplify crockery and reflections; align directional footprint,license unverified
+assets/residential-furniture/hutch-side.png,90dd8400cb80604536bf4fd5fa6a3e84c4cf241d,8503,yes,1,inspected,retain glass hutch motif; simplify crockery and reflections; align directional footprint,license unverified
+assets/residential-furniture/low-table-seats-a.png,1baed80ce06ddbebbc6fe4483da1403e715d8295,14285,yes,1,inspected,retain low table and cushion arrangements; align seating scale and collision footprint,license unverified
+assets/residential-furniture/low-table-seats-b.png,099719703fd892d528162285ab246004a7a72573,10150,yes,1,inspected,retain low table and cushion arrangements; align seating scale and collision footprint,license unverified
+assets/residential-furniture/low-table-seats-c.png,c6366c17623e70fa05b6af2890e58d3e03e881ca,12977,yes,1,inspected,retain low table and cushion arrangements; align seating scale and collision footprint,license unverified
+assets/residential-furniture/low-table-seats-d.png,878a79d1a50665894118977bc6e8a0f7b4d5f791,10510,yes,1,inspected,retain low table and cushion arrangements; align seating scale and collision footprint,license unverified
+assets/residential-furniture/nightstand-front.png,18d88797193f2960949c963e00cb6624ee0f139b,8780,yes,1,inspected,retain nightstand variations; simplify wood shading and separate lamp glow from fixed furniture,license unverified
+assets/residential-furniture/nightstand-variant-2.png,faaa03a152d277df98cf2f1177806b144fd55a04,7857,yes,1,inspected,retain nightstand variations; simplify wood shading and separate lamp glow from fixed furniture,license unverified
+assets/residential-furniture/nightstand-variant-3.png,c0ad946f87317183c4e69448e1206c28f9c435a7,9361,yes,1,inspected,retain nightstand variations; simplify wood shading and separate lamp glow from fixed furniture,license unverified
+assets/residential-furniture/nightstand-variant-4.png,d69d7121248aae8ae13e4cc2eebc419b1e1af7c9,7982,yes,1,inspected,retain nightstand variations; simplify wood shading and separate lamp glow from fixed furniture,license unverified
+assets/residential-furniture/plant-brown-pot.png,c0c58086a2af07adf66bd289159910dbeeee16b3,10311,yes,1,inspected,retain plant silhouettes; harmonize foliage palette and pot scale,license unverified
+assets/residential-furniture/plant-tall-a.png,0921dab1695cb65ea693d8653c108a7636801bf8,9678,yes,1,inspected,retain plant silhouettes; harmonize foliage palette and pot scale,license unverified
+assets/residential-furniture/plant-tall-b.png,f577663bf8bb471766136b9cd362910f789b91f9,9761,yes,1,inspected,retain plant silhouettes; harmonize foliage palette and pot scale,license unverified
+assets/residential-furniture/prep-counter-front.png,f883e02ec6a86b0f596a05568d310fce1db7d988,15323,yes,1,inspected,retain kitchen counter motif; simplify tabletop objects and align base dimensions,license unverified
+assets/residential-furniture/prep-counter-narrow.png,c93a13238272dae489d4241e51442f19d0acf8da,10090,yes,1,inspected,retain kitchen counter motif; simplify tabletop objects and align base dimensions,license unverified
+assets/residential-furniture/round-rug-blue.png,beb1424d8e507f9c7006d31956750f38b8ef6b99,12599,yes,1,inspected,retain rug palette and shapes; simplify fine border patterns and verify floor alignment,license unverified
+assets/residential-furniture/round-rug-cream.png,c19d4575cd9526e1d0a16f44ef76b95c6ad348cf,11713,yes,1,inspected,retain rug palette and shapes; simplify fine border patterns and verify floor alignment,license unverified
+assets/residential-furniture/round-tea-table-a.png,b20ddf27b71cd4d7ea906b7407815aa1d4a2fea2,12981,yes,1,inspected,retain tea table motif; standardize table and teapot proportions across variants,license unverified
+assets/residential-furniture/round-tea-table-b.png,34de476e99b53134090798e3ffcb602087153ccb,10666,yes,1,inspected,retain tea table motif; standardize table and teapot proportions across variants,license unverified
+assets/residential-furniture/round-tea-table-c.png,852a551da81a565383ab5a48425cb1a06fae962a,11869,yes,1,inspected,retain tea table motif; standardize table and teapot proportions across variants,license unverified
+assets/residential-furniture/round-tea-table-d.png,046b5a7483c0f75b6ca1d4fc7d504a2b81235e5a,8644,yes,1,inspected,retain tea table motif; standardize table and teapot proportions across variants,license unverified
+assets/residential-furniture/rug-blue.png,1e36415f1a52a009b47aa911a73bacd72d53040a,22480,yes,1,inspected,retain rug palette and shapes; simplify fine border patterns and verify floor alignment,license unverified
+assets/residential-furniture/rug-red.png,fa7deca31deb96809ac7196d28774636e050db07,18168,yes,1,inspected,retain rug palette and shapes; simplify fine border patterns and verify floor alignment,license unverified
+assets/residential-furniture/sink-front-alt.png,2aac8b79095cde11f368fab0f81a1287525df55d,11736,yes,1,inspected,retain sink motif; standardize directional height and footprint; simplify fixtures,license unverified
+assets/residential-furniture/sink-front.png,265424b8efd1f058e5e0d5f9c687a13585d664b2,11992,yes,1,inspected,retain sink motif; standardize directional height and footprint; simplify fixtures,license unverified
+assets/residential-furniture/sink-side-a.png,f393874df26556f026818d5beb502284663a332d,7265,yes,1,inspected,retain sink motif; standardize directional height and footprint; simplify fixtures,license unverified
+assets/residential-furniture/sink-side-b.png,e68a7ae10613a0f839b02032a0a26e651dfaebed,7338,yes,1,inspected,retain sink motif; standardize directional height and footprint; simplify fixtures,license unverified
+assets/residential-furniture/small-chest.png,6f52ad7cfbc357da1d2438297ff02dea671744bb,5501,yes,1,inspected,retain chest silhouettes; simplify wood and hardware; align closed state with compatible animation if interactive,license unverified
+assets/residential-furniture/small-flower-pot.png,56848bed6c74f5ed39ce6d8d08bf8f6c61f5e442,7209,yes,1,inspected,retain plant silhouettes; harmonize foliage palette and pot scale,license unverified
+assets/residential-furniture/sofa-front-alt.png,146471e5d08746071cabf0bbed177dc7a1f0675b,17030,yes,1,inspected,retain sofa motif; align directional seat depth and cushion scale,license unverified
+assets/residential-furniture/sofa-front.png,a4d3a887a84a8b42c9a13c2856a97df84be00c7b,15640,yes,1,inspected,retain sofa motif; align directional seat depth and cushion scale,license unverified
+assets/residential-furniture/sofa-side-a.png,578396b21cc7210136997354373fe07464d16443,9663,yes,1,inspected,retain sofa motif; align directional seat depth and cushion scale,license unverified
+assets/residential-furniture/sofa-side-b.png,f1dcb0781963d8c5b56cb6a3b3fe9708d2b013c7,9415,yes,1,inspected,retain sofa motif; align directional seat depth and cushion scale,license unverified
+assets/residential-furniture/square-lantern.png,0af152187d5930bb32cfcbc1236b42e7338d2f72,7588,yes,1,inspected,retain lantern silhouette; simplify glow and separate light effect,license unverified
+assets/residential-furniture/storage-chest.png,310e3e79c0273fec36d6a34805ddf3f54e1b2c47,10215,yes,1,inspected,retain chest silhouettes; simplify wood and hardware; align closed state with compatible animation if interactive,license unverified
+assets/residential-furniture/stove-front-alt.png,06967f28207a7f961382b36863946adea68ed83d,11179,yes,1,inspected,retain stove motif; standardize directional footprint and simplify burners and cookware,license unverified
+assets/residential-furniture/stove-front.png,4df0cc1c89fe7cf04e58dd03ab4a96dfe5973f47,13084,yes,1,inspected,retain stove motif; standardize directional footprint and simplify burners and cookware,license unverified
+assets/residential-furniture/stove-side-a.png,41ee2682f2a24313297f21e5e7cd8c41da1d35ca,8571,yes,1,inspected,retain stove motif; standardize directional footprint and simplify burners and cookware,license unverified
+assets/residential-furniture/stove-side-b.png,066cc1051082f54df601b673dc9ab65271b04569,9605,yes,1,inspected,retain stove motif; standardize directional footprint and simplify burners and cookware,license unverified
+assets/residential-furniture/table-horizontal-a.png,b4b2ddb87c097b941525ff649ba790a69387761e,15559,yes,1,inspected,retain dining table variants; simplify flower arrangement and runner; align directional footprints,license unverified
+assets/residential-furniture/table-horizontal-b.png,b5c7814781f9c0f33b82efbc608bfdad91c74405,13270,yes,1,inspected,retain dining table variants; simplify flower arrangement and runner; align directional footprints,license unverified
+assets/residential-furniture/table-vertical-a.png,88693e66042c54bb24313ddd382cb56e37440c86,13115,yes,1,inspected,retain dining table variants; simplify flower arrangement and runner; align directional footprints,license unverified
+assets/residential-furniture/table-vertical-b.png,3c7a79519f5df4fc8a77e19c0e5a41c9dfb6f54b,12163,yes,1,inspected,retain dining table variants; simplify flower arrangement and runner; align directional footprints,license unverified
 assets/residential-furniture/tatami-mat.png,51b17456203bc6734ab8ca1d464fb15161076d90,20861,yes,1,pending,review pending,license unverified
 assets/residential-furniture/vanity-back.png,b1d4849f184dfc2938ca49c4d5a16686b2e06515,14046,yes,1,pending,review pending,license unverified
 assets/residential-furniture/vanity-front.png,c056572535849935f6b5ee7471a62f3ede8d3c67,15455,yes,1,pending,review pending,license unverified
