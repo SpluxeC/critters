@@ -5429,9 +5429,10 @@ async function enterHoshino(restore=false){
   const cap=hoshinoCapabilities(),portal=data.settlements.portals()[0];
   const initial={map:portal.placeId,...portal.local};
   const nav=window.CRITTERS_HOSHINO_NAVIGATION.create(data.blueprint,data.terrain,data.settlements,initial);
+  const population=window.CRITTERS_HOSHINO_POPULATION.create(data.blueprint,nav,data.terrain);
   if(!nav.valid(initial,cap))throw Error('Invalid Hoshino arrival');
   if(restore&&!nav.restore(s.hoshinoPosition,cap)){notifyWorld('Saved Hoshino location is unavailable. Returning to the starting settlement.');}
-  hoshinoRuntime={...data,nav,initial};hoshinoOwner=s;s.hoshinoPosition=nav.position();
+  hoshinoRuntime={...data,nav,population,initial,approach:null,trainerCooldown:0};hoshinoOwner=s;s.hoshinoPosition=nav.position();
   worldInteractionHits=[];const exit=document.createElement('button');exit.id='hoshinoLegacyReturn';exit.textContent='Return to original town';exit.style.cssText='position:fixed;bottom:12px;left:12px;z-index:30;padding:8px;background:#294b40;color:white;border:1px solid white;border-radius:8px';exit.onclick=()=>{if(hoshinoActive()&&!modal&&!battle&&!narratorBlocking())leaveHoshino()};document.getElementById(exit.id)?.remove();document.body.append(exit);save();return true;
  }catch(e){console.error('Hoshino navigation initialization failed',e);notifyWorld('The Hoshino map could not load. Your original adventure is safe.');return false}
  finally{worldTransitionBusy=false;}
@@ -5440,7 +5441,37 @@ window.addEventListener('keydown',e=>{if(e.code==='Escape'&&hoshinoActive()&&!mo
 function leaveHoshino(){
  if(!hoshinoActive())return;delete s.hoshinoPosition;document.getElementById('hoshinoLegacyReturn')?.remove();hoshinoOwner=null;hoshinoRuntime=null;worldInteractionHits=[];snapVisual();save();
 }
+function hoshinoTrainerDialogue(n){
+ if(!hoshinoActive()||!n.team)return;
+ const defeated=!!s.defeated?.[n.id];
+ const team=n.team.split(';').map(t=>{const m=/^(.+) Lv\. (\d+)$/.exec(t.trim());if(!m)return null;const sp=[...speciesRegistry.values()].find(q=>q.name.toLowerCase()===m[1].toLowerCase());return sp?{id:sp.speciesId,level:Math.min(100,+m[2]+(defeated?2:0))}:null;});
+ if(!team.length||team.some(t=>!t))return notifyWorld('Trainer roster is unavailable.');
+ const amount=Number(/first-win award: (\d+)/i.exec(n.notes||'')?.[1]||35+Math.floor(team[0].level/10)*15);
+ const fight=()=>startBattle({kind:'trainer',id:n.id,name:n.name,enemies:team.map(t=>critter(t.id,t.level)),award:defeated?Math.floor(amount/2):amount},n.name+' challenges you!');
+ if(defeated){
+  open('Trainer Rematch','<p>Challenge this trainer again?</p><button class="btn primary" id="hoshinoRematch">Battle</button> <button class="btn" id="hoshinoRematchNo">Not now</button>');
+  $('hoshinoRematch').onclick=()=>{close();fight()};$('hoshinoRematchNo').onclick=close;
+ }else say([n.name+': '+(n.dialogue||'Ready for a match?')],fight);
+}
+function tickHoshinoPopulation(now){
+ if(!hoshinoActive()||modal||battle||narratorBlocking()||worldTransitionBusy)return;
+ const r=hoshinoRuntime,p=r.nav.position(),cap=hoshinoCapabilities();
+ r.population.tick(now,cap,r.approach?.actor.id);
+ if(r.approach){
+  const a=r.approach.actor;
+  if(r.approach.map!==p.map){r.approach=null;return;}
+  if(now<r.approach.next)return;
+  if(Math.abs(a.x-p.x)+Math.abs(a.y-p.y)<=1||!r.population.walk(a,p.map,p.x,p.y,cap,now)){
+   r.approach=null;r.trainerCooldown=now+3500;hoshinoTrainerDialogue(a);return;
+  }
+  r.approach.next=now+220;return;
+ }
+ if(now<r.trainerCooldown||!s.introComplete||firstAlive()<0)return;
+ const actor=r.population.actors().find(a=>!s.defeated?.[a.id]&&(!a.requirement||r.terrain.meets(a.requirement,cap))&&r.population.sight(a,p,cap));
+ if(actor){releaseMovement();r.approach={actor,map:p.map,next:now+500};}
+}
 function hoshinoMove(d){
+ if(hoshinoRuntime.approach)return;
  const v=dirs[d];if(!v)return;s.face=d;
  const nav=hoshinoRuntime.nav;if(!nav.step(v[0],v[1],hoshinoCapabilities()))return;
  s.hoshinoPosition=nav.position();watchLastStep=performance.now();recordWalkingStep();save();
@@ -5448,9 +5479,9 @@ function hoshinoMove(d){
 function hoshinoInteraction(){
  const nav=hoshinoRuntime.nav,p=nav.position(),v=dirs[s.face]||[0,0],detail=nav.detail();
  const x=p.x+v[0],y=p.y+v[1];
- const npc=(detail?.npcs||[]).find(n=>n.x===x&&n.y===y||['healer','shopkeeper'].includes(n.type)&&n.x===x+v[0]&&n.y===y+v[1]&&nav.tile(x,y)==='counter');
+ const npc=hoshinoRuntime.population.actors().find(n=>n.x===x&&n.y===y||['healer','shopkeeper'].includes(n.type)&&n.x===x+v[0]&&n.y===y+v[1]&&nav.tile(x,y)==='counter');
  if(npc)return {kind:'npc',npc};
- const object=(detail?.interactive||[]).find(o=>o.x===x&&o.y===y&&o.type!=='door'&&o.type!=='furniture');
+ const object=hoshinoRuntime.population.props().find(o=>o.x===x&&o.y===y&&o.type!=='door'&&o.type!=='furniture');
  if(object)return {kind:'object',object};
  const adjacent=nav.endpoints().find(l=>l.x===x&&l.y===y);
  if(adjacent)return {id:adjacent.id,step:true};
@@ -5459,10 +5490,12 @@ function hoshinoInteraction(){
  return null;
 }
 function hoshinoInteract(){
+ if(hoshinoRuntime.approach)return;
  const nav=hoshinoRuntime.nav,cap=hoshinoCapabilities(),target=hoshinoInteraction();
  if(!target)return;
  if(target.kind==='npc'){
   const n=target.npc;if(n.requirement&&!hoshinoRuntime.terrain.meets(n.requirement,cap))return notifyWorld('This interaction is not available yet.');
+  if(n.type==='trainer'&&!n.quest)return hoshinoTrainerDialogue(n);
   if(n.type==='healer'){s.hoshinoLastCenter=nav.position();return center();}
   if(n.type==='shopkeeper')return shop();
   if(n.name==='Researcher'&&nav.mapName()==='Research laboratory')return researcherStoryDialogue();
@@ -5513,14 +5546,20 @@ function drawHoshino(){
   box(x+5,y+2,S-10,S-4,q.kind==='building'?'#534334':'#bda467');
   box(x+S-10,y+S/2,3,3,'#edce88');
  }
- for(const n of detail?.npcs||[]){
-  const x=n.x*S-ox,y=n.y*S-oy;if(!visible(x,y,S,S))continue;
-  const kind=n.type==='healer'?'center':n.type==='shopkeeper'?'shop':'resident';
-  drawNpc({...n,kind,face:'down'},x+16,y+32);
+ for(const o of hoshinoRuntime.population.props()){
+  if(o.type==='furniture'||o.type==='hidden')continue;
+  const x=o.x*S-ox,y=o.y*S-oy;if(!visible(x,y,S,S))continue;
+  if(o.type==='sign'){box(x+14,y+8,4,23,'#715a42');box(x+4,y+3,24,13,'#d4bc88');}
+  else if(o.type==='container'){if(!drawUploadedFit('wooden-chest-closed',x,y,S,S))box(x+4,y+12,S-8,S-13,'#a27d45');}
+  else if(o.type==='switch'){box(x+7,y+12,S-14,S-14,'#627f78');box(x+12,y+15,S-24,5,'#f1ca65');}
  }
+ const actors=hoshinoRuntime.population.actors().filter(n=>visible(n.x*S-ox,n.y*S-oy,S,S)).sort((a,b)=>a.y-b.y);
+ const drawActor=n=>{const x=n.x*S-ox,y=n.y*S-oy;drawNpc(n,x+16,y+32);if(hoshinoRuntime.approach?.actor===n){ctx.font='bold 18px sans-serif';ctx.textAlign='center';ctx.fillStyle='#ffe177';ctx.fillText('!',x+16,y-14);}};
+ for(const n of actors.filter(n=>n.y<=p.y))drawActor(n);
  const prompt=hoshinoInteraction();
  if(prompt){ctx.font='bold 18px sans-serif';ctx.textAlign='center';ctx.fillStyle='#ffe177';ctx.fillText('!',p.x*S+16-ox,p.y*S-oy-8);}
  sprite(s.gender,p.x*S+16-ox,p.y*S+32-oy,s.face,Math.floor((s.steps||0)%4),1.25);
+ for(const n of actors.filter(n=>n.y>p.y))drawActor(n);
  worldInteractionHits=[];drawAtmosphereHUD();
 }
 
@@ -8166,6 +8205,13 @@ function worldTapTarget(clientX,clientY){
  return worldInteractionHitAt(worldInteractionHits,(clientX-r.left)*C.width/r.width,(clientY-r.top)*C.height/r.height,s.face);
 }
 function tapWorldInteraction(clientX,clientY){
+ if(hoshinoActive()&&worldInteractionAllowed()&&!hoshinoRuntime.approach){
+  const p=hoshinoRuntime.nav.position(),rect=C.getBoundingClientRect(),zoom=Math.max(.85,Math.min(2.25,Math.min(C.width/600,C.height/440)));
+  const x=Math.floor((clientX-rect.left)*C.width/rect.width/zoom/S+p.x+.5-C.width/zoom/S/2),y=Math.floor((clientY-rect.top)*C.height/rect.height/zoom/S+p.y+.5-C.height/zoom/S/2);
+  const face=Object.keys(dirs).find(d=>p.x+dirs[d][0]===x&&p.y+dirs[d][1]===y);
+  if(face){const before=s.face;s.face=face;if(hoshinoInteraction()){releaseMovement();hoshinoInteract();return true;}s.face=before;}
+  return false;
+ }
  const hit=worldTapTarget(clientX,clientY);
  if(!hit||hit.area!==s.area)return false;
  const d=dirs[hit.face],target=worldInteractionAt(s.x+d[0],s.y+d[1]);
@@ -11215,6 +11261,11 @@ function startTrainer(id){
 const BATTLE_AREAS=['village','route1','town','route2','forest','route3','cave','garden','gym','lab','home','neighbor'];
 const BATTLE_AREA_LABELS={village:'Starting Village',route1:'Rice Fields',town:'First Town',route2:'Bamboo Trail',forest:'Hidden Forest',route3:'Mountain Foothills',cave:'Mountain Cave',garden:'Garden Town',gym:'Grass Gym',lab:'Research Laboratory',home:'Player Home',neighbor:'Village Home'};
 function battleEnvironment(){
+ if(hoshinoActive()){
+  const nav=hoshinoRuntime.nav,p=nav.position(),t=nav.tile(p.x,p.y),kind=typeof t==='string'?t:t?.terrain;
+  const area=({forest:'forest',rice:'route1',water:'coastRoute',mountain:'route3',rock:'route3',cavefloor:'cave',cavewall:'cave',snow:'snowRoute',volcanic:'volcanicRoute',swamp:'marshRoute',desert:'canyonRoute'})[kind]||'route1';
+  return {area,terrain:kind==='water'?'water':kind==='rice'?'rice':kind==='rock'||kind==='cavefloor'?'stone':'field',phase:worldPhase()};
+ }
  const sourceArea=s.area==='eclipseHQ'?'lab':s.area==='championshipHall'?'gym':TOWN_ROOMS[s.area]?.kind==='gym'?TOWN_ROOMS[s.area].parent:SECRET_AREAS[s.area]?.parent||s.area;
  const area=BATTLE_AREAS.includes(sourceArea)||REGIONAL_EXPANSION[sourceArea]?sourceArea:'route1';
  const tile=tiles?.[s.y]?.[s.x];
@@ -13255,7 +13306,7 @@ function loop(now=performance.now()){
   if(mapEditor?.active){mapEditor.tick(now);return}
   tickAmbient();
   if(screen==='game'&&!document.hidden){
-   if(!hoshinoActive()){tickStoryScenes();finishDoorAnimation();tickNpcRoutines();tickEditorTriggers(now);}
+   if(!hoshinoActive()){tickStoryScenes();finishDoorAnimation();tickNpcRoutines();tickEditorTriggers(now);}else tickHoshinoPopulation(now);
    if(snowSlideTick(now)){}else if(stickActive&&stickDirection&&!modal&&!narratorBlocking()&&Date.now()>=stickRepeatAt){move(stickDirection);stickRepeatAt=Date.now()+movementStepInterval();last=Date.now()}
    else if(!stickActive){for(const d of ['up','down','left','right'])if(held[d]&&Date.now()-last>movementStepInterval()){move(d);last=Date.now();break}}
    if(!battle)renderWorldFrame(now);else{atmospherePreviousFrame=0;lastWorldRender=-Infinity}
