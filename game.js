@@ -5419,7 +5419,25 @@ const HOSHINO_STORY_AREAS={'Mizuhama City':'harborTown','Kirisawa Town':'marshTo
 function storyAreaMatches(area,state=s){
  return state===s&&hoshinoActive()?HOSHINO_STORY_AREAS[hoshinoRuntime.nav.mapName()]===area:state.area===area;
 }
+// Phase 11.9: bind authored regional legendary markers to the existing capture scripts.
+function hoshinoLegendForActor(n){
+ switch(n.type){
+  case 'legendaryDrakoryn':return {definition:DRAGON_LEGEND,available:dragonEncounterAvailable,dialogue:dragonEncounterDialogue};
+  case 'legendaryEonolith':return {definition:PRIMORDIAL_LEGEND,available:primordialEncounterAvailable,dialogue:primordialEncounterDialogue};
+  case 'legendaryFeralune':return {definition:BEAST_LEGEND,available:beastEncounterAvailable,dialogue:beastEncounterDialogue};
+  default:return null;
+ }
+}
+function legendaryEncounterHere(definition){
+ if(!hoshinoActive())return s.area===definition.area;
+ const {nav,population}=hoshinoRuntime,p=nav.position();
+ return p.map==='region'&&population.actors().some(n=>n.legendarySpeciesId===definition.speciesId&&Math.abs(n.x-p.x)+Math.abs(n.y-p.y)===1);
+}
 function configureHoshinoStory(blueprint){
+ for(const n of blueprint.region.npcs||[]){
+  const legend=hoshinoLegendForActor(n);
+  if(legend)n.legendarySpeciesId=legend.definition.speciesId;
+ }
  const maps=Object.values(blueprint.details).flatMap(m=>[m,...(m.places||[]).filter(p=>p.interior).map(p=>p.interior)]);
  for(const m of maps){
   for(const n of m.npcs||[]){
@@ -5447,6 +5465,8 @@ function configureHoshinoStory(blueprint){
 }
 function hoshinoStoryNpc(n){
  const q=n.quest||'';
+ const legend=hoshinoLegendForActor(n);
+ if(legend){legend.dialogue();return true;}
  if(ECLIPSE_INTRO_SITES.some(p=>p.id===q)){eclipseContactDialogue(q);return true;}
  if(ECLIPSE_OPERATIONS.some(p=>p.id===q)){eclipseOperationDialogue(q);return true;}
  if(ECLIPSE_HQ_OPPONENTS.some(p=>p.id===q)){eclipseHQOpponentDialogue(q);return true;}
@@ -5512,7 +5532,7 @@ async function enterHoshino(restore=false){
   const cap=hoshinoCapabilities(),portal=data.settlements.portals()[0];
   const initial={map:portal.placeId,...portal.local};
   const nav=window.CRITTERS_HOSHINO_NAVIGATION.create(data.blueprint,data.terrain,data.settlements,initial);
-  const population=window.CRITTERS_HOSHINO_POPULATION.create(data.blueprint,nav,data.terrain);
+  const population=window.CRITTERS_HOSHINO_POPULATION.create(data.blueprint,nav,data.terrain,n=>hoshinoLegendForActor(n)?.available(owner)===true);
   if(!nav.valid(initial,cap))throw Error('Invalid Hoshino arrival');
   if(restore&&!nav.restore(s.hoshinoPosition,cap)){notifyWorld('Saved Hoshino location is unavailable. Returning to the starting settlement.');}
   hoshinoRuntime={...data,nav,population,initial,approach:null,trainerCooldown:0};hoshinoOwner=s;s.hoshinoPosition=nav.position();
@@ -11056,7 +11076,7 @@ function regionalHistoryPanel(state=s){
  return '<div class="watchSectionTitle">Ancient regional history · '+count+'/2</div>'+REGIONAL_HISTORY_RECORDS.map(q=>'<div class="watchToolCard"><strong>'+escapeHtml(q.title)+'</strong><p>'+escapeHtml(storyFlag(q.id,state)?q.summary:'Record not yet translated. Search '+q.location+'.')+'</p></div>').join('');
 }
 // Phase 14.6: one story encounter, normal capture rules, no permanent failure.
-const DRAGON_LEGEND=Object.freeze({speciesId:'cr-209-drakoryn',legacyId:'cr-198-drakoryn',area:'legendaryReserveC',level:29});
+const DRAGON_LEGEND=Object.freeze({speciesId:'cr-209-drakoryn',legacyId:'cr-198-drakoryn',area:'legendaryReserveC',level:70});
 function dragonAlreadyCaptured(state=s){
  const ids=[DRAGON_LEGEND.speciesId,DRAGON_LEGEND.legacyId];
  return state.story?.flags?.dragonCaptured===true||ids.some(id=>!!state.collection?.caught?.[id])||
@@ -11072,22 +11092,22 @@ function dragonObserverDialogue(){
  return say(['Trail observer: The Keepers recorded sightings of Drakoryn, a Dragon and Fire Critter that rests near warm stone.','Approach the clearing quietly. If you choose to challenge it, use your normal Capture Beam. You can return if the encounter ends without a capture.'],()=>{markStory('dragonSanctuaryVisited');});
 }
 function dragonEncounterDialogue(){
- if(s.area!==DRAGON_LEGEND.area||!dragonEncounterAvailable(s))return say(['The clearing is quiet.']);
+ if(!legendaryEncounterHere(DRAGON_LEGEND)||!dragonEncounterAvailable(s))return say(['The clearing is quiet.']);
  return say(['Drakoryn rises from the warm stone, watching your Critter Index.','You may approach it as a wild Critter.'],()=>startDragonEncounter());
 }
 function startDragonEncounter(){
- if(s.area!==DRAGON_LEGEND.area||!dragonEncounterAvailable(s)||battle)return;
+ if(!legendaryEncounterHere(DRAGON_LEGEND)||!dragonEncounterAvailable(s)||battle)return;
  if(!speciesDataReady||!moveDataReady||!speciesRegistry.has(DRAGON_LEGEND.speciesId))return notifyWorld('Critter data is loading. Try again shortly.');
  if(firstAlive()<0)return notifyWorld('Heal your party before approaching Drakoryn.');
  startBattle({kind:'wild',name:'Drakoryn',award:0,enemies:[critter(DRAGON_LEGEND.speciesId,DRAGON_LEGEND.level)],dragonLegend:true},'The legendary Drakoryn challenges you!');
 }
 function dragonStoryPanel(state=s){
  if(!storyFlag('regionalHistoryRevealed',state))return '';
- const description=dragonAlreadyCaptured(state)?'Drakoryn is registered. The Dragon legend is complete.':'Visit the Remote Volcanic Sanctuary south of Volcanic Settlement. Approach Drakoryn and capture it using the normal Capture Beam.';
+ const description=dragonAlreadyCaptured(state)?'Drakoryn is registered. The Dragon legend is complete.':(hoshinoActive()?'Visit the highest summit at the end of Route 61. Drakoryn is level 70. Approach it and use the normal Capture Beam.':'Visit the Remote Volcanic Sanctuary south of Volcanic Settlement. Approach level 70 Drakoryn and capture it using the normal Capture Beam.');
  return '<div class="watchSectionTitle">Dragon legend</div><div class="watchToolCard"><strong>Drakoryn · Dragon / Fire</strong><p>'+description+'</p></div>';
 }
 // Phase 14.7: the coastal record and its living witness.
-const PRIMORDIAL_LEGEND=Object.freeze({speciesId:'cr-101-eonolith',legacyId:'cr-199-eonolith',area:'legendaryReserveA',level:36});
+const PRIMORDIAL_LEGEND=Object.freeze({speciesId:'cr-101-eonolith',legacyId:'cr-199-eonolith',area:'legendaryReserveA',level:70});
 function primordialAlreadyCaptured(state=s){
  const ids=[PRIMORDIAL_LEGEND.speciesId,PRIMORDIAL_LEGEND.legacyId];
  return state.story?.flags?.primordialCaptured===true||ids.some(id=>!!state.collection?.caught?.[id])||
@@ -11103,22 +11123,22 @@ function primordialObserverDialogue(){
  return say(['Coastal observer: The Keepers called this Critter Eonolith. Their records describe it returning to the shore after great storms, when communities were rebuilding.','The oldest inscriptions do not tell us its age or whether it caused the upheaval. They only record its presence beside the surviving stone markers.','It rests in the clearing. Approach it with care; your normal Capture Beam will work.'],()=>{markStory('primordialSanctuaryVisited');});
 }
 function primordialEncounterDialogue(){
- if(s.area!==PRIMORDIAL_LEGEND.area||!primordialEncounterAvailable(s))return say(['The stone platform is quiet.']);
+ if(!legendaryEncounterHere(PRIMORDIAL_LEGEND)||!primordialEncounterAvailable(s))return say(['The stone platform is quiet.']);
  return say(['Eonolith turns toward you. Its stone-like body bears patterns resembling the ancient waymarkers.','It responds to your approach with a challenge.'],()=>startPrimordialEncounter());
 }
 function startPrimordialEncounter(){
- if(s.area!==PRIMORDIAL_LEGEND.area||!primordialEncounterAvailable(s)||battle)return;
+ if(!legendaryEncounterHere(PRIMORDIAL_LEGEND)||!primordialEncounterAvailable(s)||battle)return;
  if(!speciesDataReady||!moveDataReady||!speciesRegistry.has(PRIMORDIAL_LEGEND.speciesId))return notifyWorld('Critter data is loading. Try again shortly.');
  if(firstAlive()<0)return notifyWorld('Heal your party before approaching Eonolith.');
  startBattle({kind:'wild',name:'Eonolith',award:0,enemies:[critter(PRIMORDIAL_LEGEND.speciesId,PRIMORDIAL_LEGEND.level)],primordialLegend:true},'The legendary Eonolith challenges you!');
 }
 function primordialStoryPanel(state=s){
  if(!storyFlag('regionalHistoryRevealed',state))return '';
- const description=primordialAlreadyCaptured(state)?'Eonolith is registered. The Primordial legend is complete.':'Visit the Remote Coastal Sanctuary south of Harbor Settlement. Speak with the observer and approach Eonolith. The normal Capture Beam is used.';
+ const description=primordialAlreadyCaptured(state)?'Eonolith is registered. The Primordial legend is complete.':(hoshinoActive()?'Reach the island sanctuary through the Route 65 cave (Badge 8). Eonolith is level 70. Use the normal Capture Beam.':'Visit the Remote Coastal Sanctuary south of Harbor Settlement. Approach level 70 Eonolith. The normal Capture Beam is used.');
  return '<div class="watchSectionTitle">Primordial legend</div><div class="watchToolCard"><strong>Eonolith · Primordial / Rock</strong><p>'+description+'</p></div>';
 }
 // Phase 14.8: the wetland guardian and the surviving Keepers' accounts.
-const BEAST_LEGEND=Object.freeze({speciesId:'cr-153-feralune',legacyId:'cr-200-feralune',area:'legendaryReserveB',level:42});
+const BEAST_LEGEND=Object.freeze({speciesId:'cr-153-feralune',legacyId:'cr-200-feralune',area:'legendaryReserveB',level:70});
 function beastAlreadyCaptured(state=s){
  const ids=[BEAST_LEGEND.speciesId,BEAST_LEGEND.legacyId];
  return state.story?.flags?.beastCaptured===true||ids.some(id=>!!state.collection?.caught?.[id])||
@@ -11134,18 +11154,18 @@ function beastObserverDialogue(){
  return say(['Wetland observer: The Keepers called this Critter Feralune. Travelers once reported seeing its silhouette guiding stranded Critters toward higher ground after floods.','Other accounts describe a fiercely territorial guardian. We cannot know which stories are true, but the old raised paths still lead to its clearing.','Approach quietly and let it challenge you. Your normal Capture Beam will work.'],()=>{markStory('beastSanctuaryVisited');});
 }
 function beastEncounterDialogue(){
- if(s.area!==BEAST_LEGEND.area||!beastEncounterAvailable(s))return say(['The wetland clearing is quiet.']);
+ if(!legendaryEncounterHere(BEAST_LEGEND)||!beastEncounterAvailable(s))return say(['The wetland clearing is quiet.']);
  return say(['Feralune steps out from the reeds and studies your movements.','The guardian stands its ground, ready to test your team.'],()=>startBeastEncounter());
 }
 function startBeastEncounter(){
- if(s.area!==BEAST_LEGEND.area||!beastEncounterAvailable(s)||battle)return;
+ if(!legendaryEncounterHere(BEAST_LEGEND)||!beastEncounterAvailable(s)||battle)return;
  if(!speciesDataReady||!moveDataReady||!speciesRegistry.has(BEAST_LEGEND.speciesId))return notifyWorld('Critter data is loading. Try again shortly.');
  if(firstAlive()<0)return notifyWorld('Heal your party before approaching Feralune.');
  startBattle({kind:'wild',name:'Feralune',award:0,enemies:[critter(BEAST_LEGEND.speciesId,BEAST_LEGEND.level)],beastLegend:true},'The legendary Feralune challenges you!');
 }
 function beastStoryPanel(state=s){
  if(!storyFlag('regionalHistoryRevealed',state))return '';
- const description=beastAlreadyCaptured(state)?'Feralune is registered. The Beast legend is complete.':'Visit the Secluded Wetland Sanctuary south of Wetland Settlement. Speak with the observer and approach Feralune. The normal Capture Beam is used.';
+ const description=beastAlreadyCaptured(state)?'Feralune is registered. The Beast legend is complete.':(hoshinoActive()?'Visit the wetland sanctuary along Route 60. Feralune is level 70. Approach it and use the normal Capture Beam.':'Visit the Secluded Wetland Sanctuary south of Wetland Settlement. Approach level 70 Feralune. The normal Capture Beam is used.');
  return '<div class="watchSectionTitle">Beast legend</div><div class="watchToolCard"><strong>Feralune · Beast / Shadow</strong><p>'+description+'</p></div>';
 }
 // Phase 14.9: headquarters, sequential battles, and a durable shutdown.
