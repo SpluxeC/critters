@@ -32,6 +32,12 @@ function extract(start,end,context){
   assert.ok(a>=0&&b>a,'Missing production dependency '+first);
   vm.runInContext(game.slice(a,b),sandbox);
  };
+ if(start==='const STORY_STRUCTURE='){
+  // Legacy story fixtures still execute the actual Hoshino-aware area and encounter helpers.
+  if(!('s' in context))sandbox.s=null;
+  load('let hoshinoRuntime=null,','const hoshinoCapabilities=');
+  load('const HOSHINO_STORY_AREAS=','function configureHoshinoStory(');
+ }
  if(start==='const STAGE_LIMIT='){
   if(!('emeraldTrait' in context))sandbox.emeraldTrait=()=>''; // neutral trait fixture
   load('const BATTLE_WEATHER_NAMES=','function weatherDamageFactor(');
@@ -224,7 +230,7 @@ test('battle environments use the actual map area, nearby tile and time',()=>{
  assert.ok(start>=0&&end>start);
  const s={area:'route1',x:8,y:9},T={rice:6,tall:11,stone:16,flower:7,path:1,water:13};
  const tiles=Array.from({length:26},()=>Array(34).fill(0));tiles[9][8]=T.rice;
- const ctx=vm.createContext({s,tiles,T,SECRET_AREAS:{},REGIONAL_EXPANSION:{},TOWN_ROOMS:{},worldPhase:()=> 'Dusk'});
+ const ctx=vm.createContext({s,tiles,T,SECRET_AREAS:{},REGIONAL_EXPANSION:{},TOWN_ROOMS:{},hoshinoActive:()=>false,worldPhase:()=> 'Dusk'});
  vm.runInContext(game.slice(start,end),ctx);
  const first=ctx.battleEnvironment();
  assert.equal(first.area,'route1');assert.equal(first.terrain,'rice');assert.equal(first.phase,'Dusk');
@@ -1728,7 +1734,7 @@ test('Phase 14.6 encounter retries until captured and uses the wild battle path'
  const state={introComplete:true,badges:8,area:'legendaryReserveC',story:{flags:{regionalHistoryRevealed:true}},party:[],storage:[]};
  const ctx=extract('const STORY_STRUCTURE=','function researcherStoryDialogue(',{s:state,battle:null,speciesDataReady:true,moveDataReady:true,speciesRegistry:new Map(species.map(p=>[p.speciesId,p])),firstAlive:()=>0,critter:(id,level)=>({speciesId:id,level}),startBattle:b=>starts.push(b)});
  ctx.startDragonEncounter();ctx.startDragonEncounter();
- assert.equal(starts.length,2);assert.equal(starts[0].kind,'wild');assert.equal(starts[0].enemies[0].speciesId,'cr-209-drakoryn');
+ assert.equal(starts.length,2);assert.equal(starts[0].kind,'wild');assert.equal(starts[0].enemies[0].speciesId,'cr-209-drakoryn');assert.equal(starts[0].enemies[0].level,70);
  state.storage.push({speciesId:'cr-209-drakoryn'});
  ctx.startDragonEncounter();assert.equal(starts.length,2);
 });
@@ -1759,7 +1765,7 @@ test('Phase 14.7 Eonolith is retryable until capture and cannot spawn again afte
  const state={introComplete:true,badges:8,area:'legendaryReserveA',story:{flags:{regionalHistoryRevealed:true}},party:[],storage:[]};
  const ctx=extract('const STORY_STRUCTURE=','function researcherStoryDialogue(',{s:state,battle:null,speciesDataReady:true,moveDataReady:true,speciesRegistry:new Map(species.map(p=>[p.speciesId,p])),firstAlive:()=>0,critter:(id,level)=>({speciesId:id,level}),startBattle:b=>starts.push(b)});
  ctx.startPrimordialEncounter();ctx.startPrimordialEncounter();
- assert.equal(starts.length,2);assert.equal(starts[0].kind,'wild');assert.equal(starts[0].enemies[0].speciesId,'cr-101-eonolith');
+ assert.equal(starts.length,2);assert.equal(starts[0].kind,'wild');assert.equal(starts[0].enemies[0].speciesId,'cr-101-eonolith');assert.equal(starts[0].enemies[0].level,70);
  state.storage.push({speciesId:'cr-101-eonolith'});
  ctx.startPrimordialEncounter();assert.equal(starts.length,2);
 });
@@ -1791,7 +1797,7 @@ test('Phase 14.8 Feralune retries until captured and uses standard wild battle',
  const state={introComplete:true,badges:8,area:'legendaryReserveB',story:{flags:{regionalHistoryRevealed:true}},party:[],storage:[]};
  const ctx=extract('const STORY_STRUCTURE=','function researcherStoryDialogue(',{s:state,battle:null,speciesDataReady:true,moveDataReady:true,speciesRegistry:new Map(species.map(p=>[p.speciesId,p])),firstAlive:()=>0,critter:(id,level)=>({speciesId:id,level}),startBattle:b=>starts.push(b)});
  ctx.startBeastEncounter();ctx.startBeastEncounter();
- assert.equal(starts.length,2);assert.equal(starts[0].kind,'wild');assert.equal(starts[0].enemies[0].speciesId,'cr-153-feralune');
+ assert.equal(starts.length,2);assert.equal(starts[0].kind,'wild');assert.equal(starts[0].enemies[0].speciesId,'cr-153-feralune');assert.equal(starts[0].enemies[0].level,70);
  state.storage.push({speciesId:'cr-153-feralune'});
  ctx.startBeastEncounter();assert.equal(starts.length,2);
 });

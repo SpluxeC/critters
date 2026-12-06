@@ -17,11 +17,12 @@ test('Every regional biome has valid grass and path colors',()=>{
  assert.equal(c.expansionGroundColor('gardenApproach',0),null);
 });
 test('An exception cannot permanently stop the world frame pump',()=>{
- let frames=0,draws=0,moves=0;const errors=[];
+ let frames=0,draws=0,moves=0,regionalTicks=0,regional=false;const errors=[];
  const noop=()=>{};
- const c=vm.createContext({mapEditor:null,tickAmbient:noop,screen:'game',document:{hidden:false},tickStoryScenes:noop,finishDoorAnimation:noop,tickNpcRoutines:noop,tickEditorTriggers:noop,snowSlideTick:()=>false,stickActive:false,held:{up:true},last:0,movementStepInterval:()=>0,move:()=>moves++,battle:null,renderWorldFrame:()=>{draws++;if(draws===1)throw Error('temporary render problem')},atmospherePreviousFrame:0,lastWorldRender:0,canvasSizeDirty:false,requestAnimationFrame:()=>frames++,console:{error:(...args)=>errors.push(args)}});
+ const c=vm.createContext({mapEditor:null,tickAmbient:noop,screen:'game',document:{hidden:false},hoshinoActive:()=>regional,tickHoshinoPopulation:()=>regionalTicks++,tickStoryScenes:noop,finishDoorAnimation:noop,tickNpcRoutines:noop,tickEditorTriggers:noop,snowSlideTick:()=>false,stickActive:false,held:{up:true},last:0,movementStepInterval:()=>0,move:()=>moves++,battle:null,renderWorldFrame:()=>{draws++;if(draws===1)throw Error('temporary render problem')},atmospherePreviousFrame:0,lastWorldRender:0,canvasSizeDirty:false,requestAnimationFrame:()=>frames++,console:{error:(...args)=>errors.push(args)}});
  vm.runInContext(slice("let lastWorldFrameError=","// --- Temporary map editor bridge"),c);
  c.loop(1000);assert.equal(frames,1);assert.equal(errors.length,1);assert.equal(c.canvasSizeDirty,true);
  c.last=0;c.loop(2000);assert.equal(frames,2);assert.equal(draws,2);assert.equal(moves,2);
- c.mapEditor={active:true,tick:()=>{throw Error('editor error')}};c.loop(3000);assert.equal(frames,3);assert.equal(errors.length,2);
+ regional=true;c.last=0;c.loop(2500);assert.equal(frames,3);assert.equal(regionalTicks,1);assert.equal(draws,3);assert.equal(moves,3);
+ c.mapEditor={active:true,tick:()=>{throw Error('editor error')}};c.loop(3000);assert.equal(frames,4);assert.equal(errors.length,2);
 });
