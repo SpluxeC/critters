@@ -30,3 +30,6 @@ data/map-editor-assets.js lists 1,584 distinct assets (1,564 PNG, 20 SVG): gener
 P0: establish one approved candidate palette and logical scale; create seamless grass/dirt/stone/water materials with corner/edge variants, land-only tall grass, shoreline animation, directional cliffs/stairs/ledges; normalize home facade and door frames. P1: curate vegetation, residential and institutional furniture, character anchors and building families; add missing gym doors. P2: habitat battle backgrounds, creature pair review, UI/Index map visual consistency. Keep legacy sources and compatibility; no mass deletion or geography changes. Candidate assets must have provenance, dimensions, anchors, frame metadata, contact sheets and benchmark screenshots before approval.
 ## Completion gate
 Manifest-level triage and representative findings recorded. Remaining: enumerate full repo tree, inspect every image (contact sheets grouped by family), verify provenance and dimensions, identify runtime use for each entry, capture repeat grids and mobile benchmark. Do not mark Phase B fully verified until these are complete. CSV decisions are provisional rules, not individual visual judgments.
+
+## Follow-up
+Full tree inventory limitation resolved; see [follow-up](ASSET_AUDIT_FOLLOWUP.md) and [full inventory](full-asset-inventory.csv). Individual review remains pending.
