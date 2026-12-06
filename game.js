@@ -5754,15 +5754,45 @@ function tickHoshinoPopulation(now){
  if(actor){releaseMovement();r.approach={actor,map:p.map,next:now+500};}
 }
 // Phase 11.15: authored habitat rates are percentages, levels/weights are per species.
+// One habitat classification drives encounters and their visible tall-grass cue.
+function hoshinoHabitatRule(tile,detail,x,y){
+ if(!tile)return null;
+ const regional=typeof tile==='object',kind=regional?tile.terrain:tile;
+ const rule=regional?tile.encounter:detail?.encounters?.[x+','+y];
+ if(rule!=='land'&&rule!=='water')return null;
+ if(regional&&tile.overlay||['road','path','bridge','door','wall','cavewall','counter','floor','wood','plaza'].includes(kind))return null;
+ if((kind==='water')!==(rule==='water'))return null;
+ return rule;
+}
+function hoshinoTallGrassTile(tile,detail,x,y){
+ if(detail?.kind==='interior'||detail?.kind==='cave')return false;
+ if(hoshinoHabitatRule(tile,detail,x,y)!=='land')return false;
+ const kind=typeof tile==='object'?tile.terrain:tile;
+ return !['cavefloor','cavewall'].includes(kind);
+}
+function drawHoshinoTallGrass(x,y,sx,sy,foreground=false){
+ const seed=naturalSeed(x,y),name='tall-grass-0'+(1+seed%3),im=uploadedArt(name);
+ if(im){
+  // Rear blades are painted before actors; a shallow foreground strip hides feet.
+  ctx.save();ctx.beginPath();ctx.rect(sx,sy+(foreground?S*.67:0),S,foreground?S*.33:S*.67);ctx.clip();
+  drawUploadedFit(name,sx,sy-2,S,S+2);ctx.restore();return;
+ }
+ // Asset loading fallback; no solid collider or encounter change.
+ const start=foreground?4:0,end=foreground?7:4;
+ for(let i=start;i<end;i++){
+  const px=sx+3+(seed+i*7)%26,py=sy+(foreground?S-2:S*.62)+(i%2)*2;
+  ctx.strokeStyle=i%2?'#507b40':'#6e994e';ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(px-3,py-10-i%3*3);ctx.moveTo(px,py);ctx.lineTo(px+4,py-12);ctx.stroke();
+ }
+}
 function hoshinoEncounterZone(){
  const {nav}=hoshinoRuntime,p=nav.position(),t=nav.tile(p.x,p.y),detail=nav.detail(),cap=hoshinoCapabilities();
  if(!t||nav.options().length||!nav.valid(p,cap))return null;
  const regional=p.map==='region',kind=typeof t==='string'?t:t.terrain,key=p.x+','+p.y;
- const rule=regional?t.encounter:detail?.encounters?.[key];
- if(rule!=='land'&&rule!=='water')return null;
- if(regional&&t.overlay||['road','path','bridge','door','wall','cavewall','counter','floor','wood','plaza'].includes(kind))return null;
- const aquatic=kind==='water';
- if(aquatic!==(rule==='water')||aquatic&&!canSwim())return null;
+ const rule=hoshinoHabitatRule(t,detail,p.x,p.y);
+ if(!rule)return null;
+ const aquatic=rule==='water';
+ if(aquatic&&!canSwim())return null;
  if(hoshinoRuntime.population.props().some(o=>o.x===p.x&&o.y===p.y))return null;
  const config=regional?t.encounterConfig:detail?.encounterConfig?.[key];
  return resolveHoshinoHabitat(config,speciesRegistry,aquatic);
@@ -6140,7 +6170,7 @@ function drawHoshino(){
   if(detail?.gates.some(g=>g.x===x&&g.y===y&&!hoshinoRuntime.terrain.meets(g.requirement,hoshinoCapabilities()))){ctx.fillStyle='#6c777d';ctx.fillRect(x*S-ox,y*S-oy+S*.35,S,S*.3);ctx.fillStyle='#d0ac62';ctx.fillRect(x*S-ox+S*.4,y*S-oy+S*.24,S*.2,S*.5);}
   const gym=currentHoshinoGym();if(gym&&!hoshinoGymOpen(gym)&&y===detail.hoshinoGym.sealY&&['floor','yard','plaza','stone','wood'].includes(kind)&&!detail.restrictions[x+','+y]){ctx.fillStyle='#5d6664';ctx.fillRect(x*S-ox,y*S-oy+S*.45,S+1,S*.2);ctx.fillStyle='#c5a56b';ctx.fillRect(x*S-ox+S*.44,y*S-oy+S*.28,S*.12,S*.54);}
  }
- const endpoints=nav.endpoints(),depth=[];
+ const endpoints=nav.endpoints(),depth=[],props=hoshinoRuntime.population.props(),propTiles=new Set(props.map(o=>o.x+','+o.y));
  // Stable, sparse biome decoration; tall objects only on obstructed terrain.
  // Render the visible area only and preserve the authored walkable network.
  const seed=window.CRITTERS_HOSHINO_POPULATION.hash(p.map);
@@ -6148,6 +6178,15 @@ function drawHoshino(){
  for(let y=Math.floor(oy/S)-1;y<Math.ceil((oy+vh)/S);y++)for(let x=Math.floor(ox/S)-1;x<Math.ceil((ox+vw)/S);x++){
   const t=nav.tile(x,y);if(!t||typeof t==='object'&&t.overlay)continue;
   const kind=typeof t==='string'?t:t.terrain,h=decoration(x,y);
+  if(hoshinoTallGrassTile(t,detail,x,y)&&!endpoints.some(e=>e.x===x&&e.y===y)&&!propTiles.has(x+','+y)&&!(detail?.places||[]).some(b=>x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h)){
+   const restriction=typeof t==='object'?t.restriction:detail?.restrictions?.[x+','+y],e=typeof t==='object'?t:detail?.elevation?.[x+','+y];
+   if(!restriction&&!(typeof t==='object'?t.elevationKind==='cliff':e?.kind==='cliff')&& !['wall','forest','rock','counter'].includes(typeof t==='string'?t:'')){
+    const sx=x*S-ox,sy=y*S-oy;
+    drawHoshinoTallGrass(x,y,sx,sy,false);
+    // The foreground sits just after the player/actor depth at this tile.
+    depth.push({y:y+1.01,draw:()=>drawHoshinoTallGrass(x,y,sx,sy,true)});continue;
+   }
+  }
   if(endpoints.some(e=>Math.abs(e.x-x)+Math.abs(e.y-y)<=1))continue;
   if((detail?.places||[]).some(b=>(b.interior||b.type==='gym'||b.name==='Player home')&&x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h))continue;
   let art=null,w=S,hg=S;
@@ -6199,7 +6238,7 @@ function drawHoshino(){
    else{box(x+5,y+2,S-10,S-4,'#534334');box(x+S-10,y+S/2,3,3,'#edce88');}
   }});
  }
- for(const o of hoshinoRuntime.population.props()){
+ for(const o of props){
   if(o.type==='furniture'||o.type==='hidden')continue;
   const x=o.x*S-ox,y=o.y*S-oy;if(!visible(x,y,S,S))continue;
   depth.push({y:o.y+1,draw:()=>{
