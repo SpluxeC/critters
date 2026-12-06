@@ -9,7 +9,7 @@ function harness(){
  const c=vm.createContext({ctx,S:32,uploadedArt:path=>({path}),worldPhase:()=> 'Night',skyDarkness:()=>.52});
  const start=game.indexOf('const HOSHINO_GROUND_ART='),end=game.indexOf('function drawHoshino(){',start);
  assert.ok(start>=0&&end>start);
- vm.runInContext(game.slice(start,end)+'\nglobalThis.api={HOSHINO_GROUND_ART,hoshinoGroundAsset,hoshinoVisualKind,drawHoshinoGround,drawHoshinoLight};',c);
+ vm.runInContext(game.slice(start,end)+'\nglobalThis.api={HOSHINO_GROUND_ART,HOSHINO_GYM_STYLES,hoshinoElevationAsset,hoshinoFurnitureAsset,hoshinoGroundAsset,hoshinoVisualKind,drawHoshinoGround,drawHoshinoLight};',c);
  return {api:c.api,calls};
 }
 test('11.17 ground art references existing manifest paths and selection is stable',()=>{
@@ -33,4 +33,26 @@ test('11.17 lighting is render-only and depth ordering is wired into Hoshino',()
  api.drawHoshinoLight(false,100,200);assert.deepEqual(calls,[['fill',0,0,100,200]]);
  const body=game.slice(game.indexOf('function drawHoshino(){'),game.indexOf('\nfunction draw(){',game.indexOf('function drawHoshino(){')));
  assert.match(body,/depth\.sort\(/);assert.match(body,/drawHoshinoLight\(/);assert.match(body,/drawHoshinoGround\(/);
+});
+
+test('11.17 every authored terrain and all eight Gym styles reference existing artwork',()=>{
+ const {api}=harness(),b=JSON.parse(read('data/hoshino-world-design-09.critters.json'));
+ const maps=Object.values(b.details).flatMap(m=>[m,...m.places.filter(p=>p.interior).map(p=>p.interior)]);
+ const kinds=new Set([...b.region.terrain,...maps.flatMap(m=>m.terrain),'path','bridge']);
+ for(const kind of kinds)assert.ok(assets.has(api.hoshinoGroundAsset(kind,0,0)),kind);
+ const gyms=b.region.places.filter(p=>p.type==='gym');
+ assert.equal(gyms.length,8);
+ for(const g of gyms){
+  const style=api.HOSHINO_GYM_STYLES[g.name];assert.ok(style,g.name);
+  assert.ok(assets.has('assets2/grass-gym/'+style[3]+'.png'),g.name);
+ }
+ for(const kind of ['stairs','cliff'])for(const direction of ['N','E','S','W']){
+  assert.ok(assets.has(api.hoshinoElevationAsset({kind,direction})));
+  assert.equal(api.hoshinoElevationAsset({kind,direction}),api.hoshinoElevationAsset({elevationKind:kind,direction}));
+ }
+ for(const m of maps)for(const p of m.interactive.filter(o=>['furniture','other'].includes(o.type))){
+  const art=api.hoshinoFurnitureAsset(p.name,m.kind==='interior');
+  if(art)assert.ok(assets.has(art),p.name);
+ }
+ assert.equal(api.hoshinoFurnitureAsset('Wind vane',false),null);
 });
