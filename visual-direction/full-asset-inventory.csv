@@ -1586,26 +1586,26 @@ assets2/grass-gym/gym-leaf-platform-04.png,259a1963be0eeb9bf9b15a83481fabc36d637
 assets2/grass-gym/gym-leaf-platform-05.png,091af53821d7e44125af2b5632da1fb99c9ca330,17448,yes,1,inspected,retain compact circular wood-edged leaf platform; simplify shading and align walkable footprint,license unverified
 assets2/grass-gym/gym-leaf-switch-01.png,d66670b5863e0f31cad2789cabbe8510a4e549de,12079,yes,1,inspected,retain square leaf switch; create fixed-canvas pressed and released states with interaction-only animation,license unverified
 assets2/grass-gym/gym-lily-pad-01.png,082272c4ecd2db01f43edfae291e308a0e7cc94c,7588,yes,1,inspected,retain small round lily-pad platform; simplify vein detail and align water traversal footprint,license unverified
-assets2/grass-gym/gym-lily-pad-02.png,090e51a4b21063850f950d14b465bfdfb60f5abf,7187,yes,1,pending,review pending,license unverified
-assets2/grass-gym/gym-plain-wall-01.png,291591c55e7b78ac9495c46cf58ad13477c4224d,26514,yes,1,pending,review pending,license unverified
-assets2/grass-gym/gym-potted-plant-01.png,567edd46ef6362974d82f0f38fc991619455797a,10652,yes,1,pending,review pending,license unverified
-assets2/grass-gym/gym-potted-plant-02.png,7f0c6d73aca82d0fd8b4a2193350b5922c148121,18717,yes,1,pending,review pending,license unverified
-assets2/grass-gym/gym-rock-02.png,feef737bb61a337022e27b5e94b8976bd2b5e87b,11633,yes,1,pending,review pending,license unverified
-assets2/grass-gym/gym-rock-03.png,093789c809494453a635622cb9b2f6df9a3bffce,12447,yes,1,pending,review pending,license unverified
-assets2/grass-gym/gym-stool-01.png,a20f448754ab50dbb8b2ea5a197fc049fda70f2d,4064,yes,1,pending,review pending,license unverified
-assets2/grass-gym/gym-stump-cluster-01.png,2ff9f029a8894ae0b59496992e7bb8effb9911b3,16273,yes,1,pending,review pending,license unverified
-assets2/grass-gym/gym-table-01.png,cf5b3d4fbba89da8da49835a86520cc4c184966d,13840,yes,1,pending,review pending,license unverified
-assets2/grass-gym/gym-vine-trellis-03.png,0ae1b8ec3a4f474702babb08abb26b0d1c40e257,25063,yes,1,pending,review pending,license unverified
-assets2/grass-gym/gym-vine-wall-06.png,ae75ab34afa48a0b03eb151d9364b4d5f85ba2c6,26461,yes,1,pending,review pending,license unverified
-assets2/grass-gym/gym-wall-banner-01.png,4b9c12f22ed61795b2a5208b16ef9920ad7372f6,9347,yes,1,pending,review pending,license unverified
-assets2/grass-gym/gym-wall-banner-02.png,9e79b2984dc569a20fc048ebd825a3aa80212427,9761,yes,1,pending,review pending,license unverified
-assets2/grass-gym/gym-wall-corner-03.png,62775437ebf9ea8b4686b02660f807fbbfedbdce,22012,yes,1,pending,review pending,license unverified
-assets2/grass-gym/gym-wall-corner-04.png,8acb1b0e5ec6cfe947c49bfd7c2f8799bee06d01,21040,yes,1,pending,review pending,license unverified
-assets2/grass-gym/gym-wall-pillar-01.png,457e8663c50450ade5b80004f9d7b0720b37a46e,13438,yes,1,pending,review pending,license unverified
-assets2/grass-gym/gym-wall-pillar-02.png,d40a03019a1d99e466b2b227227108b340fcf8ec,12415,yes,1,pending,review pending,license unverified
-assets2/grass-gym/gym-wall-pillar-03.png,865f0fa612b7920724a8ea50cd35cbe49f9a0953,17064,yes,1,pending,review pending,license unverified
-assets2/grass-gym/gym-window-wall-01.png,c4a24d10544289f5124e641ada4d8ea96a5ee11b,37938,yes,1,pending,review pending,license unverified
-assets2/grass-gym/gym-window-wall-02.png,a2cb6acdb2bb6225da2c029cba43e8d1729fe640,26206,yes,1,pending,review pending,license unverified
+assets2/grass-gym/gym-lily-pad-02.png,090e51a4b21063850f950d14b465bfdfb60f5abf,7187,yes,1,inspected,retain round green lily pad platform; simplify veins and align water traversal footprint,license unverified
+assets2/grass-gym/gym-plain-wall-01.png,291591c55e7b78ac9495c46cf58ad13477c4224d,26514,yes,1,inspected,retain stone wall with trailing ivy; align cap and base across modules,license unverified
+assets2/grass-gym/gym-potted-plant-01.png,567edd46ef6362974d82f0f38fc991619455797a,10652,yes,1,inspected,retain upright tree in wooden planter; simplify leaves and anchor pot,license unverified
+assets2/grass-gym/gym-potted-plant-02.png,7f0c6d73aca82d0fd8b4a2193350b5922c148121,18717,yes,1,inspected,retain leafy tree in raised stone planter; simplify foliage and preserve stand footprint,license unverified
+assets2/grass-gym/gym-rock-02.png,feef737bb61a337022e27b5e94b8976bd2b5e87b,11633,yes,1,inspected,retain three mossy boulders; simplify rock facets and align collision,license unverified
+assets2/grass-gym/gym-rock-03.png,093789c809494453a635622cb9b2f6df9a3bffce,12447,yes,1,inspected,retain broad mossy rock cluster; simplify highlights and preserve footprint,license unverified
+assets2/grass-gym/gym-stool-01.png,a20f448754ab50dbb8b2ea5a197fc049fda70f2d,4064,yes,1,inspected,retain round wooden stool; simplify grain and align ground anchor,license unverified
+assets2/grass-gym/gym-stump-cluster-01.png,2ff9f029a8894ae0b59496992e7bb8effb9911b3,16273,yes,1,inspected,retain three cut stumps; simplify growth rings and preserve distinct heights,license unverified
+assets2/grass-gym/gym-table-01.png,cf5b3d4fbba89da8da49835a86520cc4c184966d,13840,yes,1,inspected,retain rounded wooden table; simplify grain and align legs,license unverified
+assets2/grass-gym/gym-vine-trellis-03.png,0ae1b8ec3a4f474702babb08abb26b0d1c40e257,25063,yes,1,inspected,retain wooden vine trellis; simplify foliage and preserve lattice silhouette,license unverified
+assets2/grass-gym/gym-vine-wall-06.png,ae75ab34afa48a0b03eb151d9364b4d5f85ba2c6,26461,yes,1,inspected,retain stone wall covered in vines; align wall trim and simplify foliage,license unverified
+assets2/grass-gym/gym-wall-banner-01.png,4b9c12f22ed61795b2a5208b16ef9920ad7372f6,9347,yes,1,inspected,retain narrow green gold-trim banner; simplify cloth shading and check duplicate silhouette,license unverified
+assets2/grass-gym/gym-wall-banner-02.png,9e79b2984dc569a20fc048ebd825a3aa80212427,9761,yes,1,inspected,retain narrow green gold-trim banner; simplify cloth shading and check duplicate silhouette,license unverified
+assets2/grass-gym/gym-wall-corner-03.png,62775437ebf9ea8b4686b02660f807fbbfedbdce,22012,yes,1,inspected,retain convex stone corner; align cap and base heights,license unverified
+assets2/grass-gym/gym-wall-corner-04.png,8acb1b0e5ec6cfe947c49bfd7c2f8799bee06d01,21040,yes,1,inspected,retain concave stone corner; align cap and base heights,license unverified
+assets2/grass-gym/gym-wall-pillar-01.png,457e8663c50450ade5b80004f9d7b0720b37a46e,13438,yes,1,inspected,retain ivy stone pillar variant; simplify leaves and align adjoining wall trim,license unverified
+assets2/grass-gym/gym-wall-pillar-02.png,d40a03019a1d99e466b2b227227108b340fcf8ec,12415,yes,1,inspected,retain ivy stone pillar variant; simplify leaves and align adjoining wall trim,license unverified
+assets2/grass-gym/gym-wall-pillar-03.png,865f0fa612b7920724a8ea50cd35cbe49f9a0953,17064,yes,1,inspected,retain plain stone pillar; align adjoining wall trim and simplify masonry,license unverified
+assets2/grass-gym/gym-window-wall-01.png,c4a24d10544289f5124e641ada4d8ea96a5ee11b,37938,yes,1,inspected,retain six-pane foliage window; simplify view and align stone trim,license unverified
+assets2/grass-gym/gym-window-wall-02.png,a2cb6acdb2bb6225da2c029cba43e8d1729fe640,26206,yes,1,inspected,retain narrow foliage window; simplify view and align stone trim,license unverified
 assets2/interactive-animated/building-doors/critter-center-ajar.png,9815711165660367ce4586cc1b051f72f76485b6,99840,yes,1,inspected,replace high-detail facade frame; normalize canvas and static facade anchor; 279x202,license unverified
 assets2/interactive-animated/building-doors/critter-center-closed.png,bbf23600a8d5c656b89bd74dbc8308b7748c6340,99812,yes,1,inspected,replace facade rendering; preserve identity and threshold,license unverified
 assets2/interactive-animated/building-doors/critter-center-half-open.png,98d9a08901635e0877a7f52bf440a1fb4d49a4b4,99563,yes,1,inspected,replace high-detail facade frame; normalize canvas and static facade anchor; 278x221,license unverified
@@ -1698,35 +1698,35 @@ assets2/interactive-animated/laboratory-animated/storage-pod-status-amber.png,5f
 assets2/interactive-animated/laboratory-animated/storage-pod-status-cyan-2.png,e638b384b3d3a6a13a3ec94390b5019862435e7a,63200,yes,1,inspected,redesign pixel scale; keep housing and contents fixed; change status lights only; normalize canvas and anchor; 166x217,license unverified
 assets2/interactive-animated/laboratory-animated/storage-pod-status-cyan.png,ac56fd8bd541e4a642257e85fde6904a6921abbe,65061,yes,1,inspected,redesign pixel scale; keep housing and contents fixed; change status lights only; normalize canvas and anchor; 177x221,license unverified
 assets2/interactive-animated/laboratory-animated/storage-pod-status-green.png,5b9e8dab1a300d9f99720acfac25c6d9a71ac79f,64041,yes,1,inspected,redesign pixel scale; keep housing and contents fixed; change status lights only; normalize canvas and anchor; 165x221,license unverified
-assets2/laboratory/lab-alarm-beacon-134.png,d5c7846ed2d95073fa7ec50f7f7175fe270e4089,6886,yes,1,pending,review pending,license unverified
+assets2/laboratory/lab-alarm-beacon-134.png,d5c7846ed2d95073fa7ec50f7f7175fe270e4089,6886,yes,1,inspected,retain red alarm beacon; isolate flashing light on fixed base and simplify glow,license unverified
 assets2/laboratory/lab-analysis-machine-188.png,4a5e49eab079bb06a3ee3ff5febba1badf762dc0,32936,yes,1,inspected,simplify detail at target scale,license unverified
-assets2/laboratory/lab-calibration-machine-085.png,c8bdbedc883835af9eba0864dac44c39ecadafd2,17509,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-calibration-machine-086.png,a24ad896f9b4b6747ca1831b81d2bf1877724c65,18370,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-centrifuge-185.png,ef346579e2cb2dd7bff3d39498e68cf25ca07944,20941,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-centrifuge-186.png,06c6fc77de199088fac19e0a7e44b6b77ffd2aa7,18073,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-centrifuge-187.png,00509e00f10583ac5f27cfce3df19afd64d197d8,13919,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-chemistry-bench-001.png,1492c2acff80d802a52f05a5eb10171d9ce173f6,52204,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-chemistry-bench-002.png,e76ca9d5457f7547220ef90fc49a48aaed577954,22413,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-chemistry-bench-003.png,f69b0f81d32f61c4116e4520cfd29fe57a87745e,21370,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-chemistry-bench-004.png,31b57502c90a9620a6fef006168020265bfcdf60,51038,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-chemistry-bench-005.png,88cfe6db3790105170a1e46ed51740dfd82b1525,17126,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-chemistry-bench-006.png,ab3fbe9404615d2b9eb971d40d252e2f69bd4c2a,17303,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-chemistry-bench-007.png,fa5ce588cb840c3ba0f678257958c93c85755a03,27374,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-chemistry-bench-008.png,64e420b91ba84005b7026456fa0e0d1d4cfcb787,20364,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-chemistry-bench-009.png,4cdcd54bbd7eca424da3d83174cb0735ac1c9be7,26905,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-chemistry-bench-010.png,d223d014934812bbe36e9f22d0173d7abb542a5c,17851,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-chemistry-bench-011.png,07e05ad7464e9fd8d5094e06bd00437a7e7ecd35,18729,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-chemistry-bench-012.png,5c76c139f912c47802c22df52d6a8a10eeb18644,15865,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-clipboard-117.png,53fc13168fdfd43b521928afd9f5646ef3fccb20,5500,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-clipboard-118.png,b43b814a8ba298c2bb579b2816e84d47176f86cf,5348,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-computer-workstation-146.png,967bcd2e3dd84094a42f6d667ce9a7c84c8661eb,33620,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-computer-workstation-147.png,07e7a9912e42369233acce7256b6e0d8ae879ef4,16767,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-computer-workstation-148.png,193b15bd117fbc6fa2a310358881cd222934071a,22455,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-computer-workstation-149.png,72563bbe02d6a0aeca57e45cf64db2b8577a898f,20685,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-computer-workstation-150.png,f389ecceb415c08ec939577a1568070b9ded15e7,22260,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-containment-pod-052.png,c8ac2bde0074a358f127163f3eb13e6b0bd3f7fe,28146,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-containment-pod-053.png,115d0974f57eb852abeca346c44115daf1dd7337,26516,yes,1,pending,review pending,license unverified
-assets2/laboratory/lab-containment-pod-054.png,3eeb54c08d480c2527cccd7f39b514764fa9fae9,27971,yes,1,pending,review pending,license unverified
+assets2/laboratory/lab-calibration-machine-085.png,c8bdbedc883835af9eba0864dac44c39ecadafd2,17509,yes,1,inspected,retain tall calibration console with blue display and buttons; simplify controls and isolate screen animation,license unverified
+assets2/laboratory/lab-calibration-machine-086.png,a24ad896f9b4b6747ca1831b81d2bf1877724c65,18370,yes,1,inspected,retain compact calibration console; simplify display and align base footprint,license unverified
+assets2/laboratory/lab-centrifuge-185.png,ef346579e2cb2dd7bff3d39498e68cf25ca07944,20941,yes,1,inspected,retain open centrifuge rotor and hinged lid; create fixed-canvas lid states and isolate rotor motion,license unverified
+assets2/laboratory/lab-centrifuge-186.png,06c6fc77de199088fac19e0a7e44b6b77ffd2aa7,18073,yes,1,inspected,retain closed centrifuge with dual displays; simplify interface and preserve footprint,license unverified
+assets2/laboratory/lab-centrifuge-187.png,00509e00f10583ac5f27cfce3df19afd64d197d8,13919,yes,1,inspected,retain narrow centrifuge with raised lid; simplify shading and create consistent lid states,license unverified
+assets2/laboratory/lab-chemistry-bench-001.png,1492c2acff80d802a52f05a5eb10171d9ce173f6,52204,yes,1,inspected,retain wide chemistry bench with flasks racks and clipboard; simplify labels and normalize counter height,license unverified
+assets2/laboratory/lab-chemistry-bench-002.png,e76ca9d5457f7547220ef90fc49a48aaed577954,22413,yes,1,inspected,retain narrow chemistry bench with orange flask; align directional footprint and simplify hazard stripe,license unverified
+assets2/laboratory/lab-chemistry-bench-003.png,f69b0f81d32f61c4116e4520cfd29fe57a87745e,21370,yes,1,inspected,retain narrow chemistry bench with blue flask and rack; simplify equipment and align directional footprint,license unverified
+assets2/laboratory/lab-chemistry-bench-004.png,31b57502c90a9620a6fef006168020265bfcdf60,51038,yes,1,inspected,retain wide chemistry bench with red and blue flasks; simplify equipment and normalize counter height,license unverified
+assets2/laboratory/lab-chemistry-bench-005.png,88cfe6db3790105170a1e46ed51740dfd82b1525,17126,yes,1,inspected,retain narrow bench with red flask and rack; simplify equipment and align directional footprint,license unverified
+assets2/laboratory/lab-chemistry-bench-006.png,ab3fbe9404615d2b9eb971d40d252e2f69bd4c2a,17303,yes,1,inspected,retain narrow bench with purple flask; simplify equipment and align directional footprint,license unverified
+assets2/laboratory/lab-chemistry-bench-007.png,fa5ce588cb840c3ba0f678257958c93c85755a03,27374,yes,1,inspected,retain compact drawer bench with two flasks; simplify equipment and match counter height,license unverified
+assets2/laboratory/lab-chemistry-bench-008.png,64e420b91ba84005b7026456fa0e0d1d4cfcb787,20364,yes,1,inspected,retain narrow bench with yellow flask and rack; simplify hazard stripes and align footprint,license unverified
+assets2/laboratory/lab-chemistry-bench-009.png,4cdcd54bbd7eca424da3d83174cb0735ac1c9be7,26905,yes,1,inspected,retain compact drawer bench with alternate flask placement; simplify equipment and match counter height,license unverified
+assets2/laboratory/lab-chemistry-bench-010.png,d223d014934812bbe36e9f22d0173d7abb542a5c,17851,yes,1,inspected,retain narrow bench with blue flask and rear rack; simplify equipment and align footprint,license unverified
+assets2/laboratory/lab-chemistry-bench-011.png,07e05ad7464e9fd8d5094e06bd00437a7e7ecd35,18729,yes,1,inspected,retain narrow bench with clipboard and rack; simplify paper marks and align footprint,license unverified
+assets2/laboratory/lab-chemistry-bench-012.png,5c76c139f912c47802c22df52d6a8a10eeb18644,15865,yes,1,inspected,retain narrow bench with rear tube rack; simplify tubes and align footprint,license unverified
+assets2/laboratory/lab-clipboard-117.png,53fc13168fdfd43b521928afd9f5646ef3fccb20,5500,yes,1,inspected,retain clipboard silhouette; simplify illegible writing and check near-duplicate variants,license unverified
+assets2/laboratory/lab-clipboard-118.png,b43b814a8ba298c2bb579b2816e84d47176f86cf,5348,yes,1,inspected,retain clipboard silhouette; simplify illegible writing and check near-duplicate variants,license unverified
+assets2/laboratory/lab-computer-workstation-146.png,967bcd2e3dd84094a42f6d667ce9a7c84c8661eb,33620,yes,1,inspected,retain wide computer desk with monitor and paperwork; simplify interface and normalize counter scale,license unverified
+assets2/laboratory/lab-computer-workstation-147.png,07e7a9912e42369233acce7256b6e0d8ae879ef4,16767,yes,1,inspected,retain side-view workstation with vertical screen and colored supplies; align directional footprint,license unverified
+assets2/laboratory/lab-computer-workstation-148.png,193b15bd117fbc6fa2a310358881cd222934071a,22455,yes,1,inspected,retain front workstation with blue stool and cup; separate seating footprint and isolate screen animation,license unverified
+assets2/laboratory/lab-computer-workstation-149.png,72563bbe02d6a0aeca57e45cf64db2b8577a898f,20685,yes,1,inspected,retain alternate side-view workstation with supplies; simplify controls and align directional footprint,license unverified
+assets2/laboratory/lab-computer-workstation-150.png,f389ecceb415c08ec939577a1568070b9ded15e7,22260,yes,1,inspected,retain front workstation with blue stool; separate seating footprint and isolate screen animation,license unverified
+assets2/laboratory/lab-containment-pod-052.png,c8ac2bde0074a358f127163f3eb13e6b0bd3f7fe,28146,yes,1,inspected,retain cyan containment pod and creature silhouette; simplify metallic highlights; isolate internal glow and check near-duplicate variants,license unverified
+assets2/laboratory/lab-containment-pod-053.png,115d0974f57eb852abeca346c44115daf1dd7337,26516,yes,1,inspected,retain cyan containment pod and creature silhouette; simplify metallic highlights; isolate internal glow and check near-duplicate variants,license unverified
+assets2/laboratory/lab-containment-pod-054.png,3eeb54c08d480c2527cccd7f39b514764fa9fae9,27971,yes,1,inspected,retain cyan containment pod and creature silhouette; simplify metallic highlights; isolate internal glow and check near-duplicate variants,license unverified
 assets2/laboratory/lab-containment-pod-058.png,9f0184207115943e66412b0d60a8240b8efaebe2,16880,yes,1,pending,review pending,license unverified
 assets2/laboratory/lab-containment-pod-059.png,de0c435f8780947de1b2feb88950667223304e7c,17458,yes,1,pending,review pending,license unverified
 assets2/laboratory/lab-containment-pod-060.png,b9ee59f7ba0874bd66bb006597d504fc8485d12d,17129,yes,1,pending,review pending,license unverified
