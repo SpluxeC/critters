@@ -1101,48 +1101,48 @@ assets/region-map-expanded.svg,509402320a1f83b5f6e87f5f13528a282a907bd6,19419,no
 assets/region-map.svg,d9d108b74e3d651e350d32ee3704a599f9e584a8,53065,no,1,pending,review pending,license unverified
 assets/research-crate-side.png,37e106b9dab8bbfd9e62cb2b1dea12c9fe5e8652,10450,yes,1,inspected,retain laboratory crate motif; normalize scale and depth anchor,license unverified
 assets/research-crate.png,3cf73e3cf000cfb4cdff89293428e3242c41b624,12510,yes,1,inspected,retain laboratory crate motif; normalize scale and depth anchor,license unverified
-assets/residential-furniture/armchair-front-alt.png,22c1fed84cb453a1dcef9e32b42961c396c56f7d,9783,yes,1,pending,review pending,license unverified
+assets/residential-furniture/armchair-front-alt.png,22c1fed84cb453a1dcef9e32b42961c396c56f7d,9783,yes,1,inspected,retain seating motif; unify side and front proportions and foot anchors; simplify shading,license unverified
 assets/residential-furniture/armchair-front.png,13d667de6fc4be3fdbce9407dfb883957b7a17f8,9297,yes,1,inspected,correct scale and shading,license unverified
-assets/residential-furniture/bamboo-screen.png,e3668f1613d5ed04b1f96279b396f0e792f31436,9221,yes,1,pending,review pending,license unverified
-assets/residential-furniture/bed-east.png,0237a80c5f57dccf1d2c5aae522040bb25ad4dc3,11652,yes,1,pending,review pending,license unverified
-assets/residential-furniture/bed-north.png,a49b82ba34217c5cf770f059e16322cc2e4b7cf6,16422,yes,1,pending,review pending,license unverified
-assets/residential-furniture/bed-south.png,7a8630cdecf5c165c792eeaa90ab5a73c8a69758,16957,yes,1,pending,review pending,license unverified
-assets/residential-furniture/bed-west.png,e1aec0527d4efc858dc5798a39fb6aba9a1cc753,11333,yes,1,pending,review pending,license unverified
-assets/residential-furniture/bonsai-blue-pot.png,a57c8bd7b22172d4dbc44883a0640818323eb343,11027,yes,1,pending,review pending,license unverified
-assets/residential-furniture/bonsai-red-pot.png,fc3fd43053c4c094348aa15df3f306d37d8147be,9187,yes,1,pending,review pending,license unverified
-assets/residential-furniture/book-table.png,aff8f5b20ced38b0a76ce0917fad2b9b5c38ad91,12155,yes,1,pending,review pending,license unverified
-assets/residential-furniture/bookshelf-front.png,9a9af8a221e7a6d854d8a4d041389dcb6bf5950a,17454,yes,1,pending,review pending,license unverified
-assets/residential-furniture/bookshelf-side-a.png,45af91a70ff736c52ad4a0bcd20fc89b25143650,10685,yes,1,pending,review pending,license unverified
-assets/residential-furniture/bookshelf-side-b.png,97e666448699741a46bbf5a150e121535580976f,10462,yes,1,pending,review pending,license unverified
-assets/residential-furniture/ceramic-jar.png,611888320faa7e786fc08d3ab2b3641ebb5723cc,7530,yes,1,pending,review pending,license unverified
-assets/residential-furniture/chair-front-alt.png,322ab9eef1afe8c88d8ef09bee3e90e929efc17b,6351,yes,1,pending,review pending,license unverified
-assets/residential-furniture/chair-front.png,581c9f5e0032ed87c5dd554e4ae80c8e188fe08f,6642,yes,1,pending,review pending,license unverified
-assets/residential-furniture/chair-side-a.png,0d2a3a6ead55d82e1ae2cfbe460a1949dde1e45c,6102,yes,1,pending,review pending,license unverified
-assets/residential-furniture/chair-side-b.png,f98ebc389866aa27adef3ccb2e7e7b929a540a02,6265,yes,1,pending,review pending,license unverified
-assets/residential-furniture/clock-front.png,d4b022c4406bf35c1a6d3426445b106e1a7c475a,8482,yes,1,pending,review pending,license unverified
-assets/residential-furniture/clock-side.png,db199d4469bd9145e51334757cd33c69ac48fd9f,6180,yes,1,pending,review pending,license unverified
-assets/residential-furniture/crate-a.png,ccb565351c53102ed48daceeb89fb77532fd3695,7734,yes,1,pending,review pending,license unverified
-assets/residential-furniture/crate-b.png,01cfbbbe73a1ad5bde9bf5f3eeb6c20ce3ba591f,6946,yes,1,pending,review pending,license unverified
-assets/residential-furniture/cushion-blue.png,0f7b3917644b2c873eae941faa359c5ef113caa3,9098,yes,1,pending,review pending,license unverified
-assets/residential-furniture/cushion-green.png,59d6c2baef7ff09c48371d5c4dcf2d8272af5075,8655,yes,1,pending,review pending,license unverified
-assets/residential-furniture/cushion-purple.png,07424e6b619a73b64fab0efe6d0481b0165dc499,8862,yes,1,pending,review pending,license unverified
-assets/residential-furniture/cushion-red.png,202a434207e37fee445a70f075272e5688441a9a,8465,yes,1,pending,review pending,license unverified
-assets/residential-furniture/desk-front-alt.png,f69189a72029135b9f7847f65d9b649b3a175294,12863,yes,1,pending,review pending,license unverified
-assets/residential-furniture/desk-front.png,ea6b8f028ccf7e8580fb3c16c1c44e3f802ca894,16251,yes,1,pending,review pending,license unverified
-assets/residential-furniture/dining-table-horizontal-a.png,391c960d7e84fc986c28cbb58ee967d261ac7ae6,19394,yes,1,pending,review pending,license unverified
-assets/residential-furniture/dining-table-horizontal-b.png,55138db4ea17664948eb6c9aa79c64ff12d2fd71,16996,yes,1,pending,review pending,license unverified
-assets/residential-furniture/dining-table-vertical-a.png,07e5815175fbf3e0cd16fc5688904649d1b07323,10296,yes,1,pending,review pending,license unverified
-assets/residential-furniture/dining-table-vertical-b.png,44433e5462bfa0556385777f18dafabbc32c37cc,10822,yes,1,pending,review pending,license unverified
-assets/residential-furniture/dresser-front-alt.png,24733a8e7a32836a7832c8d59bff3dd183b6b51b,9686,yes,1,pending,review pending,license unverified
-assets/residential-furniture/dresser-front.png,a57ebe24cdc9b6ffbf24a646a0f0e53d1d81276b,12056,yes,1,pending,review pending,license unverified
-assets/residential-furniture/floor-lantern.png,6ca298d3b280dc3aeb6d92b3f3ce0ae73a09c932,7000,yes,1,pending,review pending,license unverified
-assets/residential-furniture/flowering-plant.png,9745e59e46823333b1a41e383337218afc0e89bc,11334,yes,1,pending,review pending,license unverified
-assets/residential-furniture/folding-screen-a.png,d2fe1b4ae0428957d3991e500f668ca938d295b4,18985,yes,1,pending,review pending,license unverified
-assets/residential-furniture/folding-screen-b.png,75e94c309c548a0ec0aaa617bda92151a7787d60,12317,yes,1,pending,review pending,license unverified
-assets/residential-furniture/folding-screen-c.png,b7fbc53ff8b022acc481124822c5b5da272a02c9,16267,yes,1,pending,review pending,license unverified
-assets/residential-furniture/fridge-front-alt.png,df20b236f8fc1a3c32404c8ebd0b0f19d89e2a6f,10479,yes,1,pending,review pending,license unverified
-assets/residential-furniture/fridge-front.png,60d8324658ff16d7251bc5f03cef34559bd5cbf5,12704,yes,1,pending,review pending,license unverified
-assets/residential-furniture/futon-east.png,a2c98a76423bfeef92b6bbc8ae113632f0214226,10170,yes,1,pending,review pending,license unverified
+assets/residential-furniture/bamboo-screen.png,e3668f1613d5ed04b1f96279b396f0e792f31436,9221,yes,1,inspected,retain Japanese screen motifs; align base anchor and occlusion; simplify lattice,license unverified
+assets/residential-furniture/bed-east.png,0237a80c5f57dccf1d2c5aae522040bb25ad4dc3,11652,yes,1,inspected,retain directional bed designs; standardize mattress proportions and footprint; simplify fabric detail,license unverified
+assets/residential-furniture/bed-north.png,a49b82ba34217c5cf770f059e16322cc2e4b7cf6,16422,yes,1,inspected,retain directional bed designs; standardize mattress proportions and footprint; simplify fabric detail,license unverified
+assets/residential-furniture/bed-south.png,7a8630cdecf5c165c792eeaa90ab5a73c8a69758,16957,yes,1,inspected,retain directional bed designs; standardize mattress proportions and footprint; simplify fabric detail,license unverified
+assets/residential-furniture/bed-west.png,e1aec0527d4efc858dc5798a39fb6aba9a1cc753,11333,yes,1,inspected,retain directional bed designs; standardize mattress proportions and footprint; simplify fabric detail,license unverified
+assets/residential-furniture/bonsai-blue-pot.png,a57c8bd7b22172d4dbc44883a0640818323eb343,11027,yes,1,inspected,retain potted tree motif; harmonize foliage palette and pot scale,license unverified
+assets/residential-furniture/bonsai-red-pot.png,fc3fd43053c4c094348aa15df3f306d37d8147be,9187,yes,1,inspected,retain potted tree motif; harmonize foliage palette and pot scale,license unverified
+assets/residential-furniture/book-table.png,aff8f5b20ced38b0a76ce0917fad2b9b5c38ad91,12155,yes,1,inspected,retain table motif; simplify book clutter and align footprint,license unverified
+assets/residential-furniture/bookshelf-front.png,9a9af8a221e7a6d854d8a4d041389dcb6bf5950a,17454,yes,1,inspected,retain shelf motif; align directional footprints and simplify book and foliage detail,license unverified
+assets/residential-furniture/bookshelf-side-a.png,45af91a70ff736c52ad4a0bcd20fc89b25143650,10685,yes,1,inspected,retain shelf motif; align directional footprints and simplify book and foliage detail,license unverified
+assets/residential-furniture/bookshelf-side-b.png,97e666448699741a46bbf5a150e121535580976f,10462,yes,1,inspected,retain shelf motif; align directional footprints and simplify book and foliage detail,license unverified
+assets/residential-furniture/ceramic-jar.png,611888320faa7e786fc08d3ab2b3641ebb5723cc,7530,yes,1,inspected,retain jar motif; simplify decoration and align base,license unverified
+assets/residential-furniture/chair-front-alt.png,322ab9eef1afe8c88d8ef09bee3e90e929efc17b,6351,yes,1,inspected,retain seating motif; unify side and front proportions and foot anchors; simplify shading,license unverified
+assets/residential-furniture/chair-front.png,581c9f5e0032ed87c5dd554e4ae80c8e188fe08f,6642,yes,1,inspected,retain seating motif; unify side and front proportions and foot anchors; simplify shading,license unverified
+assets/residential-furniture/chair-side-a.png,0d2a3a6ead55d82e1ae2cfbe460a1949dde1e45c,6102,yes,1,inspected,retain seating motif; unify side and front proportions and foot anchors; simplify shading,license unverified
+assets/residential-furniture/chair-side-b.png,f98ebc389866aa27adef3ccb2e7e7b929a540a02,6265,yes,1,inspected,retain seating motif; unify side and front proportions and foot anchors; simplify shading,license unverified
+assets/residential-furniture/clock-front.png,d4b022c4406bf35c1a6d3426445b106e1a7c475a,8482,yes,1,inspected,retain clock motif; standardize directional height and base anchor,license unverified
+assets/residential-furniture/clock-side.png,db199d4469bd9145e51334757cd33c69ac48fd9f,6180,yes,1,inspected,retain clock motif; standardize directional height and base anchor,license unverified
+assets/residential-furniture/crate-a.png,ccb565351c53102ed48daceeb89fb77532fd3695,7734,yes,1,inspected,retain crate motif; simplify wood texture and standardize footprint,license unverified
+assets/residential-furniture/crate-b.png,01cfbbbe73a1ad5bde9bf5f3eeb6c20ce3ba591f,6946,yes,1,inspected,retain crate motif; simplify wood texture and standardize footprint,license unverified
+assets/residential-furniture/cushion-blue.png,0f7b3917644b2c873eae941faa359c5ef113caa3,9098,yes,1,inspected,retain cushion palette variants; simplify fabric patterns at target scale,license unverified
+assets/residential-furniture/cushion-green.png,59d6c2baef7ff09c48371d5c4dcf2d8272af5075,8655,yes,1,inspected,retain cushion palette variants; simplify fabric patterns at target scale,license unverified
+assets/residential-furniture/cushion-purple.png,07424e6b619a73b64fab0efe6d0481b0165dc499,8862,yes,1,inspected,retain cushion palette variants; simplify fabric patterns at target scale,license unverified
+assets/residential-furniture/cushion-red.png,202a434207e37fee445a70f075272e5688441a9a,8465,yes,1,inspected,retain cushion palette variants; simplify fabric patterns at target scale,license unverified
+assets/residential-furniture/desk-front-alt.png,f69189a72029135b9f7847f65d9b649b3a175294,12863,yes,1,inspected,retain desk motif; simplify tabletop props and align chair and desk footprint,license unverified
+assets/residential-furniture/desk-front.png,ea6b8f028ccf7e8580fb3c16c1c44e3f802ca894,16251,yes,1,inspected,retain desk motif; simplify tabletop props and align chair and desk footprint,license unverified
+assets/residential-furniture/dining-table-horizontal-a.png,391c960d7e84fc986c28cbb58ee967d261ac7ae6,19394,yes,1,inspected,retain directional dining set; standardize tabletop and chair proportions; verify collision footprints,license unverified
+assets/residential-furniture/dining-table-horizontal-b.png,55138db4ea17664948eb6c9aa79c64ff12d2fd71,16996,yes,1,inspected,retain directional dining set; standardize tabletop and chair proportions; verify collision footprints,license unverified
+assets/residential-furniture/dining-table-vertical-a.png,07e5815175fbf3e0cd16fc5688904649d1b07323,10296,yes,1,inspected,retain directional dining set; standardize tabletop and chair proportions; verify collision footprints,license unverified
+assets/residential-furniture/dining-table-vertical-b.png,44433e5462bfa0556385777f18dafabbc32c37cc,10822,yes,1,inspected,retain directional dining set; standardize tabletop and chair proportions; verify collision footprints,license unverified
+assets/residential-furniture/dresser-front-alt.png,24733a8e7a32836a7832c8d59bff3dd183b6b51b,9686,yes,1,inspected,retain drawer motif; standardize dimensions and simplify wood detail,license unverified
+assets/residential-furniture/dresser-front.png,a57ebe24cdc9b6ffbf24a646a0f0e53d1d81276b,12056,yes,1,inspected,retain drawer motif; standardize dimensions and simplify wood detail,license unverified
+assets/residential-furniture/floor-lantern.png,6ca298d3b280dc3aeb6d92b3f3ce0ae73a09c932,7000,yes,1,inspected,retain lantern motif; separate glow from fixed housing,license unverified
+assets/residential-furniture/flowering-plant.png,9745e59e46823333b1a41e383337218afc0e89bc,11334,yes,1,inspected,retain potted tree motif; harmonize foliage palette and pot scale,license unverified
+assets/residential-furniture/folding-screen-a.png,d2fe1b4ae0428957d3991e500f668ca938d295b4,18985,yes,1,inspected,retain Japanese screen motifs; align base anchor and occlusion; simplify lattice,license unverified
+assets/residential-furniture/folding-screen-b.png,75e94c309c548a0ec0aaa617bda92151a7787d60,12317,yes,1,inspected,retain Japanese screen motifs; align base anchor and occlusion; simplify lattice,license unverified
+assets/residential-furniture/folding-screen-c.png,b7fbc53ff8b022acc481124822c5b5da272a02c9,16267,yes,1,inspected,retain Japanese screen motifs; align base anchor and occlusion; simplify lattice,license unverified
+assets/residential-furniture/fridge-front-alt.png,df20b236f8fc1a3c32404c8ebd0b0f19d89e2a6f,10479,yes,1,inspected,retain appliance motif; simplify magnets and align base,license unverified
+assets/residential-furniture/fridge-front.png,60d8324658ff16d7251bc5f03cef34559bd5cbf5,12704,yes,1,inspected,retain appliance motif; simplify magnets and align base,license unverified
+assets/residential-furniture/futon-east.png,a2c98a76423bfeef92b6bbc8ae113632f0214226,10170,yes,1,inspected,retain futon motif; simplify fabric pattern and align directional footprint,license unverified
 assets/residential-furniture/futon-north.png,c9b38cf8726112a1793408eccc9490dc58a941db,13770,yes,1,pending,review pending,license unverified
 assets/residential-furniture/futon-south.png,c99ae855a9b7e60f8f50949f801359a3a020f550,14004,yes,1,pending,review pending,license unverified
 assets/residential-furniture/futon-west.png,56978c3ea3231d4d5818295a8e5d0f64f80cbe64,10785,yes,1,pending,review pending,license unverified
@@ -1330,11 +1330,11 @@ assets/trees/broadleaf.svg,f7c8e8f5cfad6d24b57ffb368e2f86704298b14e,38301,yes,1,
 assets/trees/round.svg,a19dbd7157933792ccce009bb58175d9c0db4593,33209,yes,1,pending,review pending,license unverified
 assets/trees/tiered.svg,7a787973075428de8d7a0bfcb18c5c750ba535e9,22621,yes,1,pending,review pending,license unverified
 assets/vent-a.png,79779cb350c00a9dd211b35d4c1359f7c9b995d1,7248,yes,1,inspected,retain vent motif; simplify metallic shading and remove backing margin,license unverified
-assets/vent-b.png,3674b95661589888ef7d231dd0b3ce8a3e2303bb,7148,yes,1,pending,review pending,license unverified
+assets/vent-b.png,3674b95661589888ef7d231dd0b3ce8a3e2303bb,7148,yes,1,inspected,retain vent motif; simplify metallic shading and remove backing margin,license unverified
 assets/village-home.svg,4388edc9274a2d2866217585a9f7f0eccee4f82f,3040,yes,1,pending,review pending,license unverified
 assets/village-lab.svg,9f272f7e62643ee3813bab268c1b4db5c6cf771f,3241,yes,1,pending,review pending,license unverified
 assets/village-neighbor.svg,5e6e137d56474f1154859ded9b278d292a57dc98,3032,yes,1,pending,review pending,license unverified
-assets/wagon-wheel.png,b7468865cc258e64217a3b1e58a77112f5f549b9,2957,yes,1,pending,review pending,license unverified
+assets/wagon-wheel.png,b7468865cc258e64217a3b1e58a77112f5f549b9,2957,yes,1,inspected,retain transparent wheel; simplify spokes and align anchor,license unverified
 assets/wall-1.png,e55a3a1f5b2a3bcf61a2d172387bc5403cbc365c,19076,yes,1,inspected,retain residential wall motif; remove backing margins and create continuous trim with consistent height,license unverified
 assets/wall-2.png,61fce98bf73a277ebeca53875a33819d578e806e,18060,yes,1,inspected,retain residential wall motif; remove backing margins and create continuous trim with consistent height,license unverified
 assets/wall-3.png,0e7df5037dd4ab9cc7ea4e6032a7a07fce60b9e7,22139,yes,1,inspected,retain window wall motif; separate window overlay and align continuous trim,license unverified
@@ -1356,12 +1356,12 @@ assets/water-06.png,972b7921195720ac6b631d30926ae9f687aa5821,2263,yes,1,inspecte
 assets/water-07.png,ff16a4cd29c0c9568742c9f84c57dad400f20804,2225,yes,1,inspected,retain water motif candidate; verify palette and loop; 32x32,license unverified
 assets/water-foam-01.png,d3c9c8163360f1f4eddaa2b0ef300105bd3c2d83,2380,yes,1,inspected,retain foam candidate; verify shoreline continuity and animation; 32x32,license unverified
 assets/water-foam-02.png,6b2470d256ee181aaa9af381690f93b2aa207f55,2432,yes,1,inspected,retain foam candidate; verify shoreline continuity and animation; 32x32,license unverified
-assets/watering-can.png,01f901bfcdcf48406182c46cc189fcfa1e399b4b,2418,yes,1,pending,review pending,license unverified
-assets/wheat.png,5b08a2998e03fe5d395e28648505e8997ff29b18,2602,yes,1,pending,review pending,license unverified
+assets/watering-can.png,01f901bfcdcf48406182c46cc189fcfa1e399b4b,2418,yes,1,inspected,retain farm motif; separate baked grass and harmonize palette,license unverified
+assets/wheat.png,5b08a2998e03fe5d395e28648505e8997ff29b18,2602,yes,1,inspected,retain farm motif; separate baked grass and harmonize palette,license unverified
 assets/whiteboard.png,e023f2d6de08861032b96683dddaf216525e9b82,9671,yes,1,inspected,retain equipment motif; simplify shading and match laboratory palette; verify transparent margins and footprint,license unverified
-assets/windmill.png,24a4521aa1c821dc8bba86bc441581dfaad987c8,11620,yes,1,pending,review pending,license unverified
-assets/window-narrow.png,13d7029936a899e1a0e3ef05914a406389be9974,10673,yes,1,pending,review pending,license unverified
-assets/window-wide.png,96ee832487afb9c6a13423bb57c4b3ed2ccd86e5,16771,yes,1,pending,review pending,license unverified
+assets/windmill.png,24a4521aa1c821dc8bba86bc441581dfaad987c8,11620,yes,1,inspected,retain silhouette; separate fixed tower from rotating blades and stabilize pivot,license unverified
+assets/window-narrow.png,13d7029936a899e1a0e3ef05914a406389be9974,10673,yes,1,inspected,retain window motif; integrate trim and remove unwanted backing,license unverified
+assets/window-wide.png,96ee832487afb9c6a13423bb57c4b3ed2ccd86e5,16771,yes,1,inspected,retain window motif; integrate trim and remove unwanted backing,license unverified
 assets/wood-floor-01.png,3448a29de22d70c83a397fa9516f16e5ceb99fff,1631,yes,1,inspected,retain wood patterns; verify repeat continuity and simplify grain,license unverified
 assets/wood-floor-02.png,383831a590095d832d2440c261e09a42506e0f66,1661,yes,1,inspected,retain wood patterns; verify repeat continuity and simplify grain,license unverified
 assets/wood-floor-03.png,69a42f18e36bac14f73ece7b5f670895119bf45e,2156,yes,1,inspected,retain wood patterns; verify repeat continuity and simplify grain,license unverified
