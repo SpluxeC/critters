@@ -93,7 +93,7 @@ assets/ceramic-floor-01.png,dd31160103fdf203b827c0dc2d49a8477652aba2,1661,yes,1,
 assets/checker-floor.png,0c76c7cbd201043cf0319cd2b1f9d50601be7ef6,1621,yes,1,pending,review pending,license unverified
 assets/chemistry-bench.png,efca9872c8d0fa8f103ce9138a40cdb50998fe38,16616,yes,1,pending,review pending,license unverified
 assets/cliff-high-01.png,1eefac293b302da334b7e79f88684e9e58c0c183,2326,yes,1,inspected,correct repetitive rock face,license unverified
-assets/cliff-high-02.png,4efaf04793ab767d1b6545a960abacb349eff740,2299,yes,1,pending,review pending,license unverified
+assets/cliff-high-02.png,4efaf04793ab767d1b6545a960abacb349eff740,2299,yes,1,inspected,redesign repetitive rock face,license unverified
 assets/cobblestone.png,a37d2366cd587f97c9f3a9b3f07da87f5053b5bc,3187,yes,1,inspected,replace bordered cobblestone,license unverified
 assets/counter-straight.png,f4b489559dbf55a796f0799062df2766db752520,9558,yes,1,pending,review pending,license unverified
 assets/crate-cross.png,ec1216865efb0100f16ca31d3db0f69ff570a9f6,8736,yes,1,pending,review pending,license unverified
@@ -410,12 +410,12 @@ assets/gate-solid.png,c984f57dc392da16f6f5579c934c70f32b01acf4,2325,yes,1,pendin
 assets/gate-timber-closed.png,808ea542da1fb0dc1332379ab98144187caf171a,3595,yes,1,pending,review pending,license unverified
 assets/glass-display.png,db00df65fcc3f4339490c1d79afbf5762d1c98a8,23928,yes,1,pending,review pending,license unverified
 assets/grain-sack.png,c4478443f887a6e0a63c7b99f253263ba7350f83,2316,yes,1,pending,review pending,license unverified
-assets/grass-01.png,bc14ffb488d3122d34e2f0ac8c4265e8a207c881,2094,yes,1,pending,review pending,license unverified
-assets/grass-02.png,9c97f1656d80a98802151dbe6d8f9fde7e23ed54,2364,yes,1,pending,review pending,license unverified
-assets/grass-03.png,3eecce4bd0aa61d5e19856fcd12bc6097259d803,2552,yes,1,pending,review pending,license unverified
+assets/grass-01.png,bc14ffb488d3122d34e2f0ac8c4265e8a207c881,2094,yes,1,inspected,retain candidate grass variation,license unverified
+assets/grass-02.png,9c97f1656d80a98802151dbe6d8f9fde7e23ed54,2364,yes,1,inspected,retain candidate flower grass variation,license unverified
+assets/grass-03.png,3eecce4bd0aa61d5e19856fcd12bc6097259d803,2552,yes,1,inspected,retain candidate flower grass variation,license unverified
 assets/grass-dirt-center.png,1dbe4cf0c6945f1b600397f657596b0b9f3ab323,2922,yes,1,pending,review pending,license unverified
 assets/grass-flower-patch.png,9eaa8e759849391579eb1214d29c1f7f4bac0f01,3078,yes,1,pending,review pending,license unverified
-assets/grass-lush.png,4d64341ff72b62fdf95c1e682d3b9ff9d8c572fa,3062,yes,1,pending,review pending,license unverified
+assets/grass-lush.png,4d64341ff72b62fdf95c1e682d3b9ff9d8c572fa,3062,yes,1,inspected,replace bordered grass tile,license unverified
 assets/grass-patch.png,02fce5b1b3a0e5973aaa601c905309543094b1df,2857,yes,1,pending,review pending,license unverified
 assets/grass-pebbles.png,c6c5b6c8b3eda9458efa861c892d38e9805333b8,2247,yes,1,pending,review pending,license unverified
 assets/grass-plain.png,c7739a146abc45a36900c47f7a478b18e6699fa1,2822,yes,1,inspected,replace bordered grass,license unverified
@@ -1248,10 +1248,10 @@ assets/ruin-wall-03.png,2a2b1b6bfd4d40595d3aa5881a74e83b015a8c6d,2596,yes,1,pend
 assets/sack-patch.png,b2169d43d232f20292f7e1d297509c676b9cf9f6,2556,yes,1,pending,review pending,license unverified
 assets/sack-spill.png,7e8fdf8ff24807463aba1e53c2b240d378f465c6,2435,yes,1,pending,review pending,license unverified
 assets/sack.png,348ecc87dd6380719c8da3e233410e40368bc5e4,2420,yes,1,pending,review pending,license unverified
-assets/sand-edge.png,0b714d14000b528ef51e8a7d8238c3fc9f1a409d,2157,yes,1,pending,review pending,license unverified
-assets/sand-full.png,1a65ed05c34a653082630483cefe2a542c3b4d14,1615,yes,1,pending,review pending,license unverified
-assets/sand-turn-01.png,d859099141f3c986ea7461f6c261de301e27c871,1875,yes,1,pending,review pending,license unverified
-assets/sand-turn-02.png,aec28d06df0320a5a48d956cd9cdc210be397c75,2088,yes,1,pending,review pending,license unverified
+assets/sand-edge.png,0b714d14000b528ef51e8a7d8238c3fc9f1a409d,2157,yes,1,inspected,refine straight transition,license unverified
+assets/sand-full.png,1a65ed05c34a653082630483cefe2a542c3b4d14,1615,yes,1,inspected,retain candidate sand fill,license unverified
+assets/sand-turn-01.png,d859099141f3c986ea7461f6c261de301e27c871,1875,yes,1,inspected,refine corner transition,license unverified
+assets/sand-turn-02.png,aec28d06df0320a5a48d956cd9cdc210be397c75,2088,yes,1,inspected,refine corner transition,license unverified
 assets/server-cabinet.png,b68c7a949e28bb8558401d720156d3e61c3dc1b9,9732,yes,1,pending,review pending,license unverified
 assets/server.png,4ac0a29db39f3531490e9c518e992474b89b6fda,10061,yes,1,pending,review pending,license unverified
 assets/shallow-water-01.png,7dfef54ec09eaec47af552d5d8e4057d3f7ccb06,2193,yes,1,pending,review pending,license unverified
@@ -1270,13 +1270,13 @@ assets/shop-green.png,015e3e4f22220473c0f233d9bc29b81c85efd2b5,136116,yes,1,pend
 assets/shop-red.png,4811cd8025ea74a0d74cfde1fe81fe4ebf8e57a5,136726,yes,1,pending,review pending,license unverified
 assets/shop-tan.png,3ad907b28da7d3393e06c59d782bdc3927c93b7e,138205,yes,1,pending,review pending,license unverified
 assets/shore-01.png,d86dcd2be9b05f698c74b9b1426de33b8c0f7822,2166,yes,1,inspected,retain motif; review corners and animation,license unverified
-assets/shore-02.png,71d7e0a5b352c178b0be2b7bb9e98d1bbf7595b3,2180,yes,1,pending,review pending,license unverified
-assets/shore-03.png,723b61330eea7ab1f47b7ca639859c65c10e78f2,2189,yes,1,pending,review pending,license unverified
-assets/shore-04.png,3932811af1b320a584d5c73807e6b851dc470516,2272,yes,1,pending,review pending,license unverified
-assets/shore-05.png,f56eab7a6bbb7f669c3cbd36638e201ac691acf9,2201,yes,1,pending,review pending,license unverified
-assets/shore-06.png,cfa0084b717cbd926b1c48e4ed2c751fd66f3da4,2295,yes,1,pending,review pending,license unverified
-assets/shore-07.png,d9858e2ed8c4e3aade9fb08affaf7370c0c44439,2097,yes,1,pending,review pending,license unverified
-assets/shore-08.png,89b31b27fad71501150c29feaf5ab687764ab0eb,2119,yes,1,pending,review pending,license unverified
+assets/shore-02.png,71d7e0a5b352c178b0be2b7bb9e98d1bbf7595b3,2180,yes,1,inspected,retain shoreline shape; standardize palette and animation,license unverified
+assets/shore-03.png,723b61330eea7ab1f47b7ca639859c65c10e78f2,2189,yes,1,inspected,retain shoreline shape; standardize palette and animation,license unverified
+assets/shore-04.png,3932811af1b320a584d5c73807e6b851dc470516,2272,yes,1,inspected,retain shoreline shape; standardize palette and animation,license unverified
+assets/shore-05.png,f56eab7a6bbb7f669c3cbd36638e201ac691acf9,2201,yes,1,inspected,retain shoreline shape; standardize palette and animation,license unverified
+assets/shore-06.png,cfa0084b717cbd926b1c48e4ed2c751fd66f3da4,2295,yes,1,inspected,retain shoreline shape; standardize palette and animation,license unverified
+assets/shore-07.png,d9858e2ed8c4e3aade9fb08affaf7370c0c44439,2097,yes,1,inspected,retain shoreline shape; standardize palette and animation,license unverified
+assets/shore-08.png,89b31b27fad71501150c29feaf5ab687764ab0eb,2119,yes,1,inspected,retain shoreline shape; standardize palette and animation,license unverified
 assets/shore-09.png,aae173a8df94b0cc0a7a432168b272118a26312b,2222,yes,1,pending,review pending,license unverified
 assets/shore-10.png,0f14ef959493ea2dd959bca47bd99d52113d774c,2204,yes,1,pending,review pending,license unverified
 assets/shore-11.png,18d27fee629f5af1f51382df8a8ad788532fae90,2262,yes,1,pending,review pending,license unverified
