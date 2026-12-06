@@ -359,10 +359,10 @@ assets/critters/tufto/shadow-back.png,22c2a6b35598ecc093ba63f692cd89fc1fded18f,1
 assets/critters/tufto/shadow-front.png,1b216474f9fbfeb371b3af05a6786d293abfe0c7,12496,no,1,inspected,retain Shadow Tufto front dark spotted feline and gold eyes; check contrast and match rear silhouette,license unverified
 assets/critters/tufto/steel-back.png,c6ab17394d81e3864dbeb996f7548a62e8d7d255,11092,no,1,inspected,retain Steel Tufto rear metallic blue-gray canine and swept armor; match front anatomy,license unverified
 assets/critters/tufto/steel-front.png,8bfb3b625d997b962aed7faeed361c95ad178150,11387,no,1,inspected,retain Steel Tufto front metallic blue-gray canine and red eye accent; match rear armor and ground anchor,license unverified
-assets/critters/tufto/venom-back.png,f1e727fe09b26172c738d5949a0339a3abfca902,6870,no,1,pending,preserve species identity; review,license unverified
-assets/critters/tufto/venom-front.png,24f07959a087c29c180876e098ce66d127ecfe97,8079,no,1,pending,preserve species identity; review,license unverified
-assets/critters/tufto/water-back.png,f86c20dfa4a7b652619201a66588a74780b9b294,11160,no,1,pending,preserve species identity; review,license unverified
-assets/critters/tufto/water-front.png,14a22e6d8a750ab0633ee678cdfbc26b382e2c04,12006,no,1,pending,preserve species identity; review,license unverified
+assets/critters/tufto/venom-back.png,f1e727fe09b26172c738d5949a0339a3abfca902,6870,no,1,inspected,retain Venom Tufto rear lavender coat and dark purple neck ruff; match front tail and ear markings,license unverified
+assets/critters/tufto/venom-front.png,24f07959a087c29c180876e098ce66d127ecfe97,8079,no,1,inspected,retain Venom Tufto front lavender coat and dark purple ruff; match rear palette and seated anchor,license unverified
+assets/critters/tufto/water-back.png,f86c20dfa4a7b652619201a66588a74780b9b294,11160,no,1,inspected,retain Water Tufto rear blue aquatic body and curved tail with orange fins; match front anatomy,license unverified
+assets/critters/tufto/water-front.png,14a22e6d8a750ab0633ee678cdfbc26b382e2c04,12006,no,1,inspected,retain Water Tufto front blue aquatic body and orange fin accents; match rear tail and ground anchor,license unverified
 assets/direction-sign.png,472af684ef05a87f5a04bcb0fb332dfff320d6cb,2456,yes,1,inspected,retain sign motif; simplify fine details and align anchor,license unverified
 assets/dirt-horizontal.png,41019d0823099e0a5246531a8c949b84ee88cbc6,2158,yes,1,inspected,retain path geometry candidate; match seamless base grass and verify mask connectivity,license unverified
 assets/dirt-island.png,06bb1ca592f2694cbaac78952c24e582358ea33f,2152,yes,1,inspected,retain path geometry candidate; match seamless base grass and verify mask connectivity,license unverified
@@ -374,19 +374,19 @@ assets/dirt-turn-02.png,59ce9b0cc94e0126192075c4dc82476b515baaa9,2161,yes,1,insp
 assets/dirt-turn-03.png,985b1ab7bae3dd839502f62daaf90e06b94ca8b0,2224,yes,1,inspected,retain path geometry candidate; match seamless base grass and verify mask connectivity,license unverified
 assets/dirt-turn-04.png,76e1b741f03836fe70b5c13d9ca94376ca9ea4c0,2221,yes,1,inspected,retain path geometry candidate; match seamless base grass and verify mask connectivity,license unverified
 assets/double-hanging-lamp.png,d1a11f233d2c0659985221d45fc283f4fb08d405,22007,yes,1,inspected,retain suspended lamp motif; remove backing where applicable and separate glow from fixed sprite,license unverified
-assets/editor-terrain/cliff-east.svg,7700a56c62e9411ae353cc5cf835738ce73db657,633,yes,1,pending,review pending,license unverified
-assets/editor-terrain/cliff-north.svg,de8346b716172ff981d6e41d3529663cfa3e9fc1,634,yes,1,pending,review pending,license unverified
-assets/editor-terrain/cliff-south.svg,19c62564f8adaaafefb5ee86184f25c17af8373a,632,yes,1,pending,review pending,license unverified
-assets/editor-terrain/cliff-west.svg,c1dc46f944c68cc11effab99cf7a43eb5234d3b2,632,yes,1,pending,review pending,license unverified
-assets/editor-terrain/ledge-east.svg,d51856b22e2ce70d19aa1a5232caf0193df14df9,584,yes,1,pending,review pending,license unverified
-assets/editor-terrain/ledge-north.svg,dc505d9d9f5194c46392dfa06b1e5bb500cd3fa3,585,yes,1,pending,review pending,license unverified
-assets/editor-terrain/ledge-south.svg,8dd41933a75cc0cf0c8910a7a72375cd7a0aee66,583,yes,1,pending,review pending,license unverified
-assets/editor-terrain/ledge-west.svg,f6dd2cae558e6ff94c27f08447e6932faa6d75fa,583,yes,1,pending,review pending,license unverified
-assets/editor-terrain/stairs-east.svg,18a992e1e1a5de144102ccdaea24c321c096c6a4,624,yes,1,pending,review pending,license unverified
-assets/editor-terrain/stairs-north.svg,04cbcb29afd1c4eadec107506d842a528cce9174,624,yes,1,pending,review pending,license unverified
-assets/editor-terrain/stairs-south.svg,2e9e1445aef8dd8bf3fe38e6b3df354d6edfa406,626,yes,1,pending,review pending,license unverified
-assets/editor-terrain/stairs-west.svg,72ffb5a971f3f4117c5d128fc177fe028a77c335,625,yes,1,pending,review pending,license unverified
-assets/editor-terrain/void.svg,9f2466b76905003420b2a80e40cd37d9ba012ef5,247,yes,1,pending,review pending,license unverified
+assets/editor-terrain/cliff-east.svg,7700a56c62e9411ae353cc5cf835738ce73db657,633,yes,1,inspected,source geometry reviewed; replace rotated cliff placeholder with directional pixel art respecting fixed overhead perspective and consistent elevation joins,license unverified
+assets/editor-terrain/cliff-north.svg,de8346b716172ff981d6e41d3529663cfa3e9fc1,634,yes,1,inspected,source geometry reviewed; replace rotated cliff placeholder with directional pixel art respecting fixed overhead perspective and consistent elevation joins,license unverified
+assets/editor-terrain/cliff-south.svg,19c62564f8adaaafefb5ee86184f25c17af8373a,632,yes,1,inspected,source geometry reviewed; replace rotated cliff placeholder with directional pixel art respecting fixed overhead perspective and consistent elevation joins,license unverified
+assets/editor-terrain/cliff-west.svg,c1dc46f944c68cc11effab99cf7a43eb5234d3b2,632,yes,1,inspected,source geometry reviewed; replace rotated cliff placeholder with directional pixel art respecting fixed overhead perspective and consistent elevation joins,license unverified
+assets/editor-terrain/ledge-east.svg,d51856b22e2ce70d19aa1a5232caf0193df14df9,584,yes,1,inspected,source geometry reviewed; retain directional one-way ledge semantics; redraw with matching grass and rock palette and verify jump direction,license unverified
+assets/editor-terrain/ledge-north.svg,dc505d9d9f5194c46392dfa06b1e5bb500cd3fa3,585,yes,1,inspected,source geometry reviewed; retain directional one-way ledge semantics; redraw with matching grass and rock palette and verify jump direction,license unverified
+assets/editor-terrain/ledge-south.svg,8dd41933a75cc0cf0c8910a7a72375cd7a0aee66,583,yes,1,inspected,source geometry reviewed; retain directional one-way ledge semantics; redraw with matching grass and rock palette and verify jump direction,license unverified
+assets/editor-terrain/ledge-west.svg,f6dd2cae558e6ff94c27f08447e6932faa6d75fa,583,yes,1,inspected,source geometry reviewed; retain directional one-way ledge semantics; redraw with matching grass and rock palette and verify jump direction,license unverified
+assets/editor-terrain/stairs-east.svg,18a992e1e1a5de144102ccdaea24c321c096c6a4,624,yes,1,inspected,source geometry reviewed; redraw directional stairs with consistent overhead lighting and tread perspective; align upper and lower terrain connections,license unverified
+assets/editor-terrain/stairs-north.svg,04cbcb29afd1c4eadec107506d842a528cce9174,624,yes,1,inspected,source geometry reviewed; redraw directional stairs with consistent overhead lighting and tread perspective; align upper and lower terrain connections,license unverified
+assets/editor-terrain/stairs-south.svg,2e9e1445aef8dd8bf3fe38e6b3df354d6edfa406,626,yes,1,inspected,source geometry reviewed; redraw directional stairs with consistent overhead lighting and tread perspective; align upper and lower terrain connections,license unverified
+assets/editor-terrain/stairs-west.svg,72ffb5a971f3f4117c5d128fc177fe028a77c335,625,yes,1,inspected,source geometry reviewed; redraw directional stairs with consistent overhead lighting and tread perspective; align upper and lower terrain connections,license unverified
+assets/editor-terrain/void.svg,9f2466b76905003420b2a80e40cd37d9ba012ef5,247,yes,1,inspected,source geometry reviewed; retain checker and X as editor-only inaccessible-area marker; never render in production overworld,license unverified
 assets/fallen-log.png,d62bc85f922d227be53e43c7919b2cb101c33303,4488,yes,1,inspected,retain transparent log motif; simplify grain and align collision,license unverified
 assets/female.png,444e3c0d932a646606f6144d5415e015ad5eae30,2403,no,1,inspected,retain character; validate 3-row layout,license unverified
 assets/fence-short.png,b4a5370cc749e25553c3067804018afa14f63183,2370,yes,1,inspected,retain fence motif; separate baked grass from prop and verify joins,license unverified
@@ -465,7 +465,7 @@ assets/monitor-wave.png,716187e40b893922c8d1028fcdb30b331f4eeb21,8105,yes,1,insp
 assets/mushrooms-brown.png,8ee8a7237b7f84ce69ff5be51b6f02fcd4f24ce6,2471,yes,1,inspected,retain decorative cluster; separate baked grass and match terrain palette,license unverified
 assets/mushrooms-red.png,a049b2730d404f307dee8f5f06140748cb37918e,2533,yes,1,inspected,retain decorative cluster; separate baked grass and match terrain palette,license unverified
 assets/npc-center-nurse.png,ce313ffdb4bdf16ead9154d0c9276ace530c6a87,29066,yes,1,inspected,retain original character design and four-direction sheet; verify foot anchors and walk cadence,license unverified
-assets/npc-characters.svg,f2d61e6a42bd2e9324a874770be1deb8f9f95cce,136482,yes,1,pending,review pending,license unverified
+assets/npc-characters.svg,f2d61e6a42bd2e9324a874770be1deb8f9f95cce,136482,yes,1,inspected,source geometry reviewed; replace blocky rectangular character construction with original GBA-scale NPC silhouettes; preserve sprite atlas indexing and verify directional walk frames,license unverified
 assets/npc-gym-leader-grass.png,a3c230e8acf4bb3eb728379959a6ce945bae4478,18517,yes,1,inspected,retain original character design and four-direction sheet; verify foot anchors and walk cadence,license unverified
 assets/npc-gym-leader-water.png,5134da496260dcb24076473d5e70b5e902bf2d0a,26627,yes,1,inspected,retain original character design and four-direction sheet; verify foot anchors and walk cadence,license unverified
 assets/npc-lab-assistant.png,dae02287d946e057ffe6bd8ecdac206b735b8824,5390,yes,1,inspected,retain original character design and four-direction sheet; verify foot anchors and walk cadence,license unverified
@@ -1097,8 +1097,8 @@ assets/plant-terracotta.png,a73f1283a8d104ac93ff57a7c4b68e755751526a,6291,yes,1,
 assets/pond-waterfall.png,d88426dfcf5c302863e05be04d85342e680f54de,14205,yes,1,inspected,redesign isolated ornamental pond to match connected terrain and animate water independently,license unverified
 assets/potted-flower.png,6bc888baa7425dde37fe9b698fd74201ece87f96,3646,yes,1,inspected,retain transparent potted plant motif; standardize pot scale and foot anchor,license unverified
 assets/reagent-shelf.png,edbc08841382f61106e9a5b1866c475d5e5d497f,9296,yes,1,inspected,retain equipment motif; simplify shading and match laboratory palette; verify transparent margins and footprint,license unverified
-assets/region-map-expanded.svg,509402320a1f83b5f6e87f5f13528a282a907bd6,19419,no,1,pending,review pending,license unverified
-assets/region-map.svg,d9d108b74e3d651e350d32ee3704a599f9e584a8,53065,no,1,pending,review pending,license unverified
+assets/region-map-expanded.svg,509402320a1f83b5f6e87f5f13528a282a907bd6,19419,no,1,inspected,source geometry reviewed; legacy elongated schematic with rounded rectangular areas; replace Index representation with canonical Hoshino region geometry and verify player marker mapping,license unverified
+assets/region-map.svg,d9d108b74e3d651e350d32ee3704a599f9e584a8,53065,no,1,inspected,source geometry reviewed; legacy illustrated valley map with fields and river; retain reference only and derive production Index map from canonical Hoshino layout,license unverified
 assets/research-crate-side.png,37e106b9dab8bbfd9e62cb2b1dea12c9fe5e8652,10450,yes,1,inspected,retain laboratory crate motif; normalize scale and depth anchor,license unverified
 assets/research-crate.png,3cf73e3cf000cfb4cdff89293428e3242c41b624,12510,yes,1,inspected,retain laboratory crate motif; normalize scale and depth anchor,license unverified
 assets/residential-furniture/armchair-front-alt.png,22c1fed84cb453a1dcef9e32b42961c396c56f7d,9783,yes,1,inspected,retain seating motif; unify side and front proportions and foot anchors; simplify shading,license unverified
@@ -1326,14 +1326,14 @@ assets/tall-grass.png,c36ea6d71f3cbd515b140f413338c07b04a738fd,2620,yes,1,inspec
 assets/tatami-01.png,7ce80af9dfc2563bf9e9ce018c944a9017b8a87c,1593,yes,1,inspected,retain Japanese tatami motif; align mat joints and border orientation,license unverified
 assets/tatami-02.png,f03d4724d35f421d9901fe04877b9b9ac7d18d55,1572,yes,1,inspected,retain Japanese tatami motif; align mat joints and border orientation,license unverified
 assets/tree-stump.png,8606c8d4190e1f9d5cca59096e51103cb3aedf72,2001,yes,1,inspected,retain stump motif; simplify shading and align foot anchor,license unverified
-assets/trees/broadleaf.svg,f7c8e8f5cfad6d24b57ffb368e2f86704298b14e,38301,yes,1,pending,review pending,license unverified
-assets/trees/round.svg,a19dbd7157933792ccce009bb58175d9c0db4593,33209,yes,1,pending,review pending,license unverified
-assets/trees/tiered.svg,7a787973075428de8d7a0bfcb18c5c750ba535e9,22621,yes,1,pending,review pending,license unverified
+assets/trees/broadleaf.svg,f7c8e8f5cfad6d24b57ffb368e2f86704298b14e,38301,yes,1,inspected,retain broadleaf tree silhouette; redraw painterly foliage as limited-palette pixel clusters and standardize trunk anchor,license unverified
+assets/trees/round.svg,a19dbd7157933792ccce009bb58175d9c0db4593,33209,yes,1,inspected,retain rounded dense canopy silhouette; redraw foliage as limited-palette pixel clusters and align trunk anchor,license unverified
+assets/trees/tiered.svg,7a787973075428de8d7a0bfcb18c5c750ba535e9,22621,yes,1,inspected,retain tall tiered tree silhouette; simplify detailed foliage and match consistent overhead lighting,license unverified
 assets/vent-a.png,79779cb350c00a9dd211b35d4c1359f7c9b995d1,7248,yes,1,inspected,retain vent motif; simplify metallic shading and remove backing margin,license unverified
 assets/vent-b.png,3674b95661589888ef7d231dd0b3ce8a3e2303bb,7148,yes,1,inspected,retain vent motif; simplify metallic shading and remove backing margin,license unverified
-assets/village-home.svg,4388edc9274a2d2866217585a9f7f0eccee4f82f,3040,yes,1,pending,review pending,license unverified
-assets/village-lab.svg,9f272f7e62643ee3813bab268c1b4db5c6cf771f,3241,yes,1,pending,review pending,license unverified
-assets/village-neighbor.svg,5e6e137d56474f1154859ded9b278d292a57dc98,3032,yes,1,pending,review pending,license unverified
+assets/village-home.svg,4388edc9274a2d2866217585a9f7f0eccee4f82f,3040,yes,1,inspected,source geometry reviewed; retain tiled roof and timber home motif; replace gradients with pixel shading and align separate animated door to entrance,license unverified
+assets/village-lab.svg,9f272f7e62643ee3813bab268c1b4db5c6cf771f,3241,yes,1,inspected,source geometry reviewed; differentiate research building silhouette from residential template; use original signage and align door animation,license unverified
+assets/village-neighbor.svg,5e6e137d56474f1154859ded9b278d292a57dc98,3032,yes,1,inspected,source geometry reviewed; retain rose roof and timber house motif; distinguish facade and align separate animated door to offset entrance,license unverified
 assets/wagon-wheel.png,b7468865cc258e64217a3b1e58a77112f5f549b9,2957,yes,1,inspected,retain transparent wheel; simplify spokes and align anchor,license unverified
 assets/wall-1.png,e55a3a1f5b2a3bcf61a2d172387bc5403cbc365c,19076,yes,1,inspected,retain residential wall motif; remove backing margins and create continuous trim with consistent height,license unverified
 assets/wall-2.png,61fce98bf73a277ebeca53875a33819d578e806e,18060,yes,1,inspected,retain residential wall motif; remove backing margins and create continuous trim with consistent height,license unverified
@@ -1926,28 +1926,28 @@ assets2/laboratory/lab-wooden-crate-245.png,1559a895a6edd2d34780de7867d1c0b0c197
 assets2/laboratory/lab-wooden-crate-246.png,901d5440f3692c607f1a3b1f7814c6debf1e84dc,9835,yes,1,inspected,retain square wooden crate with diagonal brace; simplify grain and align base,license unverified
 assets2/laboratory/lab-wooden-crate-247.png,2efbf47f7f9827bdbd3d7542b3f665330542312d,12682,yes,1,inspected,retain wide wooden crate with V brace; simplify grain and align base,license unverified
 assets2/laboratory/lab-wooden-crate-249.png,56f8bf6fe6e9dca991b2e7cc209891a5ca4ff1bb,10010,yes,1,inspected,retain square wooden crate with X brace; simplify grain and align base,license unverified
-bamboo-01.png,a22b0d217defb66f965e79a9cfcfd4fff709a9c9,2474,no,1,pending,review pending,license unverified
-bamboo-02.png,c7808632b023bf9fbe5a746c2223708fe4a1ace9,2693,no,1,pending,review pending,license unverified
-bamboo-03.png,e9dd92f909150aaa25635727e2ebe4e3ca9c68b5,2665,no,1,pending,review pending,license unverified
-bamboo-04.png,d967dcefde283c4356516ab8a90fe6a4c979b0f9,2659,no,1,pending,review pending,license unverified
-bamboo-05.png,2215fae48dc8a1333bb6edde4b142b79276ca819,2650,no,1,pending,review pending,license unverified
-barrel-closed.png,97496ff42f6364393e6f857bb61b34bb1137ae06,2587,no,1,pending,review pending,license unverified
-barrel-covered.png,f334c6e9d71e94c9a1fcba58e660f29d14363d32,2537,no,1,pending,review pending,license unverified
-barrel-open.png,7ade77323a28760ce60c66d3aa6721da2b196e94,2564,no,1,pending,review pending,license unverified
-boulder-moss.png,0fd4a489f6ebfd479a71e585fd3de20a82ab1fd4,2530,no,1,pending,review pending,license unverified
-boulder-vines.png,f5ddfaa5ce05fedae655e3a2cc2a244587896d23,2695,no,1,pending,review pending,license unverified
-boulder.png,8700a0865ec30a2b989096c1bf29f9d8e03fb32c,2349,no,1,pending,review pending,license unverified
-bucket.png,031e535022f51ee6d61ba12aa5c058b6dbe94093,2566,no,1,pending,review pending,license unverified
-bush-berry.png,23ffcdba8b6f1b02ea129a70307b635d972e6cf4,2567,no,1,pending,review pending,license unverified
-bush-green.png,747fe81c7cdd7b3ed47f5d36e56a88f6ae6e5e6a,2494,no,1,pending,review pending,license unverified
-bush-pink.png,c7ab17812c9aaae76a28687acd37e8aa3e4ed877,2610,no,1,pending,review pending,license unverified
-bush-white.png,2eb770e2d325954e7e45cd4f7d8b8abb43e02c36,2611,no,1,pending,review pending,license unverified
-bush-yellow.png,fcdee914ccd93c9bc62d66906585656f900666ef,2585,no,1,pending,review pending,license unverified
-cave-crystal-02.png,fdea55d2c6f9092848b8021d7cf261122dd92fe5,2452,no,1,pending,review pending,license unverified
-cave-crystal-03.png,103a1692e03f5e84d8c813239f7fde782159d4e6,2499,no,1,pending,review pending,license unverified
-cave-crystal.png,3ea94acec4beeff179cdb0d42d6905343f1edd2b,2387,no,1,pending,review pending,license unverified
-cave-floor-01.png,4f4649f5ed62679c5a6c7e48c6825581065575ae,2393,no,1,pending,review pending,license unverified
-cave-floor-02.png,2974d2360ac7a60bc7a2d10ca69088f95e9fbda9,2471,no,1,pending,review pending,license unverified
+bamboo-01.png,a22b0d217defb66f965e79a9cfcfd4fff709a9c9,2474,no,1,inspected,retain single bamboo stem motif; separate embedded grass backing for reusable overlay and align ground anchor,license unverified
+bamboo-02.png,c7808632b023bf9fbe5a746c2223708fe4a1ace9,2693,no,1,inspected,retain dense bamboo cluster variant; separate embedded grass backing and simplify foliage; compare near duplicate silhouettes,license unverified
+bamboo-03.png,e9dd92f909150aaa25635727e2ebe4e3ca9c68b5,2665,no,1,inspected,retain dense bamboo cluster variant; separate embedded grass backing and simplify foliage; compare near duplicate silhouettes,license unverified
+bamboo-04.png,d967dcefde283c4356516ab8a90fe6a4c979b0f9,2659,no,1,inspected,retain dense bamboo cluster variant; separate embedded grass backing and simplify foliage; compare near duplicate silhouettes,license unverified
+bamboo-05.png,2215fae48dc8a1333bb6edde4b142b79276ca819,2650,no,1,inspected,retain dense bamboo cluster variant; separate embedded grass backing and simplify foliage; compare near duplicate silhouettes,license unverified
+barrel-closed.png,97496ff42f6364393e6f857bb61b34bb1137ae06,2587,no,1,inspected,retain closed wood barrel with orange lid; separate grass backing and align ground anchor,license unverified
+barrel-covered.png,f334c6e9d71e94c9a1fcba58e660f29d14363d32,2537,no,1,inspected,retain cloth-covered barrel; separate grass backing and match barrel scale,license unverified
+barrel-open.png,7ade77323a28760ce60c66d3aa6721da2b196e94,2564,no,1,inspected,retain open wood barrel; separate grass backing and distinguish opening from closed lid,license unverified
+boulder-moss.png,0fd4a489f6ebfd479a71e585fd3de20a82ab1fd4,2530,no,1,inspected,retain mossy gray boulder; separate grass backing and align collision footprint,license unverified
+boulder-vines.png,f5ddfaa5ce05fedae655e3a2cc2a244587896d23,2695,no,1,inspected,retain vine-covered gray boulder; separate grass backing and preserve vine silhouette,license unverified
+boulder.png,8700a0865ec30a2b989096c1bf29f9d8e03fb32c,2349,no,1,inspected,retain plain gray boulder; separate grass backing and match rock palette,license unverified
+bucket.png,031e535022f51ee6d61ba12aa5c058b6dbe94093,2566,no,1,inspected,retain blue-filled wooden bucket; separate grass backing and align ground anchor,license unverified
+bush-berry.png,23ffcdba8b6f1b02ea129a70307b635d972e6cf4,2567,no,1,inspected,retain berry-bearing green bush; separate grass backing and preserve berry clusters,license unverified
+bush-green.png,747fe81c7cdd7b3ed47f5d36e56a88f6ae6e5e6a,2494,no,1,inspected,retain green rounded bush; separate grass backing and simplify leaf clusters,license unverified
+bush-pink.png,c7ab17812c9aaae76a28687acd37e8aa3e4ed877,2610,no,1,inspected,retain flowering bush color variant; separate grass backing and harmonize foliage palette,license unverified
+bush-white.png,2eb770e2d325954e7e45cd4f7d8b8abb43e02c36,2611,no,1,inspected,retain flowering bush color variant; separate grass backing and harmonize foliage palette,license unverified
+bush-yellow.png,fcdee914ccd93c9bc62d66906585656f900666ef,2585,no,1,inspected,retain flowering bush color variant; separate grass backing and harmonize foliage palette,license unverified
+cave-crystal-02.png,fdea55d2c6f9092848b8021d7cf261122dd92fe5,2452,no,1,inspected,retain narrow blue crystal cluster on dark cave floor; separate background for reusable overlay and simplify highlights,license unverified
+cave-crystal-03.png,103a1692e03f5e84d8c813239f7fde782159d4e6,2499,no,1,inspected,retain taller blue crystal cluster against rock face; separate background and align rock joins,license unverified
+cave-crystal.png,3ea94acec4beeff179cdb0d42d6905343f1edd2b,2387,no,1,inspected,retain broad blue crystal cluster on cave floor; separate background and simplify highlights,license unverified
+cave-floor-01.png,4f4649f5ed62679c5a6c7e48c6825581065575ae,2393,no,1,inspected,retain dark pebbled cave floor; verify seamless horizontal and vertical repeat and avoid perimeter outlines,license unverified
+cave-floor-02.png,2974d2360ac7a60bc7a2d10ca69088f95e9fbda9,2471,no,1,inspected,retain larger scattered stone cave floor variant; verify seamless repeat and harmonize floor palette,license unverified
 cave-pool.png,0d1282e8f885bdf4c1476fed3e44215bdb1b2fa1,2525,no,1,pending,review pending,license unverified
 cave-wall-01.png,c53a6f4e238d7829dac425439f7f2339bd2fa481,2223,no,1,pending,review pending,license unverified
 cave-wall-02.png,8d63aad0f6cb932fcb63235e17691c5da148d3ae,2434,no,1,pending,review pending,license unverified
