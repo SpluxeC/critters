@@ -1489,54 +1489,54 @@ assets2/critter-shop/critter-shop-floor-tile-064.png,ac3013b5ea835e319ab60968be6
 assets2/critter-shop/critter-shop-floor-tile-069.png,ef543e77e01633f8225bd0157572dad69681d292,17933,yes,1,inspected,retain horizontal wood plank motif; simplify grain and verify seamless edges,license unverified
 assets2/critter-shop/critter-shop-floor-tile-070.png,ddabeec34053fcbcd3389c86183c94e6eba80bf8,16983,yes,1,inspected,retain cream ceramic tile variant; remove uneven edge pixels and align grout repeat,license unverified
 assets2/critter-shop/critter-shop-floor-tile-071.png,26659bf6c5903b86c98ed58b852c71d2136caa0b,18844,yes,1,inspected,retain gray stone variant; remove uneven edge pixels and align repeating joints,license unverified
-assets2/critter-shop/critter-shop-food-shelf-009.png,9eba223a479d68fbc4518efb67cd536333ce6658,74088,yes,1,pending,review pending,license unverified
-assets2/critter-shop/critter-shop-food-table-020.png,5895669f94ca1283819efb5047d80edc4e9e2126,37742,yes,1,pending,review pending,license unverified
-assets2/critter-shop/critter-shop-habitat-tank-005.png,952701afbca83b6b9a3918d4b57f9562a11a7fba,45485,yes,1,pending,review pending,license unverified
-assets2/critter-shop/critter-shop-habitat-tank-006.png,f5c36ba1d513e545c4392e7d6feb264909be9ba9,44502,yes,1,pending,review pending,license unverified
-assets2/critter-shop/critter-shop-habitat-tank-008.png,00bff581af4e2a358b02bcd7961fce4b0b17db5b,39754,yes,1,pending,review pending,license unverified
-assets2/critter-shop/critter-shop-hanging-lamp-060.png,45269a612de1c289ee3bb4ce52bb2e3a54b74d05,10613,yes,1,pending,review pending,license unverified
-assets2/critter-shop/critter-shop-hanging-lamp-061.png,514fac84aa424dd680da6690b66de5740325ef4a,9329,yes,1,pending,review pending,license unverified
-assets2/critter-shop/critter-shop-hanging-plant-045.png,bae81c8930a4117611b45ae2960184f3943d0a59,17898,yes,1,pending,review pending,license unverified
-assets2/critter-shop/critter-shop-hanging-sign-051.png,5414bb8ce252f06695aa0eb1a3a367702fffcdfd,19766,yes,1,pending,review pending,license unverified
-assets2/critter-shop/critter-shop-hanging-sign-052.png,f8acd7f9c28da95a84c0d4bb6759c6345457497b,16381,yes,1,pending,review pending,license unverified
-assets2/critter-shop/critter-shop-hanging-sign-053.png,dbc9f960ab45cc3d2805d6654186987960e3604d,18441,yes,1,pending,review pending,license unverified
-assets2/critter-shop/critter-shop-hanging-sign-054.png,72e98094668ec790d91e98c08f9e0ade850e1726,18181,yes,1,pending,review pending,license unverified
-assets2/critter-shop/critter-shop-jar-table-019.png,6cbe52389be4d0bca1b999e56a12a2ae41f9853d,36671,yes,1,pending,review pending,license unverified
-assets2/critter-shop/critter-shop-lantern-039.png,c092d1ace107d17ed0a6d5d1fd929a81afc13a81,7204,yes,1,pending,review pending,license unverified
-assets2/critter-shop/critter-shop-lantern-040.png,ed6f7d34066c23b6ce699335d051426db70a1100,7457,yes,1,pending,review pending,license unverified
-assets2/critter-shop/critter-shop-lantern-041.png,47c9f9a5998427652138b9a7a3bce580aa60606a,14723,yes,1,pending,review pending,license unverified
-assets2/critter-shop/critter-shop-lantern-055.png,74d851ae306dfaa84d8e25510856787e0662e3ba,10346,yes,1,pending,review pending,license unverified
-assets2/critter-shop/critter-shop-merchandise-display-003.png,650ff68350b32b0457d2b451cbdee30535d4f562,60265,yes,1,pending,review pending,license unverified
-assets2/critter-shop/critter-shop-pet-bed-026.png,a3e0c15715f556864a9a015cbcd9c3c82ef46492,17815,yes,1,pending,review pending,license unverified
-assets2/critter-shop/critter-shop-pet-bed-027.png,0d138e96400cb3fa0ec1f5cf6218b5071e0c05e3,15176,yes,1,pending,review pending,license unverified
-assets2/critter-shop/critter-shop-pet-house-028.png,1cd760b0569417607f7d13465639817933b1b4d9,12118,yes,1,pending,review pending,license unverified
-assets2/critter-shop/critter-shop-plant-042.png,c416c899d326b6e985f5a0164103396dfcbe2edc,12791,yes,1,pending,review pending,license unverified
-assets2/critter-shop/critter-shop-plant-043.png,d0760db591e595004042a0bcd3e9c50bff546005,11358,yes,1,pending,review pending,license unverified
-assets2/critter-shop/critter-shop-plant-044.png,1bbb65fccc5d2bda9f55d88251841b695d36325b,15231,yes,1,pending,review pending,license unverified
-assets2/critter-shop/critter-shop-plant-046.png,bcd3bf652d5ae6c3fe409f79061cecc66fe08b24,14450,yes,1,pending,review pending,license unverified
-assets2/critter-shop/critter-shop-plant-047.png,3440febe108ec209931f0d28e4bf48411fc490fd,12992,yes,1,pending,review pending,license unverified
-assets2/critter-shop/critter-shop-play-tower-016.png,ee247efbf9b5d8998034d7a46e465523e84deba3,51776,yes,1,pending,review pending,license unverified
-assets2/critter-shop/critter-shop-potion-rack-023.png,3ae23ca29f033fe0f6ab9083b0235ea03672815b,22473,yes,1,pending,review pending,license unverified
-assets2/critter-shop/critter-shop-potion-shelf-010.png,e4c3f072a89abe8364d16c70d0d2c91e014aabda,61795,yes,1,pending,review pending,license unverified
-assets2/critter-shop/critter-shop-potion-shelf-011.png,59607933590349e5a2c21a727be6f7b3c6712ce0,63242,yes,1,pending,review pending,license unverified
-assets2/critter-shop/critter-shop-rug-065.png,243a7c3b69bc9e56d1b69bea5c95388b2e77b6b8,25148,yes,1,pending,review pending,license unverified
-assets2/critter-shop/critter-shop-rug-066.png,c333c2efb046abbc6c5512eb485da752dd15c9a7,25781,yes,1,pending,review pending,license unverified
-assets2/critter-shop/critter-shop-rug-067.png,c09da7b2a8f4b27504c7332092a1a26a761ad06e,23993,yes,1,pending,review pending,license unverified
-assets2/critter-shop/critter-shop-rug-068.png,6e75f348a07643adf4b6af4aa8972dc105d19a78,25431,yes,1,pending,review pending,license unverified
-assets2/critter-shop/critter-shop-supply-sack-030.png,66d239b426d8691364bc0d5df84038ff6dc9f09a,14617,yes,1,pending,review pending,license unverified
-assets2/critter-shop/critter-shop-supply-sack-031.png,977725f213274bac957ab78e0f99cacba1a5a7fe,14328,yes,1,pending,review pending,license unverified
-assets2/critter-shop/critter-shop-supply-sack-032.png,47aa19ae0d68e31ee0413a5c3bfa3405995f31c8,13981,yes,1,pending,review pending,license unverified
-assets2/critter-shop/critter-shop-supply-sack-037.png,04bed44086e08f2a29d7dab85c2f7ce67ab15fdb,13429,yes,1,pending,review pending,license unverified
-assets2/critter-shop/critter-shop-supply-shelf-012.png,5b55d22785502b1c26169db7b26cc9377ba05ec9,70915,yes,1,pending,review pending,license unverified
-assets2/critter-shop/critter-shop-supply-shelf-014.png,f5d72d67c9e34e0beeac88abc27cfd74435503f8,70396,yes,1,pending,review pending,license unverified
-assets2/critter-shop/critter-shop-toy-shelf-013.png,da2d1a8a4b765f091c6951b2d0fd0a8cdc9add93,84199,yes,1,pending,review pending,license unverified
-assets2/critter-shop/critter-shop-toy-table-017.png,8f26fcff8ee3d4dd334b487937493a0aa17e45bc,39799,yes,1,pending,review pending,license unverified
-assets2/critter-shop/critter-shop-treat-table-018.png,071a129dbef0f5b54eaa70f5542dd93bef573c21,32024,yes,1,pending,review pending,license unverified
-assets2/critter-shop/critter-shop-wall-column-080.png,92b9537a70df4d2d69c3d4fe90e070f69b1e60e4,14837,yes,1,pending,review pending,license unverified
-assets2/critter-shop/critter-shop-wall-panel-072.png,0cb09561ada773bf4233c7fa8a150ffdbac5bd95,18862,yes,1,pending,review pending,license unverified
-assets2/critter-shop/critter-shop-wall-panel-073.png,663fe3478be884234e52874b1a7272b80c041f64,18701,yes,1,pending,review pending,license unverified
-assets2/critter-shop/critter-shop-wall-panel-074.png,aba49460301c90da292cc4b348993de728364488,20740,yes,1,pending,review pending,license unverified
-assets2/critter-shop/critter-shop-wall-panel-075.png,e900fa14a0f1dfb39b45cc177d42b67ae1aad638,18169,yes,1,pending,review pending,license unverified
+assets2/critter-shop/critter-shop-food-shelf-009.png,9eba223a479d68fbc4518efb67cd536333ce6658,74088,yes,1,inspected,retain colorful paw food bags and wooden shelf; simplify labels and grain,license unverified
+assets2/critter-shop/critter-shop-food-table-020.png,5895669f94ca1283819efb5047d80edc4e9e2126,37742,yes,1,inspected,retain three produce bins and table silhouette; simplify individual produce pixels,license unverified
+assets2/critter-shop/critter-shop-habitat-tank-005.png,952701afbca83b6b9a3918d4b57f9562a11a7fba,45485,yes,1,inspected,retain wooden habitat and exercise wheel; reduce glass highlights and isolate wheel motion,license unverified
+assets2/critter-shop/critter-shop-habitat-tank-006.png,f5c36ba1d513e545c4392e7d6feb264909be9ba9,44502,yes,1,inspected,retain wooden planted habitat; simplify foliage and glass highlights,license unverified
+assets2/critter-shop/critter-shop-habitat-tank-008.png,00bff581af4e2a358b02bcd7961fce4b0b17db5b,39754,yes,1,inspected,retain metal habitat and branch motif; simplify reflections and normalize footprint,license unverified
+assets2/critter-shop/critter-shop-hanging-lamp-060.png,45269a612de1c289ee3bb4ce52bb2e3a54b74d05,10613,yes,1,inspected,retain round hanging lamp; reduce glow gradients and isolate lighting,license unverified
+assets2/critter-shop/critter-shop-hanging-lamp-061.png,514fac84aa424dd680da6690b66de5740325ef4a,9329,yes,1,inspected,retain compact hanging lamp variant; reduce glow gradients and align hanging anchor,license unverified
+assets2/critter-shop/critter-shop-hanging-plant-045.png,bae81c8930a4117611b45ae2960184f3943d0a59,17898,yes,1,inspected,retain upright potted foliage; correct hanging plant classification and simplify leaf clusters,license unverified
+assets2/critter-shop/critter-shop-hanging-sign-051.png,5414bb8ce252f06695aa0eb1a3a367702fffcdfd,19766,yes,1,inspected,retain oval paw sign and bracket; simplify edging and align wall anchor,license unverified
+assets2/critter-shop/critter-shop-hanging-sign-052.png,f8acd7f9c28da95a84c0d4bb6759c6345457497b,16381,yes,1,inspected,retain bone sign and bracket; simplify edging and align wall anchor,license unverified
+assets2/critter-shop/critter-shop-hanging-sign-053.png,dbc9f960ab45cc3d2805d6654186987960e3604d,18441,yes,1,inspected,retain blue fish sign and bracket; simplify edging and align wall anchor,license unverified
+assets2/critter-shop/critter-shop-hanging-sign-054.png,72e98094668ec790d91e98c08f9e0ade850e1726,18181,yes,1,inspected,retain circular paw sign and bracket; simplify edging and align wall anchor,license unverified
+assets2/critter-shop/critter-shop-jar-table-019.png,6cbe52389be4d0bca1b999e56a12a2ae41f9853d,36671,yes,1,inspected,retain three colorful jars and table; simplify labels and normalize furniture scale,license unverified
+assets2/critter-shop/critter-shop-lantern-039.png,c092d1ace107d17ed0a6d5d1fd929a81afc13a81,7204,yes,1,inspected,retain compact metal lantern and paw motif; isolate glow and simplify highlights,license unverified
+assets2/critter-shop/critter-shop-lantern-040.png,ed6f7d34066c23b6ce699335d051426db70a1100,7457,yes,1,inspected,retain lantern variant; isolate glow and simplify highlights,license unverified
+assets2/critter-shop/critter-shop-lantern-041.png,47c9f9a5998427652138b9a7a3bce580aa60606a,14723,yes,1,inspected,retain broad-leaf potted plant; correct lantern classification and simplify foliage,license unverified
+assets2/critter-shop/critter-shop-lantern-055.png,74d851ae306dfaa84d8e25510856787e0662e3ba,10346,yes,1,inspected,retain brass lantern silhouette; isolate glow and simplify highlights,license unverified
+assets2/critter-shop/critter-shop-merchandise-display-003.png,650ff68350b32b0457d2b451cbdee30535d4f562,60265,yes,1,inspected,redesign spherical merchandise to avoid recognizable Pokemon capture-ball appearance; use original Critters item silhouettes and simplify glass case,license unverified
+assets2/critter-shop/critter-shop-pet-bed-026.png,a3e0c15715f556864a9a015cbcd9c3c82ef46492,17815,yes,1,inspected,retain wicker basket of colored balls; correct pet bed classification and simplify weave,license unverified
+assets2/critter-shop/critter-shop-pet-bed-027.png,0d138e96400cb3fa0ec1f5cf6218b5071e0c05e3,15176,yes,1,inspected,retain cream and pink cushioned bed; simplify fabric shading and align footprint,license unverified
+assets2/critter-shop/critter-shop-pet-house-028.png,1cd760b0569417607f7d13465639817933b1b4d9,12118,yes,1,inspected,retain blue paw cushion bed; correct pet house classification and simplify fabric shading,license unverified
+assets2/critter-shop/critter-shop-plant-042.png,c416c899d326b6e985f5a0164103396dfcbe2edc,12791,yes,1,inspected,retain upright potted foliage; simplify leaf clusters and pot shading,license unverified
+assets2/critter-shop/critter-shop-plant-043.png,d0760db591e595004042a0bcd3e9c50bff546005,11358,yes,1,inspected,retain pink flowering pot; simplify flower clusters and pot shading,license unverified
+assets2/critter-shop/critter-shop-plant-044.png,1bbb65fccc5d2bda9f55d88251841b695d36325b,15231,yes,1,inspected,retain suspended trailing foliage; classify as hanging plant and align overhead anchor,license unverified
+assets2/critter-shop/critter-shop-plant-046.png,bcd3bf652d5ae6c3fe409f79061cecc66fe08b24,14450,yes,1,inspected,retain yellow-accented foliage and terracotta pot; simplify leaf shading,license unverified
+assets2/critter-shop/critter-shop-plant-047.png,3440febe108ec209931f0d28e4bf48411fc490fd,12992,yes,1,inspected,retain broad foliage and gray pot; simplify leaf shading,license unverified
+assets2/critter-shop/critter-shop-play-tower-016.png,ee247efbf9b5d8998034d7a46e465523e84deba3,51776,yes,1,inspected,retain tiered play tower and shelter; simplify rope texture and align collision footprint,license unverified
+assets2/critter-shop/critter-shop-potion-rack-023.png,3ae23ca29f033fe0f6ab9083b0235ea03672815b,22473,yes,1,inspected,retain hanging leash rack; correct potion classification and simplify straps,license unverified
+assets2/critter-shop/critter-shop-potion-shelf-010.png,e4c3f072a89abe8364d16c70d0d2c91e014aabda,61795,yes,1,inspected,retain colorful jar shelf; simplify labels and align furniture scale,license unverified
+assets2/critter-shop/critter-shop-potion-shelf-011.png,59607933590349e5a2c21a727be6f7b3c6712ce0,63242,yes,1,inspected,retain alternate colorful jar shelf; simplify labels and align furniture scale,license unverified
+assets2/critter-shop/critter-shop-rug-065.png,243a7c3b69bc9e56d1b69bea5c95388b2e77b6b8,25148,yes,1,inspected,retain red rectangular paw rug; simplify weave and border,license unverified
+assets2/critter-shop/critter-shop-rug-066.png,c333c2efb046abbc6c5512eb485da752dd15c9a7,25781,yes,1,inspected,retain blue oval paw rug; simplify weave and edge pixels,license unverified
+assets2/critter-shop/critter-shop-rug-067.png,c09da7b2a8f4b27504c7332092a1a26a761ad06e,23993,yes,1,inspected,retain green striped rug; simplify stripes and border,license unverified
+assets2/critter-shop/critter-shop-rug-068.png,6e75f348a07643adf4b6af4aa8972dc105d19a78,25431,yes,1,inspected,retain original paw-shaped mat; simplify shading and preserve silhouette,license unverified
+assets2/critter-shop/critter-shop-supply-sack-030.png,66d239b426d8691364bc0d5df84038ff6dc9f09a,14617,yes,1,inspected,retain paw-marked sack color variants; simplify fabric folds and align ground anchor,license unverified
+assets2/critter-shop/critter-shop-supply-sack-031.png,977725f213274bac957ab78e0f99cacba1a5a7fe,14328,yes,1,inspected,retain paw-marked sack color variants; simplify fabric folds and align ground anchor,license unverified
+assets2/critter-shop/critter-shop-supply-sack-032.png,47aa19ae0d68e31ee0413a5c3bfa3405995f31c8,13981,yes,1,inspected,retain paw-marked sack color variants; simplify fabric folds and align ground anchor,license unverified
+assets2/critter-shop/critter-shop-supply-sack-037.png,04bed44086e08f2a29d7dab85c2f7ce67ab15fdb,13429,yes,1,inspected,retain wooden crate; correct sack classification and simplify grain,license unverified
+assets2/critter-shop/critter-shop-supply-shelf-012.png,5b55d22785502b1c26169db7b26cc9377ba05ec9,70915,yes,1,inspected,retain mixed jar and box shelf; simplify labels and align furniture scale,license unverified
+assets2/critter-shop/critter-shop-supply-shelf-014.png,f5d72d67c9e34e0beeac88abc27cfd74435503f8,70396,yes,1,inspected,retain bottles and storage bins; simplify small details and align furniture scale,license unverified
+assets2/critter-shop/critter-shop-toy-shelf-013.png,da2d1a8a4b765f091c6951b2d0fd0a8cdc9add93,84199,yes,1,inspected,retain original plush animal and toy shelf; simplify toy details and wood grain,license unverified
+assets2/critter-shop/critter-shop-toy-table-017.png,8f26fcff8ee3d4dd334b487937493a0aa17e45bc,39799,yes,1,inspected,retain colorful toy assortment and table; simplify individual toy shading,license unverified
+assets2/critter-shop/critter-shop-treat-table-018.png,071a129dbef0f5b54eaa70f5542dd93bef573c21,32024,yes,1,inspected,retain bone and chew treat display; simplify repeated details and align table footprint,license unverified
+assets2/critter-shop/critter-shop-wall-column-080.png,92b9537a70df4d2d69c3d4fe90e070f69b1e60e4,14837,yes,1,inspected,retain cream and wood column; align trim heights and simplify shading,license unverified
+assets2/critter-shop/critter-shop-wall-panel-072.png,0cb09561ada773bf4233c7fa8a150ffdbac5bd95,18862,yes,1,inspected,retain wooden wall panel; align top and bottom trim and remove repeat seams,license unverified
+assets2/critter-shop/critter-shop-wall-panel-073.png,663fe3478be884234e52874b1a7272b80c041f64,18701,yes,1,inspected,retain cream wall and stone base; align trim and stone joints across repeat,license unverified
+assets2/critter-shop/critter-shop-wall-panel-074.png,aba49460301c90da292cc4b348993de728364488,20740,yes,1,inspected,retain wider cream wall with stone base and corner posts; verify modular joins,license unverified
+assets2/critter-shop/critter-shop-wall-panel-075.png,e900fa14a0f1dfb39b45cc177d42b67ae1aad638,18169,yes,1,inspected,retain cream wall with wooden side posts; align base and top trim across modules,license unverified
 assets2/critter-shop/critter-shop-wall-panel-079.png,737c9efef356bb46bbb128aa08a69897cca9cfad,29190,yes,1,pending,review pending,license unverified
 assets2/critter-shop/critter-shop-window-076.png,b6b228c0d00308af782547c74d105e73426d7887,37075,yes,1,pending,review pending,license unverified
 assets2/critter-shop/critter-shop-window-077.png,a6002bf7ce218a80f0ea5eb3fafbb81bf5c76899,39688,yes,1,pending,review pending,license unverified
