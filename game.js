@@ -5791,6 +5791,26 @@ function hoshinoEncounterLocation(){
  const t=nav.tile(p.x,p.y),route=blueprint.region.routes.find(q=>t?.routeIds.includes(q.id));
  return route?'Hoshino — '+route.name.trim():'Hoshino Region';
 }
+// Hoshino presentation motion: logical navigation and save coordinates remain integer tiles.
+// Linear segments preserve speed while held input repeats; camera follows the interpolated
+// player, not the next logical destination. Teleports and map changes snap deliberately.
+function hoshinoMotionSample(m,now){
+ const t=Math.max(0,Math.min(1,(now-m.start)/m.duration));
+ return {map:m.map,x:m.fromX+(m.toX-m.fromX)*t,y:m.fromY+(m.toY-m.fromY)*t,
+  distance:m.distance+Math.hypot(m.toX-m.fromX,m.toY-m.fromY)*t,moving:t<1&&(m.fromX!==m.toX||m.fromY!==m.toY)};
+}
+function hoshinoMotionReset(p,now){
+ return {map:p.map,fromX:p.x,fromY:p.y,toX:p.x,toY:p.y,start:now,duration:1,distance:0};
+}
+function hoshinoMotionStart(m,from,to,now,interval){
+ if(!m||m.map!==from.map||m.toX!==from.x||m.toY!==from.y)m=hoshinoMotionReset(from,now);
+ const v=hoshinoMotionSample(m,now);
+ return {map:to.map,fromX:v.x,fromY:v.y,toX:to.x,toY:to.y,start:now,duration:Math.max(1,interval),distance:v.distance};
+}
+function hoshinoVisualPosition(r,p,now=performance.now()){
+ if(!r.motion||r.motion.map!==p.map||r.motion.toX!==p.x||r.motion.toY!==p.y)r.motion=hoshinoMotionReset(p,now);
+ return hoshinoMotionSample(r.motion,now);
+}
 function hoshinoMove(d){
  if(hoshinoRuntime.approach)return;
  const v=dirs[d];if(!v)return;s.face=d;
@@ -5803,7 +5823,9 @@ function hoshinoMove(d){
   return;
  }
  if(!nav.step(v[0],v[1],cap))return;
- s.hoshinoPosition=nav.position();watchLastStep=performance.now();recordWalkingStep();visitHoshinoGymBeacon();
+ s.hoshinoPosition=nav.position();watchLastStep=performance.now();
+ r.motion=hoshinoMotionStart(r.motion,p,s.hoshinoPosition,watchLastStep,movementStepInterval());
+ setWatchHUDMoving(true);recordWalkingStep();visitHoshinoGymBeacon();
  // A trainer sightline takes priority over a random encounter.
  const now=performance.now();
  if(now>=r.trainerCooldown&&s.introComplete&&firstAlive()>=0&&r.population.actors().some(a=>!s.defeated?.[a.id]&&(!a.requirement||r.terrain.meets(a.requirement,cap))&&r.population.sight(a,s.hoshinoPosition,cap))){
@@ -5857,7 +5879,7 @@ function hoshinoInteract(){
  if(target.step){const v=dirs[s.face];if(!nav.step(v[0],v[1],cap))return notifyWorld('This entrance is not accessible yet.');}
  const from=nav.position();
  if(!nav.transition(target.id,cap)){s.hoshinoPosition=nav.position();save();return notifyWorld('This entrance is not accessible yet.');}
- s.hoshinoPosition=nav.position();hoshinoRuntime.atlas.record(s,s.hoshinoPosition,from);worldInteractionHits=[];save();
+ s.hoshinoPosition=nav.position();hoshinoRuntime.motion=hoshinoMotionReset(s.hoshinoPosition,performance.now());hoshinoRuntime.atlas.record(s,s.hoshinoPosition,from);worldInteractionHits=[];save();
 }
 function drawHoshinoElevation(e,restriction,blockedCutter,x,y){
  const kind=e?.elevationKind||e?.kind,level=e?.level||0;
@@ -5954,7 +5976,9 @@ function drawHoshino(){
  const {nav,blueprint,terrain}=hoshinoRuntime,p=nav.position(),detail=nav.detail(),cap=hoshinoCapabilities();
  const inside=detail?.kind==='interior'||p.map.startsWith('interior:'),gymName=inside?nav.mapName():'';
  const zoom=Math.max(.85,Math.min(2.25,Math.min(C.width/600,C.height/440))),vw=C.width/zoom,vh=C.height/zoom;
- const ox=p.x*S+S/2-vw/2,oy=p.y*S+S/2-vh/2;
+ const v=hoshinoVisualPosition(hoshinoRuntime,p);
+ // Snap the camera only to physical canvas pixels, never to game tiles.
+ const ox=Math.round((v.x*S+S/2-vw/2)*zoom)/zoom,oy=Math.round((v.y*S+S/2-vh/2)*zoom)/zoom;
  const colors={grass:'#78a568',forest:'#375d43',water:'#438db5',beach:'#d7c18c',mountain:'#827d75',rock:'#777b75',volcanic:'#79564a',desert:'#c8a76e',snow:'#e1eaf0',rice:'#8ba76a',swamp:'#617c69',path:'#bdab83',bridge:'#a88b61',wall:'#555b59',cavewall:'#474b50',floor:'#89857a',stone:'#96978c',wood:'#ae875f',road:'#c7b69a',yard:'#85a96b',plaza:'#c4c4af',sand:'#d7c18c',cavefloor:'#827e70',counter:'#795d43',door:'#b69565'};
  ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#263d3c';ctx.fillRect(0,0,C.width,C.height);ctx.setTransform(zoom,0,0,zoom,0,0);
  for(let y=Math.floor(oy/S);y<Math.ceil((oy+vh)/S);y++)for(let x=Math.floor(ox/S);x<Math.ceil((ox+vw)/S);x++){
@@ -6027,11 +6051,12 @@ function drawHoshino(){
  const actors=hoshinoRuntime.population.actors().filter(n=>visible(n.x*S-ox,n.y*S-oy,S,S)).sort((a,b)=>a.y-b.y);
  const drawActor=n=>{const x=n.x*S-ox,y=n.y*S-oy;drawNpc(n,x+16,y+32);if(hoshinoRuntime.approach?.actor===n){ctx.font='bold 18px sans-serif';ctx.textAlign='center';ctx.fillStyle='#ffe177';ctx.fillText('!',x+16,y-14);}};
  for(const n of actors)depth.push({y:n.y+1,draw:()=>drawActor(n)});
- depth.push({y:p.y+1,draw:()=>drawPlayerTravel(p.x*S+16-ox,p.y*S+32-oy,Math.floor((s.steps||0)%4))});
+ const gait=v.moving?[0,1,2,3][Math.floor(v.distance/(s.movementMode==='walk'?2:2.5)*4)%4]:0;
+ depth.push({y:v.y+1,draw:()=>drawPlayerTravel(v.x*S+16-ox,v.y*S+32-oy,gait)});
  depth.sort((a,b)=>a.y-b.y);for(const item of depth)item.draw();
  drawHoshinoLight(inside,vw,vh);
  const prompt=hoshinoInteraction();
- if(prompt){ctx.font='bold 18px sans-serif';ctx.textAlign='center';ctx.fillStyle='#ffe177';ctx.fillText('!',p.x*S+16-ox,p.y*S-oy-8);}
+ if(prompt){ctx.font='bold 18px sans-serif';ctx.textAlign='center';ctx.fillStyle='#ffe177';ctx.fillText('!',v.x*S+16-ox,v.y*S-oy-8);}
  worldInteractionHits=[];drawAtmosphereHUD();
 }
 
@@ -10360,7 +10385,7 @@ function fastTravelHoshino(id){
  if(!nav.restore(target,hoshinoCapabilities()))return false;
  s.hoshinoPosition=nav.position();s.face='up';
  if(!save()){nav.restore(old,hoshinoCapabilities());s.hoshinoPosition=old;s.face=oldFace;s.hoshinoAtlas=oldAtlas;return false;}
- mapTravelSelection=null;worldInteractionHits=[];canvasSizeDirty=true;lastWorldRender=-Infinity;close();
+ hoshinoRuntime.motion=hoshinoMotionReset(s.hoshinoPosition,performance.now());mapTravelSelection=null;worldInteractionHits=[];canvasSizeDirty=true;lastWorldRender=-Infinity;close();
  notifyWorld('Arrived at '+atlas.place(id).name+'.');return true;
 }
 function indexHoshinoRegionMap(){
