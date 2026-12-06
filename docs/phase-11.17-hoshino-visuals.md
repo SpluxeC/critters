@@ -17,3 +17,8 @@ Implementation complete; final CI and phase 11.18 visual acceptance are separate
 
 ## Verification boundary
 Phase 11.18 must capture planner/game reference comparisons, representative local/interior screenshots and actual UI-driven fresh and migrated adventure walkthroughs, plus mobile emulation and progression coverage. Physical device testing remains deferred. This phase does not claim pixel fidelity, a full playthrough, or final asset approval.
+
+## Follow-up: owner-reported movement and ground seams
+The native Hoshino renderer had bypassed legacy movement interpolation: it centered the camera on the integer navigation destination and advanced the player sprite only on steps. It now interpolates accepted moves over the existing walk/run interval, centers the camera on fractional visual position (physical-pixel aligned), derives gait from travel distance, and resets presentation on map changes and fast travel. Integer navigation, collision, encounter triggers and saved positions remain authoritative.
+
+Grass/yard, stone/road, dirt, plaza, wood, water and other ground surfaces now use deterministic world-space procedural textures instead of stamping bordered ground sprites. Shared materials use the same cached texture; staggered paving joints are independent of the gameplay grid. Edges are shaded only where materials change. Ground is rasterized at native resolution in a bounded viewport cache and composited as one scaled image, avoiding fractional-pixel gaps. Existing scenery, furniture, building, wall, counter and elevation assets are retained; ground texture appearance is a renderer-only interim choice. The owner must review the result on a physical phone. Phase 11.18 is reopened pending visual approval and acceptance workflow results.
