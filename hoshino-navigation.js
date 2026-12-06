@@ -11,12 +11,52 @@ function create(blueprint,terrain,settlements,initial){
  }));
  const links=[...portals.map(p=>({...p,detailId:p.placeId,kind:'settlement'})),...caves.map(p=>({...p,kind:'cave'}))];
  const byId=new Map(links.map(p=>[p.id,p]));
- const localMap=id=>blueprint.details[id];
+
+ // Index authored nested interiors and connect each exterior door to its exact
+ // return doorway. Standalone home/Gym layouts retain their regional IDs.
+ const maps={...blueprint.details},buildingLinks=[],mapNames=new Map(),mapKinds=new Map(),footprints=new Map();
+ const placeByName=new Map(blueprint.region.places.map(p=>[p.name,p]));
+ const occupied=new Set(links.map(l=>l.id));
+ const doors=m=>(m.interactive||[]).filter(i=>i.type==='door');
+ const point=d=>({x:d.x,y:d.y});
+ for(const [map,detail] of Object.entries(blueprint.details)){
+  const place=blueprint.region.places.find(p=>p.id===map);
+  mapNames.set(map,place?.name||map);mapKinds.set(map,place?.type||detail.kind);
+  const buildings=(detail.places||[]).filter(p=>p.interior||p.type==='gym'||p.name==='Player home');
+  footprints.set(map,buildings);
+  for(const b of buildings){
+   let candidates=doors(detail).filter(d=>!occupied.has(d.id)&&d.x>=b.x&&d.x<b.x+b.w&&d.y>=b.y&&d.y<=b.y+b.h);
+   const exact=candidates.filter(d=>d.destination.toLowerCase().startsWith(b.name.toLowerCase()));
+   if(exact.length)candidates=exact;
+   if(candidates.length!==1)throw Error('Ambiguous building doorway '+b.name);
+   const entrance=candidates[0],target=b.interior?'interior:'+b.id:placeByName.get(b.name==='Player home'?'Starting home':b.name)?.id;
+   if(!target)throw Error('Missing building interior '+b.name);
+   if(b.interior){maps[target]=b.interior;mapNames.set(target,b.name);mapKinds.set(target,b.type);}
+   const exit=doors(maps[target])[0];
+   if(!exit)throw Error('Missing return doorway '+b.name);
+   occupied.add(entrance.id);occupied.add(exit.id);
+   buildingLinks.push({id:entrance.id,exitId:exit.id,kind:'building',name:b.name,buildingType:b.type,a:{map,...point(entrance)},b:{map:target,...point(exit)},requirement:entrance.requirement||''});
+  }
+ }
+ // Authored special facilities with independent regional entrances.
+ for(const p of blueprint.region.places.filter(p=>['secret','league','landmark'].includes(p.type)&&maps[p.id])){
+  const exit=doors(maps[p.id]).find(d=>!occupied.has(d.id));if(!exit)continue;
+  const requirement=p.type==='league'?'Badge 8':p.type==='secret'?'Vegetation cutter learned':/survey facility/i.test(p.name)?'Badge 6':'';
+  buildingLinks.push({id:'regional:'+p.id,exitId:exit.id,kind:'facility',name:p.name,a:{map:'region',x:p.x*25+12,y:p.y*25+12},b:{map:p.id,...point(exit)},requirement});
+ }
+ const endpoints=map=>[
+  ...links.flatMap(l=>map==='region'?[{id:l.id,kind:l.kind,...l.regional}]:map===l.detailId?[{id:l.id,kind:l.kind,...l.local}]:[]),
+  ...buildingLinks.flatMap(l=>map===l.a.map?[{id:l.id,kind:l.kind,name:l.name,...point(l.a)}]:map===l.b.map?[{id:l.exitId,kind:l.kind,name:l.name,...point(l.b)}]:[])
+ ];
+ const localMap=id=>maps[id];
  const localPassable=(id,x,y,cap)=>{
   const m=localMap(id);if(!m||!Number.isInteger(x)||!Number.isInteger(y)||x<0||y<0||x>=m.w||y>=m.h)return false;
   const t=m.terrain[y*m.w+x],k=x+','+y;
-  if(['wall','cavewall','forest','rock'].includes(t)||['boundary','land','water'].includes(m.restrictions[k])||m.elevation[k]?.kind==='cliff')return false;
+  if(['wall','cavewall','forest','rock','counter'].includes(t)||['boundary','land','water'].includes(m.restrictions[k])||m.elevation[k]?.kind==='cliff')return false;
   if(t==='water'&&!(cap.waterCritter&&cap.saddle))return false;
+  if(!endpoints(id).some(p=>p.x===x&&p.y===y)&&(footprints.get(id)||[]).some(b=>x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h))return false;
+  if((m.interactive||[]).some(o=>o.type==='furniture'&&o.x===x&&o.y===y))return false;
+  if((m.npcs||[]).some(o=>o.x===x&&o.y===y))return false;
   return !m.gates.some(g=>g.x===x&&g.y===y&&!terrain.meets(g.requirement,cap));
  };
  const localTile=(id,x,y)=>{const m=localMap(id);return m&&x>=0&&y>=0&&x<m.w&&y<m.h?m.terrain[y*m.w+x]:null;};
@@ -28,9 +68,12 @@ function create(blueprint,terrain,settlements,initial){
   if(pos.map==='region'?!terrain.canStep(pos.x,pos.y,next.x,next.y,cap):!localPassable(pos.map,next.x,next.y,cap))return false;
   pos=next;return true;
  }
- function options(){return links.filter(p=>pos.map==='region'?p.regional.x===pos.x&&p.regional.y===pos.y:p.detailId===pos.map&&p.local.x===pos.x&&p.local.y===pos.y).map(p=>({id:p.id,kind:p.kind,detailId:p.detailId}));}
+ function options(){return endpoints(pos.map).filter(p=>p.x===pos.x&&p.y===pos.y);}
  function transition(id,cap={}){
-  const p=byId.get(id);if(!p||!options().some(o=>o.id===id))return false;
+  if(!options().some(o=>o.id===id))return false;
+  const building=buildingLinks.find(l=>l.id===id||l.exitId===id);
+  if(building){const entering=id===building.id,next=entering?building.b:building.a;if(entering&&!terrain.meets(building.requirement,cap)||!valid(next,cap))return false;pos={...next};return true;}
+  const p=byId.get(id);if(!p)return false;
   let next;
   if(p.kind==='settlement'){
    if(pos.map==='region'){const q=settlements.enter(id,pos.x,pos.y,cap);if(q)next={map:q.detailId,x:q.x,y:q.y};}
@@ -44,11 +87,11 @@ function create(blueprint,terrain,settlements,initial){
  }
  function restore(candidate,cap={}){
   if(!candidate||!valid(candidate,cap))return false;
-  if(candidate.map!=='region'&&!links.some(p=>p.detailId===candidate.map))return false;
+  if(candidate.map!=='region'&&!endpoints(candidate.map).length)return false;
   pos={map:candidate.map,x:candidate.x,y:candidate.y};return true;
  }
  function tile(x,y){return pos.map==='region'?terrain.tile(x,y):localTile(pos.map,x,y);}
- return {position:()=>({...pos}),restore,step,options,transition,tile,valid,links:()=>JSON.parse(JSON.stringify(links))};
+ return {position:()=>({...pos}),restore,step,options,transition,tile,valid,links:()=>JSON.parse(JSON.stringify(links)),endpoints:()=>endpoints(pos.map),detail:()=>localMap(pos.map)||null,mapName:()=>pos.map==='region'?'Hoshino Region':mapNames.get(pos.map)||'Hoshino',mapKind:()=>mapKinds.get(pos.map)||'region',buildingLinks:()=>JSON.parse(JSON.stringify(buildingLinks))};
 }
 root.CRITTERS_HOSHINO_NAVIGATION={create};
 })(typeof window==='undefined'?globalThis:window);
