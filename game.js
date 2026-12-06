@@ -2458,7 +2458,7 @@ function ownsSaddle(state=s){return (state?.inventory?.[SADDLE_NAME]||0)>0}
 function canSwim(state=s){return !!(state?.introComplete&&ownsSaddle(state)&&waterMount(state))}
 function swimmableWater(area,t){return t===T.water&&!!(OUTDOOR_GRID[area]||editorLandSlot(area))&&!isVolcanicDistrict(area)&&area!=='ashPass'}
 function playerWaterPassable(area,t,state=s){return swimmableWater(area,t)&&canSwim(state)}
-function swimmingNow(){return !!s&&playerWaterPassable(s.area,tiles?.[s.y]?.[s.x])}
+function swimmingNow(){if(hoshinoActive()){const nav=hoshinoRuntime.nav,p=nav.position(),t=nav.tile(p.x,p.y);return canSwim()&&(t==='water'||t?.terrain==='water'&&!t.overlay);}return !!s&&playerWaterPassable(s.area,tiles?.[s.y]?.[s.x])}
  function drawPlayerTravel(x,y,frame){if(!swimmingNow())return sprite(s.gender,x,y,s.face,frame,1.25);const p=waterMount(),bob=Math.sin(performance.now()/180)*1.7,base=y+bob;ctx.save();ctx.strokeStyle='rgba(212,245,250,.78)';ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(x,base-2,19,5,0,0,Math.PI*2);ctx.stroke();const im=pastureImage(p);if(im){const k=35/Math.max(im.naturalWidth,im.naturalHeight),w=im.naturalWidth*k,h=im.naturalHeight*k;ctx.drawImage(im,x-w/2,base-h+3,w,h)}else{ctx.fillStyle='#387f9b';ctx.beginPath();ctx.ellipse(x,base-7,15,9,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#86c8d7';ctx.beginPath();ctx.ellipse(x,base-9,10,5,0,0,Math.PI*2);ctx.fill()}ctx.fillStyle='#8c6749';ctx.fillRect(x-6,base-15,12,4);ctx.restore();sprite(s.gender,x,base-14,s.face,0,1.05)}
 function purchaseSaddle(state=s){if(!state||ownsSaddle(state)||!Number.isFinite(state.money)||state.money<SADDLE_PRICE)return false;state.inventory=state.inventory||{};state.money-=SADDLE_PRICE;state.inventory[SADDLE_NAME]=1;return true}
 function solidAt(x,y,player=false,previewSwim=false){
@@ -5470,11 +5470,64 @@ function tickHoshinoPopulation(now){
  const actor=r.population.actors().find(a=>!s.defeated?.[a.id]&&(!a.requirement||r.terrain.meets(a.requirement,cap))&&r.population.sight(a,p,cap));
  if(actor){releaseMovement();r.approach={actor,map:p.map,next:now+500};}
 }
+// Phase 11.6: use authored encounter paint and fixed regional progression,
+// never a player's current badge count to select a new location's habitat.
+const HOSHINO_LAND_POOLS=[
+ {default:'route1',forest:'route2'},
+ {default:'route2',forest:'forest',beach:'garden',cavefloor:'cave'},
+ {default:'garden',forest:'forest',swamp:'marshRoute',rock:'route3'},
+ {default:'marshRoute',forest:'forest',rock:'canyonRoute',cavefloor:'canyonRoute'},
+ {default:'canyonRoute',mountain:'canyonRoute',cavefloor:'volcanicRoute'},
+ {default:'ashPass',forest:'ancientRoute',snow:'snowRoute',cavefloor:'ashPass'},
+ {default:'snowRoute',rice:'ancientRoute',forest:'ancientRoute',rock:'ancientRoute',cavefloor:'ancientRoute'},
+ {default:'ancientRoute',desert:'canyonRoute',rock:'victoryRoad'},
+ {default:'victoryRoad',desert:'victoryRoad',cavefloor:'victoryRoad'}
+];
+const HOSHINO_WATER_POOLS=['route2','garden','coastRoute','marshRoute','canyonRoute','volcanicRoute','ancientRoute','ancientRoute','victoryRoad'];
+function hoshinoEncounterZone(){
+ const {nav,blueprint,terrain}=hoshinoRuntime,p=nav.position(),t=nav.tile(p.x,p.y),detail=nav.detail(),cap=hoshinoCapabilities();
+ if(!t||nav.options().length||!nav.valid(p,cap))return null;
+ const regional=p.map==='region',kind=typeof t==='string'?t:t.terrain;
+ const rule=regional?t.encounter:detail?.encounters?.[p.x+','+p.y];
+ if(rule!=='land'&&rule!=='water')return null;
+ if(regional&&t.overlay||['road','path','bridge','door','wall','cavewall','counter','floor','wood','plaza'].includes(kind))return null;
+ const aquatic=kind==='water';
+ if(aquatic!==(rule==='water')||aquatic&&!canSwim())return null;
+ if(!regional&&(detail.interactive||[]).some(o=>o.x===p.x&&o.y===p.y))return null;
+ const place=regional?null:blueprint.region.places.find(q=>q.id===p.map);
+ const z=regional?t.zone:place?terrain.cell(place.x,place.y)?.zone:null;
+ const stage=Math.max(0,Math.min(8,Number(z)||0));
+ const pools=HOSHINO_LAND_POOLS[stage],pool=aquatic?HOSHINO_WATER_POOLS[stage]:(pools[kind]||pools.default);
+ return {pool,aquatic,hoshino:true,rate:WILD_AREA_BALANCE[pool].stepRate};
+}
+function hoshinoEncounterLocation(){
+ const {nav,blueprint}=hoshinoRuntime,p=nav.position();
+ if(p.map!=='region')return nav.mapName();
+ const t=nav.tile(p.x,p.y),route=blueprint.region.routes.find(q=>t?.routeIds.includes(q.id));
+ return route?'Hoshino — '+route.name.trim():'Hoshino Region';
+}
 function hoshinoMove(d){
  if(hoshinoRuntime.approach)return;
  const v=dirs[d];if(!v)return;s.face=d;
- const nav=hoshinoRuntime.nav;if(!nav.step(v[0],v[1],hoshinoCapabilities()))return;
- s.hoshinoPosition=nav.position();watchLastStep=performance.now();recordWalkingStep();save();
+ const r=hoshinoRuntime,nav=r.nav,cap=hoshinoCapabilities(),p=nav.position(),next=nav.tile(p.x+v[0],p.y+v[1]);
+ if((next==='water'||next?.terrain==='water'&&!next.overlay)&&!canSwim()){
+  if(!ownsSaddle())notifyWorld('You need a Saddle from a Critter Shop to cross water.');
+  else if(!waterMount())notifyWorld('You need a Water-type Critter in your active party to cross water.');
+  return;
+ }
+ if(!nav.step(v[0],v[1],cap))return;
+ s.hoshinoPosition=nav.position();watchLastStep=performance.now();recordWalkingStep();
+ // A trainer sightline takes priority over a random encounter.
+ const now=performance.now();
+ if(now>=r.trainerCooldown&&s.introComplete&&firstAlive()>=0&&r.population.actors().some(a=>!s.defeated?.[a.id]&&(!a.requirement||r.terrain.meets(a.requirement,cap))&&r.population.sight(a,s.hoshinoPosition,cap))){
+  tickHoshinoPopulation(now);save();return;
+ }
+ const zone=hoshinoEncounterZone();
+ if(zone&&s.introComplete&&speciesDataReady&&moveDataReady&&playtestSession?.encounters!=='off'&&!battle&&!modal&&!narratorBlocking()){
+  s.wildStepsSinceEncounter=(s.wildStepsSinceEncounter||0)+1;
+  if(playtestSession?.encounters==='force'||shouldStartWildEncounter(s.wildStepsSinceEncounter,zone.rate))startWild(zone);
+ }
+ save();
 }
 function hoshinoInteraction(){
  const nav=hoshinoRuntime.nav,p=nav.position(),v=dirs[s.face]||[0,0],detail=nav.detail();
@@ -5573,7 +5626,7 @@ function drawHoshino(){
  for(const n of actors.filter(n=>n.y<=p.y))drawActor(n);
  const prompt=hoshinoInteraction();
  if(prompt){ctx.font='bold 18px sans-serif';ctx.textAlign='center';ctx.fillStyle='#ffe177';ctx.fillText('!',p.x*S+16-ox,p.y*S-oy-8);}
- sprite(s.gender,p.x*S+16-ox,p.y*S+32-oy,s.face,Math.floor((s.steps||0)%4),1.25);
+ drawPlayerTravel(p.x*S+16-ox,p.y*S+32-oy,Math.floor((s.steps||0)%4));
  for(const n of actors.filter(n=>n.y>p.y))drawActor(n);
  worldInteractionHits=[];drawAtmosphereHUD();
 }
@@ -10267,7 +10320,7 @@ function collectionCounts(){
  const c=collectionData(),ids=[...speciesRegistry.keys()];
  return {total:ids.length,seen:ids.filter(id=>!!c.seen[id]||!!c.caught[id]).length,captured:ids.filter(id=>!!c.caught[id]).length};
 }
-function encounterStamp(){return {day:Number.isFinite(s?.worldDay)?Math.max(1,Math.floor(s.worldDay)):1,area:SECRET_AREAS[s?.area]?.parent||s?.area||'unknown'}}
+function encounterStamp(){return {day:Number.isFinite(s?.worldDay)?Math.max(1,Math.floor(s.worldDay)):1,area:hoshinoActive()?hoshinoEncounterLocation():SECRET_AREAS[s?.area]?.parent||s?.area||'unknown'}}
 function noteCritterSeen(p){
  const id=p?.speciesId;
  if(!validCollectionSpecies(id))return false;
@@ -11165,7 +11218,7 @@ function encounterWeight(sp,area){
  return Math.max(0,weight);
 }
 function chooseWildSpecies(area,roll=Math.random(),zone=null,preferredType=''){
- let pool=encounterSpeciesFor(area).filter(sp=>(!zone?.aquatic||sp.types?.includes('Water'))&&(!zone?.species?.length||zone.species.includes(sp.speciesId)));const preferred=preferredType?pool.filter(sp=>sp.types?.includes(preferredType)&&encounterWeight(sp,area)>0):[];if(preferred.length)pool=preferred;const weights=pool.map(sp=>{const weight=encounterWeight(sp,area);const rarity=wildHabitat(sp,area)?.rarity;return SECRET_AREAS[s?.area]?.parent===area&&['grotto','cavern'].includes(s.area)&&rarity==='rare'?weight*1.5:weight});
+ let pool=encounterSpeciesFor(area).filter(sp=>(!zone?.aquatic||sp.types?.includes('Water'))&&(!zone?.hoshino||!breedingLegendary(sp)&&!sp.starterFamily&&wildHabitat(sp,area)?.rarity!=='starter')&&(!zone?.species?.length||zone.species.includes(sp.speciesId)));const preferred=preferredType?pool.filter(sp=>sp.types?.includes(preferredType)&&encounterWeight(sp,area)>0):[];if(preferred.length)pool=preferred;const weights=pool.map(sp=>{const weight=encounterWeight(sp,area);const rarity=wildHabitat(sp,area)?.rarity;return SECRET_AREAS[s?.area]?.parent===area&&['grotto','cavern'].includes(s.area)&&rarity==='rare'?weight*1.5:weight});
  const total=weights.reduce((a,b)=>a+b,0);if(total<=0)return null;
  let target=Math.max(0,Math.min(.999999999,roll))*total;
  for(let i=0;i<pool.length;i++){target-=weights[i];if(target<0)return pool[i]}
@@ -11277,7 +11330,7 @@ const BATTLE_AREAS=['village','route1','town','route2','forest','route3','cave',
 const BATTLE_AREA_LABELS={village:'Starting Village',route1:'Rice Fields',town:'First Town',route2:'Bamboo Trail',forest:'Hidden Forest',route3:'Mountain Foothills',cave:'Mountain Cave',garden:'Garden Town',gym:'Grass Gym',lab:'Research Laboratory',home:'Player Home',neighbor:'Village Home'};
 function battleEnvironment(){
  if(hoshinoActive()){
-  const nav=hoshinoRuntime.nav,p=nav.position(),t=nav.tile(p.x,p.y),kind=typeof t==='string'?t:t?.terrain;
+  const nav=hoshinoRuntime.nav,p=nav.position(),t=nav.tile(p.x,p.y),kind=typeof t==='string'?t:t?.overlay||t?.terrain;
   const area=({forest:'forest',rice:'route1',water:'coastRoute',mountain:'route3',rock:'route3',cavefloor:'cave',cavewall:'cave',snow:'snowRoute',volcanic:'volcanicRoute',swamp:'marshRoute',desert:'canyonRoute'})[kind]||'route1';
   return {area,terrain:kind==='water'?'water':kind==='rice'?'rice':kind==='rock'||kind==='cavefloor'?'stone':'field',phase:worldPhase()};
  }
@@ -12456,7 +12509,7 @@ function performPlayerAction(action,log){
      s.questCaptureCounts=s.questCaptureCounts||{};
      const questArea=SECRET_AREAS[s.area]?.parent||s.area;
      s.questCaptureCounts[questArea]=(s.questCaptureCounts[questArea]||0)+1;
-     s.captureCount++;noteCritterCaptured(caught);if(s.area==='route1')noteOpeningEvent('firstCapture');s.captureLog=s.captureLog||[];s.captureLog.push({speciesId:foe.speciesId||null,name:foe.name||foe.type,type:foe.type,level:foe.level,gender:foe.gender,area:s.area,storage:destination});s.captureLog=s.captureLog.slice(-80);
+     s.captureCount++;noteCritterCaptured(caught);if(s.area==='route1')noteOpeningEvent('firstCapture');s.captureLog=s.captureLog||[];s.captureLog.push({speciesId:foe.speciesId||null,name:foe.name||foe.type,type:foe.type,level:foe.level,gender:foe.gender,area:encounterStamp().area,storage:destination});s.captureLog=s.captureLog.slice(-80);
      if(battle.dragonLegend||battle.primordialLegend||battle.beastLegend)normalizeStoryState(s);
      endBattle(true,'Capture successful! '+(foe.name||foe.type)+(destination==='Party'?' joined your party ('+s.party.length+'/'+PARTY_LIMIT+').':' was automatically sent to home storage ('+s.storage.length+' stored).'),false);
     }else log.push('The capture beam missed! '+beamChargeLabel()+' remaining.');
