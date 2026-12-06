@@ -794,54 +794,54 @@ assets/outdoor-scenery/outdoor-path-segment-2-017.png,b8d723e9cb1f03a5ac0f963c52
 assets/outdoor-scenery/outdoor-path-segment-2-018.png,1a992961d1ffaefe9cd18fee69db54b811e94cf2,5595,yes,1,inspected,retain straight dirt strip geometry; align seamless endpoints and path width,license unverified
 assets/outdoor-scenery/outdoor-path-segment-2-019.png,78a0331572dcd41138d66b38c3964819f47fc58f,12125,yes,1,inspected,retain dirt junction geometry; simplify noise and align compatible straight path widths,license unverified
 assets/outdoor-scenery/outdoor-path-segment-2-020.png,96f3673133e1eab6c754caa494d82ca3f487c2f9,6283,yes,1,inspected,retain straight dirt strip geometry; align seamless endpoints and path width,license unverified
-assets/outdoor-scenery/outdoor-path-segment-2-021.png,5a033c9f034224e8b7afe956217d5381517770a8,13286,yes,1,pending,review pending,license unverified
-assets/outdoor-scenery/outdoor-path-segment-2-022.png,e363fbfd1c5bc4d8858dc06cdcae5eea123d12d8,6485,yes,1,pending,review pending,license unverified
-assets/outdoor-scenery/outdoor-path-segment-2-023.png,ae8b482fdec70effa55aa35b92fdb33a01bf295e,12820,yes,1,pending,review pending,license unverified
-assets/outdoor-scenery/outdoor-path-segment-2-024.png,53c034e8a297b05d96495b400e323f6719a5e3cd,6346,yes,1,pending,review pending,license unverified
-assets/outdoor-scenery/outdoor-path-segment-2-025.png,f1c6f322c0fbcb8d061e74b22eb167ea7feb4faf,11744,yes,1,pending,review pending,license unverified
-assets/outdoor-scenery/outdoor-path-segment-2-026.png,a1e2c53ea72313cb9a53161e7203b46de2ed7c93,5077,yes,1,pending,review pending,license unverified
-assets/outdoor-scenery/outdoor-path-segment-2-027.png,506c30231a5d75564be6814edda61682be3d8ab5,12037,yes,1,pending,review pending,license unverified
-assets/outdoor-scenery/outdoor-path-segment-2-028.png,c47a32d12641d1fb97eeac7b103377dccd5ce498,5033,yes,1,pending,review pending,license unverified
-assets/outdoor-scenery/outdoor-planter-1-161.png,2f582542ce926ea99ebb88b8c2a15b79c291c4ad,9722,yes,1,pending,review pending,license unverified
-assets/outdoor-scenery/outdoor-planter-1-162.png,3b276077b03f36c97c8fbd548a88d573c9fced30,9863,yes,1,pending,review pending,license unverified
-assets/outdoor-scenery/outdoor-planter-1-163.png,9030d2f8a19e86f8c912776b6d6affb22eab77c2,9442,yes,1,pending,review pending,license unverified
-assets/outdoor-scenery/outdoor-planter-1-164.png,fa6769e6453849bfe4081e85d349c6c40ccda913,9503,yes,1,pending,review pending,license unverified
-assets/outdoor-scenery/outdoor-planter-2-154.png,b1c4a42c9cca4762bb89a5817e129913c65536aa,11097,yes,1,pending,review pending,license unverified
-assets/outdoor-scenery/outdoor-planter-2-155.png,aa4077a311f44d598b6a4cfce1c657b3d42cab5b,13256,yes,1,pending,review pending,license unverified
-assets/outdoor-scenery/outdoor-planter-2-156.png,d25a59fad2f8c0f95fccbbef0abe90ec7fa047c8,13553,yes,1,pending,review pending,license unverified
-assets/outdoor-scenery/outdoor-planter-3-227.png,0a67474440459e6cb1c67e550132fa46927b126d,10629,yes,1,pending,review pending,license unverified
-assets/outdoor-scenery/outdoor-planter-3-228.png,835f5a4f81447d80831129f6159126bdb1efa298,10300,yes,1,pending,review pending,license unverified
-assets/outdoor-scenery/outdoor-planter-3-229.png,b9a6d0402a9980acd4525bbbc98de12d5154c840,13961,yes,1,pending,review pending,license unverified
-assets/outdoor-scenery/outdoor-planter-3-230.png,8a9c44be91da45d190fd9f364dfa7b4c9ab7aed6,8677,yes,1,pending,review pending,license unverified
-assets/outdoor-scenery/outdoor-planter-3-231.png,6f0ed776d069ee32205b71c91b62107cdfa35747,8256,yes,1,pending,review pending,license unverified
-assets/outdoor-scenery/outdoor-planter-3-232.png,20298404dbc54d87c0b7c278ee77869616fe0a52,9471,yes,1,pending,review pending,license unverified
-assets/outdoor-scenery/outdoor-pond-2-112.png,7da15d7a29c5eab6fd2d4274daf313f52cc1380f,25860,yes,1,pending,review pending,license unverified
-assets/outdoor-scenery/outdoor-pond-2-113.png,ab8494fef83505b4d2425627fb419705b1950abb,26963,yes,1,pending,review pending,license unverified
-assets/outdoor-scenery/outdoor-pond-2-114.png,bbddc17e5f36cb888102ee0cf60a800f7ef4951b,26715,yes,1,pending,review pending,license unverified
-assets/outdoor-scenery/outdoor-pond-2-115.png,0e3e88be64b9999f26ea2a2df01f4c1919493d1b,27654,yes,1,pending,review pending,license unverified
-assets/outdoor-scenery/outdoor-pond-3-016.png,dc1e7f85531ed033923e952b13c57716aaff2324,22973,yes,1,pending,review pending,license unverified
-assets/outdoor-scenery/outdoor-pond-3-017.png,1096dc992d64ba931a65ae4b6c833a6f595e5414,27411,yes,1,pending,review pending,license unverified
-assets/outdoor-scenery/outdoor-rock-1-058.png,8b708001bfc349b259f373d31072d2004eb2ee78,6661,yes,1,pending,review pending,license unverified
-assets/outdoor-scenery/outdoor-rock-1-059.png,6910c5df88c8d71a3018e0839ba394faa89adfc1,5879,yes,1,pending,review pending,license unverified
-assets/outdoor-scenery/outdoor-rock-1-060.png,0005e841a66f0abebdfaf07b536086a1f552865d,6291,yes,1,pending,review pending,license unverified
-assets/outdoor-scenery/outdoor-rock-1-061.png,b6999aa066edae388fb3cf079f93c022a6edef6b,7392,yes,1,pending,review pending,license unverified
-assets/outdoor-scenery/outdoor-rock-1-062.png,671c259d584530b48d1c6192af61b317daaf53fb,6683,yes,1,pending,review pending,license unverified
-assets/outdoor-scenery/outdoor-rock-1-063.png,c63771868869e17e7bfeedbd97d17b5a5bd370f9,8059,yes,1,pending,review pending,license unverified
-assets/outdoor-scenery/outdoor-rock-1-064.png,cee2f05a09b3474f4afaa84fa3dcfb1c5936658e,9438,yes,1,pending,review pending,license unverified
-assets/outdoor-scenery/outdoor-rock-1-065.png,64daa8977b319c1ed7d6445149d1a328ff01ac66,8498,yes,1,pending,review pending,license unverified
-assets/outdoor-scenery/outdoor-rock-1-066.png,d8f7c3011c9b4fcaab2f57e7bb4c3f749a817009,7504,yes,1,pending,review pending,license unverified
-assets/outdoor-scenery/outdoor-rock-1-067.png,1c8dd0e8c6de1191305a3fbdd0d16602c327cde5,4640,yes,1,pending,review pending,license unverified
-assets/outdoor-scenery/outdoor-rock-1-068.png,6be5dce7d58b378d507bd6730675bb5887e8acd7,2621,yes,1,pending,review pending,license unverified
-assets/outdoor-scenery/outdoor-rock-2-084.png,65ee7e325dca0c848365e01fdb364bfbf91c2957,4367,yes,1,pending,review pending,license unverified
-assets/outdoor-scenery/outdoor-rock-2-085.png,e6163ac8b68e2b80ac787b8f018743ff9b6cd706,4747,yes,1,pending,review pending,license unverified
-assets/outdoor-scenery/outdoor-rock-2-086.png,83fe23b53875cbdab00a83961fe5b56a852a7dad,5627,yes,1,pending,review pending,license unverified
-assets/outdoor-scenery/outdoor-rock-2-087.png,a39935d57dc1a1c3bb05bcaea5cfba42e33c62aa,5257,yes,1,pending,review pending,license unverified
-assets/outdoor-scenery/outdoor-rock-2-088.png,70d847228c56dcf1bf492916f61a5eab1b023638,9454,yes,1,pending,review pending,license unverified
-assets/outdoor-scenery/outdoor-rock-2-089.png,aca822431f8447fedeb45b1f9e63a0efbc7c7545,6481,yes,1,pending,review pending,license unverified
-assets/outdoor-scenery/outdoor-rock-2-090.png,c22f4ef1d3c9792e542176c0fe450502a4cda403,6543,yes,1,pending,review pending,license unverified
-assets/outdoor-scenery/outdoor-rock-2-091.png,969ed073ac62bca8d07654f2dc4023a481e86667,6216,yes,1,pending,review pending,license unverified
-assets/outdoor-scenery/outdoor-rock-2-106.png,d8d813bb19c981ed4a734ccb6bf1248cbba72459,8286,yes,1,pending,review pending,license unverified
-assets/outdoor-scenery/outdoor-rock-2-107.png,62d9025c6c5e0cc84136839d69072d5ffb4f2636,8078,yes,1,pending,review pending,license unverified
+assets/outdoor-scenery/outdoor-path-segment-2-021.png,5a033c9f034224e8b7afe956217d5381517770a8,13286,yes,1,inspected,retain cobblestone junction geometry; simplify rock shading and align path widths and seamless joins,license unverified
+assets/outdoor-scenery/outdoor-path-segment-2-022.png,e363fbfd1c5bc4d8858dc06cdcae5eea123d12d8,6485,yes,1,inspected,retain cobblestone straight strips; align repeat ends and unify stone palette,license unverified
+assets/outdoor-scenery/outdoor-path-segment-2-023.png,ae8b482fdec70effa55aa35b92fdb33a01bf295e,12820,yes,1,inspected,retain cobblestone junction geometry; simplify rock shading and align path widths and seamless joins,license unverified
+assets/outdoor-scenery/outdoor-path-segment-2-024.png,53c034e8a297b05d96495b400e323f6719a5e3cd,6346,yes,1,inspected,retain cobblestone straight strips; align repeat ends and unify stone palette,license unverified
+assets/outdoor-scenery/outdoor-path-segment-2-025.png,f1c6f322c0fbcb8d061e74b22eb167ea7feb4faf,11744,yes,1,inspected,retain block paving junction geometry; align joints and path width,license unverified
+assets/outdoor-scenery/outdoor-path-segment-2-026.png,a1e2c53ea72313cb9a53161e7203b46de2ed7c93,5077,yes,1,inspected,retain block paving straight strips; verify seamless end joins,license unverified
+assets/outdoor-scenery/outdoor-path-segment-2-027.png,506c30231a5d75564be6814edda61682be3d8ab5,12037,yes,1,inspected,retain block paving junction geometry; align joints and path width,license unverified
+assets/outdoor-scenery/outdoor-path-segment-2-028.png,c47a32d12641d1fb97eeac7b103377dccd5ce498,5033,yes,1,inspected,retain block paving straight strips; verify seamless end joins,license unverified
+assets/outdoor-scenery/outdoor-planter-1-161.png,2f582542ce926ea99ebb88b8c2a15b79c291c4ad,9722,yes,1,inspected,retain square flower planter color variants; simplify petals and standardize wooden container footprint,license unverified
+assets/outdoor-scenery/outdoor-planter-1-162.png,3b276077b03f36c97c8fbd548a88d573c9fced30,9863,yes,1,inspected,retain square flower planter color variants; simplify petals and standardize wooden container footprint,license unverified
+assets/outdoor-scenery/outdoor-planter-1-163.png,9030d2f8a19e86f8c912776b6d6affb22eab77c2,9442,yes,1,inspected,retain square flower planter color variants; simplify petals and standardize wooden container footprint,license unverified
+assets/outdoor-scenery/outdoor-planter-1-164.png,fa6769e6453849bfe4081e85d349c6c40ccda913,9503,yes,1,inspected,retain square flower planter color variants; simplify petals and standardize wooden container footprint,license unverified
+assets/outdoor-scenery/outdoor-planter-2-154.png,b1c4a42c9cca4762bb89a5817e129913c65536aa,11097,yes,1,inspected,retain wide flowering planter variants; harmonize flower and wood palettes,license unverified
+assets/outdoor-scenery/outdoor-planter-2-155.png,aa4077a311f44d598b6a4cfce1c657b3d42cab5b,13256,yes,1,inspected,retain wide flowering planter variants; harmonize flower and wood palettes,license unverified
+assets/outdoor-scenery/outdoor-planter-2-156.png,d25a59fad2f8c0f95fccbbef0abe90ec7fa047c8,13553,yes,1,inspected,retain wide flowering planter variants; harmonize flower and wood palettes,license unverified
+assets/outdoor-scenery/outdoor-planter-3-227.png,0a67474440459e6cb1c67e550132fa46927b126d,10629,yes,1,inspected,retain raised foliage planter motif; simplify leaf clusters and align timber edges and footprint,license unverified
+assets/outdoor-scenery/outdoor-planter-3-228.png,835f5a4f81447d80831129f6159126bdb1efa298,10300,yes,1,inspected,retain raised foliage planter motif; simplify leaf clusters and align timber edges and footprint,license unverified
+assets/outdoor-scenery/outdoor-planter-3-229.png,b9a6d0402a9980acd4525bbbc98de12d5154c840,13961,yes,1,inspected,retain raised foliage planter motif; simplify leaf clusters and align timber edges and footprint,license unverified
+assets/outdoor-scenery/outdoor-planter-3-230.png,8a9c44be91da45d190fd9f364dfa7b4c9ab7aed6,8677,yes,1,inspected,retain raised foliage planter motif; simplify leaf clusters and align timber edges and footprint,license unverified
+assets/outdoor-scenery/outdoor-planter-3-231.png,6f0ed776d069ee32205b71c91b62107cdfa35747,8256,yes,1,inspected,retain raised foliage planter motif; simplify leaf clusters and align timber edges and footprint,license unverified
+assets/outdoor-scenery/outdoor-planter-3-232.png,20298404dbc54d87c0b7c278ee77869616fe0a52,9471,yes,1,inspected,retain raised foliage planter motif; simplify leaf clusters and align timber edges and footprint,license unverified
+assets/outdoor-scenery/outdoor-pond-2-112.png,7da15d7a29c5eab6fd2d4274daf313f52cc1380f,25860,yes,1,inspected,retain rectangular ornamental pond motif; separate fixed banks and floating vegetation from animated water; integrate terrain edges,license unverified
+assets/outdoor-scenery/outdoor-pond-2-113.png,ab8494fef83505b4d2425627fb419705b1950abb,26963,yes,1,inspected,retain rectangular ornamental pond motif; separate fixed banks and floating vegetation from animated water; integrate terrain edges,license unverified
+assets/outdoor-scenery/outdoor-pond-2-114.png,bbddc17e5f36cb888102ee0cf60a800f7ef4951b,26715,yes,1,inspected,retain rectangular ornamental pond motif; separate fixed banks and floating vegetation from animated water; integrate terrain edges,license unverified
+assets/outdoor-scenery/outdoor-pond-2-115.png,0e3e88be64b9999f26ea2a2df01f4c1919493d1b,27654,yes,1,inspected,retain rectangular ornamental pond motif; separate fixed banks and floating vegetation from animated water; integrate terrain edges,license unverified
+assets/outdoor-scenery/outdoor-pond-3-016.png,dc1e7f85531ed033923e952b13c57716aaff2324,22973,yes,1,inspected,retain rounded stone pond motif; simplify masonry and separate water animation and lily overlays,license unverified
+assets/outdoor-scenery/outdoor-pond-3-017.png,1096dc992d64ba931a65ae4b6c833a6f595e5414,27411,yes,1,inspected,retain rounded stone pond motif; simplify masonry and separate water animation and lily overlays,license unverified
+assets/outdoor-scenery/outdoor-rock-1-058.png,8b708001bfc349b259f373d31072d2004eb2ee78,6661,yes,1,inspected,retain low boulder motifs; simplify rock shading and align ground anchors,license unverified
+assets/outdoor-scenery/outdoor-rock-1-059.png,6910c5df88c8d71a3018e0839ba394faa89adfc1,5879,yes,1,inspected,retain low boulder motifs; simplify rock shading and align ground anchors,license unverified
+assets/outdoor-scenery/outdoor-rock-1-060.png,0005e841a66f0abebdfaf07b536086a1f552865d,6291,yes,1,inspected,retain low boulder motifs; simplify rock shading and align ground anchors,license unverified
+assets/outdoor-scenery/outdoor-rock-1-061.png,b6999aa066edae388fb3cf079f93c022a6edef6b,7392,yes,1,inspected,retain tall boulder motifs; standardize collision footprints and rock palette,license unverified
+assets/outdoor-scenery/outdoor-rock-1-062.png,671c259d584530b48d1c6192af61b317daaf53fb,6683,yes,1,inspected,retain low boulder motifs; simplify rock shading and align ground anchors,license unverified
+assets/outdoor-scenery/outdoor-rock-1-063.png,c63771868869e17e7bfeedbd97d17b5a5bd370f9,8059,yes,1,inspected,retain low boulder motifs; simplify rock shading and align ground anchors,license unverified
+assets/outdoor-scenery/outdoor-rock-1-064.png,cee2f05a09b3474f4afaa84fa3dcfb1c5936658e,9438,yes,1,inspected,retain tall boulder motifs; standardize collision footprints and rock palette,license unverified
+assets/outdoor-scenery/outdoor-rock-1-065.png,64daa8977b319c1ed7d6445149d1a328ff01ac66,8498,yes,1,inspected,retain tall boulder motifs; standardize collision footprints and rock palette,license unverified
+assets/outdoor-scenery/outdoor-rock-1-066.png,d8f7c3011c9b4fcaab2f57e7bb4c3f749a817009,7504,yes,1,inspected,retain low boulder motifs; simplify rock shading and align ground anchors,license unverified
+assets/outdoor-scenery/outdoor-rock-1-067.png,1c8dd0e8c6de1191305a3fbdd0d16602c327cde5,4640,yes,1,inspected,retain scattered pebble clusters; simplify shading and verify nonblocking decoration placement,license unverified
+assets/outdoor-scenery/outdoor-rock-1-068.png,6be5dce7d58b378d507bd6730675bb5887e8acd7,2621,yes,1,inspected,retain scattered pebble clusters; simplify shading and verify nonblocking decoration placement,license unverified
+assets/outdoor-scenery/outdoor-rock-2-084.png,65ee7e325dca0c848365e01fdb364bfbf91c2957,4367,yes,1,inspected,retain varied boulder silhouettes; simplify faceted shading and harmonize moss and stone palettes,license unverified
+assets/outdoor-scenery/outdoor-rock-2-085.png,e6163ac8b68e2b80ac787b8f018743ff9b6cd706,4747,yes,1,inspected,retain varied boulder silhouettes; simplify faceted shading and harmonize moss and stone palettes,license unverified
+assets/outdoor-scenery/outdoor-rock-2-086.png,83fe23b53875cbdab00a83961fe5b56a852a7dad,5627,yes,1,inspected,retain varied boulder silhouettes; simplify faceted shading and harmonize moss and stone palettes,license unverified
+assets/outdoor-scenery/outdoor-rock-2-087.png,a39935d57dc1a1c3bb05bcaea5cfba42e33c62aa,5257,yes,1,inspected,retain varied boulder silhouettes; simplify faceted shading and harmonize moss and stone palettes,license unverified
+assets/outdoor-scenery/outdoor-rock-2-088.png,70d847228c56dcf1bf492916f61a5eab1b023638,9454,yes,1,inspected,retain varied boulder silhouettes; simplify faceted shading and harmonize moss and stone palettes,license unverified
+assets/outdoor-scenery/outdoor-rock-2-089.png,aca822431f8447fedeb45b1f9e63a0efbc7c7545,6481,yes,1,inspected,retain varied boulder silhouettes; simplify faceted shading and harmonize moss and stone palettes,license unverified
+assets/outdoor-scenery/outdoor-rock-2-090.png,c22f4ef1d3c9792e542176c0fe450502a4cda403,6543,yes,1,inspected,retain varied boulder silhouettes; simplify faceted shading and harmonize moss and stone palettes,license unverified
+assets/outdoor-scenery/outdoor-rock-2-091.png,969ed073ac62bca8d07654f2dc4023a481e86667,6216,yes,1,inspected,retain varied boulder silhouettes; simplify faceted shading and harmonize moss and stone palettes,license unverified
+assets/outdoor-scenery/outdoor-rock-2-106.png,d8d813bb19c981ed4a734ccb6bf1248cbba72459,8286,yes,1,inspected,retain moss-covered boulder motifs; harmonize foliage palette and ground anchors,license unverified
+assets/outdoor-scenery/outdoor-rock-2-107.png,62d9025c6c5e0cc84136839d69072d5ffb4f2636,8078,yes,1,inspected,retain moss-covered boulder motifs; harmonize foliage palette and ground anchors,license unverified
 assets/outdoor-scenery/outdoor-rock-2-108.png,bfa6425eafe8d437010aa3a1f177d94b205612f5,7241,yes,1,pending,review pending,license unverified
 assets/outdoor-scenery/outdoor-rock-2-109.png,6048a20409688c499cd77184976c2924b1899e1b,5359,yes,1,pending,review pending,license unverified
 assets/outdoor-scenery/outdoor-rock-2-110.png,17be4d1125950aa7a5d0219cb9927538d4e0cc3c,4318,yes,1,pending,review pending,license unverified
