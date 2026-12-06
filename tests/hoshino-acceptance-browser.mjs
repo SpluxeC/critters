@@ -60,18 +60,19 @@ try{
    const stored=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('critters-v1')));
    const waitReady=()=>page.waitForFunction(()=>{const s=window.hoshinoAcceptance.state();return !s.busy&&!s.blocking},null,{timeout:30000});
    const dialogue=async()=>{for(let i=0;i<20;i++){const s=await state();if(!s.blocking)return;await page.locator('#worldDialogueTap').tap();await page.waitForTimeout(180);}throw Error('Dialogue did not finish');};
-   const walk=async target=>{
+   const walk=async(target,arrival=null)=>{
     for(let attempt=0;attempt<5;attempt++){
      const path=await page.evaluate(t=>window.hoshinoAcceptance.path(t),target);
      assert.ok(path,'No walkable path to '+JSON.stringify(target));
      let reroute=false;
      for(const step of path){
       await page.keyboard.down(step.key);
-      try{await page.waitForFunction(t=>{const p=window.hoshinoAcceptance.state().pos;return p.x===t.x&&p.y===t.y},step,{timeout:900});}
+      try{await page.waitForFunction(t=>{const p=window.hoshinoAcceptance.state().pos;return p.x===t.x&&p.y===t.y||t.arrival&&p.map===t.arrival.map&&p.x===t.arrival.x&&p.y===t.arrival.y},{...step,arrival},{timeout:900});}
       catch{reroute=true;break;}finally{await page.keyboard.up(step.key);}
       await page.waitForTimeout(20);
      }
      const p=(await state()).pos;
+     if(arrival&&p.map===arrival.map&&p.x===arrival.x&&p.y===arrival.y)return;
      if(p.x===target.x&&p.y===target.y)return;
      if(!reroute)break;
     }
@@ -143,7 +144,7 @@ try{
    const homeLink=links.buildings.find(l=>l.b.map===home.id),lab=links.buildings.find(l=>l.a.map===village.id&&l.name==='Research laboratory'),portal=links.portals.find(l=>l.detailId===village.id&&l.local.y===33);
    assert.ok(homeLink&&lab&&portal);
    await transition(homeLink.b,homeLink.a);await shot('village');row.steps.push('home exit');
-   await walk(portal.local);await use();assert.equal((await state()).pos.map,village.id,'Route 1 must be locked before starter');
+   await walk(portal.local);assert.equal((await state()).pos.map,village.id,'Route 1 must be locked before starter');
    await dialogue();row.steps.push('pre-starter gate blocked');
    await transition(lab.a,lab.b);await shot('laboratory');
    const researcher=await page.evaluate(()=>window.hoshinoAcceptance.actor('Researcher'));
@@ -151,7 +152,7 @@ try{
    await page.locator('[data-starter="Water"]').tap();await dialogue();assert.equal((await stored()).starter,'Water');
    row.steps.push('starter selected through researcher UI');
    await transition(lab.b,lab.a);
-   await walk(portal.local);await use();assert.equal((await state()).pos.map,village.id,'Route 1 must be locked until rival');await dialogue();
+   await walk(portal.local);assert.equal((await state()).pos.map,village.id,'Route 1 must be locked until rival');await dialogue();
    row.steps.push('post-starter gate blocked');
    const rival=await page.evaluate(()=>window.hoshinoAcceptance.actor('Rival'));
    await walk({x:rival.x,y:rival.y+1});await face('ArrowUp');await use();await dialogue();
@@ -171,7 +172,7 @@ try{
    }
    await page.waitForFunction(()=>!window.hoshinoAcceptance.state().battle&&!window.hoshinoAcceptance.state().busy,null,{timeout:60000});
    await dialogue();assert.equal((await stored()).hoshinoRivalCompleted,true);row.steps.push('actual tutorial rival battle completed');
-   await transition({map:village.id,...portal.local},{map:'region',...portal.regional});await shot('route1');
+   const arrival={map:'region',...portal.regional};await walk(portal.local,arrival);assert.deepEqual((await state()).pos,arrival,'Walk directly into Route 1 without interaction');await shot('route1');
    row.steps.push('Route 1 unlocked');
    const before=await stored();await page.reload({waitUntil:'domcontentloaded'});await page.locator('#continue').tap();await page.waitForFunction(()=>window.hoshinoAcceptance?.ready(),null,{timeout:30000});
    assert.deepEqual((await stored()).hoshinoPosition,before.hoshinoPosition);row.steps.push('native Continue');
