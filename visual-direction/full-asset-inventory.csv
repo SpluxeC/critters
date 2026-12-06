@@ -1,45 +1,45 @@
 path,git_blob_sha,bytes,editor_manifest,duplicate_blob_count,visual_review,decision,provenance
-asset-archive/legacy-scenery/awning-blue.png,0c8af783851b6ac7f38ddf7cb31045b54391f794,11834,no,1,pending,archive; retain source,license unverified
-asset-archive/legacy-scenery/awning-flat-blue.png,3dd6682fd260e869bdaba511dd82a3da279bdd72,17657,no,1,pending,archive; retain source,license unverified
-asset-archive/legacy-scenery/awning-flat-green.png,b06d660db5358266c1cecb1056c156f60c931f88,18156,no,1,pending,archive; retain source,license unverified
-asset-archive/legacy-scenery/awning-flat-red.png,25327f0987e7ae2c9300808ece0a792ce8961054,17090,no,1,pending,archive; retain source,license unverified
-asset-archive/legacy-scenery/awning-green.png,56b1748860601a364f3085c1b9a859771cc02d3b,12088,no,1,pending,archive; retain source,license unverified
-asset-archive/legacy-scenery/awning-red.png,30cfd6540b53bab1e8cb94a1b0669ece51412572,12414,no,1,pending,archive; retain source,license unverified
-asset-archive/legacy-scenery/awning-tan.png,58bdc0eb33ac3e80884f4cc8e888e1263231d215,11152,no,1,pending,archive; retain source,license unverified
-asset-archive/legacy-scenery/banner-blue.png,2ae7b258ff43d7ae6258d326914bfd28e8157415,3868,no,1,pending,archive; retain source,license unverified
-asset-archive/legacy-scenery/banner-green.png,a01b4d00bba8744f9879de1ad46541f1f8e4d940,3814,no,1,pending,archive; retain source,license unverified
-asset-archive/legacy-scenery/banner-purple.png,62d670de4d188eb6bd6dc51a72a1dfa122d9622d,3849,no,1,pending,archive; retain source,license unverified
-asset-archive/legacy-scenery/banner-red.png,e43868d39b31cc628fefe2198956b063eb551469,3857,no,1,pending,archive; retain source,license unverified
-asset-archive/legacy-scenery/baseboard-1.png,8fbc0f63bc5f1891c60b9b71d6eedfaf6517558c,9387,no,1,pending,archive; retain source,license unverified
-asset-archive/legacy-scenery/baseboard-2.png,e7a3f3a617cea968dd80e2160c760bd92b6819a4,8809,no,1,pending,archive; retain source,license unverified
-asset-archive/legacy-scenery/baseboard-3.png,86d5f23b629e1b0ad1b0cfe2520e68eb3ffbbcd8,7299,no,1,pending,archive; retain source,license unverified
-asset-archive/legacy-scenery/baseboard-4.png,345918f6c94ee0a500393e56975a86c2c9594816,9463,no,1,pending,archive; retain source,license unverified
-asset-archive/legacy-scenery/bridge-01.png,4c207e2e6b934ae2b9640277ee3e0d4dbc1db7d0,2464,no,1,pending,archive; retain source,license unverified
-asset-archive/legacy-scenery/bridge-02.png,41063116249d220a6e6b9efac01dda15bd5736e6,2465,no,1,pending,archive; retain source,license unverified
-asset-archive/legacy-scenery/bridge-03.png,02488691818af4a83b5d606d189fd7628a3e732e,2329,no,1,pending,archive; retain source,license unverified
-asset-archive/legacy-scenery/bridge-04.png,7ad64dc68824aa7de45ce1e0f2cc72397111b7aa,2453,no,1,pending,archive; retain source,license unverified
-asset-archive/legacy-scenery/bridge-05.png,de0405d537b0e10946657d48002c6486a8e9d458,2366,no,1,pending,archive; retain source,license unverified
-asset-archive/legacy-scenery/bridge-06.png,e7b3a0ec4da5a20d980099b05afaec2aac9516c8,2237,no,1,pending,archive; retain source,license unverified
-asset-archive/legacy-scenery/cabinet-wide.png,ca04670f14befe3a62c35960f1a7b00bf64a07c6,9584,no,1,pending,archive; retain source,license unverified
-asset-archive/legacy-scenery/ceramic-floor-02.png,7bbf58fd4e878d46a34b0dfa2c17d6072ddb4c96,1733,no,1,pending,archive; retain source,license unverified
-asset-archive/legacy-scenery/ceramic-floor-03.png,04d4d8b7ccf74b75c96c3e0f256e86dfc0d753a6,1571,no,1,pending,archive; retain source,license unverified
-asset-archive/legacy-scenery/checkout-counter.png,9dd228717c4df8d228886939eb9c3bc35bef20ee,35602,no,1,pending,archive; retain source,license unverified
-asset-archive/legacy-scenery/cliff-high-03.png,4ee92a2beb937083a150c802f812140f8a10f6ca,2304,no,1,pending,archive; retain source,license unverified
-asset-archive/legacy-scenery/cliff-high-04.png,088c935f83bbe58c5dc3eff94d580fd0e85b695b,2316,no,1,pending,archive; retain source,license unverified
-asset-archive/legacy-scenery/cliff-high-05.png,625776821a18e48c8cb6b651f0ae9f94d4e1c676,2310,no,1,pending,archive; retain source,license unverified
-asset-archive/legacy-scenery/cliff-high-06.png,802c70b46e9405baa088b407a37c67fe522339a5,2278,no,1,pending,archive; retain source,license unverified
-asset-archive/legacy-scenery/cliff-high-07.png,e8ceb7eacf87544bf7b436c8b72bcc33ceea090b,2331,no,1,pending,archive; retain source,license unverified
-asset-archive/legacy-scenery/cliff-high-08.png,e470aaa6d86ddcbd7e2c1ce76cb2b8df97f7dae3,2349,no,1,pending,archive; retain source,license unverified
-asset-archive/legacy-scenery/cliff-high-09.png,71e49d4ac0cd58ebbd16aacb3020355d087e6e59,2285,no,1,pending,archive; retain source,license unverified
-asset-archive/legacy-scenery/cliff-high-10.png,3178e1b5496884554bedf4a3c157337e98efa80e,2354,no,1,pending,archive; retain source,license unverified
-asset-archive/legacy-scenery/cliff-high-11.png,bf5e4b69939f6025aa28d7b8f6eee03279ab1304,2298,no,1,pending,archive; retain source,license unverified
-asset-archive/legacy-scenery/cliff-high-12.png,55eb61d551d6b8d56d427555511ec996df69f515,2323,no,1,pending,archive; retain source,license unverified
-asset-archive/legacy-scenery/cliff-inward-corner.png,e507513387379b3cdef60acf6b6c60ac98b02f4a,7832,no,1,pending,archive; retain source,license unverified
-asset-archive/legacy-scenery/cliff-low-01.png,f6b8540d243fe6fc765cea9d898eeffc20d4654d,2008,no,1,pending,archive; retain source,license unverified
-asset-archive/legacy-scenery/cliff-low-02.png,67d4f1df16f4abe82755ccddab8fe2c750cefb83,2282,no,1,pending,archive; retain source,license unverified
-asset-archive/legacy-scenery/cliff-low-03.png,4b7e8622cdb714eb920d464f5ac3991d3c9e9434,2357,no,1,pending,archive; retain source,license unverified
-asset-archive/legacy-scenery/cliff-low-04.png,6acc154e9b5bfd6d2c9533638297b11e7f927949,2265,no,1,pending,archive; retain source,license unverified
-asset-archive/legacy-scenery/cliff-low-05.png,680f27b423258b5bdde8506603e891b8c6d1923d,2362,no,1,pending,archive; retain source,license unverified
+asset-archive/legacy-scenery/awning-blue.png,0c8af783851b6ac7f38ddf7cb31045b54391f794,11834,no,1,inspected,archive; retain source; reference only; framed blue striped awning; normalize mounting anchor and canvas padding,license unverified
+asset-archive/legacy-scenery/awning-flat-blue.png,3dd6682fd260e869bdaba511dd82a3da279bdd72,17657,no,1,inspected,archive; retain source; reference only; flat striped awning color variant; normalize anchors and check backing transparency,license unverified
+asset-archive/legacy-scenery/awning-flat-green.png,b06d660db5358266c1cecb1056c156f60c931f88,18156,no,1,inspected,archive; retain source; reference only; flat striped awning color variant; normalize anchors and check backing transparency,license unverified
+asset-archive/legacy-scenery/awning-flat-red.png,25327f0987e7ae2c9300808ece0a792ce8961054,17090,no,1,inspected,archive; retain source; reference only; flat striped awning color variant; normalize anchors and check backing transparency,license unverified
+asset-archive/legacy-scenery/awning-green.png,56b1748860601a364f3085c1b9a859771cc02d3b,12088,no,1,inspected,archive; retain source; reference only; framed striped awning color variant; normalize mounting anchor and padding,license unverified
+asset-archive/legacy-scenery/awning-red.png,30cfd6540b53bab1e8cb94a1b0669ece51412572,12414,no,1,inspected,archive; retain source; reference only; framed striped awning color variant; normalize mounting anchor and padding,license unverified
+asset-archive/legacy-scenery/awning-tan.png,58bdc0eb33ac3e80884f4cc8e888e1263231d215,11152,no,1,inspected,archive; retain source; reference only; framed striped awning color variant; normalize mounting anchor and padding,license unverified
+asset-archive/legacy-scenery/banner-blue.png,2ae7b258ff43d7ae6258d326914bfd28e8157415,3868,no,1,inspected,archive; retain source; reference only; flask banner color variant; simplify emblem and align hanging anchor,license unverified
+asset-archive/legacy-scenery/banner-green.png,a01b4d00bba8744f9879de1ad46541f1f8e4d940,3814,no,1,inspected,archive; retain source; reference only; flask banner color variant; simplify emblem and align hanging anchor,license unverified
+asset-archive/legacy-scenery/banner-purple.png,62d670de4d188eb6bd6dc51a72a1dfa122d9622d,3849,no,1,inspected,archive; retain source; reference only; flask banner color variant; simplify emblem and align hanging anchor,license unverified
+asset-archive/legacy-scenery/banner-red.png,e43868d39b31cc628fefe2198956b063eb551469,3857,no,1,inspected,archive; retain source; reference only; flask banner color variant; simplify emblem and align hanging anchor,license unverified
+asset-archive/legacy-scenery/baseboard-1.png,8fbc0f63bc5f1891c60b9b71d6eedfaf6517558c,9387,no,1,inspected,archive; retain source; reference only; wood trim and cream wall; normalize widths and seamless horizontal joins,license unverified
+asset-archive/legacy-scenery/baseboard-2.png,e7a3f3a617cea968dd80e2160c760bd92b6819a4,8809,no,1,inspected,archive; retain source; reference only; wood trim and cream wall; normalize widths and seamless horizontal joins,license unverified
+asset-archive/legacy-scenery/baseboard-3.png,86d5f23b629e1b0ad1b0cfe2520e68eb3ffbbcd8,7299,no,1,inspected,archive; retain source; reference only; wood trim and cream wall; normalize widths and seamless horizontal joins,license unverified
+asset-archive/legacy-scenery/baseboard-4.png,345918f6c94ee0a500393e56975a86c2c9594816,9463,no,1,inspected,archive; retain source; reference only; wood trim and cream wall; normalize widths and seamless horizontal joins,license unverified
+asset-archive/legacy-scenery/bridge-01.png,4c207e2e6b934ae2b9640277ee3e0d4dbc1db7d0,2464,no,1,inspected,archive; retain source; reference only; wood bridge entry with posts over water; separate water layer and align deck,license unverified
+asset-archive/legacy-scenery/bridge-02.png,41063116249d220a6e6b9efac01dda15bd5736e6,2465,no,1,inspected,archive; retain source; reference only; narrow bridge deck with rails; align repeating plank and rail joins,license unverified
+asset-archive/legacy-scenery/bridge-03.png,02488691818af4a83b5d606d189fd7628a3e732e,2329,no,1,inspected,archive; retain source; reference only; bridge deck end with posts; align deck and shore transition,license unverified
+asset-archive/legacy-scenery/bridge-04.png,7ad64dc68824aa7de45ce1e0f2cc72397111b7aa,2453,no,1,inspected,archive; retain source; reference only; bridge entry with posts; separate water layer and align deck,license unverified
+asset-archive/legacy-scenery/bridge-05.png,de0405d537b0e10946657d48002c6486a8e9d458,2366,no,1,inspected,archive; retain source; reference only; long narrow bridge deck with rails; align repeating plank and rail joins,license unverified
+asset-archive/legacy-scenery/bridge-06.png,e7b3a0ec4da5a20d980099b05afaec2aac9516c8,2237,no,1,inspected,archive; retain source; reference only; broad bridge deck end; align deck and shore transition,license unverified
+asset-archive/legacy-scenery/cabinet-wide.png,ca04670f14befe3a62c35960f1a7b00bf64a07c6,9584,no,1,inspected,archive; retain source; reference only; double gray cabinet; simplify handles and normalize footprint,license unverified
+asset-archive/legacy-scenery/ceramic-floor-02.png,7bbf58fd4e878d46a34b0dfa2c17d6072ddb4c96,1733,no,1,inspected,archive; retain source; reference only; pale ceramic grid; verify repeat alignment,license unverified
+asset-archive/legacy-scenery/ceramic-floor-03.png,04d4d8b7ccf74b75c96c3e0f256e86dfc0d753a6,1571,no,1,inspected,archive; retain source; reference only; darker ceramic grid; verify repeat alignment,license unverified
+asset-archive/legacy-scenery/checkout-counter.png,9dd228717c4df8d228886939eb9c3bc35bef20ee,35602,no,1,inspected,archive; retain source; reference only; wood checkout counter with register and red runner; simplify details,license unverified
+asset-archive/legacy-scenery/cliff-high-03.png,4ee92a2beb937083a150c802f812140f8a10f6ca,2304,no,1,inspected,archive; retain source; reference only; vertical rock face without grass cap; align rock bands and height,license unverified
+asset-archive/legacy-scenery/cliff-high-04.png,088c935f83bbe58c5dc3eff94d580fd0e85b695b,2316,no,1,inspected,archive; retain source; reference only; tall cliff with inward grass bend; align directional joins,license unverified
+asset-archive/legacy-scenery/cliff-high-05.png,625776821a18e48c8cb6b651f0ae9f94d4e1c676,2310,no,1,inspected,archive; retain source; reference only; tall cliff with rising diagonal grass edge; align elevation joins,license unverified
+asset-archive/legacy-scenery/cliff-high-06.png,802c70b46e9405baa088b407a37c67fe522339a5,2278,no,1,inspected,archive; retain source; reference only; tall cliff with shallow grass bend; align height and cap,license unverified
+asset-archive/legacy-scenery/cliff-high-07.png,e8ceb7eacf87544bf7b436c8b72bcc33ceea090b,2331,no,1,inspected,archive; retain source; reference only; tall cliff with rising stepped edge; align elevation joins,license unverified
+asset-archive/legacy-scenery/cliff-high-08.png,e470aaa6d86ddcbd7e2c1ce76cb2b8df97f7dae3,2349,no,1,inspected,archive; retain source; reference only; tall cliff with descending grass edge; align elevation joins,license unverified
+asset-archive/legacy-scenery/cliff-high-09.png,71e49d4ac0cd58ebbd16aacb3020355d087e6e59,2285,no,1,inspected,archive; retain source; reference only; tall cliff with rising grass edge and vegetation; align elevation joins,license unverified
+asset-archive/legacy-scenery/cliff-high-10.png,3178e1b5496884554bedf4a3c157337e98efa80e,2354,no,1,inspected,archive; retain source; reference only; tall cliff with inward V corner; align corner and height,license unverified
+asset-archive/legacy-scenery/cliff-high-11.png,bf5e4b69939f6025aa28d7b8f6eee03279ab1304,2298,no,1,inspected,archive; retain source; reference only; tall cliff with descending stepped edge; align elevation joins,license unverified
+asset-archive/legacy-scenery/cliff-high-12.png,55eb61d551d6b8d56d427555511ec996df69f515,2323,no,1,inspected,archive; retain source; reference only; tall cliff with projecting rock corner; align height and cap,license unverified
+asset-archive/legacy-scenery/cliff-inward-corner.png,e507513387379b3cdef60acf6b6c60ac98b02f4a,7832,no,1,inspected,archive; retain source; reference only; inward grassy cliff corner; normalize corner joins,license unverified
+asset-archive/legacy-scenery/cliff-low-01.png,f6b8540d243fe6fc765cea9d898eeffc20d4654d,2008,no,1,inspected,archive; retain source; reference only; grassy low cliff top; verify seamless grass repeat,license unverified
+asset-archive/legacy-scenery/cliff-low-02.png,67d4f1df16f4abe82755ccddab8fe2c750cefb83,2282,no,1,inspected,archive; retain source; reference only; shallow straight low cliff edge; align grass and rock bands,license unverified
+asset-archive/legacy-scenery/cliff-low-03.png,4b7e8622cdb714eb920d464f5ac3991d3c9e9434,2357,no,1,inspected,archive; retain source; reference only; rounded low cliff edge; align directional corner joins,license unverified
+asset-archive/legacy-scenery/cliff-low-04.png,6acc154e9b5bfd6d2c9533638297b11e7f927949,2265,no,1,inspected,archive; retain source; reference only; low cliff corner with rightward grass rise; align directional joins,license unverified
+asset-archive/legacy-scenery/cliff-low-05.png,680f27b423258b5bdde8506603e891b8c6d1923d,2362,no,1,inspected,archive; retain source; reference only; deeper curved low cliff face; normalize ledge height and collision,license unverified
 asset-archive/legacy-scenery/cliff-low-06.png,c0fe53b5230cca6d541426544af5ba64f816afc0,2329,no,1,pending,archive; retain source,license unverified
 asset-archive/legacy-scenery/cliff-low-07.png,f2fff38336f7792b6471e6bde38abbac5697a5a5,2295,no,1,pending,archive; retain source,license unverified
 asset-archive/legacy-scenery/cliff-low-08.png,66d9281d6e44157d1ed9d87cba6a6ee281509b28,2319,no,1,pending,archive; retain source,license unverified
