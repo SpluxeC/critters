@@ -95,7 +95,12 @@ function create(blueprint,{maxChunks=32}={}){
   // Water restriction marks the swimming boundary, even for a mounted player.
   if(t.restriction==='water')return false;
   if(t.terrain==='water')return cap.waterCritter===true&&cap.saddle===true;
-  if(t.terrain==='mountain'||t.terrain==='volcanic'||t.terrain==='rock')return t.path||t.elevationKind==='stairs';
+  if(t.terrain==='mountain'||t.terrain==='volcanic'||t.terrain==='rock'){
+   const cx=t.cellX??t.x,cy=t.cellY??t.y;
+   const mouth=caves.find(c=>c.ends.some(e=>e.x===cx&&e.y===cy));
+   // Only the authored mouth cell is accessible, never the illustrated tunnel corridor.
+   return t.path||t.elevationKind==='stairs'||!!(mouth&&meets(mouth.requirement,cap));
+  }
   return true;
  }
  function canStep(x,y,nx,ny,cap={}){
