@@ -1,0 +1,56 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+const root={};
+vm.runInNewContext(readFileSync(new URL('../hoshino-terrain.js',import.meta.url),'utf8'),{window:root});
+const blueprint=JSON.parse(readFileSync(new URL('../data/hoshino-world-design-09.critters.json',import.meta.url),'utf8'));
+const create=root.CRITTERS_HOSHINO_TERRAIN.create;
+test('Hoshino terrain preserves every source cell and layer',()=>{
+ const m=create(blueprint),r=blueprint.region;
+ assert.equal(m.width,5000);assert.equal(m.height,5000);
+ for(let y=0;y<r.h;y++)for(let x=0;x<r.w;x++){
+  const c=m.cell(x,y),k=x+','+y;
+  assert.equal(c.terrain,r.terrain[y*r.w+x],k);
+  assert.equal(c.restriction,r.restrictions[k]||null,k);
+  assert.equal(c.level,r.elevation[k]?.level??0,k);
+  assert.equal(c.zone,r.progressionZones[k]??null,k);
+ }
+});
+test('Hoshino chunks load lazily and evict least recently used chunks',()=>{
+ const m=create(blueprint,{maxChunks:9});
+ assert.equal(m.cacheSize(),0);
+ const a=m.chunk(0,0);assert.equal(a.tiles.length,625);assert.equal(m.chunk(0,0),a);
+ assert.equal(m.visibleChunks(24,24,30,30).length,9);
+ for(let x=3;x<50;x++)m.chunk(x,0);
+ assert.equal(m.cacheSize(),9);assert.notEqual(m.chunk(0,0),a);
+ assert.equal(m.tile(-1,0),null);assert.equal(m.tile(5000,0),null);
+ m.clearCache();assert.equal(m.cacheSize(),0);
+});
+test('Hoshino restrictions remain effective with swimming equipment and badges',()=>{
+ const m=create(blueprint),cap={badges:8,waterCritter:true,saddle:true};
+ for(const [k,v] of Object.entries(blueprint.region.restrictions)){
+  const [x,y]=k.split(',').map(Number),t=m.tile(x*25,y*25);
+  if(v==='boundary'||v==='land'||(v==='water'&&!t.bridge))assert.equal(m.passable(t,cap),false,k);
+ }
+ assert.equal(m.canStep(-1,0,0,0,cap),false);
+});
+function fixture(){
+ return {format:'critters-region-blueprint',version:4,tileScale:25,region:{w:4,h:2,terrain:['grass','grass','water','water','grass','grass','water','grass'],elevation:{'1,0':{kind:'stairs',level:1,direction:'E'},'1,1':{kind:'cliff',level:1}},restrictions:{'3,0':'water'},progressionZones:{'0,1':1},encounters:{},routes:[{id:'b',name:'bridge',type:'bridge',points:[{x:2,y:1}]},{id:'t',name:'tunnel',type:'tunnel',points:[{x:3,y:0},{x:3,y:1}]}]}};
+}
+test('Hoshino collision enforces stairs, cliffs, badges, swimming and bridge rules',()=>{
+ const m=create(fixture());
+ assert.equal(m.canStep(24,0,25,0),true);
+ assert.equal(m.canStep(25,0,24,0),true);
+ assert.equal(m.canStep(25,24,25,25),false);
+ assert.equal(m.passable(m.tile(0,25)),false);
+ assert.equal(m.passable(m.tile(0,25),{badges:1}),true);
+ assert.equal(m.passable(m.tile(50,0),{waterCritter:true}),false);
+ assert.equal(m.passable(m.tile(50,0),{saddle:true}),false);
+ assert.equal(m.passable(m.tile(50,0),{waterCritter:true,saddle:true}),true);
+ assert.equal(m.passable(m.tile(75,0),{waterCritter:true,saddle:true}),false);
+ assert.equal(m.tile(50,25).terrain,'water');
+ assert.equal(m.tile(50,25).overlay,'bridge');
+ assert.equal(m.passable(m.tile(50,25)),true);
+ assert.equal(m.tile(75,0).routeIds.length,0);
+});
