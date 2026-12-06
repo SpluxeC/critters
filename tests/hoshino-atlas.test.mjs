@@ -50,3 +50,15 @@ test('11.14 production Index and save paths use native atlas',()=>{
  assert.match(game,/if\(hoshinoActive\(\)\)return fastTravelHoshino\(id\)/);
  assert.match(index,/hoshino-atlas\.js\?v=11\.14/);
 });
+
+test('atlas shows authored geography before exploration without unlocking destinations',()=>{
+ const {atlas}=fixture(),state={},fills=[];
+ const context={fillStyle:'',fillRect(x,y,w,h){fills.push({x,y,w,h,color:this.fillStyle});}};
+ const canvas={getContext:()=>context};
+ atlas.draw(canvas,state);
+ assert.equal(canvas.width,600);assert.equal(canvas.height,600);
+ assert.equal(fills.length,80001,'background plus terrain and dim overlay for all 40000 cells');
+ assert.equal(atlas.overviewPlaces().length,40);
+ assert.equal(atlas.seenPlaces(state).length,0);
+ for(const p of atlas.overviewPlaces())assert.equal(atlas.destination(state,p.id),null);
+});
