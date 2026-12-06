@@ -102,3 +102,23 @@ test('Phase 11.3: settlement portals are explicit, unique and reversible when un
   if(p.requirements.length)assert.equal(nav.leave(p.placeId,p.id,{}),null);
  }
 });
+
+vm.runInNewContext(readFileSync(new URL('../hoshino-navigation.js',import.meta.url),'utf8'),{window:root});
+test('Phase 11.3: navigation requires physical portal position and preserves local coordinates',()=>{
+ const m=create(blueprint),settlements=root.CRITTERS_HOSHINO_SETTLEMENTS.create(blueprint,m);
+ const cap={badges:8,starterReceived:true,rivalBattleCompleted:true,vegetationCutter:true,waterCritter:true,saddle:true};
+ const p=settlements.portals()[0];
+ const nav=root.CRITTERS_HOSHINO_NAVIGATION.create(blueprint,m,settlements,{map:'region',...p.regional});
+ assert.equal(nav.transition(p.id,{}),false);
+ assert.equal(nav.transition(p.id,cap),true);
+ assert.equal(nav.position().map,p.placeId);
+ assert.equal(nav.position().x,p.local.x);assert.equal(nav.position().y,p.local.y);
+ assert.equal(nav.step(2,0,cap),false);
+ assert.equal(nav.transition('invalid',cap),false);
+ assert.equal(nav.transition(p.id,cap),true);
+ assert.equal(nav.position().map,'region');
+ assert.equal(nav.position().x,p.regional.x);assert.equal(nav.position().y,p.regional.y);
+ const off=root.CRITTERS_HOSHINO_NAVIGATION.create(blueprint,m,settlements,{map:'region',x:p.regional.x+1,y:p.regional.y});
+ assert.equal(off.transition(p.id,cap),false);
+ assert.equal(nav.links().filter(p=>p.kind==='cave').length,13);
+});
