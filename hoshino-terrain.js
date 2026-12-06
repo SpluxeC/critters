@@ -12,7 +12,46 @@ function create(blueprint,{maxChunks=32}={}){
  const inside=(x,y)=>Number.isInteger(x)&&Number.isInteger(y)&&x>=0&&y>=0&&x<w&&y<h;
  const cellInside=(x,y)=>inside(x*SIZE,y*SIZE);
  const key=(x,y)=>x+','+y;
- const routeCells=new Map(),cache=new Map();
+ const routeCells=new Map(),cache=new Map(),gateCells=new Map();
+ const gateAt=(x,y)=>gateCells.get(key(x,y))||[];
+ for(const g of r.gates||[]){if(!cellInside(g.x,g.y))throw Error('Gate outside region '+g.name);const k=key(g.x,g.y);if(!gateCells.has(k))gateCells.set(k,[]);gateCells.get(k).push(g);}
+ function meets(requirement,cap={}){
+  if(!requirement)return true;
+  const badge=/^Badge (\d+)$/.exec(requirement);
+  if(badge)return Number.isInteger(cap.badges)&&cap.badges>=Number(badge[1]);
+  if(requirement==='Starter received and rival battle completed')return cap.starterReceived===true&&cap.rivalBattleCompleted===true;
+  if(requirement==='Vegetation cutter learned')return Number.isInteger(cap.badges)&&cap.badges>=1&&cap.vegetationCutter===true;
+  if(requirement==='Water Critter + saddle')return cap.waterCritter===true&&cap.saddle===true;
+  return false;
+ }
+ const routesById=new Map(r.routes.map(route=>[route.id,route]));
+ const placeById=new Map((r.places||[]).map(p=>[p.id,p]));
+ const caveSpecs={'Route 4':[[27,98],[32,100],'Vegetation cutter learned'],'Route 30':[[29,64],[29,64],'Badge 3'],'Route 32':[[57,39],[40,25],'Badge 4'],'Route 36':[[68,21],[71,35],'Badge 5'],'Route 41':[[140,62],[155,68],'Badge 5'],'Route 53':[[102,90],[97,89],'Badge 6'],'Route 65':[[151,32],[157,30],'Badge 8']};
+ const caves=r.routes.filter(a=>a.type==='tunnel'&&caveSpecs[a.name]).map(a=>{
+  const [first,last,requirement]=caveSpecs[a.name];
+  const ends=[first,last].map(([x,y])=>{
+   const place=(r.places||[]).find(p=>p.type==='cave'&&p.x===x&&p.y===y);
+   if(!place)throw Error('Missing cave endpoint '+a.name);
+   return {placeId:place.id,x,y};
+  });
+  if(!blueprint.details?.[ends[0].placeId])throw Error('Missing shared cave detail '+a.name);
+  return {id:a.id,name:a.name,detailId:ends[0].placeId,ends,requirement};
+ });
+ function caveEntrance(placeId,cap={}){
+  const cave=caves.find(c=>c.ends.some(e=>e.placeId===placeId));
+  if(!cave||!meets(cave.requirement,cap))return null;
+  return {routeId:cave.id,detailId:cave.detailId,entranceId:placeId,exitIds:[...new Set(cave.ends.map(e=>e.placeId))]};
+ }
+ function caveExit(routeId,placeId,cap={}){
+  const cave=caves.find(c=>c.id===routeId);
+  const end=cave?.ends.find(e=>e.placeId===placeId);
+  return end&&meets(cave.requirement,cap)?{...end}:null;
+ }
+ function placeAccess(placeId,cap={}){
+  const p=placeById.get(placeId);if(!p)return false;
+  if(p.type==='cave')return caveEntrance(placeId,cap)!==null;
+  return gateAt(p.x,p.y).every(g=>meets(g.requirement,cap));
+ }
  // Rasterize only route metadata at planner resolution; underground routes
  // remain portal metadata and never create a surface crossing.
  for(const route of r.routes){
@@ -47,6 +86,10 @@ function create(blueprint,{maxChunks=32}={}){
  }
  function passable(t,cap={}){
   if(!t||t.restriction==='boundary'||t.restriction==='land'||t.elevationKind==='cliff')return false;
+  if(gateAt(t.cellX??t.x,t.cellY??t.y).some(g=>!(/admission$/i.test(g.name))&&!meets(g.requirement,cap)))return false;
+  const routes=t.routeIds.map(id=>routesById.get(id)).filter(Boolean);
+  // Shared junctions remain available when at least one surface route is open.
+  if(routes.length&&!routes.some(a=>meets(a.requirement,cap)))return false;
   if(t.zone!==null&&(!Number.isInteger(cap.badges)||cap.badges<t.zone)&&t.zone>0)return false;
   if(t.bridge)return true;
   // Water restriction marks the swimming boundary, even for a mounted player.
@@ -70,7 +113,7 @@ function create(blueprint,{maxChunks=32}={}){
   if(Math.max(0,x1-x0+1)*Math.max(0,y1-y0+1)>maxChunks)throw Error('Viewport exceeds chunk budget');
   for(let cy=y0;cy<=y1;cy++)for(let cx=x0;cx<=x1;cx++)out.push(chunk(cx,cy));return out;
  }
- return {width:w,height:h,cellSize:SIZE,chunkSize:CHUNK,terrainTypes:TYPES.slice(),cell,tile,chunk,canStep,passable,visibleChunks,cacheSize:()=>cache.size,clearCache:()=>cache.clear()};
+ return {meets,placeAccess,caveEntrance,caveExit,caves:()=>caves.map(c=>({...c,ends:c.ends.map(e=>({...e}))})),width:w,height:h,cellSize:SIZE,chunkSize:CHUNK,terrainTypes:TYPES.slice(),cell,tile,chunk,canStep,passable,visibleChunks,cacheSize:()=>cache.size,clearCache:()=>cache.clear()};
 }
 root.CRITTERS_HOSHINO_TERRAIN={create};
 })(typeof window==='undefined'?globalThis:window);
