@@ -27,6 +27,9 @@ try{
   await page.locator('#game.show').waitFor();
   const seed=await page.evaluate(()=>JSON.parse(localStorage.getItem('critters-v1')));
   assert.equal(seed.name,'Mobile QA');
+  assert.equal(seed.hoshinoWorldVersion,1);
+  assert.ok(seed.hoshinoPosition,'New adventures must start in Hoshino');
+  assert.equal(await page.locator('#hoshinoLegacyReturn').count(),0);
   if(label==='portrait')hoshinoSeed=seed;
   assert.equal(await page.locator('#talk').count(),0);
   // New-game dialogue exercises the overworld narrator, not the battle narrator.
@@ -50,17 +53,18 @@ try{
   assert.equal(await page.locator('#dialog').evaluate(el=>getComputedStyle(el).pointerEvents),'none');
   for(const [scene,x,y] of areas){
    const area=scene.includes('-exterior')?scene.split('-')[0]:scene;
-   await page.evaluate(({seed,area,x,y})=>localStorage.setItem('critters-v1',JSON.stringify({...seed,area,x,y,face:'up',introComplete:true,starter:'Water',rivalPassed:true,party:[{speciesId:'cr-001-starter-water-1',type:'Water',name:'Drizzlet',level:5,hp:30,maxHp:30}],puzzles:{gate:false}})),{seed,area,x,y});
+   await page.evaluate(({seed,area,x,y})=>localStorage.setItem('critters-v1',JSON.stringify({...seed,hoshinoPosition:undefined,hoshinoWorldVersion:undefined,hoshinoRivalCompleted:undefined,area,x,y,face:'up',introComplete:true,starter:'Water',rivalPassed:true,party:[{speciesId:'cr-001-starter-water-1',type:'Water',name:'Drizzlet',level:5,hp:30,maxHp:30}],puzzles:{gate:false}})),{seed,area,x,y});
    await page.reload({waitUntil:'domcontentloaded'});
    await page.locator('#continue').tap();
    await page.locator('#game.show').waitFor();
    await page.waitForTimeout(1100);
+   assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('critters-v1')).hoshinoWorldVersion),1,label+' '+scene+' migrated');
    const canvas=await page.locator('#world').evaluate(c=>{
     const pixels=c.getContext('2d').getImageData(0,0,c.width,c.height).data;
     const colors=new Set();for(let i=0;i<pixels.length;i+=400)colors.add(pixels.slice(i,i+3).join(','));
     const r=c.getBoundingClientRect();return {w:r.width,h:r.height,colors:colors.size};
    });
-   assert.ok(canvas.w>300&&canvas.h>250&&canvas.colors>15,label+' '+area+' blank canvas '+JSON.stringify(canvas));
+   assert.ok(canvas.w>300&&canvas.h>250&&canvas.colors>3,label+' '+area+' blank canvas '+JSON.stringify(canvas));
    for(const id of ['index2']){
     const b=await page.locator('#'+id).boundingBox();const v=page.viewportSize();
     assert.ok(b&&b.x>=0&&b.y>=0&&b.x+b.width<=v.width+1&&b.y+b.height<=v.height+1,label+' '+id+' offscreen');

@@ -2533,7 +2533,7 @@ function backUpStatSaveBeforeMigration(storage=localStorage){
 }
 let saveWarningShown=false;
 function save(){if(!s||!speciesDataReady||!moveDataReady)return false;try{normalizeStoryState(s);s.version=4;s.statSchema=STAT_FORMULA_VERSION;if(playtestSession)return true;localStorage.setItem('critters-v1',JSON.stringify(s));$('continue').hidden=false;saveWarningShown=false;return true}catch(err){console.warn('Save unavailable',err);if(!saveWarningShown&&screen==='game'){saveWarningShown=true;notifyWorld('Save unavailable. Check browser storage before leaving the game.')}return false}}
-function show(page){if(page==='title')document.getElementById('hoshinoLegacyReturn')?.remove();if(page==='title'&&playtestSession){finishPlaytest();return}finishWatchGesture(false);watchLastStep=-Infinity;watchLayoutKey='';setWatchHUDMoving(false);cancelTrainerApproach();clearWorldNarrator();releaseMovement();if(page==='title'){outdoorChunks.clear();pastureActors.clear();}document.querySelectorAll('.screen').forEach(p=>p.classList.toggle('show',p.id===page));screen=page;if(page==='game'){resetOutdoorCamera();snapVisual();resizeGameCanvas();syncMovementToggle()}}
+function show(page){if(page==='title'&&playtestSession){finishPlaytest();return}finishWatchGesture(false);watchLastStep=-Infinity;watchLayoutKey='';setWatchHUDMoving(false);cancelTrainerApproach();clearWorldNarrator();releaseMovement();if(page==='title'){outdoorChunks.clear();pastureActors.clear();}document.querySelectorAll('.screen').forEach(p=>p.classList.toggle('show',p.id===page));screen=page;if(page==='game'){resetOutdoorCamera();snapVisual();resizeGameCanvas();syncMovementToggle()}}
 
 // Editable Critter moves and species: authored in data/moves.json and data/critters.json.
 // Missing/retired IDs fall back to safe basic moves instead of breaking old saves.
@@ -5412,7 +5412,7 @@ function resizeGameCanvas(){
    until authored building and story integrations are available. */
 let hoshinoRuntime=null,hoshinoOwner=null,hoshinoLoading=null;
 const hoshinoActive=()=>!!(s&&hoshinoOwner===s&&hoshinoRuntime&&s.hoshinoPosition);
-const hoshinoCapabilities=()=>({badges:Number(s.badges)||0,starterReceived:!!s.starter,rivalBattleCompleted:!!s.defeated?.rival,vegetationCutter:!!s.cut,waterCritter:!!waterMount(),saddle:ownsSaddle(),introComplete:!!s.introComplete,storyFlags:s.story?.flags,puzzles:s.puzzles,defeated:s.defeated,paragonCleared:s.paragonProgress?.cleared,paragonRegistered:!!s.paragonProgress?.registered,homesteadOwned:!!s.homestead?.owned});
+const hoshinoCapabilities=()=>({badges:Number(s.badges)||0,starterReceived:!!s.starter,rivalBattleCompleted:s.hoshinoRivalCompleted===true,vegetationCutter:!!s.cut,waterCritter:!!waterMount(),saddle:ownsSaddle(),introComplete:!!s.introComplete,storyFlags:s.story?.flags,puzzles:s.puzzles,defeated:s.defeated,paragonCleared:s.paragonProgress?.cleared,paragonRegistered:!!s.paragonProgress?.registered,homesteadOwned:!!s.homestead?.owned});
 // Resolve legacy story area aliases against the authored map without mutating
 // the saved legacy coordinates or replacing the active Hoshino navigation.
 const HOSHINO_STORY_AREAS={'Mizuhama City':'harborTown','Kirisawa Town':'marshTown','Ishimine City':'canyonTown','Akebana City':'volcanicTown','Kazehara Village':'highlandTown','Research laboratory':'lab','Memorial archive':'oldArchive','Forgotten Ruins':'ruins','Veil Directorate survey facility':'eclipseHQ','The Paragon':'championshipHall'};
@@ -5478,9 +5478,8 @@ function hoshinoStoryNpc(n){
  if(n.name==='Researcher'){researcherStoryDialogue();return true;}
  if(q==='Introductory rival battle'){
   if(!s.starter)say(['Choose your starter at the research laboratory first.']);
-  else if(!s.introComplete)startTrainer('tutorial');
-  else if(!s.defeated?.rival)rivalGardenScene();
-  else say(['You have already won our first challenge. See you on the road!']);
+  else if(!s.hoshinoRivalCompleted)say(['Rival: Ready for our first friendly battle?'],()=>startTrainer('tutorial'));
+  else say(['We have completed our first challenge. See you on the road!']);
   return true;
  }
  if(n.type==='rival'){
@@ -5511,8 +5510,9 @@ function hoshinoStoryObject(o){
  if(o.name==='Resonance device terminal'){eclipseShutdownDialogue();return true;}
  if(o.name==='Western shore survey marker'){if(markStory('rp8-western-shore-report'))notifyWorld('Shoreline survey recorded. Return to Inaho Village.');else notifyWorld('The shoreline survey is already recorded.');return true;}
  if(o.name==='Storage terminal'){manageParty();return true;}
+ if(o.name==='Critter storage access'){open('Home Storage','<p>Stored Critters: '+s.storage.length+'</p>'+s.storage.map(p=>'<div class="centerPartyRow">'+escapeHtml(p.name||p.type)+' · Lv '+p.level+'</div>').join('')+'<p>Visit a Critter Center to change your active party.</p>');return true;}
  if(['hidden','container'].includes(o.type)&&o.item&&Number.isInteger(o.quantity)&&o.quantity>0&&!o.repeatable){
-  s.discoveries=s.discoveries||{};if(s.discoveries[o.id])notifyWorld('You already collected this cache.');else{s.discoveries[o.id]=true;s.inventory[o.item]=(s.inventory[o.item]||0)+o.quantity;save();notifyWorld('Found '+o.quantity+' '+o.item+'.');}return true;
+  s.discoveries=s.discoveries||{};if(s.discoveries[o.id])notifyWorld('You already collected this cache.');else{s.discoveries[o.id]=true;if(o.name==='Starting home container')s.discoveries['starting-home-bloom-berry-chest']=true;s.inventory[o.item]=(s.inventory[o.item]||0)+o.quantity;save();notifyWorld('Found '+o.quantity+' '+o.item+'.');}return true;
  }
  return false;
 }
@@ -5525,24 +5525,87 @@ async function loadHoshino(){
  })().catch(e=>{hoshinoLoading=null;throw e});
  return hoshinoLoading;
 }
-async function enterHoshino(restore=false){
+// Phase 11.13: Hoshino is the production world; legacy coordinates are compatibility metadata.
+function backUpHoshinoSave(storage=localStorage){
+ try{
+  const raw=storage.getItem('critters-v1');if(!raw)return true;
+  if(JSON.parse(raw)?.hoshinoWorldVersion===1)return true;
+  const key='critters-v1-before-hoshino-migration';
+  if(storage.getItem(key)===null)storage.setItem(key,raw);
+  return storage.getItem(key)!==null;
+ }catch(error){console.warn('Hoshino save backup failed',error);return false;}
+}
+function prepareHoshinoOpening(state){
+ if(state.hoshinoWorldVersion===1)return;
+ // The former laboratory tutorial was a completed rival match even on defeat.
+ state.hoshinoRivalCompleted=!!(state.introComplete||state.defeated?.rival||state.badges>0);
+ if(state.hoshinoRivalCompleted)state.introComplete=true;
+ state.discoveries=state.discoveries||{};
+ if(state.discoveries['starting-home-bloom-berry-chest'])state.discoveries['hoshino-711d6e81edfc5e0e93c9']=true;
+}
+function completeHoshinoOpening(state){
+ state.introComplete=true;state.hoshinoRivalCompleted=true;state.rivalPassed=true;
+}
+function hoshinoArrival(blueprint,nav,cap,state,fresh=false){
+ const home=blueprint.region.places.find(p=>p.type==='start'),village=blueprint.region.places.find(p=>p.name==='Village');
+ if(!home||!village)throw Error('Missing authored opening maps');
+ const initial={map:home.id,x:8,y:6};
+ if(!nav.valid(initial,cap))throw Error('Invalid authored home spawn');
+ if(fresh)return initial;
+ if(state.hoshinoPosition&&nav.restore(state.hoshinoPosition,cap))return nav.position();
+ const links=nav.buildingLinks();
+ const lab=links.find(l=>l.a.map===village.id&&l.name==='Research laboratory');
+ const cottage=links.find(l=>l.a.map===village.id&&l.name==='Neighbor cottage');
+ const near=(p)=>[[0,-1],[0,1],[1,0],[-1,0],[0,0]].map(([dx,dy])=>({map:p.map,x:p.x+dx,y:p.y+dy})).find(q=>nav.valid(q,cap));
+ if(!cap.rivalBattleCompleted){
+  if(state.area==='lab'&&lab){const p=near(lab.b);if(p)return p;}
+  if(state.area==='neighbor'&&cottage){const p=near(cottage.b);if(p)return p;}
+  if(state.area==='village'&&state.starter)return {map:village.id,x:23,y:20};
+  return initial;
+ }
+ // Old route geography has no exact counterpart; migrate to a safe authored
+ // settlement of equivalent progression instead of inventing regional coordinates.
+ const legacy={
+  home:['Starting home',0],neighbor:['Village',0],lab:['Village',0],village:['Village',0],
+  town:['Town',0],garden:['Town',0],gym:['Town',0],route1:['Village',0],route2:['Town',0],forest:['Town',0],route3:['Town',0],cave:['Town',0],
+  harborTown:['Mizuhama City',1],coastRoute:['Mizuhama City',1],
+  marshTown:['Kirisawa Town',2],marshRoute:['Kirisawa Town',2],
+  canyonTown:['Ishimine City',3],canyonRoute:['Ishimine City',3],
+  volcanicTown:['Akebana City',4],volcanicRoute:['Akebana City',4],
+  snowTown:['Yukimine City',5],snowRoute:['Yukimine City',5],
+  highlandTown:['Kazehara Village',6],ancientTown:['Kagehara Town',7],
+  victoryRoad:['Takamine City',8],leagueGrounds:['Takamine City',8],championshipHall:['Takamine City',8]
+ };
+ const parent=TOWN_ROOMS[state.area]?.parent||SECRET_AREAS[state.area]?.parent||state.area;
+ const entry=legacy[parent]||['Village',0],place=blueprint.region.places.find(p=>p.name===entry[0]&&cap.badges>=entry[1])||village;
+ if(place.id===home.id)return initial;
+ if(state.area==='lab'&&lab){const p=near(lab.b);if(p)return p;}
+ const kind=TOWN_ROOMS[state.area]?.kind;
+ if(kind==='center'||kind==='shop'||kind==='gym'){
+  const link=links.find(l=>l.a.map===place.id&&l.buildingType===kind);
+  if(link){const p=near(link.b);if(p)return p;}
+ }
+ const portal=nav.links().find(l=>l.kind==='settlement'&&l.detailId===place.id);
+ const destination=portal&&near({map:place.id,...portal.local});
+ return destination||{map:village.id,x:23,y:20};
+}
+async function enterHoshino(restore=false,fresh=false){
  const owner=s;if(worldTransitionBusy)return false;worldTransitionBusy=true;releaseMovement();
  try{
   const data=await loadHoshino();if(s!==owner)return false;
-  const cap=hoshinoCapabilities(),portal=data.settlements.portals()[0];
-  const initial={map:portal.placeId,...portal.local};
+  prepareHoshinoOpening(s);
+  const cap=hoshinoCapabilities(),home=data.blueprint.region.places.find(p=>p.type==='start');
+  const initial={map:home.id,x:8,y:6};
   const nav=window.CRITTERS_HOSHINO_NAVIGATION.create(data.blueprint,data.terrain,data.settlements,initial);
   const population=window.CRITTERS_HOSHINO_POPULATION.create(data.blueprint,nav,data.terrain,n=>hoshinoLegendForActor(n)?.available(owner)===true);
-  if(!nav.valid(initial,cap))throw Error('Invalid Hoshino arrival');
-  if(restore&&!nav.restore(s.hoshinoPosition,cap)){notifyWorld('Saved Hoshino location is unavailable. Returning to the starting settlement.');}
-  hoshinoRuntime={...data,nav,population,initial,approach:null,trainerCooldown:0};hoshinoOwner=s;s.hoshinoPosition=nav.position();
-  worldInteractionHits=[];const exit=document.createElement('button');exit.id='hoshinoLegacyReturn';exit.textContent='Return to original town';exit.style.cssText='position:fixed;bottom:12px;left:12px;z-index:30;padding:8px;background:#294b40;color:white;border:1px solid white;border-radius:8px';exit.onclick=()=>{if(hoshinoActive()&&!modal&&!battle&&!narratorBlocking())leaveHoshino()};document.getElementById(exit.id)?.remove();document.body.append(exit);save();return true;
- }catch(e){console.error('Hoshino navigation initialization failed',e);notifyWorld('The Hoshino map could not load. Your original adventure is safe.');return false}
+  const destination=hoshinoArrival(data.blueprint,nav,cap,s,fresh);
+  if(!nav.restore(destination,cap))throw Error('Invalid Hoshino arrival');
+  hoshinoRuntime={...data,nav,population,initial,approach:null,trainerCooldown:0};hoshinoOwner=s;s.hoshinoPosition=nav.position();s.hoshinoWorldVersion=1;
+  worldInteractionHits=[];canvasSizeDirty=true;lastWorldRender=-Infinity;
+  if(!save())throw Error('Hoshino adventure could not be saved');
+  return true;
+ }catch(e){hoshinoOwner=null;hoshinoRuntime=null;console.error('Hoshino navigation initialization failed',e);return false}
  finally{worldTransitionBusy=false;}
-}
-window.addEventListener('keydown',e=>{if(e.code==='Escape'&&hoshinoActive()&&!modal&&!battle)leaveHoshino();});
-function leaveHoshino(){
- if(!hoshinoActive())return;delete s.hoshinoPosition;document.getElementById('hoshinoLegacyReturn')?.remove();hoshinoOwner=null;hoshinoRuntime=null;worldInteractionHits=[];snapVisual();save();
 }
 // Phase 11.7 — canonical Gym battle IDs and original puzzle state machines.
 function configureHoshinoGyms(blueprint){
@@ -5727,7 +5790,7 @@ function hoshinoInteraction(){
  const x=p.x+v[0],y=p.y+v[1];
  const npc=hoshinoRuntime.population.actors().find(n=>n.x===x&&n.y===y||['healer','shopkeeper'].includes(n.type)&&n.x===x+v[0]&&n.y===y+v[1]&&nav.tile(x,y)==='counter');
  if(npc)return {kind:'npc',npc};
- const object=hoshinoRuntime.population.props().find(o=>o.x===x&&o.y===y&&o.type!=='door'&&o.type!=='furniture');
+ const object=hoshinoRuntime.population.props().find(o=>o.x===x&&o.y===y&&o.type!=='door'&&(o.type!=='furniture'||o.name==='Critter storage access'));
  if(object)return {kind:'object',object};
  const adjacent=nav.endpoints().find(l=>l.x===x&&l.y===y);
  if(adjacent)return {id:adjacent.id,step:true};
@@ -8016,7 +8079,7 @@ function tryOutdoorExit(d,x,y){
  if(s.area==='route2'&&dest==='forest'&&!s.cut){
   notifyWorld(['The western bamboo path is tangled in vines. Come back after the first badge.']);return true;
  }
- if(s.area==='village'&&s.defeated?.rival&&window.CRITTERS_HOSHINO_NAVIGATION){enterHoshino();return true;}
+ if(!playtestSession){notifyWorld('Continue your adventure in Hoshino.');return true;}
  const destinationSize=outdoorSize(dest);
  const targetX=d==='right'?0:d==='left'?destinationSize.w-1:x;
  const targetY=d==='down'?0:d==='up'?destinationSize.h-1:y;
@@ -8306,7 +8369,7 @@ function drawOutdoorWorld(){
 }
 
 function region(area,x,y,textLine='',forceFade=false){
- if(worldTransitionBusy)return;
+ if(worldTransitionBusy||hoshinoActive())return;
  const previous=s.area,old=OUTDOOR_GRID[previous],next=OUTDOOR_GRID[area];
  // Capture the exact on-screen position before rebuilding either chunk.
  // A rebuild snaps the normal local animation; the saved WORLD position
@@ -10070,6 +10133,8 @@ function ensureMapDiscovery(){
  const last=centerArrival(s.lastCenter);if(last){s.lastCenter=last.parent;s.discoveredAreas[last.parent]=true;s.discoveredCenters[last.parent]=true;}
 }
 function mapCanFastTravel(id){
+ // Legacy destinations are disabled until the Hoshino atlas is integrated in 11.14.
+ if(typeof hoshinoActive==='function'&&hoshinoActive())return false;
  if(battle||screen!=='game'||!s||worldTransitionBusy||doorTransition||trainerApproachLocked())return false;
  if(id==='homestead')return !!s.homestead?.owned&&s.area!=='homestead'&&s.area!=='homesteadHome';
  const target=centerArrival(id);return !!target&&id===target.parent&&s.area!==target.room&&!!s.discoveredCenters?.[id]&&REGION_MAP_PLACES.some(p=>p.id===id&&p.kind==='center'&&p.spawn);
@@ -11275,6 +11340,7 @@ function postgamePanel(state=s){
 }
 function researcherStoryDialogue(){
  if(!s.starter)return say(['Welcome to the research laboratory!','Your Critter Index is a capture device, inventory and party manager.','Choose a Rock, Water or Electric starter.'],starterMenu);
+ if(hoshinoActive()&&!s.hoshinoRivalCompleted)return say(['Researcher: Your rival is waiting outside the laboratory. Finish your friendly match before leaving the village.']);
  if(!s.introComplete)return say(['Researcher: Let us finish your introductory training match.'],()=>startTrainer('tutorial'));
  normalizeStoryState(s);
  if(storyFlag('eclipseResolved')&&!storyFlag('storyResolved'))return storyResolutionDialogue();
@@ -11344,7 +11410,7 @@ function starterMenu(){
  document.querySelectorAll('[data-starter]').forEach(b=>b.onclick=()=>{s.starter=b.dataset.starter;const starterId=starterSpeciesId(s.starter);
   const partner=critter(starterId,5);
   if(!speciesRegistry.has(starterId)){partner.speciesId=starterId;partner.name={Water:'Drizzlet',Rock:'Craglet',Electric:'Sparkin'}[s.starter]||s.starter+' Starter';partner.type=s.starter;partner.types=[s.starter]}
-  partner.starterOrigin=true;s.party=[partner];s.rival={Rock:'Water',Water:'Electric',Electric:'Rock'}[s.starter];save();close();say(['Your '+s.starter+' starter joins your Critter Index.','Your rival chooses '+s.rival+' — the advantageous starter type.','This is a friendly match. Your whole team will be healed afterward!'],()=>startTrainer('tutorial'))})
+  partner.starterOrigin=true;s.party=[partner];s.rival={Rock:'Water',Water:'Electric',Electric:'Rock'}[s.starter];save();close();if(hoshinoActive())return say(['Your '+s.starter+' starter joins your Critter Index.','Your rival is waiting outside the laboratory. Complete your friendly match before leaving the village.']);say(['Your '+s.starter+' starter joins your Critter Index.','Your rival chooses '+s.rival+' — the advantageous starter type.','This is a friendly match. Your whole team will be healed afterward!'],()=>startTrainer('tutorial'))})
 }
 // World / encounter balancing (v31) — area-specific encounter density, species
 // rarity, wild level ranges, and tiny novelty/time-of-day influences.
@@ -13240,7 +13306,7 @@ function awardExperience(p,xp){
 function endBattle(won,message,defeated){
  const b=battle,originalMessage=message,startingMoney=s.money;clearCombatNarrator();battle=null;$('close').hidden=false;
  if(b.kind==='trainer'&&won&&defeated)s.trainerProgress.wins++;else if(!won&&b.kind!=='tutorial')s.trainerProgress.losses++;
- if(b.kind==='tutorial'){s.introComplete=true;s.party.forEach(p=>{if(isEgg(p))return;p.hp=p.maxHp;cureMajorStatus(p);refillMovePP(p)})}
+ if(b.kind==='tutorial'){s.introComplete=true;if(hoshinoActive())completeHoshinoOpening(s);s.party.forEach(p=>{if(isEgg(p))return;p.hp=p.maxHp;cureMajorStatus(p);refillMovePP(p)})}
  else if(b.champion&&defeated&&won){if(recordChampionWin(s)){s.money+=b.award||0;s.defeated[b.id]=true;message+=' You defeated your childhood rival and won the championship battle!';build();}}
  else if(b.paragon&&defeated&&won){if(recordParagonWin(b.id,s)){s.money+=b.award||0;s.defeated[b.id]=true;message+=' Paragon victory recorded. '+(paragonStatus(s).championEligible?'You are eligible to challenge the Champion.':'The next chamber is unlocked.');build();}}
  else if(b.paragon&&!won){s.money=Math.max(0,s.money-Math.floor(s.money*0.1));recoverParagonDefeat();message+=' Previous Paragon victories are preserved.';}
@@ -13253,7 +13319,7 @@ function endBattle(won,message,defeated){
  else if(!won){s.money=Math.max(0,s.money-Math.floor(s.money*0.1));s.party.forEach(p=>{if(!isEgg(p)){p.hp=p.maxHp;cureMajorStatus(p)}});if(hoshinoActive()){const nav=hoshinoRuntime.nav;if(!nav.restore(s.hoshinoLastCenter,hoshinoCapabilities()))nav.restore(hoshinoRuntime.initial,hoshinoCapabilities());s.hoshinoPosition=nav.position();}else{s.area='town';s.x=17;s.y=15;}build()}
  // Turn narration already reports attacks, XP, learned moves and evolutions.
  const evolveMessages=evolutionNotification();
- const afterBattle=()=>{close();if(b.postgameRival&&won&&defeated)return say(['Rival: That was our best battle yet. Our journey is far from over.']);if(b.eclipseHQ&&won&&defeated)return say([ECLIPSE_HQ_OPPONENTS.find(q=>q.id===b.id).after]);if(b.beastLegend&&won){if(beastAlreadyCaptured(s)){build();return say(['Feralune is registered in your Critter Index. The Beast legend is complete.']);}return say(['Feralune retreats into the reeds. You may approach it again when you are ready.']);}if(b.primordialLegend&&won){if(primordialAlreadyCaptured(s)){build();return say(['Eonolith is registered in your Critter Index. The Primordial legend is complete.']);}return say(['Eonolith returns to the stone platform. You may approach it again when you are ready.']);}if(b.dragonLegend&&won){if(dragonAlreadyCaptured(s)){build();return say(['Drakoryn is registered in your Critter Index. The Dragon legend is complete.']);}return say(['Drakoryn withdraws to rest. You may approach it again when you are ready.']);}if(b.champion&&won&&defeated)return championCeremony();if(b.eclipseOperation&&won&&defeated)return say([ECLIPSE_OPERATIONS.find(q=>q.id===b.id).after]);if(b.rivalJourney&&won&&defeated)return say([RIVAL_JOURNEY.find(q=>q.id===b.id).after]);if(b.kind==='tutorial')say(['Researcher: Excellent! Your team is fully healed.','Travel east to Route 1 and walk in rice fields to find wild Critters.','Lower wild Critters’ HP before using the Index capture beam.']);if(b.id==='leader'){build();storyGrassBadgeScene()}};
+ const afterBattle=()=>{close();if(b.postgameRival&&won&&defeated)return say(['Rival: That was our best battle yet. Our journey is far from over.']);if(b.eclipseHQ&&won&&defeated)return say([ECLIPSE_HQ_OPPONENTS.find(q=>q.id===b.id).after]);if(b.beastLegend&&won){if(beastAlreadyCaptured(s)){build();return say(['Feralune is registered in your Critter Index. The Beast legend is complete.']);}return say(['Feralune retreats into the reeds. You may approach it again when you are ready.']);}if(b.primordialLegend&&won){if(primordialAlreadyCaptured(s)){build();return say(['Eonolith is registered in your Critter Index. The Primordial legend is complete.']);}return say(['Eonolith returns to the stone platform. You may approach it again when you are ready.']);}if(b.dragonLegend&&won){if(dragonAlreadyCaptured(s)){build();return say(['Drakoryn is registered in your Critter Index. The Dragon legend is complete.']);}return say(['Drakoryn withdraws to rest. You may approach it again when you are ready.']);}if(b.champion&&won&&defeated)return championCeremony();if(b.eclipseOperation&&won&&defeated)return say([ECLIPSE_OPERATIONS.find(q=>q.id===b.id).after]);if(b.rivalJourney&&won&&defeated)return say([RIVAL_JOURNEY.find(q=>q.id===b.id).after]);if(b.kind==='tutorial')say(hoshinoActive()?['Your friendly match is complete. Your team is fully healed.','The southern Route 1 and western coastal exits are now open.','Lower wild Critters’ HP before using the Index capture beam.']:['Researcher: Excellent! Your team is fully healed.','Travel east to Route 1 and walk in rice fields to find wild Critters.','Lower wild Critters’ HP before using the Index capture beam.']);if(b.id==='leader'){build();storyGrassBadgeScene()}};
  save();
  if(won){
   // Capture success and newly awarded progression were not in the turn narrator.
@@ -13272,7 +13338,7 @@ function endBattle(won,message,defeated){
 function blackout(){
  const wasParagon=battle?.paragon===true,wasTutorial=battle?.kind==='tutorial';if(battle&&!wasTutorial)s.trainerProgress.losses++;clearCombatNarrator();battle=null;$('close').hidden=false;
  if(!wasTutorial)s.money=Math.max(0,s.money-Math.floor(s.money*0.1));s.party.forEach(p=>{if(!isEgg(p)){p.hp=p.maxHp;cureMajorStatus(p)}});
- if(wasParagon){recoverParagonDefeat();}else if(wasTutorial){s.introComplete=true;s.area='lab';s.x=17;s.y=14;s.party.forEach(p=>{if(!isEgg(p))refillMovePP(p)})}else{if(hoshinoActive()){const nav=hoshinoRuntime.nav;if(!nav.restore(s.hoshinoLastCenter,hoshinoCapabilities()))nav.restore(hoshinoRuntime.initial,hoshinoCapabilities());s.hoshinoPosition=nav.position();}const target=centerArrival(s.lastCenter);s.area=target?.room||'village';s.x=target?.x??17;s.y=target?.y??16;s.face='up'}build();resetOutdoorCamera();save();
+ if(wasParagon){recoverParagonDefeat();}else if(wasTutorial){s.introComplete=true;if(hoshinoActive())completeHoshinoOpening(s);else{s.area='lab';s.x=17;s.y=14;}s.party.forEach(p=>{if(!isEgg(p))refillMovePP(p)})}else{if(hoshinoActive()){const nav=hoshinoRuntime.nav;if(!nav.restore(s.hoshinoLastCenter,hoshinoCapabilities()))nav.restore(hoshinoRuntime.initial,hoshinoCapabilities());s.hoshinoPosition=nav.position();}const target=centerArrival(s.lastCenter);s.area=target?.room||'village';s.x=target?.x??17;s.y=target?.y??16;s.face='up'}build();resetOutdoorCamera();save();
  open('Blackout','<p>'+(wasTutorial?'Your friendly tutorial match ended. The researcher healed your starter without a penalty.':wasParagon?'Your party recovered at championship reception. Previous Paragon victories are preserved.':'Your whole party fainted. You lost a little money and recovered at your last Critter Center.')+'</p><button class="btn primary" id="blackoutDone">Continue</button>');$('blackoutDone').onclick=close
 }
 function center(){
@@ -13439,14 +13505,15 @@ $('continue').onclick=async()=>{
  try{
   if(!await ensureStatCatalogReady())return;
   if(!backUpStatSaveBeforeMigration()){alert('Save backup could not be created. Your original save is unchanged. Free browser storage and try again.');return;}
+  if(!backUpHoshinoSave()){alert('Hoshino save backup could not be created. Your original save is unchanged.');return;}
   backUpLegacySaveBeforeMigration();s=read();if(!s)return;
   editorTriggerStates.clear();editorTriggerArea=null;editorAnimationStarts.clear();
-  migrate();build();save();show('game');if(s.hoshinoPosition&&window.CRITTERS_HOSHINO_NAVIGATION)await enterHoshino(true);
+  migrate();build();if(!await enterHoshino(true)){s=null;alert('Hoshino could not load. Your saved adventure is unchanged. Try again.');return;}show('game');
  }finally{openingSave=false;}
 };
-$('begin').onclick=async()=>{if(openingSave)return;openingSave=true;try{if(!await ensureStatCatalogReady())return;}finally{openingSave=false;}const name=$('playerName').value.trim().replace(/\s+/g,' ');if(!name){$('error').textContent='Please enter a name.';return}
- s={name,gender:document.querySelector('.character.selected').dataset.gender,area:'village',x:17,y:16,face:'down',steps:0,starter:null,party:[],storage:[],inventory:{Potion:4,Revive:1},modules:[],installed:[],badges:0,defeated:{},puzzles:{},money:250,version:4,statSchema:STAT_FORMULA_VERSION,movementMode:'run',equippedHandItem:null,beamBattery:{tier:0,charge:BEAM_BATTERIES[0].capacity}};
- save();build();show('game');say(['Welcome, '+name+'!','Touch and slide anywhere in the world to move. Double-tap the world to interact with the target ahead or use your equipped hand item. Tap nearby people and objects to interact. A yellow exclamation point appears when you face something usable.','Visit the northeast laboratory to receive your starter and Critter Index.'])};
+$('begin').onclick=async()=>{if(openingSave)return;openingSave=true;try{if(!await ensureStatCatalogReady())return;const name=$('playerName').value.trim().replace(/\s+/g,' ');if(!name){$('error').textContent='Please enter a name.';return}
+ s={name,gender:document.querySelector('.character.selected').dataset.gender,area:'home',x:17,y:16,face:'down',steps:0,starter:null,party:[],storage:[],inventory:{Potion:4,Revive:1},modules:[],installed:[],badges:0,defeated:{},puzzles:{},money:250,version:4,statSchema:STAT_FORMULA_VERSION,movementMode:'run',equippedHandItem:null,beamBattery:{tier:0,charge:BEAM_BATTERIES[0].capacity}};
+ build();if(!await enterHoshino(false,true)){s=null;alert('Hoshino could not load. No new save was created. Try again.');return;}show('game');say(['Welcome to Hoshino, '+name+'!','Touch and slide anywhere in the world to move. Double-tap the world to interact with the target ahead or use your equipped hand item. Tap nearby people and objects to interact. A yellow exclamation point appears when you face something usable.','Leave your home and visit the northeast laboratory to receive your starter and Critter Index.'])}finally{openingSave=false;}};
 document.querySelectorAll('.character').forEach(b=>b.onclick=()=>{document.querySelectorAll('.character').forEach(c=>c.classList.remove('selected'));b.classList.add('selected')});
 // Blocking dialogue owns the full overworld tap surface, not just the narrator.
 function dialogueTapAllowed(screenName,isModal,inBattle,blocking){
@@ -14214,6 +14281,7 @@ function editorProtected(area,x,y,w,h){
  }
 
 function editorBegin(){
+ if(hoshinoActive())return null; // legacy editor cannot alter the authoritative region
  if(!s||screen!=='game'||battle||doorTransition||worldTransitionBusy||trainerApproachLocked())return null;
  const session={area:s.area,x:s.x,y:s.y,face:s.face};close();releaseMovement();editorChunks.clear();return session;
 }
@@ -14226,7 +14294,7 @@ function editorEnd(session){
  const mapApi={
   tileTypes:T,tileColor:t=>palette[t],artPath:uploadedArtPath,areas:editorAreas,size:editorAreaSize,resolve:editorResolveWorld,origin:outdoorOrigin,isOutdoor:area=>!!OUTDOOR_GRID[area],floorTile:area=>editorLandSlot(area)?T.void:isInterior(area)?T.wood:T.grass,solidTile:t=>editorSolidTiles.has(t),
   encounterPools:editorEncounterPools,encounterDefaultPool:editorEncounterDefaultPool,encounterWaterPool:aquaticPool,encounterWaterAllowed:area=>swimmableWater(area,T.water),encounterPoolValid:id=>Object.hasOwn(WILD_AREA_BALANCE,id),overviewAreas:editorOverviewAreas,overviewThumbnail:editorOverviewThumbnail,layoutBase:editorBaseLayout,layoutBand:editorLayoutBand,sizeForLayout:editorSizeForLayout,layoutPortal:editorExtensionPortalCell,layoutPlayer:()=>s?{area:s.area,x:s.x,y:s.y}:null,
-  protected:editorProtected,canReset:area=>!(editorLandSlot(area)&&s?.area===area),refresh:editorRefresh,snapshot:editorSnapshot,traversal:editorTraversal,worldConnections:editorWorldConnections,render:editorRender,canEnter:()=>!playtestSession&&!!s&&screen==='game'&&!battle&&!doorTransition&&!worldTransitionBusy&&!trainerApproachLocked(),begin:editorBegin,end:editorEnd,playtest:playtestSpawn
+  protected:editorProtected,canReset:area=>!(editorLandSlot(area)&&s?.area===area),refresh:editorRefresh,snapshot:editorSnapshot,traversal:editorTraversal,worldConnections:editorWorldConnections,render:editorRender,canEnter:()=>!hoshinoActive()&&!playtestSession&&!!s&&screen==='game'&&!battle&&!doorTransition&&!worldTransitionBusy&&!trainerApproachLocked(),begin:editorBegin,end:editorEnd,playtest:playtestSpawn
  };
  if(window.CRITTERS_WORLD_MAP){
   const codec=window.CRITTERS_WORLD_MAP.createCodec(mapApi);

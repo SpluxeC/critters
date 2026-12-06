@@ -13,12 +13,13 @@ window.hoshinoQA={
  position:()=>hoshinoRuntime.nav.position(),
  scenes:()=>{
   const {nav,terrain}=hoshinoRuntime,cap=hoshinoCapabilities(),initial=nav.position();
-  const portal=nav.links().find(l=>l.kind==='settlement'&&l.detailId===initial.map&&l.local.x===initial.x&&l.local.y===initial.y);
+  const village=hoshinoRuntime.blueprint.region.places.find(p=>p.name==='Village');
+  const portal=nav.links().find(l=>l.kind==='settlement'&&l.detailId===village.id);
   if(!portal)throw Error('Starting settlement portal missing');
   const regional={map:'region',...portal.regional};
-  const building=nav.buildingLinks().find(l=>l.a.map===initial.map&&terrain.meets(l.requirement,cap)&&nav.valid(l.a,cap)&&nav.valid(l.b,cap));
+  const building=nav.buildingLinks().find(l=>l.a.map===village.id&&terrain.meets(l.requirement,cap)&&nav.valid(l.a,cap)&&nav.valid(l.b,cap));
   if(!building)throw Error('Accessible starting building missing');
-  return [{name:'settlement',position:initial},{name:'region',position:regional},{name:'interior',position:building.b}];
+  return [{name:'settlement',position:{map:village.id,...portal.local}},{name:'region',position:regional},{name:'interior',position:building.b}];
  },
  restore:p=>{if(!hoshinoRuntime.nav.restore(p,hoshinoCapabilities()))return false;s.hoshinoPosition=hoshinoRuntime.nav.position();return save();},
  sample:async()=>{
@@ -56,12 +57,12 @@ export async function hoshinoMobilePerformance(browser,url,expected,seed,output)
     });
     await page.goto(url,{waitUntil:'domcontentloaded'});
     await page.waitForFunction(v=>document.querySelector('script[src*="game.js"]')?.src.includes(v),expected,{timeout:90000});
-    await page.evaluate(seed=>localStorage.setItem('critters-v1',JSON.stringify({...seed,area:'village',x:17,y:16,face:'up',introComplete:true,starter:'Water',rivalPassed:true,defeated:{...seed.defeated,rival:true},party:[{speciesId:'cr-001-starter-water-1',type:'Water',name:'Drizzlet',level:5,hp:30,maxHp:30}]})),seed);
+    await page.evaluate(seed=>localStorage.setItem('critters-v1',JSON.stringify({...seed,hoshinoWorldVersion:undefined,hoshinoPosition:undefined,hoshinoRivalCompleted:undefined,area:'village',x:17,y:16,face:'up',introComplete:true,starter:'Water',rivalPassed:true,defeated:{...seed.defeated,rival:true},party:[{speciesId:'cr-001-starter-water-1',type:'Water',name:'Drizzlet',level:5,hp:30,maxHp:30}]})),seed);
     await page.reload({waitUntil:'domcontentloaded'});
     await page.locator('#continue').tap();
     await page.locator('#game.show').waitFor();
     await page.waitForFunction(()=>window.hoshinoQA?.ready(),null,{timeout:30000});
-    assert.equal(await page.evaluate(()=>window.hoshinoQA.enter()),true,device+' Hoshino initialization');
+    assert.ok(await page.evaluate(()=>window.hoshinoQA.active()),device+' Hoshino initialization from Continue');
     await page.waitForFunction(()=>window.hoshinoQA?.active());
     // Pick real authored entrances using production navigation, not fabricated coordinates.
     const scenes=await page.evaluate(()=>window.hoshinoQA.scenes());
