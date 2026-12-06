@@ -158,7 +158,13 @@ try{
    const homeLink=links.buildings.find(l=>l.b.map===home.id),lab=links.buildings.find(l=>l.a.map===village.id&&l.name==='Research laboratory'),portal=links.portals.find(l=>l.detailId===village.id&&l.local.y===33);
    assert.ok(homeLink&&lab&&portal);
    await transition(homeLink.b,homeLink.a);await shot('village');row.steps.push('home exit');
-   await walk(portal.local);assert.equal((await state()).pos.map,village.id,'Route 1 must be locked before starter');
+   const gateApproach={x:23,y:30};
+   const assertTutorialGate=async()=>{
+    await walk(gateApproach);
+    await page.keyboard.down('ArrowDown');await page.waitForTimeout(400);await page.keyboard.up('ArrowDown');
+    assert.deepEqual((await state()).pos,{map:village.id,...gateApproach},'Authored tutorial gate must block walking');
+   };
+   await assertTutorialGate();
    await dialogue();row.steps.push('pre-starter gate blocked');
    await transition(lab.a,lab.b);await shot('laboratory');
    const researcher=await page.evaluate(()=>window.hoshinoAcceptance.actor('Researcher'));
@@ -166,7 +172,7 @@ try{
    await page.locator('[data-starter="Water"]').tap();await dialogue();assert.equal((await stored()).starter,'Water');
    row.steps.push('starter selected through researcher UI');
    await transition(lab.b,lab.a);
-   await walk(portal.local);assert.equal((await state()).pos.map,village.id,'Route 1 must be locked until rival');await dialogue();
+   await assertTutorialGate();await dialogue();
    row.steps.push('post-starter gate blocked');
    const rival=await page.evaluate(()=>window.hoshinoAcceptance.actor('Rival'));
    await walk({x:rival.x,y:rival.y+1});await face('ArrowUp');await use();await dialogue();
