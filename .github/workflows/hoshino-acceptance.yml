@@ -1,0 +1,35 @@
+name: Hoshino phase 11.18 acceptance
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  acceptance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Chromium mobile emulator
+        run: |
+          npm install --no-save --no-package-lock playwright
+          npx playwright install --with-deps chromium
+      - name: Serve exact checked-out revision
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/hoshino-server.log 2>&1 &
+          for i in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:8765/ >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          exit 1
+      - name: Full regression suite
+        run: node --test tests/*.test.mjs
+      - name: Native opening and visual reference acceptance
+        run: node tests/hoshino-acceptance-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hoshino-phase-11.18-evidence
+          path: hoshino-acceptance/
