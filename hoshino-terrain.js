@@ -17,6 +17,17 @@ function create(blueprint,{maxChunks=32}={}){
  for(const g of r.gates||[]){if(!cellInside(g.x,g.y))throw Error('Gate outside region '+g.name);const k=key(g.x,g.y);if(!gateCells.has(k))gateCells.set(k,[]);gateCells.get(k).push(g);}
  function meets(requirement,cap={}){
   if(!requirement)return true;
+  if(requirement.includes(' + ')&&requirement!=='Water Critter + saddle')return requirement.split(' + ').every(q=>meets(q,cap));
+  const trial=/^Paragon trial ([1-4]) completed$/.exec(requirement);
+  if(trial)return cap.paragonCleared?.includes('paragon-'+trial[1])===true;
+  const defeated=/^(eclipse-hq-(?:guard|research|commander)) defeated$/.exec(requirement);
+  if(defeated)return cap.defeated?.[defeated[1]]===true;
+  if(requirement==='First Critter received')return cap.starterReceived===true;
+  if(requirement==='Paragon registered')return cap.paragonRegistered===true;
+  if(requirement==='homestead owned')return cap.homesteadOwned===true;
+  if(['ruinsOpened','archiveOpened'].includes(requirement))return cap.puzzles?.[requirement]===true;
+  if(['eclipseIntroduced','eclipseOperationsComplete','dragonStoryComplete','primordialStoryComplete','beastStoryComplete','storyResolved'].includes(requirement))return cap.storyFlags?.[requirement]===true;
+  if(requirement==='Tutorial complete; Badge 1; regionalHistoryRevealed (both ancient tablets)')return cap.introComplete===true&&cap.badges>=1&&cap.storyFlags?.regionalHistoryRevealed===true;
   const badge=/^Badge (\d+)$/.exec(requirement);
   if(badge)return Number.isInteger(cap.badges)&&cap.badges>=Number(badge[1]);
   if(requirement==='Starter received and rival battle completed')return cap.starterReceived===true&&cap.rivalBattleCompleted===true;
