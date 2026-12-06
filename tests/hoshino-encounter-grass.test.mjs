@@ -1,0 +1,34 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+import {readFileSync} from 'node:fs';
+const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
+const game=read('game.js'),a=game.indexOf('function hoshinoHabitatRule('),b=game.indexOf('function drawHoshinoTallGrass(',a);
+assert.ok(a>=0&&b>a);
+const ctx=vm.createContext({});
+vm.runInContext(game.slice(a,b),ctx);
+const {hoshinoTallGrassTile:grass,hoshinoHabitatRule:rule}=ctx;
+test('outdoor encounter paint drives visible tall grass, never water or caves',()=>{
+ const land={terrain:'grass',encounter:'land'},water={terrain:'water',encounter:'water'};
+ assert.equal(grass(land,null,0,0),true);
+ for(const terrain of ['grass','forest','rice','swamp','snow','desert','rock','volcanic'])assert.equal(grass({terrain,encounter:'land'},null,0,0),true,terrain);
+ for(const overlay of ['path','bridge'])assert.equal(grass({...land,overlay},null,0,0),false);
+ assert.equal(grass(water,null,0,0),false);assert.equal(rule(water,null,0,0),'water');
+ assert.equal(grass({terrain:'grass'},null,0,0),false);
+ const cave={kind:'interior',encounters:{'1,2':'land'}};
+ assert.equal(rule('cavefloor',cave,1,2),'land');
+ assert.equal(grass('cavefloor',cave,1,2),false);
+ assert.equal(grass('grass',cave,1,2),false);
+ const outdoor={kind:'settlement',encounters:{'1,2':'land'}};
+ assert.equal(grass('grass',outdoor,1,2),true);
+ for(const t of ['road','path','bridge','door','floor','wall','counter','water','plaza'])assert.equal(grass(t,outdoor,1,2),false,t);
+});
+test('existing tall-grass variants and foreground layering are wired to native renderer',()=>{
+ const manifest=read('data/map-editor-assets.js');
+ for(let i=1;i<=3;i++)assert.ok(manifest.includes('assets/tall-grass-0'+i+'.png'));
+ const body=game.slice(game.indexOf('function drawHoshino(){'),game.indexOf('\nfunction draw(){',game.indexOf('function drawHoshino(){')));
+ assert.match(body,/hoshinoTallGrassTile\(t,detail,x,y\)/);
+ assert.match(body,/drawHoshinoTallGrass\(x,y,sx,sy,false\)/);
+ assert.match(body,/drawHoshinoTallGrass\(x,y,sx,sy,true\)/);
+ assert.match(body,/nav\.valid\(\{map:p\.map,x,y\},cap\)/);
+});
