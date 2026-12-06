@@ -5874,6 +5874,21 @@ function hoshinoInteraction(){
  return null;
 }
 function openHoshinoCenter(){const {nav}=hoshinoRuntime;s.hoshinoLastCenter=nav.position();hoshinoRuntime.atlas.unlockCenter(s);return center();}
+function hoshinoDoorBase(b){
+ return b.type==='home'?(b.name==='Player home'||b.name==='Personal Home'?'family-home':'neighbor-house'):
+  b.type==='lab'?'research-laboratory':b.type==='center'?'critter-center':b.type==='shop'?'critter-shop':b.name==='Grass Gym'?'grass-gym':null;
+}
+function hoshinoDoorArt(base,map,x,y){
+ const frames=doorArtFrames(base);warmFrames(frames);
+ const opening=doorTransition?.hoshinoMap===map&&doorTransition.x===x&&doorTransition.y===y;
+ const frame=opening?Math.min(3,Math.floor((performance.now()-doorTransition.start)/90)):0;
+ return uploadedArt(frames[frame])?frames[frame]:frames[0];
+}
+function hoshinoCompleteEntrance(r,target,cap){
+ const nav=r.nav,from=nav.position();
+ if(!nav.transition(target.id,cap)){s.hoshinoPosition=nav.position();save();return notifyWorld('This entrance is not accessible yet.');}
+ s.hoshinoPosition=nav.position();r.motion=hoshinoMotionReset(s.hoshinoPosition,performance.now());r.groundLayer=null;r.atlas.record(s,s.hoshinoPosition,from);worldInteractionHits=[];save();
+}
 function hoshinoInteract(){
  if(hoshinoRuntime.approach)return;
  const nav=hoshinoRuntime.nav,cap=hoshinoCapabilities(),target=hoshinoInteraction();
@@ -5899,9 +5914,16 @@ function hoshinoInteract(){
  if(gym&&!hoshinoGymOrderAllowed(gym))return notifyWorld('Earn the previous regional badges before entering this Gym.');
  if(link&&nav.mapDetail(link.b.map)&&link.name==='Veil Directorate survey facility'&&!eclipseHQAvailable(s))return notifyWorld('Complete the three field operations and all three legendary chapters before entering headquarters.');
  if(target.step){const v=dirs[s.face];if(!nav.step(v[0],v[1],cap))return notifyWorld('This entrance is not accessible yet.');}
- const from=nav.position();
- if(!nav.transition(target.id,cap)){s.hoshinoPosition=nav.position();save();return notifyWorld('This entrance is not accessible yet.');}
- s.hoshinoPosition=nav.position();hoshinoRuntime.motion=hoshinoMotionReset(s.hoshinoPosition,performance.now());hoshinoRuntime.atlas.record(s,s.hoshinoPosition,from);worldInteractionHits=[];save();
+ const r=hoshinoRuntime,p=nav.position();
+ const building=link&&nav.detail()?.places.find(b=>b.name===link.name&&link.a.x>=b.x&&link.a.x<b.x+b.w&&link.a.y>=b.y&&link.a.y<=b.y+b.h);
+ const base=building&&hoshinoDoorBase(building);
+ if(base&&link.a.map===p.map&&r.terrain.meets(link.requirement,cap)&&nav.valid(link.b,cap)){
+  s.hoshinoPosition=p;r.motion=hoshinoMotionReset(p,performance.now());save();
+  beginDoorAnimation(base,link.a.x,link.a.y,()=>{if(hoshinoRuntime===r&&hoshinoActive())hoshinoCompleteEntrance(r,target,hoshinoCapabilities());});
+  if(doorTransition)doorTransition.hoshinoMap=p.map;
+  return;
+ }
+ return hoshinoCompleteEntrance(r,target,cap);
 }
 function drawHoshinoElevation(e,restriction,blockedCutter,x,y){
  const kind=e?.elevationKind||e?.kind,level=e?.level||0;
@@ -6137,15 +6159,23 @@ function drawHoshino(){
   const x=b.x*S-ox,y=b.y*S-oy,w=b.w*S,h=b.h*S;if(!visible(x,y,w,h))continue;
   const style=HOSHINO_GYM_STYLES[b.name];
   const accent=style?.[0]||{home:'#8d5043',lab:'#466e80',shop:'#42678b',center:'#ad5d61',gym:'#567256',public:'#7b705c'}[b.type]||'#7b705c';
-  const art=b.type==='home'?(b.name==='Player home'?'family-home-closed':['house-terracotta','house-slate','house-sage-porch'][(b.x+b.y)%3]):b.type==='lab'?'research-laboratory-closed':b.type==='center'?'critter-center-closed':b.type==='shop'?'critter-shop-closed':b.name==='Grass Gym'?'grass-gym-closed':b.type==='public'&&/station|office|workshop|cooperative/i.test(b.name)?'house-slate':b.type==='public'&&/lodge|pavilion/i.test(b.name)?'house-sage-porch':null;
+  const entrance=endpoints.find(q=>q.kind==='building'&&q.name===b.name&&q.x>=b.x&&q.x<b.x+b.w&&q.y>=b.y&&q.y<=b.y+b.h);
+  const base=hoshinoDoorBase(b);
   depth.push({y:b.y+b.h,draw:()=>{
-  if(art&&drawUploadedFit(art,x,y,w,h))return;
+  if(base&&entrance){
+   const art=hoshinoDoorArt(base,p.map,entrance.x,entrance.y),im=uploadedArt(art);
+   if(im){const iw=artWidth(im),ih=artHeight(im),cx=(entrance.x+.5)*S-ox,by=(entrance.y+1)*S-oy;
+    const width=Math.min(w,2*Math.min(cx-x,x+w-cx)),height=width*ih/iw;
+    if(width>0&&height>0&&drawUploadedArt(art,cx-width/2,by-height,width,height))return;
+   }
+  }
   box(x+2,y+h*.35,w-4,h*.65,style?.[1]||'#d9ccb3');
   ctx.fillStyle=accent;ctx.beginPath();ctx.moveTo(x,y+h*.38);ctx.lineTo(x+w*.12,y);ctx.lineTo(x+w*.88,y);ctx.lineTo(x+w,y+h*.38);ctx.closePath();ctx.fill();
   box(x+2,y+h*.35,w-4,5,style?.[2]||'#493f36');
   if(style){for(const r of [.08,.86]){box(x+w*r,y+h*.4,w*.06,h*.52,style[0]);box(x+w*r,y+h*.4,w*.06,h*.06,style[2]);}box(x+w*.34,y+h*.39,w*.32,h*.12,style[0]);}
   for(const ratio of [.2,.72]){box(x+w*ratio,y+h*.48,w*.13,h*.2,'#4c575b');box(x+w*ratio+3,y+h*.48+3,w*.13-6,h*.2-6,'#a9d1d8');}
   ctx.font='bold 12px sans-serif';ctx.textAlign='center';ctx.fillStyle=style?'#fff8e7':'#423b35';ctx.fillText(b.name,x+w/2,y+h*.46,w-8);
+  if(entrance){const ex=entrance.x*S-ox,ey=entrance.y*S-oy;box(ex+3,ey-3,S-6,S+3,'#493f36');box(ex+6,ey,S-12,S,'#80654c');box(ex+S-10,ey+S/2,3,3,'#d8b878');}
   }});
  }
  for(const o of detail?.interactive||[]){
@@ -6156,10 +6186,13 @@ function drawHoshino(){
  for(const q of endpoints){
   if(q.kind==='settlement')continue;
   const x=q.x*S-ox,y=q.y*S-oy;if(!visible(x,y,S,S))continue;
-  const footprint=(detail?.places||[]).find(b=>q.x>=b.x&&q.x<b.x+b.w&&q.y>=b.y&&q.y<b.y+b.h);
-  depth.push({y:Math.max(q.y+1,footprint?footprint.y+footprint.h:0),draw:()=>{
-   box(x+5,y+2,S-10,S-4,q.kind==='building'?'#534334':'#bda467');
-   box(x+S-10,y+S/2,3,3,'#edce88');
+  // Exterior door is part of the facade, not a second detached sprite.
+  const facade=(detail?.places||[]).some(b=>q.kind==='building'&&q.name===b.name&&q.x>=b.x&&q.x<b.x+b.w&&q.y>=b.y&&q.y<=b.y+b.h);
+  if(facade)continue;
+  depth.push({y:q.y+1,draw:()=>{
+   if(q.kind==='cave'&&p.map==='region'){ctx.fillStyle='#5d5a50';ctx.beginPath();ctx.arc(x+S/2,y+S*.62,S*.47,Math.PI,0);ctx.lineTo(x+S*.97,y+S);ctx.lineTo(x+S*.03,y+S);ctx.closePath();ctx.fill();box(x+S*.25,y+S*.5,S*.5,S*.5,'#282d2d');}
+   else if(inside){box(x+4,y+S*.7,S-8,S*.24,'#8c7557');box(x+4,y+S*.7,S-8,2,'#c6ae82');}
+   else{box(x+5,y+2,S-10,S-4,'#534334');box(x+S-10,y+S/2,3,3,'#edce88');}
   }});
  }
  for(const o of hoshinoRuntime.population.props()){
@@ -13976,7 +14009,7 @@ function loop(now=performance.now()){
   if(mapEditor?.active){mapEditor.tick(now);return}
   tickAmbient();
   if(screen==='game'&&!document.hidden){
-   if(!hoshinoActive()){tickStoryScenes();finishDoorAnimation();tickNpcRoutines();tickEditorTriggers(now);}else tickHoshinoPopulation(now);
+   finishDoorAnimation();if(!hoshinoActive()){tickStoryScenes();tickNpcRoutines();tickEditorTriggers(now);}else tickHoshinoPopulation(now);
    if(snowSlideTick(now)){}else if(stickActive&&stickDirection&&!modal&&!narratorBlocking()&&Date.now()>=stickRepeatAt){move(stickDirection);stickRepeatAt=Date.now()+movementStepInterval();last=Date.now()}
    else if(!stickActive){for(const d of ['up','down','left','right'])if(held[d]&&Date.now()-last>movementStepInterval()){move(d);last=Date.now();break}}
    if(!battle)renderWorldFrame(now);else{atmospherePreviousFrame=0;lastWorldRender=-Infinity}
