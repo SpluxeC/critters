@@ -1537,55 +1537,55 @@ assets2/critter-shop/critter-shop-wall-panel-072.png,0cb09561ada773bf4233c7fa8a1
 assets2/critter-shop/critter-shop-wall-panel-073.png,663fe3478be884234e52874b1a7272b80c041f64,18701,yes,1,inspected,retain cream wall and stone base; align trim and stone joints across repeat,license unverified
 assets2/critter-shop/critter-shop-wall-panel-074.png,aba49460301c90da292cc4b348993de728364488,20740,yes,1,inspected,retain wider cream wall with stone base and corner posts; verify modular joins,license unverified
 assets2/critter-shop/critter-shop-wall-panel-075.png,e900fa14a0f1dfb39b45cc177d42b67ae1aad638,18169,yes,1,inspected,retain cream wall with wooden side posts; align base and top trim across modules,license unverified
-assets2/critter-shop/critter-shop-wall-panel-079.png,737c9efef356bb46bbb128aa08a69897cca9cfad,29190,yes,1,pending,review pending,license unverified
-assets2/critter-shop/critter-shop-window-076.png,b6b228c0d00308af782547c74d105e73426d7887,37075,yes,1,pending,review pending,license unverified
-assets2/critter-shop/critter-shop-window-077.png,a6002bf7ce218a80f0ea5eb3fafbb81bf5c76899,39688,yes,1,pending,review pending,license unverified
-assets2/critter-shop/critter-shop-window-078.png,a17377fbf54fab7c5a886cfc2ecf16100c80a5b0,47654,yes,1,pending,review pending,license unverified
+assets2/critter-shop/critter-shop-wall-panel-079.png,737c9efef356bb46bbb128aa08a69897cca9cfad,29190,yes,1,inspected,retain cream upper wall and wood wainscot; align trim heights and remove repeat seams,license unverified
+assets2/critter-shop/critter-shop-window-076.png,b6b228c0d00308af782547c74d105e73426d7887,37075,yes,1,inspected,retain arched flower-box window; simplify flowers and glass reflections,license unverified
+assets2/critter-shop/critter-shop-window-077.png,a6002bf7ce218a80f0ea5eb3fafbb81bf5c76899,39688,yes,1,inspected,retain arched shuttered window; simplify wood grain and align wall anchor,license unverified
+assets2/critter-shop/critter-shop-window-078.png,a17377fbf54fab7c5a886cfc2ecf16100c80a5b0,47654,yes,1,inspected,retain vine-framed arched window; simplify foliage and glass reflections,license unverified
 assets2/grass-gym/gym-banner-wall-01.png,7e418dcf5d05cac2563600586894af809d955bfb,21615,yes,1,inspected,retain motif; simplify shading,license unverified
-assets2/grass-gym/gym-banner-wall-02.png,db51268811955ecb81682565727232bcf75023c7,23031,yes,1,pending,review pending,license unverified
-assets2/grass-gym/gym-bench-01.png,6bb3c27f8c2cafcbf217cd5cbb861fff34d35252,16669,yes,1,pending,review pending,license unverified
-assets2/grass-gym/gym-bench-02.png,728b4f3c534a1bb327362dbfc51073c916f87f56,20274,yes,1,pending,review pending,license unverified
-assets2/grass-gym/gym-crystal-pedestal-02.png,08eddec33a3c81ab9d4f305903eb156c222143a4,10164,yes,1,pending,review pending,license unverified
-assets2/grass-gym/gym-crystal-pillar-01.png,f85892e341d4ac5e14aed8416c47ca4df5638d3f,15657,yes,1,pending,review pending,license unverified
-assets2/grass-gym/gym-crystal-pillar-02.png,31935203c9668d9560b694e26ca415a1add0a26c,15360,yes,1,pending,review pending,license unverified
-assets2/grass-gym/gym-floor-brick-01.png,86463077d9391dd5353aee548d7d39215d7a18f7,16903,yes,1,pending,review pending,license unverified
-assets2/grass-gym/gym-floor-dirt-01.png,a6e1050b07f3cc380c79d97639626347dd0cccb7,20526,yes,1,pending,review pending,license unverified
-assets2/grass-gym/gym-floor-flower-01.png,addcce23d6bb037da56f585825b4f05c576e543b,21362,yes,1,pending,review pending,license unverified
-assets2/grass-gym/gym-floor-grass-01.png,18efb11049aa4efd48e3c4ee12a78acef3b7db61,21259,yes,1,pending,review pending,license unverified
-assets2/grass-gym/gym-floor-moss-stone-01.png,17f14ad9c543bad4defc5fe5f6ce328404b5caaf,19706,yes,1,pending,review pending,license unverified
-assets2/grass-gym/gym-floor-stone-01.png,1974d0721a3f02e28dc13dff0b4b9412ecde8abf,17289,yes,1,pending,review pending,license unverified
-assets2/grass-gym/gym-floor-wood-01.png,6834ee5c330575cd1c5acfc782cb68546b25fc64,15435,yes,1,pending,review pending,license unverified
-assets2/grass-gym/gym-flower-bush-01.png,6e55c239c3aaa7b0d6d470a1a955f7432549d1b5,23547,yes,1,pending,review pending,license unverified
-assets2/grass-gym/gym-flower-bush-02.png,f1a9d4a48e7dd815ab692a8004e5ef4a5f3c55f2,23287,yes,1,pending,review pending,license unverified
-assets2/grass-gym/gym-hedge-column-01.png,2d80d7dbe8a524de266e20015b4d8c0577cc1b9e,17719,yes,1,pending,review pending,license unverified
-assets2/grass-gym/gym-hedge-column-02.png,69700ed14c499926a92ceaa5e94a61e186401fbb,16785,yes,1,pending,review pending,license unverified
-assets2/grass-gym/gym-hedge-column-03.png,483f3712377671428201347bc441a473ece8d932,17629,yes,1,pending,review pending,license unverified
-assets2/grass-gym/gym-hedge-column-04.png,1f2b27197fb38695ffa65a7d5c4d749ee769ca78,16123,yes,1,pending,review pending,license unverified
-assets2/grass-gym/gym-hedge-corner-01.png,c153a45e133fd7503a927b41c5515121a7ea5a70,30639,yes,1,pending,review pending,license unverified
-assets2/grass-gym/gym-hedge-corner-02.png,d8898100095592d51264745aff53c8a6525c54f6,32138,yes,1,pending,review pending,license unverified
-assets2/grass-gym/gym-hedge-corner-03.png,9ba635311966733b966a48faabe313b991c87eee,33426,yes,1,pending,review pending,license unverified
-assets2/grass-gym/gym-hedge-corner-04.png,ee314351368e11290ff17f4789055becc5c328ee,30254,yes,1,pending,review pending,license unverified
-assets2/grass-gym/gym-hedge-corner-05.png,e8056696859e48d6dc3c1b4b8d3b3d1b02d53dc6,33841,yes,1,pending,review pending,license unverified
-assets2/grass-gym/gym-hedge-corner-06.png,298c1bca9abc7937b5d89c6658fc66ee96b13e0e,25184,yes,1,pending,review pending,license unverified
-assets2/grass-gym/gym-hedge-cross-01.png,b849a900e19c014ab04fb6cd6bb6420aa6f30364,39768,yes,1,pending,review pending,license unverified
-assets2/grass-gym/gym-hedge-flower-01.png,c389dcc83a9991cf4210f61e2ba5feebdf3b07e1,17955,yes,1,pending,review pending,license unverified
-assets2/grass-gym/gym-hedge-flower-corner-01.png,a31e5ea8abe4a1e1795deb60ef13ca5739a7a37f,26175,yes,1,pending,review pending,license unverified
-assets2/grass-gym/gym-hedge-flower-corner-02.png,8063134574585e4f2934448e9a48a16d6be935dc,32339,yes,1,pending,review pending,license unverified
-assets2/grass-gym/gym-hedge-ring-01.png,154406fe23a507c08fb047f64e3fb73e0ebb53a7,37124,yes,1,pending,review pending,license unverified
-assets2/grass-gym/gym-hedge-straight-01.png,955261d310014219a90aeeb4d4d5551b8208f6e5,16753,yes,1,pending,review pending,license unverified
-assets2/grass-gym/gym-hedge-tee-01.png,575d55c58f081a83f3981ca4fee7139a912dc3da,36948,yes,1,pending,review pending,license unverified
-assets2/grass-gym/gym-lamp-wall-01.png,430c70bf66e727d18f4c687b6d9ca820c5fc114a,18827,yes,1,pending,review pending,license unverified
-assets2/grass-gym/gym-leaf-plant-01.png,9cddf317a05b8de29c1746029fadeca377f65a21,17823,yes,1,pending,review pending,license unverified
-assets2/grass-gym/gym-leaf-plant-02.png,47672d7340944aef424f43c26807ed59c1db3d04,14925,yes,1,pending,review pending,license unverified
-assets2/grass-gym/gym-leaf-plant-03.png,68596fd68ccb3f5732463814866c76fe260e033b,25610,yes,1,pending,review pending,license unverified
-assets2/grass-gym/gym-leaf-plant-04.png,6fdddb567637cd9fb77722926f664028b6c5df07,24517,yes,1,pending,review pending,license unverified
-assets2/grass-gym/gym-leaf-platform-01.png,44e22845899d6fcc8284a054f90e2c01d82bd518,27255,yes,1,pending,review pending,license unverified
-assets2/grass-gym/gym-leaf-platform-02.png,076460f9762d4848a61fb010c99ff23485fbd523,34620,yes,1,pending,review pending,license unverified
-assets2/grass-gym/gym-leaf-platform-03.png,038d9893ed76bc5feb185d0b9d2af6e9fbc6c30c,19198,yes,1,pending,review pending,license unverified
-assets2/grass-gym/gym-leaf-platform-04.png,259a1963be0eeb9bf9b15a83481fabc36d637090,18916,yes,1,pending,review pending,license unverified
-assets2/grass-gym/gym-leaf-platform-05.png,091af53821d7e44125af2b5632da1fb99c9ca330,17448,yes,1,pending,review pending,license unverified
-assets2/grass-gym/gym-leaf-switch-01.png,d66670b5863e0f31cad2789cabbe8510a4e549de,12079,yes,1,pending,review pending,license unverified
-assets2/grass-gym/gym-lily-pad-01.png,082272c4ecd2db01f43edfae291e308a0e7cc94c,7588,yes,1,pending,review pending,license unverified
+assets2/grass-gym/gym-banner-wall-02.png,db51268811955ecb81682565727232bcf75023c7,23031,yes,1,inspected,retain original leaf banner and stone frame; simplify fabric shading and align wall anchor,license unverified
+assets2/grass-gym/gym-bench-01.png,6bb3c27f8c2cafcbf217cd5cbb861fff34d35252,16669,yes,1,inspected,retain green upholstered bench and wooden arms; simplify shading and normalize seating footprint,license unverified
+assets2/grass-gym/gym-bench-02.png,728b4f3c534a1bb327362dbfc51073c916f87f56,20274,yes,1,inspected,retain green upholstered bench and wooden arms; simplify shading and normalize seating footprint,license unverified
+assets2/grass-gym/gym-crystal-pedestal-02.png,08eddec33a3c81ab9d4f305903eb156c222143a4,10164,yes,1,inspected,retain faceted green crystal on small stone pedestal; isolate glow and align ground anchor,license unverified
+assets2/grass-gym/gym-crystal-pillar-01.png,f85892e341d4ac5e14aed8416c47ca4df5638d3f,15657,yes,1,inspected,retain green crystal and tall stone pedestal; simplify facets and isolate crystal glow,license unverified
+assets2/grass-gym/gym-crystal-pillar-02.png,31935203c9668d9560b694e26ca415a1add0a26c,15360,yes,1,inspected,retain green crystal and tall stone pedestal; simplify facets and isolate crystal glow,license unverified
+assets2/grass-gym/gym-floor-brick-01.png,86463077d9391dd5353aee548d7d39215d7a18f7,16903,yes,1,inspected,retain staggered stone bricks; remove outer outline and align repeating mortar,license unverified
+assets2/grass-gym/gym-floor-dirt-01.png,a6e1050b07f3cc380c79d97639626347dd0cccb7,20526,yes,1,inspected,retain dirt clearing with grassy border; create directional transition tiles rather than repeating isolated patches,license unverified
+assets2/grass-gym/gym-floor-flower-01.png,addcce23d6bb037da56f585825b4f05c576e543b,21362,yes,1,inspected,retain white flower ground motif; remove outer border and distribute flowers across seamless variants,license unverified
+assets2/grass-gym/gym-floor-grass-01.png,18efb11049aa4efd48e3c4ee12a78acef3b7db61,21259,yes,1,inspected,retain green grass motif; eliminate dark perimeter and simplify texture for seamless repeat,license unverified
+assets2/grass-gym/gym-floor-moss-stone-01.png,17f14ad9c543bad4defc5fe5f6ce328404b5caaf,19706,yes,1,inspected,retain irregular mossy stones; align joints and remove perimeter outline,license unverified
+assets2/grass-gym/gym-floor-stone-01.png,1974d0721a3f02e28dc13dff0b4b9412ecde8abf,17289,yes,1,inspected,retain rounded staggered stone blocks; remove perimeter outline and align grout,license unverified
+assets2/grass-gym/gym-floor-wood-01.png,6834ee5c330575cd1c5acfc782cb68546b25fc64,15435,yes,1,inspected,retain horizontal wooden boards; simplify grain and align seamless plank edges,license unverified
+assets2/grass-gym/gym-flower-bush-01.png,6e55c239c3aaa7b0d6d470a1a955f7432549d1b5,23547,yes,1,inspected,retain white flowering bush; simplify petals and leaf clusters; inspect pale background pixels,license unverified
+assets2/grass-gym/gym-flower-bush-02.png,f1a9d4a48e7dd815ab692a8004e5ef4a5f3c55f2,23287,yes,1,inspected,retain pink flowering bush; simplify petals and leaf clusters; inspect pale background pixels,license unverified
+assets2/grass-gym/gym-hedge-column-01.png,2d80d7dbe8a524de266e20015b4d8c0577cc1b9e,17719,yes,1,inspected,retain rounded hedge column and stone planter; simplify leaf clusters and remove pale background if opaque; align base footprint,license unverified
+assets2/grass-gym/gym-hedge-column-02.png,69700ed14c499926a92ceaa5e94a61e186401fbb,16785,yes,1,inspected,retain rounded hedge column and stone planter; simplify leaf clusters and remove pale background if opaque; align base footprint,license unverified
+assets2/grass-gym/gym-hedge-column-03.png,483f3712377671428201347bc441a473ece8d932,17629,yes,1,inspected,retain rounded hedge column and stone planter; simplify leaf clusters and remove pale background if opaque; align base footprint,license unverified
+assets2/grass-gym/gym-hedge-column-04.png,1f2b27197fb38695ffa65a7d5c4d749ee769ca78,16123,yes,1,inspected,retain rounded hedge column and stone planter; simplify leaf clusters and remove pale background if opaque; align base footprint,license unverified
+assets2/grass-gym/gym-hedge-corner-01.png,c153a45e133fd7503a927b41c5515121a7ea5a70,30639,yes,1,inspected,retain L-shaped hedge and stone base; normalize directional joins and remove pale background if opaque; check duplicate silhouettes,license unverified
+assets2/grass-gym/gym-hedge-corner-02.png,d8898100095592d51264745aff53c8a6525c54f6,32138,yes,1,inspected,retain L-shaped hedge and stone base; normalize directional joins and remove pale background if opaque; check duplicate silhouettes,license unverified
+assets2/grass-gym/gym-hedge-corner-03.png,9ba635311966733b966a48faabe313b991c87eee,33426,yes,1,inspected,retain L-shaped hedge and stone base; normalize directional joins and remove pale background if opaque; check duplicate silhouettes,license unverified
+assets2/grass-gym/gym-hedge-corner-04.png,ee314351368e11290ff17f4789055becc5c328ee,30254,yes,1,inspected,retain L-shaped hedge and stone base; normalize directional joins and remove pale background if opaque; check duplicate silhouettes,license unverified
+assets2/grass-gym/gym-hedge-corner-05.png,e8056696859e48d6dc3c1b4b8d3b3d1b02d53dc6,33841,yes,1,inspected,retain L-shaped hedge and stone base; normalize directional joins and remove pale background if opaque; check duplicate silhouettes,license unverified
+assets2/grass-gym/gym-hedge-corner-06.png,298c1bca9abc7937b5d89c6658fc66ee96b13e0e,25184,yes,1,inspected,retain L-shaped hedge and stone base; normalize directional joins and remove pale background if opaque; check duplicate silhouettes,license unverified
+assets2/grass-gym/gym-hedge-cross-01.png,b849a900e19c014ab04fb6cd6bb6420aa6f30364,39768,yes,1,inspected,retain double horizontal hedge with connecting center stem; correct cross classification to match silhouette and align modular joins,license unverified
+assets2/grass-gym/gym-hedge-flower-01.png,c389dcc83a9991cf4210f61e2ba5feebdf3b07e1,17955,yes,1,inspected,retain flowered upright hedge; simplify petals and align planter base,license unverified
+assets2/grass-gym/gym-hedge-flower-corner-01.png,a31e5ea8abe4a1e1795deb60ef13ca5739a7a37f,26175,yes,1,inspected,retain flowered L-shaped hedge; align modular joins and simplify foliage; inspect pale background pixels,license unverified
+assets2/grass-gym/gym-hedge-flower-corner-02.png,8063134574585e4f2934448e9a48a16d6be935dc,32339,yes,1,inspected,retain flowered L-shaped hedge; align modular joins and simplify foliage; inspect pale background pixels,license unverified
+assets2/grass-gym/gym-hedge-ring-01.png,154406fe23a507c08fb047f64e3fb73e0ebb53a7,37124,yes,1,inspected,retain square hedge ring and central opening; align stone base and preserve opening collision,license unverified
+assets2/grass-gym/gym-hedge-straight-01.png,955261d310014219a90aeeb4d4d5551b8208f6e5,16753,yes,1,inspected,retain upright straight hedge module; align foliage and stone base at joins,license unverified
+assets2/grass-gym/gym-hedge-tee-01.png,575d55c58f081a83f3981ca4fee7139a912dc3da,36948,yes,1,inspected,retain T-shaped hedge junction; align all three connections and inspect pale background pixels,license unverified
+assets2/grass-gym/gym-lamp-wall-01.png,430c70bf66e727d18f4c687b6d9ca820c5fc114a,18827,yes,1,inspected,retain stone wall lamp; simplify glow and separate lighting from fixed housing,license unverified
+assets2/grass-gym/gym-leaf-plant-01.png,9cddf317a05b8de29c1746029fadeca377f65a21,17823,yes,1,inspected,retain broad green leaf plant variants; simplify veins and foliage shading; inspect pale background pixels,license unverified
+assets2/grass-gym/gym-leaf-plant-02.png,47672d7340944aef424f43c26807ed59c1db3d04,14925,yes,1,inspected,retain broad green leaf plant variants; simplify veins and foliage shading; inspect pale background pixels,license unverified
+assets2/grass-gym/gym-leaf-plant-03.png,68596fd68ccb3f5732463814866c76fe260e033b,25610,yes,1,inspected,retain broad green leaf plant variants; simplify veins and foliage shading; inspect pale background pixels,license unverified
+assets2/grass-gym/gym-leaf-plant-04.png,6fdddb567637cd9fb77722926f664028b6c5df07,24517,yes,1,inspected,retain broad green leaf plant variants; simplify veins and foliage shading; inspect pale background pixels,license unverified
+assets2/grass-gym/gym-leaf-platform-01.png,44e22845899d6fcc8284a054f90e2c01d82bd518,27255,yes,1,inspected,retain circular leaf emblem platform and stone surround; simplify shading and align walkable footprint,license unverified
+assets2/grass-gym/gym-leaf-platform-02.png,076460f9762d4848a61fb010c99ff23485fbd523,34620,yes,1,inspected,retain circular leaf platform with projecting wooden supports; preserve distinct footprint and simplify shading,license unverified
+assets2/grass-gym/gym-leaf-platform-03.png,038d9893ed76bc5feb185d0b9d2af6e9fbc6c30c,19198,yes,1,inspected,retain smaller circular stone leaf platform; normalize emblem and footprint; check duplicate silhouettes,license unverified
+assets2/grass-gym/gym-leaf-platform-04.png,259a1963be0eeb9bf9b15a83481fabc36d637090,18916,yes,1,inspected,retain smaller circular stone leaf platform; normalize emblem and footprint; check duplicate silhouettes,license unverified
+assets2/grass-gym/gym-leaf-platform-05.png,091af53821d7e44125af2b5632da1fb99c9ca330,17448,yes,1,inspected,retain compact circular wood-edged leaf platform; simplify shading and align walkable footprint,license unverified
+assets2/grass-gym/gym-leaf-switch-01.png,d66670b5863e0f31cad2789cabbe8510a4e549de,12079,yes,1,inspected,retain square leaf switch; create fixed-canvas pressed and released states with interaction-only animation,license unverified
+assets2/grass-gym/gym-lily-pad-01.png,082272c4ecd2db01f43edfae291e308a0e7cc94c,7588,yes,1,inspected,retain small round lily-pad platform; simplify vein detail and align water traversal footprint,license unverified
 assets2/grass-gym/gym-lily-pad-02.png,090e51a4b21063850f950d14b465bfdfb60f5abf,7187,yes,1,pending,review pending,license unverified
 assets2/grass-gym/gym-plain-wall-01.png,291591c55e7b78ac9495c46cf58ad13477c4224d,26514,yes,1,pending,review pending,license unverified
 assets2/grass-gym/gym-potted-plant-01.png,567edd46ef6362974d82f0f38fc991619455797a,10652,yes,1,pending,review pending,license unverified
