@@ -78,7 +78,10 @@ function create(blueprint,{maxChunks=32}={}){
  }
  function cell(x,y){
   if(!cellInside(x,y))return null;
-  const k=key(x,y),terrain=r.terrain[y*r.w+x],e=r.elevation[k],restriction=r.restrictions[k]||null,routes=routeCells.get(k)||[];
+  const k=key(x,y),terrain=r.terrain[y*r.w+x],authoredElevation=r.elevation[k],restriction=r.restrictions[k]||null,routes=routeCells.get(k)||[];
+  // Route 64 approaches the Route 65 cave from the north: ascending is south.
+  // Preserve the authored heights and correct only the two reversed stairs.
+  const e=x===151&&(y===31||y===32)&&authoredElevation?.kind==='stairs'?{...authoredElevation,direction:'S'}:authoredElevation;
   return {x,y,terrain,restriction,level:e?.level??0,elevationKind:e?.kind||null,direction:e?.direction||null,zone:r.progressionZones[k]??null,routeIds:routes.map(a=>a.id),bridge:routes.some(a=>a.type==='bridge'),path:routes.some(a=>a.type==='path'),waterRoute:routes.some(a=>a.type==='water'),encounter:r.encounters[k]||null};
  }
  function chunk(cx,cy){
@@ -110,7 +113,7 @@ function create(blueprint,{maxChunks=32}={}){
    const cx=t.cellX??t.x,cy=t.cellY??t.y;
    const mouth=caves.find(c=>c.ends.some(e=>e.x===cx&&e.y===cy));
    // Only the authored mouth cell is accessible, never the illustrated tunnel corridor.
-   return t.path||t.elevationKind==='stairs'||!!(mouth&&meets(mouth.requirement,cap));
+   return t.path||t.terrain==='rock'&&routes.some(a=>a.type==='wilderness')||t.elevationKind==='stairs'||!!(mouth&&meets(mouth.requirement,cap));
   }
   return true;
  }
