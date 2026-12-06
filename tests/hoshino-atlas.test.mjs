@@ -1,0 +1,52 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import '../hoshino-terrain.js';
+import '../hoshino-settlements.js';
+import '../hoshino-navigation.js';
+import '../hoshino-population.js';
+import '../hoshino-atlas.js';
+const blueprint=JSON.parse(readFileSync(new URL('../data/hoshino-world-design-09.critters.json',import.meta.url),'utf8'));
+const cap={badges:8,starterReceived:true,rivalBattleCompleted:true,introComplete:true,vegetationCutter:true,waterCritter:true,saddle:true,homesteadOwned:true};
+function fixture(){
+ const terrain=globalThis.CRITTERS_HOSHINO_TERRAIN.create(blueprint),settlements=globalThis.CRITTERS_HOSHINO_SETTLEMENTS.create(blueprint,terrain),home=blueprint.region.places.find(p=>p.type==='start'),nav=globalThis.CRITTERS_HOSHINO_NAVIGATION.create(blueprint,terrain,settlements,{map:home.id,x:8,y:6});
+ globalThis.CRITTERS_HOSHINO_POPULATION.create(blueprint,nav,terrain);
+ return {nav,terrain,atlas:globalThis.CRITTERS_HOSHINO_ATLAS.create(blueprint,terrain,nav,settlements)};
+}
+test('11.14 atlas projects authored coordinates, preserves fog and discovery across serialization',()=>{
+ const {atlas,nav}=fixture(),s={};atlas.record(s);
+ const home=blueprint.region.places.find(p=>p.type==='start');
+ assert.deepEqual(atlas.bounds(),{w:200,h:200});assert.deepEqual(atlas.point(s),{x:100*(home.x+.5)/200,y:100*(home.y+.5)/200});
+ assert.ok(atlas.seenPlaces(s).some(p=>p.id===home.id));assert.ok(Object.keys(s.hoshinoAtlas.cells).length<40);
+ const p={map:'region',x:24*25+12,y:90*25+12};atlas.record(s,p);
+ assert.ok(atlas.seenRoutes(s).some(r=>r.name==='Route 1'));
+ assert.deepEqual(atlas.seenRoutes(JSON.parse(JSON.stringify(s))),atlas.seenRoutes(s));
+});
+test('11.14 every authored Center requires a visit, respects tutorial and badge gates, and has a safe return-door arrival',()=>{
+ const {atlas,nav}=fixture(),s={},centers=nav.buildingLinks().filter(l=>l.buildingType==='center');assert.equal(centers.length,10);
+ for(const l of centers){
+  assert.equal(atlas.travelTarget(s,l.a.map,cap),null);
+  assert.ok(nav.restore(l.b,cap));assert.ok(atlas.unlockCenter(s));
+  assert.equal(atlas.travelTarget(s,l.a.map,cap),null,'already inside');
+  const origin=blueprint.region.places.find(p=>p.type==='start');assert.ok(nav.restore({map:origin.id,x:8,y:6},cap));
+  const target=atlas.travelTarget(s,l.a.map,cap);assert.ok(target,l.name+' '+l.a.map);assert.equal(target.map,l.b.map);assert.ok(nav.valid(target,cap));
+  assert.equal(atlas.travelTarget(s,l.a.map,{...cap,rivalBattleCompleted:false}),null);
+  const zone=blueprint.region.progressionZones[blueprint.region.places.find(p=>p.id===l.a.map).x+','+blueprint.region.places.find(p=>p.id===l.a.map).y];
+  if(zone)assert.equal(atlas.travelTarget(s,l.a.map,{...cap,badges:zone-1}),null);
+ }
+ assert.equal(Object.keys(s.hoshinoAtlas.centers).length,10);
+ assert.deepEqual(JSON.parse(JSON.stringify(s)).hoshinoAtlas.centers,s.hoshinoAtlas.centers);
+});
+test('11.14 purchased home uses authored interior; legacy Center IDs cannot unlock Hoshino',()=>{
+ const {atlas,nav}=fixture(),id=blueprint.region.places.find(p=>p.name==='Route 57 homestead').id,s={discoveredCenters:{town:true}};
+ assert.equal(atlas.travelTarget(s,id,cap),null);assert.equal(atlas.travelTarget(s,'town',cap),null);
+ s.homestead={owned:true};atlas.record(s);assert.equal(atlas.travelTarget(s,id,{...cap,homesteadOwned:false}),null);
+ const target=atlas.travelTarget(s,id,cap);assert.ok(target);assert.ok(nav.valid(target,cap));
+});
+test('11.14 production Index and save paths use native atlas',()=>{
+ const game=readFileSync(new URL('../game.js',import.meta.url),'utf8'),index=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+ assert.match(game,/if\(hoshinoActive\(\)\)return indexHoshinoRegionMap\(\)/);
+ assert.match(game,/hoshinoRuntime\.atlas\.unlockCenter\(s\)/);
+ assert.match(game,/if\(hoshinoActive\(\)\)return fastTravelHoshino\(id\)/);
+ assert.match(index,/hoshino-atlas\.js\?v=11\.14/);
+});
