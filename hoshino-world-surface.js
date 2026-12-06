@@ -46,6 +46,8 @@ function create(terrain,layout,baked){
  function crossing(from,to,cap={}){
   const a=layout.project(from),b=layout.project(to);
   if(!a||!b||Math.abs(a.x-b.x)+Math.abs(a.y-b.y)!==1||from.map===to.map)return null;
+  const origin=layout.locate(a.x,a.y),destination=layout.locate(b.x,b.y);
+  if(origin?.map!==from.map||destination?.map!==to.map)return null;
   const link=edges.get(edgeKey(a,b));if(!link||!meets(link.requirements,cap))return null;
   const outside=from.map==='region'?from:to.map==='region'?to:null;
   if(!outside||!regionalPassable(outside.x,outside.y,cap))return null;
