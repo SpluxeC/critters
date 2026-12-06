@@ -1277,10 +1277,10 @@ assets/shore-05.png,f56eab7a6bbb7f669c3cbd36638e201ac691acf9,2201,yes,1,inspecte
 assets/shore-06.png,cfa0084b717cbd926b1c48e4ed2c751fd66f3da4,2295,yes,1,inspected,retain shoreline shape; standardize palette and animation,license unverified
 assets/shore-07.png,d9858e2ed8c4e3aade9fb08affaf7370c0c44439,2097,yes,1,inspected,retain shoreline shape; standardize palette and animation,license unverified
 assets/shore-08.png,89b31b27fad71501150c29feaf5ab687764ab0eb,2119,yes,1,inspected,retain shoreline shape; standardize palette and animation,license unverified
-assets/shore-09.png,aae173a8df94b0cc0a7a432168b272118a26312b,2222,yes,1,pending,review pending,license unverified
-assets/shore-10.png,0f14ef959493ea2dd959bca47bd99d52113d774c,2204,yes,1,pending,review pending,license unverified
-assets/shore-11.png,18d27fee629f5af1f51382df8a8ad788532fae90,2262,yes,1,pending,review pending,license unverified
-assets/shore-12.png,9de6e97b9cdff8d6ef9ec3cdfcbfd9ddcbb4c00a,2262,yes,1,pending,review pending,license unverified
+assets/shore-09.png,aae173a8df94b0cc0a7a432168b272118a26312b,2222,yes,1,inspected,retain curved shoreline candidate; verify adjacency and animation,license unverified
+assets/shore-10.png,0f14ef959493ea2dd959bca47bd99d52113d774c,2204,yes,1,inspected,retain curved shoreline candidate; verify adjacency and animation,license unverified
+assets/shore-11.png,18d27fee629f5af1f51382df8a8ad788532fae90,2262,yes,1,inspected,retain curved shoreline candidate; verify adjacency and animation,license unverified
+assets/shore-12.png,9de6e97b9cdff8d6ef9ec3cdfcbfd9ddcbb4c00a,2262,yes,1,inspected,retain curved shoreline candidate; verify adjacency and animation,license unverified
 assets/shrub-white-flowers.png,ec997fad5e5b1896204735d6ceaf5469f724e831,2288,yes,1,pending,review pending,license unverified
 assets/shrub-yellow-flowers.png,7828e1628c394ea81567c94e1e783ed052ed5710,2488,yes,1,pending,review pending,license unverified
 assets/sign-paw.png,eaacdcbf00c34d403c854fcb21d8cbffd64bbee8,9844,yes,1,pending,review pending,license unverified
@@ -1300,14 +1300,14 @@ assets/stone-a.png,1075d369ef618c07a6254bdb44be9ddc545aeec2,2072,yes,1,pending,r
 assets/stone-b.png,42e8608959ac7dcde11ba42171aedfcd698eb19f,2112,yes,1,pending,review pending,license unverified
 assets/stone-blocks.png,5e8f05af5c539c677d484ea95e422595990fbac7,2588,yes,1,pending,review pending,license unverified
 assets/stone-circle.png,982859527428f941648335f2cd42983721c71742,2677,yes,1,pending,review pending,license unverified
-assets/stone-path-full.png,ddb20bcb8a4da4bbd14aef40de55993c4841d514,2445,yes,1,pending,review pending,license unverified
-assets/stone-path-horizontal.png,5a65a873884bc0f01cbce977a404bf1dd482007a,2434,yes,1,pending,review pending,license unverified
-assets/stone-path-junction-01.png,341d31e6e7c1255468b426c956dc182cc8b08136,2474,yes,1,pending,review pending,license unverified
-assets/stone-path-junction-02.png,e8f037f1eee941ae6d463bec7a977c98cd4e0b77,2485,yes,1,pending,review pending,license unverified
-assets/stone-path-turn-01.png,87ff2b9507bdd0edb3883bdba77adbd79da3d0f6,2405,yes,1,pending,review pending,license unverified
-assets/stone-path-turn-02.png,9205e1c0db656ce22117b49e8e194459a4e7cb08,2449,yes,1,pending,review pending,license unverified
-assets/stone-path-turn-03.png,cc3014d5d89a81a663ed845d9a2e675fee134d59,2446,yes,1,pending,review pending,license unverified
-assets/stone-path-turn-04.png,2e19f0850a25c94978421d3a267554eb141e2fd1,2418,yes,1,pending,review pending,license unverified
+assets/stone-path-full.png,ddb20bcb8a4da4bbd14aef40de55993c4841d514,2445,yes,1,inspected,retain unframed stone fill candidate; verify repeated edges,license unverified
+assets/stone-path-horizontal.png,5a65a873884bc0f01cbce977a404bf1dd482007a,2434,yes,1,inspected,retain straight path candidate; harmonize grass and stone joins,license unverified
+assets/stone-path-junction-01.png,341d31e6e7c1255468b426c956dc182cc8b08136,2474,yes,1,inspected,retain junction candidate; verify connectivity and palette,license unverified
+assets/stone-path-junction-02.png,e8f037f1eee941ae6d463bec7a977c98cd4e0b77,2485,yes,1,inspected,retain junction candidate; verify connectivity and palette,license unverified
+assets/stone-path-turn-01.png,87ff2b9507bdd0edb3883bdba77adbd79da3d0f6,2405,yes,1,inspected,retain turn candidate; verify corner continuity,license unverified
+assets/stone-path-turn-02.png,9205e1c0db656ce22117b49e8e194459a4e7cb08,2449,yes,1,inspected,retain turn candidate; verify corner continuity,license unverified
+assets/stone-path-turn-03.png,cc3014d5d89a81a663ed845d9a2e675fee134d59,2446,yes,1,inspected,retain turn candidate; verify corner continuity,license unverified
+assets/stone-path-turn-04.png,2e19f0850a25c94978421d3a267554eb141e2fd1,2418,yes,1,inspected,retain turn candidate; verify corner continuity,license unverified
 assets/stone-stairs-01.png,1f6f7358c592894ae62251486828ef8d79769d77,2480,yes,1,pending,review pending,license unverified
 assets/stone-stairs-02.png,226a039fea7172adcbfb63009a576fb1023a7c7f,2704,yes,1,pending,review pending,license unverified
 assets/stone-stairs-03.png,c6f01926a4e021806afec6ad7b2d5fda715b98ee,2705,yes,1,pending,review pending,license unverified
@@ -1319,9 +1319,9 @@ assets/stool-3.png,8aa6963a96fa742e62553c287a8cc4e5f01153c1,2482,yes,1,pending,r
 assets/stool-4.png,c3d8e091e9790314c446635ae32e07bb1cd4da67,2525,yes,1,pending,review pending,license unverified
 assets/storage-crate.png,07cbbe8f3559883085f6d5b13568270bcdfa7889,12240,yes,1,pending,review pending,license unverified
 assets/street-lantern-tall.png,11b34f7196821af561f629c75e311c156ad4bddb,2536,yes,1,pending,review pending,license unverified
-assets/tall-grass-01.png,79afcfe6650b159d9fe0a882562fc073b5ba6abd,2573,yes,1,pending,review pending,license unverified
-assets/tall-grass-02.png,56598e22d8c983fb08c34a865a4cfee201c704ad,2651,yes,1,pending,review pending,license unverified
-assets/tall-grass-03.png,2354212abe5f07ef0abedc411ee6742dac1f9424,2665,yes,1,pending,review pending,license unverified
+assets/tall-grass-01.png,79afcfe6650b159d9fe0a882562fc073b5ba6abd,2573,yes,1,inspected,retain dense encounter grass candidate; verify patch tiling and traversal animation,license unverified
+assets/tall-grass-02.png,56598e22d8c983fb08c34a865a4cfee201c704ad,2651,yes,1,inspected,retain dense encounter grass candidate; verify patch tiling and traversal animation,license unverified
+assets/tall-grass-03.png,2354212abe5f07ef0abedc411ee6742dac1f9424,2665,yes,1,inspected,retain dense encounter grass candidate; verify patch tiling and traversal animation,license unverified
 assets/tall-grass.png,c36ea6d71f3cbd515b140f413338c07b04a738fd,2620,yes,1,inspected,correct isolated tuft into dense encounter patch,license unverified
 assets/tatami-01.png,7ce80af9dfc2563bf9e9ce018c944a9017b8a87c,1593,yes,1,pending,review pending,license unverified
 assets/tatami-02.png,f03d4724d35f421d9901fe04877b9b9ac7d18d55,1572,yes,1,pending,review pending,license unverified
@@ -1348,7 +1348,7 @@ assets/wall-short-1.png,a81fdb67a821316324d7185c257aca738232e0fe,9168,yes,1,pend
 assets/wall-short-2.png,1497a2f23e8a4fb00c976c2842f782771737c28f,8838,yes,1,pending,review pending,license unverified
 assets/wall-wide.png,68ec3267d01b5735f086ca4e4cccfc968727ca24,12642,yes,1,pending,review pending,license unverified
 assets/water-01.png,51b416891c4502f78122fd1aa3a714b25ea485d4,1681,yes,1,inspected,retain motif; review tiling and animation,license unverified
-assets/water-02.png,c2edf90989c7ced6cc67dcb1d74d20e8e0b709eb,2022,yes,1,pending,review pending,license unverified
+assets/water-02.png,c2edf90989c7ced6cc67dcb1d74d20e8e0b709eb,2022,yes,1,inspected,retain water pattern candidate; verify seamless loop,license unverified
 assets/water-03.png,c9e00d88b004e12912ce6279d9cad329eda0c3fc,2400,yes,1,pending,review pending,license unverified
 assets/water-04.png,7aff03d6d0a5f5f9cfa7e425566d74bb3b5b7fa6,2211,yes,1,pending,review pending,license unverified
 assets/water-05.png,bd927d2ca567b21b4711f73e96ab28fd6b808f43,2199,yes,1,pending,review pending,license unverified
