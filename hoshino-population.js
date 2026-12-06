@@ -6,10 +6,30 @@ const FACE={N:'up',S:'down',E:'right',W:'left'};
 const hash=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0;};
 const full={badges:8,starterReceived:true,rivalBattleCompleted:true,vegetationCutter:true,waterCritter:true,saddle:true};
 function create(blueprint,nav,terrain,legendaryVisible=()=>false){
- const maps=new Map(),objects=new Map();
+ const maps=new Map(),objects=new Map(),placements=new Map();
  // Reevaluate story/capture state for every actor query, including collision.
  const visibleActors=out=>out.filter(n=>!n.legendarySpeciesId||legendaryVisible(n));
  const regionalPoint=(p,dx=0,dy=0)=>({x:p.x*25+12+dx,y:p.y*25+12+dy});
+ const reserved=new Set([...nav.links().map(l=>l.regional),...nav.buildingLinks().map(l=>l.a).filter(p=>p.map==='region')].map(p=>p.x+','+p.y));
+ const used=new Set(reserved);
+ const at=(x,y)=>terrain.passable(terrain.tile(x,y),full);
+ const adjacent=q=>Object.values(DIR).some(([dx,dy])=>at(q.x+dx,q.y+dy)&&!used.has((q.x+dx)+','+(q.y+dy)));
+ function place(p,preferred,actor){
+  const offsets=[...preferred];
+  for(let d=0;d<=24;d++)for(let y=-12;y<=12;y++)for(let x=-12;x<=12;x++)if(Math.abs(x)+Math.abs(y)===d)offsets.push([x,y]);
+  const candidates=offsets.map(([dx,dy])=>regionalPoint(p,dx,dy));
+  const available=q=>!used.has(q.x+','+q.y);
+  let home=candidates.find(q=>available(q)&&at(q.x,q.y)&&adjacent(q));
+  let exception='';
+  // Preserve inaccessible authored markers at an interaction edge, without changing terrain.
+  if(!home){home=candidates.find(q=>available(q)&&adjacent(q));exception='adjacent interaction only; authored terrain blocks standing';}
+  if(!home)throw Error('No in-cell interaction position for '+p.name+' '+p.id);
+  used.add(home.x+','+home.y);
+  placements.set(p.id,{source:{x:p.x,y:p.y},runtime:{...home},actor,exception});
+  return home;
+ }
+ for(const o of blueprint.region.interactive||[])if(o.type!=='door')place(o,[[-4,2],[-4,0],[4,0],[0,4],[0,-4]],false);
+ for(const n of blueprint.region.npcs||[])place(n,[[4,0],[-4,0],[0,4],[0,-4],[5,3],[-5,-3],[3,-5],[-3,5]],true);
  function list(map){
   if(maps.has(map))return visibleActors(maps.get(map));
   const raw=map==='region'?blueprint.region.npcs:nav.mapDetail(map)?.npcs;
@@ -18,12 +38,7 @@ function create(blueprint,nav,terrain,legendaryVisible=()=>false){
    // Only runtime-bound legendary markers may become visible actors.
    if(n.type.startsWith('legendary')&&!n.legendarySpeciesId)continue;
    let home={x:n.x,y:n.y};
-   if(map==='region'){
-    const offset=[[4,0],[-4,0],[0,4],[0,-4],[5,3],[-5,-3],[3,-5],[-3,5]];
-    const blocked=nav.position();
-    const choices=offset.map(([dx,dy])=>regionalPoint(n,dx,dy));
-    home=choices.find(q=>terrain.passable(terrain.tile(q.x,q.y),full)&&!out.some(a=>a.x===q.x&&a.y===q.y)&&!(blocked.map===map&&blocked.x===q.x&&blocked.y===q.y))||regionalPoint(n,4,0);
-   }
+   if(map==='region')home={...placements.get(n.id).runtime};
    const h=hash(n.id),patrol=(n.patrol||[]).map(p=>map==='region'?regionalPoint(p,home.x-(n.x*25+12),home.y-(n.y*25+12)):{x:p.x,y:p.y});
    const kind=n.type==='healer'?'center':n.type==='shopkeeper'?'shop':n.type==='trainer'?'routetrainer':n.type;
    out.push({...n,...home,home,patrol,kind,face:FACE[n.facing]||'down',sprite:h%4,seed:h,nextAt:0,patrolIndex:0});
@@ -33,7 +48,7 @@ function create(blueprint,nav,terrain,legendaryVisible=()=>false){
  function props(map){
   if(objects.has(map))return objects.get(map);
   const raw=map==='region'?blueprint.region.interactive:nav.mapDetail(map)?.interactive;
-  const result=(raw||[]).filter(o=>o.type!=='door').map(o=>map==='region'?{...o,...regionalPoint(o,-4,2)}:{...o});
+  const result=(raw||[]).filter(o=>o.type!=='door').map(o=>map==='region'?{...o,...placements.get(o.id).runtime}:{...o});
   objects.set(map,result);return result;
  }
  nav.setActorProvider(list);
@@ -50,7 +65,7 @@ function create(blueprint,nav,terrain,legendaryVisible=()=>false){
   const p=nav.position();
   for(const a of list(p.map)){
    if(a.walking&&now-a.walkStart>180)a.walking=false;
-   if(a.id===skip||a.routine==='stationary'||!a.patrol.length||Math.abs(a.x-p.x)+Math.abs(a.y-p.y)>48)continue;
+   if(a.id===skip||placements.get(a.id)?.exception||a.routine==='stationary'||!a.patrol.length||Math.abs(a.x-p.x)+Math.abs(a.y-p.y)>48)continue;
    if(!a.nextAt){a.nextAt=now+300+a.seed%1700;continue;}
    if(now<a.nextAt)continue;
    const points=[...a.patrol,a.home],target=points[a.patrolIndex%points.length];
@@ -67,7 +82,7 @@ function create(blueprint,nav,terrain,legendaryVisible=()=>false){
   for(let i=1;i<distance;i++)if(!nav.valid({map:p.map,x:a.x+i*v[0],y:a.y+i*v[1]},cap,a.id))return false;
   return true;
  }
- return {actors:()=>list(nav.position().map),props:()=>props(nav.position().map),tick,walk,sight};
+ return {actors:()=>list(nav.position().map),props:()=>props(nav.position().map),placements:()=>[...placements].map(([id,p])=>({id,...p,source:{...p.source},runtime:{...p.runtime}})),tick,walk,sight};
 }
 root.CRITTERS_HOSHINO_POPULATION={create,hash};
 })(typeof window==='undefined'?globalThis:window);

@@ -5441,8 +5441,8 @@ function configureHoshinoStory(blueprint){
  const maps=Object.values(blueprint.details).flatMap(m=>[m,...(m.places||[]).filter(p=>p.interior).map(p=>p.interior)]);
  for(const m of maps){
   for(const n of m.npcs||[]){
-   if(ECLIPSE_OPERATIONS.some(q=>q.id===n.quest)||ECLIPSE_HQ_OPPONENTS.some(q=>q.id===n.quest))n.id=n.quest;
-   const match=/Preserve runtime (paragon-[1-4])\b/.exec(n.notes||'');if(match)n.id=match[1];
+   if(ECLIPSE_OPERATIONS.some(q=>q.id===n.quest)||ECLIPSE_HQ_OPPONENTS.some(q=>q.id===n.quest)){n.sourceId=n.id;n.id=n.quest;}
+   const match=/Preserve runtime (paragon-[1-4])\b/.exec(n.notes||'');if(match){n.sourceId=n.id;n.id=match[1];}
   }
   for(const o of [...(m.interactive||[])]){
    const ruins=o.name==='Ruins mechanism',archive=o.name==='Archive mechanism';
@@ -5476,6 +5476,8 @@ function hoshinoStoryNpc(n){
  if(n.name==='Champion rival'){championDialogue();return true;}
  if(q==='postgame-rival'){if(postgameRivalAvailable(s))postgameRivalDialogue();else say([n.dialogue]);return true;}
  if(n.name==='Researcher'){researcherStoryDialogue();return true;}
+ if(n.name==='Family member'&&hoshinoRuntime.nav.mapKind()==='start'&&s.badges>=4){talkMomProperty();return true;}
+ if(n.quest==='Existing homestead purchase and fast travel system.'){talkPropertyAgent();return true;}
  if(q==='Introductory rival battle'){
   if(!s.starter)say(['Choose your starter at the research laboratory first.']);
   else if(!s.hoshinoRivalCompleted)say(['Rival: Ready for our first friendly battle?'],()=>startTrainer('tutorial'));
@@ -5509,19 +5511,45 @@ function hoshinoStoryObject(o){
  if(o.name==='Founders Tablet'||o.name==='Keepers Tablet'){regionalHistoryDialogue(o.name==='Founders Tablet'?'history-ruins-tablet':'history-archive-tablet');return true;}
  if(o.name==='Resonance device terminal'){eclipseShutdownDialogue();return true;}
  if(o.name==='Western shore survey marker'){if(markStory('rp8-western-shore-report'))notifyWorld('Shoreline survey recorded. Return to Inaho Village.');else notifyWorld('The shoreline survey is already recorded.');return true;}
- if(o.name==='Storage terminal'){manageParty();return true;}
+ if(o.name==='Storage terminal'){if(atHomesteadHome())homesteadStorage();return true;}
+ if(o.name==='Home customization'){if(atHomesteadHome())homesteadTerminal();return true;}
+ if(o.name==='Service counter'){
+  const kind=hoshinoRuntime.nav.mapKind();
+  if(kind==='center'){openHoshinoCenter();return true;}
+  if(kind==='shop'){shop();return true;}
+ }
  if(o.name==='Critter storage access'){open('Home Storage','<p>Stored Critters: '+s.storage.length+'</p>'+s.storage.map(p=>'<div class="centerPartyRow">'+escapeHtml(p.name||p.type)+' · Lv '+p.level+'</div>').join('')+'<p>Visit a Critter Center to change your active party.</p>');return true;}
- if(['hidden','container'].includes(o.type)&&o.item&&Number.isInteger(o.quantity)&&o.quantity>0&&!o.repeatable){
+ if(['hidden','container','resource'].includes(o.type)&&o.item&&Number.isInteger(o.quantity)&&o.quantity>0&&!o.repeatable){
   s.discoveries=s.discoveries||{};if(s.discoveries[o.id])notifyWorld('You already collected this cache.');else{s.discoveries[o.id]=true;if(o.name==='Starting home container')s.discoveries['starting-home-bloom-berry-chest']=true;s.inventory[o.item]=(s.inventory[o.item]||0)+o.quantity;save();notifyWorld('Found '+o.quantity+' '+o.item+'.');}return true;
  }
  return false;
+}
+// Runtime modifications are indexed by map and stable authored ID.
+function configureHoshinoRuntime(source){
+ const blueprint=JSON.parse(JSON.stringify(source));
+ configureHoshinoGyms(blueprint);configureHoshinoStory(blueprint);
+ const maps=b=>new Map([['region',b.region],...Object.entries(b.details).flatMap(([id,m])=>[[id,m],...(m.places||[]).filter(p=>p.interior).map(p=>['interior:'+p.id,p.interior])])]);
+ const before=maps(source),after=maps(blueprint),overlay={};
+ for(const [id,m] of after){
+  const original=before.get(id),changes={};
+  for(const group of ['npcs','interactive','gates']){
+   const byId=new Map((original[group]||[]).map(o=>[o.id,o]));
+   for(const o of m[group]||[]){
+    const sourceId=o.sourceId||o.id,old=byId.get(sourceId);
+    if(!old||JSON.stringify(old)!==JSON.stringify(o))changes[group+':'+sourceId]={group,sourceId:old?sourceId:null,record:{...o}};
+   }
+  }
+  if(m.hoshinoGym)changes.gym={...m.hoshinoGym};
+  if(Object.keys(changes).length)overlay[id]=changes;
+ }
+ return {blueprint,overlay};
 }
 async function loadHoshino(){
  if(!hoshinoLoading)hoshinoLoading=(async()=>{
   const response=await fetch('data/hoshino-world-design-09.critters.json');
   if(!response.ok)throw Error('Hoshino map unavailable');
-  const blueprint=await response.json();configureHoshinoGyms(blueprint);configureHoshinoStory(blueprint);const terrain=window.CRITTERS_HOSHINO_TERRAIN.create(blueprint),settlements=window.CRITTERS_HOSHINO_SETTLEMENTS.create(blueprint,terrain);
-  return {blueprint,terrain,settlements};
+  const {blueprint,overlay}=configureHoshinoRuntime(await response.json());const terrain=window.CRITTERS_HOSHINO_TERRAIN.create(blueprint),settlements=window.CRITTERS_HOSHINO_SETTLEMENTS.create(blueprint,terrain);
+  return {blueprint,terrain,settlements,overlay};
  })().catch(e=>{hoshinoLoading=null;throw e});
  return hoshinoLoading;
 }
@@ -5617,7 +5645,7 @@ function configureHoshinoGyms(blueprint){
   for(const n of m.npcs.filter(n=>['gymtrainer','leader'].includes(n.type))){
    const id=/Runtime (?:leader )?ID ([\w-]+)\./.exec(n.notes||'')?.[1];
    if(!id||!(id===g.leaderId||g.trainerIds.includes(id))||actors.has(id))throw Error('Invalid Gym actor '+n.name);
-   n.id=id;actors.set(id,n);
+   n.sourceId=n.id;n.id=id;actors.set(id,n);
   }
   if(![...g.trainerIds,g.leaderId].every(id=>actors.has(id)))throw Error('Missing Gym roster '+place.name);
   const leader=actors.get(g.leaderId),seal=m.interactive.find(o=>o.type==='switch'&&/challenge mechanism/i.test(o.name));
@@ -5735,7 +5763,7 @@ function hoshinoEncounterZone(){
  if(regional&&t.overlay||['road','path','bridge','door','wall','cavewall','counter','floor','wood','plaza'].includes(kind))return null;
  const aquatic=kind==='water';
  if(aquatic!==(rule==='water')||aquatic&&!canSwim())return null;
- if(!regional&&(detail.interactive||[]).some(o=>o.x===p.x&&o.y===p.y))return null;
+ if(hoshinoRuntime.population.props().some(o=>o.x===p.x&&o.y===p.y))return null;
  const config=regional?t.encounterConfig:detail?.encounterConfig?.[key];
  return resolveHoshinoHabitat(config,speciesRegistry,aquatic);
 }
@@ -5801,6 +5829,7 @@ function hoshinoInteraction(){
  if(current)return {id:current.id,step:false};
  return null;
 }
+function openHoshinoCenter(){const {nav,atlas}=hoshinoRuntime;s.hoshinoLastCenter=nav.position();atlas.unlockCenter(s);return center();}
 function hoshinoInteract(){
  if(hoshinoRuntime.approach)return;
  const nav=hoshinoRuntime.nav,cap=hoshinoCapabilities(),target=hoshinoInteraction();
@@ -5809,7 +5838,7 @@ function hoshinoInteract(){
   const n=target.npc;if(n.requirement&&!hoshinoRuntime.terrain.meets(n.requirement,cap))return notifyWorld('This interaction is not available yet.');
   if(hoshinoStoryNpc(n))return;
   if(['gymtrainer','leader'].includes(n.type)||n.type==='trainer'&&!n.quest)return hoshinoTrainerDialogue(n);
-  if(n.type==='healer'){s.hoshinoLastCenter=nav.position();hoshinoRuntime.atlas.unlockCenter(s);return center();}
+  if(n.type==='healer')return openHoshinoCenter();
   if(n.type==='shopkeeper')return shop();
   if(n.name==='Researcher'&&nav.mapName()==='Research laboratory')return researcherStoryDialogue();
   return say([n.dialogue||n.name]);
@@ -5904,6 +5933,8 @@ function drawHoshino(){
   if(o.type==='sign'){box(x+14,y+8,4,23,'#715a42');box(x+4,y+3,24,13,'#d4bc88');}
   else if(o.type==='container'){if(!drawUploadedFit('wooden-chest-closed',x,y,S,S))box(x+4,y+12,S-8,S-13,'#a27d45');}
   else if(o.type==='switch'){box(x+7,y+12,S-14,S-14,'#627f78');box(x+12,y+15,S-24,5,'#f1ca65');}
+  else if(o.type==='resource'){if(o.item&&!s.discoveries?.[o.id])drawUploadedFit('outdoor-flowers-grass-1-045',x,y,S,S);}
+  else if(o.type==='other'){box(x+7,y+9,S-14,S-12,'#6d7475');box(x+10,y+12,S-20,6,'#d4c6a1');}
   else if(o.type==='beacon'){box(x+4,y+4,S-8,S-8,'#668a9a');box(x+9,y+9,S-18,S-18,s.gymProgress?.snowBeacons?.[o.gymAction]?'#c6f5ff':'#456879');}
  }
  const actors=hoshinoRuntime.population.actors().filter(n=>visible(n.x*S-ox,n.y*S-oy,S,S)).sort((a,b)=>a.y-b.y);
@@ -8657,7 +8688,8 @@ function breedingCompatible(a,b){
  const sp=speciesRegistry.get(a.speciesId),base=breedingBase(sp);
  return !!sp&&!!base&&!breedingLegendary(sp)&&!breedingLegendary(base);
 }
-function farmAccess(){return s?.area==='homesteadHome'&&!!s.homestead?.owned&&farmCapacity().pairs>0}
+function atHomesteadHome(){return typeof hoshinoActive==='function'&&hoshinoActive()?hoshinoRuntime.nav.mapName()==='Personal Home'&&!!s.homestead?.owned:s?.area==='homesteadHome';}
+function farmAccess(){return atHomesteadHome()&&!!s.homestead?.owned&&farmCapacity().pairs>0}
 function validPasture(i){return Number.isInteger(i)&&i>=0&&i<farmCapacity().pairs}
 function assignFarmPair(i,maleIndex,femaleIndex){
  if(!farmAccess()||!validPasture(i)||!Number.isInteger(maleIndex)||!Number.isInteger(femaleIndex)||maleIndex===femaleIndex)return false;
@@ -8761,10 +8793,10 @@ function hatchEggUI(from,i){
  $('eggHatchConfirm').onclick=()=>{const p=hatchEgg(from,i);if(!p)return;open('Egg Hatched','<div class="eggHatchArt eggReveal">'+(critterSpriteTag(p,'eggHatchSprite')||symbols[p.type]||'✦')+'</div><h3>'+escapeHtml(p.name)+' · Level 1</h3><p>'+(from==='farm'?'Sent to home storage.':'Joined your party.')+'</p><button class="btn primary" id="eggDone">Continue</button>');$('eggDone').onclick=()=>{close();indexNotice(p.name+' hatched!')}};
 }
 function recordWalkingStep(){s.steps=(s.steps||0)+1;advanceFarmBreeding();advanceEggIncubation();if(s.steps%4===0&&applyWalkingPoison(s.party))save();else if(s.steps%10===0)save()}
-function canUpgradeFarm(next){return s?.area==='homesteadHome'&&!!s.homestead?.owned&&Number.isInteger(next)&&next===farmStage()+1&&next>=2&&next<=4&&s.money>=FARM_STAGES[next].price}
+function canUpgradeFarm(next){return atHomesteadHome()&&!!s.homestead?.owned&&Number.isInteger(next)&&next===farmStage()+1&&next>=2&&next<=4&&s.money>=FARM_STAGES[next].price}
 function purchaseFarmUpgrade(next){
  if(!canUpgradeFarm(next))return false;
- s.money-=FARM_STAGES[next].price;s.homestead.stage=next;farmSlots();outdoorChunks.delete('homestead');build();save();return true;
+ s.money-=FARM_STAGES[next].price;s.homestead.stage=next;farmSlots();if(!hoshinoActive()){outdoorChunks.delete('homestead');build();}save();return true;
 }
 function homesteadConstructionStage(){return Math.max(0,Math.min(4,Math.floor(Number(s?.badges)||0)))}
 function homesteadGeometryKey(){return homesteadConstructionStage()+':'+farmStage()}
@@ -8785,7 +8817,7 @@ function canBuyHomestead(){return homesteadConstructionStage()===4&&s.homestead?
 function purchaseHomestead(){
  if(!canBuyHomestead())return false;
  s.money-=HOMESTEAD_PRICE;s.homestead.owned=true;s.homestead.stage=1;
- s.discoveredAreas.homestead=true;outdoorChunks.delete('homestead');build();save();
+ s.discoveredAreas.homestead=true;if(!hoshinoActive()){outdoorChunks.delete('homestead');build();}save();
  return true;
 }
 function talkPropertyAgent(){
@@ -8813,7 +8845,7 @@ function activeCosmetic(slot){
  return item&&item.slot===slot&&item.stage<=farmStage()&&c.owned?.includes(item.id)?item:null;
 }
 function cosmeticColor(slot,fallback){return activeCosmetic(slot)?.color||fallback}
-function canDecorate(){return s?.area==='homesteadHome'&&!!s.homestead?.owned}
+function canDecorate(){return atHomesteadHome()&&!!s.homestead?.owned}
 function applyCosmetic(id){
  if(!canDecorate())return false;
  const item=cosmeticItem(id),c=cosmeticState();
@@ -8848,7 +8880,7 @@ function homeDecorations(group='Interior'){
  });
 }
 function homesteadTerminal(){
- if(!s.homestead?.owned||s.area!=='homesteadHome')return;
+ if(!s.homestead?.owned||!atHomesteadHome())return;
  const current=farmStage(),cap=farmCapacity(),next=FARM_STAGES[current+1];farmSlots();
  const rows=FARM_STAGES.slice(1).map((p,i)=>'<div class="centerPartyRow"><b>'+p.name+'</b> · '+p.pairs+' pairs / '+p.incubators+' incubators · '+(i+1<=current?'Owned':p.price.toLocaleString()+' money')+'</div>').join('');
  open('Home Terminal','<h3>'+cap.name+'</h3><p>Money: '+s.money.toLocaleString()+'</p>'+rows+'<div class="options">'+(next?'<button class="btn primary" id="estateExpand">Upgrade to '+next.name+'</button>':'<p>All expansions purchased.</p>')+(cap.pairs?'<button class="btn" id="estatePairs">Breeding Pairs</button><button class="btn" id="estateIncubators">Incubators</button>':'')+'<button class="btn" id="estateDecor">Customize Property</button><button class="btn" id="estateStorage">Home Storage</button><button class="btn" id="estateClose">Close</button></div>');
@@ -8858,7 +8890,7 @@ function homesteadTerminal(){
  $('estateDecor').onclick=()=>homeDecorations();$('estateStorage').onclick=homesteadStorage;$('estateClose').onclick=close;
 }
 function confirmFarmUpgrade(next){
- if(!s.homestead?.owned||s.area!=='homesteadHome'||next!==farmStage()+1||!FARM_STAGES[next])return;
+ if(!s.homestead?.owned||!atHomesteadHome()||next!==farmStage()+1||!FARM_STAGES[next])return;
  const p=FARM_STAGES[next];
  open('Confirm Expansion','<h3>'+p.name+'</h3><p>Cost: '+p.price.toLocaleString()+' money</p><p>Available: '+s.money.toLocaleString()+'</p><p>'+p.pairs+' pairs · '+p.incubators+' incubators</p><button class="btn primary" id="estateConfirm" '+(canUpgradeFarm(next)?'':'disabled')+'>Purchase Expansion</button> <button class="btn" id="estateBack">Back</button>');
  $('estateBack').onclick=homesteadTerminal;$('estateConfirm').onclick=()=>{if(!purchaseFarmUpgrade(next))return;close();indexNotice(p.name+' expansion complete!')};

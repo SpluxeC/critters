@@ -22,8 +22,9 @@ function create(blueprint,terrain,settlements,initial){
  for(const [map,detail] of Object.entries(blueprint.details)){
   const place=blueprint.region.places.find(p=>p.id===map);
   mapNames.set(map,place?.name||map);mapKinds.set(map,place?.type||detail.kind);
-  const buildings=(detail.places||[]).filter(p=>p.interior||p.type==='gym'||p.name==='Player home');
-  footprints.set(map,buildings);
+  const all=detail.places||[];
+  const buildings=all.filter(p=>p.interior||p.type==='gym'||p.name==='Player home');
+  footprints.set(map,all);
   for(const b of buildings){
    let candidates=doors(detail).filter(d=>!occupied.has(d.id)&&d.x>=b.x&&d.x<b.x+b.w&&d.y>=b.y&&d.y<=b.y+b.h);
    const exact=candidates.filter(d=>d.destination.toLowerCase().startsWith(b.name.toLowerCase()));
@@ -35,7 +36,7 @@ function create(blueprint,terrain,settlements,initial){
    const exit=doors(maps[target])[0];
    if(!exit)throw Error('Missing return doorway '+b.name);
    occupied.add(entrance.id);occupied.add(exit.id);
-   buildingLinks.push({id:entrance.id,exitId:exit.id,kind:'building',name:b.name,buildingType:b.type,a:{map,...point(entrance)},b:{map:target,...point(exit)},requirement:entrance.requirement||''});
+   buildingLinks.push({id:entrance.id,exitId:exit.id,kind:'building',name:b.name,buildingType:b.type,a:{map,...point(entrance)},b:{map:target,...point(exit)},requirement:b.name==='Personal Home'?'Badge 4 + homestead owned':entrance.requirement||''});
   }
  }
  // Authored special facilities with independent regional entrances.
@@ -57,7 +58,7 @@ function create(blueprint,terrain,settlements,initial){
   const t=m.terrain[y*m.w+x],k=x+','+y;
   if(['wall','cavewall','forest','rock','counter'].includes(t)||['boundary','land','water'].includes(m.restrictions[k])||m.elevation[k]?.kind==='cliff')return false;
   if(t==='water'&&!(cap.waterCritter&&cap.saddle))return false;
-  if(!endpoints(id).some(p=>p.x===x&&p.y===y)&&(footprints.get(id)||[]).some(b=>x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h))return false;
+  if(!endpoints(id).some(p=>p.x===x&&p.y===y)&&(footprints.get(id)||[]).some(b=>!['gate','landmark'].includes(b.type)&&x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h))return false;
   if((m.interactive||[]).some(o=>o.type==='furniture'&&o.x===x&&o.y===y))return false;
   if(occupiedByActor(id,x,y,ignore))return false;
   return !m.gates.some(g=>g.x===x&&g.y===y&&!terrain.meets(g.requirement,cap));
@@ -93,10 +94,11 @@ function create(blueprint,terrain,settlements,initial){
  function restore(candidate,cap={}){
   if(!candidate||!valid(candidate,cap))return false;
   if(candidate.map!=='region'&&!endpoints(candidate.map).length)return false;
+  if(mapNames.get(candidate.map)==='Personal Home'&&!cap.homesteadOwned)return false;
   pos={map:candidate.map,x:candidate.x,y:candidate.y};return true;
  }
  function tile(x,y){return pos.map==='region'?terrain.tile(x,y):localTile(pos.map,x,y);}
- return {position:()=>({...pos}),restore,step,localElevationStep,options,transition,tile,valid,links:()=>JSON.parse(JSON.stringify(links)),endpoints:()=>endpoints(pos.map),detail:()=>localMap(pos.map)||null,mapName:()=>pos.map==='region'?'Hoshino Region':mapNames.get(pos.map)||'Hoshino',mapKind:()=>mapKinds.get(pos.map)||'region',buildingLinks:()=>JSON.parse(JSON.stringify(buildingLinks)),setActorProvider:fn=>{actorProvider=fn},actorStep,mapDetail:id=>localMap(id)||null};
+ return {position:()=>({...pos}),restore,step,localElevationStep,options,transition,tile,valid,links:()=>JSON.parse(JSON.stringify(links)),endpoints:()=>endpoints(pos.map),detail:()=>localMap(pos.map)||null,mapName:()=>pos.map==='region'?'Hoshino Region':mapNames.get(pos.map)||'Hoshino',mapKind:()=>mapKinds.get(pos.map)||'region',buildingLinks:()=>JSON.parse(JSON.stringify(buildingLinks)),setActorProvider:fn=>{actorProvider=fn},actorStep,mapDetail:id=>localMap(id)||null,footprints:id=>(footprints.get(id)||[]).map(({id,type,name,x,y,w,h})=>({id,type,name,x,y,w,h,solid:!['gate','landmark'].includes(type)}))};
 }
 root.CRITTERS_HOSHINO_NAVIGATION={create};
 })(typeof window==='undefined'?globalThis:window);
