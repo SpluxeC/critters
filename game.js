@@ -2533,7 +2533,7 @@ function backUpStatSaveBeforeMigration(storage=localStorage){
 }
 let saveWarningShown=false;
 function save(){if(!s||!speciesDataReady||!moveDataReady)return false;try{normalizeStoryState(s);s.version=4;s.statSchema=STAT_FORMULA_VERSION;if(playtestSession)return true;localStorage.setItem('critters-v1',JSON.stringify(s));$('continue').hidden=false;saveWarningShown=false;return true}catch(err){console.warn('Save unavailable',err);if(!saveWarningShown&&screen==='game'){saveWarningShown=true;notifyWorld('Save unavailable. Check browser storage before leaving the game.')}return false}}
-function show(page){if(page==='title'&&playtestSession){finishPlaytest();return}finishWatchGesture(false);watchLastStep=-Infinity;watchLayoutKey='';setWatchHUDMoving(false);cancelTrainerApproach();clearWorldNarrator();releaseMovement();if(page==='title'){outdoorChunks.clear();pastureActors.clear();}document.querySelectorAll('.screen').forEach(p=>p.classList.toggle('show',p.id===page));screen=page;if(page==='game'){resetOutdoorCamera();snapVisual();resizeGameCanvas();syncMovementToggle()}}
+function show(page){if(page==='title')document.getElementById('hoshinoLegacyReturn')?.remove();if(page==='title'&&playtestSession){finishPlaytest();return}finishWatchGesture(false);watchLastStep=-Infinity;watchLayoutKey='';setWatchHUDMoving(false);cancelTrainerApproach();clearWorldNarrator();releaseMovement();if(page==='title'){outdoorChunks.clear();pastureActors.clear();}document.querySelectorAll('.screen').forEach(p=>p.classList.toggle('show',p.id===page));screen=page;if(page==='game'){resetOutdoorCamera();snapVisual();resizeGameCanvas();syncMovementToggle()}}
 
 // Editable Critter moves and species: authored in data/moves.json and data/critters.json.
 // Missing/retired IDs fall back to safe basic moves instead of breaking old saves.
@@ -5383,7 +5383,7 @@ function bindWatchHUD(){
 }
 
 let lastWatchHUDKey='';
-function watchLocationLabel(){return TOWN_ROOMS[s.area]?.name||SECRET_AREAS[s.area]?.name||(s.area==='homestead'&&s.homestead?.owned?'Personal Home':REGION_MAP_PLACES.find(p=>p.id===s.area)?.name)
+function watchLocationLabel(){if(hoshinoActive()){const id=hoshinoRuntime.nav.position().map;return id==='region'?'Hoshino Region':hoshinoRuntime.blueprint.region.places.find(p=>p.id===id)?.name||'Hoshino Cave';}return TOWN_ROOMS[s.area]?.name||SECRET_AREAS[s.area]?.name||(s.area==='homestead'&&s.homestead?.owned?'Personal Home':REGION_MAP_PLACES.find(p=>p.id===s.area)?.name)
   ||REGION_MAP_INTERIORS.find(p=>p.id===s.area)?.name||'The Valley'}
 function drawAtmosphereHUD(){
  const button=$('index2');if(!button||!s||!button.classList.contains('indexWatch'))return;
@@ -5407,8 +5407,81 @@ function resizeGameCanvas(){
  const height=Math.max(1,Math.round(C.clientHeight||C.getBoundingClientRect().height));
  if(C.width!==width||C.height!==height){C.width=width;C.height=height;ctx.imageSmoothingEnabled=false}canvasSizeDirty=false;syncWatchHUDPosition(true);
 }
+
+/* Hoshino production navigation bridge. Legacy rooms retain their own coordinates
+   until authored building and story integrations are available. */
+let hoshinoRuntime=null,hoshinoOwner=null,hoshinoLoading=null;
+const hoshinoActive=()=>!!(s&&hoshinoOwner===s&&hoshinoRuntime&&s.hoshinoPosition);
+const hoshinoCapabilities=()=>({badges:Number(s.badges)||0,starterReceived:!!s.starter,rivalBattleCompleted:!!s.defeated?.rival,vegetationCutter:!!s.cut,waterCritter:!!waterMount(),saddle:ownsSaddle()});
+async function loadHoshino(){
+ if(!hoshinoLoading)hoshinoLoading=(async()=>{
+  const response=await fetch('data/hoshino-world-design-09.critters.json');
+  if(!response.ok)throw Error('Hoshino map unavailable');
+  const blueprint=await response.json(),terrain=window.CRITTERS_HOSHINO_TERRAIN.create(blueprint),settlements=window.CRITTERS_HOSHINO_SETTLEMENTS.create(blueprint,terrain);
+  return {blueprint,terrain,settlements};
+ })().catch(e=>{hoshinoLoading=null;throw e});
+ return hoshinoLoading;
+}
+async function enterHoshino(restore=false){
+ const owner=s;if(worldTransitionBusy)return false;worldTransitionBusy=true;releaseMovement();
+ try{
+  const data=await loadHoshino();if(s!==owner)return false;
+  const cap=hoshinoCapabilities(),portal=data.settlements.portals()[0];
+  const initial={map:portal.placeId,...portal.local};
+  const nav=window.CRITTERS_HOSHINO_NAVIGATION.create(data.blueprint,data.terrain,data.settlements,initial);
+  if(!nav.valid(initial,cap))throw Error('Invalid Hoshino arrival');
+  if(restore&&!nav.restore(s.hoshinoPosition,cap)){notifyWorld('Saved Hoshino location is unavailable. Returning to the starting settlement.');}
+  hoshinoRuntime={...data,nav,initial};hoshinoOwner=s;s.hoshinoPosition=nav.position();
+  worldInteractionHits=[];const exit=document.createElement('button');exit.id='hoshinoLegacyReturn';exit.textContent='Return to original town';exit.style.cssText='position:fixed;bottom:12px;left:12px;z-index:30;padding:8px;background:#294b40;color:white;border:1px solid white;border-radius:8px';exit.onclick=()=>{if(hoshinoActive()&&!modal&&!battle&&!narratorBlocking())leaveHoshino()};document.getElementById(exit.id)?.remove();document.body.append(exit);save();return true;
+ }catch(e){console.error('Hoshino navigation initialization failed',e);notifyWorld('The Hoshino map could not load. Your original adventure is safe.');return false}
+ finally{worldTransitionBusy=false;}
+}
+window.addEventListener('keydown',e=>{if(e.code==='Escape'&&hoshinoActive()&&!modal&&!battle)leaveHoshino();});
+function leaveHoshino(){
+ if(!hoshinoActive())return;delete s.hoshinoPosition;document.getElementById('hoshinoLegacyReturn')?.remove();hoshinoOwner=null;hoshinoRuntime=null;worldInteractionHits=[];snapVisual();save();
+}
+function hoshinoMove(d){
+ const v=dirs[d];if(!v)return;s.face=d;
+ const nav=hoshinoRuntime.nav;if(!nav.step(v[0],v[1],hoshinoCapabilities()))return;
+ s.hoshinoPosition=nav.position();watchLastStep=performance.now();recordWalkingStep();save();
+}
+function hoshinoInteraction(){
+ const nav=hoshinoRuntime.nav,p=nav.position(),v=dirs[s.face]||[0,0],links=nav.links();
+ const current=nav.options()[0];
+ if(current)return {id:current.id,step:false};
+ const adjacent=links.find(l=>{const q=p.map==='region'?l.regional:l.local;return (p.map==='region'||l.detailId===p.map)&&q.x===p.x+v[0]&&q.y===p.y+v[1]});
+ if(adjacent)return {id:adjacent.id,step:true};
+ return null;
+}
+function hoshinoInteract(){
+ const nav=hoshinoRuntime.nav,cap=hoshinoCapabilities(),target=hoshinoInteraction();
+ if(!target)return;
+ if(target.step){const v=dirs[s.face];if(!nav.step(v[0],v[1],cap))return notifyWorld('This entrance is not accessible yet.');}
+ if(!nav.transition(target.id,cap)){s.hoshinoPosition=nav.position();save();return notifyWorld('This entrance is not accessible yet.');}
+ s.hoshinoPosition=nav.position();worldInteractionHits=[];save();
+}
+function drawHoshino(){
+ const {nav,blueprint}=hoshinoRuntime,p=nav.position();
+ const zoom=Math.max(.85,Math.min(2.25,Math.min(C.width/600,C.height/440))),vw=C.width/zoom,vh=C.height/zoom;
+ const ox=p.x*S+S/2-vw/2,oy=p.y*S+S/2-vh/2;
+ const colors={grass:'#78a568',forest:'#375d43',water:'#438db5',beach:'#d7c18c',mountain:'#827d75',rock:'#777b75',volcanic:'#79564a',desert:'#c8a76e',snow:'#e1eaf0',rice:'#8ba76a',swamp:'#617c69',path:'#bdab83',bridge:'#a88b61',wall:'#555b59',cavewall:'#474b50',floor:'#89857a',stone:'#96978c',wood:'#ae875f'};
+ ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#263d3c';ctx.fillRect(0,0,C.width,C.height);ctx.setTransform(zoom,0,0,zoom,0,0);
+ for(let y=Math.floor(oy/S);y<Math.ceil((oy+vh)/S);y++)for(let x=Math.floor(ox/S);x<Math.ceil((ox+vw)/S);x++){
+  const t=nav.tile(x,y);if(!t)continue;const kind=typeof t==='string'?t:t.overlay||t.terrain;
+  ctx.fillStyle=colors[kind]||'#87977b';ctx.fillRect(x*S-ox,y*S-oy,S+0.5,S+0.5);
+ }
+ for(const l of nav.links()){
+  if(p.map!=='region'&&l.detailId!==p.map)continue;const q=p.map==='region'?l.regional:l.local;
+  const x=q.x*S-ox,y=q.y*S-oy;if(x<-S||y<-S||x>vw||y>vh)continue;
+  ctx.fillStyle='#e5c56e';ctx.fillRect(x+7,y+7,S-14,S-14);
+ }
+ sprite(s.gender,p.x*S+16-ox,p.y*S+32-oy,s.face,Math.floor((s.steps||0)%4),1.25);
+ worldInteractionHits=[];drawAtmosphereHUD();
+}
+
 function draw(){
  if(screen!=='game'||!s)return;
+ if(hoshinoActive()){if(canvasSizeDirty)resizeGameCanvas();tickAtmosphere();updateInteractVisibility();return drawHoshino();}
  if(canvasSizeDirty)resizeGameCanvas();
  tickAtmosphere();
  updateVisual();
@@ -7589,6 +7662,7 @@ function tryOutdoorExit(d,x,y){
  if(s.area==='route2'&&dest==='forest'&&!s.cut){
   notifyWorld(['The western bamboo path is tangled in vines. Come back after the first badge.']);return true;
  }
+ if(s.area==='village'&&s.defeated?.rival&&window.CRITTERS_HOSHINO_NAVIGATION){enterHoshino();return true;}
  const destinationSize=outdoorSize(dest);
  const targetX=d==='right'?0:d==='left'?destinationSize.w-1:x;
  const targetY=d==='down'?0:d==='up'?destinationSize.h-1:y;
@@ -7912,6 +7986,7 @@ function move(d,sliding=false){
  if(watchGesture)return;
  if(snowSlideDirection&&!sliding)return;
  if(screen!=='game'||modal||doorTransition||worldTransitionBusy||narratorBlocking()||trainerApproachLocked())return;
+ if(hoshinoActive())return hoshinoMove(d);
  s.face=d;const v=dirs[d];let x=s.x+v[0],y=s.y+v[1],hop=false;
  if(visual.hop&&performance.now()<visual.start+visual.duration)return;
  const fromTile=tiles[s.y]?.[s.x];if(!stairAllows(fromTile,d))return;
@@ -7994,6 +8069,7 @@ function worldInteractionAllowed(){
 function canInteractAhead(){
  if(narratorBlocking()&&!modal)return true;
  if(!worldInteractionAllowed())return false;
+ if(hoshinoActive())return !!hoshinoInteraction();
  const offset=dirs[s.face];
  return !!(offset&&worldInteractionAt(s.x+offset[0],s.y+offset[1]));
 }
@@ -8040,7 +8116,7 @@ function worldInteractionHitAt(hits,x,y,face){
  return candidates.sort((a,b)=>(a.face===face?-1:0)-(b.face===face?-1:0)||Math.hypot(x-a.mx,y-a.my)-Math.hypot(x-b.mx,y-b.my))[0]||null;
 }
 function worldTapTarget(clientX,clientY){
- if(!worldInteractionAllowed())return null;
+ if(!worldInteractionAllowed()||hoshinoActive())return null;
  const r=C.getBoundingClientRect();if(!r.width||!r.height)return null;
  return worldInteractionHitAt(worldInteractionHits,(clientX-r.left)*C.width/r.width,(clientY-r.top)*C.height/r.height,s.face);
 }
@@ -8072,6 +8148,7 @@ function handleWorldDoubleTap(){
 function interact(){
  if(mapEditor?.active)return;
  if(!s||screen!=='game'||modal||battle||doorTransition||worldTransitionBusy||trainerApproachLocked()||snowSlideDirection)return;if(narratorBlocking())return advance();
+ if(hoshinoActive())return hoshinoInteract();
  const v=dirs[s.face];if(!v)return;
  const x=s.x+v[0],y=s.y+v[1],target=worldInteractionAt(x,y);if(!target)return;
  if(target.kind==='editor-object')return inspectEditorPlaced(target.object);
@@ -12995,7 +13072,7 @@ $('continue').onclick=async()=>{
   if(!backUpStatSaveBeforeMigration()){alert('Save backup could not be created. Your original save is unchanged. Free browser storage and try again.');return;}
   backUpLegacySaveBeforeMigration();s=read();if(!s)return;
   editorTriggerStates.clear();editorTriggerArea=null;editorAnimationStarts.clear();
-  migrate();build();save();show('game');
+  migrate();build();save();show('game');if(s.hoshinoPosition&&window.CRITTERS_HOSHINO_NAVIGATION)await enterHoshino(true);
  }finally{openingSave=false;}
 };
 $('begin').onclick=async()=>{if(openingSave)return;openingSave=true;try{if(!await ensureStatCatalogReady())return;}finally{openingSave=false;}const name=$('playerName').value.trim().replace(/\s+/g,' ');if(!name){$('error').textContent='Please enter a name.';return}
@@ -13133,7 +13210,7 @@ function loop(now=performance.now()){
   if(mapEditor?.active){mapEditor.tick(now);return}
   tickAmbient();
   if(screen==='game'&&!document.hidden){
-   tickStoryScenes();finishDoorAnimation();tickNpcRoutines();tickEditorTriggers(now);
+   if(!hoshinoActive()){tickStoryScenes();finishDoorAnimation();tickNpcRoutines();tickEditorTriggers(now);}
    if(snowSlideTick(now)){}else if(stickActive&&stickDirection&&!modal&&!narratorBlocking()&&Date.now()>=stickRepeatAt){move(stickDirection);stickRepeatAt=Date.now()+movementStepInterval();last=Date.now()}
    else if(!stickActive){for(const d of ['up','down','left','right'])if(held[d]&&Date.now()-last>movementStepInterval()){move(d);last=Date.now();break}}
    if(!battle)renderWorldFrame(now);else{atmospherePreviousFrame=0;lastWorldRender=-Infinity}
