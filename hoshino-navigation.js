@@ -42,8 +42,13 @@ function create(blueprint,terrain,settlements,initial){
   if(!next||!valid(next,cap))return false;
   pos=next;return true;
  }
+ function restore(candidate,cap={}){
+  if(!candidate||!valid(candidate,cap))return false;
+  if(candidate.map!=='region'&&!links.some(p=>p.detailId===candidate.map))return false;
+  pos={map:candidate.map,x:candidate.x,y:candidate.y};return true;
+ }
  function tile(x,y){return pos.map==='region'?terrain.tile(x,y):localTile(pos.map,x,y);}
- return {position:()=>({...pos}),step,options,transition,tile,valid,links:()=>JSON.parse(JSON.stringify(links))};
+ return {position:()=>({...pos}),restore,step,options,transition,tile,valid,links:()=>JSON.parse(JSON.stringify(links))};
 }
 root.CRITTERS_HOSHINO_NAVIGATION={create};
 })(typeof window==='undefined'?globalThis:window);
