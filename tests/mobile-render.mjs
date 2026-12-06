@@ -1,6 +1,7 @@
 import { chromium, devices } from 'playwright';
 import assert from 'node:assert/strict';
 import { mkdir, readFile } from 'node:fs/promises';
+import { hoshinoMobilePerformance } from './hoshino-mobile-performance.mjs';
 
 const url=process.env.CRITTERS_URL||'https://spluxec.github.io/critters/';
 const output='qa-screenshots';
@@ -10,6 +11,7 @@ assert.ok(expected,'Missing current game build tag');
 await mkdir(output,{recursive:true});
 const browser=await chromium.launch({headless:true});
 const errors=[];
+let hoshinoSeed;
 const areas=[['home',17,14],['neighbor',17,13],['lab',17,10],['townCenter',12,9],['gardenCenter',12,9],['townShop',10,9],['gardenShop',10,9],['gym',17,19],['village-home-exterior',7,10],['village-lab-exterior',24,11],['village',17,16],['town-center-exterior',25,12],['town-shop-exterior',8,23],['garden-gym-exterior',24,11],['route1',17,12],['route2',17,12],['forest',17,12],['garden',14,13],['coastRoute',18,13],['harborTown',18,13],['marshTown',18,13],['canyonTown',18,13],['volcanicTown',18,13],['snowTown',18,13],['highlandTown',18,13],['harborTownCenter',12,9],['marshTownShop',10,9],['snowTownHouseA',8,10],['harborTownGym',15,20],['marshTownGym',15,20],['canyonTownGym',15,20],['volcanicTownGym',15,20],['snowTownGym',15,20],['highlandTownGym',15,20],['ancientTownGym',15,20],['marshRoute',18,13],['canyonRoute',18,13],['volcanicRoute',18,13],['snowRoute',18,13],['ancientTown',18,13],['victoryRoad',18,13],['leagueGrounds',18,13],['eclipseSite',18,13],['legendaryReserveA',18,13],['legendaryReserveB',18,13],['legendaryReserveC',18,13]];
 try{
  for(const [label,profile] of [['portrait',devices['iPhone 13']],['landscape',{...devices['iPhone 13'],viewport:{width:844,height:390},screen:{width:844,height:390}}]]){
@@ -25,6 +27,7 @@ try{
   await page.locator('#game.show').waitFor();
   const seed=await page.evaluate(()=>JSON.parse(localStorage.getItem('critters-v1')));
   assert.equal(seed.name,'Mobile QA');
+  if(label==='portrait')hoshinoSeed=seed;
   assert.equal(await page.locator('#talk').count(),0);
   // New-game dialogue exercises the overworld narrator, not the battle narrator.
   await page.waitForFunction(()=>getComputedStyle(document.querySelector('#dialog')).opacity==='1');
@@ -140,4 +143,6 @@ try{
   await context.close();
  }
  assert.deepEqual(errors,[],'Browser errors or failed assets');
+ assert.ok(hoshinoSeed,'Missing new-adventure seed');
+ await hoshinoMobilePerformance(browser,url,expected,hoshinoSeed,output);
 }finally{await browser.close()}
