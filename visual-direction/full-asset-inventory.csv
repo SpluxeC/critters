@@ -87,7 +87,7 @@ assets/battle-scenes/research-lab.svg,8ea49c5f124f115d57fcadd802467020f6742bba,2
 assets/battle-scenes/rice-fields.svg,763257969a2ea1bb77560384ef500565965c3073,273650,no,1,pending,review pending,license unverified
 assets/battle-scenes/town-garden.svg,63abdf63e0c96bdf70275b7ad72e617f5f6ae708,312602,no,1,pending,review pending,license unverified
 assets/book-shelf.png,a1b4af5c3d132879eb486913ea318b4f13cb9683,9215,yes,1,pending,review pending,license unverified
-assets/brick-path.png,8641b217134d63d77f197851849efc0c8f300c1e,3025,yes,1,pending,review pending,license unverified
+assets/brick-path.png,8641b217134d63d77f197851849efc0c8f300c1e,3025,yes,1,inspected,replace framed brick repeat with seamless staggered joints,license unverified
 assets/centrifuge.png,55280c7329ad1756373c1bccf64590c47e06afb6,8896,yes,1,pending,review pending,license unverified
 assets/ceramic-floor-01.png,dd31160103fdf203b827c0dc2d49a8477652aba2,1661,yes,1,pending,review pending,license unverified
 assets/checker-floor.png,0c76c7cbd201043cf0319cd2b1f9d50601be7ef6,1621,yes,1,pending,review pending,license unverified
@@ -364,15 +364,15 @@ assets/critters/tufto/venom-front.png,24f07959a087c29c180876e098ce66d127ecfe97,8
 assets/critters/tufto/water-back.png,f86c20dfa4a7b652619201a66588a74780b9b294,11160,no,1,pending,preserve species identity; review,license unverified
 assets/critters/tufto/water-front.png,14a22e6d8a750ab0633ee678cdfbc26b382e2c04,12006,no,1,pending,preserve species identity; review,license unverified
 assets/direction-sign.png,472af684ef05a87f5a04bcb0fb332dfff320d6cb,2456,yes,1,pending,review pending,license unverified
-assets/dirt-horizontal.png,41019d0823099e0a5246531a8c949b84ee88cbc6,2158,yes,1,pending,review pending,license unverified
-assets/dirt-island.png,06bb1ca592f2694cbaac78952c24e582358ea33f,2152,yes,1,pending,review pending,license unverified
-assets/dirt-junction-01.png,6ba9e67d84c94ec7690fa936ddaa5f00ac8712f0,2151,yes,1,pending,review pending,license unverified
-assets/dirt-junction-02.png,b49b488e1077a64567f662e1c21410c578d01708,2135,yes,1,pending,review pending,license unverified
+assets/dirt-horizontal.png,41019d0823099e0a5246531a8c949b84ee88cbc6,2158,yes,1,inspected,retain path geometry candidate; match seamless base grass and verify mask connectivity,license unverified
+assets/dirt-island.png,06bb1ca592f2694cbaac78952c24e582358ea33f,2152,yes,1,inspected,retain path geometry candidate; match seamless base grass and verify mask connectivity,license unverified
+assets/dirt-junction-01.png,6ba9e67d84c94ec7690fa936ddaa5f00ac8712f0,2151,yes,1,inspected,retain path geometry candidate; match seamless base grass and verify mask connectivity,license unverified
+assets/dirt-junction-02.png,b49b488e1077a64567f662e1c21410c578d01708,2135,yes,1,inspected,retain path geometry candidate; match seamless base grass and verify mask connectivity,license unverified
 assets/dirt-path.png,268dce35d7385421320c00158e791d4f825c7bd6,2681,yes,1,inspected,replace framed center with seamless path,license unverified
-assets/dirt-turn-01.png,9d785a4415e700844f9590946019c321e424ecd9,2188,yes,1,pending,review pending,license unverified
-assets/dirt-turn-02.png,59ce9b0cc94e0126192075c4dc82476b515baaa9,2161,yes,1,pending,review pending,license unverified
-assets/dirt-turn-03.png,985b1ab7bae3dd839502f62daaf90e06b94ca8b0,2224,yes,1,pending,review pending,license unverified
-assets/dirt-turn-04.png,76e1b741f03836fe70b5c13d9ca94376ca9ea4c0,2221,yes,1,pending,review pending,license unverified
+assets/dirt-turn-01.png,9d785a4415e700844f9590946019c321e424ecd9,2188,yes,1,inspected,retain path geometry candidate; match seamless base grass and verify mask connectivity,license unverified
+assets/dirt-turn-02.png,59ce9b0cc94e0126192075c4dc82476b515baaa9,2161,yes,1,inspected,retain path geometry candidate; match seamless base grass and verify mask connectivity,license unverified
+assets/dirt-turn-03.png,985b1ab7bae3dd839502f62daaf90e06b94ca8b0,2224,yes,1,inspected,retain path geometry candidate; match seamless base grass and verify mask connectivity,license unverified
+assets/dirt-turn-04.png,76e1b741f03836fe70b5c13d9ca94376ca9ea4c0,2221,yes,1,inspected,retain path geometry candidate; match seamless base grass and verify mask connectivity,license unverified
 assets/double-hanging-lamp.png,d1a11f233d2c0659985221d45fc283f4fb08d405,22007,yes,1,pending,review pending,license unverified
 assets/editor-terrain/cliff-east.svg,7700a56c62e9411ae353cc5cf835738ce73db657,633,yes,1,pending,review pending,license unverified
 assets/editor-terrain/cliff-north.svg,de8346b716172ff981d6e41d3529663cfa3e9fc1,634,yes,1,pending,review pending,license unverified
@@ -392,7 +392,7 @@ assets/female.png,444e3c0d932a646606f6144d5415e015ad5eae30,2403,no,1,inspected,r
 assets/fence-short.png,b4a5370cc749e25553c3067804018afa14f63183,2370,yes,1,pending,review pending,license unverified
 assets/fence-timber-horizontal.png,c1c490593e9920992353d11984a492be46b79962,4934,yes,1,pending,review pending,license unverified
 assets/fence-white-horizontal.png,5db79e59d1534940991afe5f33a662bf637301ff,6055,yes,1,pending,review pending,license unverified
-assets/flagstone-grass.png,0c3c03f9b39a15098b21a48b3af1cbed3b1b1f8b,3203,yes,1,pending,review pending,license unverified
+assets/flagstone-grass.png,0c3c03f9b39a15098b21a48b3af1cbed3b1b1f8b,3203,yes,1,inspected,retain stepping stone motif; remove hard repeat boundaries,license unverified
 assets/flask-rug.png,e8b05fa8b5676d60eb1a87dd7c57f95bb556478f,24886,yes,1,pending,review pending,license unverified
 assets/floor-1.png,2de3db56c67fe08a0451c860e10a442eec95a578,1797,yes,1,pending,review pending,license unverified
 assets/floor-2.png,d75a459c5d5d1101d6ab0fc1f0091a8190a86610,1859,yes,1,pending,review pending,license unverified
@@ -432,13 +432,13 @@ assets/hay-cone.png,47f53b7bc2bbc81817e68743e73abdfbf4de229d,2546,yes,1,pending,
 assets/hay-shelter.png,0e257a0fa4e91da2d3beaff5e6eaea56e5ee9238,13497,yes,1,pending,review pending,license unverified
 assets/hay-stack.png,663b63614bf704f159b170964c8ed0c76d6c2171,2538,yes,1,pending,review pending,license unverified
 assets/hazard-wall.png,8d2c2d4c7cd220bed8d0e9706e40e083009c9e21,13000,yes,1,pending,review pending,license unverified
-assets/hedge-01.png,4f5f02b88594763e38971eaa0536d989fe675862,2550,yes,1,pending,review pending,license unverified
-assets/hedge-02.png,e73ca2964ae7ca3bf9fb57eb94698393edff1e5c,2516,yes,1,pending,review pending,license unverified
-assets/hedge-03.png,73d61ae2dfdc531b889d4cb31ea9a13287818e12,2463,yes,1,pending,review pending,license unverified
+assets/hedge-01.png,4f5f02b88594763e38971eaa0536d989fe675862,2550,yes,1,inspected,retain hedge motif; create connected foliage without repeated block borders,license unverified
+assets/hedge-02.png,e73ca2964ae7ca3bf9fb57eb94698393edff1e5c,2516,yes,1,inspected,retain hedge motif; create connected foliage without repeated block borders,license unverified
+assets/hedge-03.png,73d61ae2dfdc531b889d4cb31ea9a13287818e12,2463,yes,1,inspected,retain hedge motif; create connected foliage without repeated block borders,license unverified
 assets/hedge-corner-01.png,f5a5b2a540c2783130b014e7cebbb181dd280ab2,2515,yes,1,pending,review pending,license unverified
 assets/hedge-corner-02.png,f9aeb89621e4c7bebcf99973289ad4e1769eed0a,2521,yes,1,pending,review pending,license unverified
 assets/hedge-corner-03.png,4e0b7c3efa4bbaaf72c39696c402972c05bf4b1d,2536,yes,1,pending,review pending,license unverified
-assets/hedge-horizontal.png,57699c1a25ad95802c93f02aa96601df25fae575,2451,yes,1,pending,review pending,license unverified
+assets/hedge-horizontal.png,57699c1a25ad95802c93f02aa96601df25fae575,2451,yes,1,inspected,retain hedge motif; create connected foliage without repeated block borders,license unverified
 assets/house-sage-porch.png,342e34dad1bca51eb2be5a7fd1d43cf8c9c22ec2,21023,yes,1,pending,review pending,license unverified
 assets/house-slate.png,bf959e04dd56cd7869261c49fa1eb4776181d5eb,21242,yes,1,pending,review pending,license unverified
 assets/house-terracotta.png,a17f67333c32c335393e951df6765053c62e5033,20400,yes,1,pending,review pending,license unverified
@@ -1068,16 +1068,16 @@ assets/outdoor-scenery/outdoor-woodpile-3-098.png,e6e7345c78970b168d41bfcdcc93fb
 assets/outdoor-scenery/outdoor-woodpile-3-099.png,39a9b7e662a3e6a2a702f3b8f060723cd76e728d,6577,yes,1,pending,review pending,license unverified
 assets/outdoor-scenery/outdoor-woodpile-3-100.png,215e53f207c017911e9526b66321e1c8e379f22f,6629,yes,1,pending,review pending,license unverified
 assets/outdoor-scenery/outdoor-woodpile-3-101.png,04e981297f91d8d3389c7fdb166a79bbec00feae,5078,yes,1,pending,review pending,license unverified
-assets/paddy-01.png,53096edcd27245643d803362e3d5e3e992300d2a,2596,yes,1,pending,review pending,license unverified
-assets/paddy-02.png,21985a055b789cd8907e7fd213fd767fc6eb457f,2616,yes,1,pending,review pending,license unverified
-assets/paddy-03.png,45ae733bf25e72175946aedf627577cea8f60c34,2589,yes,1,pending,review pending,license unverified
-assets/paddy-04.png,d5fd1d9c9da4f5329643c77c07e300a1d8c2b1d3,2612,yes,1,pending,review pending,license unverified
-assets/paddy-05.png,09fe18f14a594d5f6edd4484db8e0c01724cb9ca,2641,yes,1,pending,review pending,license unverified
-assets/paddy-06.png,827261f1ad2cf7b63dff49a7f806d5d6e2755204,2587,yes,1,pending,review pending,license unverified
-assets/paddy-07.png,21d1d849c04f7128ecbaae1cdbcb247eddc658ad,2595,yes,1,pending,review pending,license unverified
-assets/paving-01.png,0b61be7e4f99499cb418d0e55388b327de9d0e83,2263,yes,1,pending,review pending,license unverified
-assets/paving-02.png,f3ee4378579b33ad5fc93d08a84bacb19f5d5f4a,2325,yes,1,pending,review pending,license unverified
-assets/paving-03.png,34fa837b2246ff4c5456d76c5d66a1a8e822c444,2492,yes,1,pending,review pending,license unverified
+assets/paddy-01.png,53096edcd27245643d803362e3d5e3e992300d2a,2596,yes,1,inspected,retain flooded rice geometry candidate; verify straight and corner connections and stable stalk animation,license unverified
+assets/paddy-02.png,21985a055b789cd8907e7fd213fd767fc6eb457f,2616,yes,1,inspected,retain flooded rice geometry candidate; verify straight and corner connections and stable stalk animation,license unverified
+assets/paddy-03.png,45ae733bf25e72175946aedf627577cea8f60c34,2589,yes,1,inspected,retain flooded rice geometry candidate; verify straight and corner connections and stable stalk animation,license unverified
+assets/paddy-04.png,d5fd1d9c9da4f5329643c77c07e300a1d8c2b1d3,2612,yes,1,inspected,retain flooded rice geometry candidate; verify straight and corner connections and stable stalk animation,license unverified
+assets/paddy-05.png,09fe18f14a594d5f6edd4484db8e0c01724cb9ca,2641,yes,1,inspected,retain flooded rice geometry candidate; verify straight and corner connections and stable stalk animation,license unverified
+assets/paddy-06.png,827261f1ad2cf7b63dff49a7f806d5d6e2755204,2587,yes,1,inspected,retain flooded rice geometry candidate; verify straight and corner connections and stable stalk animation,license unverified
+assets/paddy-07.png,21d1d849c04f7128ecbaae1cdbcb247eddc658ad,2595,yes,1,inspected,retain flooded rice geometry candidate; verify straight and corner connections and stable stalk animation,license unverified
+assets/paving-01.png,0b61be7e4f99499cb418d0e55388b327de9d0e83,2263,yes,1,inspected,retain paving candidate; verify repeat edge alignment and simplify shading,license unverified
+assets/paving-02.png,f3ee4378579b33ad5fc93d08a84bacb19f5d5f4a,2325,yes,1,inspected,retain paving candidate; verify repeat edge alignment and simplify shading,license unverified
+assets/paving-03.png,34fa837b2246ff4c5456d76c5d66a1a8e822c444,2492,yes,1,inspected,retain paving candidate; verify repeat edge alignment and simplify shading,license unverified
 assets/paw-sign.png,be56ef12484889eb777980768e28a88e59a3b708,12051,yes,1,pending,review pending,license unverified
 assets/pebbles.png,0356c36c633701b7bd797daa8a89603d8d9a29c4,2174,yes,1,pending,review pending,license unverified
 assets/pipe-corner-a.png,20a446a975c99592669fc9a1ce180169d1b19fe5,9088,yes,1,pending,review pending,license unverified
@@ -1094,7 +1094,7 @@ assets/plant-large.png,48688892d7159c58dc7eb99f90257c2fd035b7c7,3784,yes,1,pendi
 assets/plant-metal.png,8cb8da80984ded5f89d876b9734a457d1a72fadf,6047,yes,1,pending,review pending,license unverified
 assets/plant-small.png,3e97c6bf06deb99ddfc220c9ef7321247a87979b,3903,yes,1,pending,review pending,license unverified
 assets/plant-terracotta.png,a73f1283a8d104ac93ff57a7c4b68e755751526a,6291,yes,1,pending,review pending,license unverified
-assets/pond-waterfall.png,d88426dfcf5c302863e05be04d85342e680f54de,14205,yes,1,pending,review pending,license unverified
+assets/pond-waterfall.png,d88426dfcf5c302863e05be04d85342e680f54de,14205,yes,1,inspected,redesign isolated ornamental pond to match connected terrain and animate water independently,license unverified
 assets/potted-flower.png,6bc888baa7425dde37fe9b698fd74201ece87f96,3646,yes,1,pending,review pending,license unverified
 assets/reagent-shelf.png,edbc08841382f61106e9a5b1866c475d5e5d497f,9296,yes,1,pending,review pending,license unverified
 assets/region-map-expanded.svg,509402320a1f83b5f6e87f5f13528a282a907bd6,19419,no,1,pending,review pending,license unverified
@@ -1211,18 +1211,18 @@ assets/residential-furniture/woven-basket.png,3faf06e3d2b82aab7817c72868a595f71e
 assets/rice-gold-01.png,54d39fa1d86c0a8aad650ff3062c2d875aac11b3,2573,yes,1,inspected,retain rice stalk motif; create connected paddy and stable animation; 32x32,license unverified
 assets/rice-gold-02.png,cc98274b4101d36f89a61f5c2d99c186946bfe86,2539,yes,1,inspected,retain rice stalk variation; create connected paddy and stable animation; 32x32,license unverified
 assets/rice-pale.png,4b1268e8ccc710695ce1afc266b41edb91e9d034,2623,yes,1,inspected,retain pale rice variation; harmonize paddy base and growth stage palette; 32x32,license unverified
-assets/riverbank-01.png,5bb0fa32747c3d17350c59050b0c7b86ec15580a,2341,yes,1,pending,review pending,license unverified
-assets/riverbank-02.png,e961693bf8f3a428e2cd19ca63ef2f41881ef8b1,2347,yes,1,pending,review pending,license unverified
-assets/riverbank-03.png,6616671bd05a6edab764517a1df26120a827cf5b,2311,yes,1,pending,review pending,license unverified
-assets/riverbank-04.png,2cce09688a6f203a95a3ca6a28011947668e9a51,2352,yes,1,pending,review pending,license unverified
-assets/riverbank-05.png,ecef72a669f5a8f6430691dd6c3613d5f47f481f,2379,yes,1,pending,review pending,license unverified
-assets/riverbank-06.png,aa7085295425c8b3423e2b783431dda84cba5306,2410,yes,1,pending,review pending,license unverified
-assets/riverbank-07.png,9df136f0f41fdb0065882149cd1c81393c12933a,2425,yes,1,pending,review pending,license unverified
-assets/riverbank-08.png,96d1bd1bce03a5c104ab6051bde816ac283132c8,2459,yes,1,pending,review pending,license unverified
-assets/riverbank-09.png,2c5a1ce9b253df1099b97a6a2f6e1b54b2f50b01,2483,yes,1,pending,review pending,license unverified
-assets/riverbank-10.png,2a1acc48c421303e9c11f837579fc59eeab5e491,2538,yes,1,pending,review pending,license unverified
-assets/riverbank-11.png,0f3148e07e574ceda5ae88a961cedb5d9c775f1e,2452,yes,1,pending,review pending,license unverified
-assets/riverbank-12.png,0ffe7ddca1f7d9a7494431d0eab2990f7e41999c,2466,yes,1,pending,review pending,license unverified
+assets/riverbank-01.png,5bb0fa32747c3d17350c59050b0c7b86ec15580a,2341,yes,1,inspected,retain bank transition candidate; verify cardinal and corner adjacency against shared grass and water palette,license unverified
+assets/riverbank-02.png,e961693bf8f3a428e2cd19ca63ef2f41881ef8b1,2347,yes,1,inspected,retain bank transition candidate; verify cardinal and corner adjacency against shared grass and water palette,license unverified
+assets/riverbank-03.png,6616671bd05a6edab764517a1df26120a827cf5b,2311,yes,1,inspected,retain bank transition candidate; verify cardinal and corner adjacency against shared grass and water palette,license unverified
+assets/riverbank-04.png,2cce09688a6f203a95a3ca6a28011947668e9a51,2352,yes,1,inspected,retain bank transition candidate; verify cardinal and corner adjacency against shared grass and water palette,license unverified
+assets/riverbank-05.png,ecef72a669f5a8f6430691dd6c3613d5f47f481f,2379,yes,1,inspected,retain bank transition candidate; verify cardinal and corner adjacency against shared grass and water palette,license unverified
+assets/riverbank-06.png,aa7085295425c8b3423e2b783431dda84cba5306,2410,yes,1,inspected,retain bank transition candidate; verify cardinal and corner adjacency against shared grass and water palette,license unverified
+assets/riverbank-07.png,9df136f0f41fdb0065882149cd1c81393c12933a,2425,yes,1,inspected,retain bank transition candidate; verify cardinal and corner adjacency against shared grass and water palette,license unverified
+assets/riverbank-08.png,96d1bd1bce03a5c104ab6051bde816ac283132c8,2459,yes,1,inspected,retain bank transition candidate; verify cardinal and corner adjacency against shared grass and water palette,license unverified
+assets/riverbank-09.png,2c5a1ce9b253df1099b97a6a2f6e1b54b2f50b01,2483,yes,1,inspected,retain bank transition candidate; verify cardinal and corner adjacency against shared grass and water palette,license unverified
+assets/riverbank-10.png,2a1acc48c421303e9c11f837579fc59eeab5e491,2538,yes,1,inspected,retain bank transition candidate; verify cardinal and corner adjacency against shared grass and water palette,license unverified
+assets/riverbank-11.png,0f3148e07e574ceda5ae88a961cedb5d9c775f1e,2452,yes,1,inspected,retain bank transition candidate; verify cardinal and corner adjacency against shared grass and water palette,license unverified
+assets/riverbank-12.png,0ffe7ddca1f7d9a7494431d0eab2990f7e41999c,2466,yes,1,inspected,retain bank transition candidate; verify cardinal and corner adjacency against shared grass and water palette,license unverified
 assets/rock-cluster.png,5030376101f0f40355e5cd01fc5415203ffa7ec8,1945,yes,1,pending,review pending,license unverified
 assets/rock-moss.png,4d6b7d4051c2754db518580fa93e1e44edf93862,2401,yes,1,pending,review pending,license unverified
 assets/rock-small.png,94774fe08c35f4322f0a2d2da0d24acce187802f,2260,yes,1,inspected,retain rock motif; separate scenery from baked grass if needed; 32x32,license unverified
@@ -1254,9 +1254,9 @@ assets/sand-turn-01.png,d859099141f3c986ea7461f6c261de301e27c871,1875,yes,1,insp
 assets/sand-turn-02.png,aec28d06df0320a5a48d956cd9cdc210be397c75,2088,yes,1,inspected,refine corner transition,license unverified
 assets/server-cabinet.png,b68c7a949e28bb8558401d720156d3e61c3dc1b9,9732,yes,1,pending,review pending,license unverified
 assets/server.png,4ac0a29db39f3531490e9c518e992474b89b6fda,10061,yes,1,pending,review pending,license unverified
-assets/shallow-water-01.png,7dfef54ec09eaec47af552d5d8e4057d3f7ccb06,2193,yes,1,pending,review pending,license unverified
-assets/shallow-water-rocks-01.png,6e75d7acfd565dd06f0d95f8d204f3420e4ecb68,2201,yes,1,pending,review pending,license unverified
-assets/shallow-water-rocks-02.png,6d88f47a12cf2d36053b639501cc0a41a5ce13ba,2205,yes,1,pending,review pending,license unverified
+assets/shallow-water-01.png,7dfef54ec09eaec47af552d5d8e4057d3f7ccb06,2193,yes,1,inspected,retain submerged rock motif; match water palette and verify swim collision independent of decoration,license unverified
+assets/shallow-water-rocks-01.png,6e75d7acfd565dd06f0d95f8d204f3420e4ecb68,2201,yes,1,inspected,retain submerged rock motif; match water palette and verify swim collision independent of decoration,license unverified
+assets/shallow-water-rocks-02.png,6d88f47a12cf2d36053b639501cc0a41a5ce13ba,2205,yes,1,inspected,retain submerged rock motif; match water palette and verify swim collision independent of decoration,license unverified
 assets/shelf-boxes.png,974954fae0d61398c8ec4b52546b22c5dd95f6db,24292,yes,1,pending,review pending,license unverified
 assets/shelf-capture-items.png,52ce6cbf44793477f98cc30608a6a7170f3fe168,32496,yes,1,pending,review pending,license unverified
 assets/shelf-green.png,0b936853b4c64d70ab86c11014b4ee945e84d103,22788,yes,1,pending,review pending,license unverified
@@ -1308,9 +1308,9 @@ assets/stone-path-turn-01.png,87ff2b9507bdd0edb3883bdba77adbd79da3d0f6,2405,yes,
 assets/stone-path-turn-02.png,9205e1c0db656ce22117b49e8e194459a4e7cb08,2449,yes,1,inspected,retain turn candidate; verify corner continuity,license unverified
 assets/stone-path-turn-03.png,cc3014d5d89a81a663ed845d9a2e675fee134d59,2446,yes,1,inspected,retain turn candidate; verify corner continuity,license unverified
 assets/stone-path-turn-04.png,2e19f0850a25c94978421d3a267554eb141e2fd1,2418,yes,1,inspected,retain turn candidate; verify corner continuity,license unverified
-assets/stone-stairs-01.png,1f6f7358c592894ae62251486828ef8d79769d77,2480,yes,1,pending,review pending,license unverified
-assets/stone-stairs-02.png,226a039fea7172adcbfb63009a576fb1023a7c7f,2704,yes,1,pending,review pending,license unverified
-assets/stone-stairs-03.png,c6f01926a4e021806afec6ad7b2d5fda715b98ee,2705,yes,1,pending,review pending,license unverified
+assets/stone-stairs-01.png,1f6f7358c592894ae62251486828ef8d79769d77,2480,yes,1,inspected,retain stair motif; integrate with cliff height and directional collision,license unverified
+assets/stone-stairs-02.png,226a039fea7172adcbfb63009a576fb1023a7c7f,2704,yes,1,inspected,retain stair motif; integrate with cliff height and directional collision,license unverified
+assets/stone-stairs-03.png,c6f01926a4e021806afec6ad7b2d5fda715b98ee,2705,yes,1,inspected,retain stair motif; integrate with cliff height and directional collision,license unverified
 assets/stone-water-trough.png,874e96ec557d27642804e3d11e4b378ead542c5e,4945,yes,1,pending,review pending,license unverified
 assets/stones-scattered.png,281f7de77fd96ecd14394a7ba43c1d4a4518f0e9,2521,yes,1,pending,review pending,license unverified
 assets/stool-1.png,8046157186f1e0f92ebe37ad828fe874c3c983d3,2502,yes,1,pending,review pending,license unverified
@@ -1369,14 +1369,14 @@ assets/wood-horizontal.png,59759908aea63ca6c3f3ef5559080b0309b155e0,2031,yes,1,p
 assets/wood-panel-1.png,c5fdefd4307af6c704b46b7b0adc55f9e26e18df,14403,yes,1,pending,review pending,license unverified
 assets/wood-panel-2.png,4dc8cc375a016102b15243518cf2574512fa2211,13911,yes,1,pending,review pending,license unverified
 assets/wood-panel-3.png,6f4eb77c38f08b99e4f1f2ba5445af8a18d8988c,13293,yes,1,pending,review pending,license unverified
-assets/wood-stairs.png,e253de6a9997bbe15f2ceadca3639bd46e3fe1d6,2321,yes,1,pending,review pending,license unverified
+assets/wood-stairs.png,e253de6a9997bbe15f2ceadca3639bd46e3fe1d6,2321,yes,1,inspected,retain stair motif; integrate directional variants and consistent wood palette,license unverified
 assets/wood-vertical.png,3a7991900d325d868b8c9bc340c1d44917de30c9,1864,yes,1,pending,review pending,license unverified
 assets/wooden-bench.png,f39119e852f8dc46abcec7f057c3a09a07c44117,3835,yes,1,pending,review pending,license unverified
 assets/workstation.png,a69788f831a73bab9c5234ed52384d72e886f6b1,20850,yes,1,pending,review pending,license unverified
-assets/worn-dirt-horizontal.png,2dd241ff33341f8306b63092bbe96d563a6db8d1,2219,yes,1,pending,review pending,license unverified
-assets/worn-dirt-island.png,3125e2010fdd22bbcde04a8a72245677829af7e9,2276,yes,1,pending,review pending,license unverified
-assets/worn-dirt-turn-01.png,7ba2c135b70667b5a0e7a5b10c24ce27beef9865,2217,yes,1,pending,review pending,license unverified
-assets/worn-dirt-turn-02.png,04e5758a74ad258eb1f6854c47124cb5e317d340,2225,yes,1,pending,review pending,license unverified
+assets/worn-dirt-horizontal.png,2dd241ff33341f8306b63092bbe96d563a6db8d1,2219,yes,1,inspected,retain worn path motif; harmonize edge palette and reduce speckling,license unverified
+assets/worn-dirt-island.png,3125e2010fdd22bbcde04a8a72245677829af7e9,2276,yes,1,inspected,retain worn path motif; harmonize edge palette and reduce speckling,license unverified
+assets/worn-dirt-turn-01.png,7ba2c135b70667b5a0e7a5b10c24ce27beef9865,2217,yes,1,inspected,retain worn path motif; harmonize edge palette and reduce speckling,license unverified
+assets/worn-dirt-turn-02.png,04e5758a74ad258eb1f6854c47124cb5e317d340,2225,yes,1,inspected,retain worn path motif; harmonize edge palette and reduce speckling,license unverified
 assets2/critter-center/critter-center-bench-047.png,b66ff705b1312bd77cebb053da782f0b9eb1ee19,11979,yes,1,inspected,correct scale and shading,license unverified
 assets2/critter-center/critter-center-bench-050.png,b3093fd23e5be101a6c7a1d7748e2696678e533a,8461,yes,1,pending,review pending,license unverified
 assets2/critter-center/critter-center-bench-051.png,6315575317cc5b23b2b6c2c9bd2d216c5f5951e6,8642,yes,1,pending,review pending,license unverified
