@@ -22,7 +22,7 @@ test('11.16 inventories all 136 authored maps, all doors, footprints and local l
   for(const o of m.interactive.filter(o=>o.type==='door')){assert.ok(doors.has(o.id),o.id);total++;}
   for(const o of [...m.npcs,...m.interactive,...m.gates])assert.ok(o.x>=0&&o.y>=0&&o.x<m.w&&o.y<m.h,o.id);
   for(const layer of ['restrictions','elevation','encounters','encounterConfig'])for(const k of Object.keys(m[layer]||{})){const [x,y]=k.split(',').map(Number);assert.ok(x>=0&&y>=0&&x<m.w&&y<m.h,id+' '+layer+' '+k);}
- }assert.equal(total,280);
+ }assert.equal(total,269);assert.equal(b.region.interactive.filter(o=>o.type==='door').length,11);
 });
 test('11.16 regional marker placement is deterministic, in-cell, non-overlapping, and adjacent to accessible terrain',()=>{
  const {t,pop}=runtime(),a=pop.placements(),other=runtime({map:'region',x:120,y:120}).pop.placements();

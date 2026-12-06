@@ -5829,7 +5829,7 @@ function hoshinoInteraction(){
  if(current)return {id:current.id,step:false};
  return null;
 }
-function openHoshinoCenter(){const {nav,atlas}=hoshinoRuntime;s.hoshinoLastCenter=nav.position();atlas.unlockCenter(s);return center();}
+function openHoshinoCenter(){const {nav}=hoshinoRuntime;s.hoshinoLastCenter=nav.position();hoshinoRuntime.atlas.unlockCenter(s);return center();}
 function hoshinoInteract(){
  if(hoshinoRuntime.approach)return;
  const nav=hoshinoRuntime.nav,cap=hoshinoCapabilities(),target=hoshinoInteraction();
