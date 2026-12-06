@@ -37,26 +37,30 @@ function create(blueprint,{maxChunks=32}={}){
  }
  const routesById=new Map(r.routes.map(route=>[route.id,route]));
  const placeById=new Map((r.places||[]).map(p=>[p.id,p]));
- const caveSpecs={'Route 4':[[27,98],[32,100],'Vegetation cutter learned'],'Route 30':[[29,64],[29,64],'Badge 3'],'Route 32':[[57,39],[40,25],'Badge 4'],'Route 36':[[68,21],[71,35],'Badge 5'],'Route 41':[[140,62],[155,68],'Badge 5'],'Route 53':[[102,90],[97,89],'Badge 6'],'Route 65':[[151,32],[157,30],'Badge 8']};
- const caves=r.routes.filter(a=>a.type==='tunnel'&&caveSpecs[a.name]).map(a=>{
-  const [first,last,requirement]=caveSpecs[a.name];
-  const ends=[first,last].map(([x,y])=>{
+ const cutterZones=new Set(r.cutterZones||[]);
+ const portalLinks=r.portalLinks||[];
+ const caves=portalLinks.map(link=>{
+  const route=routesById.get(link.routeId);
+  if(!route||route.type!=='tunnel'||route.name!==link.name)throw Error('Invalid authored portal '+link.name);
+  const ends=[link.a,link.b].map(({x,y})=>{
    const place=(r.places||[]).find(p=>p.type==='cave'&&p.x===x&&p.y===y);
-   if(!place)throw Error('Missing cave endpoint '+a.name);
+   if(!place)throw Error('Missing cave endpoint '+link.name);
    return {placeId:place.id,x,y};
   });
-  if(!blueprint.details?.[ends[0].placeId])throw Error('Missing shared cave detail '+a.name);
-  return {id:a.id,name:a.name,detailId:ends[0].placeId,ends,requirement};
+  if(!blueprint.details?.[ends[0].placeId])throw Error('Missing shared cave detail '+link.name);
+  return {id:route.id,name:route.name,detailId:ends[0].placeId,ends,requirement:link.requirement,minBadges:link.minBadges||0,routeRequirement:route.requirement||''};
  });
+ if(r.portalLinks&&caves.length!==r.routes.filter(a=>a.type==='tunnel').length)throw Error('Incomplete authored portal links');
+ const caveAllowed=(c,cap)=>meets(c.requirement,cap)&&meets(c.routeRequirement,cap)&&(!c.minBadges||cap.badges>=c.minBadges);
  function caveEntrance(placeId,cap={}){
   const cave=caves.find(c=>c.ends.some(e=>e.placeId===placeId));
-  if(!cave||!meets(cave.requirement,cap))return null;
+  if(!cave||!caveAllowed(cave,cap))return null;
   return {routeId:cave.id,detailId:cave.detailId,entranceId:placeId,exitIds:[...new Set(cave.ends.map(e=>e.placeId))]};
  }
  function caveExit(routeId,placeId,cap={}){
   const cave=caves.find(c=>c.id===routeId);
   const end=cave?.ends.find(e=>e.placeId===placeId);
-  return end&&meets(cave.requirement,cap)?{...end}:null;
+  return end&&caveAllowed(cave,cap)?{...end}:null;
  }
  function placeAccess(placeId,cap={}){
   const p=placeById.get(placeId);if(!p)return false;
@@ -67,6 +71,8 @@ function create(blueprint,{maxChunks=32}={}){
  // remain portal metadata and never create a surface crossing.
  for(const route of r.routes){
   if(!ROUTES.includes(route.type)||!route.points.length)throw Error('Invalid route '+route.name);
+  if(route.oneWay)throw Error('Unsupported one-way route '+route.name);
+  if((route.width??1)!==1)throw Error('Unsupported planner route width '+route.name);
   for(const p of route.points)if(!cellInside(p.x,p.y))throw Error('Route outside region '+route.name);
   if(route.type==='tunnel')continue;
   function mark(x,y){const k=key(x,y);if(!routeCells.has(k))routeCells.set(k,[]);const a=routeCells.get(k);if(!a.includes(route))a.push(route)}
@@ -82,21 +88,36 @@ function create(blueprint,{maxChunks=32}={}){
   // Route 64 approaches the Route 65 cave from the north: ascending is south.
   // Preserve the authored heights and correct only the two reversed stairs.
   const e=x===151&&(y===31||y===32)&&authoredElevation?.kind==='stairs'?{...authoredElevation,direction:'S'}:authoredElevation;
-  return {x,y,terrain,restriction,level:e?.level??0,elevationKind:e?.kind||null,direction:e?.direction||null,zone:r.progressionZones[k]??null,routeIds:routes.map(a=>a.id),bridge:routes.some(a=>a.type==='bridge'),path:routes.some(a=>a.type==='path'),waterRoute:routes.some(a=>a.type==='water'),encounter:r.encounters[k]||null};
+  return {x,y,terrain,restriction,level:e?.level??0,elevationKind:e?.kind||null,direction:e?.direction||null,zone:r.progressionZones[k]??null,authoredElevation:authoredElevation?{...authoredElevation}:null,cutter:cutterZones.has(k),encounterConfig:r.encounterConfig?.[k]||null,routeIds:routes.map(a=>a.id),bridge:routes.some(a=>a.type==='bridge'),path:routes.some(a=>a.type==='path'),waterRoute:routes.some(a=>a.type==='water'),encounter:r.encounters[k]||null};
  }
+ // Width 1 at planner resolution becomes a five-game-tile corridor.
+ // Join adjacent route cells at their shared edge, including independently
+ // authored connecting routes. Keep the base biome on either side.
+ const footprint=(c,kind,lx,ly)=>{
+  if(!c[kind])return false;
+  const half=2,center=12,nearX=Math.abs(lx-center)<=half,nearY=Math.abs(ly-center)<=half;
+  if(nearX&&nearY)return true;
+  const adjacent=(dx,dy)=>{
+   const x=c.x+dx,y=c.y+dy;
+   return cellInside(x,y)&&(routeCells.has(key(x,y))||caves.some(q=>q.ends.some(e=>e.x===x&&e.y===y)));
+  };
+  return nearY&&(lx<center?adjacent(-1,0):adjacent(1,0))||nearX&&(ly<center?adjacent(0,-1):adjacent(0,1));
+ };
  function chunk(cx,cy){
   if(!cellInside(cx,cy))return null;
   const k=key(cx,cy);if(cache.has(k)){const v=cache.get(k);cache.delete(k);cache.set(k,v);return v}
   const c=cell(cx,cy),tiles=new Uint8Array(CHUNK*CHUNK);
   // Terrain IDs are compact; bridge/path are overlays, not replacement biomes.
   tiles.fill(TYPES.indexOf(c.terrain));
-  const result={cx,cy,originX:cx*SIZE,originY:cy*SIZE,width:CHUNK,height:CHUNK,cell:c,tiles};
+  const overlays=new Uint8Array(CHUNK*CHUNK);
+  for(let y=0;y<CHUNK;y++)for(let x=0;x<CHUNK;x++)overlays[y*CHUNK+x]=footprint(c,'bridge',x,y)?2:footprint(c,'path',x,y)?1:0;
+  const result={cx,cy,originX:cx*SIZE,originY:cy*SIZE,width:CHUNK,height:CHUNK,cell:c,tiles,overlays};
   cache.set(k,result);if(cache.size>maxChunks)cache.delete(cache.keys().next().value);return result;
  }
  function tile(x,y){
   if(!inside(x,y))return null;
-  const c=chunk(Math.floor(x/SIZE),Math.floor(y/SIZE)).cell;
-  return {...c,x,y,cellX:c.x,cellY:c.y,overlay:c.bridge?'bridge':c.path?'path':null};
+  const ch=chunk(Math.floor(x/SIZE),Math.floor(y/SIZE)),c=ch.cell,o=ch.overlays[(y%SIZE)*SIZE+x%SIZE];
+  return {...c,x,y,cellX:c.x,cellY:c.y,bridge:o===2,path:o===1,overlay:o===2?'bridge':o===1?'path':null};
  }
  function passable(t,cap={}){
   if(!t||t.restriction==='boundary'||t.restriction==='land'||t.elevationKind==='cliff')return false;
@@ -105,6 +126,7 @@ function create(blueprint,{maxChunks=32}={}){
   // Shared junctions remain available when at least one surface route is open.
   if(routes.length&&!routes.some(a=>meets(a.requirement,cap)))return false;
   if(t.zone!==null&&(!Number.isInteger(cap.badges)||cap.badges<t.zone)&&t.zone>0)return false;
+  if(t.cutter&&!meets('Vegetation cutter learned',cap))return false;
   if(t.bridge)return true;
   // Water restriction marks the swimming boundary, even for a mounted player.
   if(t.restriction==='water')return false;
@@ -113,18 +135,23 @@ function create(blueprint,{maxChunks=32}={}){
    const cx=t.cellX??t.x,cy=t.cellY??t.y;
    const mouth=caves.find(c=>c.ends.some(e=>e.x===cx&&e.y===cy));
    // Only the authored mouth cell is accessible, never the illustrated tunnel corridor.
-   return t.path||t.terrain==='rock'&&routes.some(a=>a.type==='wilderness')||t.elevationKind==='stairs'||!!(mouth&&meets(mouth.requirement,cap));
+   return t.path||t.terrain==='rock'&&routes.some(a=>a.type==='wilderness')||t.elevationKind==='stairs'||!!(mouth&&caveAllowed(mouth,cap));
   }
   return true;
+ }
+ function elevationStep(a,b,dx,dy){
+  const al=a?.level??0,bl=b?.level??0;
+  if(a?.kind==='cliff'||b?.kind==='cliff'||a?.elevationKind==='cliff'||b?.elevationKind==='cliff')return false;
+  if(al===bl)return true;
+  if(Math.abs(al-bl)!==1)return false;
+  const uphill=bl>al,ux=uphill?dx:-dx,uy=uphill?dy:-dy;
+  return [a,b].some(t=>(t?.kind||t?.elevationKind)==='stairs'&&DIR[t.direction]?.[0]===ux&&DIR[t.direction]?.[1]===uy);
  }
  function canStep(x,y,nx,ny,cap={}){
   if(Math.abs(nx-x)+Math.abs(ny-y)!==1)return false;
   const a=tile(x,y),b=tile(nx,ny);
   if(!passable(a,cap)||!passable(b,cap))return false;
-  if(a.level===b.level)return true;
-  if(Math.abs(a.level-b.level)!==1)return false;
-  const uphill=b.level>a.level,dx=uphill?nx-x:x-nx,dy=uphill?ny-y:y-ny;
-  return [a,b].some(t=>t.elevationKind==='stairs'&&DIR[t.direction]?.[0]===dx&&DIR[t.direction]?.[1]===dy);
+  return elevationStep(a,b,nx-x,ny-y);
  }
  function visibleChunks(x,y,viewW,viewH){
   if(![x,y,viewW,viewH].every(Number.isFinite)||viewW<=0||viewH<=0)throw Error('Invalid viewport');
@@ -132,7 +159,7 @@ function create(blueprint,{maxChunks=32}={}){
   if(Math.max(0,x1-x0+1)*Math.max(0,y1-y0+1)>maxChunks)throw Error('Viewport exceeds chunk budget');
   for(let cy=y0;cy<=y1;cy++)for(let cx=x0;cx<=x1;cx++)out.push(chunk(cx,cy));return out;
  }
- return {meets,placeAccess,caveEntrance,caveExit,caves:()=>caves.map(c=>({...c,ends:c.ends.map(e=>({...e}))})),width:w,height:h,cellSize:SIZE,chunkSize:CHUNK,terrainTypes:TYPES.slice(),cell,tile,chunk,canStep,passable,visibleChunks,cacheSize:()=>cache.size,clearCache:()=>cache.clear()};
+ return {meets,elevationStep,placeAccess,caveEntrance,caveExit,caves:()=>caves.map(c=>({...c,ends:c.ends.map(e=>({...e}))})),width:w,height:h,cellSize:SIZE,chunkSize:CHUNK,terrainTypes:TYPES.slice(),cell,tile,chunk,canStep,passable,visibleChunks,cacheSize:()=>cache.size,clearCache:()=>cache.clear()};
 }
 root.CRITTERS_HOSHINO_TERRAIN={create};
 })(typeof window==='undefined'?globalThis:window);

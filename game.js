@@ -5725,35 +5725,37 @@ function tickHoshinoPopulation(now){
  const actor=r.population.actors().find(a=>!s.defeated?.[a.id]&&(!a.requirement||r.terrain.meets(a.requirement,cap))&&r.population.sight(a,p,cap));
  if(actor){releaseMovement();r.approach={actor,map:p.map,next:now+500};}
 }
-// Phase 11.6: use authored encounter paint and fixed regional progression,
-// never a player's current badge count to select a new location's habitat.
-const HOSHINO_LAND_POOLS=[
- {default:'route1',forest:'route2'},
- {default:'route2',forest:'forest',beach:'garden',cavefloor:'cave'},
- {default:'garden',forest:'forest',swamp:'marshRoute',rock:'route3'},
- {default:'marshRoute',forest:'forest',rock:'canyonRoute',cavefloor:'canyonRoute'},
- {default:'canyonRoute',mountain:'canyonRoute',cavefloor:'volcanicRoute'},
- {default:'ashPass',forest:'ancientRoute',snow:'snowRoute',cavefloor:'ashPass'},
- {default:'snowRoute',rice:'ancientRoute',forest:'ancientRoute',rock:'ancientRoute',cavefloor:'ancientRoute'},
- {default:'ancientRoute',desert:'canyonRoute',rock:'victoryRoad'},
- {default:'victoryRoad',desert:'victoryRoad',cavefloor:'victoryRoad'}
-];
-const HOSHINO_WATER_POOLS=['route2','garden','coastRoute','marshRoute','canyonRoute','volcanicRoute','ancientRoute','ancientRoute','victoryRoad'];
+// Phase 11.15: authored habitat rates are percentages, levels/weights are per species.
 function hoshinoEncounterZone(){
- const {nav,blueprint,terrain}=hoshinoRuntime,p=nav.position(),t=nav.tile(p.x,p.y),detail=nav.detail(),cap=hoshinoCapabilities();
+ const {nav}=hoshinoRuntime,p=nav.position(),t=nav.tile(p.x,p.y),detail=nav.detail(),cap=hoshinoCapabilities();
  if(!t||nav.options().length||!nav.valid(p,cap))return null;
- const regional=p.map==='region',kind=typeof t==='string'?t:t.terrain;
- const rule=regional?t.encounter:detail?.encounters?.[p.x+','+p.y];
+ const regional=p.map==='region',kind=typeof t==='string'?t:t.terrain,key=p.x+','+p.y;
+ const rule=regional?t.encounter:detail?.encounters?.[key];
  if(rule!=='land'&&rule!=='water')return null;
  if(regional&&t.overlay||['road','path','bridge','door','wall','cavewall','counter','floor','wood','plaza'].includes(kind))return null;
  const aquatic=kind==='water';
  if(aquatic!==(rule==='water')||aquatic&&!canSwim())return null;
  if(!regional&&(detail.interactive||[]).some(o=>o.x===p.x&&o.y===p.y))return null;
- const place=regional?null:blueprint.region.places.find(q=>q.id===p.map);
- const z=regional?t.zone:place?terrain.cell(place.x,place.y)?.zone:null;
- const stage=Math.max(0,Math.min(8,Number(z)||0));
- const pools=HOSHINO_LAND_POOLS[stage],pool=aquatic?HOSHINO_WATER_POOLS[stage]:(pools[kind]||pools.default);
- return {pool,aquatic,hoshino:true,rate:WILD_AREA_BALANCE[pool].stepRate};
+ const config=regional?t.encounterConfig:detail?.encounterConfig?.[key];
+ return resolveHoshinoHabitat(config,speciesRegistry,aquatic);
+}
+function resolveHoshinoHabitat(config,registry,aquatic){
+ if(!config||!Number.isFinite(config.rate)||config.rate<=0||config.rate>100||!Array.isArray(config.entries)||!config.entries.length)return null;
+ const byName=new Map([...registry.values()].map(sp=>[sp.name,sp])),entries=[];
+ for(const e of config.entries){
+  const sp=byName.get(e.species);
+  if(!sp||sp.starterFamily||breedingLegendary(sp)||aquatic&&!sp.types?.includes('Water')||!Number.isInteger(e.min)||!Number.isInteger(e.max)||e.min<1||e.max>100||e.min>e.max||!Number.isFinite(e.weight)||e.weight<=0)return null;
+  entries.push({speciesId:sp.speciesId,min:e.min,max:e.max,weight:e.weight,rarity:e.rarity});
+ }
+ return {hoshino:true,aquatic,rate:config.rate/100,entries,name:config.name};
+}
+function chooseHoshinoEntry(zone,registry,roll,preferredType=''){
+ let entries=zone.entries;
+ const preferred=preferredType?entries.filter(e=>registry.get(e.speciesId)?.types?.includes(preferredType)):[];
+ if(preferred.length)entries=preferred;
+ let target=Math.max(0,Math.min(.999999999,roll))*entries.reduce((n,e)=>n+e.weight,0);
+ for(const e of entries){target-=e.weight;if(target<0)return e;}
+ return entries.at(-1)||null;
 }
 function hoshinoEncounterLocation(){
  const {nav,blueprint}=hoshinoRuntime,p=nav.position();
@@ -5828,8 +5830,22 @@ function hoshinoInteract(){
  if(!nav.transition(target.id,cap)){s.hoshinoPosition=nav.position();save();return notifyWorld('This entrance is not accessible yet.');}
  s.hoshinoPosition=nav.position();hoshinoRuntime.atlas.record(s,s.hoshinoPosition,from);worldInteractionHits=[];save();
 }
+function drawHoshinoElevation(e,restriction,blockedCutter,x,y){
+ const kind=e?.elevationKind||e?.kind,level=e?.level||0;
+ if(level&&kind==='high'){ctx.fillStyle='rgba(240,226,184,'+Math.min(.18,level*.025)+')';ctx.fillRect(x,y,S,S);}
+ if(kind==='cliff'){ctx.fillStyle='#524b46';ctx.fillRect(x,y,S,S);ctx.fillStyle='#9b8b76';ctx.fillRect(x,y,S,S*.18);ctx.fillStyle='#746456';ctx.fillRect(x+S*.13,y+S*.26,S*.17,S*.64);ctx.fillRect(x+S*.61,y+S*.26,S*.17,S*.64);}
+ if(kind==='stairs'){
+  ctx.save();ctx.translate(x+S/2,y+S/2);ctx.rotate(({N:0,E:Math.PI/2,S:Math.PI,W:-Math.PI/2})[e.direction]||0);
+  ctx.fillStyle='#a7967e';ctx.fillRect(-S*.34,-S/2,S*.68,S);
+  for(let i=0;i<4;i++){ctx.fillStyle='#d7c6aa';ctx.fillRect(-S*.34,-S/2+i*S/4,S*.68,S*.07);ctx.fillStyle='#6e6256';ctx.fillRect(-S*.34,-S/2+(i+1)*S/4-S*.05,S*.68,S*.05);}
+  ctx.restore();
+ }
+ if(restriction==='water'||restriction==='land'||restriction==='boundary'||blockedCutter){
+  ctx.fillStyle=blockedCutter?'#375d43':restriction==='water'?'#264d62':'#4a5249';ctx.fillRect(x,y+S*.78,S,S*.22);
+ }
+}
 function drawHoshino(){
- const {nav,blueprint}=hoshinoRuntime,p=nav.position(),detail=nav.detail();
+ const {nav,blueprint,terrain}=hoshinoRuntime,p=nav.position(),detail=nav.detail(),cap=hoshinoCapabilities();
  const zoom=Math.max(.85,Math.min(2.25,Math.min(C.width/600,C.height/440))),vw=C.width/zoom,vh=C.height/zoom;
  const ox=p.x*S+S/2-vw/2,oy=p.y*S+S/2-vh/2;
  const colors={grass:'#78a568',forest:'#375d43',water:'#438db5',beach:'#d7c18c',mountain:'#827d75',rock:'#777b75',volcanic:'#79564a',desert:'#c8a76e',snow:'#e1eaf0',rice:'#8ba76a',swamp:'#617c69',path:'#bdab83',bridge:'#a88b61',wall:'#555b59',cavewall:'#474b50',floor:'#89857a',stone:'#96978c',wood:'#ae875f',road:'#c7b69a',yard:'#85a96b',plaza:'#c4c4af',sand:'#d7c18c',cavefloor:'#827e70',counter:'#795d43',door:'#b69565'};
@@ -5837,6 +5853,8 @@ function drawHoshino(){
  for(let y=Math.floor(oy/S);y<Math.ceil((oy+vh)/S);y++)for(let x=Math.floor(ox/S);x<Math.ceil((ox+vw)/S);x++){
   const t=nav.tile(x,y);if(!t)continue;const kind=typeof t==='string'?t:t.overlay||t.terrain;
   ctx.fillStyle=colors[kind]||'#87977b';ctx.fillRect(x*S-ox,y*S-oy,S+0.5,S+0.5);
+  const regional=typeof t==='object',k=x+','+y,e=regional?t:detail?.elevation?.[k],restriction=regional?(t.bridge?null:t.restriction):detail?.restrictions?.[k];
+  if((e?.level||restriction||t.cutter)&&!t.overlay)drawHoshinoElevation(e,restriction,!!t.cutter&&!terrain.meets('Vegetation cutter learned',cap),x*S-ox,y*S-oy);
   if(detail?.gates.some(g=>g.x===x&&g.y===y&&!hoshinoRuntime.terrain.meets(g.requirement,hoshinoCapabilities()))){ctx.fillStyle='#6c777d';ctx.fillRect(x*S-ox,y*S-oy+S*.35,S,S*.3);ctx.fillStyle='#d0ac62';ctx.fillRect(x*S-ox+S*.4,y*S-oy+S*.24,S*.2,S*.5);}
   const gym=currentHoshinoGym();if(gym&&!hoshinoGymOpen(gym)&&y===detail.hoshinoGym.sealY&&['floor','yard','plaza','stone','wood'].includes(kind)&&!detail.restrictions[x+','+y]){ctx.fillStyle='#5d6664';ctx.fillRect(x*S-ox,y*S-oy+S*.45,S+1,S*.2);ctx.fillStyle='#c5a56b';ctx.fillRect(x*S-ox+S*.44,y*S-oy+S*.28,S*.12,S*.54);}
  }
@@ -11543,10 +11561,11 @@ function startWild(zone=null){
  if(firstAlive()<0)return blackout();
  s.wildStepsSinceEncounter=0;
  const encounterArea=zone?.pool||regionalEncounterPool(s.area);
- const trait=fieldLeadTrait(),choice=chooseWildSpecies(encounterArea,Math.random(),zone,wildTypePreference(trait,zone?.aquatic));
+ const trait=fieldLeadTrait(),preferred=wildTypePreference(trait,zone?.aquatic),authored=zone?.hoshino&&zone.entries?chooseHoshinoEntry(zone,speciesRegistry,Math.random(),preferred):null;
+ const choice=zone?.hoshino&&zone.entries?(authored&&speciesRegistry.get(authored.speciesId)):chooseWildSpecies(encounterArea,Math.random(),zone,preferred);
  if(choice){
-  const h=wildHabitat(choice,encounterArea);
-  const min=zone?.min??Math.max(1,Math.floor(h.minLevel)),max=zone?.max??Math.max(min,Math.floor(h.maxLevel));
+  const h=authored?null:wildHabitat(choice,encounterArea);
+  const min=authored?.min??zone?.min??Math.max(1,Math.floor(h.minLevel)),max=authored?.max??zone?.max??Math.max(min,Math.floor(h.maxLevel));
   const level=min+Math.floor(Math.random()*(max-min+1));
   if(suppressWildLevel(level,s.party[0]))return;
   const foe=critter(choice.speciesId,level);

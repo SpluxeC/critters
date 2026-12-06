@@ -50,8 +50,10 @@ test('Hoshino collision enforces stairs, cliffs, badges, swimming and bridge rul
  assert.equal(m.passable(m.tile(50,0),{waterCritter:true,saddle:true}),true);
  assert.equal(m.passable(m.tile(75,0),{waterCritter:true,saddle:true}),false);
  assert.equal(m.tile(50,25).terrain,'water');
- assert.equal(m.tile(50,25).overlay,'bridge');
- assert.equal(m.passable(m.tile(50,25)),true);
+ assert.equal(m.tile(50,25).overlay,null);
+ assert.equal(m.passable(m.tile(50,25)),false);
+ assert.equal(m.tile(62,37).overlay,'bridge');
+ assert.equal(m.passable(m.tile(62,37)),true);
  assert.equal(m.tile(75,0).routeIds.length,0);
 });
 
