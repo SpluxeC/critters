@@ -2,6 +2,37 @@ import { devices } from 'playwright';
 import assert from 'node:assert/strict';
 import { writeFile } from 'node:fs/promises';
 
+// The production game is an IIFE. Instrument only the response in this test's
+// isolated browser context, as native-combat-browser.mjs does; never expose QA
+// controls in the published game or replace the actual rendering/navigation.
+const hook=`
+window.hoshinoQA={
+ ready:()=>speciesDataReady&&moveDataReady&&!worldTransitionBusy,
+ enter:()=>enterHoshino(),
+ active:()=>hoshinoActive(),
+ position:()=>hoshinoRuntime.nav.position(),
+ scenes:()=>{
+  const {nav,terrain}=hoshinoRuntime,cap=hoshinoCapabilities(),initial=nav.position();
+  const portal=nav.links().find(l=>l.kind==='settlement'&&l.detailId===initial.map&&l.local.x===initial.x&&l.local.y===initial.y);
+  if(!portal)throw Error('Starting settlement portal missing');
+  const regional={map:'region',...portal.regional};
+  const building=nav.buildingLinks().find(l=>l.a.map===initial.map&&terrain.meets(l.requirement,cap)&&nav.valid(l.a,cap)&&nav.valid(l.b,cap));
+  if(!building)throw Error('Accessible starting building missing');
+  return [{name:'settlement',position:initial},{name:'region',position:regional},{name:'interior',position:building.b}];
+ },
+ restore:p=>{if(!hoshinoRuntime.nav.restore(p,hoshinoCapabilities()))return false;s.hoshinoPosition=hoshinoRuntime.nav.position();return save();},
+ sample:async()=>{
+  const times=[],costs=[],original=drawHoshino;
+  drawHoshino=function(...args){const start=performance.now();try{return original.apply(this,args)}finally{times.push(start);costs.push(performance.now()-start)}};
+  const started=performance.now();
+  try{await new Promise(resolve=>setTimeout(resolve,3000))}finally{drawHoshino=original}
+  const duration=performance.now()-started,gaps=times.slice(1).map((t,i)=>t-times[i]);
+  const p95=a=>{const sorted=[...a].sort((x,y)=>x-y);return sorted.length?sorted[Math.ceil(sorted.length*.95)-1]:null};
+  return {draws:times.length,durationMs:duration,drawsPerSecond:times.length*1000/duration,p95DrawMs:p95(costs),p95GapMs:p95(gaps),maxGapMs:gaps.length?Math.max(...gaps):null,active:hoshinoActive(),visibility:document.visibilityState};
+ }
+};
+`;
+
 // Headless Chromium mobile emulation; these are CI smoke budgets, not device benchmarks.
 // Measure actual Hoshino draw calls (not just browser requestAnimationFrame callbacks).
 export async function hoshinoMobilePerformance(browser,url,expected,seed,output){
@@ -15,42 +46,34 @@ export async function hoshinoMobilePerformance(browser,url,expected,seed,output)
     page.on('pageerror',e=>errors.push(e.message));
     page.on('console',m=>{if(m.type()==='error'&&/Critters world frame failed|Hoshino navigation initialization failed/.test(m.text()))errors.push(m.text());});
     page.on('response',r=>{if(r.status()>=400&&/\.(png|svg|js|json)(\?|$)/.test(r.url()))errors.push('HTTP '+r.status()+' '+r.url());});
+    await page.route(/\/game\.js(?:\?|$)/,async route=>{
+     const response=await route.fetch();
+     assert.ok(response.ok(),'Game script fetch failed: '+response.status());
+     const source=await response.text();
+     const instrumented=source.replace(/\}\)\(\);\s*$/,()=>hook+'})();');
+     assert.notEqual(instrumented,source,'Game runtime closure not found');
+     await route.fulfill({response,contentType:'application/javascript',body:instrumented});
+    });
     await page.goto(url,{waitUntil:'domcontentloaded'});
     await page.waitForFunction(v=>document.querySelector('script[src*="game.js"]')?.src.includes(v),expected,{timeout:90000});
     await page.evaluate(seed=>localStorage.setItem('critters-v1',JSON.stringify({...seed,area:'village',x:17,y:16,face:'up',introComplete:true,starter:'Water',rivalPassed:true,defeated:{...seed.defeated,rival:true},party:[{speciesId:'cr-001-starter-water-1',type:'Water',name:'Drizzlet',level:5,hp:30,maxHp:30}]})),seed);
     await page.reload({waitUntil:'domcontentloaded'});
     await page.locator('#continue').tap();
     await page.locator('#game.show').waitFor();
-    await page.waitForFunction(()=>speciesDataReady&&moveDataReady&&!worldTransitionBusy);
-    assert.equal(await page.evaluate(()=>enterHoshino()),true,device+' Hoshino initialization');
-    await page.waitForFunction(()=>hoshinoActive());
+    await page.waitForFunction(()=>window.hoshinoQA?.ready(),null,{timeout:30000});
+    assert.equal(await page.evaluate(()=>window.hoshinoQA.enter()),true,device+' Hoshino initialization');
+    await page.waitForFunction(()=>window.hoshinoQA?.active());
     // Pick real authored entrances using production navigation, not fabricated coordinates.
-    const scenes=await page.evaluate(()=>{
-     const {nav,terrain}=hoshinoRuntime,cap=hoshinoCapabilities(),initial=nav.position();
-     const portal=nav.links().find(l=>l.kind==='settlement'&&l.detailId===initial.map&&l.local.x===initial.x&&l.local.y===initial.y);
-     if(!portal)throw Error('Starting settlement portal missing');
-     const regional={map:'region',...portal.regional};
-     const building=nav.buildingLinks().find(l=>l.a.map===initial.map&&terrain.meets(l.requirement,cap)&&nav.valid(l.a,cap)&&nav.valid(l.b,cap));
-     if(!building)throw Error('Accessible starting building missing');
-     return [{name:'settlement',position:initial},{name:'region',position:regional},{name:'interior',position:building.b}];
-    });
+    const scenes=await page.evaluate(()=>window.hoshinoQA.scenes());
     for(const scene of scenes){
      // Restore and reload each position through the real save/continue path.
-     assert.equal(await page.evaluate(p=>{if(!hoshinoRuntime.nav.restore(p,hoshinoCapabilities()))return false;s.hoshinoPosition=hoshinoRuntime.nav.position();save();return true},scene.position),true,device+' '+scene.name+' restore');
+     assert.equal(await page.evaluate(p=>window.hoshinoQA.restore(p),scene.position),true,device+' '+scene.name+' restore');
      await page.reload({waitUntil:'domcontentloaded'});
      await page.locator('#continue').tap();
-     await page.waitForFunction(()=>hoshinoActive(),null,{timeout:30000});
-     assert.deepEqual(await page.evaluate(()=>hoshinoRuntime.nav.position()),scene.position,device+' '+scene.name+' persisted position');
+     await page.waitForFunction(()=>window.hoshinoQA?.active()&&window.hoshinoQA.ready(),null,{timeout:30000});
+     assert.deepEqual(await page.evaluate(()=>window.hoshinoQA.position()),scene.position,device+' '+scene.name+' persisted position');
      await page.waitForTimeout(900);
-     const stats=await page.evaluate(async ()=>{
-      const times=[],costs=[],original=drawHoshino;
-      drawHoshino=function(...args){const start=performance.now();try{return original.apply(this,args)}finally{times.push(start);costs.push(performance.now()-start)}};
-      const started=performance.now();
-      try{await new Promise(resolve=>setTimeout(resolve,3000))}finally{drawHoshino=original}
-      const duration=performance.now()-started,gaps=times.slice(1).map((t,i)=>t-times[i]);
-      const p95=a=>{const sorted=[...a].sort((x,y)=>x-y);return sorted.length?sorted[Math.ceil(sorted.length*.95)-1]:null};
-      return {draws:times.length,durationMs:duration,drawsPerSecond:times.length*1000/duration,p95DrawMs:p95(costs),p95GapMs:p95(gaps),maxGapMs:gaps.length?Math.max(...gaps):null,active:hoshinoActive(),visibility:document.visibilityState};
-     });
+     const stats=await page.evaluate(()=>window.hoshinoQA.sample());
      const row={device,scene:scene.name,...stats};results.push(row);console.log('Hoshino performance',JSON.stringify(row));
      assert.ok(stats.active&&stats.visibility==='visible',device+' '+scene.name+' inactive');
      assert.ok(stats.drawsPerSecond>=20,device+' '+scene.name+' below 20 draws/s');
