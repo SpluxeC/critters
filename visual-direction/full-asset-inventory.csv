@@ -475,37 +475,37 @@ assets/npc-rice-farmer.png,58e887e08b02a848d397bb37d66bf63b660a909c,27568,yes,1,
 assets/npc-rival.png,f2911e11f31ffe04c709cbe7fd331a663c26550d,3744,yes,1,inspected,retain original character design and four-direction sheet; verify foot anchors and walk cadence,license unverified
 assets/open-shelter.png,c45bb0ff9adff0f5928011de68cce643cd4d8500,12719,yes,1,inspected,retain shelter motif; validate roof occlusion and footprint,license unverified
 assets/outdoor-scenery/outdoor-bamboo-3-059.png,bfde15aa9cc0bfe366307ddc7b88ba73d2d76a95,7949,yes,1,inspected,retain motif; simplify palette and shading,license unverified
-assets/outdoor-scenery/outdoor-bamboo-3-060.png,291d0d476a701698b4cead19233f034baea6df3d,8370,yes,1,pending,review pending,license unverified
-assets/outdoor-scenery/outdoor-bamboo-3-061.png,4774569a14af6c052831e20d2898257cce11ace7,8215,yes,1,pending,review pending,license unverified
-assets/outdoor-scenery/outdoor-bamboo-3-062.png,c3bc6760422da4201fab5d7100413e645adda5d2,7992,yes,1,pending,review pending,license unverified
-assets/outdoor-scenery/outdoor-banner-2-136.png,8cc9dc2de611e512cf1b24d0ed4a2000cb9a5206,8477,yes,1,pending,review pending,license unverified
-assets/outdoor-scenery/outdoor-banner-2-137.png,cc92d1bf70bf1cff46e9b073701cbfdd5d6c42cd,5432,yes,1,pending,review pending,license unverified
-assets/outdoor-scenery/outdoor-banner-2-138.png,5961f539f47aa88802c53248fadb960e90ee1871,8224,yes,1,pending,review pending,license unverified
-assets/outdoor-scenery/outdoor-barrel-1-144.png,ab2941813b520c6631697182af7df08b0de384da,11751,yes,1,pending,review pending,license unverified
-assets/outdoor-scenery/outdoor-barrel-1-145.png,48387f10e0280afd24dee943ef02320d9ba50c44,12829,yes,1,pending,review pending,license unverified
-assets/outdoor-scenery/outdoor-barrel-1-146.png,2cd4142563a4d33e206a418faa5b6db7232bda58,10238,yes,1,pending,review pending,license unverified
-assets/outdoor-scenery/outdoor-barrel-1-147.png,e28ce4c91647622cb2929968622c50248825503f,11442,yes,1,pending,review pending,license unverified
-assets/outdoor-scenery/outdoor-barrel-1-148.png,cf2d6cd2459fbeb7608f604925feae111fece544,8966,yes,1,pending,review pending,license unverified
-assets/outdoor-scenery/outdoor-barrel-1-149.png,e9db28d0f20eb2fc966c9672fe3170ed339db3a0,10435,yes,1,pending,review pending,license unverified
-assets/outdoor-scenery/outdoor-barrel-1-150.png,65e8550b02349227bf53bd9923e46cb019ea67f2,7465,yes,1,pending,review pending,license unverified
-assets/outdoor-scenery/outdoor-barrel-2-157.png,aafe4af86a72008a055461f22b98291b0dc12f9e,10428,yes,1,pending,review pending,license unverified
-assets/outdoor-scenery/outdoor-barrel-2-158.png,9d9835f6be7a2fcb5867ed3b99fa3d61f703f1b7,9875,yes,1,pending,review pending,license unverified
-assets/outdoor-scenery/outdoor-barrel-2-159.png,9cbafda745e00228e4da0145b5d1eaeea1988cd4,9838,yes,1,pending,review pending,license unverified
-assets/outdoor-scenery/outdoor-barrel-2-160.png,7e084233345cf49d7c08e5c8db8bca618f24efe5,3643,yes,1,pending,review pending,license unverified
-assets/outdoor-scenery/outdoor-barrel-2-161.png,12d7d3dffe4c646e550acbdcbbc37ab8df5f33cd,9155,yes,1,pending,review pending,license unverified
-assets/outdoor-scenery/outdoor-barrel-3-178.png,6370e16c9f1d7dd44d47bf1cbf380e61971ddfbb,5103,yes,1,pending,review pending,license unverified
-assets/outdoor-scenery/outdoor-barrel-3-179.png,d003015d269079f7a229be2ffa4992a37c44ab3d,4839,yes,1,pending,review pending,license unverified
-assets/outdoor-scenery/outdoor-barrel-3-180.png,d10f0c8563df5b5f0fa0bcc0f33f1d28a7899f07,4589,yes,1,pending,review pending,license unverified
-assets/outdoor-scenery/outdoor-barrel-3-181.png,c26f635d37913acaf542cc298fb632e6c6b0b9af,4517,yes,1,pending,review pending,license unverified
-assets/outdoor-scenery/outdoor-basket-1-158.png,cac9af323f96ff922782931a6cfe61f51672be45,8284,yes,1,pending,review pending,license unverified
-assets/outdoor-scenery/outdoor-basket-1-159.png,806e5dc27334c02bb64d3135782633c2e993549f,7580,yes,1,pending,review pending,license unverified
-assets/outdoor-scenery/outdoor-basket-1-160.png,5824824c3533b3a432d245325a589abaaef80b9e,7457,yes,1,pending,review pending,license unverified
-assets/outdoor-scenery/outdoor-basket-3-186.png,2d4b139f6e7a0cc713fa724b8295ae2213039a6a,6058,yes,1,pending,review pending,license unverified
-assets/outdoor-scenery/outdoor-basket-3-187.png,5c4ebc63c3ac851aec9d72396c5eebc40fa5a1a5,5695,yes,1,pending,review pending,license unverified
-assets/outdoor-scenery/outdoor-basket-3-188.png,1dc5cc9f74af4a0925089e513fb686189c288d22,4016,yes,1,pending,review pending,license unverified
-assets/outdoor-scenery/outdoor-basket-3-189.png,3f17de154223fe55728180332a9fc63fbb4f6d19,3825,yes,1,pending,review pending,license unverified
-assets/outdoor-scenery/outdoor-bench-2-148.png,a5f2d6a5217d9a6b1a1ad68f0f89354f52739811,12751,yes,1,pending,review pending,license unverified
-assets/outdoor-scenery/outdoor-bench-2-149.png,a1175af398da621442b72b89b040ef852af03b3f,6757,yes,1,pending,review pending,license unverified
+assets/outdoor-scenery/outdoor-bamboo-3-060.png,291d0d476a701698b4cead19233f034baea6df3d,8370,yes,1,inspected,retain bamboo cluster motif; simplify foliage shading and standardize foot anchor,license unverified
+assets/outdoor-scenery/outdoor-bamboo-3-061.png,4774569a14af6c052831e20d2898257cce11ace7,8215,yes,1,inspected,retain bamboo cluster motif; simplify foliage shading and standardize foot anchor,license unverified
+assets/outdoor-scenery/outdoor-bamboo-3-062.png,c3bc6760422da4201fab5d7100413e645adda5d2,7992,yes,1,inspected,retain bamboo cluster motif; simplify foliage shading and standardize foot anchor,license unverified
+assets/outdoor-scenery/outdoor-banner-2-136.png,8cc9dc2de611e512cf1b24d0ed4a2000cb9a5206,8477,yes,1,inspected,retain mirrored banner post motif; harmonize fabric palette and ground anchor,license unverified
+assets/outdoor-scenery/outdoor-banner-2-137.png,cc92d1bf70bf1cff46e9b073701cbfdd5d6c42cd,5432,yes,1,inspected,retain lantern post motif; classify separately from banners and align ground anchor,license unverified
+assets/outdoor-scenery/outdoor-banner-2-138.png,5961f539f47aa88802c53248fadb960e90ee1871,8224,yes,1,inspected,retain mirrored banner post motif; harmonize fabric palette and ground anchor,license unverified
+assets/outdoor-scenery/outdoor-barrel-1-144.png,ab2941813b520c6631697182af7df08b0de384da,11751,yes,1,inspected,retain water barrel motif; simplify water highlights and standardize barrel scale,license unverified
+assets/outdoor-scenery/outdoor-barrel-1-145.png,48387f10e0280afd24dee943ef02320d9ba50c44,12829,yes,1,inspected,retain water barrel motif; simplify water highlights and standardize barrel scale,license unverified
+assets/outdoor-scenery/outdoor-barrel-1-146.png,2cd4142563a4d33e206a418faa5b6db7232bda58,10238,yes,1,inspected,retain barrel silhouette; simplify grain and metal bands; consolidate near-identical variants after usage check,license unverified
+assets/outdoor-scenery/outdoor-barrel-1-147.png,e28ce4c91647622cb2929968622c50248825503f,11442,yes,1,inspected,retain barrel silhouette; simplify grain and metal bands; consolidate near-identical variants after usage check,license unverified
+assets/outdoor-scenery/outdoor-barrel-1-148.png,cf2d6cd2459fbeb7608f604925feae111fece544,8966,yes,1,inspected,retain barrel silhouette; simplify grain and metal bands; consolidate near-identical variants after usage check,license unverified
+assets/outdoor-scenery/outdoor-barrel-1-149.png,e9db28d0f20eb2fc966c9672fe3170ed339db3a0,10435,yes,1,inspected,retain barrel silhouette; simplify grain and metal bands; consolidate near-identical variants after usage check,license unverified
+assets/outdoor-scenery/outdoor-barrel-1-150.png,65e8550b02349227bf53bd9923e46cb019ea67f2,7465,yes,1,inspected,retain barrel silhouette; simplify grain and metal bands; consolidate near-identical variants after usage check,license unverified
+assets/outdoor-scenery/outdoor-barrel-2-157.png,aafe4af86a72008a055461f22b98291b0dc12f9e,10428,yes,1,inspected,retain barrel silhouette; simplify grain and metal bands; consolidate near-identical variants after usage check,license unverified
+assets/outdoor-scenery/outdoor-barrel-2-158.png,9d9835f6be7a2fcb5867ed3b99fa3d61f703f1b7,9875,yes,1,inspected,retain barrel silhouette; simplify grain and metal bands; consolidate near-identical variants after usage check,license unverified
+assets/outdoor-scenery/outdoor-barrel-2-159.png,9cbafda745e00228e4da0145b5d1eaeea1988cd4,9838,yes,1,inspected,retain barrel silhouette; simplify grain and metal bands; consolidate near-identical variants after usage check,license unverified
+assets/outdoor-scenery/outdoor-barrel-2-160.png,7e084233345cf49d7c08e5c8db8bca618f24efe5,3643,yes,1,inspected,replace or archive partial cropped barrel fragment; verify existing usage before removal,license unverified
+assets/outdoor-scenery/outdoor-barrel-2-161.png,12d7d3dffe4c646e550acbdcbbc37ab8df5f33cd,9155,yes,1,inspected,retain barrel silhouette; simplify grain and metal bands; consolidate near-identical variants after usage check,license unverified
+assets/outdoor-scenery/outdoor-barrel-3-178.png,6370e16c9f1d7dd44d47bf1cbf380e61971ddfbb,5103,yes,1,inspected,retain barrel silhouette; simplify grain and metal bands; consolidate near-identical variants after usage check,license unverified
+assets/outdoor-scenery/outdoor-barrel-3-179.png,d003015d269079f7a229be2ffa4992a37c44ab3d,4839,yes,1,inspected,retain barrel silhouette; simplify grain and metal bands; consolidate near-identical variants after usage check,license unverified
+assets/outdoor-scenery/outdoor-barrel-3-180.png,d10f0c8563df5b5f0fa0bcc0f33f1d28a7899f07,4589,yes,1,inspected,retain barrel silhouette; simplify grain and metal bands; consolidate near-identical variants after usage check,license unverified
+assets/outdoor-scenery/outdoor-barrel-3-181.png,c26f635d37913acaf542cc298fb632e6c6b0b9af,4517,yes,1,inspected,retain barrel silhouette; simplify grain and metal bands; consolidate near-identical variants after usage check,license unverified
+assets/outdoor-scenery/outdoor-basket-1-158.png,cac9af323f96ff922782931a6cfe61f51672be45,8284,yes,1,inspected,retain basket shape variations; simplify weave and align base at consistent pixel scale,license unverified
+assets/outdoor-scenery/outdoor-basket-1-159.png,806e5dc27334c02bb64d3135782633c2e993549f,7580,yes,1,inspected,retain basket shape variations; simplify weave and align base at consistent pixel scale,license unverified
+assets/outdoor-scenery/outdoor-basket-1-160.png,5824824c3533b3a432d245325a589abaaef80b9e,7457,yes,1,inspected,retain basket shape variations; simplify weave and align base at consistent pixel scale,license unverified
+assets/outdoor-scenery/outdoor-basket-3-186.png,2d4b139f6e7a0cc713fa724b8295ae2213039a6a,6058,yes,1,inspected,retain basket shape variations; simplify weave and align base at consistent pixel scale,license unverified
+assets/outdoor-scenery/outdoor-basket-3-187.png,5c4ebc63c3ac851aec9d72396c5eebc40fa5a1a5,5695,yes,1,inspected,retain basket shape variations; simplify weave and align base at consistent pixel scale,license unverified
+assets/outdoor-scenery/outdoor-basket-3-188.png,1dc5cc9f74af4a0925089e513fb686189c288d22,4016,yes,1,inspected,retain basket shape variations; simplify weave and align base at consistent pixel scale,license unverified
+assets/outdoor-scenery/outdoor-basket-3-189.png,3f17de154223fe55728180332a9fc63fbb4f6d19,3825,yes,1,inspected,retain basket shape variations; simplify weave and align base at consistent pixel scale,license unverified
+assets/outdoor-scenery/outdoor-bench-2-148.png,a5f2d6a5217d9a6b1a1ad68f0f89354f52739811,12751,yes,1,inspected,retain front and side bench motif; standardize seat height and footprint,license unverified
+assets/outdoor-scenery/outdoor-bench-2-149.png,a1175af398da621442b72b89b040ef852af03b3f,6757,yes,1,inspected,retain front and side bench motif; standardize seat height and footprint,license unverified
 assets/outdoor-scenery/outdoor-bench-2-150.png,b47ddf4451ac550a9565aba704c6148460148be3,8982,yes,1,pending,review pending,license unverified
 assets/outdoor-scenery/outdoor-bench-2-151.png,3224fd455ce0dea27ed881960f61a35d3baa6d8e,10525,yes,1,pending,review pending,license unverified
 assets/outdoor-scenery/outdoor-bench-2-152.png,54aa154ead1f1c1af3fa0533d087a4f8ef49a01b,8349,yes,1,pending,review pending,license unverified
@@ -1191,23 +1191,23 @@ assets/residential-furniture/table-horizontal-a.png,b4b2ddb87c097b941525ff649ba7
 assets/residential-furniture/table-horizontal-b.png,b5c7814781f9c0f33b82efbc608bfdad91c74405,13270,yes,1,inspected,retain dining table variants; simplify flower arrangement and runner; align directional footprints,license unverified
 assets/residential-furniture/table-vertical-a.png,88693e66042c54bb24313ddd382cb56e37440c86,13115,yes,1,inspected,retain dining table variants; simplify flower arrangement and runner; align directional footprints,license unverified
 assets/residential-furniture/table-vertical-b.png,3c7a79519f5df4fc8a77e19c0e5a41c9dfb6f54b,12163,yes,1,inspected,retain dining table variants; simplify flower arrangement and runner; align directional footprints,license unverified
-assets/residential-furniture/tatami-mat.png,51b17456203bc6734ab8ca1d464fb15161076d90,20861,yes,1,pending,review pending,license unverified
-assets/residential-furniture/vanity-back.png,b1d4849f184dfc2938ca49c4d5a16686b2e06515,14046,yes,1,pending,review pending,license unverified
-assets/residential-furniture/vanity-front.png,c056572535849935f6b5ee7471a62f3ede8d3c67,15455,yes,1,pending,review pending,license unverified
-assets/residential-furniture/vanity-side.png,71d0c82c88d7b09376fb30c921e79df2f26f1df8,8918,yes,1,pending,review pending,license unverified
-assets/residential-furniture/vase-flowers.png,5aaa98df048454bafe6d44b5aaefdb420eef9432,8573,yes,1,pending,review pending,license unverified
-assets/residential-furniture/wall-banner.png,bfbc2c75e5ab2672cf3582194876d650b317a7df,10542,yes,1,pending,review pending,license unverified
-assets/residential-furniture/wall-family-portrait.png,abf5e3ef3d555a9a16535cbc533e344f2cff53d6,7407,yes,1,pending,review pending,license unverified
-assets/residential-furniture/wall-floral-picture.png,2199e7e0dca7a948ac674023a7a179b232ea5061,7639,yes,1,pending,review pending,license unverified
-assets/residential-furniture/wall-herb-rack.png,59b2355f40ce4e2bda28bdfe64b19b6d1ca1edd1,14770,yes,1,pending,review pending,license unverified
-assets/residential-furniture/wall-landscape.png,50324cce9402b53cae5a11e6da29185f2eb717cb,16686,yes,1,pending,review pending,license unverified
-assets/residential-furniture/wall-scroll-a.png,89bf24320055004c11972b1caf29656de04cb6c1,11578,yes,1,pending,review pending,license unverified
-assets/residential-furniture/wall-scroll-b.png,31e52993164ed23fb1d69a04f716a3b87a05c7dd,13064,yes,1,pending,review pending,license unverified
-assets/residential-furniture/wardrobe-front-alt.png,2377a518a4ce384b9a842854593a07641e4643c7,14189,yes,1,pending,review pending,license unverified
-assets/residential-furniture/wardrobe-front.png,60eb369a19dd1b0e9c5626be64e8de6a23d60dd9,13529,yes,1,pending,review pending,license unverified
-assets/residential-furniture/wardrobe-side.png,67a3a272f012d6140e0085b8abfe2a1d3be3f184,8443,yes,1,pending,review pending,license unverified
-assets/residential-furniture/wooden-bucket.png,b8e1c3d26820ac11a7eab2e07982637d46d4ee38,8167,yes,1,pending,review pending,license unverified
-assets/residential-furniture/woven-basket.png,3faf06e3d2b82aab7817c72868a595f71ec03005,8394,yes,1,pending,review pending,license unverified
+assets/residential-furniture/tatami-mat.png,51b17456203bc6734ab8ca1d464fb15161076d90,20861,yes,1,inspected,retain tatami motif; simplify weave and align mat seams,license unverified
+assets/residential-furniture/vanity-back.png,b1d4849f184dfc2938ca49c4d5a16686b2e06515,14046,yes,1,inspected,retain vanity motif; standardize directional mirror and stool proportions and anchor,license unverified
+assets/residential-furniture/vanity-front.png,c056572535849935f6b5ee7471a62f3ede8d3c67,15455,yes,1,inspected,retain vanity motif; standardize directional mirror and stool proportions and anchor,license unverified
+assets/residential-furniture/vanity-side.png,71d0c82c88d7b09376fb30c921e79df2f26f1df8,8918,yes,1,inspected,retain vanity motif; standardize directional mirror and stool proportions and anchor,license unverified
+assets/residential-furniture/vase-flowers.png,5aaa98df048454bafe6d44b5aaefdb420eef9432,8573,yes,1,inspected,retain flower vase motif; simplify petals and align base,license unverified
+assets/residential-furniture/wall-banner.png,bfbc2c75e5ab2672cf3582194876d650b317a7df,10542,yes,1,inspected,retain wall decoration motif; simplify imagery to readable pixel clusters and align wall anchor,license unverified
+assets/residential-furniture/wall-family-portrait.png,abf5e3ef3d555a9a16535cbc533e344f2cff53d6,7407,yes,1,inspected,retain wall decoration motif; simplify imagery to readable pixel clusters and align wall anchor,license unverified
+assets/residential-furniture/wall-floral-picture.png,2199e7e0dca7a948ac674023a7a179b232ea5061,7639,yes,1,inspected,retain wall decoration motif; simplify imagery to readable pixel clusters and align wall anchor,license unverified
+assets/residential-furniture/wall-herb-rack.png,59b2355f40ce4e2bda28bdfe64b19b6d1ca1edd1,14770,yes,1,inspected,retain herb rack motif; simplify hanging plants and align wall anchor,license unverified
+assets/residential-furniture/wall-landscape.png,50324cce9402b53cae5a11e6da29185f2eb717cb,16686,yes,1,inspected,retain wall decoration motif; simplify imagery to readable pixel clusters and align wall anchor,license unverified
+assets/residential-furniture/wall-scroll-a.png,89bf24320055004c11972b1caf29656de04cb6c1,11578,yes,1,inspected,retain wall decoration motif; simplify imagery to readable pixel clusters and align wall anchor,license unverified
+assets/residential-furniture/wall-scroll-b.png,31e52993164ed23fb1d69a04f716a3b87a05c7dd,13064,yes,1,inspected,retain wall decoration motif; simplify imagery to readable pixel clusters and align wall anchor,license unverified
+assets/residential-furniture/wardrobe-front-alt.png,2377a518a4ce384b9a842854593a07641e4643c7,14189,yes,1,inspected,retain wardrobe motif; standardize directional height and footprint; simplify wood grain,license unverified
+assets/residential-furniture/wardrobe-front.png,60eb369a19dd1b0e9c5626be64e8de6a23d60dd9,13529,yes,1,inspected,retain wardrobe motif; standardize directional height and footprint; simplify wood grain,license unverified
+assets/residential-furniture/wardrobe-side.png,67a3a272f012d6140e0085b8abfe2a1d3be3f184,8443,yes,1,inspected,retain wardrobe motif; standardize directional height and footprint; simplify wood grain,license unverified
+assets/residential-furniture/wooden-bucket.png,b8e1c3d26820ac11a7eab2e07982637d46d4ee38,8167,yes,1,inspected,retain container motif; simplify wood or weave and align base,license unverified
+assets/residential-furniture/woven-basket.png,3faf06e3d2b82aab7817c72868a595f71ec03005,8394,yes,1,inspected,retain container motif; simplify wood or weave and align base,license unverified
 assets/rice-gold-01.png,54d39fa1d86c0a8aad650ff3062c2d875aac11b3,2573,yes,1,inspected,retain rice stalk motif; create connected paddy and stable animation; 32x32,license unverified
 assets/rice-gold-02.png,cc98274b4101d36f89a61f5c2d99c186946bfe86,2539,yes,1,inspected,retain rice stalk variation; create connected paddy and stable animation; 32x32,license unverified
 assets/rice-pale.png,4b1268e8ccc710695ce1afc266b41edb91e9d034,2623,yes,1,inspected,retain pale rice variation; harmonize paddy base and growth stage palette; 32x32,license unverified
