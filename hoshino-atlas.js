@@ -56,6 +56,7 @@ function create(blueprint,terrain,nav,settlements){
   const [id,l]=found;if(!nav.mapDetail(l.b.map)?.npcs.some(n=>n.type==='healer'))return false;
   record(state,p).centers[id]=true;return true;
  }
+ function overviewPlaces(){return r.places.slice();}
  function seenPlaces(state){const a=progress(state);return r.places.filter(p=>own(a.places,p.id));}
  function seenRoutes(state){const a=progress(state);return r.routes.filter(p=>own(a.routes,p.id));}
  function seenMaps(state){const a=progress(state);return buildings.filter(l=>own(a.maps,l.b.map)).map(l=>({id:l.b.map,name:l.name,parent:places.get(l.a.map)?.name||'Hoshino'}));}
@@ -85,13 +86,15 @@ function create(blueprint,terrain,nav,settlements){
  function draw(canvas,state){
   const a=progress(state);canvas.width=r.w*3;canvas.height=r.h*3;const c=canvas.getContext('2d');if(!c)return;
   c.fillStyle='#233e40';c.fillRect(0,0,canvas.width,canvas.height);
-  for(const key of Object.keys(a.cells)){
-   const n=Number(key);if(!own(a.cells,key)||!Number.isInteger(n)||n<0||n>=r.w*r.h)continue;
+  // Always display the complete authored coastline and terrain layout.
+  // Discovery is a subdued overlay, not an opaque mask over the map.
+  for(let n=0;n<r.w*r.h;n++){
    const x=n%r.w,y=Math.floor(n/r.w),t=terrain.cell(x,y);
    c.fillStyle=COLORS[t.bridge?'bridge':t.path?'path':t.terrain]||'#87977b';c.fillRect(x*3,y*3,3,3);
+   if(!own(a.cells,n)){c.fillStyle='rgba(22,43,47,.38)';c.fillRect(x*3,y*3,3,3);}
   }
  }
- return {bounds:()=>({w:r.w,h:r.h}),point,record,unlockCenter,seenPlaces,seenRoutes,seenMaps,destination,travelTarget,draw,place:id=>places.get(id),route:id=>routes.get(id),hasCenter:id=>destinations.has(id),isHome:id=>id===home?.id};
+ return {bounds:()=>({w:r.w,h:r.h}),point,record,unlockCenter,overviewPlaces,seenPlaces,seenRoutes,seenMaps,destination,travelTarget,draw,place:id=>places.get(id),route:id=>routes.get(id),hasCenter:id=>destinations.has(id),isHome:id=>id===home?.id};
 }
 root.CRITTERS_HOSHINO_ATLAS={create};
 })(typeof window==='undefined'?globalThis:window);
