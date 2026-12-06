@@ -49,23 +49,27 @@ function create(blueprint,terrain,settlements,initial){
   ...buildingLinks.flatMap(l=>map===l.a.map?[{id:l.id,kind:l.kind,name:l.name,...point(l.a)}]:map===l.b.map?[{id:l.exitId,kind:l.kind,name:l.name,...point(l.b)}]:[])
  ];
  const localMap=id=>maps[id];
- const localPassable=(id,x,y,cap)=>{
+ let actorProvider=null;
+ const actors=id=>actorProvider?actorProvider(id):(localMap(id)?.npcs||[]);
+ const occupiedByActor=(id,x,y,ignore)=>actors(id).some(o=>o.id!==ignore&&o.x===x&&o.y===y);
+ const localPassable=(id,x,y,cap,ignore)=>{
   const m=localMap(id);if(!m||!Number.isInteger(x)||!Number.isInteger(y)||x<0||y<0||x>=m.w||y>=m.h)return false;
   const t=m.terrain[y*m.w+x],k=x+','+y;
   if(['wall','cavewall','forest','rock','counter'].includes(t)||['boundary','land','water'].includes(m.restrictions[k])||m.elevation[k]?.kind==='cliff')return false;
   if(t==='water'&&!(cap.waterCritter&&cap.saddle))return false;
   if(!endpoints(id).some(p=>p.x===x&&p.y===y)&&(footprints.get(id)||[]).some(b=>x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h))return false;
   if((m.interactive||[]).some(o=>o.type==='furniture'&&o.x===x&&o.y===y))return false;
-  if((m.npcs||[]).some(o=>o.x===x&&o.y===y))return false;
+  if(occupiedByActor(id,x,y,ignore))return false;
   return !m.gates.some(g=>g.x===x&&g.y===y&&!terrain.meets(g.requirement,cap));
  };
  const localTile=(id,x,y)=>{const m=localMap(id);return m&&x>=0&&y>=0&&x<m.w&&y<m.h?m.terrain[y*m.w+x]:null;};
  let pos={...initial};
- function valid(p,cap){return p&&Number.isInteger(p.x)&&Number.isInteger(p.y)&&(p.map==='region'?terrain.passable(terrain.tile(p.x,p.y),cap):localPassable(p.map,p.x,p.y,cap));}
+ function valid(p,cap,ignore){return p&&Number.isInteger(p.x)&&Number.isInteger(p.y)&&(p.map==='region'?terrain.passable(terrain.tile(p.x,p.y),cap)&&!occupiedByActor(p.map,p.x,p.y,ignore):localPassable(p.map,p.x,p.y,cap,ignore));}
+ function actorStep(map,x,y,nx,ny,cap,ignore){return Math.abs(nx-x)+Math.abs(ny-y)===1&&!endpoints(map).some(p=>p.x===nx&&p.y===ny)&&!(pos.map===map&&pos.x===nx&&pos.y===ny)&&valid({map,x:nx,y:ny},cap,ignore)&&(map!=='region'||terrain.canStep(x,y,nx,ny,cap));}
  function step(dx,dy,cap={}){
   if(!Number.isInteger(dx)||!Number.isInteger(dy)||Math.abs(dx)+Math.abs(dy)!==1)return false;
   const next={map:pos.map,x:pos.x+dx,y:pos.y+dy};
-  if(pos.map==='region'?!terrain.canStep(pos.x,pos.y,next.x,next.y,cap):!localPassable(pos.map,next.x,next.y,cap))return false;
+  if(pos.map==='region'?(!terrain.canStep(pos.x,pos.y,next.x,next.y,cap)||occupiedByActor('region',next.x,next.y)):!localPassable(pos.map,next.x,next.y,cap))return false;
   pos=next;return true;
  }
  function options(){return endpoints(pos.map).filter(p=>p.x===pos.x&&p.y===pos.y);}
@@ -91,7 +95,7 @@ function create(blueprint,terrain,settlements,initial){
   pos={map:candidate.map,x:candidate.x,y:candidate.y};return true;
  }
  function tile(x,y){return pos.map==='region'?terrain.tile(x,y):localTile(pos.map,x,y);}
- return {position:()=>({...pos}),restore,step,options,transition,tile,valid,links:()=>JSON.parse(JSON.stringify(links)),endpoints:()=>endpoints(pos.map),detail:()=>localMap(pos.map)||null,mapName:()=>pos.map==='region'?'Hoshino Region':mapNames.get(pos.map)||'Hoshino',mapKind:()=>mapKinds.get(pos.map)||'region',buildingLinks:()=>JSON.parse(JSON.stringify(buildingLinks))};
+ return {position:()=>({...pos}),restore,step,options,transition,tile,valid,links:()=>JSON.parse(JSON.stringify(links)),endpoints:()=>endpoints(pos.map),detail:()=>localMap(pos.map)||null,mapName:()=>pos.map==='region'?'Hoshino Region':mapNames.get(pos.map)||'Hoshino',mapKind:()=>mapKinds.get(pos.map)||'region',buildingLinks:()=>JSON.parse(JSON.stringify(buildingLinks)),setActorProvider:fn=>{actorProvider=fn},actorStep,mapDetail:id=>localMap(id)||null};
 }
 root.CRITTERS_HOSHINO_NAVIGATION={create};
 })(typeof window==='undefined'?globalThis:window);
