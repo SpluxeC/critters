@@ -5522,6 +5522,21 @@ function drawHoshino(){
   ctx.fillStyle=colors[kind]||'#87977b';ctx.fillRect(x*S-ox,y*S-oy,S+0.5,S+0.5);
  }
  const endpoints=nav.endpoints();
+ // Stable, sparse biome decoration; tall objects only on obstructed terrain.
+ // Render the visible area only and preserve the authored walkable network.
+ const seed=window.CRITTERS_HOSHINO_POPULATION.hash(p.map);
+ const decoration=(x,y)=>{let h=Math.imul(x+seed,374761393)^Math.imul(y+17,668265263);h=Math.imul(h^(h>>>13),1274126177);return (h^(h>>>16))>>>0;};
+ for(let y=Math.floor(oy/S)-1;y<Math.ceil((oy+vh)/S);y++)for(let x=Math.floor(ox/S)-1;x<Math.ceil((ox+vw)/S);x++){
+  const t=nav.tile(x,y);if(!t||typeof t==='object'&&t.overlay)continue;
+  const kind=typeof t==='string'?t:t.terrain,h=decoration(x,y);
+  if(endpoints.some(e=>Math.abs(e.x-x)+Math.abs(e.y-y)<=1))continue;
+  if((detail?.places||[]).some(b=>(b.interior||b.type==='gym'||b.name==='Player home')&&x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h))continue;
+  let art=null,w=S,hg=S;
+  if(kind==='forest'&&h%9===0&&!nav.valid({map:p.map,x,y},hoshinoCapabilities())){art=h%2?'outdoor-tree-1-017':'outdoor-tree-3-018';w=S*1.7;hg=S*1.8;}
+  else if(['rock','mountain','volcanic'].includes(kind)&&h%17===0&&!nav.valid({map:p.map,x,y},hoshinoCapabilities())){art='outdoor-rock-1-058';w=S;hg=S;}
+  else if(['grass','yard','rice','swamp'].includes(kind)&&h%23===0){art=h%3?'outdoor-grass-1-001':'outdoor-flowers-grass-1-045';w=S*.64;hg=S*.55;}
+  if(art)drawUploadedFit(art,x*S-ox+(S-w)/2,y*S-oy+S-hg,w,hg);
+ }
  const box=(x,y,w,h,color)=>{ctx.fillStyle=color;ctx.fillRect(x,y,w,h);};
  const visible=(x,y,w,h)=>x+w>=0&&y+h>=0&&x<=vw&&y<=vh;
  for(const b of detail?.places||[]){
