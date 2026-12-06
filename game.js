@@ -1630,7 +1630,7 @@ function awardGymBadge(g,state=s){
 function gymProgressPanel(){
  return '<div class="watchSectionTitle">Regional Gyms · '+s.badges+'/8 badges</div>'+GYM_CHALLENGES.map(g=>{
   const earned=gymEarned(g),status=earned?'Badge earned':!g.active?'Challenge pending':GYM_CHALLENGES.some(q=>q.number<g.number&&!gymEarned(q))?'Locked':gymRequirements(g).ready?'Leader ready':g.trainerIds.some(id=>!s.defeated?.[id])?'Defeat trainers':'Complete puzzle';
-  return '<div class="watchRow"><span><b>'+g.number+'. '+escapeHtml(g.number===1?'Grass Gym':TOWN_ROOMS[g.room]?.name||g.town)+'</b><small> · '+escapeHtml(g.type||'')+' · '+escapeHtml(g.badgeName||'Grass Badge')+' · '+g.trainerIds.filter(id=>s.defeated?.[id]).length+'/'+g.trainerIds.length+' trainers</small></span><span>'+status+'</span></div>';
+  return '<div class="watchRow"><span><b>'+g.number+'. '+escapeHtml(hoshinoActive()?(hoshinoRuntime.blueprint.region.places.find(p=>p.type==='gym'&&p.gymOrder===g.number)?.name||g.type+' Gym'):(g.number===1?'Grass Gym':TOWN_ROOMS[g.room]?.name||g.town))+'</b><small> · '+escapeHtml(g.type||'')+' · '+escapeHtml(g.badgeName||'Grass Badge')+' · '+g.trainerIds.filter(id=>s.defeated?.[id]).length+'/'+g.trainerIds.length+' trainers</small></span><span>'+status+'</span></div>';
  }).join('');
 }
 function populateGymChallenge(area){
@@ -1778,7 +1778,7 @@ function operateHarborValve(id){
  const seq=Array.isArray(raw)&&raw.length<3&&raw.every((v,i)=>v===order[i])?raw:[];
  if(order[seq.length]!==id){s.gymProgress.harborSequence=[];save();return notifyWorld('The valves reset. West, east, then central.');}
  s.gymProgress.harborSequence=[...seq,id];
- if(seq.length===2){if(!completeGymPuzzle(g)){s.gymProgress.harborSequence=[];save();return notifyWorld('Earn all previous badges and defeat the Gym trainers first.');}s.gymProgress.harborSequence=[];build();save();return notifyWorld('The tide gates open. The Gym Leader is now accessible!');}
+ if(seq.length===2){if(!completeGymPuzzle(g)){s.gymProgress.harborSequence=[];save();return notifyWorld('Earn all previous badges and defeat the Gym trainers first.');}s.gymProgress.harborSequence=[];if(!hoshinoActive())build();save();return notifyWorld('The tide gates open. The Gym Leader is now accessible!');}
  save();return notifyWorld('Valve activated. '+(seq.length+1)+'/3.');
 }
 // Marsh challenge: successive drawbridges connect three islands and the leader deck.
@@ -1810,7 +1810,7 @@ function operateMarshBridge(id){
  if(bridges[id])return notifyWorld('This bridge is already lowered.');
  if(index===2&&!completeGymPuzzle(g))return notifyWorld('Earn all previous badges and defeat all three Gym trainers first.');
  bridges[id]=true;
- build();save();return notifyWorld(index===2?'The final boardwalk is open. Challenge the Gym Leader!':'The boardwalk lowers, revealing the next island.');
+ if(!hoshinoActive())build();save();return notifyWorld(index===2?'The final boardwalk is open. Challenge the Gym Leader!':'The boardwalk lowers, revealing the next island.');
 }
 // Counterweights toggle pairs of gates. The southern corridor always stays open.
 function canyonGateState(mask){
@@ -1839,7 +1839,7 @@ function operateCanyonWeight(id){
  normalizeGymProgress(s);
  if(id==='seal'){
   if((s.gymProgress.canyonWeights||0)!==3||!completeGymPuzzle(g))return notifyWorld('Engage both counterweights and defeat all four trainers first.');
-  build();save();return notifyWorld('The summit seal opens. Challenge the Gym Leader!');
+  if(!hoshinoActive())build();save();return notifyWorld('The summit seal opens. Challenge the Gym Leader!');
  }
  if(!['west','east'].includes(id))return;
  const i=id==='west'?0:1;
@@ -1847,7 +1847,7 @@ function operateCanyonWeight(id){
  const bit=1<<i;
  // Latching counterweights cannot strand the player in an upper gallery.
  s.gymProgress.canyonWeights=(s.gymProgress.canyonWeights||0)|bit;
- build();save();return notifyWorld('The '+id+' stone gate rises.');
+ if(!hoshinoActive())build();save();return notifyWorld('The '+id+' stone gate rises.');
 }
 // Thermal balance puzzle: four regulators cycle between three pressure settings.
 // No timed hazards, damage or closing routes: players can always retreat.
@@ -1886,7 +1886,7 @@ function operateThermalControl(id){
   if(g.trainerIds.some(t=>!s.defeated?.[t]))return notifyWorld('Defeat all four Gym trainers before balancing the chamber.');
   if(!thermalBalanced(values))return notifyWorld('Pressure is not balanced. '+values.map((v,i)=>'ABCD'[i]+': '+labels[v]).join(' · '));
   if(!completeGymPuzzle(g))return;
-  build();save();return notifyWorld('Thermal pressure stabilized. The leader chamber is open!');
+  if(!hoshinoActive())build();save();return notifyWorld('Thermal pressure stabilized. The leader chamber is open!');
  }
  const i=['A','B','C','D'].indexOf(id);if(i<0)return;
  if(!s.defeated?.[g.trainerIds[i]])return notifyWorld('Defeat the nearby trainer before using this regulator.');
@@ -1941,7 +1941,7 @@ function operateSnowSeal(){
  if(!gymEarned(gymChallenge('volcanicTown')))return notifyWorld('Earn the Ember Badge first.');
  if(!SNOW_BEACONS.every(b=>s.gymProgress?.snowBeacons?.[b.id]))return notifyWorld('Light all three floor beacons first.');
  if(!completeGymPuzzle(g))return notifyWorld('Defeat all four Gym trainers first.');
- build();save();return notifyWorld('The glacier seal opens. Challenge the Gym Leader!');
+ if(!hoshinoActive())build();save();return notifyWorld('The glacier seal opens. Challenge the Gym Leader!');
 }
 const HIGHLAND_CONTROLS=[{id:'west',x:8,y:17,target:1,trainer:'highland-g1'},{id:'east',x:21,y:17,target:2,trainer:'highland-g2'},{id:'summit',x:15,y:10,target:1,trainer:'highland-g4'}];
 function highlandSettings(state=s){
@@ -1972,7 +1972,7 @@ function operateHighlandWind(id){
  normalizeGymProgress(s);const values=highlandSettings(),labels=['North','East','West'];
  // Once a lower lane is aligned it remains open, so retreat is always possible.
  if(i<2&&values[i]===HIGHLAND_CONTROLS[i].target)return notifyWorld('This vane is aligned and its lane is open.');
- values[i]=(values[i]+1)%3;s.gymProgress.highlandWind=values;build();save();
+ values[i]=(values[i]+1)%3;s.gymProgress.highlandWind=values;if(!hoshinoActive())build();save();
  return notifyWorld('Wind vane '+id+': '+labels[values[i]]+'. Target: '+labels[HIGHLAND_CONTROLS[i].target]+'.');
 }
 function operateHighlandSeal(){
@@ -1980,7 +1980,7 @@ function operateHighlandSeal(){
  if(gymEarned(g)||s.gymProgress?.puzzles?.highlandTown)return notifyWorld('The summit seal is already open.');
  if(!highlandSettings().every((v,i)=>v===HIGHLAND_CONTROLS[i].target))return notifyWorld('Align all three wind vanes first.');
  if(!completeGymPuzzle(g))return notifyWorld('Earn the previous badges and defeat all four Gym trainers first.');
- build();save();return notifyWorld('The summit seal opens. Challenge the Gym Leader!');
+ if(!hoshinoActive())build();save();return notifyWorld('The summit seal opens. Challenge the Gym Leader!');
 }
 // Independent Gym inscriptions; never reuse the regional archive quest flags.
 const ANCIENT_GLYPHS=[{id:'dawn',x:8,y:18,trainer:'ancient-g1'},{id:'echo',x:21,y:18,trainer:'ancient-g2'},{id:'memory',x:8,y:11,trainer:'ancient-g3'},{id:'twilight',x:21,y:11,trainer:'ancient-g4'}];
@@ -2015,7 +2015,7 @@ function operateAncientGlyph(id){
  if(seq.includes(id))return notifyWorld('This inscription is already illuminated.');
  if(!s.defeated?.[b.trainer])return notifyWorld('Defeat the nearby guardian first.');
  if(ANCIENT_GLYPHS[seq.length]?.id!==id)return notifyWorld('The inscription remains quiet. Next symbol: '+ANCIENT_GLYPHS[seq.length]?.id+'.');
- normalizeGymProgress(s);s.gymProgress.ancientGlyphs=[...seq,id];build();save();
+ normalizeGymProgress(s);s.gymProgress.ancientGlyphs=[...seq,id];if(!hoshinoActive())build();save();
  return notifyWorld('Inscription illuminated: '+id+' ('+(seq.length+1)+'/4).');
 }
 function operateAncientSeal(){
@@ -2023,7 +2023,7 @@ function operateAncientSeal(){
  if(gymEarned(g)||s.gymProgress?.puzzles?.ancientTown)return notifyWorld('The sanctum is already open.');
  if(ancientGlyphProgress().length!==ANCIENT_GLYPHS.length)return notifyWorld('Illuminate all four inscriptions first.');
  if(!completeGymPuzzle(g))return notifyWorld('Earn the previous badges and defeat all four guardians first.');
- build();save();return notifyWorld('The sanctum opens. Challenge the final Gym Leader!');
+ if(!hoshinoActive())build();save();return notifyWorld('The sanctum opens. Challenge the final Gym Leader!');
 }
 function furnishInterior(area){
  interiorObjects=[];interiorBlocked=new Set();
@@ -5417,7 +5417,7 @@ async function loadHoshino(){
  if(!hoshinoLoading)hoshinoLoading=(async()=>{
   const response=await fetch('data/hoshino-world-design-09.critters.json');
   if(!response.ok)throw Error('Hoshino map unavailable');
-  const blueprint=await response.json(),terrain=window.CRITTERS_HOSHINO_TERRAIN.create(blueprint),settlements=window.CRITTERS_HOSHINO_SETTLEMENTS.create(blueprint,terrain);
+  const blueprint=await response.json();configureHoshinoGyms(blueprint);const terrain=window.CRITTERS_HOSHINO_TERRAIN.create(blueprint),settlements=window.CRITTERS_HOSHINO_SETTLEMENTS.create(blueprint,terrain);
   return {blueprint,terrain,settlements};
  })().catch(e=>{hoshinoLoading=null;throw e});
  return hoshinoLoading;
@@ -5441,8 +5441,96 @@ window.addEventListener('keydown',e=>{if(e.code==='Escape'&&hoshinoActive()&&!mo
 function leaveHoshino(){
  if(!hoshinoActive())return;delete s.hoshinoPosition;document.getElementById('hoshinoLegacyReturn')?.remove();hoshinoOwner=null;hoshinoRuntime=null;worldInteractionHits=[];snapVisual();save();
 }
+// Phase 11.7 — canonical Gym battle IDs and original puzzle state machines.
+function configureHoshinoGyms(blueprint){
+ for(const place of blueprint.region.places.filter(p=>p.type==='gym')){
+  const g=GYM_CHALLENGES.find(q=>q.number===place.gymOrder),m=blueprint.details[place.id];
+  if(!g||!m)throw Error('Missing Gym '+place.name);
+  const actors=new Map();
+  for(const n of m.npcs.filter(n=>['gymtrainer','leader'].includes(n.type))){
+   const id=/Runtime (?:leader )?ID ([\w-]+)\./.exec(n.notes||'')?.[1];
+   if(!id||!(id===g.leaderId||g.trainerIds.includes(id))||actors.has(id))throw Error('Invalid Gym actor '+n.name);
+   n.id=id;actors.set(id,n);
+  }
+  if(![...g.trainerIds,g.leaderId].every(id=>actors.has(id)))throw Error('Missing Gym roster '+place.name);
+  const leader=actors.get(g.leaderId),seal=m.interactive.find(o=>o.type==='switch'&&/challenge mechanism/i.test(o.name));
+  if(!seal)throw Error('Missing Gym mechanism '+place.name);
+  m.hoshinoGym={id:g.id,number:g.number,sealY:leader.y+1};
+  seal.gymAction='seal';
+  const used=new Set([...m.npcs,...m.interactive].map(o=>o.x+','+o.y));
+  const pass=(x,y)=>x>0&&y>m.hoshinoGym.sealY&&x<m.w-1&&y<m.h-1&&['floor','yard','plaza','stone','wood'].includes(m.terrain[y*m.w+x])&&!m.restrictions[x+','+y]&&m.elevation[x+','+y]?.kind!=='cliff';
+  function control(trainerIndex,action,name,type='switch'){
+   const n=actors.get(g.trainerIds[trainerIndex]);
+   const offsets=[[1,0],[-1,0],[0,1],[0,-1],[2,0],[-2,0],[0,2],[0,-2],[1,1],[-1,1],[1,-1],[-1,-1]];
+   const p=offsets.map(([dx,dy])=>({x:n.x+dx,y:n.y+dy})).find(q=>pass(q.x,q.y)&&!used.has(q.x+','+q.y)&&[[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy])=>pass(q.x+dx,q.y+dy)&&!used.has((q.x+dx)+','+(q.y+dy))));
+   if(!p)throw Error('No Gym control tile '+name);
+   used.add(p.x+','+p.y);m.interactive.push({id:'hoshino-gym-'+g.number+'-'+action,type,name,...p,gymAction:action,requirement:'',interaction:name,repeatable:true});
+  }
+  let instructions='';
+  switch(g.number){
+   case 1: instructions='Defeat all three trainers, then release the greenhouse gate.';break;
+   case 2: control(0,'west','West tide valve');control(1,'east','East tide valve');instructions='Defeat all three trainers, then activate west, east and central valves in that order.';break;
+   case 3: control(0,'west','West boardwalk control');control(1,'east','East boardwalk control');instructions='Defeat the trainers and lower the west, east and north boardwalks in order.';break;
+   case 4: control(0,'west','West counterweight');control(1,'east','East counterweight');instructions='Defeat the lower trainers, engage both counterweights, defeat the upper trainers and release the summit seal.';break;
+   case 5: ['A','B','C','D'].forEach((id,i)=>control(i,id,'Pressure regulator '+id));instructions='Defeat each trainer and set regulator A to Warm, B to Hot, C to Cool and D to Warm. Use the balance console.';break;
+   case 6: ['west','east','north'].forEach((id,i)=>control(i,id,'Ice beacon — '+id,'beacon'));instructions='Walk over all three floor beacons, defeat four trainers, then activate the glacier seal.';break;
+   case 7: control(0,'west','West wind vane');control(1,'east','East wind vane');control(3,'summit','Summit wind vane');instructions='Align west to East, east to West and summit to East after defeating their trainers. Defeat all four trainers and activate the summit seal.';break;
+   case 8: ['dawn','echo','memory','twilight'].forEach((id,i)=>control(i,id,'Inscription — '+id));instructions='Defeat each guardian, then activate Dawn, Echo, Memory and Twilight in order. Release the sanctum seal.';break;
+  }
+  seal.interaction=instructions;
+  for(const o of m.interactive.filter(o=>o.type==='sign'))o.interaction=instructions;
+  if(!m.interactive.some(o=>o.type==='sign')){
+   const exit=m.interactive.find(o=>o.type==='door');
+   const p={x:exit.x+1,y:exit.y-2};
+   if(pass(p.x,p.y)&&!used.has(p.x+','+p.y))m.interactive.push({id:'hoshino-gym-guide-'+g.number,type:'sign',name:'Gym instructions',...p,interaction:instructions,requirement:''});
+  }
+ }
+}
+function currentHoshinoGym(){
+ return hoshinoActive()?gymChallenge(hoshinoRuntime.nav.detail()?.hoshinoGym?.id):null;
+}
+function hoshinoGymOpen(g,state=s){
+ return gymEarned(g,state)||(g.number===1?!!state.puzzles?.gate:!!state.gymProgress?.puzzles?.[g.id]);
+}
+function hoshinoGymOrderAllowed(g){return !GYM_CHALLENGES.some(q=>q.number<g.number&&!gymEarned(q));}
+function hoshinoGymControl(o){
+ const g=currentHoshinoGym();if(!g)return;
+ if(!hoshinoGymOrderAllowed(g))return notifyWorld('Earn the previous regional badges first.');
+ if(hoshinoGymOpen(g))return notifyWorld('The Gym challenge mechanism is complete.');
+ const id=o.gymAction;
+ if(id==='seal'&&g.trainerIds.some(t=>!s.defeated?.[t]))return notifyWorld('Defeat all Gym trainers first.');
+ switch(g.number){
+  case 1: if(id==='seal'&&completeGymPuzzle(g)){save();notifyWorld('The greenhouse gate opens. Challenge the Gym Leader!');}return;
+  case 2: return operateHarborValve(id==='seal'?'central':id);
+  case 3: return operateMarshBridge(id==='seal'?'north':id);
+  case 4: return operateCanyonWeight(id);
+  case 5: return operateThermalControl(id==='seal'?'balance':id);
+  case 6: if(id==='seal')return operateSnowSeal();return notifyWorld('Walk onto this floor beacon to light it.');
+  case 7: return id==='seal'?operateHighlandSeal():operateHighlandWind(id);
+  case 8: return id==='seal'?operateAncientSeal():operateAncientGlyph(id);
+ }
+}
+function visitHoshinoGymBeacon(){
+ const g=currentHoshinoGym();if(g?.number!==6||!hoshinoGymOrderAllowed(g)||hoshinoGymOpen(g))return;
+ const p=hoshinoRuntime.nav.position(),b=hoshinoRuntime.population.props().find(o=>o.type==='beacon'&&o.x===p.x&&o.y===p.y);
+ if(!b)return;
+ normalizeGymProgress(s);const lights=s.gymProgress.snowBeacons||(s.gymProgress.snowBeacons={});
+ if(!lights[b.gymAction]){lights[b.gymAction]=true;save();notifyWorld('Ice beacon illuminated. '+SNOW_BEACONS.filter(q=>lights[q.id]).length+'/3.');}
+}
+function hoshinoGymDialogue(n){
+ const g=currentHoshinoGym();
+ if(!g||!(g.trainerIds.includes(n.id)||g.leaderId===n.id))return;
+ if(!hoshinoGymOrderAllowed(g))return notifyWorld('Earn the previous regional badges first.');
+ if(gymEarned(g))return say([n.id===g.leaderId?'You have already earned this badge.':'Congratulations on completing our Gym!']);
+ if(n.id===g.leaderId){const check=gymRequirements(g);if(!check.ready)return notifyWorld(check.reason);}
+ else if(s.defeated?.[n.id])return say(['You have already defeated this Gym trainer.']);
+ if(!speciesDataReady||!moveDataReady)return notifyWorld('Critter data is loading. Try again shortly.');
+ return say([n.name+': '+(n.dialogue||'Ready for your Gym challenge?')],()=>startTrainer(n.id));
+}
 function hoshinoTrainerDialogue(n){
- if(!hoshinoActive()||!n.team)return;
+ if(!hoshinoActive())return;
+ if(['gymtrainer','leader'].includes(n.type))return hoshinoGymDialogue(n);
+ if(!n.team)return;
  const defeated=!!s.defeated?.[n.id];
  const team=n.team.split(';').map(t=>{const m=/^(.+) Lv\. (\d+)$/.exec(t.trim());if(!m)return null;const sp=[...speciesRegistry.values()].find(q=>q.name.toLowerCase()===m[1].toLowerCase());return sp?{id:sp.speciesId,level:Math.min(100,+m[2]+(defeated?2:0))}:null;});
  if(!team.length||team.some(t=>!t))return notifyWorld('Trainer roster is unavailable.');
@@ -5510,13 +5598,15 @@ function hoshinoMove(d){
  if(hoshinoRuntime.approach)return;
  const v=dirs[d];if(!v)return;s.face=d;
  const r=hoshinoRuntime,nav=r.nav,cap=hoshinoCapabilities(),p=nav.position(),next=nav.tile(p.x+v[0],p.y+v[1]);
+ const gym=currentHoshinoGym(),sealY=nav.detail()?.hoshinoGym?.sealY;
+ if(gym&&!hoshinoGymOpen(gym)&&p.y>sealY&&p.y+v[1]<=sealY)return;
  if((next==='water'||next?.terrain==='water'&&!next.overlay)&&!canSwim()){
   if(!ownsSaddle())notifyWorld('You need a Saddle from a Critter Shop to cross water.');
   else if(!waterMount())notifyWorld('You need a Water-type Critter in your active party to cross water.');
   return;
  }
  if(!nav.step(v[0],v[1],cap))return;
- s.hoshinoPosition=nav.position();watchLastStep=performance.now();recordWalkingStep();
+ s.hoshinoPosition=nav.position();watchLastStep=performance.now();recordWalkingStep();visitHoshinoGymBeacon();
  // A trainer sightline takes priority over a random encounter.
  const now=performance.now();
  if(now>=r.trainerCooldown&&s.introComplete&&firstAlive()>=0&&r.population.actors().some(a=>!s.defeated?.[a.id]&&(!a.requirement||r.terrain.meets(a.requirement,cap))&&r.population.sight(a,s.hoshinoPosition,cap))){
@@ -5548,7 +5638,7 @@ function hoshinoInteract(){
  if(!target)return;
  if(target.kind==='npc'){
   const n=target.npc;if(n.requirement&&!hoshinoRuntime.terrain.meets(n.requirement,cap))return notifyWorld('This interaction is not available yet.');
-  if(n.type==='trainer'&&!n.quest)return hoshinoTrainerDialogue(n);
+  if(['gymtrainer','leader'].includes(n.type)||n.type==='trainer'&&!n.quest)return hoshinoTrainerDialogue(n);
   if(n.type==='healer'){s.hoshinoLastCenter=nav.position();return center();}
   if(n.type==='shopkeeper')return shop();
   if(n.name==='Researcher'&&nav.mapName()==='Research laboratory')return researcherStoryDialogue();
@@ -5557,9 +5647,12 @@ function hoshinoInteract(){
  if(target.kind==='object'){
   const o=target.object;
   if(o.requirement&&!hoshinoRuntime.terrain.meets(o.requirement,cap))return notifyWorld('This interaction is not available yet.');
+  if(o.gymAction)return hoshinoGymControl(o);
   if(o.name==='Starter selection station')return researcherStoryDialogue();
   return notifyWorld(o.interaction||o.name);
  }
+ const link=nav.buildingLinks().find(l=>l.id===target.id),gym=link&&gymChallenge(nav.mapDetail(link.b.map)?.hoshinoGym?.id);
+ if(gym&&!hoshinoGymOrderAllowed(gym))return notifyWorld('Earn the previous regional badges before entering this Gym.');
  if(target.step){const v=dirs[s.face];if(!nav.step(v[0],v[1],cap))return notifyWorld('This entrance is not accessible yet.');}
  if(!nav.transition(target.id,cap)){s.hoshinoPosition=nav.position();save();return notifyWorld('This entrance is not accessible yet.');}
  s.hoshinoPosition=nav.position();worldInteractionHits=[];save();
@@ -5573,6 +5666,7 @@ function drawHoshino(){
  for(let y=Math.floor(oy/S);y<Math.ceil((oy+vh)/S);y++)for(let x=Math.floor(ox/S);x<Math.ceil((ox+vw)/S);x++){
   const t=nav.tile(x,y);if(!t)continue;const kind=typeof t==='string'?t:t.overlay||t.terrain;
   ctx.fillStyle=colors[kind]||'#87977b';ctx.fillRect(x*S-ox,y*S-oy,S+0.5,S+0.5);
+  const gym=currentHoshinoGym();if(gym&&!hoshinoGymOpen(gym)&&y===detail.hoshinoGym.sealY&&['floor','yard','plaza','stone','wood'].includes(kind)&&!detail.restrictions[x+','+y]){ctx.fillStyle='#5d6664';ctx.fillRect(x*S-ox,y*S-oy+S*.45,S+1,S*.2);ctx.fillStyle='#c5a56b';ctx.fillRect(x*S-ox+S*.44,y*S-oy+S*.28,S*.12,S*.54);}
  }
  const endpoints=nav.endpoints();
  // Stable, sparse biome decoration; tall objects only on obstructed terrain.
@@ -5620,6 +5714,7 @@ function drawHoshino(){
   if(o.type==='sign'){box(x+14,y+8,4,23,'#715a42');box(x+4,y+3,24,13,'#d4bc88');}
   else if(o.type==='container'){if(!drawUploadedFit('wooden-chest-closed',x,y,S,S))box(x+4,y+12,S-8,S-13,'#a27d45');}
   else if(o.type==='switch'){box(x+7,y+12,S-14,S-14,'#627f78');box(x+12,y+15,S-24,5,'#f1ca65');}
+  else if(o.type==='beacon'){box(x+4,y+4,S-8,S-8,'#668a9a');box(x+9,y+9,S-18,S-18,s.gymProgress?.snowBeacons?.[o.gymAction]?'#c6f5ff':'#456879');}
  }
  const actors=hoshinoRuntime.population.actors().filter(n=>visible(n.x*S-ox,n.y*S-oy,S,S)).sort((a,b)=>a.y-b.y);
  const drawActor=n=>{const x=n.x*S-ox,y=n.y*S-oy;drawNpc(n,x+16,y+32);if(hoshinoRuntime.approach?.actor===n){ctx.font='bold 18px sans-serif';ctx.textAlign='center';ctx.fillStyle='#ffe177';ctx.fillText('!',x+16,y-14);}};
@@ -11301,10 +11396,11 @@ function rivalPartnerAtLevel(level){
  return critter(id,level);
 }
 function startTrainer(id){
- const gymBattle=gymTrainerDefinition(id),leaderGym=GYM_CHALLENGES.find(g=>g.leaderId===id&&g.active);
+ const gymBattle=gymTrainerDefinition(id),leaderGym=GYM_CHALLENGES.find(g=>g.leaderId===id&&g.active),canonicalGym=GYM_CHALLENGES.find(g=>g.leaderId===id||g.trainerIds.includes(id));
+ if(hoshinoActive()&&canonicalGym){if(currentHoshinoGym()!==canonicalGym||!hoshinoGymOrderAllowed(canonicalGym))return notifyWorld('Visit the appropriate Gym after earning the previous badges.');if(gymEarned(canonicalGym)||s.defeated?.[id])return notifyWorld('This Gym challenge is already completed.');}
  if(leaderGym&&!gymRequirements(leaderGym).ready)return notifyWorld(gymRequirements(leaderGym).reason);
  if(gymBattle&&!gymBattle.leader&&s.defeated?.[id])return notifyWorld('You have already defeated this Gym trainer.');
- if(gymBattle&&s.area!==gymBattle.gym.room)return notifyWorld('Visit the Gym to challenge its trainers.');
+ if(gymBattle&&(hoshinoActive()?currentHoshinoGym()!==gymBattle.gym:s.area!==gymBattle.gym.room))return notifyWorld('Visit the Gym to challenge its trainers.');
  if(gymBattle&&GYM_CHALLENGES.some(g=>g.number<gymBattle.gym.number&&!gymEarned(g)))return notifyWorld('Earn the previous regional badges first.');
  if(firstAlive()<0)return blackout();
  const expansion=EXPANSION_TRAINERS[id];
@@ -11312,7 +11408,7 @@ function startTrainer(id){
  const used=new Set();
  const make=(t,l)=>trainerSpecies(t,l,area,id,used.size,used);
  let enemies,name,award,kind='trainer';
- if(gymBattle){const t=gymBattle.trainer;enemies=t.team.map((member,i)=>member.speciesId?critter(member.speciesId,member.level):make(member.type,member.level));name=t.name;award=t.award||0;}
+ if(gymBattle){const t=gymBattle.trainer;if(hoshinoActive()&&t.team.some(member=>member.speciesId&&!speciesRegistry.has(member.speciesId)))return notifyWorld('Gym roster data is unavailable.');enemies=t.team.map((member,i)=>member.speciesId?critter(member.speciesId,member.level):make(member.type,member.level));name=t.name;award=t.award||0;}
  else if(expansion){const up=s.defeated[id]?2:0;enemies=expansion.levels.map((l,i)=>make(expansion.types[i%expansion.types.length],l+up));name=expansion.name;award=expansion.award;}
  else if(id==='tutorial'){enemies=[rivalPartnerAtLevel(5)];name='Childhood Rival';award=0;kind='tutorial'}
  else if(id==='rival'){enemies=[rivalPartnerAtLevel(12),make('Fighting',10),make('Flying',14)];name='Childhood Rival';award=65}
@@ -11320,6 +11416,7 @@ function startTrainer(id){
  else if(id==='leader'){enemies=[make('Grass',13),make('Grass',15),make('Grass',16),make('Grass',18)];name='Grass Gym Leader';award=180}
  else if(id.startsWith('rt')){const n=Number(id.slice(2)),up=s.defeated[id]?2:0;enemies=n===1?[make('Flying',4+up)]:n===2?[make('Flying',7+up),make('Grass',7+up)]:[make('Rock',10+up),make('Electric',11+up)];name='Route Trainer '+n;award=20+n*15}
  else {const n=Number(id.slice(1));enemies=[make('Grass',8+n),make(n===2?'Venom':'Grass',9+n)];name='Garden Trainer '+n;award=35+n*10}
+ if(hoshinoActive()&&canonicalGym)name=hoshinoRuntime.population.actors().find(n=>n.id===id)?.name||name;
  startBattle({kind,enemies,name,award,id},name+' challenges you!')
 }
 
@@ -11330,6 +11427,7 @@ const BATTLE_AREAS=['village','route1','town','route2','forest','route3','cave',
 const BATTLE_AREA_LABELS={village:'Starting Village',route1:'Rice Fields',town:'First Town',route2:'Bamboo Trail',forest:'Hidden Forest',route3:'Mountain Foothills',cave:'Mountain Cave',garden:'Garden Town',gym:'Grass Gym',lab:'Research Laboratory',home:'Player Home',neighbor:'Village Home'};
 function battleEnvironment(){
  if(hoshinoActive()){
+  const gym=currentHoshinoGym();if(gym)return {area:gym.room,terrain:'field',phase:worldPhase()};
   const nav=hoshinoRuntime.nav,p=nav.position(),t=nav.tile(p.x,p.y),kind=typeof t==='string'?t:t?.overlay||t?.terrain;
   const area=({forest:'forest',rice:'route1',water:'coastRoute',mountain:'route3',rock:'route3',cavefloor:'cave',cavewall:'cave',snow:'snowRoute',volcanic:'volcanicRoute',swamp:'marshRoute',desert:'canyonRoute'})[kind]||'route1';
   return {area,terrain:kind==='water'?'water':kind==='rice'?'rice':kind==='rock'||kind==='cavefloor'?'stone':'field',phase:worldPhase()};
@@ -13045,7 +13143,7 @@ function endBattle(won,message,defeated){
   const g=GYM_CHALLENGES.find(g=>g.active&&g.leaderId===b.id);
   if(g&&awardGymBadge(g)){message+=g.number===1?' You earned your first badge! The Critter Index vegetation cutter is now unlocked.':' You earned the '+(g.badgeName||'regional badge '+g.number)+'!';}
  }
- else if(!won){s.money=Math.max(0,s.money-Math.floor(s.money*0.1));s.party.forEach(p=>{if(!isEgg(p)){p.hp=p.maxHp;cureMajorStatus(p)}});s.area='town';s.x=17;s.y=15;build()}
+ else if(!won){s.money=Math.max(0,s.money-Math.floor(s.money*0.1));s.party.forEach(p=>{if(!isEgg(p)){p.hp=p.maxHp;cureMajorStatus(p)}});if(hoshinoActive()){const nav=hoshinoRuntime.nav;if(!nav.restore(s.hoshinoLastCenter,hoshinoCapabilities()))nav.restore(hoshinoRuntime.initial,hoshinoCapabilities());s.hoshinoPosition=nav.position();}else{s.area='town';s.x=17;s.y=15;}build()}
  // Turn narration already reports attacks, XP, learned moves and evolutions.
  const evolveMessages=evolutionNotification();
  const afterBattle=()=>{close();if(b.postgameRival&&won&&defeated)return say(['Rival: That was our best battle yet. Our journey is far from over.']);if(b.eclipseHQ&&won&&defeated)return say([ECLIPSE_HQ_OPPONENTS.find(q=>q.id===b.id).after]);if(b.beastLegend&&won){if(beastAlreadyCaptured(s)){build();return say(['Feralune is registered in your Critter Index. The Beast legend is complete.']);}return say(['Feralune retreats into the reeds. You may approach it again when you are ready.']);}if(b.primordialLegend&&won){if(primordialAlreadyCaptured(s)){build();return say(['Eonolith is registered in your Critter Index. The Primordial legend is complete.']);}return say(['Eonolith returns to the stone platform. You may approach it again when you are ready.']);}if(b.dragonLegend&&won){if(dragonAlreadyCaptured(s)){build();return say(['Drakoryn is registered in your Critter Index. The Dragon legend is complete.']);}return say(['Drakoryn withdraws to rest. You may approach it again when you are ready.']);}if(b.champion&&won&&defeated)return championCeremony();if(b.eclipseOperation&&won&&defeated)return say([ECLIPSE_OPERATIONS.find(q=>q.id===b.id).after]);if(b.rivalJourney&&won&&defeated)return say([RIVAL_JOURNEY.find(q=>q.id===b.id).after]);if(b.kind==='tutorial')say(['Researcher: Excellent! Your team is fully healed.','Travel east to Route 1 and walk in rice fields to find wild Critters.','Lower wild Critters’ HP before using the Index capture beam.']);if(b.id==='leader'){build();storyGrassBadgeScene()}};
