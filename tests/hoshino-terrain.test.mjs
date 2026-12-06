@@ -122,3 +122,21 @@ test('Phase 11.3: navigation requires physical portal position and preserves loc
  assert.equal(off.transition(p.id,cap),false);
  assert.equal(nav.links().filter(p=>p.kind==='cave').length,13);
 });
+
+test('Phase 11.3.3: navigation save round trips and invalid restoration leaves current position intact',()=>{
+ const m=create(blueprint),settlements=root.CRITTERS_HOSHINO_SETTLEMENTS.create(blueprint,m);
+ const cap={badges:8,starterReceived:true,rivalBattleCompleted:true,vegetationCutter:true,waterCritter:true,saddle:true};
+ for(const p of settlements.portals()){
+  const nav=root.CRITTERS_HOSHINO_NAVIGATION.create(blueprint,m,settlements,{map:'region',...p.regional});
+  assert.equal(nav.transition(p.id,cap),true,p.id);
+  const saved=JSON.parse(JSON.stringify(nav.position()));
+  const fresh=root.CRITTERS_HOSHINO_NAVIGATION.create(blueprint,m,settlements,{map:'region',...p.regional});
+  assert.equal(fresh.restore(saved,cap),true,p.id);
+  assert.deepEqual(JSON.parse(JSON.stringify(fresh.position())),saved);
+  for(const invalid of [null,{map:'missing',x:0,y:0},{map:'region',x:-1,y:0},{map:'region',x:5000,y:0},{map:'region',x:1.5,y:0}]){
+   assert.equal(fresh.restore(invalid,cap),false);
+   assert.deepEqual(JSON.parse(JSON.stringify(fresh.position())),saved);
+  }
+  assert.equal(fresh.transition(p.id,cap),true);
+ }
+});
