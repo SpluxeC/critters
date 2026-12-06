@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
 import '../hoshino-terrain.js';
 import '../hoshino-settlements.js';
 import '../hoshino-navigation.js';
@@ -110,4 +111,39 @@ test('Hoshino legendary actors are dynamically hidden after capture and never oc
  }
  const game=read('game.js');
  for(const id of Object.values(ids))assert.match(game,new RegExp("speciesId:'"+id+"'.*level:70"));
+});
+
+test('Hoshino headquarters entrance requires all story chapters and allows return',()=>{
+ const {nav}=fixture(),l=nav.buildingLinks().find(l=>l.name==='Veil Directorate survey facility');
+ assert.ok(l);assert.ok(nav.restore(l.a,full));
+ for(const flag of ['eclipseOperationsComplete','dragonStoryComplete','primordialStoryComplete','beastStoryComplete']){
+  const cap={...full,storyFlags:{...full.storyFlags,[flag]:false}};
+  assert.equal(nav.transition(l.id,cap),false,flag);
+ }
+ assert.equal(nav.transition(l.id,{...full,badges:5}),false);
+ assert.ok(nav.transition(l.id,full));assert.ok(nav.transition(l.exitId,{...full,storyFlags:{}}));
+});
+test('Hoshino production setup configures eight Gym rosters, history puzzles and three legendary species',()=>{
+ const game=read('game.js'),ctx=vm.createContext({});
+ const load=(a,b)=>{const i=game.indexOf(a),j=game.indexOf(b,i);assert.ok(i>=0&&j>i,a);vm.runInContext(game.slice(i,j),ctx);};
+ load('const GYM_CHALLENGES=','function gymChallenge(');
+ load('const ECLIPSE_OPERATIONS=','function eclipseOperationAvailable(');
+ load('const ECLIPSE_HQ_OPPONENTS=','function eclipseHQPrerequisites(');
+ load('const DRAGON_LEGEND=','function dragonAlreadyCaptured(');
+ load('const PRIMORDIAL_LEGEND=','function primordialAlreadyCaptured(');
+ load('const BEAST_LEGEND=','function beastAlreadyCaptured(');
+ // The definitions are used at initialization; these callbacks are invoked later during actual encounters.
+ for(const name of ['dragon','primordial','beast']){
+  ctx[name+'EncounterAvailable']=()=>true;ctx[name+'EncounterDialogue']=()=>{};
+ }
+ load('function hoshinoLegendForActor(','function hoshinoStoryNpc(');
+ load('function configureHoshinoGyms(','function currentHoshinoGym(');
+ const b=structuredClone(blueprint);
+ ctx.configureHoshinoGyms(b);ctx.configureHoshinoStory(b);
+ const gyms=b.region.places.filter(p=>p.type==='gym');
+ assert.equal(gyms.length,8);
+ for(const p of gyms){const m=b.details[p.id];assert.equal(m.hoshinoGym.number,p.gymOrder);assert.ok(m.interactive.some(o=>o.gymAction==='seal'));}
+ const maps=Object.values(b.details).flatMap(m=>[m,...m.places.filter(p=>p.interior).map(p=>p.interior)]);
+ for(const kind of ['rune','archive-rune'])assert.equal(maps.flatMap(m=>m.interactive).filter(o=>o.storyRuneKind===kind).length,3);
+ assert.equal(b.region.npcs.filter(n=>n.legendarySpeciesId).length,3);
 });
