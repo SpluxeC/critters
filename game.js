@@ -5881,13 +5881,17 @@ function hoshinoDoorBase(b){
 function hoshinoDoorArt(base,map,x,y){
  const frames=doorArtFrames(base);warmFrames(frames);
  const opening=doorTransition?.hoshinoMap===map&&doorTransition.x===x&&doorTransition.y===y;
- const frame=opening?Math.min(3,Math.floor((performance.now()-doorTransition.start)/90)):0;
+ const closing=hoshinoRuntime?.closingDoor,elapsed=closing?performance.now()-closing.start:Infinity;
+ const frame=opening?Math.min(3,Math.floor((performance.now()-doorTransition.start)/90)):closing?.map===map&&closing.x===x&&closing.y===y&&elapsed<360?Math.max(0,3-Math.floor(elapsed/90)):0;
  return uploadedArt(frames[frame])?frames[frame]:frames[0];
 }
 function hoshinoCompleteEntrance(r,target,cap){
  const nav=r.nav,from=nav.position();
  if(!nav.transition(target.id,cap)){s.hoshinoPosition=nav.position();save();return notifyWorld('This entrance is not accessible yet.');}
- s.hoshinoPosition=nav.position();r.motion=hoshinoMotionReset(s.hoshinoPosition,performance.now());r.groundLayer=null;r.atlas.record(s,s.hoshinoPosition,from);worldInteractionHits=[];save();
+ s.hoshinoPosition=nav.position();r.motion=hoshinoMotionReset(s.hoshinoPosition,performance.now());r.groundLayer=null;
+ const exit=nav.buildingLinks().find(l=>l.exitId===target.id&&l.a.map===s.hoshinoPosition.map);
+ r.closingDoor=exit?{map:exit.a.map,x:exit.a.x,y:exit.a.y,start:performance.now()}:null;
+ r.atlas.record(s,s.hoshinoPosition,from);worldInteractionHits=[];save();
 }
 function hoshinoInteract(){
  if(hoshinoRuntime.approach)return;
@@ -6078,11 +6082,10 @@ function drawHoshinoGround(nav,kind,x,y,sx,sy,colors,gymName='',target=ctx){
 }
 // Rasterize at native world-pixel resolution, then scale the entire terrain as
 // one image. Independent scaled tile edges cannot leave fractional-pixel gaps.
-function hoshinoOutdoorTile(r,p,x,y){
- const nav=r.nav,t=nav.tile(x,y),detail=nav.detail();
+function hoshinoOutdoorTile(r,p,x,y,detail=r.nav.detail(),exits=r.nav.endpoints().filter(e=>e.kind==='settlement')){
+ const nav=r.nav,t=nav.tile(x,y);
  if(p.map==='region')return t;
  if(!detail||detail.kind==='interior')return t;
- const exits=nav.endpoints().filter(e=>e.kind==='settlement');
  if(!exits.length)return t;
  // Replace old authored door paint with road; extend the road visually beyond
  // each outdoor boundary. Outside-map pixels are scenery only, never walkable.
@@ -6102,9 +6105,10 @@ function drawHoshinoGroundLayer(r,p,ox,oy,vw,vh,colors,gymName){
   canvas.width=(layer.right-layer.left)*S;canvas.height=(layer.bottom-layer.top)*S;
   const g=canvas.getContext('2d');g.imageSmoothingEnabled=false;
   g.fillStyle='#263d3c';g.fillRect(0,0,canvas.width,canvas.height);
+  const detail=r.nav.detail(),exits=p.map==='region'?[]:r.nav.endpoints().filter(e=>e.kind==='settlement');
+  const visualNav={tile:(a,b)=>hoshinoOutdoorTile(r,p,a,b,detail,exits)};
   for(let y=layer.top;y<layer.bottom;y++)for(let x=layer.left;x<layer.right;x++){
-   const tile=hoshinoOutdoorTile(r,p,x,y),kind=hoshinoVisualKind(tile);if(!kind)continue;
-   const visualNav={tile:(a,b)=>hoshinoOutdoorTile(r,p,a,b)};
+   const tile=visualNav.tile(x,y),kind=hoshinoVisualKind(tile);if(!kind)continue;
    layer.pending=drawHoshinoGround(visualNav,kind,x,y,(x-layer.left)*S,(y-layer.top)*S,colors,gymName,g)||layer.pending;
   }
   r.groundLayer=layer;
