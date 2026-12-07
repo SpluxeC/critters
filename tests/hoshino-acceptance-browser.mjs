@@ -17,6 +17,15 @@ window.hoshinoAcceptance={
  state:()=>({pos:hoshinoRuntime.nav.position(),face:s.face,starter:s.starter,rival:s.hoshinoRivalCompleted,modal:!!modal,battle:!!battle,blocking:narratorBlocking(),busy:worldTransitionBusy,name:hoshinoRuntime.nav.mapName()}),
  links:()=>({buildings:hoshinoRuntime.nav.buildingLinks(),portals:hoshinoRuntime.nav.links()}),
  actor:name=>{const a=hoshinoRuntime.population.actors().find(a=>a.name===name);return a&&{x:a.x,y:a.y}},
+ seam:id=>{
+  const {nav,layout,surface}=hoshinoRuntime,cap=hoshinoCapabilities();
+  const c=layout.connections().find(c=>c.id===id);
+  if(!c)return null;
+  const q=c.inside[c.inside.length-1],from={map:c.placeId,x:q.x,y:q.y},arrival={map:'region',...c.exterior};
+  if(!nav.valid(from,cap)||!nav.valid(arrival,cap)||!surface.crossing(from,arrival,cap))return null;
+  const key=c.outward.dx===1?'ArrowRight':c.outward.dx===-1?'ArrowLeft':c.outward.dy===1?'ArrowDown':'ArrowUp';
+  return {from,arrival,key};
+ },
  path:target=>{
   const {nav}=hoshinoRuntime,cap=hoshinoCapabilities(),p=nav.position(),q=[{x:p.x,y:p.y,path:[]}],seen=new Set([p.x+','+p.y]);
   if(p.map==='region')return null;
@@ -192,7 +201,14 @@ try{
    }
    await page.waitForFunction(()=>!window.hoshinoAcceptance.state().battle&&!window.hoshinoAcceptance.state().busy,null,{timeout:60000});
    await dialogue();assert.equal((await stored()).hoshinoRivalCompleted,true);row.steps.push('actual tutorial rival battle completed');
-   const arrival={map:'region',...portal.regional};await walk(portal.local,arrival);assert.deepEqual((await state()).pos,arrival,'Walk directly into Route 1 without interaction');await shot('route1');
+   const seam=await page.evaluate(id=>window.hoshinoAcceptance.seam(id),portal.id);
+   assert.ok(seam,'Authored continuous Route 1 seam must be passable after tutorial');
+   await walk(seam.from);
+   assert.deepEqual((await state()).pos,seam.from,'Reach the real outdoor chart edge');
+   await page.keyboard.down(seam.key);
+   try{await page.waitForFunction(p=>{const q=window.hoshinoAcceptance.state().pos;return q.map===p.map&&q.x===p.x&&q.y===p.y},seam.arrival,{timeout:2000});}
+   finally{await page.keyboard.up(seam.key);}
+   assert.deepEqual((await state()).pos,seam.arrival,'Walk directly into Route 1 without interaction');await shot('route1');
    row.steps.push('Route 1 unlocked');
    const before=await stored();await page.reload({waitUntil:'domcontentloaded'});await page.locator('#continue').tap();await page.waitForFunction(()=>window.hoshinoAcceptance?.ready(),null,{timeout:30000});
    assert.deepEqual((await stored()).hoshinoPosition,before.hoshinoPosition);row.steps.push('native Continue');
