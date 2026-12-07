@@ -1,0 +1,17 @@
+path,new_blob_sha,kind,id,old_width,old_height,new_width,new_height
+assets2/critter-center/critter-center-entrance-wall-064.png,a44a53193d62b0458675b8d300c3e825f4368036,entrance,64,195,165,76,64
+assets2/critter-center/critter-center-wall-banner-073.png,8676ad4e78f5d5326f2592efc9fa87330ee27e08,banner,73,87,165,36,64
+assets2/critter-center/critter-center-wall-banner-074.png,4fa1fcd87aa08c2987d84b1e1a2ac19626c2c168,banner,74,79,165,32,64
+assets2/critter-center/critter-center-wall-column-060.png,d5ea8c4e5876f392d1b27b003a743bed984fdab2,column,60,54,168,20,64
+assets2/critter-center/critter-center-wall-column-062.png,7ed967df1a246eb68e06327f343f42a9714c7b80,column,62,51,168,20,64
+assets2/critter-center/critter-center-wall-column-063.png,dffcf5b47907f083154a9fdccf2fffc99ea0d02f,column,63,50,165,20,64
+assets2/critter-center/critter-center-wall-column-065.png,58100ba7b686c3551ef4cd9afedbc4f649dac525,column,65,68,159,28,64
+assets2/critter-center/critter-center-wall-column-068.png,0309af05eeb36b91a520df5b3a39fb62a5980ea6,column,68,51,168,20,64
+assets2/critter-center/critter-center-wall-column-072.png,1365e3c6dd19fdd199ebd696709ee1b7315ca19d,column,72,44,168,16,64
+assets2/critter-center/critter-center-wall-corner-067.png,1a0401a322c6229c3beaa21fd3c5027f1bcbb687,corner,67,57,168,24,64
+assets2/critter-center/critter-center-wall-corner-069.png,40b643c516eefdf6bf364852eef3eadb646d89a5,corner,69,58,168,24,64
+assets2/critter-center/critter-center-wall-corner-070.png,9d715707da870775b1a6af759544d42c2f33662c,corner,70,53,168,20,64
+assets2/critter-center/critter-center-wall-corner-071.png,5b5df247b0eb5d199b59317451bd2237beb62883,corner,71,83,171,32,64
+assets2/critter-center/critter-center-wall-panel-059.png,afbc44969716652c3c04b65fd93e552d4d313fb2,panel,59,119,159,48,64
+assets2/critter-center/critter-center-window-wall-061.png,2bd753c1b168e92565ca0549cbba2f2ef8eb132d,window,61,122,159,48,64
+assets2/critter-center/critter-center-window-wall-066.png,ad40a1f668ea851b86520c1e88916da0bdd45107,window,66,120,159,48,64
