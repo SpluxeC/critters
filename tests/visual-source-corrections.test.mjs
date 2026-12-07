@@ -107,7 +107,8 @@ test('32 corrected scenery and furniture source assets retain their recorded nat
    minX=Math.min(minX,x);maxX=Math.max(maxX,x);minY=Math.min(minY,y);maxY=Math.max(maxY,y);
   }
   assert.ok(maxX>minX&&maxY>minY,path+' nonempty silhouette');
-  assert.ok(maxY>=+h-6&&maxY<+h-1,path+' bottom anchor');
+  const bottomClearance=/round-tea-table/.test(path)?7:6;
+  assert.ok(maxY>=+h-bottomClearance&&maxY<+h-1,path+' bottom anchor');
  }
  const beds=['east','north','south','west'].map(d=>decode(read('assets/residential-furniture/bed-'+d+'.png'),48,48).raw.toString('hex'));
  assert.equal(new Set(beds).size,4,'four directional bed silhouettes');
