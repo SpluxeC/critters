@@ -1,4 +1,4 @@
-import {REVIEWERS,CATEGORIES,STORAGE_KEY,createCards,readState,newState,vote,skip,undo,queueFor,summary,exportReview,mergeReview,exportCsv,swipeDecision,contentRevision,voteStatus} from './map-asset-review-model.mjs';
+import {REVIEWERS,CATEGORIES,STORAGE_KEY,createCards,readState,newState,vote,skip,undo,queueFor,summary,exportReview,mergeReview,exportCsv,swipeDecision,contentRevision,voteStatus} from './map-asset-review-model.mjs?v=2';
 const $=id=>document.getElementById(id);
 const cards=createCards(window.CRITTERS_EDITOR_ASSETS||[],window.CRITTERS_EDITOR_ANIMATIONS||[]);
 let state,newQueue=[],cardId=null,frame=0,timer=null,requestToken=0,drag=null,imageReady=false,frameUrls=[],verificationReady=false;
