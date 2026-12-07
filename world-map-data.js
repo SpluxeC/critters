@@ -30,7 +30,10 @@ function createCodec(api){
   return ['cols','rows'].every(k=>out[k].every((n,i)=>n===base[k][i]))?undefined:out;
  }
  function normalizeAnimRule(raw,animation,type){
-  const a=animations.get(animation);if(!a||type==='npc'||type==='chest'||!raw||typeof raw!=='object'||!['continuous','ambient','contact','proximity','interaction','conditional','event'].includes(raw.trigger))return null;
+  const a=animations.get(animation);
+  // New outdoor gate presets are interactive even if an older patch omits a rule.
+  if(a?.outdoorGate&&type==='sign')raw={trigger:'interaction',playback:'hold',speed:raw?.speed,passable:true,autoClose:raw?.autoClose!==false};
+  if(!a||type==='npc'||type==='chest'||!raw||typeof raw!=='object'||!['continuous','ambient','contact','proximity','interaction','conditional','event'].includes(raw.trigger))return null;
   let trigger=raw.trigger;if(trigger==='contact'&&type!=='decoration')return null;if(trigger==='interaction'&&type!=='sign')return null;
   const playback=['once','loop','reverse','hold'].includes(raw.playback)?raw.playback:'once',speed=Number(raw.speed),radius=Number(raw.radius);
   const passable=!!raw.passable&&trigger==='interaction'&&a.kind==='door'&&type==='sign';

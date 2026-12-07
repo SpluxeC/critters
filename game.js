@@ -14273,8 +14273,9 @@ const editorAnimationDefs=new Map((window.CRITTERS_EDITOR_ANIMATIONS||[]).map(a=
 const editorAnimationStarts=new Map(),editorTriggerStates=new Map();
 let editorTriggerLast=-Infinity,editorTriggerArea=null;
 function editorRule(o){
- const a=editorAnimationFor(o);if(!a||!o.animRule)return null;
- const r=o.animRule;return {...r,ms:Math.max(50,Math.min(2000,Math.round(a.ms/(r.speed||1))))};
+ const a=editorAnimationFor(o);if(!a)return null;
+ const r=a.outdoorGate&&o.type==='sign'?{trigger:'interaction',playback:'hold',speed:o.animRule?.speed||1,passable:true,autoClose:o.animRule?.autoClose!==false}:o.animRule;if(!r)return null;
+ return {...r,ms:Math.max(50,Math.min(2000,Math.round(a.ms/(r.speed||1))))};
 }
 function editorTriggerCondition(r,state=s){
  if(r.trigger==='conditional'){const phase=worldPhase().toLowerCase();return r.condition==='night'?phase==='night':r.condition==='day'?phase==='day':r.condition==='dusk'?phase==='dusk':phase==='dawn'}
@@ -14289,9 +14290,23 @@ function editorTriggerState(area,o,now){
 }
 function editorTriggerDuration(a,r){return Math.max(2,a.frames.length)*r.ms}
 function editorTriggerDistance(o,x,y){return Math.max(o.x-x,0,x-(o.x+o.w-1))+Math.max(o.y-y,0,y-(o.y+o.h-1))}
+// Passable doors and outdoor gates use the same clock for art and collision.
+function editorPassageFrame(a,r,st,now,reduce=false){
+ const last=a.frames.length-1;if(!st)return 0;
+ if(reduce)return st.opened?last:0;
+ const elapsed=Math.max(0,now-st.start),step=Math.floor(elapsed/r.ms);
+ return st.closing?Math.max(0,last-step):st.opened?Math.min(last,step):0;
+}
+function editorPassageOccupied(o,now=performance.now()){
+ if(editorTriggerDistance(o,s.x,s.y)===0||npcs.some(p=>!p.indoors&&editorTriggerDistance(o,p.x,p.y)===0))return true;
+ // The logical player may have left while the visible sprite is still crossing.
+ return !!visual.ready&&now<visual.start+visual.duration&&editorTriggerDistance(o,visual.fromX,visual.fromY)===0;
+}
 function editorDoorOpen(o,area=s.area,now=performance.now()){
  const r=editorRule(o),a=editorAnimationFor(o);if(!r?.passable||a?.kind!=='door'||o.type!=='sign')return false;
- const st=editorTriggerStates.get(editorTriggerKey(area,o));return !!st?.opened&&now-st.start>=editorTriggerDuration(a,r);
+ const st=editorTriggerStates.get(editorTriggerKey(area,o));
+ // Fail closed when the open artwork has not loaded. Never cross into other solid terrain.
+ return !!st?.opened&&!st.closing&&editorPassageFrame(a,r,st,now,reducedWorldMotion())===a.frames.length-1&&!!uploadedArt(a.frames[a.frames.length-1]);
 }
 function tickEditorTriggers(now=performance.now(),force=false){
  if(!s||!mapEditor||mapEditor.active||screen!=='game')return;
@@ -14302,7 +14317,7 @@ function tickEditorTriggers(now=performance.now(),force=false){
   const r=editorRule(o),a=editorAnimationFor(o);if(!r||!a||o.type==='chest'||['continuous','ambient'].includes(r.trigger))continue;
   const st=editorTriggerState(s.area,o,now),dist=editorTriggerDistance(o,s.x,s.y),saved=!!s.editorAnimationEvents?.[o.id];
   if(r.trigger==='interaction'){
-   if(st.opened&&r.passable&&r.autoClose&&now>=st.closeAt&&dist>0&&!npcs.some(p=>!p.indoors&&editorTriggerDistance(o,p.x,p.y)===0)){
+   if(st.opened&&r.passable&&r.autoClose&&now>=st.closeAt&&dist>0&&!editorPassageOccupied(o,now)){
     st.opened=false;st.start=now;st.closing=true;
    }
    continue;
@@ -14321,8 +14336,7 @@ function editorRuleFrame(o,a,r,now,area,preview=false,reduce=false){
  if(preview||['continuous','ambient'].includes(r.trigger)){const time=reduce?0:now+(r.trigger==='ambient'?offset:0);return {i:n>1?Math.floor(time/r.ms)%n:0,motion:true,time:time*(r.speed||1)}}
  if(o.type==='chest')return null;
  if(r.passable&&a.kind==='door'){
-  const i=!st?0:st.closing?Math.max(0,n-1-Math.floor((now-st.start)/r.ms)):st.opened?Math.min(n-1,Math.floor((now-st.start)/r.ms)):0;
-  return {i:reduce?(st?.opened?n-1:0):i,motion:false,time:0}
+  return {i:editorPassageFrame(a,r,st,now,reduce),motion:false,time:0}
  }
  if(r.trigger==='event'&&r.persistent&&s.editorAnimationEvents?.[o.id]&&!st?.active)return {i:r.playback==='hold'?n-1:0,motion:false,time:0};
  if(!st?.active||st.start===null)return {i:0,motion:false,time:0};
@@ -14380,7 +14394,11 @@ function inspectEditorPlaced(o){
   return notifyWorld([o.text||'You open the supply chest.','Found Potion ×1!']);
  }
  const r=editorRule(o);
- if(r?.trigger==='interaction'&&a){const now=performance.now(),st=editorTriggerState(s.area,o,now);warmFrames(a.frames);if(r.passable&&a.kind==='door'){if(st.opened){if(r.autoClose)return notifyWorld('The door is open.');if(editorTriggerDistance(o,s.x,s.y)===0||npcs.some(p=>!p.indoors&&editorTriggerDistance(o,p.x,p.y)===0))return notifyWorld('The doorway is occupied.');st.opened=false;st.closing=true;st.start=now;return notifyWorld('The door closes.')}st.opened=true;st.closing=false;st.start=now;st.closeAt=now+editorTriggerDuration(a,r)+1800;return notifyWorld(o.text||'The door opens.')}st.active=true;st.start=now;return notifyWorld(o.text||'You activate it.');}
+ if(r?.trigger==='interaction'&&a){const now=performance.now(),st=editorTriggerState(s.area,o,now);warmFrames(a.frames);if(r.passable&&a.kind==='door'){
+ const label=a.outdoorGate?'gate':'door',last=a.frames.length-1,frame=editorPassageFrame(a,r,st,now,reducedWorldMotion());
+ if(st.opened){if(frame<last)return notifyWorld('The '+label+' is opening.');if(r.autoClose)return notifyWorld('The '+label+' is open.');if(editorPassageOccupied(o,now))return notifyWorld('The passage is occupied.');st.opened=false;st.closing=true;st.start=now;return notifyWorld('The '+label+' closes.')}
+ if(st.closing&&frame>0)return notifyWorld('The '+label+' is closing.');
+ st.opened=true;st.closing=false;st.start=now;st.closeAt=now+editorTriggerDuration(a,r)+1800;return notifyWorld(o.text||'The '+label+' opens.')}st.active=true;st.start=now;return notifyWorld(o.text||'You activate it.');}
  if(r)return notifyWorld(o.text||'An interesting object.');
  if(a&&['door','open'].includes(a.kind)){
   s.discoveries=s.discoveries||{};const opened=!s.discoveries[o.id];editorToggleAnimation(o,opened);s.discoveries[o.id]=opened;save();
