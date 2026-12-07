@@ -19,3 +19,7 @@ Source: `full-asset-inventory.csv` (1,984 reviewed files, no pending reviews). R
 - Physical iOS/Android testing and final approval remain outstanding.
 
 No map blueprint, collision rules, species designs, save schema or battle mechanics were intentionally changed. The new production artwork is generated from original pixel geometry, rather than copying reference-game assets.
+
+## Source asset correction batch
+- Replaced all 12 directional stair, cliff and ledge SVGs with native-pixel art; retained the 32×32 bounds, direction names and navigation semantics.
+- Replaced the legacy 28-column, four-direction NPC atlas with original native-pixel silhouettes, retaining its 896×128 layout, column indexing and role colors where available. Dedicated/approved character artwork remains unchanged.
