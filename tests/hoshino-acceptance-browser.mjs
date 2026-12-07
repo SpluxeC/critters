@@ -16,6 +16,11 @@ window.hoshinoAcceptance={
  ready:()=>hoshinoActive()&&speciesDataReady&&moveDataReady&&!worldTransitionBusy,
  state:()=>({pos:hoshinoRuntime.nav.position(),face:s.face,starter:s.starter,rival:s.hoshinoRivalCompleted,modal:!!modal,battle:!!battle,blocking:narratorBlocking(),busy:worldTransitionBusy,name:hoshinoRuntime.nav.mapName()}),
  links:()=>({buildings:hoshinoRuntime.nav.buildingLinks(),portals:hoshinoRuntime.nav.links()}),
+ diagnostic:target=>{
+  const r=hoshinoRuntime,p=r.nav.position(),cap=hoshinoCapabilities();
+  return {position:p,target,cap:{starter:cap.starterReceived,rival:cap.rivalBattleCompleted,intro:cap.introComplete},screen,modal:!!modal,battle:!!battle,blocking:narratorBlocking(),busy:worldTransitionBusy,door:!!doorTransition,trainer:!!trainerApproach,approach:!!r.approach,focus:document.activeElement?.tagName,focusId:document.activeElement?.id,hidden:document.hidden,held:{...held},frameError:lastWorldFrameError,neighbors:[[0,-1],[1,0],[0,1],[-1,0]].map(([dx,dy])=>{const q={map:p.map,x:p.x+dx,y:p.y+dy};return {q,tile:r.nav.tile(q.x,q.y),valid:r.nav.valid(q,cap)};})};
+ },
+
  actor:name=>{const a=hoshinoRuntime.population.actors().find(a=>a.name===name);return a&&{x:a.x,y:a.y}},
  seam:id=>{
   const {nav,layout,surface}=hoshinoRuntime,cap=hoshinoCapabilities();
@@ -70,22 +75,26 @@ try{
    const waitReady=()=>page.waitForFunction(()=>{const s=window.hoshinoAcceptance.state();return !s.busy&&!s.blocking},null,{timeout:30000});
    const dialogue=async()=>{for(let i=0;i<20;i++){const s=await state();if(!s.blocking)return;await page.locator('#worldDialogueTap').tap();await page.waitForTimeout(180);}throw Error('Dialogue did not finish');};
    const walk=async(target,arrival=null)=>{
-    for(let attempt=0;attempt<5;attempt++){
+    let stalls=0;
+    const reached=p=>arrival&&p.map===arrival.map&&p.x===arrival.x&&p.y===arrival.y||(!target.map||p.map===target.map)&&p.x===target.x&&p.y===target.y;
+    for(let attempt=0;attempt<240;attempt++){
+     const before=(await state()).pos;if(reached(before))return;
      const path=await page.evaluate(t=>window.hoshinoAcceptance.path(t),target);
-     assert.ok(path,'No walkable path to '+JSON.stringify(target));
-     let reroute=false;
-     for(const step of path){
-      await page.keyboard.down(step.key);
-      try{await page.waitForFunction(t=>{const p=window.hoshinoAcceptance.state().pos;return p.x===t.x&&p.y===t.y||t.arrival&&p.map===t.arrival.map&&p.x===t.arrival.x&&p.y===t.arrival.y},{...step,arrival},{timeout:900});}
-      catch{reroute=true;break;}finally{await page.keyboard.up(step.key);}
-      await page.waitForTimeout(20);
-     }
-     const p=(await state()).pos;
-     if(arrival&&p.map===arrival.map&&p.x===arrival.x&&p.y===arrival.y)return;
-     if(p.x===target.x&&p.y===target.y)return;
-     if(!reroute)break;
+     if(!path?.length)break;
+     const step=path[0];
+     await page.keyboard.down(step.key);
+     try{
+      // Accept any actual movement, then replan from the observed tile. Slow
+      // mobile frames can advance twice before the test releases a held key.
+      await page.waitForFunction(p=>{const q=window.hoshinoAcceptance.state().pos;return q.map!==p.map||q.x!==p.x||q.y!==p.y},before,{timeout:1500,polling:20});
+     }catch{}finally{await page.keyboard.up(step.key);}
+     const after=(await state()).pos;if(reached(after))return;
+     if(after.map!==before.map)break;
+     if(after.x===before.x&&after.y===before.y){if(++stalls>=5)break;}else stalls=0;
     }
-    assert.fail('Could not walk to '+JSON.stringify(target));
+    const details=await page.evaluate(t=>window.hoshinoAcceptance.diagnostic(t),target);
+    console.error('Native walk diagnostic',JSON.stringify(details));
+    assert.fail('Could not walk to '+JSON.stringify(target)+'; state '+JSON.stringify(details));
    };
    const use=()=>page.keyboard.press('KeyE');
    const face=async key=>{await page.keyboard.down(key);try{await page.waitForFunction(d=>window.hoshinoAcceptance.state().face===d,directions[key],{timeout:1500});}finally{await page.keyboard.up(key);}};

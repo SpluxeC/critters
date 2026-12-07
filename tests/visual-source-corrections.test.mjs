@@ -5,13 +5,13 @@ import {inflateSync} from 'node:zlib';
 import {createHash} from 'node:crypto';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url));
 const rows=read('visual-direction/phase-11.20-terrain-corrections.csv').toString().trim().split('\n').slice(1).map(l=>l.split(','));
-function decode(b){
+function decode(b,w=32,hgt=32){
  assert.deepEqual([...b.subarray(0,8)],[137,80,78,71,13,10,26,10]);
  let chunks=new Map(),pos=8;
  while(pos<b.length){let n=b.readUInt32BE(pos),tag=b.toString('ascii',pos+4,pos+8);assert.ok(pos+12+n<=b.length);const data=b.subarray(pos+8,pos+8+n);let c=0xffffffff;for(const x of b.subarray(pos+4,pos+8+n)){c^=x;for(let i=0;i<8;i++)c=(c>>>1)^((c&1)?0xedb88320:0);}assert.equal((c^0xffffffff)>>>0,b.readUInt32BE(pos+8+n));chunks.set(tag,data);pos+=12+n;}
- const h=chunks.get('IHDR');assert.equal(h.readUInt32BE(0),32);assert.equal(h.readUInt32BE(4),32);assert.equal(h[8],8);assert.equal(h[9],3);
- const raw=inflateSync(chunks.get('IDAT'));assert.equal(raw.length,32*33);const colors=chunks.get('PLTE').length/3;
- for(let y=0;y<32;y++){assert.equal(raw[y*33],0);for(let x=1;x<=32;x++)assert.ok(raw[y*33+x]<colors);}
+ const h=chunks.get('IHDR');assert.equal(h.readUInt32BE(0),w);assert.equal(h.readUInt32BE(4),hgt);assert.equal(h[8],8);assert.equal(h[9],3);
+ const raw=inflateSync(chunks.get('IDAT'));assert.equal(raw.length,hgt*(w+1));const colors=chunks.get('PLTE').length/3;
+ for(let y=0;y<hgt;y++){assert.equal(raw[y*(w+1)],0);for(let x=1;x<=w;x++)assert.ok(raw[y*(w+1)+x]<colors);}
  return {raw,colors,alpha:chunks.get('tRNS')};
 }
 test('reviewed native pixel PNGs decode, retain tracked blob hashes, and use limited palettes',()=>{
@@ -31,4 +31,23 @@ test('legacy NPC atlas retains 28 columns, four directions and native pixel art'
 test('water animation has seven distinct same-palette frames with no opaque grass backing',()=>{
  const d=Array.from({length:7},(_,i)=>decode(read('assets/water-0'+(i+1)+'.png')));
  assert.equal(new Set(d.map(x=>x.raw.toString('hex'))).size,7);assert.ok(d.every(x=>x.colors===4&&!x.alpha));
+});
+
+test('all 24 corrected facade frames decode and keep the architecture and threshold fixed',()=>{
+ const entries=read('visual-direction/phase-11.20-facade-corrections.csv').toString().trim().split('\n').slice(1).map(l=>l.split(','));
+ assert.equal(entries.length,24);assert.equal(new Set(entries.map(r=>r[0])).size,24);
+ const frames=['closed','ajar','half-open','open'];
+ for(const family of ['family-home','neighbor-house','research-laboratory','critter-center','critter-shop','grass-gym']){
+  const data=frames.map(frame=>{
+   const path='assets2/interactive-animated/building-doors/'+family+'-'+frame+'.png',row=entries.find(r=>r[0]===path);
+   assert.ok(row,path);const b=read(path);assert.equal(createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex'),row[1],path);
+   const d=decode(b,96,80);assert.equal(d.alpha[0],0);assert.ok(d.colors<=18);return d.raw;
+  });
+  assert.equal(new Set(data.map(r=>r.toString('hex'))).size,4);
+  for(let y=0;y<80;y++)for(let x=0;x<96;x++){
+   if(x>=41&&x<55&&y>=59&&y<78)continue;
+   const i=y*97+x+1;assert.ok(data.every(r=>r[i]===data[0][i]),family+' frame drift at '+x+','+y);
+  }
+  assert.equal(data[3][69*97+48+1],10,family+' open doorway');
+ }
 });
