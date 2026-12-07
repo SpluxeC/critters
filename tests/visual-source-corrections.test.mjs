@@ -199,3 +199,14 @@ test('all reviewed outdoor barrel crate and sack sources have tracked replacemen
  assert.equal(group.length,11);assert.equal(new Set(group.map(r=>r[1])).size,11);
  for(const [path,sha,w,h] of group){const b=read(path);assert.equal(createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex'),sha,path);const d=decode(b,+w,+h);assert.equal(+w,48);assert.equal(+h,48);assert.equal(d.alpha[0],0);assert.ok(d.colors<=16);let count=0,maxY=-1;for(let y=0;y<48;y++)for(let x=0;x<48;x++)if(d.raw[y*49+x+1]){count++;maxY=y;}assert.ok(count>250,path);assert.equal(maxY,45,path);}
 });
+
+test('all reviewed outdoor bench cart woodpile and hay sources have tracked replacements',()=>{
+ const inventory=read('visual-direction/full-asset-inventory.csv').toString().split('\n').filter(l=>/^assets\/outdoor-scenery\/outdoor-(bench|cart|woodpile|hay)-/.test(l)).map(l=>l.split(',')[0]);
+ const current=read('visual-direction/phase-11.20-outdoor-variants.csv').toString().trim().split('\n').slice(1).map(l=>l.split(','));
+ const earlier=read('visual-direction/phase-11.20-scenery-corrections.csv').toString().trim().split('\n').slice(1).map(l=>l.split(',')[0]);
+ const done=new Set([...current.map(r=>r[0]),...earlier]);for(const path of inventory)assert.ok(done.has(path),path);
+ for(const [family,count] of [['bench',12],['cart',10],['woodpile',9],['hay',5]]){
+ const group=current.filter(r=>r[0].startsWith('assets/outdoor-scenery/outdoor-'+family+'-'));assert.equal(group.length,count);assert.equal(new Set(group.map(r=>r[1])).size,count);
+ for(const [path,sha,w,h] of group){const b=read(path);assert.equal(createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex'),sha,path);const d=decode(b,+w,+h);assert.equal(+w,48);assert.equal(+h,48);assert.equal(d.alpha[0],0);assert.ok(d.colors<=16);let occupied=0,maxY=-1;for(let y=0;y<48;y++)for(let x=0;x<48;x++)if(d.raw[y*49+x+1]){occupied++;maxY=y;}assert.ok(occupied>120,path);assert.equal(maxY,45,path);}
+ }
+});
