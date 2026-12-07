@@ -1,0 +1,9 @@
+path,blob_sha,width,height,decision
+assets2/interactive-animated/environment-animated/paper-lantern-idle.png,3ead2106d36c586741ef33987b35a23191d15296,48,64,original fixed-base lantern animation
+assets2/interactive-animated/environment-animated/paper-lantern-flicker-1.png,2c066366ab5920efced0f68abdb153511de4665b,48,64,original fixed-base lantern animation
+assets2/interactive-animated/environment-animated/paper-lantern-idle-2.png,8f8bbd75d7a5cd909ab1ec8659a14449a2ec249f,48,64,original fixed-base lantern animation
+assets2/interactive-animated/environment-animated/paper-lantern-flicker-2.png,e4f85185fef37da63ff161bcaa27ba7f3074a0a2,48,64,original fixed-base lantern animation
+assets2/interactive-animated/environment-animated/stone-lantern-idle.png,be6793c6bec3fa5247a22bb6928283d38503d17c,48,64,original fixed-base lantern animation
+assets2/interactive-animated/environment-animated/stone-lantern-flicker-1.png,c326a3f6d51089ee2f0e4b26c7645d5edbc6dbef,48,64,original fixed-base lantern animation
+assets2/interactive-animated/environment-animated/stone-lantern-idle-2.png,e911f198bb9b16c90f3c43a7d745357d6cc148c7,48,64,original fixed-base lantern animation
+assets2/interactive-animated/environment-animated/stone-lantern-flicker-2.png,c326a3f6d51089ee2f0e4b26c7645d5edbc6dbef,48,64,original fixed-base lantern animation
