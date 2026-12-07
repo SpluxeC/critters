@@ -5773,20 +5773,35 @@ function hoshinoTallGrassTile(tile,detail,x,y){
  const kind=typeof tile==='object'?tile.terrain:tile;
  return !['cavefloor','cavewall'].includes(kind);
 }
+// Original native-pixel foliage: no opaque backing or individually framed tile.
+function hoshinoGrassBlades(x,y,foreground=false){
+ const seed=naturalSeed(x,y),blades=[];
+ const count=foreground?5:7;
+ for(let i=0;i<count;i++){
+  const h=(Math.imul(seed^(i+1+(foreground?11:0)),2654435761)>>>0);
+  const px=2+Math.floor(i*28/count)+(h%3),base=foreground?30-(h%2)*2:16+(h%4)*2;
+  blades.push({x:Math.min(28,px),base,height:10+(h%4)*2,bend:(h&8)?2:-2});
+ }
+ return blades;
+}
 function drawHoshinoTallGrass(x,y,sx,sy,foreground=false){
- const seed=naturalSeed(x,y),name='tall-grass-0'+(1+seed%3),im=uploadedArt(name);
- if(im){
-  // Rear blades are painted before actors; a shallow foreground strip hides feet.
-  ctx.save();ctx.beginPath();ctx.rect(sx,sy+(foreground?S*.67:0),S,foreground?S*.33:S*.67);ctx.clip();
-  drawUploadedFit(name,sx,sy-2,S,S+2);ctx.restore();return;
+ for(const blade of hoshinoGrassBlades(x,y,foreground)){
+  const {x:px,base,height,bend}=blade;
+  const bx=sx+px,by=sy+base;
+  ctx.fillStyle=foreground?'#345d39':'#4a743d';
+  ctx.fillRect(bx,by-height+4,4,height-4);
+  ctx.fillRect(bx+bend,by-height,2,4);
+  ctx.fillStyle=foreground?'#68964c':'#79a953';
+  ctx.fillRect(bx,by-height+4,2,height-6);
+  ctx.fillStyle='#a0bd68';ctx.fillRect(bx+bend,by-height,2,2);
  }
- // Asset loading fallback; no solid collider or encounter change.
- const start=foreground?4:0,end=foreground?7:4;
- for(let i=start;i<end;i++){
-  const px=sx+3+(seed+i*7)%26,py=sy+(foreground?S-2:S*.62)+(i%2)*2;
-  ctx.strokeStyle=i%2?'#507b40':'#6e994e';ctx.lineWidth=2;
-  ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(px-3,py-10-i%3*3);ctx.moveTo(px,py);ctx.lineTo(px+4,py-12);ctx.stroke();
- }
+}
+// Decorative tufts remain visibly shorter than encounter grass and have no backing.
+function drawHoshinoGroundTuft(sx,sy,seed,flower=false){
+ const x=sx+8+(seed%5),y=sy+24;
+ ctx.fillStyle='#5b8549';ctx.fillRect(x,y-6,2,6);ctx.fillRect(x+4,y-10,2,10);ctx.fillRect(x+8,y-5,2,5);
+ ctx.fillStyle='#88ad64';ctx.fillRect(x-2,y-8,2,4);ctx.fillRect(x+6,y-12,2,4);ctx.fillRect(x+10,y-7,2,3);
+ if(flower){ctx.fillStyle='#e6d5a0';ctx.fillRect(x+3,y-13,4,4);ctx.fillStyle='#d5a35b';ctx.fillRect(x+4,y-12,2,2);}
 }
 function hoshinoEncounterZone(){
  const {nav}=hoshinoRuntime,p=nav.position(),t=nav.tile(p.x,p.y),detail=nav.detail(),cap=hoshinoCapabilities();
@@ -6020,7 +6035,8 @@ const HOSHINO_SURFACE_COLORS=Object.freeze({
  sand:['#d7c18c','#c4ab78','#e3d0a2'],beach:['#d7c18c','#c4ab78','#e3d0a2'],desert:['#c8a76e','#b79865','#d7b980'],
  snow:['#dce7e6','#c2d5d6','#f1f5f3'],swamp:['#617c69','#506c59','#78937a'],rice:['#8ba76a','#729058','#b1bf84'],
  water:['#438db5','#3d82a5','#72adc6'],mountain:['#827d75','#6f6b65','#9b9386'],rock:['#777b75','#676c67','#91958c'],
- volcanic:['#79564a','#62463f','#967266'],cavefloor:['#827e70','#706d61','#a39b86']
+ volcanic:['#79564a','#62463f','#967266'],cavefloor:['#827e70','#706d61','#a39b86'],
+ wall:['#8e8778','#756e61','#a39b89'],cavewall:['#55514c','#423f3e','#736b60']
 });
 const hoshinoSurfaceCache=new Map();
 function hoshinoSurfaceKey(kind){return ({yard:'grass',stone:'road',beach:'sand',bridge:'wood',door:'wood'})[kind]||kind;}
@@ -6033,8 +6049,8 @@ function hoshinoGroundSurface(kind){
  let seed=1729;const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
  // Draw each mark across the texture wrap as needed so the repeated surface has no borders.
  const mark=(x,y,w,h,color)=>{g.fillStyle=color;for(const dx of [0,-size])for(const dy of [0,-size]){if(x+dx+w>0&&y+dy+h>0)g.fillRect(x+dx,y+dy,w,h);}};
- if(['road','plaza','floor','wood'].includes(key)){
-  const wood=key==='wood',bw=wood?48:20,bh=wood?8:12;
+ if(['road','plaza','floor','wood','wall','cavewall'].includes(key)){
+  const wood=key==='wood',rock=key==='cavewall',bw=wood?48:rock?30:20,bh=wood?8:rock?20:12;
   // Staggered joints cross game-cell boundaries; no outline surrounds a 32px tile.
   for(let row=0;row<size/bh;row++){
    const offset=row%2?bw/2:0;
@@ -6184,7 +6200,7 @@ function drawHoshino(){
   let art=null,w=S,hg=S;
   if(kind==='forest'&&h%9===0&&!nav.valid(q,cap)){art=h%2?'outdoor-tree-1-017':'outdoor-tree-3-018';w=S*1.7;hg=S*1.8;}
   else if(['rock','mountain','volcanic'].includes(kind)&&h%17===0&&!nav.valid(q,cap)){art='outdoor-rock-1-058';w=S;hg=S;}
-  else if(['grass','yard','rice','swamp'].includes(kind)&&h%23===0){art=h%3?'outdoor-grass-1-001':'outdoor-flowers-grass-1-045';w=S*.64;hg=S*.55;}
+  else if(['grass','yard','rice','swamp'].includes(kind)&&h%23===0){drawHoshinoGroundTuft(x*S-ox,y*S-oy,h,h%3===0);continue;}
   if(art){const draw=()=>drawUploadedFit(art,x*S-ox+(S-w)/2,y*S-oy+S-hg,w,hg);if(hg>S)depth.push({y:y+1,draw});else draw();}
  }
  const box=(x,y,w,h,color)=>{ctx.fillStyle=color;ctx.fillRect(x,y,w,h);};
