@@ -27,7 +27,8 @@ test('11.17 shoreline accent stays on water and skips authored bridge or road',(
  const nav={tile:(x,y)=>x===1?'bridge':x===-1?'grass':y===1?'road':'water'};
  api.drawHoshinoGround(nav,'water',0,0,0,0,{water:'#438db5'});
  assert.equal(calls.filter(c=>c[0]==='image').length,1);
- assert.deepEqual(calls.filter(c=>c[0]==='fill'),[['fill',0,0,32,32],['fill',0,0,4,32]]);
+ const fills=calls.filter(c=>c[0]==='fill');assert.deepEqual(fills[0],['fill',0,0,32,32]);assert.ok(fills.length>1);
+ for(const [,x,y,w,h] of fills.slice(1))assert.ok(x>=0&&x+w<=4&&y>=0&&y+h<=32);
 });
 test('11.17 lighting is render-only and depth ordering is wired into Hoshino',()=>{
  const {api,calls}=harness();

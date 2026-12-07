@@ -6059,21 +6059,40 @@ function drawHoshinoCaveMouth(x,y){
  p(x+7,y+13,18,19,'#363b3c');p(x+10,y+10,12,6,'#363b3c');p(x+10,y+19,12,13,'#242a2c');
  p(x+3,y+17,3,8,'#969387');p(x+24,y+11,3,4,'#969387');p(x+5,y+28,3,4,'#7c8077');p(x+24,y+26,4,6,'#777970');
 }
-function drawHoshinoElevationArt(kind,direction,x,y){
+// Neighbor-aware native elevation art. The authored stair direction is uphill.
+function hoshinoElevationKind(e){return e?.elevationKind||e?.kind||null;}
+function hoshinoElevationJoins(e,neighbors=[]){
+ const kind=hoshinoElevationKind(e);
+ return [0,1,2,3].map(i=>{const n=neighbors[i];return hoshinoElevationKind(n)===kind&&(kind==='cliff'||(n.direction||'N')===(e.direction||'N')&&(n.level||0)===(e.level||0));});
+}
+function drawHoshinoElevationArt(kind,direction,x,y,joins=[false,false,false,false],wx=0,wy=0){
  const p=hoshinoPixelBox,d=direction||'N',vertical=d==='N'||d==='S';
  if(kind==='stairs'){
-  p(x+(vertical?5:0),y+(vertical?0:5),vertical?22:32,vertical?32:22,'#665e55');
+  // Side-by-side stair cells form one wide stair, never a row of narrow ladders.
+  const lo=vertical?joins[3]:joins[0],hi=vertical?joins[1]:joins[2];
+  const a=lo?0:3,b=hi?32:29;
+  if(!lo)vertical?p(x,y,3,32,'#665e55'):p(x,y,32,3,'#665e55');
+  if(!hi)vertical?p(x+29,y,3,32,'#665e55'):p(x,y+29,32,3,'#665e55');
   for(let i=0;i<4;i++){
-   const a=i*8,bright=d==='N'||d==='W'?i:3-i;
-   const color=['#b4a68e','#a99b86','#9b8c78','#8e806d'][bright];
-   if(vertical){p(x+7,y+a,18,8,color);p(x+7,y+a+(d==='N'?0:6),18,2,'#d3c6a8');}
-   else {p(x+a,y+7,8,18,color);p(x+a+(d==='W'?0:6),y+7,2,18,'#d3c6a8');p(x+a,y+23,8,2,'#6a6055');}
+   const t=i*8,up=d==='N'||d==='W'?i:3-i,color=['#b4a68e','#a99b86','#9b8c78','#8e806d'][up],lip=d==='N'||d==='W'?0:6;
+   if(vertical){p(x+a,y+t,b-a,8,color);p(x+a,y+t+lip,b-a,2,'#d3c6a8');}
+   else{p(x+t,y+a,8,b-a,color);p(x+t+lip,y+a,2,b-a,'#d3c6a8');}
   }
  }else{
-  // Top-down light direction stays fixed; north/south show different face heights.
-  const left=d==='E'?17:d==='W'?0:0,top=d==='N'?0:d==='S'?13:0,ww=vertical?32:15,hh=vertical?19:32;
-  p(x+left,y+top,ww,hh,'#615b51');p(x+left,y+top,ww,3,'#b1a18a');
-  for(let i=0;i<ww;i+=8){p(x+left+i,y+top+3,Math.min(6,ww-i),hh-5,'#857766');p(x+left+i,y+top+5,2,hh-9,'#a3947e');}
+  // A blocked cliff cell reads as solid rock, with no false grassy walkable gap.
+  // Courses use world-pixel phase and shared edges have no outline.
+  p(x,y,32,32,'#857766');
+  for(let j=0;j<32;j+=8){
+   const row=Math.floor((wy*32+j)/8),off=((row%2+2)%2)*8;
+   p(x,y+j,32,1,'#716453');
+   for(let i=-off;i<32;i+=16){
+    const l=Math.max(0,i),rr=Math.min(32,i+16);if(rr<=l)continue;
+    p(x+l,y+j+1,rr-l,1,'#a3947e');
+    if(i>=0)p(x+i,y+j+1,1,7,'#716453');
+   }
+  }
+  const edge=[[0,0,32,3],[29,0,3,32],[0,29,32,3],[0,0,3,32]];
+  for(let i=0;i<4;i++)if(!joins[i])p(x+edge[i][0],y+edge[i][1],edge[i][2],edge[i][3],i===0||i===3?'#b1a18a':'#615b51');
  }
 }
 function drawHoshinoGenericNpc(n,x,y){
@@ -6165,10 +6184,10 @@ function drawHoshinoWaterRipples(x,y,sx,sy,now,still=false,target=ctx){
 function hoshinoLanternFrame(x,y,now,still=false){
  return still?0:Math.floor((now+(((x*83+y*47)%800)+800)%800)/200)%4;
 }
-function drawHoshinoElevation(e,restriction,blockedCutter,x,y){
+function drawHoshinoElevation(e,restriction,blockedCutter,x,y,neighbors=[],wx=0,wy=0){
  const kind=e?.elevationKind||e?.kind,level=e?.level||0;
  if(level&&kind==='high'){ctx.fillStyle='rgba(240,226,184,'+Math.min(.18,level*.025)+')';ctx.fillRect(x,y,S,S);}
- if(kind==='cliff'||kind==='stairs')drawHoshinoElevationArt(kind,e.direction,x,y);
+ if(kind==='cliff'||kind==='stairs')drawHoshinoElevationArt(kind,e.direction,x,y,hoshinoElevationJoins(e,neighbors),wx,wy);
  if(restriction==='water'||restriction==='land'||restriction==='boundary'||blockedCutter){
   ctx.fillStyle=blockedCutter?'#375d43':restriction==='water'?'#264d62':'#4a5249';ctx.fillRect(x,y+S*.78,S,S*.22);
  }
@@ -6281,12 +6300,38 @@ function drawHoshinoSurface(surface,x,y,sx,sy,target=ctx){
  const a=hoshinoSurfaceOffset(x*S),b=hoshinoSurfaceOffset(y*S),w=Math.min(S,HOSHINO_SURFACE_SIZE-a),h=Math.min(S,HOSHINO_SURFACE_SIZE-b);
  for(const [u,sw,dx] of [[a,w,0],[0,S-w,w]])for(const [v,sh,dy] of [[b,h,0],[0,S-h,h]])if(sw&&sh)target.drawImage(surface,u,v,sw,sh,sx+dx,sy+dy,sw,sh);
 }
+const HOSHINO_CARDINALS=Object.freeze([[0,-1],[1,0],[0,1],[-1,0]]);
 function hoshinoGroundEdges(nav,kind,x,y){
  const key=hoshinoSurfaceKey(kind);
- return [[0,-1],[1,0],[0,1],[-1,0]].map(([dx,dy])=>{
+ return HOSHINO_CARDINALS.map(([dx,dy])=>{
   const adjacent=hoshinoVisualKind(nav.tile(x+dx,y+dy));
   return !!adjacent&&hoshinoSurfaceKey(adjacent)!==key&&!(kind==='water'&&['bridge','road','path'].includes(adjacent));
  });
+}
+// Stepped native-pixel material transitions use the world coordinate along the edge.
+// No gradients, rounded tile borders or independently restarted edge stamps.
+function hoshinoEdgeBand(target,side,x,y,sx,sy,colors){
+ for(let t=0;t<32;t+=4){
+  const along=(side===0||side===2?x:y)*32+t;
+  const phase=((Math.floor(along/4)%8)+8)%8,depth=[2,2,3,3,4,3,3,2][phase];
+  for(let j=0;j<depth;j++){
+   target.fillStyle=colors[Math.min(j,colors.length-1)];
+   if(side===0)target.fillRect(sx+t,sy+j,4,1);
+   else if(side===1)target.fillRect(sx+31-j,sy+t,1,4);
+   else if(side===2)target.fillRect(sx+t,sy+31-j,4,1);
+   else target.fillRect(sx+j,sy+t,1,4);
+  }
+ }
+}
+function drawHoshinoBridgeEdges(nav,x,y,sx,sy,target){
+ // Low deck edging, not a rail or a new collision boundary. Approaches and
+ // junctions remain open; only edges directly adjacent to water are dressed.
+ for(let i=0;i<4;i++){
+  const [dx,dy]=HOSHINO_CARDINALS[i];if(hoshinoVisualKind(nav.tile(x+dx,y+dy))!=='water')continue;
+  const horizontal=i===0||i===2,px=sx+(i===1?29:0),py=sy+(i===2?29:0);
+  target.fillStyle='#72543c';target.fillRect(px,py,horizontal?32:3,horizontal?3:32);
+  target.fillStyle='#d0ac79';target.fillRect(px+(i===1?0:i===3?2:0),py+(i===2?0:i===0?2:0),horizontal?32:1,horizontal?1:32);
+ }
 }
 function drawHoshinoGround(nav,kind,x,y,sx,sy,colors,gymName='',target=ctx){
  const gym=HOSHINO_GYM_STYLES[gymName],surface=hoshinoGroundSurface(kind);let pending=false;
@@ -6298,17 +6343,12 @@ function drawHoshinoGround(nav,kind,x,y,sx,sy,colors,gymName='',target=ctx){
  }
  if(gym&&kind==='floor'){target.fillStyle=gym[0]+'18';target.fillRect(sx,sy,S,S);}
  if(gym&&kind==='wall'){target.fillStyle=gym[0];target.fillRect(sx,sy,S,S*.16);target.fillStyle=gym[2];target.fillRect(sx,sy+S*.16,S,2);}
- // Edges only at changes of material, never at shared grass/yard or road/stone edges.
+ // Shared surface keys never receive internal borders.
  if(['water','path','road','stone','plaza'].includes(kind)){
   const edges=hoshinoGroundEdges(nav,kind,x,y),water=kind==='water';
-  for(let i=0;i<4;i++)if(edges[i]){
-   const [x0,y0,x1,y1]=[[sx,sy,sx,sy+4],[sx+S,sy,sx+S-4,sy],[sx,sy+S,sx,sy+S-4],[sx,sy,sx+4,sy]][i];
-   const gradient=target.createLinearGradient(x0,y0,x1,y1);
-   gradient.addColorStop(0,water?'rgba(213,235,224,.42)':'rgba(76,66,46,.20)');gradient.addColorStop(1,'rgba(0,0,0,0)');
-   target.fillStyle=gradient;
-   if(i===0||i===2)target.fillRect(sx,i===0?sy:sy+S-4,S,4);else target.fillRect(i===1?sx+S-4:sx,sy,4,S);
-  }
+  for(let i=0;i<4;i++)if(edges[i])hoshinoEdgeBand(target,i,x,y,sx,sy,water?['#91c7c4','#65a9b6','#5598ad','#4c91b0']:['#97876c','#a79778','#b4a386','#bdaa83']);
  }
+ if(kind==='bridge')drawHoshinoBridgeEdges(nav,x,y,sx,sy,target);
  return pending;
 }
 // Rasterize at native world-pixel resolution, then scale the entire terrain as
@@ -6376,7 +6416,15 @@ function drawHoshino(){
   const sample=view.sample(x,y),t=sample?.tile;if(!t)continue;const kind=typeof t==='string'?t:t.overlay||t.terrain;
   if(kind==='water')drawHoshinoWaterRipples(x,y,x*S-ox,y*S-oy,ambientNow,ambientStill);
   const q=sample.position,local=nav.mapDetail(q.map),regional=typeof t==='object',k=q.x+','+q.y,e=regional?t:local?.elevation?.[k],restriction=regional?(t.bridge?null:t.restriction):t==='bridge'?null:local?.restrictions?.[k];
-  if((e?.level||restriction||t.cutter)&&!t.overlay)drawHoshinoElevation(e,restriction,!!t.cutter&&!terrain.meets('Vegetation cutter learned',cap),x*S-ox,y*S-oy);
+  const elevationKind=hoshinoElevationKind(e);
+  if(elevationKind==='stairs'||elevationKind==='cliff'||((e?.level||restriction||t.cutter)&&!t.overlay)){
+   const neighbors=elevationKind==='stairs'||elevationKind==='cliff'?HOSHINO_CARDINALS.map(([dx,dy])=>{
+    const adjacent=view.sample(x+dx,y+dy);if(!adjacent?.tile)return null;
+    if(typeof adjacent.tile==='object')return adjacent.tile;
+    const a=adjacent.position;return nav.mapDetail(a.map)?.elevation?.[a.x+','+a.y]||null;
+   }):[];
+   drawHoshinoElevation(e,t.overlay&&elevationKind!=='cliff'?null:restriction,!!t.cutter&&!t.overlay&&!terrain.meets('Vegetation cutter learned',cap),x*S-ox,y*S-oy,neighbors,x,y);
+  }
   if(local?.gates.some(g=>g.x===q.x&&g.y===q.y&&!hoshinoRuntime.terrain.meets(g.requirement,cap))){ctx.fillStyle='#6c777d';ctx.fillRect(x*S-ox,y*S-oy+S*.35,S,S*.3);ctx.fillStyle='#d0ac62';ctx.fillRect(x*S-ox+S*.4,y*S-oy+S*.24,S*.2,S*.5);}
   const gym=currentHoshinoGym();if(gym&&!hoshinoGymOpen(gym)&&y===detail.hoshinoGym.sealY&&['floor','yard','plaza','stone','wood'].includes(kind)&&!detail.restrictions[x+','+y]){ctx.fillStyle='#5d6664';ctx.fillRect(x*S-ox,y*S-oy+S*.45,S+1,S*.2);ctx.fillStyle='#c5a56b';ctx.fillRect(x*S-ox+S*.44,y*S-oy+S*.28,S*.12,S*.54);}
  }
