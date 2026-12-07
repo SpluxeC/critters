@@ -120,3 +120,5 @@ No map blueprint, collision rules, species designs, save schema or battle mechan
 - Completed four remaining block paving path segments; added grass/path full-family inventory, opacity, approach and blob integrity assertions. Unique outdoor coverage 566/594, 28 outstanding. Runtime tile continuity, overlay separation and encounter behavior remain subject to integration review.
 
 - Replaced twelve reviewed grassy cliff, sloped/corner, natural rock and mossy masonry source candidates. Original indexed pixel art preserves existing paths; exact legacy orientation, terrain blending and elevation collision require visual verification. Unique outdoor coverage 578/594, 16 outstanding.
+
+- Completed four outstanding cliff and four stair source candidates, with distinct original directional tread, stone and grass-edge artwork. Unique outdoor coverage 586/594, eight shoreline assets outstanding. Exact elevation traversal, cliff junctions and directional matching remain subject to gameplay review; no collision or map geometry changed.
