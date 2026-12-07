@@ -1,7 +1,7 @@
-import {REVIEWERS,CATEGORIES,STORAGE_KEY,createCards,readState,newState,vote,skip,undo,queueFor,summary,exportReview,mergeReview,exportCsv,swipeDecision} from './map-asset-review-model.mjs';
+import {REVIEWERS,CATEGORIES,STORAGE_KEY,createCards,readState,newState,vote,skip,undo,queueFor,summary,exportReview,mergeReview,exportCsv,swipeDecision,contentRevision,voteStatus} from './map-asset-review-model.mjs';
 const $=id=>document.getElementById(id);
 const cards=createCards(window.CRITTERS_EDITOR_ASSETS||[],window.CRITTERS_EDITOR_ANIMATIONS||[]);
-let state,newQueue=[],cardId=null,frame=0,timer=null,requestToken=0,drag=null,imageReady=false;
+let state,newQueue=[],cardId=null,frame=0,timer=null,requestToken=0,drag=null,imageReady=false,frameUrls=[],verificationReady=false;
 try {state=readState(JSON.parse(localStorage.getItem(STORAGE_KEY)),cards);} catch {state=newState();}
 const category=$('category'),filter=$('filter'),selector=$('reviewer');
 selector.value=state.reviewer;
@@ -14,21 +14,53 @@ function notice(text,warn=false){$('notice').textContent=text;$('notice').classL
 function persist(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state));return true;}catch{notice('Storage is unavailable or full. Export your review now to save a copy.',true);return false;}}
 const current=()=>newQueue.find(c=>c.id===cardId);
 function stopFrames(){if(timer!==null){clearInterval(timer);timer=null;} $('playFrames').textContent='Play';}
+const sessionTag=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
+function assetUrl(path){return path+'?review='+sessionTag;}
+async function fetchCard(c,preview=false){
+  const frames=await Promise.all(c.paths.map(async path=>{
+    const response=await fetch(assetUrl(path),{cache:'no-store'});
+    if(!response.ok)throw Error('Asset unavailable: '+path);
+    return response.blob();
+  }));
+  const revision=await contentRevision(await Promise.all(frames.map(x=>x.arrayBuffer())));
+  return {revision,urls:preview?frames.map(x=>URL.createObjectURL(x)):[]};
+}
+async function auditVotes(){
+  const reviewed=cards.filter(c=>REVIEWERS.some(r=>state.votes[r][c.id]?.revision||state.archived[r][c.id]?.some(v=>v.revision)));
+  for(let i=0;i<reviewed.length;i+=8){
+    await Promise.all(reviewed.slice(i,i+8).map(async c=>{
+      try{c.revision=(await fetchCard(c)).revision;}catch{delete c.revision;}
+    }));
+  }
+}
+function releaseFrames(){frameUrls.forEach(URL.revokeObjectURL);frameUrls=[];}
 function displayFrame(){
   const c=current();if(!c)return;
   const path=c.paths[frame],token=++requestToken;
   imageReady=false;$('assetImg').hidden=true;$('imageError').hidden=true;
   $('assetPath').textContent=path;
-  $('nativeLink').href=path;$('staticLink').href=path;
+  $('nativeLink').href=assetUrl(path);$('staticLink').href=assetUrl(path);
   $('frameNum').textContent=(frame+1)+'/'+c.paths.length;
+  if(!frameUrls[frame]){buttons();return;}
   const img=new Image();img.onload=()=>{if(token!==requestToken)return;const displayed=$('assetImg');displayed.src=img.src;displayed.alt=c.title+' — '+img.naturalWidth+' × '+img.naturalHeight;displayed.hidden=false;imageReady=true;buttons();};
   img.onerror=()=>{if(token!==requestToken)return;$('imageError').hidden=false;imageReady=false;stopFrames();buttons();};
-  img.src=path;
-  buttons();
+  img.src=frameUrls[frame];buttons();
 }
-function changeFrame(step){const c=current();if(!c)return;frame=(frame+step+c.paths.length)%c.paths.length;displayFrame();}
+async function loadPreview(c){
+  const token=++requestToken;
+  try{
+    const result=await fetchCard(c,true);
+    if(token!==requestToken){result.urls.forEach(URL.revokeObjectURL);return;}
+    c.revision=result.revision;frameUrls=result.urls;
+    badges(c);stats();displayFrame();
+  }catch{
+    if(token!==requestToken)return;
+    delete c.revision;imageReady=false;$('imageError').hidden=false;stats();badges(c);buttons();
+  }
+}
+function changeFrame(step){const c=current();if(!c||!frameUrls.length)return;frame=(frame+step+c.paths.length)%c.paths.length;displayFrame();}
 function buttons(){
-  const has=!!current();
+  const has=verificationReady&&!!current();
   $('keep').disabled=!has||!imageReady;$('reject').disabled=!has||!imageReady;$('skip').disabled=!has;
   $('nextCard').disabled=newQueue.length<2;
   $('undo').disabled=!state.history[state.reviewer].length;
@@ -39,30 +71,36 @@ function stats(){
   $('remaining').textContent=s.pending.toLocaleString();
   $('kept').textContent=s.keep.toLocaleString()+' kept';$('rejected').textContent=s.reject.toLocaleString()+' rejected';
   $('progress').max=Math.max(1,s.total);$('progress').value=s.keep+s.reject;
-  $('compareSummary').textContent='· '+s.agree+' agree / '+s.disagree+' disagree';
+  $('compareSummary').textContent='· '+s.agree+' agree / '+s.disagree+' disagree · '+s.needsReview+' need re-review';
 }
-function updateBadge(el,reviewer,record){
-  el.className='badge'+(record?' '+record.decision:'');el.textContent=reviewer+': '+(record?record.decision==='keep'?'Keep':'Reject':'Not reviewed');
+function updateBadge(el,reviewer,status){
+  const record=status.record;el.className='badge'+(status.kind==='current'?' '+record.decision:'');
+  const decision=record?.decision==='keep'?'Keep':'Reject';
+  el.textContent=reviewer+': '+(status.kind==='current'?decision:status.kind==='none'?'Not reviewed':status.kind==='legacy'?'Old vote (unverified)':status.kind==='changed'?'Changed since review':'Vote not verified');
+  if(record&&status.kind!=='current')el.title='Previous vote: '+decision;else el.removeAttribute('title');
+}
+function badges(c){
+ const peer=REVIEWERS.find(r=>r!==state.reviewer);
+ updateBadge($('ownVote'),state.reviewer,voteStatus(state,state.reviewer,c));updateBadge($('otherVote'),peer,voteStatus(state,peer,c));
 }
 function render(preferredId=null){
-  stopFrames();resetDrag();$('card').style.transition='none';newQueue=queueFor(cards,state,state.reviewer,category.value,filter.value);
+  if(!verificationReady)return;
+  stopFrames();releaseFrames();requestToken++;resetDrag();$('card').style.transition='none';newQueue=queueFor(cards,state,state.reviewer,category.value,filter.value);
   cardId=newQueue.some(c=>c.id===preferredId)?preferredId:newQueue[0]?.id||null;
   const c=current();$('card').hidden=!c;$('empty').hidden=!!c;
   stats();imageReady=false;buttons();
   if(!c){requestToken++;$('emptyTitle').textContent=cards.length?'You’re caught up.':'No map assets found';$('emptyText').textContent=cards.length?'No assets match this filter. Change category or browse all assets.':'The map editor asset manifest did not load.';return;}
   $('cardTitle').textContent=c.title;$('categoryChip').textContent=c.category;
   $('cardCounter').textContent=(newQueue.indexOf(c)+1)+' / '+newQueue.length.toLocaleString();
-  const peer=REVIEWERS.find(r=>r!==state.reviewer);
-  updateBadge($('ownVote'),state.reviewer,state.votes[state.reviewer][c.id]);updateBadge($('otherVote'),peer,state.votes[peer][c.id]);
+  badges(c);
   $('frameControls').hidden=c.paths.length===1;$('staticLink').hidden=c.paths.length>1;
-  frame=0;displayFrame();requestAnimationFrame(()=>$('card').style.transition='');
-  // Preload next card image, not the entire 1,600-file catalog.
-  const next=newQueue[(newQueue.indexOf(c)+1)%newQueue.length];if(next&&next!==c){const p=new Image();p.src=next.paths[0];}
+  frame=0;displayFrame();loadPreview(c);requestAnimationFrame(()=>$('card').style.transition='');
+
 }
 function nextId(){const n=newQueue.findIndex(c=>c.id===cardId);return newQueue[(n+1)%newQueue.length]?.id||null;}
 function makeDecision(decision){
-  if(!current()||!imageReady)return;
-  const prior=current(), next=nextId();vote(state,state.reviewer,prior.id,decision);
+  if(!verificationReady||!current()||!imageReady)return;
+  const prior=current(), next=nextId();if(!vote(state,state.reviewer,prior,decision))return;
   notice((decision==='keep'?'Kept: ':'Rejected: ')+prior.title);
   persist();render(next===prior.id?null:next);
 }
@@ -91,7 +129,7 @@ actionButton('reject',()=>makeDecision('reject'));
 actionButton('skip',()=>{const c=current();if(!c)return;const next=nextId();skip(state,state.reviewer,c.id);notice('Deferred: '+c.title);persist();render(next===c.id?null:next);});
 actionButton('undo',()=>{
   const id=undo(state,state.reviewer);if(!id)return;
-  const c=cards.find(x=>x.id===id);
+  const c=cards.find(x=>x.id===id);if(!c){persist();render();return;}
   if(category.value!=='All'&&category.value!==c.category)category.value='All';
   if(!queueFor(cards,state,state.reviewer,category.value,filter.value).some(x=>x.id===id))filter.value='all';
   notice('Undid last choice for '+c.title);persist();render(id);
@@ -102,7 +140,7 @@ selector.onchange=()=>{state.reviewer=selector.value;notice('Reviewing as '+stat
 category.onchange=()=>render();filter.onchange=()=>render(cardId);
 actionButton('prevFrame',()=>{stopFrames();changeFrame(-1);});
 actionButton('nextFrame',()=>{stopFrames();changeFrame(1);});
-actionButton('playFrames',()=>{if(timer!==null){stopFrames();return;}const c=current();if(!c||c.paths.length<2)return;timer=setInterval(()=>changeFrame(1),Math.max(c.ms,160));$('playFrames').textContent='Pause';});
+actionButton('playFrames',()=>{if(timer!==null){stopFrames();return;}const c=current();if(!c||c.paths.length<2||!frameUrls.length)return;timer=setInterval(()=>changeFrame(1),Math.max(c.ms,160));$('playFrames').textContent='Pause';});
 function download(data,mime,name){
   const blob=new Blob([data],{type:mime});const url=URL.createObjectURL(blob),a=document.createElement('a');
   a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
@@ -114,8 +152,8 @@ $('importFile').onchange=async e=>{
   const f=e.target.files[0];if(!f)return;
   try{
     if(f.size>5000000)throw Error('Review file is larger than 5 MB.');
-    const r=mergeReview(state,JSON.parse(await f.text()),cards);persist();render(cardId);
-    notice('Merged '+r.added+' new and '+r.updated+' newer decisions; '+r.unchanged+' unchanged. '+(r.unknown?'Ignored '+r.unknown+' unavailable assets. ':'')+(r.conflict?r.conflict+' tied conflicts kept locally.':''),r.conflict>0);
+    const r=mergeReview(state,JSON.parse(await f.text()),cards);persist();verificationReady=false;buttons();await auditVotes();verificationReady=true;render(cardId);
+    notice('Merged '+r.added+' new and '+r.updated+' newer decisions; '+r.unchanged+' unchanged. '+(r.unknown?'Found '+r.unknown+' unavailable asset records. ':'')+(r.conflict?r.conflict+' tied conflicts kept locally.':''),r.conflict>0);
   }catch(err){notice('Import failed: '+err.message,true);}
   e.target.value='';
 };
@@ -145,4 +183,6 @@ document.addEventListener('keydown',e=>{
   if(e.key==='ArrowLeft'){e.preventDefault();makeDecision('reject');}
   else if(e.key==='ArrowRight'){e.preventDefault();makeDecision('keep');}
 });
-render();
+notice('Checking previously reviewed asset revisions…');
+buttons();
+await auditVotes();verificationReady=true;notice('');render();
