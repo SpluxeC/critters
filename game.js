@@ -5730,7 +5730,7 @@ function hoshinoTrainerDialogue(n){
  if(['gymtrainer','leader'].includes(n.type))return hoshinoGymDialogue(n);
  if(!n.team)return;
  const defeated=!!s.defeated?.[n.id]&&!n.practice;
- const team=n.team.split(';').map(t=>{const m=/^(.+) Lv\. (\d+)$/.exec(t.trim());if(!m)return null;const sp=[...speciesRegistry.values()].find(q=>q.name.toLowerCase()===m[1].toLowerCase());return sp?{id:sp.speciesId,level:Math.min(100,+m[2]+(defeated?2:0))}:null;});
+ const team=n.team.split(';').map(t=>{const m=/^(.+) Lv\. (\d+)$/.exec(t.trim());if(!m)return null;const sp=[...speciesRegistry.values()].find(q=>q.name.toLowerCase()===m[1].toLowerCase()||q.legacyDisplayName?.toLowerCase()===m[1].toLowerCase());return sp?{id:sp.speciesId,level:Math.min(100,+m[2]+(defeated?2:0))}:null;});
  if(!team.length||team.some(t=>!t))return notifyWorld('Trainer roster is unavailable.');
  const amount=Number(/first-win award: (\d+)/i.exec(n.notes||'')?.[1]||35+Math.floor(team[0].level/10)*15);
  const fight=()=>startBattle({kind:'trainer',id:n.id,name:n.name,enemies:team.map(t=>critter(t.id,t.level)),award:n.practice?0:defeated?Math.floor(amount/2):amount},n.name+' challenges you!');
@@ -5813,17 +5813,25 @@ function hoshinoEncounterZone(){
  if(aquatic&&!canSwim())return null;
  if(hoshinoRuntime.population.props().some(o=>o.x===p.x&&o.y===p.y))return null;
  const config=regional?t.encounterConfig:detail?.encounterConfig?.[key];
- return resolveHoshinoHabitat(config,speciesRegistry,aquatic);
+ return addApprovedHoshinoEncounters(resolveHoshinoHabitat(config,speciesRegistry,aquatic),speciesRegistry);
 }
 function resolveHoshinoHabitat(config,registry,aquatic){
  if(!config||!Number.isFinite(config.rate)||config.rate<=0||config.rate>100||!Array.isArray(config.entries)||!config.entries.length)return null;
  const byName=new Map([...registry.values()].map(sp=>[sp.name,sp])),entries=[];
+ for(const sp of registry.values())if(sp.legacyDisplayName&&!byName.has(sp.legacyDisplayName))byName.set(sp.legacyDisplayName,sp);
  for(const e of config.entries){
   const sp=byName.get(e.species);
   if(!sp||sp.starterFamily||breedingLegendary(sp)||aquatic&&!sp.types?.includes('Water')||!Number.isInteger(e.min)||!Number.isInteger(e.max)||e.min<1||e.max>100||e.min>e.max||!Number.isFinite(e.weight)||e.weight<=0)return null;
   entries.push({speciesId:sp.speciesId,min:e.min,max:e.max,weight:e.weight,rarity:e.rarity});
  }
  return {hoshino:true,aquatic,rate:config.rate/100,entries,name:config.name};
+}
+// Small supplemental pools leave the authored Hoshino blueprint, encounter rates and existing entries intact.
+function addApprovedHoshinoEncounters(zone,registry){
+ if(!zone)return zone;
+ const min=Math.min(...zone.entries.map(e=>e.min)),max=Math.max(...zone.entries.map(e=>e.max));
+ const additions=[...registry.values()].filter(sp=>sp.hoshinoHabitats?.includes(zone.name)&&(!zone.aquatic||sp.types.includes('Water'))&&!zone.entries.some(e=>e.speciesId===sp.speciesId));
+ return additions.length?{...zone,entries:[...zone.entries,...additions.map(sp=>({speciesId:sp.speciesId,min,max,weight:6,rarity:'uncommon'}))]}:zone;
 }
 function chooseHoshinoEntry(zone,registry,roll,preferredType=''){
  let entries=zone.entries;
@@ -10598,6 +10606,8 @@ function refreshSpeciesMetadata(p){
  normalizeCritterGender(p);
  if(!EMERALD_HELD_ITEMS.has(p.heldItem))p.heldItem='';
  const species=speciesFor(p);
+ if(p.speciesId==='cr-137-strikeling')p.nightWins=Math.min(35,Math.max(0,Math.floor(Number(p.nightWins)||0)));
+ if(p.speciesId==='cr-123-updrift')p.faintCount=Math.min(9999,Math.max(0,Math.floor(Number(p.faintCount)||0)));
  if(species){
   p.type=species.types[0];
   p.types=species.types.slice(0,2);
@@ -12364,7 +12374,7 @@ function beginBattleAfterFade(data,msg){
  if(data.kind==='wild'&&s.area==='route1')noteOpeningEvent('firstEncounter');
  save();
  battle={...data,mode:doubles?2:1,allySlots,enemySlots:data.enemies.map((p,i)=>i).slice(0,doubles?2:1),
-  nextEnemy:doubles?2:1,participants:[...allySlots],effortParticipants:Object.fromEntries(data.enemies.slice(0,doubles?2:1).map((_,i)=>[i,[...allySlots]])),rewardedEnemyIndices:[],pending:[],acting:0,turn:1,phase:'choose',lastTurnLog:[],
+  nextEnemy:doubles?2:1,startedAtNight:worldHour()>=20||worldHour()<5,faintRecorded:[],nightWinEligible:allySlots.filter(i=>s.party[i]?.speciesId==='cr-137-strikeling'),participants:[...allySlots],effortParticipants:Object.fromEntries(data.enemies.slice(0,doubles?2:1).map((_,i)=>[i,[...allySlots]])),rewardedEnemyIndices:[],pending:[],acting:0,turn:1,phase:'choose',lastTurnLog:[],
   guards:{},focus:{},statStages:{ally:{},enemy:{}},volatileStatuses:{ally:{},enemy:{}},charges:{ally:{},enemy:{}},weather:null,acted:{ally:{},enemy:{}},feedback:msg,impact:'',criticalSide:'',lastTarget:null,uiMenu:'root',environment:battleEnvironment()};
  const weatherLog=[];initializeBattleWeather(weatherLog);renderBattle([msg,...weatherLog].join(' '));
 }
@@ -12379,6 +12389,7 @@ function registerEffortParticipants(foe,allies){
 }
 function claimParticipant(i){
  if(!battle.participants.includes(i))battle.participants.push(i);
+ if(s.party[i]?.speciesId==='cr-137-strikeling'){battle.nightWinEligible ||= [];if(!battle.nightWinEligible.includes(i))battle.nightWinEligible.push(i);}
  for(const foe of activeEnemies())registerEffortParticipants(foe,[i]);
 }
 function hpCard(p,side,active=false){
@@ -12901,7 +12912,13 @@ function recordFaint(side,index,log){
  if(!p||p.hp>0)return;
  resetBattleStages(side,index);
  if(side==='enemy')defeatFoe(index,log);
- else log.push((p.name||p.type)+' fainted!');
+ else {
+  if(p.speciesId==='cr-123-updrift'&&battle.allySlots?.includes(index)){
+   battle.faintRecorded ||= [];
+   if(!battle.faintRecorded.includes(index)){battle.faintRecorded.push(index);p.faintCount=Math.min(9999,Math.max(0,Math.floor(Number(p.faintCount)||0))+1);}
+  }
+  log.push((p.name||p.type)+' fainted!');
+ }
 }
 // Persistent major statuses are saved on the Critter. Volatile statuses,
 // toxic escalation and infatuation sources live only in the battle.
@@ -13418,7 +13435,7 @@ function performPlayerAction(action,log){
    }
    return;
   }
-  case 'revive':if(itemQty('Revive')&&s.party[action.target]?.hp===0){s.inventory.Revive--;const q=s.party[action.target];q.hp=Math.max(1,Math.floor(q.maxHp/2));log.push(q.type+' was revived with '+q.hp+' HP.')}return;
+  case 'revive':if(itemQty('Revive')&&s.party[action.target]?.hp===0){s.inventory.Revive--;const q=s.party[action.target];q.hp=Math.max(1,Math.floor(q.maxHp/2));if(battle.faintRecorded)battle.faintRecorded=battle.faintRecorded.filter(i=>i!==action.target);log.push(q.type+' was revived with '+q.hp+' HP.')}return;
   case 'capture':if(battle.kind==='wild'){
     const foe=battle.enemies[0];
     if(!foe||foe.hp<=0||hiddenCharge('enemy',0)){log.push('Capture target is unavailable.');return}
@@ -13774,8 +13791,12 @@ const EVOLUTION_STONES=Object.fromEntries(EVOLUTION_STONE_TYPES.map(type=>[type+
 function evolutionRules(sp){return Array.isArray(sp?.evolutionBranches)?sp.evolutionBranches:sp?.evolvesTo?[sp.evolvesTo]:[]}
 function evolutionRule(p,selector=null){
  const sp=speciesFor(p),rules=evolutionRules(sp);
- // Branches never select themselves; a matching stone or explicit target is required.
+ // Stone branches stay manual; the thunderbird chooses its qualifying day/night or faint branch.
  if(selector)return rules.find(r=>r.speciesId===selector||r.stone===selector)||null;
+ if(sp?.speciesId==='cr-123-updrift'){
+  if((p.faintCount||0)>=15)return rules.find(r=>r.condition?.kind==='faints')||null;
+  return rules.find(r=>r.condition?.kind==='day'&&worldHour()>=7&&worldHour()<17||r.condition?.kind==='night'&&(worldHour()>=20||worldHour()<5))||null;
+ }
  return sp?.evolvesTo||null;
 }
 function evolutionTarget(rule){return rule?.speciesId?speciesRegistry.get(rule.speciesId):null}
@@ -13788,6 +13809,8 @@ function evolutionConditionLabel(rule){
  if(condition.kind==='day')return level+' · daytime (07:00–17:00)';
  if(condition.kind==='badge')return level+' · '+(condition.minimum||1)+' badge'+((condition.minimum||1)>1?'s':'');
  if(condition.kind==='area')return level+' · '+(CRITTER_AREA_LABELS[condition.areaId]||condition.areaId);
+ if(condition.kind==='nightWins')return condition.minimum+' nighttime battle wins while participating';
+ if(condition.kind==='faints')return condition.minimum+' lifetime faints';
  return level;
 }
 function evolutionReady(p,usingStone=false,selector=null){
@@ -13800,7 +13823,10 @@ function evolutionReady(p,usingStone=false,selector=null){
  if(rule.stone&&(!usingStone||!EVOLUTION_STONES[rule.stone]||(s.inventory?.[rule.stone]||0)<1))return false;
  const condition=rule.condition;
  if(!condition)return true;
+ if(p.speciesId==='cr-123-updrift'&&(p.faintCount||0)>=15&&condition.kind!=='faints')return false;
  switch(condition.kind){
+  case 'nightWins':return (p.nightWins||0)>=condition.minimum;
+  case 'faints':return (p.faintCount||0)>=condition.minimum;
   case 'night':return worldHour()>=20||worldHour()<5;
   case 'day':return worldHour()>=7&&worldHour()<17;
   case 'badge':return s.badges>=(condition.minimum||1);
@@ -13854,9 +13880,9 @@ function evolutionChainInfo(sp){
  if(!sp)return '';
  const family=Array.isArray(sp.evolutionBranches)?sp:speciesRegistry.get(sp.evolvesFrom);
  if(Array.isArray(family?.evolutionBranches)){
-  const heading='<div class="watchSectionTitle">Evolution family</div><div class="evoLine"><div class="evoStage"><strong>'+escapeHtml(family.name)+'</strong><small>Normal · Base form</small></div>';
+  const heading='<div class="watchSectionTitle">Evolution family</div><div class="evoLine"><div class="evoStage"><strong>'+escapeHtml(family.name)+'</strong><small>'+escapeHtml(family.types.join(' / '))+' · Base form</small></div>';
   const rows=family.evolutionBranches.map(rule=>{const next=evolutionTarget(rule);return next?'<div class="evoStage"><strong>'+escapeHtml(next.name)+'</strong><small>'+escapeHtml(next.types.join(' / '))+' · '+escapeHtml(evolutionConditionLabel(rule))+'</small></div>':''}).join('');
-  return heading+rows+'</div><div class="watchReadOnly">'+(sp.speciesId===family.speciesId?'Choose one evolution using its matching stone in Party or Bag. Crownmane is a deliberate Party evolution after eight badges at Lv 45.':'Final form; no further evolution.')+'</div>';
+  return heading+rows+'</div><div class="watchReadOnly">'+(sp.speciesId===family.speciesId?(family.speciesId==='cr-123-updrift'?'Evolve during daytime or nighttime from Lv 25, or after 15 lifetime faints. Ghost takes precedence.':'Choose one evolution using its matching stone in Party or Bag. Crownmane is a deliberate Party evolution after eight badges at Lv 45.'):'Final form; no further evolution.')+'</div>';
  }
  const seen=new Set(),backward=[];let cursor=sp;
  while(cursor?.evolvesFrom&&!seen.has(cursor.speciesId)&&backward.length<3){
@@ -13953,8 +13979,23 @@ function awardExperience(p,xp){
  }
  return events;
 }
+// Track once per completed, genuinely defeated nighttime battle, only for
+// individuals that actually participated as Duskray (not bench or capture).
+function recordDuskrayNightVictory(b,won,defeated,party){
+ if(!b||b.nightVictoryRecorded||!won||!defeated||b.kind==='tutorial'||!b.startedAtNight)return [];
+ b.nightVictoryRecorded=true;
+ const affected=[];
+ for(const i of new Set(b.nightWinEligible||[])){
+  const p=party[i];if(p?.speciesId!=='cr-137-strikeling')continue;
+  p.nightWins=Math.min(35,Math.max(0,Math.floor(Number(p.nightWins)||0))+1);affected.push(p);
+ }
+ return affected;
+}
 function endBattle(won,message,defeated){
  const b=battle,originalMessage=message,startingMoney=s.money;clearCombatNarrator();battle=null;$('close').hidden=false;
+ for(const result of recordDuskrayNightVictory(b,won,defeated,s.party)){
+  if(result.hp>0&&result.nightWins>=35){const evolved=tryEvolveChain(result,1);if(evolved.length)message+=' '+evolved[0].from+' evolved into '+evolved[0].to+'!';}
+ }
  if(b.kind==='trainer'&&won&&defeated)s.trainerProgress.wins++;else if(!won&&b.kind!=='tutorial')s.trainerProgress.losses++;
  if(b.kind==='tutorial'){s.introComplete=true;if(hoshinoActive())completeHoshinoOpening(s);s.party.forEach(p=>{if(isEgg(p))return;p.hp=p.maxHp;cureMajorStatus(p);refillMovePP(p)})}
  else if(b.champion&&defeated&&won){if(recordChampionWin(s)){s.money+=b.award||0;s.defeated[b.id]=true;message+=' You defeated your childhood rival and won the championship battle!';build();}}
