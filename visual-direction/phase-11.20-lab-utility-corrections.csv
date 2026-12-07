@@ -1,0 +1,12 @@
+path,new_blob_sha,kind,id,old_width,old_height,new_width,new_height
+assets2/laboratory/lab-examination-tank-190.png,768fce3056796dc624570300ae149ffc656bc437,tank,190,74,130,36,64
+assets2/laboratory/lab-examination-tank-192.png,9d25644156b7a6c610448c06fd814b33f76aed84,tank,192,64,117,36,64
+assets2/laboratory/lab-examination-tank-193.png,ab17cace550a34c1144e5d202cb05f87405013fb,tank,193,58,126,28,64
+assets2/laboratory/lab-electrical-control-104.png,68733f9fc9943bf3acb0f65900e0f93132a2711f,control,104,85,106,52,64
+assets2/laboratory/lab-electrical-control-105.png,33cfec432f090c779a3a86b73705fc7cd6bc16a9,control,105,61,104,36,64
+assets2/laboratory/lab-electrical-control-106.png,51a360a1b3ea08f3a6b4557b9b6083b04e4bd0e4,control,106,65,98,44,64
+assets2/laboratory/lab-electrical-control-107.png,33f44551bf27823f96256c03a7b515254cbcfd04,control,107,40,84,32,64
+assets2/laboratory/lab-electrical-control-108.png,553d61d33d8d38af0fbfc878b3c54f5d560c4a13,control,108,40,78,32,64
+assets2/laboratory/lab-electrical-control-109.png,a511940c03a6ede77ce5d9242e585efebaf2f33f,control,109,57,74,48,64
+assets2/laboratory/lab-electrical-control-110.png,a4adbbe5c46fd335450b98a5046a2303638f5da5,control,110,47,85,36,64
+assets2/laboratory/lab-electrical-control-111.png,974f1078894dae36b4fdacc676e0358d5049e114,control,111,70,70,64,64
