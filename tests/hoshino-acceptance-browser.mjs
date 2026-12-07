@@ -229,7 +229,12 @@ try{
    assert.deepEqual((await stored()).hoshinoPosition,before.hoshinoPosition);row.steps.push('native Continue');
    // Explicit migrated-save fixture, not a fresh-playthrough achievement.
    const legacy={...before,area:'village',x:17,y:16,money:1234};delete legacy.hoshinoWorldVersion;delete legacy.hoshinoPosition;delete legacy.hoshinoRivalCompleted;
-   await page.evaluate(v=>localStorage.setItem('critters-v1',JSON.stringify(v)),legacy);await page.reload({waitUntil:'domcontentloaded'});await page.locator('#continue').tap();await page.waitForFunction(()=>window.hoshinoAcceptance?.ready(),null,{timeout:30000});
+   // Leave the live world first: pagehide/visibilitychange intentionally save
+   // current gameplay and would otherwise overwrite a synthetic fixture.
+   await page.reload({waitUntil:'domcontentloaded'});
+   await page.evaluate(v=>localStorage.setItem('critters-v1',JSON.stringify(v)),legacy);
+   assert.equal((await stored()).money,1234,'Legacy fixture installed on title screen');
+   await page.locator('#continue').tap();await page.waitForFunction(()=>window.hoshinoAcceptance?.ready(),null,{timeout:30000});
    const migrated=await stored();assert.equal(migrated.hoshinoWorldVersion,1);assert.equal(migrated.money,1234);assert.equal(migrated.starter,legacy.starter);assert.ok(await page.evaluate(()=>localStorage.getItem('critters-v1-before-hoshino-migration')));
    row.steps.push('legacy migration via Continue');await shot('migrated-village');
    // Late-game scene fixtures only: normal Continue and screenshot capture,
@@ -241,8 +246,10 @@ try{
     const map=blueprint.details[p.id];if(!map)continue;
     const door=map.interactive.find(o=>o.type==='door');assert.ok(door,p.name);
     const pos={map:p.id,x:door.x,y:door.y};
+    await page.reload({waitUntil:'domcontentloaded'});
     await page.evaluate(v=>localStorage.setItem('critters-v1',JSON.stringify(v)),{...late,hoshinoPosition:pos});
-    await page.reload({waitUntil:'domcontentloaded'});await page.locator('#continue').tap();await page.waitForFunction(()=>window.hoshinoAcceptance?.ready(),null,{timeout:30000});
+    assert.deepEqual((await stored()).hoshinoPosition,pos,'Late fixture installed on title screen');
+    await page.locator('#continue').tap();await page.waitForFunction(()=>window.hoshinoAcceptance?.ready(),null,{timeout:30000});
     assert.deepEqual((await state()).pos,pos,'Fixture restore '+p.name);
     await shot('fixture-'+p.name.toLowerCase().replace(/[^a-z0-9]+/g,'-')+'-'+p.id.slice(0,6));
    }

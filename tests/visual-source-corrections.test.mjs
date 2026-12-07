@@ -71,3 +71,27 @@ test('all 44 corrected prop and laboratory frames decode with stable bases and f
   for(const f of frames){assert.equal(f.w,w);assert.equal(f.h,h);assert.deepEqual(f.raw.subarray(offset),frames[0].raw.subarray(offset),name+' base drift');}
  }
 });
+
+test('all 24 environment animation sources decode with fixed support geometry',()=>{
+ const entries=read('visual-direction/phase-11.20-environment-corrections.csv').toString().trim().split('\n').slice(1).map(l=>l.split(','));
+ assert.equal(entries.length,24);assert.equal(new Set(entries.map(r=>r[0])).size,24);
+ const groups=new Map();
+ for(const [path,sha,w,h] of entries){
+  const b=read(path);assert.equal(createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex'),sha,path);
+  const d=decode(b,+w,+h);assert.equal(d.alpha[0],0);assert.ok(d.colors<=16,path);
+  const family=path.split('/').pop().match(/^(paper-lantern|stone-lantern|small-waterfall|water-channel|village-well|wind-chime)-/)[1];
+  if(!groups.has(family))groups.set(family,[]);groups.get(family).push({raw:d.raw,w:+w,h:+h});
+ }
+ assert.equal(groups.size,6);
+ for(const [name,frames] of groups){
+  assert.equal(frames.length,4,name);
+  assert.ok(new Set(frames.map(f=>f.raw.toString('hex'))).size>=(name==='stone-lantern'?3:4),name);
+  const {w,h}=frames[0],stride=w+1;
+  for(const f of frames){assert.equal(f.w,w);assert.equal(f.h,h);}
+  const stable=(x,y)=>name==='wind-chime'?y<15:name==='water-channel'?x<15||x>=34:name==='small-waterfall'?x<15||x>=33?y<39||y>=45:false:name==='village-well'?y<35||y>36:y>=34||y<10;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(stable(x,y)){
+   const i=y*stride+x+1;assert.ok(frames.every(f=>f.raw[i]===frames[0].raw[i]),name+' fixed support drift at '+x+','+y);
+  }
+  if(name==='water-channel')for(const f of frames)for(let x=0;x<w;x++)if(x<15||x>=34)assert.equal(f.raw[x+1],f.raw[(h-8)*stride+x+1],name+' periodic bank');
+ }
+});
