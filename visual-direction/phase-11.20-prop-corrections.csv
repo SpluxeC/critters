@@ -1,0 +1,9 @@
+path,blob_sha,width,height,decision
+assets2/interactive-animated/interactive-props/wooden-chest-closed.png,943fb0b84981eddcec561df20cb5ae761876294e,48,48,original fixed-base animation
+assets2/interactive-animated/interactive-props/wooden-chest-opening-1.png,5447905e52e947327afa55df6fc801a1197c92da,48,48,original fixed-base animation
+assets2/interactive-animated/interactive-props/wooden-chest-opening-2.png,4f0b617e1161a2a568f916fcca32f247fce0254a,48,48,original fixed-base animation
+assets2/interactive-animated/interactive-props/wooden-chest-open.png,580b1ba30e5d7874b28e1a299d5537c281472525,48,48,original fixed-base animation
+assets2/interactive-animated/interactive-props/supply-crate-closed.png,e5eca29052f6187788a358bbdfd4ad42ef582ddf,48,48,original fixed-base animation
+assets2/interactive-animated/interactive-props/supply-crate-opening-1.png,18018638fcd9a17efdc032e3f6c7282b5c0293f4,48,48,original fixed-base animation
+assets2/interactive-animated/interactive-props/supply-crate-opening-2.png,18c684c5b77be0b88814deeb086df4ea653cbcb2,48,48,original fixed-base animation
+assets2/interactive-animated/interactive-props/supply-crate-open.png,048fe3192b927629c12de03eee93dee2e53129d1,48,48,original fixed-base animation
