@@ -1,0 +1,13 @@
+path,blob_sha,width,height,kind
+assets2/interactive-animated/outdoor-gates/timber-closed.png,464442d94c81f2bb6ea920e2716e4a1d7062f8a9,48,48,interactive-gate
+assets2/interactive-animated/outdoor-gates/timber-ajar.png,c36c31bf01a1414889c3bad94b3a0da272b0b5b6,48,48,interactive-gate
+assets2/interactive-animated/outdoor-gates/timber-half-open.png,bc7d23301e2a778922c6cbba30fc1ca92f7f493e,48,48,interactive-gate
+assets2/interactive-animated/outdoor-gates/timber-open.png,33668292c5b92d4d79f7b747e7ca9aae50e5c896,48,48,interactive-gate
+assets2/interactive-animated/outdoor-gates/bamboo-closed.png,a04f83b036d54ce83607a38043cc933bd2f9d61d,48,48,interactive-gate
+assets2/interactive-animated/outdoor-gates/bamboo-ajar.png,8ba60ae29e8fac53731dfdc3e0ccdc0ef78e0ab6,48,48,interactive-gate
+assets2/interactive-animated/outdoor-gates/bamboo-half-open.png,143e0173a550e58d07d1f5f3fb94f3fa63b72b68,48,48,interactive-gate
+assets2/interactive-animated/outdoor-gates/bamboo-open.png,02b94c3b32d45d07542297b51589eb4f8720bcff,48,48,interactive-gate
+assets2/interactive-animated/outdoor-gates/iron-closed.png,3c27cb87d75900066d3562a5913e3889ab4810c0,48,48,interactive-gate
+assets2/interactive-animated/outdoor-gates/iron-ajar.png,6193972cdfb5eab02a3969d24be8cafc2d90759c,48,48,interactive-gate
+assets2/interactive-animated/outdoor-gates/iron-half-open.png,7a59aeb852a29383b34789ab8d32d1c40779963a,48,48,interactive-gate
+assets2/interactive-animated/outdoor-gates/iron-open.png,aafbfe634a4197ef5b6dc810ec6e3d35326c3749,48,48,interactive-gate
