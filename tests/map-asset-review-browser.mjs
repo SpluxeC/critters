@@ -5,13 +5,15 @@ import {mkdir,readFile} from 'node:fs/promises';
 import {createServer} from 'node:http';
 import {fileURLToPath} from 'node:url';
 import {resolve,extname,sep} from 'node:path';
+let revisedPath=null;
 const root=fileURLToPath(new URL('../',import.meta.url));
 const mime={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.png':'image/png','.svg':'image/svg+xml'};
 const server=createServer(async(req,res)=>{
  try{
   const relative=decodeURIComponent(new URL(req.url,'http://localhost').pathname.slice(1)),path=resolve(root,relative);
   if(!path.startsWith(root.endsWith(sep)?root:root+sep)){res.writeHead(404).end();return;}
-  const body=await readFile(path);res.writeHead(200,{'Content-Type':mime[extname(path)]||'application/octet-stream'}).end(body);
+  let body=await readFile(path);
+  if(relative===revisedPath)body=Buffer.concat([body,Buffer.from([0,1,2])]);res.writeHead(200,{'Content-Type':mime[extname(path)]||'application/octet-stream'}).end(body);
  }catch{res.writeHead(404).end();}
 });
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
@@ -60,6 +62,7 @@ try {
  assert.equal((await readSaved(kp)).votes.Kyle[second],undefined);
  await tap(kp,'#skip');await kp.waitForFunction(path=>document.querySelector('#assetPath').textContent!==path,second);await loaded(kp);assert.notEqual(await asset(kp),second);
  await kp.reload();await loaded(kp);assert.equal(await kp.locator('#reviewed').textContent(),'1');
+ assert.match((await readSaved(kp)).votes.Kyle[first].revision,/^[a-f0-9]{64}$/);
  assert.equal((await readSaved(kp)).votes.Kyle[first].decision,'keep');
  assert.equal(await kp.locator('#reviewer').inputValue(),'Kyle');
  await kp.locator('#reviewer').selectOption('Cody');await loaded(kp);
@@ -81,6 +84,17 @@ try {
  await kp.locator('#filter').selectOption('all');await kp.locator('#category').selectOption('Animated scenery');await loaded(kp);
  assert.ok(await kp.locator('#frameControls').isVisible());const oldFrame=await asset(kp);await tap(kp,'#nextFrame');await kp.waitForFunction(path=>document.querySelector('#assetPath').textContent!==path,oldFrame);await loaded(kp);assert.notEqual(await asset(kp),oldFrame);
  await kp.screenshot({path:'map-asset-review-qa/iphone13-animation.png'});
+ revisedPath=first;await kp.reload();await loaded(kp);
+ assert.equal(await kp.locator('#reviewed').textContent(),'0');
+ await kp.locator('#filter').selectOption('changed');await loaded(kp);
+ assert.equal(await asset(kp),first);assert.match(await kp.locator('#ownVote').textContent(),/Changed since review/);
+ assert.match(await kp.locator('#otherVote').textContent(),/Changed since review/);
+ await kp.locator('#keep').tap();await kp.waitForFunction(()=>document.querySelector('#reviewed').textContent==='1');
+ let after=await readSaved(kp);assert.equal(after.archived.Kyle[first].length,1);assert.notEqual(after.archived.Kyle[first][0].revision,after.votes.Kyle[first].revision);
+ // A first-generation path-only vote is retained, visibly unverified, and never counts as current.
+ await dp.evaluate(([key,path])=>localStorage.setItem(key,JSON.stringify({version:1,reviewer:'Cody',votes:{Cody:{[path]:{decision:'reject',updatedAt:'2026-12-07T01:00:00.000Z'}}}})),[saveKey,first]);
+ await dp.reload();await loaded(dp);assert.equal(await dp.locator('#reviewed').textContent(),'0');
+ await dp.locator('#filter').selectOption('changed');await loaded(dp);assert.match(await dp.locator('#ownVote').textContent(),/Old vote/);
  await k.close();await d.close();assert.deepEqual(errors,[]);
  console.log('Map Asset Review mobile browser checks passed on iPhone 13 and Pixel 5.');
 } catch(err){if(debugPage){try{await debugPage.screenshot({path:'map-asset-review-qa/iphone13-failure.png'});console.log('Review UI state:',await debugPage.locator('main').innerText());console.log('Saved votes:',JSON.stringify(await readSaved(debugPage)));console.log('UI input events:',JSON.stringify(await debugPage.evaluate(()=>window.reviewEvents)));}catch{}}throw err;} finally {await browser.close();server.close();}

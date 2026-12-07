@@ -18,7 +18,7 @@
 <div class="header-top"><h1><span>Critters · Design studio</span>Map Asset Review</h1><label><span class="helper" style="display:block;text-align:left;margin:0 0 2px">Reviewing as</span><select id="reviewer" class="profile" aria-label="Reviewer"><option>Kyle</option><option>Cody</option></select></label></div>
 <div class="progress-row"><span><b id="reviewed">0</b> reviewed · <span id="remaining">0</span> left</span><span><span class="keep" id="kept">0 kept</span> · <span class="reject" id="rejected">0 rejected</span></span></div>
 <progress id="progress" max="1" value="0" aria-label="Review progress"></progress>
-<div class="filters"><select id="category" aria-label="Asset category"><option value="All">All categories</option></select><select id="filter" aria-label="Review filter"><option value="pending">Not reviewed</option><option value="all">All assets</option><option value="keep">My kept assets</option><option value="reject">My rejected assets</option><option value="disagree">Kyle / Cody disagree</option></select></div>
+<div class="filters"><select id="category" aria-label="Asset category"><option value="All">All categories</option></select><select id="filter" aria-label="Review filter"><option value="pending">Not reviewed</option><option value="all">All assets</option><option value="changed">Needs re-review</option><option value="keep">My kept assets</option><option value="reject">My rejected assets</option><option value="disagree">Kyle / Cody disagree</option></select></div>
 </header>
 <section class="deck" aria-label="Review current asset">
 <article id="card" class="card">
@@ -38,13 +38,15 @@
 <details class="settings"><summary>Collaborate &amp; export <span id="compareSummary"></span></summary>
 <p id="catalogSummary"></p>
 <p>Kyle and Cody each have a separate review profile on this device. Progress is saved automatically in this browser. It is not sent to a server.</p>
-<p>To combine decisions across phones or computers, export a JSON file, share it with your collaborator, and import theirs. Both reviewers' decisions stay separate; the most recent decision by the same reviewer wins. Disagreements can be filtered above.</p>
+<p>To combine decisions across phones or computers, export a JSON file, share it with your collaborator, and import theirs. Both reviewers’ decisions stay separate for each verified asset revision. Older votes remain in your JSON history. Changed or old unverified assets return to the queue; consensus counts only when both saw the same current revision. Use Needs re-review to find these cards.</p>
 <div class="actions"><button id="exportJson">Export JSON</button><button id="exportCsv">Export CSV</button><button id="importJson">Import / merge JSON</button><input type="file" id="importFile" accept="application/json,.json" hidden></div>
-<p>Only map-editor environment art and animation frames are covered. Critters, characters, battle scenes and archive/unregistered art are excluded. Animated sets receive one decision across their frames. A rejection is review feedback only. Review asset replacements separately before removal.</p>
+<p>Only map-editor environment art and animation frames are covered. Critters, characters, battle scenes and archive/unregistered art are excluded. Animated sets receive one decision across their frames. A rejection is review feedback only. A review locks the ordered frame contents, not just the filename. Nothing is deleted automatically.</p>
 </details>
 <div class="notice" id="notice" role="status" aria-live="polite"></div>
 <noscript><p>Enable JavaScript to review assets.</p></noscript>
 </main>
-<script src="data/map-editor-assets.js"></script>
-<script type="module" src="map-asset-review-ui.mjs"></script>
+<script type="module">
+await import('./data/map-editor-assets.js?review='+Date.now());
+await import('./map-asset-review-ui.mjs');
+</script>
 </body></html>
