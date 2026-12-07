@@ -1,0 +1,7 @@
+path,new_blob_sha,kind,id,old_width,old_height,new_width,new_height
+assets2/laboratory/lab-security-door-135.png,cef46df17f7370ebad80c1be40d7f5866cf7e68a,door,135,76,90,40,48
+assets2/laboratory/lab-security-door-136.png,db68685f3131c266f2e7b1a63be1085ab7fb5354,door,136,72,87,40,48
+assets2/laboratory/lab-wall-monitor-112.png,9c368d2a263af5d722cab5c970729a5ec5809a90,monitor,112,72,57,40,32
+assets2/laboratory/lab-wall-monitor-113.png,767090723b9e6439bd057316aefdade46cea04d9,monitor,113,80,62,40,32
+assets2/laboratory/lab-wall-monitor-114.png,e6c7f54342967b8038ec7a039d35e234cb49d10e,monitor,114,141,72,64,32
+assets2/laboratory/lab-wall-monitor-115.png,abceb570ea47dfcbacbeaaca3e9177c8b49dc818,monitor,115,112,67,56,32
