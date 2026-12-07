@@ -162,3 +162,51 @@ test('review corrections use seamless repeating wall and cavewall surfaces',()=>
   assert.equal(images.length,4);assert.ok(images.every(c=>c[1]===material));
  }
 });
+
+test('native facade frames stay on their authored doorway and animate all eight gyms',()=>{
+ const start=game.indexOf('function hoshinoPixelBox('),end=game.indexOf('function drawHoshinoElevation(',start);
+ assert.ok(start>=0&&end>start);
+ const calls=[],ctx={fillRect:(...v)=>calls.push([ctx.fillStyle,...v])};
+ const c=vm.createContext({ctx,hoshinoDoorBase:b=>b.type==='home'?'family-home':null,HOSHINO_GYM_STYLES:{},doorTransition:null,hoshinoRuntime:{},performance:{now:()=>100}});
+ vm.runInContext(game.slice(start,end),c);
+ for(const name of ['Grass','Water','Venom','Rock','Fire','Ice','Flying','Ghost'])assert.equal(c.hoshinoFacadeDoorBase({type:'gym',name:name+' Gym'}),'hoshino-gym');
+ assert.equal(c.hoshinoFacadeDoorBase({type:'public'}),'hoshino-public');
+ c.doorTransition={hoshinoMap:'town',x:4,y:7,start:100};
+ assert.equal(c.hoshinoFacadeDoorFrame('town',4,7,100),0);
+ assert.equal(c.hoshinoFacadeDoorFrame('town',4,7,280),2);
+ assert.equal(c.hoshinoFacadeDoorFrame('town',4,7,370),3);
+ assert.equal(c.hoshinoFacadeDoorFrame('other',4,7,370),0);
+ c.doorTransition=null;c.hoshinoRuntime.closingDoor={map:'town',x:4,y:7,start:500};
+ assert.equal(c.hoshinoFacadeDoorFrame('town',4,7,500),3);
+ assert.equal(c.hoshinoFacadeDoorFrame('town',4,7,770),0);
+ const house={type:'home',name:'Cottage'},door={x:96,y:128,frame:0};
+ c.drawHoshinoFacade(house,0,0,224,160,door);
+ const closed=calls.slice();calls.length=0;c.drawHoshinoFacade(house,0,0,224,160,{...door,frame:3});
+ assert.ok(closed.some(v=>v[0]==='#b68e62'));assert.ok(!calls.some(v=>v[0]==='#b68e62'));
+ assert.ok(calls.some(v=>v[0]==='#2c3030'&&v[1]===99&&v[2]===126));
+ for(const v of calls)assert.ok(v.slice(1).every(Number.isInteger));
+});
+test('reviewed prop art has original native-pixel silhouettes for authored furniture',()=>{
+ const start=game.indexOf('function hoshinoPixelBox('),end=game.indexOf('function drawHoshinoElevation(',start);
+ const calls=[],ctx={fillRect:(...a)=>calls.push(a)};
+ const c=vm.createContext({ctx});vm.runInContext(game.slice(start,end),c);
+ const b=JSON.parse(read('data/hoshino-world-design-09.critters.json'));
+ const maps=Object.values(b.details).flatMap(m=>[m,...m.places.filter(p=>p.interior).map(p=>p.interior)]);
+ const names=new Set(maps.flatMap(m=>m.interactive.filter(o=>['furniture','other'].includes(o.type)).map(o=>o.name)));
+ for(const name of names){
+  if(name==='Ore cart display')continue;
+  calls.length=0;assert.ok(c.drawHoshinoProp(name,0,0),name);
+  assert.ok(calls.length>0,name);
+  for(const [x,y,w,h] of calls)assert.ok(x>=0&&y>=0&&x+w<=32&&y+h<=32,name);
+ }
+});
+test('all original pixel battle scenes are shared with the Index',()=>{
+ const css=read('assets/hoshino-pixel-scenes.css'),html=read('index.html');
+ assert.match(html,/assets\/hoshino-pixel-scenes\.css\?v=11\.20/);
+ const images=[...css.matchAll(/data:image\/svg\+xml,([^"]+)/g)].map(m=>decodeURIComponent(m[1]));
+ assert.equal(images.length,18);assert.equal(new Set(images).size,18);
+ for(const svg of images){assert.match(svg,/viewBox="0 0 240 128"/);assert.match(svg,/shape-rendering="crispEdges"/);assert.doesNotMatch(svg,/<image|<script|https?:\/\/(?!www\.w3\.org)/);}
+ assert.match(css,/\.indexScene\.combatArena\.scene-image\.scene-rice/);
+ assert.match(css,/\.combatArena\.terrain-water/);
+ assert.match(css,/\.phase-night/);
+});
