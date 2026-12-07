@@ -133,3 +133,22 @@ test('all 107 reviewed residential furniture files have tracked source replaceme
   assert.equal(new Set(hashes).size,paths.length,family+' directional and palette variants are distinct');
  }
 });
+
+test('all 55 reviewed tree and bamboo source assets have tracked replacements',()=>{
+ const source=read('visual-direction/full-asset-inventory.csv').toString().trim().split('\n');
+ const expected=source.filter(l=>/^assets\/outdoor-scenery\/outdoor-(tree|bamboo)-/.test(l)).map(l=>l.split(',')[0]);
+ const current=read('visual-direction/phase-11.20-outdoor-variants.csv').toString().trim().split('\n').slice(1).map(l=>l.split(','));
+ const earlier=read('visual-direction/phase-11.20-scenery-corrections.csv').toString().trim().split('\n').slice(1).map(l=>l.split(',')[0]);
+ const done=new Set([...current.map(r=>r[0]),...earlier]);assert.equal(expected.length,55);assert.ok(current.length>=51);
+ for(const path of expected)assert.ok(done.has(path),path);
+ const foliageKinds=new Set();
+ for(const [path,sha,w,h,kind] of current.filter(r=>/^assets\/outdoor-scenery\/outdoor-(tree|bamboo)-/.test(r[0]))){
+  const b=read(path);assert.equal(createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex'),sha,path);
+  const d=decode(b,+w,+h);assert.equal(+w,48);assert.equal(+h,64);assert.equal(d.alpha[0],0);assert.ok(d.colors<=16,path);
+  const occupied=[];for(let y=0;y<64;y++)for(let x=0;x<48;x++)if(d.raw[y*49+x+1])occupied.push([x,y]);
+  assert.ok(occupied.length>150,path+' visible canopy');assert.equal(Math.max(...occupied.map(p=>p[1])),61,path+' stable ground anchor');
+  assert.ok(occupied.some(([x,y])=>y===61&&x>=16&&x<=32),path+' grounded trunk or stalk');
+  foliageKinds.add(kind);
+ }
+ assert.deepEqual([...foliageKinds].sort(),['autumn','bamboo','broad','cherry','evergreen','fruit','gold','willow']);
+});
