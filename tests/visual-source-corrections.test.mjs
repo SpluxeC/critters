@@ -96,9 +96,9 @@ test('all 24 environment animation sources decode with fixed support geometry',(
  }
 });
 
-test('63 corrected scenery and furniture source assets retain their recorded native pixel geometry',()=>{
+test('146 corrected scenery and furniture source assets retain their recorded native pixel geometry',()=>{
  const entries=read('visual-direction/phase-11.20-scenery-corrections.csv').toString().trim().split('\n').slice(1).map(l=>l.split(','));
- assert.equal(entries.length,63);assert.equal(new Set(entries.map(r=>r[0])).size,63);
+ assert.equal(entries.length,146);assert.equal(new Set(entries.map(r=>r[0])).size,146);
  for(const [path,sha,w,h] of entries){
   const b=read(path);assert.equal(createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex'),sha,path);
   const d=decode(b,+w,+h);assert.equal(d.alpha[0],0);assert.ok(d.colors<=16,path);
@@ -108,7 +108,8 @@ test('63 corrected scenery and furniture source assets retain their recorded nat
   }
   assert.ok(maxX>minX&&maxY>minY,path+' nonempty silhouette');
   const bottomClearance=/round-tea-table|low-table-seats/.test(path)?7:6;
-  assert.ok(maxY>=+h-bottomClearance&&maxY<+h-1,path+' bottom anchor');
+  if(/\/wall-/.test(path))assert.ok(minY<=8&&maxY<=43,path+' wall mounting anchor');
+  else assert.ok(maxY>=+h-bottomClearance&&maxY<+h-1,path+' bottom anchor');
  }
  const beds=['east','north','south','west'].map(d=>decode(read('assets/residential-furniture/bed-'+d+'.png'),48,48).raw.toString('hex'));
  assert.equal(new Set(beds).size,4,'four directional bed silhouettes');
@@ -119,4 +120,16 @@ test('all 39 explicitly named outdoor scenery assets in game.js have tracked rep
  const refs=[...new Set(source.match(/outdoor-[a-z0-9-]+-\d{3}/g)||[])];
  assert.equal(refs.length,39);
  for(const name of refs)assert.ok(ledger.includes('assets/outdoor-scenery/'+name+'.png,'),name);
+});
+
+test('all 107 reviewed residential furniture files have tracked source replacements',()=>{
+ const inventory=read('visual-direction/full-asset-inventory.csv').toString().trim().split('\n').filter(l=>l.startsWith('assets/residential-furniture/')).map(l=>l.split(',')[0]);
+ const corrected=read('visual-direction/phase-11.20-scenery-corrections.csv').toString().trim().split('\n').filter(l=>l.startsWith('assets/residential-furniture/')).map(l=>l.split(',')[0]);
+ assert.equal(inventory.length,107);assert.equal(corrected.length,107);
+ assert.deepEqual([...new Set(corrected)].sort(),[...new Set(inventory)].sort());
+ for(const family of ['chair','futon','sofa','vanity']){
+  const paths=corrected.filter(p=>p.split('/').pop().startsWith(family+'-'));
+  const hashes=paths.map(p=>createHash('sha256').update(read(p)).digest('hex'));
+  assert.equal(new Set(hashes).size,paths.length,family+' directional and palette variants are distinct');
+ }
 });
