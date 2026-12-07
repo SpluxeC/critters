@@ -324,8 +324,9 @@ test('interactive outdoor gate art preserves posts and clears the open passage',
 
 test('water-feature loops preserve all nonwater source pixels and original footprint',()=>{
  const entries=read('visual-direction/phase-11.20-water-feature-animations.csv').toString().trim().split('\n').slice(1).map(l=>l.split(','));
- const bases=[...new Set(entries.map(r=>r[2]))];assert.equal(bases.length,8);assert.equal(entries.length,24);
- assert.equal(new Set(entries.map(r=>r[1])).size,24);
+ const bases=[...new Set(entries.map(r=>r[2]))];assert.equal(bases.length,28);assert.equal(entries.length,84);
+ const eligible=read('visual-direction/phase-11.20-outdoor-variants.csv').toString().trim().split('\n').filter(l=>/outdoor-(well|trough|fountain|pond)-/.test(l)&&!l.endsWith('trough-path-planter')).map(l=>l.split(',')[0]);assert.deepEqual([...bases].sort(),eligible.sort());
+ assert.equal(new Set(entries.map(r=>r[1])).size,84);
  const assets=read('data/map-editor-assets.js').toString(),defs=JSON.parse(assets.match(/window.CRITTERS_EDITOR_ANIMATIONS=(.*);/)[1]).filter(a=>a.waterFeature),allowed=JSON.parse(assets.match(/window.CRITTERS_EDITOR_ASSETS=(.*);/)[1]);assert.equal(defs.length,bases.length);
  const game=read('game.js').toString();assert.match(game,/return reduce\?0:Math\.floor\(\(now\+offset\)\/a\.ms\)%a\.frames\.length/);
  for(const src of bases){
