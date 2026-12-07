@@ -5520,7 +5520,7 @@ function hoshinoStoryObject(o){
  }
  if(o.name==='Critter storage access'){open('Home Storage','<p>Stored Critters: '+s.storage.length+'</p>'+s.storage.map(p=>'<div class="centerPartyRow">'+escapeHtml(p.name||p.type)+' · Lv '+p.level+'</div>').join('')+'<p>Visit a Critter Center to change your active party.</p>');return true;}
  if(['hidden','container','resource'].includes(o.type)&&o.item&&Number.isInteger(o.quantity)&&o.quantity>0&&!o.repeatable){
-  s.discoveries=s.discoveries||{};if(s.discoveries[o.id])notifyWorld('You already collected this cache.');else{s.discoveries[o.id]=true;if(o.name==='Starting home container')s.discoveries['starting-home-bloom-berry-chest']=true;s.inventory[o.item]=(s.inventory[o.item]||0)+o.quantity;save();notifyWorld('Found '+o.quantity+' '+o.item+'.');}return true;
+  s.discoveries=s.discoveries||{};if(s.discoveries[o.id])notifyWorld('You already collected this cache.');else{s.discoveries[o.id]=true;if(o.type==='container'&&hoshinoRuntime)hoshinoRuntime.openingChest={id:o.id,start:performance.now()};if(o.name==='Starting home container')s.discoveries['starting-home-bloom-berry-chest']=true;s.inventory[o.item]=(s.inventory[o.item]||0)+o.quantity;save();notifyWorld('Found '+o.quantity+' '+o.item+'.');}return true;
  }
  return false;
 }
@@ -6040,11 +6040,16 @@ function drawHoshinoSign(x,y){
  p(x+14,y+14,4,17,'#654b37');p(x+15,y+15,1,14,'#b18a5e');p(x+4,y+5,24,13,'#65513c');
  p(x+6,y+7,20,9,'#d6bc87');p(x+9,y+9,14,1,'#8b7253');p(x+9,y+12,10,1,'#8b7253');
 }
-function drawHoshinoChest(x,y,opened){
+function hoshinoChestFrame(o,now=performance.now()){
+ if(!s.discoveries?.[o.id])return 0;
+ const a=hoshinoRuntime?.openingChest;
+ return a?.id===o.id?Math.min(3,Math.max(0,Math.floor((now-a.start)/90))):3;
+}
+function drawHoshinoChest(x,y,frame){
  const p=hoshinoPixelBox;
  p(x+3,y+15,26,15,'#554331');p(x+5,y+17,22,11,'#9b7149');p(x+6,y+18,20,3,'#bd905c');
  for(const dx of [8,22])p(x+dx,y+17,2,11,'#69563f');
- if(opened){p(x+4,y+5,24,10,'#604a37');p(x+6,y+7,20,6,'#ae8855');p(x+6,y+14,20,5,'#333437');}
+ if(frame){const rise=Math.round(frame*5/3);p(x+4,y+10-rise,24,9,'#604a37');p(x+6,y+11-rise,20,6,'#ae8855');p(x+6,y+19-rise,20,rise,'#333437');}
  else{p(x+4,y+10,24,9,'#614a34');p(x+6,y+11,20,6,'#bd905c');p(x+8,y+11,2,6,'#786344');p(x+22,y+11,2,6,'#786344');}
  p(x+14,y+18,4,5,'#e2c17a');
 }
@@ -6407,7 +6412,7 @@ function drawHoshino(){
   const x=o.x*S-ox,y=o.y*S-oy;if(!visible(x,y,S,S))continue;
   depth.push({y:o.y+1,draw:()=>{
   if(o.type==='sign')drawHoshinoSign(x,y);
-  else if(o.type==='container')drawHoshinoChest(x,y,!!s.discoveries?.[o.id]);
+  else if(o.type==='container')drawHoshinoChest(x,y,hoshinoChestFrame(o));
   else if(o.type==='switch'){box(x+7,y+12,S-14,S-14,'#627f78');box(x+12,y+15,S-24,5,'#f1ca65');}
   else if(o.type==='resource'){if(o.item&&!s.discoveries?.[o.id])drawHoshinoGroundTuft(x,y,naturalSeed(o.x,o.y),true);}
   else if(o.type==='other'){const art=hoshinoFurnitureAsset(o.name,inside);if(!drawHoshinoProp(o.name,x,y)&&(!art||!drawUploadedFit(art,x,y,S,S))){box(x+7,y+9,S-14,S-12,'#6d7475');box(x+10,y+12,S-20,6,'#d4c6a1');}}
