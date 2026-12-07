@@ -177,3 +177,9 @@ test('all reviewed outdoor baskets and ceramic jars have distinct tracked source
  const group=current.filter(r=>/^assets\/outdoor-scenery\/outdoor-(basket|jar)-/.test(r[0]));assert.equal(group.length,10);assert.equal(new Set(group.map(r=>r[1])).size,10);
  for(const [path,sha,w,h] of group){const b=read(path);assert.equal(createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex'),sha,path);const d=decode(b,+w,+h);assert.equal(+w,48);assert.equal(+h,48);assert.equal(d.alpha[0],0);assert.ok(d.colors<=16);let count=0,maxY=-1;for(let y=0;y<48;y++)for(let x=0;x<48;x++)if(d.raw[y*49+x+1]){count++;maxY=y;}assert.ok(count>100,path);assert.equal(maxY,45,path);}
 });
+
+test('corrected outdoor barrel variants retain transparent grounded silhouettes and distinct source blobs',()=>{
+ const group=read('visual-direction/phase-11.20-outdoor-variants.csv').toString().trim().split('\n').slice(1).map(l=>l.split(',')).filter(r=>/^assets\/outdoor-scenery\/outdoor-barrel-/.test(r[0]));
+ assert.ok(group.length>=10);assert.equal(new Set(group.map(r=>r[1])).size,group.length);
+ for(const [path,sha,w,h] of group){const b=read(path);assert.equal(createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex'),sha,path);const d=decode(b,+w,+h);assert.equal(+w,48);assert.equal(+h,48);assert.equal(d.alpha[0],0);assert.ok(d.colors<=16);let count=0,maxY=-1;for(let y=0;y<48;y++)for(let x=0;x<48;x++)if(d.raw[y*49+x+1]){count++;maxY=y;}assert.ok(count>200,path);assert.equal(maxY,45,path);}
+});
