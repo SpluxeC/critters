@@ -9523,6 +9523,7 @@ function open(title,body){
 }
 function close(){
  if(battle)return;
+ if(startEvolutionCinematics(close))return;
  modal=false;
  const host=$('shade'),panel=host.querySelector('.modal');
  host.classList.remove('show');
@@ -13859,17 +13860,45 @@ function evolveCritter(p,usingStone=false,selector=null){
  p.moves=oldMoves;p.movePP=oldPP;normalizeMoves(p);
  registerEvolution(p,from.speciesId);
  save();
- return {from:from.name,to:to.name,level:p.level,toId:evolvedId};
+ return {from:from.name,to:to.name,level:p.level,fromId:from.speciesId,toId:evolvedId,gender:p.gender||null};
 }
 function tryEvolveChain(p,limit=2,usingStone=false,selector=null){
  const results=[];for(let i=0;i<limit;i++){const result=evolveCritter(p,usingStone,selector);if(!result)break;results.push(result);usingStone=false;selector=null}
- if(results.length){s.evolutionNews=Array.isArray(s.evolutionNews)?s.evolutionNews:[];s.evolutionNews.push(...results);s.evolutionNews=s.evolutionNews.slice(-20)}
+ if(results.length){s.evolutionNews=Array.isArray(s.evolutionNews)?s.evolutionNews:[];s.evolutionNews.push(...results);s.evolutionNews=s.evolutionNews.slice(-20);save()}
  return results;
 }
-function routeEvolutionNotices(){
+function flushEvolutionNotices(){
  const records=Array.isArray(s?.evolutionNews)?s.evolutionNews:[];
  if(!records.length)return;
  s.evolutionNews=[];for(const e of records)indexNotice(e.from+' evolved into '+e.to+' at Lv '+e.level+'!');save();
+}
+function routeEvolutionNotices(){
+ // Retain the persisted presentation queue until the field modal closes.
+ // The gameplay change is already committed; skipping affects presentation only.
+ if(typeof window!=='undefined'&&window.CRITTERS_EVOLUTION_CINEMATIC)return;
+ flushEvolutionNotices();
+}
+function startEvolutionCinematics(onDone){
+ if(typeof window==='undefined')return false;
+ const cinematic=window.CRITTERS_EVOLUTION_CINEMATIC;
+ if(cinematic?.isActive())return true;
+ const record=s?.evolutionNews?.[0];
+ if(!record||battle||!cinematic||screen!=='game')return false;
+ const owner=s,previousModal=modal;
+ const to=speciesRegistry.get(record.toId);
+ const from=speciesRegistry.get(record.fromId)||speciesRegistry.get(to?.evolvesFrom)||[...speciesRegistry.values()].find(sp=>sp.name===record.from);
+ const art=sp=>sp?critterSpritePath({...sp,gender:record.gender}):null;
+ try{
+  finishWatchGesture(false);releaseMovement();suspendWorldNotice();modal=true;
+  const started=cinematic.play({...record,fromSprite:art(from),toSprite:art(to),type:to?.types?.[0]||from?.types?.[0]},()=>{
+   if(s!==owner)return;
+   if(s.evolutionNews?.[0]===record){s.evolutionNews.shift();save();}
+   if(!startEvolutionCinematics(onDone))onDone();
+  });
+  if(started)return true;
+ }catch(error){console.error('Evolution presentation unavailable:',error);}
+ // A failed presentation must not obstruct gameplay or consume another item.
+ modal=previousModal;flushEvolutionNotices();return false;
 }
 function evolutionNotification(){
  const records=Array.isArray(s?.evolutionNews)?s.evolutionNews:[];
@@ -14009,7 +14038,7 @@ function endBattle(won,message,defeated){
  }
  else if(!won){s.money=Math.max(0,s.money-Math.floor(s.money*0.1));s.party.forEach(p=>{if(!isEgg(p)){p.hp=p.maxHp;cureMajorStatus(p)}});if(hoshinoActive()){const nav=hoshinoRuntime.nav;if(!nav.restore(s.hoshinoLastCenter,hoshinoCapabilities()))nav.restore(hoshinoRuntime.initial,hoshinoCapabilities());s.hoshinoPosition=nav.position();}else{s.area='town';s.x=17;s.y=15;}build()}
  // Turn narration already reports attacks, XP, learned moves and evolutions.
- const evolveMessages=evolutionNotification();
+ const evolveMessages=typeof window!=='undefined'&&window.CRITTERS_EVOLUTION_CINEMATIC?'':evolutionNotification();
  const afterBattle=()=>{close();if(b.postgameRival&&won&&defeated)return say(['Rival: That was our best battle yet. Our journey is far from over.']);if(b.eclipseHQ&&won&&defeated)return say([ECLIPSE_HQ_OPPONENTS.find(q=>q.id===b.id).after]);if(b.beastLegend&&won){if(beastAlreadyCaptured(s)){build();return say(['Feralune is registered in your Critter Index. The Beast legend is complete.']);}return say(['Feralune retreats into the reeds. You may approach it again when you are ready.']);}if(b.primordialLegend&&won){if(primordialAlreadyCaptured(s)){build();return say(['Eonolith is registered in your Critter Index. The Primordial legend is complete.']);}return say(['Eonolith returns to the stone platform. You may approach it again when you are ready.']);}if(b.dragonLegend&&won){if(dragonAlreadyCaptured(s)){build();return say(['Drakoryn is registered in your Critter Index. The Dragon legend is complete.']);}return say(['Drakoryn withdraws to rest. You may approach it again when you are ready.']);}if(b.champion&&won&&defeated)return championCeremony();if(b.eclipseOperation&&won&&defeated)return say([ECLIPSE_OPERATIONS.find(q=>q.id===b.id).after]);if(b.rivalJourney&&won&&defeated)return say([RIVAL_JOURNEY.find(q=>q.id===b.id).after]);if(b.kind==='tutorial')say(hoshinoActive()?['Your friendly match is complete. Your team is fully healed.','The southern Route 1 and western coastal exits are now open.','Lower wild Critters’ HP before using the Index capture beam.']:['Researcher: Excellent! Your team is fully healed.','Travel east to Route 1 and walk in rice fields to find wild Critters.','Lower wild Critters’ HP before using the Index capture beam.']);if(b.id==='leader'){build();storyGrassBadgeScene()}};
  save();
  if(won){
@@ -14018,13 +14047,13 @@ function endBattle(won,message,defeated){
   if(originalMessage.startsWith('Capture successful!'))notices.push(originalMessage);
   if(s.money>startingMoney)notices.push('You received '+(s.money-startingMoney)+' money.');
   const progression=message.slice(originalMessage.length).trim();if(progression)notices.push(progression);
-  afterBattle();
-  if(notices.length)notifyWorld(notices);
+  const finishVictory=()=>{afterBattle();if(notices.length)notifyWorld(notices);};
+  if(!startEvolutionCinematics(finishVictory))finishVictory();
   return;
  }
  // Keep the distinct defeat/recovery flow; only the redundant victory modal is removed.
  open('Defeated','<p>'+message+'</p>'+evolveMessages+(b.kind==='tutorial'?'<p>The researcher heals both starters. No money penalty applies.</p>':'')+'<button class="btn primary" id="battleDone">Continue</button>');
- $('battleDone').onclick=afterBattle;
+ $('battleDone').onclick=()=>{if(!startEvolutionCinematics(afterBattle))afterBattle();};
 }
 function blackout(){
  const wasParagon=battle?.paragon===true,wasTutorial=battle?.kind==='tutorial';if(battle&&!wasTutorial)s.trainerProgress.losses++;clearCombatNarrator();battle=null;$('close').hidden=false;
@@ -14235,7 +14264,7 @@ function bindWorldDialogueTap(){
  });
 }
 bindWorldDialogueTap();bindWatchHUD();if($('talk'))$('talk').onclick=interact;$('dialog').onclick=advance;$('close').onclick=close;
-window.addEventListener('keydown',e=>{if(playtestSession&&e.code==='F8'){e.preventDefault();playtestTools();return}if(playtestSession&&e.code==='F9'){e.preventDefault();finishPlaytest();return}if(mapEditor?.active)return;if((document.activeElement===$('index2')||document.activeElement===$('worldDialogueTap'))&&['Enter','Space'].includes(e.code))return;if(['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName)||document.activeElement?.isContentEditable)return;const d={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right'}[e.code];if(d){e.preventDefault();held[d]=true;if(Date.now()-last>movementStepInterval()){move(d);last=Date.now()}}else if(['KeyE','Enter','Space'].includes(e.code)&&!modal){e.preventDefault();interact()}else if(e.code==='KeyI'&&!modal)index();else if(e.code==='Escape'&&modal&&!battle)close()});
+window.addEventListener('keydown',e=>{if(window.CRITTERS_EVOLUTION_CINEMATIC?.isActive())return;if(playtestSession&&e.code==='F8'){e.preventDefault();playtestTools();return}if(playtestSession&&e.code==='F9'){e.preventDefault();finishPlaytest();return}if(mapEditor?.active)return;if((document.activeElement===$('index2')||document.activeElement===$('worldDialogueTap'))&&['Enter','Space'].includes(e.code))return;if(['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName)||document.activeElement?.isContentEditable)return;const d={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right'}[e.code];if(d){e.preventDefault();held[d]=true;if(Date.now()-last>movementStepInterval()){move(d);last=Date.now()}}else if(['KeyE','Enter','Space'].includes(e.code)&&!modal){e.preventDefault();interact()}else if(e.code==='KeyI'&&!modal)index();else if(e.code==='Escape'&&modal&&!battle)close()});
 window.addEventListener('keyup',e=>{const d={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right'}[e.code];if(d)held[d]=false});// Mobile joystick uses a pointer captured by the joystick base; keyboard controls stay unchanged.
 // Invisible, floating touch origin: each drag starts wherever the player touches.
 const stick=C;
@@ -14334,9 +14363,11 @@ function renderWorldFrame(now){
 let lastWorldFrameError='',lastWorldFrameErrorAt=-Infinity;
 function loop(now=performance.now()){
  try{
+  if(window.CRITTERS_EVOLUTION_CINEMATIC?.isActive())return;
   if(mapEditor?.active){mapEditor.tick(now);return}
   tickAmbient();
   if(screen==='game'&&!document.hidden){
+   if(!modal&&!battle&&!narratorBlocking()&&!doorTransition&&!worldTransitionBusy&&startEvolutionCinematics(close))return;
    finishDoorAnimation();if(!hoshinoActive()){tickStoryScenes();tickNpcRoutines();tickEditorTriggers(now);}else tickHoshinoPopulation(now);
    if(snowSlideTick(now)){}else if(stickActive&&stickDirection&&!modal&&!narratorBlocking()&&Date.now()>=stickRepeatAt){move(stickDirection);stickRepeatAt=Date.now()+movementStepInterval();last=Date.now()}
    else if(!stickActive){for(const d of ['up','down','left','right'])if(held[d]&&Date.now()-last>movementStepInterval()){move(d);last=Date.now();break}}

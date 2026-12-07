@@ -1,0 +1,23 @@
+/* Dedicated portrait-first evolution scene. */
+.critEvolution{position:fixed;inset:0;z-index:2147483000;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:space-between;box-sizing:border-box;padding:max(24px,env(safe-area-inset-top)) 24px max(22px,env(safe-area-inset-bottom));background:#080f23;color:#f3f8ff;font-family:system-ui,sans-serif;touch-action:manipulation;--evoEnergy:.12;--evoGlow:.2;--evoScale:1;--evoWhite:0}
+.ceBackdrop{position:absolute;inset:0;z-index:-2;background:radial-gradient(ellipse at 50% 43%,color-mix(in srgb,var(--evoAccent) 31%,#17223c) 0%,#101a34 33%,#080d1e 73%);opacity:1}
+.ceBackdrop:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 5px,#bce5ff08 5px 6px);mask-image:radial-gradient(ellipse,#000 0%,transparent 75%);opacity:.6}
+.ceParticles{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;z-index:2}
+.ceHeader{width:min(100%,480px);display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:800;letter-spacing:.25em;color:#cedbe9;z-index:4}
+.ceStage{color:var(--evoAccent);font-size:10px;border-bottom:1px solid var(--evoAccent);padding:7px 0}
+.ceScene{position:absolute;top:43%;left:50%;width:min(82vw,340px,53dvh);aspect-ratio:1;transform:translate(-50%,-50%);pointer-events:none}
+.ceHalo,.ceOrbit,.cePlatform,.ceSprite,.ceCore{position:absolute}
+.ceHalo{inset:-15%;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--evoAccent) 38%,transparent),transparent 68%);opacity:var(--evoGlow);transform:scale(calc(.7 + var(--evoEnergy)*.55))}
+.ceOrbit{inset:7%;border:1px solid color-mix(in srgb,var(--evoAccent) 75%,transparent);border-radius:50%;box-shadow:0 0 12px color-mix(in srgb,var(--evoAccent) 38%,transparent),inset 0 0 20px #b6f9ff18;opacity:calc(.2 + var(--evoEnergy)*.6)}
+.ceOrbitA{transform:rotate(-27deg) scaleY(.45);animation:ceOrbitA 7s linear infinite}.ceOrbitB{inset:2%;transform:rotate(35deg) scaleY(.7);animation:ceOrbitB 9s linear infinite}
+.cePlatform{left:9%;right:9%;bottom:4%;height:18%;border-radius:50%;border:1px solid var(--evoAccent);background:radial-gradient(ellipse,var(--evoAccent),#152842 52%,transparent 73%);box-shadow:0 0 22px color-mix(in srgb,var(--evoAccent) 40%,transparent);opacity:.5}
+.ceSprite{left:10%;right:10%;top:4%;bottom:12%;display:grid;place-items:center;transform:scale(var(--evoScale));filter:drop-shadow(0 5px 10px #0009)}
+.ceSprite img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated;grid-area:1/1;filter:brightness(calc(1 - var(--evoWhite))) invert(var(--evoWhite)) saturate(calc(1 - var(--evoWhite)))}.ceSprite:not(.ceLoaded) img{visibility:hidden}.ceSprite.ceLoaded .ceFallback{visibility:hidden}
+.ceFallback{grid-area:1/1;font-size:clamp(60px,23vw,122px);color:var(--evoAccent);text-shadow:0 0 34px var(--evoAccent)}
+.ceNew{opacity:0}.ceCore{inset:20%;border-radius:50%;background:radial-gradient(circle,#fff9 0%,color-mix(in srgb,var(--evoAccent) 45%,transparent) 35%,transparent 70%);opacity:calc(var(--evoWhite)*.55);mix-blend-mode:screen}
+.ceCopy{position:absolute;left:24px;right:24px;bottom:17%;text-align:center;z-index:4}.ceLabel{font-size:10px;letter-spacing:.24em;font-weight:800;color:var(--evoAccent);margin-bottom:10px}.ceCopy h2{font-size:clamp(27px,8vw,46px);line-height:1.1;margin:0 0 10px;overflow-wrap:anywhere;text-shadow:0 3px 14px #0008}.ceCopy p{font-size:clamp(13px,4vw,17px);line-height:1.45;color:#cbd8e6;margin:0 auto;max-width:380px;min-height:2.9em}
+.ceFooter{margin-top:auto;width:min(100%,370px);z-index:4;display:grid;gap:14px}.ceTrack{height:2px;border-radius:10px;background:#ffffff20;overflow:hidden}.ceTrack i{display:block;height:100%;background:var(--evoAccent);box-shadow:0 0 9px var(--evoAccent)}
+.ceButton{min-height:46px;width:100%;border:1px solid color-mix(in srgb,var(--evoAccent) 60%,#2b3c55);border-radius:12px;background:#132238;color:#eff7ff;font:600 14px system-ui;letter-spacing:.03em;cursor:pointer}.ceButton:focus-visible{outline:2px solid var(--evoAccent);outline-offset:3px}.critEvolution[data-phase="complete"] .ceButton{background:var(--evoAccent);color:#10202b;border-color:var(--evoAccent)}
+@keyframes ceOrbitA{to{transform:rotate(333deg) scaleY(.45)}}@keyframes ceOrbitB{to{transform:rotate(-325deg) scaleY(.7)}}
+@media(max-height:500px){.ceScene{top:39%;width:min(43dvh,260px)}.ceCopy{bottom:19%}.ceCopy h2{font-size:24px}.ceLabel{margin-bottom:3px}.ceCopy p{min-height:0;font-size:12px}.ceFooter{gap:5px}.ceButton{min-height:35px}.critEvolution{padding:12px}}
+@media(prefers-reduced-motion:reduce){.ceOrbit{animation:none}.ceSprite{transform:none}.ceCore{display:none}}
