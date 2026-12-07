@@ -194,7 +194,6 @@ test('reviewed prop art has original native-pixel silhouettes for authored furni
  const maps=Object.values(b.details).flatMap(m=>[m,...m.places.filter(p=>p.interior).map(p=>p.interior)]);
  const names=new Set(maps.flatMap(m=>m.interactive.filter(o=>['furniture','other'].includes(o.type)).map(o=>o.name)));
  for(const name of names){
-  if(name==='Ore cart display')continue;
   calls.length=0;assert.ok(c.drawHoshinoProp(name,0,0),name);
   assert.ok(calls.length>0,name);
   for(const [x,y,w,h] of calls)assert.ok(x>=0&&y>=0&&x+w<=32&&y+h<=32,name);
@@ -209,4 +208,20 @@ test('all original pixel battle scenes are shared with the Index',()=>{
  assert.match(css,/\.indexScene\.combatArena\.scene-image\.scene-rice/);
  assert.match(css,/\.combatArena\.terrain-water/);
  assert.match(css,/\.phase-night/);
+});
+
+test('collectible chest lid animates while base and saved open state remain fixed',()=>{
+ const start=game.indexOf('function hoshinoPixelBox('),end=game.indexOf('function drawHoshinoElevation(',start);
+ const calls=[],ctx={fillRect:(...a)=>calls.push([ctx.fillStyle,...a])};
+ const c=vm.createContext({ctx,s:{discoveries:{}},hoshinoRuntime:{},performance:{now:()=>100}});
+ vm.runInContext(game.slice(start,end),c);
+ const o={id:'chest'};
+ assert.equal(c.hoshinoChestFrame(o,100),0);
+ c.s.discoveries.chest=true;c.hoshinoRuntime.openingChest={id:'chest',start:100};
+ assert.equal(c.hoshinoChestFrame(o,100),0);assert.equal(c.hoshinoChestFrame(o,190),1);
+ assert.equal(c.hoshinoChestFrame(o,280),2);assert.equal(c.hoshinoChestFrame(o,370),3);
+ const frames=[];
+ for(let f=0;f<4;f++){calls.length=0;c.drawHoshinoChest(0,0,f);frames.push(calls.slice());}
+ for(const f of frames)assert.deepEqual(f.slice(0,5),frames[0].slice(0,5));
+ c.hoshinoRuntime.openingChest=null;assert.equal(c.hoshinoChestFrame(o,100),3);
 });
