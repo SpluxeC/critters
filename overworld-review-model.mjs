@@ -149,6 +149,28 @@ export function buildLayout(area,styleIndex){
    }
   }
  }
+ // Complete designed outdoor courts, not just isolated props: each style has
+ // a different arranged planting/civic feature in currently open grass/yard.
+ if(area.category===CATEGORIES[0]){
+  const candidates=[];for(let y=3;y<h-6;y++)for(let x=3;x<w-7;x++)if(free(x,y,5,4,['grass','yard'])){
+   const adjacentRoad=[terrainAt(x-1,y+1),terrainAt(x+5,y+1),terrainAt(x+2,y-1),terrainAt(x+2,y+4)].some(t=>['road','plaza'].includes(t));
+   candidates.push({x,y,score:(adjacentRoad?3:0)+rnd(x,y,s+862)});
+  }
+  candidates.sort((a,b)=>b.score-a.score);const courts=[];
+  for(const c of candidates){
+   if(courts.length>=(w>=60?3:2))break;
+   if(!free(c.x,c.y,5,4,['grass','yard'])||courts.some(p=>Math.hypot(c.x-p.x,c.y-p.y)<11))continue;
+   const{x,y}=c,components=[],add=(asset,dx,dy,ww,hh)=>components.push({asset,x:x+dx,y:y+dy,w:ww,h:hh,kind:'courtyard-component'});
+   if(styleIndex===0){
+    add(P('fountain-stone'),1,1,2,2);add(P('wooden-bench'),0,0,2,1);add(P(theme.flower),3,1,2,2);add(P('lantern-post'),4,3,1,1);
+   }else if(styleIndex===1){
+    add(tree('2-054'),0,0,2,2);add(tree('2-057'),3,0,2,2);add(P('flowerbed-pink'),0,2,2,2);add(P('flowerbed-blue'),3,2,2,2);add(P('grass-flower-patch'),2,2,1,1);
+   }else{
+    add(P('stone-circle'),1,1,2,2);add(P('lantern-stone'),0,0,1,1);add(P('lantern-stone'),4,0,1,1);add(P('wooden-bench'),1,3,2,1);add(P('rock-moss'),4,3,1,1);
+   }
+   obj(P(theme.plaza),x,y,5,4,'courtyard',{landmarkGround:P(styleIndex===1?'grass-lush':theme.plaza),components});courts.push({x,y});
+  }
+ }
  // Preserve encounter areas as visible tall grass; no invented battles or caves grass.
  for(const [k,t] of Object.entries(d.encounters)){
   if(t!=='land')continue;const[x,y]=k.split(',').map(Number);
@@ -194,7 +216,10 @@ export function buildLayout(area,styleIndex){
   }
  }
  const tiles=d.terrain.map(t=>terrainAsset(t,theme));
- return {format:'critters-overworld-design-proposal',version:PLAN_VERSION,areaId:area.id,areaName:area.name,areaKind:area.kind,category:area.category,style:STYLES[styleIndex],styleIndex,w,h,terrain:d.terrain,tiles,placements,labels,coordinates:d.coordinates,protectedCells:[...locked].sort(),protectedAnchors:{buildings:d.places.map(p=>({id:p.id,name:p.name,type:p.type,x:p.x,y:p.y,w:p.w,h:p.h})),entrances:d.interactive.map(p=>({id:p.id,name:p.name,type:p.type,x:p.x,y:p.y,destination:p.destination||''})),gates:d.gates.map(p=>({id:p.id,name:p.name,type:p.type,x:p.x,y:p.y,requirement:p.requirement||'',oneWay:!!p.oneWay,direction:p.direction||''})),npcs:d.npcs.map(p=>({id:p.id,name:p.name,x:p.x,y:p.y}))},warning:'Design proposal only. Authored geometry, entrances and progression anchors are retained; validate collision, tile connections, sprite scale and all gameplay before implementation.'};
+ const descriptions=area.category===CATEGORIES[2]?['Warm stone, dark rock walls and natural rubble.','Moss-toned floor, deeper cave shadows and varied stalagmites.','Cool limestone floor, strong wall edges and weathered rock.']:
+  area.category===CATEGORIES[1]?['Open woodland paths and scattered forest-edge trees.','Dense groves, flowering patches and lush forest detail.','Evergreen silhouettes, stone trails and weathered ruins.']:
+  area.kind==='route'?['Clear travel corridor with simple natural terrain.','Organic terrain accents, clustered greenery and an alternate surface.','Stone-lined trail or boardwalk, sparse weathered scenery.']:STYLES.map(x=>x.description);
+ return {format:'critters-overworld-design-proposal',version:PLAN_VERSION,areaId:area.id,areaName:area.name,areaKind:area.kind,category:area.category,style:{...STYLES[styleIndex],description:descriptions[styleIndex]},styleIndex,w,h,terrain:d.terrain,tiles,placements,labels,coordinates:d.coordinates,protectedCells:[...locked].sort(),protectedAnchors:{buildings:d.places.map(p=>({id:p.id,name:p.name,type:p.type,x:p.x,y:p.y,w:p.w,h:p.h})),entrances:d.interactive.map(p=>({id:p.id,name:p.name,type:p.type,x:p.x,y:p.y,destination:p.destination||''})),gates:d.gates.map(p=>({id:p.id,name:p.name,type:p.type,x:p.x,y:p.y,requirement:p.requirement||'',oneWay:!!p.oneWay,direction:p.direction||''})),npcs:d.npcs.map(p=>({id:p.id,name:p.name,x:p.x,y:p.y}))},warning:'Design proposal only. Authored geometry, entrances and progression anchors are retained; validate collision, tile connections, sprite scale and all gameplay before implementation.'};
 }
 export function emptyState(){return {format:'critters-overworld-review',version:1,reviewer:'Kyle',votes:{Kyle:Object.create(null),Cody:Object.create(null)}};}
 const validVote=v=>v&&typeof v.revision==='string'&&/^[a-f0-9]{64}$/.test(v.revision)&&Number.isInteger(v.style)&&v.style>=0&&v.style<3&&typeof v.updatedAt==='string'&&Number.isFinite(Date.parse(v.updatedAt));

@@ -33,20 +33,31 @@ function drawPlan(canvas,plan,assets,showLabels=false){
   const groundColors={grass:'#789e67',yard:'#789e67',forest:'#68915c',road:'#b7a583',plaza:'#a6a08b',water:'#438bb5',bridge:'#bb9565',rock:'#807e72',mountain:'#6d7067',cavewall:'#514d4a',cavefloor:'#8e8573',wall:'#6a6259',floor:'#ab8963',snow:'#dce9e6',volcanic:'#66524c',rice:'#96a365',swamp:'#657e60',sand:'#d5c59a',desert:'#d5c59a',beach:'#d5c59a'};
   ctx.fillStyle=groundColors[plan.terrain[i]]||'#789e67';ctx.fillRect(x*t,y*t,t,t);ctx.drawImage(img,x*t,y*t,t,t);
   // Subtle biome tint on the terrain only to keep snow/volcanic regions recognizable.
-  const biome=plan.terrain[i];if(biome==='snow'||biome==='volcanic'||biome==='swamp'||biome==='cavewall'){
+  const biome=plan.terrain[i];
+  if(biome==='cavefloor'){
+   const tint=['rgba(140,104,69,.14)','rgba(91,133,104,.17)','rgba(114,130,159,.18)'][plan.styleIndex];
+   ctx.fillStyle=tint;ctx.fillRect(x*t,y*t,t,t);
+   const isCaveWall=(a,b)=>a<0||b<0||a>=plan.w||b>=plan.h||plan.terrain[b*plan.w+a]==='cavewall';
+   ctx.fillStyle='rgba(25,27,30,.33)';
+   if(isCaveWall(x,y-1))ctx.fillRect(x*t,y*t,t,3);
+   if(isCaveWall(x-1,y))ctx.fillRect(x*t,y*t,2,t);
+   if(isCaveWall(x+1,y))ctx.fillRect(x*t+t-2,y*t,2,t);
+   if(isCaveWall(x,y+1))ctx.fillRect(x*t,y*t+t-2,t,2);
+  }
+  if(biome==='snow'||biome==='volcanic'||biome==='swamp'||biome==='cavewall'){
    ctx.fillStyle=({snow:'rgba(196,225,241,.50)',volcanic:'rgba(84,35,38,.34)',swamp:'rgba(37,82,66,.30)',cavewall:'rgba(19,23,33,.63)'})[biome];ctx.fillRect(x*t,y*t,t,t)
   }
  }
  const ground=plan.placements.filter(p=>['encounter','ground-detail','water-detail'].includes(p.kind)),other=plan.placements.filter(p=>!ground.includes(p)).sort((a,b)=>(a.y+a.h)-(b.y+b.h)||a.x-b.x);
  function drawObj(p){
   const im=assets.get(p.reviewArt||p.asset);
-  if(p.kind==='building'){
-   if(p.components){
+  if(p.components){
     const base=assets.get(p.landmarkGround);
     for(let y=p.y;y<p.y+p.h;y++)for(let x=p.x;x<p.x+p.w;x++)ctx.drawImage(base,x*t,y*t,t,t);
     for(const comp of p.components)drawObj(comp);
     return;
    }
+  if(p.kind==='building'){
    // Building art covers the authored footprint. The central entrance stays at the original lower edge.
    ctx.drawImage(im,p.x*t,p.y*t,p.w*t,p.h*t);return
   }
@@ -77,6 +88,7 @@ function refreshChoices(){
   const button=el.querySelector('.choose');button.textContent=chosen?'Selected':'Choose '+STYLES[i].name;button.setAttribute('aria-pressed',String(chosen));
   el.querySelector('.badge').textContent=chosen?'Selected':'';
  }
+ document.querySelector('.controls').classList.toggle('has-choice',draft!==null);
  $('saveChoice').textContent=draft===null?'Save selected design':'Save '+STYLES[draft].name;
  buttonState();
 }
@@ -102,7 +114,7 @@ $('zoomClose').onclick=()=>$('zoomDialog').close();$('zoomIn').onclick=()=>{zoom
 function makeCard(i,plan){
  const article=document.createElement('article');article.className='design';article.dataset.style=i;article.dataset.selected='false';
  const top=document.createElement('div');top.className='design-title';
- const names=document.createElement('div'),h=document.createElement('h3'),d=document.createElement('small'),b=document.createElement('span');h.textContent=String.fromCharCode(65+i)+' · '+STYLES[i].name;d.textContent=STYLES[i].description;b.className='badge';names.append(h,d);top.append(names,b);
+ const names=document.createElement('div'),h=document.createElement('h3'),d=document.createElement('small'),b=document.createElement('span');h.textContent=String.fromCharCode(65+i)+' · '+STYLES[i].name;d.textContent=plan.style.description;b.className='badge';names.append(h,d);top.append(names,b);
  const preview=document.createElement('button');preview.className='preview';preview.type='button';preview.setAttribute('aria-label','Open full '+STYLES[i].name+' scene');preview.dataset.styleButton='';const c=document.createElement('canvas');c.id='scene-'+i;c.setAttribute('role','img');c.setAttribute('aria-label',active.name+' '+STYLES[i].name+' complete layout');preview.append(c);preview.onclick=()=>zoomScene(i);
  const desc=document.createElement('p');desc.className='info';desc.textContent=plan.placements.filter(p=>p.kind==='building').length+' structures · '+plan.placements.filter(p=>p.kind!=='building').length+' scenery placements · '+plan.w+' × '+plan.h+' cells';
  const footer=document.createElement('div');footer.className='design-footer';const pick=document.createElement('button');pick.className='choose';pick.id='choose-'+i;pick.dataset.styleButton='';pick.onclick=()=>choose(i);pick.setAttribute('aria-pressed','false');
@@ -111,7 +123,7 @@ function makeCard(i,plan){
  article.append(top,preview,desc,footer);$('designs').append(article);return c
 }
 async function renderArea(){
- const request=++token;active=queue.find(a=>a.id===$('area').value)||null;ready=false;draft=null;revision='';layouts=[];images=new Map();assetHashes={};
+ const request=++token;active=queue.find(a=>a.id===$('area').value)||null;ready=false;draft=null;document.querySelector('.controls').classList.remove('has-choice');revision='';layouts=[];images=new Map();assetHashes={};
  $('designs').replaceChildren();$('loading').hidden=false;$('loading').textContent='Assembling all three complete layouts…';buttonState();refreshSavedCount();notice('');
  if(!active){$('loading').textContent='No matching areas.';return}
  const area=active;
