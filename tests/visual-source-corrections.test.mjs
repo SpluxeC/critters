@@ -321,3 +321,20 @@ test('interactive outdoor gate art preserves posts and clears the open passage',
  assert.ok(at(frames[0],23,28)&&at(frames[0],24,28),kind+' closed threshold');
  }
 });
+
+test('water-feature loops preserve all nonwater source pixels and original footprint',()=>{
+ const entries=read('visual-direction/phase-11.20-water-feature-animations.csv').toString().trim().split('\n').slice(1).map(l=>l.split(','));
+ const bases=[...new Set(entries.map(r=>r[2]))];assert.equal(bases.length,8);assert.equal(entries.length,24);
+ assert.equal(new Set(entries.map(r=>r[1])).size,24);
+ const assets=read('data/map-editor-assets.js').toString(),defs=JSON.parse(assets.match(/window.CRITTERS_EDITOR_ANIMATIONS=(.*);/)[1]).filter(a=>a.waterFeature),allowed=JSON.parse(assets.match(/window.CRITTERS_EDITOR_ASSETS=(.*);/)[1]);assert.equal(defs.length,bases.length);
+ const game=read('game.js').toString();assert.match(game,/return reduce\?0:Math\.floor\(\(now\+offset\)\/a\.ms\)%a\.frames\.length/);
+ for(const src of bases){
+  const base=decode(read(src),48,48),group=entries.filter(r=>r[2]===src).sort((a,b)=>+a[3]-+b[3]),frames=[base.raw];
+  assert.equal(group.length,3);const def=defs.find(a=>a.frames[0]===src);assert.ok(def,src);assert.equal(def.kind,'loop');assert.equal(def.defaultType,'solid');assert.equal(def.w,1);assert.equal(def.h,1);assert.deepEqual(def.frames,[src,...group.map(r=>r[0])]);
+  for(const [path,sha,basePath,phase,w,h] of group){assert.ok(allowed.includes(path));const b=read(path);assert.equal(createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex'),sha,path);const d=decode(b,+w,+h);assert.equal(+w,48);assert.equal(+h,48);assert.equal(d.alpha[0],0);assert.equal(d.colors,base.colors);let changed=0;
+   for(let y=0;y<48;y++)for(let x=0;x<48;x++){const i=y*49+x+1,old=base.raw[i],v=d.raw[i];if(old!==v){assert.ok([10,11,12].includes(old)&&[10,11,12].includes(v),path+' nonwater pixel '+x+','+y);changed++;}}
+   assert.ok(changed>0,path);frames.push(d.raw);
+  }
+  assert.equal(new Set(frames.map(f=>f.toString('hex'))).size,4,src);
+ }
+});
