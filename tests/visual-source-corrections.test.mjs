@@ -274,3 +274,12 @@ test('all outdoor decking sources have tracked replacements and periodic interio
  const at=(x,y)=>d.raw[y*49+x+1];if(!path.includes('deck-segment')){for(let y=0;y<48;y++)for(let x=0;x<48;x++){assert.ok(at(x,y),path+' opaque interior');const vertical=['1-011','2-008','3-008'].some(id=>path.endsWith('outdoor-deck-'+id+'.png'));assert.equal(at(x,y),at((x+(vertical?16:24))%48,y),path+' horizontal periodicity');assert.equal(at(x,y),at(x,(y+(vertical?24:16))%48),path+' vertical periodicity');}}else{let occupied=0;for(let y=0;y<48;y++)for(let x=0;x<48;x++)if(at(x,y))occupied++;assert.ok(occupied>1000&&occupied<2304,path+' strip mask');}
  }
 });
+
+test('all reviewed bridge sources have tracked replacements with edge-reaching deck approaches',()=>{
+ const inventory=read('visual-direction/full-asset-inventory.csv').toString().split('\n').filter(l=>/^assets\/outdoor-scenery\/outdoor-bridge-/.test(l)).map(l=>l.split(',')[0]);
+ const current=read('visual-direction/phase-11.20-outdoor-variants.csv').toString().trim().split('\n').slice(1).map(l=>l.split(','));
+ const earlier=read('visual-direction/phase-11.20-scenery-corrections.csv').toString().trim().split('\n').slice(1).map(l=>l.split(',')[0]);
+ const done=new Set([...current.map(r=>r[0]),...earlier]);for(const path of inventory)assert.ok(done.has(path),path);
+ const group=current.filter(r=>/^assets\/outdoor-scenery\/outdoor-bridge-/.test(r[0]));assert.equal(group.length,26);assert.equal(new Set(group.map(r=>r[1])).size,26);
+ for(const [path,sha,w,h] of group){const b=read(path);assert.equal(createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex'),sha,path);const d=decode(b,+w,+h);assert.equal(+w,48);assert.equal(+h,48);assert.equal(d.alpha[0],0);assert.ok(d.colors<=16);const at=(x,y)=>d.raw[y*49+x+1];assert.ok([at(0,24)&&at(47,24),at(24,0)&&at(24,47)].some(Boolean),path+' connected approaches');}
+});
