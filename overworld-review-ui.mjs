@@ -1,4 +1,4 @@
-import {PLAN_VERSION, STORAGE_KEY, REVIEWERS, STYLES, CATEGORIES, catalogFromBlueprint, buildLayout, emptyState, readState, currentVote, saveVote, mergeReviews} from './overworld-review-model.mjs?v=1';
+import {PLAN_VERSION, STORAGE_KEY, REVIEWERS, STYLES, CATEGORIES, catalogFromBlueprint, buildLayout, emptyState, readState, currentVote, saveVote, mergeReviews} from './overworld-review-model.mjs?v=2';
 const $=id=>document.getElementById(id),encoder=new TextEncoder();
 const digest=async bytes=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
 let state,areas=[],queue=[],active=null,layouts=[],assetHashes={},revision='',draft=null,token=0,zoom=1,ready=false;const artCache=new Map(),session=Date.now().toString(36);
@@ -131,7 +131,7 @@ async function renderArea(){
  $('anchorNote').textContent=area.kind==='detail'?'Building footprints, entrances, encounter cells and NPC anchors stay in their authored positions.':'Entire route centerline and surrounding terrain are shown at regional planning scale. This is a corridor design, not a replacement for exact runtime tiles.';
  choiceBadges();
  try{
-  const plans=STYLES.map((_,i)=>buildLayout(area,i)),paths=[...new Set(plans.flatMap(p=>[...p.tiles,...p.placements.flatMap(x=>[x.asset,...(x.reviewArt?[x.reviewArt]:[]),...(x.landmarkGround?[x.landmarkGround]:[]),...(x.components||[]).map(c=>c.asset)])]))].sort();
+  const plans=STYLES.map((_,i)=>buildLayout(area,i)),paths=[...new Set(plans.flatMap(p=>[...p.tiles,...p.placements.flatMap(x=>[x.asset,...(x.reviewArt?[x.reviewArt]:[]),...(x.landmarkGround?[x.landmarkGround]:[]),...(x.components||[]).flatMap(c=>[c.asset,...(c.reviewArt?[c.reviewArt]:[])])])]))].sort();
   const loaded=new Map();for(let i=0;i<paths.length;i+=12){await Promise.all(paths.slice(i,i+12).map(async p=>loaded.set(p,await loadAsset(p))));if(request!==token)return;}
   const hashes=Object.fromEntries(paths.map(p=>[p,loaded.get(p).hash]));
   const hash=await digest(encoder.encode(JSON.stringify({version:PLAN_VERSION,plans,hashes})));

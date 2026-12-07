@@ -2,6 +2,8 @@
 // Native canvas dimensions and frame counts retained; module/animation alpha is unchanged.
 // Version is part of the review fingerprint: changing this scheme invalidates votes.
 import {HISTORICAL_DESIGNS} from './map-asset-review-history.mjs?v=ae78d9e';
+import {ORIGINAL_DESIGNS} from './map-review-originals.mjs';
+export function hasOriginalDesign(card){return card?.paths?.length===1&&Object.hasOwn(ORIGINAL_DESIGNS,card.paths[0]);}
 export const VARIANT_VERSION = 'pixel-design-studies-v3-ae78d9e';
 export const VARIANT_LABELS = ['Current game art','Classic arcade','Natural / handcrafted','Graphic / angular'];
 export const VARIANT_DESCRIPTIONS = [
@@ -15,16 +17,19 @@ export function hasHistoricalDesign(card){
   return !!card?.paths?.length && card.paths.every(path=>Object.hasOwn(HISTORICAL_DESIGNS,path));
 }
 export function variantRevisionKey(card){
-  return hasHistoricalDesign(card)?VARIANT_VERSION+'|'+card.paths.map(path=>HISTORICAL_DESIGNS[path].sha).join('|'):VARIANT_VERSION;
+  const base=hasHistoricalDesign(card)?VARIANT_VERSION+'|'+card.paths.map(path=>HISTORICAL_DESIGNS[path].sha).join('|'):VARIANT_VERSION;
+  return hasOriginalDesign(card)?base+'|original:'+ORIGINAL_DESIGNS[card.paths[0]].sha:base;
 }
 export function variantLabels(card){
   const labels=VARIANT_LABELS.slice();
   if(hasHistoricalDesign(card))labels[1]='Earlier game design';
+  if(hasOriginalDesign(card))labels[2]='New original artwork';
   return labels;
 }
 export function variantDescriptions(card){
   const descriptions=VARIANT_DESCRIPTIONS.slice();
   if(hasHistoricalDesign(card))descriptions[1]='Previous repository artwork, fitted to current dimensions for comparison';
+  if(hasOriginalDesign(card))descriptions[2]='New original pixel art, created from scratch for Critters; review proposal only';
   return descriptions;
 }
 const clamp = n => Math.min(255,Math.max(0,Math.round(n)));
@@ -159,22 +164,22 @@ export async function createVariantFrames(blobs,card){
     ctx.drawImage(img,0,0);img.close?.();
     const source=ctx.getImageData(0,0,w,h);
     for(let k=1;k<4;k++){
-      if(k===1&&historic){
-        const record=HISTORICAL_DESIGNS[card.paths[frameIndex]];
+      if((k===1&&historic)||(k===2&&hasOriginalDesign(card))){
+        const record=k===1?HISTORICAL_DESIGNS[card.paths[frameIndex]]:ORIGINAL_DESIGNS[card.paths[frameIndex]];
         // Pinned local repository art; do not silently substitute a different design on errors.
         const response=await fetch(new URL(record.path,import.meta.url),{cache:'force-cache'});
-        if(!response.ok)throw Error('Earlier artwork unavailable: '+card.paths[frameIndex]);
+        if(!response.ok)throw Error('Candidate artwork unavailable: '+card.paths[frameIndex]);
         const prior=await response.blob(),oldBytes=new Uint8Array(await prior.arrayBuffer());
         const header=new TextEncoder().encode('blob '+oldBytes.length+'\0');
         const gitBytes=new Uint8Array(header.length+oldBytes.length);
         gitBytes.set(header);gitBytes.set(oldBytes,header.length);
         const sha=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-1',gitBytes)),b=>b.toString(16).padStart(2,'0')).join('');
-        if(sha!==record.sha)throw Error('Earlier artwork revision mismatch');
+        if(sha!==record.sha)throw Error('Candidate artwork revision mismatch');
         const previous=await decode(prior);
         if(previous.width!==record.size[0]||previous.height!==record.size[1]){
-          previous.close?.();throw Error('Earlier artwork has unexpected dimensions');
+          previous.close?.();throw Error('Candidate artwork has unexpected dimensions');
         }
-        if(previous.width===w&&previous.height===h)result[1].push(prior);
+        if(previous.width===w&&previous.height===h)result[k].push(prior);
         else{
           // Thumbnail/PNG fitted to current native footprint. This is a design study,
           // not an approved drop-in replacement; keep aspect ratio and bottom anchor.
@@ -182,7 +187,7 @@ export async function createVariantFrames(blobs,card){
           const factor=Math.min(w/previous.width,h/previous.height);
           const dw=Math.max(1,Math.round(previous.width*factor)),dh=Math.max(1,Math.round(previous.height*factor));
           ctx.drawImage(previous,Math.floor((w-dw)/2),h-dh,dw,dh);
-          result[1].push(await pngBlob(c));
+          result[k].push(await pngBlob(c));
         }
         previous.close?.();continue;
       }

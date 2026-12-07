@@ -1,8 +1,9 @@
 import {REVIEWERS,CATEGORIES,OPTION_IDS,STORAGE_KEY,createCards,sourceLocation,readState,newState,vote,skip,undo,queueFor,summary,exportReview,mergeReview,exportCsv,contentRevision,optionRevision,optionConsensus,currentVote,voteStatus} from './map-asset-review-model.mjs?v=3';
-import * as variants from './map-asset-review-variants.mjs?v=3';
+import * as variants from './map-asset-review-variants.mjs?v=4';
 const $=id=>document.getElementById(id), variantVersion=String(variants.VARIANT_VERSION);
 const cards=createCards(window.CRITTERS_EDITOR_ASSETS||[],window.CRITTERS_EDITOR_ANIMATIONS||[]);
 for(const c of cards){
+ c.hasOriginalArtwork=variants.hasOriginalDesign(c);
  c.optionLabels=variants.variantLabels?.(c)||variants.VARIANT_LABELS;
  c.optionDescriptions=variants.variantDescriptions?.(c)||['Current game art','Generated design study','Generated design study','Generated design study'];
 }
@@ -11,6 +12,7 @@ try{state=readState(JSON.parse(localStorage.getItem(STORAGE_KEY)),cards);}catch{
 const category=$('category'),filter=$('filter'),selector=$('reviewer');
 selector.value=state.reviewer;
 for(const name of CATEGORIES){const n=cards.filter(c=>c.category===name).length;if(n)category.add(new Option(name+' ('+n+')',name));}
+const originalCount=cards.filter(c=>c.hasOriginalArtwork).length;if(originalCount)category.add(new Option('New original artwork ('+originalCount+')','New original artwork'));
 const catalogText=cards.length.toLocaleString()+' review cards · '+cards.reduce((n,c)=>n+c.paths.length,0).toLocaleString()+' map image files.';
 $('catalogSummary').textContent=catalogText;
 const optionElements=OPTION_IDS.map((letter,i)=>{
@@ -148,7 +150,7 @@ function setLabels(c){
 }
 function render(preferredId=null){
  if(!verificationReady)return;
- stopFrames();releaseFrames();requestToken++;draft=new Set();newQueue=queueFor(cards,state,state.reviewer,category.value,filter.value);
+ stopFrames();releaseFrames();requestToken++;draft=new Set();newQueue=queueFor(category.value==='New original artwork'?cards.filter(c=>c.hasOriginalArtwork):cards,state,state.reviewer,category.value==='New original artwork'?'All':category.value,filter.value);
  cardId=newQueue.some(c=>c.id===preferredId)?preferredId:newQueue[0]?.id||null;
  const c=current();$('card').hidden=!c;$('empty').hidden=!!c;
  stats();imageReady=false;refreshPicks();
@@ -184,7 +186,7 @@ actionButton('save',saveDecision);actionButton('clear',()=>{draft.clear();refres
 actionButton('skip',()=>{const c=current();if(!c)return;const next=nextId();skip(state,state.reviewer,c.id);notice('Deferred: '+c.title);persist();render(next===c.id?null:next);});
 actionButton('undo',()=>{
  const id=undo(state,state.reviewer);if(!id)return;const c=cards.find(x=>x.id===id);if(!c){persist();render();return;}
- if(category.value!=='All'&&category.value!==c.category)category.value='All';if(!queueFor(cards,state,state.reviewer,category.value,filter.value).some(x=>x.id===id))filter.value='all';
+ if(category.value!=='All'&&category.value!==c.category&&!(category.value==='New original artwork'&&c.hasOriginalArtwork))category.value='All';if(!queueFor(cards,state,state.reviewer,category.value==='New original artwork'?'All':category.value,filter.value).some(x=>x.id===id))filter.value='all';
  notice('Undid last choice for '+c.title);persist();render(id);
 });
 actionButton('nextCard',()=>{render(nextId());notice('Moved to next asset — no decision saved.');});
