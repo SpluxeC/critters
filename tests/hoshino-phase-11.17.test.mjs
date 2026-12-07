@@ -114,9 +114,9 @@ test('outdoor renderer samples both charts and interpolates across the seam with
  assert.equal(c.hoshinoVisualPosition(r,q,50).y,2253.5);
  assert.equal(c.hoshinoVisualPosition(r,q,100).y,2254);
  const move=game.slice(game.indexOf('function hoshinoMove('),game.indexOf('function hoshinoInteraction('));
- assert.match(move,/nav\\.step\\(/);assert.doesNotMatch(move,/nav\\.transition|hoshinoOutdoorCross|outdoorBlend/);
+ assert.match(move,/nav\.step\(/);assert.doesNotMatch(move,/nav\.transition|hoshinoOutdoorCross|outdoorBlend/);
  const interaction=game.slice(game.indexOf('function hoshinoInteraction('),game.indexOf('function openHoshinoCenter('));
- assert.match(interaction,/l\\.kind!=='settlement'/);
+ assert.match(interaction,/l\.kind!=='settlement'/);
 });
 test('six animated building families have all four existing facade frames',()=>{
  const start=game.indexOf('function hoshinoDoorBase('),end=game.indexOf('function hoshinoDoorArt(',start);
@@ -127,4 +127,38 @@ test('six animated building families have all four existing facade frames',()=>{
   for(const frame of ['closed','ajar','half-open','open'])assert.ok(assets.has('assets2/interactive-animated/building-doors/'+base+'-'+frame+'.png'),base+' '+frame);
  }
  assert.equal(c.hoshinoDoorBase({type:'gym',name:'Water Gym'}),null);
+});
+
+test('review corrections render original encounter blades and small unbacked decorative tufts',()=>{
+ const start=game.indexOf('function hoshinoGrassBlades('),end=game.indexOf('function hoshinoEncounterZone(',start);
+ assert.ok(start>=0&&end>start);
+ const calls=[],ctx={fillRect:(...a)=>calls.push(a)};
+ const c=vm.createContext({ctx,naturalSeed:(x,y)=>(Math.imul(x+1,73856093)^Math.imul(y+1,19349663))>>>0});
+ vm.runInContext(game.slice(start,end),c);
+ for(const front of [false,true]){
+  const a=c.hoshinoGrassBlades(13,7,front);
+  assert.equal(a.length,front?5:7);
+  assert.equal(JSON.stringify(a),JSON.stringify(c.hoshinoGrassBlades(13,7,front)));
+  for(let x=-4;x<12;x++)for(let y=-4;y<12;y++){
+   calls.length=0;c.drawHoshinoTallGrass(x,y,0,0,front);
+   assert.ok(calls.length>0);
+   for(const [px,py,w,h] of calls)assert.ok(px>=0&&py>=0&&px+w<=32&&py+h<=32&&w<=4&&h<=16,[px,py,w,h]);
+  }
+ }
+ calls.length=0;c.drawHoshinoGroundTuft(0,0,5,true);
+ assert.ok(calls.every(([x,y,w,h])=>x>=0&&y>=10&&x+w<=32&&y+h<=32&&w<=4));
+ const body=game.slice(game.indexOf('function drawHoshino(){'),game.indexOf('\nfunction draw(){',game.indexOf('function drawHoshino(){')));
+ assert.match(body,/drawHoshinoGroundTuft\(/);
+ assert.doesNotMatch(body,/outdoor-grass-1-001/);
+});
+test('review corrections use seamless repeating wall and cavewall surfaces',()=>{
+ const {api,calls}=harness();
+ for(const kind of ['wall','cavewall']){
+  const material=api.hoshinoGroundSurface(kind);
+  assert.ok(material);assert.equal(material,api.hoshinoGroundSurface(kind));
+  calls.length=0;
+  api.drawHoshinoGround({tile:()=>kind},kind,7,7,0,0,{});
+  const images=calls.filter(c=>c[0]==='image');
+  assert.equal(images.length,4);assert.ok(images.every(c=>c[1]===material));
+ }
 });
