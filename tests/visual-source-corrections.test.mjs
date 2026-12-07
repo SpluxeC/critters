@@ -152,3 +152,19 @@ test('all 55 reviewed tree and bamboo source assets have tracked replacements',(
  }
  assert.deepEqual([...foliageKinds].sort(),['autumn','bamboo','broad','cherry','evergreen','fruit','gold','willow']);
 });
+
+test('all reviewed rock foliage shrub stump and log assets have tracked source replacements',()=>{
+ const expected=read('visual-direction/full-asset-inventory.csv').toString().split('\n').filter(l=>/^assets\/outdoor-scenery\/outdoor-(rock|shrub|flowers-grass|foliage|stump|log)-/.test(l)).map(l=>l.split(',')[0]);
+ const current=read('visual-direction/phase-11.20-outdoor-variants.csv').toString().trim().split('\n').slice(1).map(l=>l.split(','));
+ const earlier=read('visual-direction/phase-11.20-scenery-corrections.csv').toString().trim().split('\n').slice(1).map(l=>l.split(',')[0]);
+ const done=new Set([...current.map(r=>r[0]),...earlier]);for(const path of expected)assert.ok(done.has(path),path);
+ const group=current.filter(r=>/^assets\/outdoor-scenery\/outdoor-(rock|shrub|flowers-grass|foliage|stump|log)-/.test(r[0]));
+ assert.equal(group.length,140);assert.equal(new Set(group.map(r=>r[0])).size,140);
+ for(const [path,sha,w,h] of group){
+  const b=read(path);assert.equal(createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex'),sha,path);
+  const d=decode(b,+w,+h);assert.equal(+w,48);assert.equal(+h,48);assert.equal(d.alpha[0],0);assert.ok(d.colors<=16,path);
+  let count=0,maxY=-1;for(let y=0;y<48;y++)for(let x=0;x<48;x++)if(d.raw[y*49+x+1]){count++;maxY=y;}
+  assert.ok(count>=30,path+' visible silhouette');assert.ok(maxY>=42&&maxY<=47,path+' ground anchor');
+  assert.ok(d.raw.includes(0),path+' transparent canvas');
+ }
+});
