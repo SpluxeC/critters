@@ -6,7 +6,7 @@ const rail=(x,y,w,h)=>{r(x,y,w,h,dark);r(x,y+1,w,h-2,mid);r(x,y+1,w,1,light)};
 const wall=(x,y,w)=>{r(x,y,w,45-y,7);r(x,y+1,w,43-y,9);r(x,y+1,w,2,10);for(let j=y+6;j<43;j+=5){r(x,j,w,1,8);for(let i=x+((j-y)%10?6:2);i<x+w;i+=9)r(i,j+1,1,4,8);}};
 const terminal=family===0&&n===2||family===1&&[3,7,8].includes(n)||family===2&&[2,4,7,9].includes(n),corner=family===2&&[3,6,8].includes(n),straight=family===1&&[0,5].includes(n)||family===2&&n===1,side=family===1&&[2,6].includes(n)||family===0&&[1,5,8].includes(n);
 if(terminal){const x=family===1&&n===3?24:family===2&&[4,9].includes(n)||family===1&&n===8?39:9;post(x,12+(n%3)*2);if(stone&&family===2&&n>=4)wall(x===39?0:9,28,39);if(family===1&&n>=7){rail(x===39?0:9,20,39,5);rail(x===39?0:9,30,39,5);}}
-else if(corner){wall(0,28,28);wall(20,7+(n%3)*4,10);post(24,13);}
+else if(corner){wall(n===6?20:0,28,28);wall(20,7+(n%3)*4,10);post(24,13);}
 else if(straight){if(stone)wall(0,26,48);else{rail(0,20,48,5);rail(0,30,48,5);}post(8,15);post(40,15);if(n===5)rail(0,38,48,4);}
 else if(side){const mirror=family===1?n===2:n%2===0;post(mirror?29:19,12);post(mirror?19:29,20);for(let i=0;i<14;i++){let x=18+i,y=19+Math.floor((mirror?13-i:i)/2);r(x,y,1,15,dark);r(x,y+2,1,10,mid);if(i%3===0)r(x,y+2,1,7,light);}}
 else{post(8,12);post(40,12);const arch=family===1;for(let x=12;x<37;x++){const y=arch?16+Math.floor(Math.abs(x-24)/3):19;r(x,y,1,20,dark);if(x%4!==0)r(x,y+2,1,16,iron?0:mid);if(!iron&&x%4===1)r(x,y+2,1,16,light);if(bamboo&&x%5===0)r(x,y+4,1,12,light);if(iron&&x%4===1)r(x,y+3,1,15,light);}rail(12,30,25,3);rail(12,37,25,3);if(n%2===1){r(23,25,3,4,dark);r(24,26,1,2,light);}if(family===0&&[3,6,9].includes(n))rail(12,24,25,3);if(family===2&&n===5)rail(12,23,25,3);}
