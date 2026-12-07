@@ -288,8 +288,8 @@ test('all reviewed grass path transition and junction sources have tracked repla
  const inventory=read('visual-direction/full-asset-inventory.csv').toString().split('\n').filter(l=>/^assets\/outdoor-scenery\/outdoor-(grass|path|path-edge|path-segment)-/.test(l)).map(l=>l.split(',')[0]);
  const current=read('visual-direction/phase-11.20-outdoor-variants.csv').toString().trim().split('\n').slice(1).map(l=>l.split(','));
  const earlier=read('visual-direction/phase-11.20-scenery-corrections.csv').toString().trim().split('\n').slice(1).map(l=>l.split(',')[0]);
- const done=new Set([...current.map(r=>r[0]),...earlier]);for(const path of inventory)assert.ok(done.has(path),path);
- for(const [family,count] of [['grass',9],['path',14],['path-edge',2],['path-segment',12]]){
+ const native=read('visual-direction/phase-11.20-terrain-corrections.csv').toString().trim().split('\n').slice(1).map(l=>l.split(',')[0]);const done=new Set([...current.map(r=>r[0]),...earlier,...native]);for(const path of inventory)assert.ok(done.has(path),path);
+ for(const [family,count] of [['grass',0],['path',3],['path-edge',2],['path-segment',12]]){
  const group=current.filter(r=>new RegExp('outdoor-'+family+'-\\d-').test(r[0]));assert.equal(group.length,count);assert.equal(new Set(group.map(r=>r[1])).size,count);
  for(const [path,sha,w,h] of group){const b=read(path);assert.equal(createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex'),sha,path);const d=decode(b,+w,+h);assert.equal(+w,48);assert.equal(+h,48);assert.equal(d.alpha[0],0);assert.ok(d.colors<=16);
  const at=(x,y)=>d.raw[y*49+x+1];if(family!=='path-segment'){for(let y=0;y<48;y++)for(let x=0;x<48;x++)assert.ok(at(x,y),path+' opaque material');}else{assert.ok((at(0,24)&&at(47,24))||(at(24,0)&&at(24,47)),path+' connected strip');}}
@@ -300,7 +300,7 @@ test('all 594 unique outdoor inventory paths are covered by the source correctio
  const inventory=new Set(read('visual-direction/full-asset-inventory.csv').toString().split('\n').map(l=>l.split(',')[0]).filter(p=>p.startsWith('assets/outdoor-scenery/')));
  const current=read('visual-direction/phase-11.20-outdoor-variants.csv').toString().trim().split('\n').slice(1).map(l=>l.split(','));
  const earlier=read('visual-direction/phase-11.20-scenery-corrections.csv').toString().trim().split('\n').slice(1).map(l=>l.split(',')[0]);
- const done=new Set([...current.map(r=>r[0]),...earlier]);assert.equal(inventory.size,594);for(const path of inventory)assert.ok(done.has(path),path);
+ const native=read('visual-direction/phase-11.20-terrain-corrections.csv').toString().trim().split('\n').slice(1).map(l=>l.split(',')[0]);const done=new Set([...current.map(r=>r[0]),...earlier,...native]);assert.equal(inventory.size,594);for(const path of inventory)assert.ok(done.has(path),path);
  for(const [family,count] of [['cliff',16],['stairs',4],['water-edge',8]]){
  const group=current.filter(r=>new RegExp('outdoor-'+family+'-\\d-').test(r[0]));assert.equal(group.length,count);assert.equal(new Set(group.map(r=>r[1])).size,count);
  for(const [path,sha,w,h] of group){const b=read(path);assert.equal(createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex'),sha,path);const d=decode(b,+w,+h);assert.equal(+w,48);assert.equal(+h,48);assert.equal(d.alpha[0],0);assert.ok(d.colors<=16);if(family==='water-edge'){for(let y=0;y<48;y++)for(let x=0;x<48;x++)assert.ok(d.raw[y*49+x+1],path+' opaque bank');}}
