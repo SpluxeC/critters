@@ -17,6 +17,7 @@ const server=createServer(async(req,res)=>{
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const url='http://127.0.0.1:'+server.address().port+'/map-asset-review.html';
 const browser=await chromium.launch({headless:true});
+let debugPage;
 const errors=[],saveKey='critters-map-asset-review-v1';
 await mkdir('map-asset-review-qa',{recursive:true});
 const readSaved=page=>page.evaluate(key=>JSON.parse(localStorage.getItem(key)),saveKey);
@@ -36,7 +37,7 @@ async function swipe(page,dir){
  await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await touch.detach();
 }
 try {
- const {c:k,p:kp}=await ctx('iPhone 13');
+ const {c:k,p:kp}=await ctx('iPhone 13');debugPage=kp;
  assert.equal(await kp.locator('#reviewer').inputValue(),'Kyle');
  assert.equal(await kp.locator('#reviewed').textContent(),'0');
  assert.ok(Number((await kp.locator('#remaining').textContent()).replace(/\D/g,''))>1000);
@@ -47,9 +48,9 @@ try {
  let saved=await readSaved(kp);assert.equal(saved.votes.Kyle[first].decision,'keep');
  const second=await asset(kp);await swipe(kp,'left');await kp.waitForFunction(()=>document.querySelector('#reviewed').textContent==='2');await loaded(kp);
  saved=await readSaved(kp);assert.equal(saved.votes.Kyle[second].decision,'reject');
- await kp.locator('#undo').tap();await loaded(kp);assert.equal(await asset(kp),second);
+ await kp.locator('#undo').tap();await kp.waitForFunction(path=>document.querySelector('#assetPath').textContent===path&&document.querySelector('#reviewed').textContent==='1',second);await loaded(kp);assert.equal(await asset(kp),second);
  assert.equal((await readSaved(kp)).votes.Kyle[second],undefined);
- await kp.locator('#skip').tap();await loaded(kp);assert.notEqual(await asset(kp),second);
+ await kp.locator('#skip').tap();await kp.waitForFunction(path=>document.querySelector('#assetPath').textContent!==path,second);await loaded(kp);assert.notEqual(await asset(kp),second);
  await kp.reload();await loaded(kp);assert.equal(await kp.locator('#reviewed').textContent(),'1');
  assert.equal((await readSaved(kp)).votes.Kyle[first].decision,'keep');
  assert.equal(await kp.locator('#reviewer').inputValue(),'Kyle');
@@ -57,7 +58,7 @@ try {
  assert.equal(await kp.locator('#reviewed').textContent(),'0');
  // Independent device, not merely a different selector in the same browser.
  const {c:d,p:dp}=await ctx('Pixel 5');await dp.locator('#reviewer').selectOption('Cody');await loaded(dp);assert.equal(await asset(dp),first);
- await dp.locator('#reject').tap();await loaded(dp);assert.equal((await readSaved(dp)).votes.Cody[first].decision,'reject');
+ await dp.locator('#reject').tap();await dp.waitForFunction(()=>document.querySelector('#reviewed').textContent==='1');await loaded(dp);assert.equal((await readSaved(dp)).votes.Cody[first].decision,'reject');
  await dp.locator('details summary').tap();
  const [download]=await Promise.all([dp.waitForEvent('download'),dp.locator('#exportJson').tap()]);
  const file=await download.path();const content=JSON.parse(await readFile(file,'utf8'));assert.equal(content.votes.Cody[first].decision,'reject');
@@ -70,8 +71,8 @@ try {
  const [csv]=await Promise.all([kp.waitForEvent('download'),kp.locator('#exportCsv').click()]);
  const csvBody=await readFile(await csv.path(),'utf8');assert.match(csvBody,/"keep".*"reject".*"disagree"/);
  await kp.locator('#filter').selectOption('all');await kp.locator('#category').selectOption('Animated scenery');await loaded(kp);
- assert.ok(await kp.locator('#frameControls').isVisible());const oldFrame=await asset(kp);await kp.locator('#nextFrame').tap();await loaded(kp);assert.notEqual(await asset(kp),oldFrame);
+ assert.ok(await kp.locator('#frameControls').isVisible());const oldFrame=await asset(kp);await kp.locator('#nextFrame').tap();await kp.waitForFunction(path=>document.querySelector('#assetPath').textContent!==path,oldFrame);await loaded(kp);assert.notEqual(await asset(kp),oldFrame);
  await kp.screenshot({path:'map-asset-review-qa/iphone13-animation.png'});
  await k.close();await d.close();assert.deepEqual(errors,[]);
  console.log('Map Asset Review mobile browser checks passed on iPhone 13 and Pixel 5.');
-} finally {await browser.close();server.close();}
+} catch(err){if(debugPage){try{await debugPage.screenshot({path:'map-asset-review-qa/iphone13-failure.png'});console.log('Review UI state:',await debugPage.locator('main').innerText());console.log('Saved votes:',JSON.stringify(await readSaved(debugPage)));}catch{}}throw err;} finally {await browser.close();server.close();}

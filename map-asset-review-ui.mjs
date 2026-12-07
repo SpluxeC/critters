@@ -45,7 +45,7 @@ function updateBadge(el,reviewer,record){
   el.className='badge'+(record?' '+record.decision:'');el.textContent=reviewer+': '+(record?record.decision==='keep'?'Keep':'Reject':'Not reviewed');
 }
 function render(preferredId=null){
-  stopFrames();resetDrag();newQueue=queueFor(cards,state,state.reviewer,category.value,filter.value);
+  stopFrames();resetDrag();$('card').style.transition='none';newQueue=queueFor(cards,state,state.reviewer,category.value,filter.value);
   cardId=newQueue.some(c=>c.id===preferredId)?preferredId:newQueue[0]?.id||null;
   const c=current();$('card').hidden=!c;$('empty').hidden=!!c;
   stats();imageReady=false;buttons();
@@ -55,7 +55,7 @@ function render(preferredId=null){
   const peer=REVIEWERS.find(r=>r!==state.reviewer);
   updateBadge($('ownVote'),state.reviewer,state.votes[state.reviewer][c.id]);updateBadge($('otherVote'),peer,state.votes[peer][c.id]);
   $('frameControls').hidden=c.paths.length===1;$('staticLink').hidden=c.paths.length>1;
-  frame=0;displayFrame();
+  frame=0;displayFrame();requestAnimationFrame(()=>$('card').style.transition='');
   // Preload next card image, not the entire 1,600-file catalog.
   const next=newQueue[(newQueue.indexOf(c)+1)%newQueue.length];if(next&&next!==c){const p=new Image();p.src=next.paths[0];}
 }
