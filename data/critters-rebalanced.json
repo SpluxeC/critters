@@ -6761,27 +6761,20 @@
     },
     {
       "speciesId": "cr-081-cloakmoth",
-      "name": "Cloakmoth",
+      "name": "Wraithra",
       "types": [
-        "Shadow"
+        "Ghost"
       ],
-      "role": "support",
+      "role": "balanced",
       "baseStats": {
-        "hp": 71,
-        "attack": 50,
-        "defense": 59,
-        "specialAttack": 58,
-        "specialDefense": 66,
-        "speed": 59
+        "hp": 85,
+        "attack": 82,
+        "defense": 72,
+        "specialAttack": 118,
+        "specialDefense": 95,
+        "speed": 58
       },
       "habitats": [
-        {
-          "areaId": "forest",
-          "areaName": "Hidden Forest",
-          "minLevel": 7,
-          "maxLevel": 13,
-          "rarity": "common"
-        },
         {
           "areaId": "ashPass",
           "areaName": "Route 9 · Ashen Pass",
@@ -6800,12 +6793,32 @@
           "moveId": "shade-scratch"
         },
         {
+          "level": 1,
+          "moveId": "specter-tap"
+        },
+        {
+          "level": 8,
+          "moveId": "spirit-focus"
+        },
+        {
           "level": 13,
           "moveId": "dread-whisper"
         },
         {
+          "level": 14,
+          "moveId": "phantom-clasp"
+        },
+        {
+          "level": 20,
+          "moveId": "haunt-mark"
+        },
+        {
           "level": 25,
           "moveId": "eclipse-slice"
+        },
+        {
+          "level": 26,
+          "moveId": "veil-ripper"
         },
         {
           "level": 27,
@@ -6824,23 +6837,38 @@
           "moveId": "void-lantern"
         },
         {
+          "level": 34,
+          "moveId": "soulhook"
+        },
+        {
           "level": 36,
           "moveId": "long-shadow"
         },
         {
+          "level": 42,
+          "moveId": "afterimage-waltz"
+        },
+        {
           "level": 45,
           "moveId": "midnight-bloom"
+        },
+        {
+          "level": 50,
+          "moveId": "beyondlight"
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/approved-dec7/hydra-3-front.png",
+        "rearSpritePath": "assets/critters/approved-dec7/hydra-3-back.png"
       },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
+      "notes": "Kyle-approved original creature design, December 7, 2026. Previous draft slot Cloakmoth retained by stable ID.",
       "legacySpeciesId": "cr-129-cloakmoth",
       "genderRatio": {
         "malePercent": 50
-      }
+      },
+      "legacyDisplayName": "Cloakmoth",
+      "evolvesFrom": "cr-135-shroudbun"
     },
     {
       "speciesId": "cr-082-nightquill",
@@ -7257,18 +7285,18 @@
     },
     {
       "speciesId": "cr-087-hollowkin",
-      "name": "Hollowkin",
+      "name": "Wispcoil",
       "types": [
         "Ghost"
       ],
-      "role": "support",
+      "role": "balanced",
       "baseStats": {
-        "hp": 72,
-        "attack": 39,
-        "defense": 60,
-        "specialAttack": 69,
-        "specialDefense": 69,
-        "speed": 50
+        "hp": 45,
+        "attack": 42,
+        "defense": 40,
+        "specialAttack": 64,
+        "specialDefense": 55,
+        "speed": 34
       },
       "habitats": [
         {
@@ -7289,12 +7317,24 @@
           "moveId": "specter-tap"
         },
         {
+          "level": 8,
+          "moveId": "spirit-focus"
+        },
+        {
           "level": 13,
           "moveId": "haunted-ground"
         },
         {
+          "level": 14,
+          "moveId": "phantom-clasp"
+        },
+        {
           "level": 19,
           "moveId": "haunt-mark"
+        },
+        {
+          "level": 26,
+          "moveId": "veil-ripper"
         },
         {
           "level": 27,
@@ -7306,19 +7346,19 @@
         },
         {
           "level": 30,
-          "moveId": "soulhook"
-        },
-        {
-          "level": 30,
           "moveId": "hollow-star"
         },
         {
-          "level": 36,
-          "moveId": "spirit-focus"
+          "level": 30,
+          "moveId": "soulhook"
         },
         {
           "level": 41,
           "moveId": "resonance-burst"
+        },
+        {
+          "level": 42,
+          "moveId": "afterimage-waltz"
         },
         {
           "level": 45,
@@ -7326,13 +7366,22 @@
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/approved-dec7/hydra-1-front.png",
+        "rearSpritePath": "assets/critters/approved-dec7/hydra-1-back.png"
       },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
+      "notes": "Kyle-approved original creature design, December 7, 2026. Previous draft slot Hollowkin retained by stable ID.",
       "legacySpeciesId": "cr-149-hollowkin",
       "genderRatio": {
         "malePercent": 50
+      },
+      "legacyDisplayName": "Hollowkin",
+      "hoshinoHabitats": [
+        "Route 5 — wild habitat"
+      ],
+      "evolvesTo": {
+        "speciesId": "cr-135-shroudbun",
+        "minLevel": 18
       }
     },
     {
@@ -7407,45 +7456,73 @@
     },
     {
       "speciesId": "cr-089-rotwhisk",
-      "name": "Rotwhisk",
+      "name": "Ossivane",
       "types": [
-        "Venom",
-        "Ghost"
+        "Ghost",
+        "Flying"
       ],
-      "role": "support",
+      "role": "attacker",
       "baseStats": {
-        "hp": 71,
-        "attack": 34,
-        "defense": 63,
-        "specialAttack": 64,
-        "specialDefense": 69,
-        "speed": 51
+        "hp": 78,
+        "attack": 92,
+        "defense": 65,
+        "specialAttack": 103,
+        "specialDefense": 79,
+        "speed": 83
       },
-      "habitats": [
-        {
-          "areaId": "forest",
-          "areaName": "Hidden Forest",
-          "minLevel": 7,
-          "maxLevel": 13,
-          "rarity": "common"
-        }
-      ],
+      "habitats": [],
       "levelUp": [
+        {
+          "level": 1,
+          "moveId": "feather-jab"
+        },
         {
           "level": 1,
           "moveId": "quickstep"
         },
         {
           "level": 1,
+          "moveId": "specter-tap"
+        },
+        {
+          "level": 1,
           "moveId": "toxin-pin"
         },
         {
-          "level": 12,
-          "moveId": "specter-tap"
+          "level": 8,
+          "moveId": "spirit-focus"
+        },
+        {
+          "level": 8,
+          "moveId": "updraft-poise"
         },
         {
           "level": 13,
           "moveId": "septic-sting"
+        },
+        {
+          "level": 14,
+          "moveId": "phantom-clasp"
+        },
+        {
+          "level": 14,
+          "moveId": "wingline-cut"
+        },
+        {
+          "level": 20,
+          "moveId": "airlock-gust"
+        },
+        {
+          "level": 20,
+          "moveId": "haunt-mark"
+        },
+        {
+          "level": 26,
+          "moveId": "skyhook"
+        },
+        {
+          "level": 26,
+          "moveId": "veil-ripper"
         },
         {
           "level": 27,
@@ -7453,7 +7530,7 @@
         },
         {
           "level": 30,
-          "moveId": "viper-rend"
+          "moveId": "hollow-star"
         },
         {
           "level": 30,
@@ -7461,7 +7538,15 @@
         },
         {
           "level": 30,
-          "moveId": "hollow-star"
+          "moveId": "viper-rend"
+        },
+        {
+          "level": 34,
+          "moveId": "raptor-dive"
+        },
+        {
+          "level": 34,
+          "moveId": "soulhook"
         },
         {
           "level": 36,
@@ -7469,22 +7554,37 @@
         },
         {
           "level": 42,
-          "moveId": "soulhook"
+          "moveId": "aerial-rhythm"
+        },
+        {
+          "level": 42,
+          "moveId": "afterimage-waltz"
         },
         {
           "level": 45,
           "moveId": "plague-bloom"
+        },
+        {
+          "level": 50,
+          "moveId": "beyondlight"
+        },
+        {
+          "level": 50,
+          "moveId": "horizon-break"
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/approved-dec7/ghost-front.png",
+        "rearSpritePath": "assets/critters/approved-dec7/ghost-back.png"
       },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
+      "notes": "Kyle-approved original creature design, December 7, 2026. Previous draft slot Rotwhisk retained by stable ID. Provisional name; branch art approved.",
       "legacySpeciesId": "cr-159-rotwhisk",
       "genderRatio": {
         "malePercent": 50
-      }
+      },
+      "legacyDisplayName": "Rotwhisk",
+      "evolvesFrom": "cr-123-updrift"
     },
     {
       "speciesId": "cr-090-sludgekip",
@@ -7595,18 +7695,19 @@
     },
     {
       "speciesId": "cr-091-oracub",
-      "name": "Oracub",
+      "name": "Plumlet",
       "types": [
+        "Flying",
         "Psychic"
       ],
-      "role": "support",
+      "role": "swift",
       "baseStats": {
-        "hp": 53,
-        "attack": 22,
-        "defense": 42,
-        "specialAttack": 54,
-        "specialDefense": 54,
-        "speed": 42
+        "hp": 43,
+        "attack": 37,
+        "defense": 40,
+        "specialAttack": 64,
+        "specialDefense": 48,
+        "speed": 66
       },
       "habitats": [
         {
@@ -7620,19 +7721,47 @@
       "levelUp": [
         {
           "level": 1,
-          "moveId": "opening-flick"
+          "moveId": "feather-jab"
         },
         {
           "level": 1,
           "moveId": "mind-tap"
         },
         {
-          "level": 13,
+          "level": 1,
+          "moveId": "opening-flick"
+        },
+        {
+          "level": 8,
           "moveId": "calm-center"
+        },
+        {
+          "level": 8,
+          "moveId": "updraft-poise"
         },
         {
           "level": 13,
           "moveId": "psyche-push"
+        },
+        {
+          "level": 14,
+          "moveId": "wingline-cut"
+        },
+        {
+          "level": 20,
+          "moveId": "airlock-gust"
+        },
+        {
+          "level": 20,
+          "moveId": "confound"
+        },
+        {
+          "level": 26,
+          "moveId": "skyhook"
+        },
+        {
+          "level": 26,
+          "moveId": "willbreaker"
         },
         {
           "level": 27,
@@ -7647,8 +7776,16 @@
           "moveId": "starlit-idea"
         },
         {
-          "level": 36,
-          "moveId": "confound"
+          "level": 34,
+          "moveId": "raptor-dive"
+        },
+        {
+          "level": 42,
+          "moveId": "aerial-rhythm"
+        },
+        {
+          "level": 42,
+          "moveId": "clairvoyant-beat"
         },
         {
           "level": 44,
@@ -7657,46 +7794,48 @@
         {
           "level": 45,
           "moveId": "infinite-focus"
+        },
+        {
+          "level": 50,
+          "moveId": "horizon-break"
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/approved-dec7/plum-1-front.png",
+        "rearSpritePath": "assets/critters/approved-dec7/plum-1-back.png"
       },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
-      "evolvesTo": {
-        "speciesId": "cr-092-telekin",
-        "minLevel": 18,
-        "stone": "Psychic Stone"
-      },
+      "notes": "Kyle-approved original creature design, December 7, 2026. Previous draft slot Oracub retained by stable ID.",
       "legacySpeciesId": "cr-169-oracub",
       "genderRatio": {
         "malePercent": 50
+      },
+      "legacyDisplayName": "Oracub",
+      "hoshinoHabitats": [
+        "Route 13 — wild habitat"
+      ],
+      "evolvesTo": {
+        "speciesId": "cr-092-telekin",
+        "minLevel": 24
       }
     },
     {
       "speciesId": "cr-092-telekin",
-      "name": "Telekin",
+      "name": "Crestalon",
       "types": [
+        "Flying",
         "Psychic"
       ],
       "role": "swift",
       "baseStats": {
-        "hp": 87,
-        "attack": 68,
-        "defense": 49,
-        "specialAttack": 86,
-        "specialDefense": 64,
-        "speed": 96
+        "hp": 62,
+        "attack": 53,
+        "defense": 56,
+        "specialAttack": 92,
+        "specialDefense": 68,
+        "speed": 89
       },
       "habitats": [
-        {
-          "areaId": "garden",
-          "areaName": "Garden Town Outskirts",
-          "minLevel": 18,
-          "maxLevel": 20,
-          "rarity": "uncommon"
-        },
         {
           "areaId": "ancientRoute",
           "areaName": "Route 11 · Ancient Trail",
@@ -7712,6 +7851,10 @@
         },
         {
           "level": 1,
+          "moveId": "feather-jab"
+        },
+        {
+          "level": 1,
           "moveId": "mind-tap"
         },
         {
@@ -7719,20 +7862,52 @@
           "moveId": "opening-flick"
         },
         {
-          "level": 13,
-          "moveId": "blurred-senses"
+          "level": 8,
+          "moveId": "calm-center"
+        },
+        {
+          "level": 8,
+          "moveId": "updraft-poise"
         },
         {
           "level": 13,
-          "moveId": "calm-center"
+          "moveId": "blurred-senses"
         },
         {
           "level": 13,
           "moveId": "psyche-push"
         },
         {
+          "level": 14,
+          "moveId": "wingline-cut"
+        },
+        {
+          "level": 20,
+          "moveId": "airlock-gust"
+        },
+        {
+          "level": 20,
+          "moveId": "confound"
+        },
+        {
+          "level": 26,
+          "moveId": "skyhook"
+        },
+        {
+          "level": 26,
+          "moveId": "willbreaker"
+        },
+        {
           "level": 27,
           "moveId": "neuron-prism"
+        },
+        {
+          "level": 34,
+          "moveId": "mindscythe"
+        },
+        {
+          "level": 34,
+          "moveId": "raptor-dive"
         },
         {
           "level": 36,
@@ -7747,19 +7922,37 @@
           "moveId": "cerebral-crash"
         },
         {
+          "level": 42,
+          "moveId": "aerial-rhythm"
+        },
+        {
+          "level": 42,
+          "moveId": "clairvoyant-beat"
+        },
+        {
           "level": 44,
           "moveId": "infinite-focus"
+        },
+        {
+          "level": 50,
+          "moveId": "horizon-break"
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/approved-dec7/plum-2-front.png",
+        "rearSpritePath": "assets/critters/approved-dec7/plum-2-back.png"
       },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
-      "evolvesFrom": "cr-091-oracub",
+      "notes": "Kyle-approved original creature design, December 7, 2026. Previous draft slot Telekin retained by stable ID.",
       "legacySpeciesId": "cr-170-telekin",
       "genderRatio": {
         "malePercent": 50
+      },
+      "legacyDisplayName": "Telekin",
+      "evolvesFrom": "cr-091-oracub",
+      "evolvesTo": {
+        "speciesId": "cr-110-stonewisp",
+        "minLevel": 44
       }
     },
     {
@@ -8542,19 +8735,19 @@
     },
     {
       "speciesId": "cr-102-kindlisk",
-      "name": "Kindlisk",
+      "name": "Spinkip",
       "types": [
         "Fire",
-        "Venom"
+        "Water"
       ],
-      "role": "swift",
+      "role": "attacker",
       "baseStats": {
-        "hp": 52,
-        "attack": 46,
-        "defense": 26,
-        "specialAttack": 43,
-        "specialDefense": 31,
-        "speed": 56
+        "hp": 49,
+        "attack": 52,
+        "defense": 46,
+        "specialAttack": 65,
+        "specialDefense": 38,
+        "speed": 40
       },
       "habitats": [
         {
@@ -8575,11 +8768,23 @@
       "levelUp": [
         {
           "level": 1,
+          "moveId": "cinder-tap"
+        },
+        {
+          "level": 1,
           "moveId": "measured-blow"
         },
         {
           "level": 1,
-          "moveId": "cinder-tap"
+          "moveId": "ripple-jab"
+        },
+        {
+          "level": 8,
+          "moveId": "kindle-heart"
+        },
+        {
+          "level": 8,
+          "moveId": "tidal-calm"
         },
         {
           "level": 12,
@@ -8588,6 +8793,30 @@
         {
           "level": 13,
           "moveId": "coalguard"
+        },
+        {
+          "level": 14,
+          "moveId": "current-lash"
+        },
+        {
+          "level": 14,
+          "moveId": "furnace-claw"
+        },
+        {
+          "level": 20,
+          "moveId": "drench-mark"
+        },
+        {
+          "level": 20,
+          "moveId": "singe-mark"
+        },
+        {
+          "level": 26,
+          "moveId": "scorch-lunge"
+        },
+        {
+          "level": 26,
+          "moveId": "undertow-grip"
         },
         {
           "level": 27,
@@ -8602,54 +8831,73 @@
           "moveId": "viper-rend"
         },
         {
-          "level": 36,
-          "moveId": "wildfire-rhythm"
+          "level": 34,
+          "moveId": "breaker-fang"
         },
         {
-          "level": 38,
-          "moveId": "volcanic-rend"
+          "level": 36,
+          "moveId": "wildfire-rhythm"
         },
         {
           "level": 38,
           "moveId": "acidfall"
         },
         {
+          "level": 38,
+          "moveId": "volcanic-rend"
+        },
+        {
           "level": 42,
           "moveId": "miasma-lance"
         },
         {
+          "level": 42,
+          "moveId": "riverstep"
+        },
+        {
           "level": 44,
           "moveId": "sunforge-surge"
+        },
+        {
+          "level": 50,
+          "moveId": "moonwell-deluge"
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/approved-dec7/spino-1-front.png",
+        "rearSpritePath": "assets/critters/approved-dec7/spino-1-back.png"
       },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
-      "evolvesTo": {
-        "speciesId": "cr-103-charhoof",
-        "minLevel": 23
-      },
+      "notes": "Kyle-approved original creature design, December 7, 2026. Previous draft slot Kindlisk retained by stable ID. Name/level provisional pending final naming review.",
       "legacySpeciesId": "cr-040-kindlisk",
       "genderRatio": {
         "malePercent": 50
+      },
+      "legacyDisplayName": "Kindlisk",
+      "hoshinoHabitats": [
+        "Route 21 — wild habitat",
+        "Route 20 — water habitat"
+      ],
+      "evolvesTo": {
+        "speciesId": "cr-103-charhoof",
+        "minLevel": 16
       }
     },
     {
       "speciesId": "cr-103-charhoof",
-      "name": "Charhoof",
+      "name": "Sailscald",
       "types": [
-        "Fire"
+        "Fire",
+        "Water"
       ],
-      "role": "balanced",
+      "role": "attacker",
       "baseStats": {
-        "hp": 93,
-        "attack": 71,
-        "defense": 71,
-        "specialAttack": 93,
-        "specialDefense": 75,
-        "speed": 74
+        "hp": 69,
+        "attack": 75,
+        "defense": 60,
+        "specialAttack": 89,
+        "specialDefense": 50,
+        "speed": 52
       },
       "habitats": [
         {
@@ -8670,10 +8918,6 @@
       "levelUp": [
         {
           "level": 1,
-          "moveId": "opening-flick"
-        },
-        {
-          "level": 1,
           "moveId": "cinder-tap"
         },
         {
@@ -8681,47 +8925,105 @@
           "moveId": "measured-blow"
         },
         {
+          "level": 1,
+          "moveId": "opening-flick"
+        },
+        {
+          "level": 1,
+          "moveId": "ripple-jab"
+        },
+        {
           "level": 8,
           "moveId": "embercoil"
         },
         {
-          "level": 13,
-          "moveId": "heat-haze"
+          "level": 8,
+          "moveId": "kindle-heart"
+        },
+        {
+          "level": 8,
+          "moveId": "tidal-calm"
         },
         {
           "level": 13,
           "moveId": "coalguard"
         },
         {
+          "level": 13,
+          "moveId": "heat-haze"
+        },
+        {
+          "level": 14,
+          "moveId": "current-lash"
+        },
+        {
+          "level": 14,
+          "moveId": "furnace-claw"
+        },
+        {
+          "level": 20,
+          "moveId": "drench-mark"
+        },
+        {
+          "level": 20,
+          "moveId": "singe-mark"
+        },
+        {
           "level": 22,
           "moveId": "scorch-lunge"
+        },
+        {
+          "level": 26,
+          "moveId": "undertow-grip"
         },
         {
           "level": 27,
           "moveId": "magma-whorl"
         },
         {
-          "level": 36,
-          "moveId": "kindle-heart"
+          "level": 34,
+          "moveId": "breaker-fang"
+        },
+        {
+          "level": 34,
+          "moveId": "pyre-talon"
         },
         {
           "level": 37,
           "moveId": "flare-torrent"
         },
         {
+          "level": 42,
+          "moveId": "riverstep"
+        },
+        {
+          "level": 42,
+          "moveId": "wildfire-rhythm"
+        },
+        {
           "level": 45,
           "moveId": "sunforge-surge"
+        },
+        {
+          "level": 50,
+          "moveId": "moonwell-deluge"
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/approved-dec7/spino-2-front.png",
+        "rearSpritePath": "assets/critters/approved-dec7/spino-2-back.png"
       },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
-      "evolvesFrom": "cr-102-kindlisk",
+      "notes": "Kyle-approved original creature design, December 7, 2026. Previous draft slot Charhoof retained by stable ID. Name/level provisional pending final naming review.",
       "legacySpeciesId": "cr-041-charhoof",
       "genderRatio": {
         "malePercent": 50
+      },
+      "legacyDisplayName": "Charhoof",
+      "evolvesFrom": "cr-102-kindlisk",
+      "evolvesTo": {
+        "speciesId": "cr-161-torchmink",
+        "minLevel": 30
       }
     },
     {
@@ -8816,52 +9118,65 @@
     },
     {
       "speciesId": "cr-105-ignifawn",
-      "name": "Ignifawn",
+      "name": "Solcrest",
       "types": [
         "Fire",
         "Flying"
       ],
-      "role": "support",
+      "role": "attacker",
       "baseStats": {
-        "hp": 69,
-        "attack": 45,
-        "defense": 56,
-        "specialAttack": 62,
-        "specialDefense": 59,
-        "speed": 56
+        "hp": 80,
+        "attack": 87,
+        "defense": 76,
+        "specialAttack": 104,
+        "specialDefense": 65,
+        "speed": 88
       },
-      "habitats": [
-        {
-          "areaId": "route3",
-          "areaName": "Route 3 — Mountain Foothills",
-          "minLevel": 10,
-          "maxLevel": 17,
-          "rarity": "common"
-        },
-        {
-          "areaId": "victoryRoad",
-          "areaName": "Ascension Pass",
-          "minLevel": 44,
-          "maxLevel": 52,
-          "rarity": "common"
-        }
-      ],
+      "habitats": [],
       "levelUp": [
-        {
-          "level": 1,
-          "moveId": "opening-flick"
-        },
         {
           "level": 1,
           "moveId": "cinder-tap"
         },
         {
-          "level": 12,
+          "level": 1,
           "moveId": "feather-jab"
         },
         {
-          "level": 13,
+          "level": 1,
+          "moveId": "opening-flick"
+        },
+        {
+          "level": 8,
           "moveId": "kindle-heart"
+        },
+        {
+          "level": 8,
+          "moveId": "updraft-poise"
+        },
+        {
+          "level": 14,
+          "moveId": "furnace-claw"
+        },
+        {
+          "level": 14,
+          "moveId": "wingline-cut"
+        },
+        {
+          "level": 20,
+          "moveId": "airlock-gust"
+        },
+        {
+          "level": 20,
+          "moveId": "singe-mark"
+        },
+        {
+          "level": 26,
+          "moveId": "scorch-lunge"
+        },
+        {
+          "level": 26,
+          "moveId": "skyhook"
         },
         {
           "level": 27,
@@ -8869,7 +9184,7 @@
         },
         {
           "level": 30,
-          "moveId": "pyre-talon"
+          "moveId": "cyclone-sweep"
         },
         {
           "level": 30,
@@ -8877,11 +9192,19 @@
         },
         {
           "level": 30,
-          "moveId": "cyclone-sweep"
+          "moveId": "pyre-talon"
         },
         {
-          "level": 36,
-          "moveId": "singe-mark"
+          "level": 34,
+          "moveId": "raptor-dive"
+        },
+        {
+          "level": 42,
+          "moveId": "aerial-rhythm"
+        },
+        {
+          "level": 42,
+          "moveId": "wildfire-rhythm"
         },
         {
           "level": 44,
@@ -8890,17 +9213,24 @@
         {
           "level": 45,
           "moveId": "sunforge-surge"
+        },
+        {
+          "level": 50,
+          "moveId": "horizon-break"
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/approved-dec7/sun-front.png",
+        "rearSpritePath": "assets/critters/approved-dec7/sun-back.png"
       },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
+      "notes": "Kyle-approved original creature design, December 7, 2026. Previous draft slot Ignifawn retained by stable ID. Provisional name; branch art approved.",
       "legacySpeciesId": "cr-049-ignifawn",
       "genderRatio": {
         "malePercent": 50
-      }
+      },
+      "legacyDisplayName": "Ignifawn",
+      "evolvesFrom": "cr-123-updrift"
     },
     {
       "speciesId": "cr-106-flametip",
@@ -8974,48 +9304,60 @@
     },
     {
       "speciesId": "cr-107-sparkmoth",
-      "name": "Sparkmoth",
+      "name": "Rhynarch",
       "types": [
-        "Fire"
+        "Ground"
       ],
-      "role": "balanced",
+      "role": "defender",
       "baseStats": {
-        "hp": 69,
-        "attack": 58,
-        "defense": 47,
-        "specialAttack": 68,
-        "specialDefense": 56,
-        "speed": 59
+        "hp": 100,
+        "attack": 115,
+        "defense": 115,
+        "specialAttack": 47,
+        "specialDefense": 79,
+        "speed": 52
       },
-      "habitats": [
-        {
-          "areaId": "route3",
-          "areaName": "Route 3 — Mountain Foothills",
-          "minLevel": 10,
-          "maxLevel": 17,
-          "rarity": "common"
-        }
-      ],
+      "habitats": [],
       "levelUp": [
         {
           "level": 1,
-          "moveId": "quickstep"
+          "moveId": "cinder-tap"
         },
         {
           "level": 1,
-          "moveId": "cinder-tap"
+          "moveId": "dust-kick"
+        },
+        {
+          "level": 1,
+          "moveId": "quickstep"
         },
         {
           "level": 8,
           "moveId": "embercoil"
         },
         {
+          "level": 8,
+          "moveId": "sand-veil"
+        },
+        {
           "level": 13,
           "moveId": "singe-mark"
         },
         {
+          "level": 14,
+          "moveId": "clay-shot"
+        },
+        {
+          "level": 20,
+          "moveId": "mud-snare"
+        },
+        {
           "level": 22,
           "moveId": "scorch-lunge"
+        },
+        {
+          "level": 26,
+          "moveId": "dune-spear"
         },
         {
           "level": 27,
@@ -9026,8 +9368,16 @@
           "moveId": "pyre-talon"
         },
         {
+          "level": 34,
+          "moveId": "rift-strike"
+        },
+        {
           "level": 36,
           "moveId": "heat-haze"
+        },
+        {
+          "level": 42,
+          "moveId": "terra-ward"
         },
         {
           "level": 44,
@@ -9036,17 +9386,24 @@
         {
           "level": 45,
           "moveId": "sunforge-surge"
+        },
+        {
+          "level": 50,
+          "moveId": "seismic-burst"
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/approved-dec7/rhino-3-front.png",
+        "rearSpritePath": "assets/critters/approved-dec7/rhino-3-back.png"
       },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
+      "notes": "Kyle-approved original creature design, December 7, 2026. Previous draft slot Sparkmoth retained by stable ID.",
       "legacySpeciesId": "cr-051-sparkmoth",
       "genderRatio": {
         "malePercent": 50
-      }
+      },
+      "legacyDisplayName": "Sparkmoth",
+      "evolvesFrom": "cr-140-dashkick"
     },
     {
       "speciesId": "cr-108-marblisk",
@@ -9236,28 +9593,21 @@
     },
     {
       "speciesId": "cr-110-stonewisp",
-      "name": "Stonewisp",
+      "name": "Aerovorn",
       "types": [
-        "Rock",
-        "Flying"
+        "Flying",
+        "Psychic"
       ],
       "role": "swift",
       "baseStats": {
-        "hp": 65,
-        "attack": 60,
-        "defense": 53,
-        "specialAttack": 60,
-        "specialDefense": 41,
-        "speed": 76
+        "hp": 83,
+        "attack": 69,
+        "defense": 75,
+        "specialAttack": 126,
+        "specialDefense": 85,
+        "speed": 111
       },
       "habitats": [
-        {
-          "areaId": "route3",
-          "areaName": "Route 3 — Mountain Foothills",
-          "minLevel": 10,
-          "maxLevel": 17,
-          "rarity": "common"
-        },
         {
           "areaId": "victoryRoad",
           "areaName": "Ascension Pass",
@@ -9269,6 +9619,14 @@
       "levelUp": [
         {
           "level": 1,
+          "moveId": "feather-jab"
+        },
+        {
+          "level": 1,
+          "moveId": "mind-tap"
+        },
+        {
+          "level": 1,
           "moveId": "opening-flick"
         },
         {
@@ -9276,12 +9634,40 @@
           "moveId": "pebble-knock"
         },
         {
-          "level": 12,
-          "moveId": "feather-jab"
+          "level": 8,
+          "moveId": "calm-center"
+        },
+        {
+          "level": 8,
+          "moveId": "updraft-poise"
         },
         {
           "level": 13,
           "moveId": "seismic-ridge"
+        },
+        {
+          "level": 14,
+          "moveId": "psyche-push"
+        },
+        {
+          "level": 14,
+          "moveId": "wingline-cut"
+        },
+        {
+          "level": 20,
+          "moveId": "airlock-gust"
+        },
+        {
+          "level": 20,
+          "moveId": "confound"
+        },
+        {
+          "level": 26,
+          "moveId": "skyhook"
+        },
+        {
+          "level": 26,
+          "moveId": "willbreaker"
         },
         {
           "level": 27,
@@ -9296,6 +9682,14 @@
           "moveId": "obsidian-edge"
         },
         {
+          "level": 34,
+          "moveId": "mindscythe"
+        },
+        {
+          "level": 34,
+          "moveId": "raptor-dive"
+        },
+        {
           "level": 36,
           "moveId": "stone-resolve"
         },
@@ -9304,23 +9698,34 @@
           "moveId": "boulderfall"
         },
         {
+          "level": 42,
+          "moveId": "clairvoyant-beat"
+        },
+        {
           "level": 44,
           "moveId": "continental-split"
         },
         {
           "level": 44,
           "moveId": "horizon-break"
+        },
+        {
+          "level": 50,
+          "moveId": "infinite-focus"
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/approved-dec7/plum-3-front.png",
+        "rearSpritePath": "assets/critters/approved-dec7/plum-3-back.png"
       },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
+      "notes": "Kyle-approved original creature design, December 7, 2026. Previous draft slot Stonewisp retained by stable ID.",
       "legacySpeciesId": "cr-065-stonewisp",
       "genderRatio": {
         "malePercent": 50
-      }
+      },
+      "legacyDisplayName": "Stonewisp",
+      "evolvesFrom": "cr-092-telekin"
     },
     {
       "speciesId": "cr-111-gravelark",
@@ -9632,18 +10037,19 @@
     },
     {
       "speciesId": "cr-115-plasmip",
-      "name": "Plasmip",
+      "name": "Waddlin",
       "types": [
-        "Electric"
+        "Water",
+        "Ground"
       ],
-      "role": "swift",
+      "role": "balanced",
       "baseStats": {
-        "hp": 62,
-        "attack": 54,
-        "defense": 37,
-        "specialAttack": 74,
-        "specialDefense": 43,
-        "speed": 93
+        "hp": 53,
+        "attack": 49,
+        "defense": 42,
+        "specialAttack": 52,
+        "specialDefense": 44,
+        "speed": 52
       },
       "habitats": [
         {
@@ -9657,27 +10063,75 @@
       "levelUp": [
         {
           "level": 1,
+          "moveId": "dust-kick"
+        },
+        {
+          "level": 1,
           "moveId": "opening-flick"
+        },
+        {
+          "level": 1,
+          "moveId": "ripple-jab"
         },
         {
           "level": 1,
           "moveId": "spark-nudge"
         },
         {
-          "level": 13,
-          "moveId": "coil-charge"
+          "level": 8,
+          "moveId": "sand-veil"
+        },
+        {
+          "level": 8,
+          "moveId": "tidal-calm"
         },
         {
           "level": 13,
           "moveId": "circuit-flicker"
         },
         {
+          "level": 13,
+          "moveId": "coil-charge"
+        },
+        {
+          "level": 14,
+          "moveId": "clay-shot"
+        },
+        {
+          "level": 14,
+          "moveId": "current-lash"
+        },
+        {
           "level": 20,
           "moveId": "arc-talon"
         },
         {
+          "level": 20,
+          "moveId": "drench-mark"
+        },
+        {
+          "level": 20,
+          "moveId": "mud-snare"
+        },
+        {
+          "level": 26,
+          "moveId": "dune-spear"
+        },
+        {
+          "level": 26,
+          "moveId": "undertow-grip"
+        },
+        {
           "level": 27,
           "moveId": "voltstream"
+        },
+        {
+          "level": 34,
+          "moveId": "breaker-fang"
+        },
+        {
+          "level": 34,
+          "moveId": "rift-strike"
         },
         {
           "level": 36,
@@ -9696,35 +10150,60 @@
           "moveId": "last-stand"
         },
         {
+          "level": 42,
+          "moveId": "riverstep"
+        },
+        {
+          "level": 42,
+          "moveId": "terra-ward"
+        },
+        {
           "level": 44,
           "moveId": "tempest-conduit"
+        },
+        {
+          "level": 50,
+          "moveId": "moonwell-deluge"
+        },
+        {
+          "level": 50,
+          "moveId": "seismic-burst"
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/approved-dec7/duck-1-front.png",
+        "rearSpritePath": "assets/critters/approved-dec7/duck-1-back.png"
       },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
+      "notes": "Kyle-approved original creature design, December 7, 2026. Previous draft slot Plasmip retained by stable ID.",
       "legacySpeciesId": "cr-085-plasmip",
       "genderRatio": {
         "malePercent": 50
+      },
+      "legacyDisplayName": "Plasmip",
+      "hoshinoHabitats": [
+        "Route 8 — water habitat"
+      ],
+      "evolvesTo": {
+        "speciesId": "cr-158-dewfin",
+        "minLevel": 24
       }
     },
     {
       "speciesId": "cr-116-frostip",
-      "name": "Frostip",
+      "name": "Narlux",
       "types": [
         "Ice",
-        "Shadow"
+        "Electric"
       ],
       "role": "balanced",
       "baseStats": {
-        "hp": 46,
-        "attack": 47,
-        "defense": 38,
-        "specialAttack": 43,
-        "specialDefense": 42,
-        "speed": 40
+        "hp": 59,
+        "attack": 43,
+        "defense": 48,
+        "specialAttack": 65,
+        "specialDefense": 43,
+        "speed": 32
       },
       "habitats": [
         {
@@ -9752,6 +10231,18 @@
           "moveId": "frost-nip"
         },
         {
+          "level": 1,
+          "moveId": "spark-nudge"
+        },
+        {
+          "level": 8,
+          "moveId": "coil-charge"
+        },
+        {
+          "level": 8,
+          "moveId": "cold-focus"
+        },
+        {
           "level": 8,
           "moveId": "snowmelt-ray"
         },
@@ -9764,8 +10255,28 @@
           "moveId": "hail-screen"
         },
         {
+          "level": 14,
+          "moveId": "arc-talon"
+        },
+        {
+          "level": 14,
+          "moveId": "rime-claw"
+        },
+        {
+          "level": 20,
+          "moveId": "chillbind"
+        },
+        {
+          "level": 20,
+          "moveId": "nerve-jolt"
+        },
+        {
           "level": 25,
           "moveId": "sleet-slash"
+        },
+        {
+          "level": 26,
+          "moveId": "ion-rush"
         },
         {
           "level": 27,
@@ -9776,6 +10287,14 @@
           "moveId": "blackglass-beam"
         },
         {
+          "level": 34,
+          "moveId": "icicle-rend"
+        },
+        {
+          "level": 34,
+          "moveId": "thunderhook"
+        },
+        {
           "level": 36,
           "moveId": "permafrost-skin"
         },
@@ -9784,45 +10303,66 @@
           "moveId": "nocturne-rend"
         },
         {
+          "level": 42,
+          "moveId": "surge-cycle"
+        },
+        {
+          "level": 42,
+          "moveId": "winter-stillness"
+        },
+        {
           "level": 45,
           "moveId": "avalanche-rush"
+        },
+        {
+          "level": 50,
+          "moveId": "polar-crown"
+        },
+        {
+          "level": 50,
+          "moveId": "tempest-conduit"
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/approved-dec7/narwhal-1-front.png",
+        "rearSpritePath": "assets/critters/approved-dec7/narwhal-1-back.png"
       },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
-      "evolvesTo": {
-        "speciesId": "cr-117-glacibun",
-        "minLevel": 12
-      },
+      "notes": "Kyle-approved original creature design, December 7, 2026. Previous draft slot Frostip retained by stable ID.",
       "legacySpeciesId": "cr-086-frostip",
       "genderRatio": {
         "malePercent": 50
+      },
+      "legacyDisplayName": "Frostip",
+      "hoshinoHabitats": [
+        "Route 40 — cold ridge wilderness"
+      ],
+      "evolvesTo": {
+        "speciesId": "cr-117-glacibun",
+        "minLevel": 16
       }
     },
     {
       "speciesId": "cr-117-glacibun",
-      "name": "Glacibun",
+      "name": "Narvolt",
       "types": [
         "Ice",
-        "Normal"
+        "Electric"
       ],
-      "role": "attacker",
+      "role": "balanced",
       "baseStats": {
-        "hp": 69,
-        "attack": 47,
-        "defense": 51,
+        "hp": 80,
+        "attack": 61,
+        "defense": 65,
         "specialAttack": 91,
-        "specialDefense": 56,
-        "speed": 67
+        "specialDefense": 57,
+        "speed": 42
       },
       "habitats": [
         {
           "areaId": "route3",
           "areaName": "Route 3 — Mountain Foothills",
-          "minLevel": 12,
+          "minLevel": 16,
           "maxLevel": 17,
           "rarity": "uncommon"
         },
@@ -9837,7 +10377,7 @@
       "levelUp": [
         {
           "level": 1,
-          "moveId": "quickstep"
+          "moveId": "brace-up"
         },
         {
           "level": 1,
@@ -9845,11 +10385,23 @@
         },
         {
           "level": 1,
-          "moveId": "brace-up"
+          "moveId": "quickstep"
+        },
+        {
+          "level": 1,
+          "moveId": "spark-nudge"
         },
         {
           "level": 4,
           "moveId": "tail-flick"
+        },
+        {
+          "level": 8,
+          "moveId": "coil-charge"
+        },
+        {
+          "level": 8,
+          "moveId": "cold-focus"
         },
         {
           "level": 8,
@@ -9860,8 +10412,32 @@
           "moveId": "paw-tap"
         },
         {
+          "level": 14,
+          "moveId": "arc-talon"
+        },
+        {
+          "level": 14,
+          "moveId": "rime-claw"
+        },
+        {
+          "level": 20,
+          "moveId": "chillbind"
+        },
+        {
           "level": 20,
           "moveId": "ectoshard"
+        },
+        {
+          "level": 20,
+          "moveId": "nerve-jolt"
+        },
+        {
+          "level": 26,
+          "moveId": "ion-rush"
+        },
+        {
+          "level": 26,
+          "moveId": "sleet-slash"
         },
         {
           "level": 27,
@@ -9876,12 +10452,32 @@
           "moveId": "resonant-call"
         },
         {
+          "level": 34,
+          "moveId": "icicle-rend"
+        },
+        {
+          "level": 34,
+          "moveId": "thunderhook"
+        },
+        {
           "level": 36,
           "moveId": "whiteout"
         },
         {
+          "level": 42,
+          "moveId": "surge-cycle"
+        },
+        {
+          "level": 42,
+          "moveId": "winter-stillness"
+        },
+        {
           "level": 45,
           "moveId": "polar-crown"
+        },
+        {
+          "level": 50,
+          "moveId": "tempest-conduit"
         },
         {
           "level": 52,
@@ -9889,44 +10485,43 @@
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/approved-dec7/narwhal-2-front.png",
+        "rearSpritePath": "assets/critters/approved-dec7/narwhal-2-back.png"
       },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves. v36: Normal typing and matching moves (editable).",
-      "evolvesFrom": "cr-116-frostip",
-      "evolvesTo": {
-        "speciesId": "cr-118-sleetlet",
-        "minLevel": 28,
-        "condition": {
-          "kind": "badge",
-          "minimum": 1
-        }
-      },
+      "notes": "Kyle-approved original creature design, December 7, 2026. Previous draft slot Glacibun retained by stable ID.",
       "legacySpeciesId": "cr-087-glacibun",
       "genderRatio": {
         "malePercent": 50
+      },
+      "legacyDisplayName": "Glacibun",
+      "evolvesFrom": "cr-116-frostip",
+      "evolvesTo": {
+        "speciesId": "cr-118-sleetlet",
+        "minLevel": 30
       }
     },
     {
       "speciesId": "cr-118-sleetlet",
-      "name": "Sleetlet",
+      "name": "Stormwhal",
       "types": [
-        "Ice"
+        "Ice",
+        "Electric"
       ],
-      "role": "defender",
+      "role": "balanced",
       "baseStats": {
-        "hp": 113,
-        "attack": 75,
-        "defense": 95,
-        "specialAttack": 91,
-        "specialDefense": 95,
-        "speed": 67
+        "hp": 102,
+        "attack": 80,
+        "defense": 90,
+        "specialAttack": 120,
+        "specialDefense": 72,
+        "speed": 50
       },
       "habitats": [
         {
           "areaId": "garden",
           "areaName": "Garden Town Outskirts",
-          "minLevel": 28,
+          "minLevel": 30,
           "maxLevel": 32,
           "rarity": "rare"
         }
@@ -9934,7 +10529,7 @@
       "levelUp": [
         {
           "level": 1,
-          "moveId": "measured-blow"
+          "moveId": "brace-up"
         },
         {
           "level": 1,
@@ -9942,11 +10537,23 @@
         },
         {
           "level": 1,
+          "moveId": "measured-blow"
+        },
+        {
+          "level": 1,
           "moveId": "quickstep"
         },
         {
           "level": 1,
-          "moveId": "brace-up"
+          "moveId": "spark-nudge"
+        },
+        {
+          "level": 8,
+          "moveId": "coil-charge"
+        },
+        {
+          "level": 8,
+          "moveId": "cold-focus"
         },
         {
           "level": 8,
@@ -9957,16 +10564,44 @@
           "moveId": "permafrost-skin"
         },
         {
-          "level": 22,
-          "moveId": "sleet-slash"
+          "level": 14,
+          "moveId": "arc-talon"
+        },
+        {
+          "level": 14,
+          "moveId": "rime-claw"
+        },
+        {
+          "level": 20,
+          "moveId": "chillbind"
+        },
+        {
+          "level": 20,
+          "moveId": "nerve-jolt"
         },
         {
           "level": 22,
           "moveId": "prism-flurry"
         },
         {
+          "level": 22,
+          "moveId": "sleet-slash"
+        },
+        {
+          "level": 26,
+          "moveId": "ion-rush"
+        },
+        {
           "level": 30,
           "moveId": "glacier-lance"
+        },
+        {
+          "level": 34,
+          "moveId": "icicle-rend"
+        },
+        {
+          "level": 34,
+          "moveId": "thunderhook"
         },
         {
           "level": 36,
@@ -9981,20 +10616,30 @@
           "moveId": "avalanche-rush"
         },
         {
+          "level": 42,
+          "moveId": "surge-cycle"
+        },
+        {
           "level": 44,
           "moveId": "polar-crown"
+        },
+        {
+          "level": 50,
+          "moveId": "tempest-conduit"
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/approved-dec7/narwhal-3-front.png",
+        "rearSpritePath": "assets/critters/approved-dec7/narwhal-3-back.png"
       },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
-      "evolvesFrom": "cr-117-glacibun",
+      "notes": "Kyle-approved original creature design, December 7, 2026. Previous draft slot Sleetlet retained by stable ID.",
       "legacySpeciesId": "cr-088-sleetlet",
       "genderRatio": {
         "malePercent": 50
-      }
+      },
+      "legacyDisplayName": "Sleetlet",
+      "evolvesFrom": "cr-117-glacibun"
     },
     {
       "speciesId": "cr-119-rimesnout",
@@ -10401,18 +11046,18 @@
     },
     {
       "speciesId": "cr-123-updrift",
-      "name": "Updrift",
+      "name": "Pipruff",
       "types": [
         "Flying"
       ],
-      "role": "swift",
+      "role": "balanced",
       "baseStats": {
-        "hp": 47,
-        "attack": 40,
-        "defense": 28,
-        "specialAttack": 47,
-        "specialDefense": 30,
-        "speed": 65
+        "hp": 51,
+        "attack": 35,
+        "defense": 36,
+        "specialAttack": 42,
+        "specialDefense": 40,
+        "speed": 36
       },
       "habitats": [
         {
@@ -10426,23 +11071,31 @@
       "levelUp": [
         {
           "level": 1,
-          "moveId": "opening-flick"
+          "moveId": "feather-jab"
         },
         {
           "level": 1,
-          "moveId": "feather-jab"
+          "moveId": "opening-flick"
+        },
+        {
+          "level": 8,
+          "moveId": "updraft-poise"
         },
         {
           "level": 13,
           "moveId": "airlock-gust"
         },
         {
-          "level": 20,
+          "level": 14,
           "moveId": "wingline-cut"
         },
         {
           "level": 22,
           "moveId": "tailwind-shroud"
+        },
+        {
+          "level": 26,
+          "moveId": "skyhook"
         },
         {
           "level": 27,
@@ -10461,6 +11114,10 @@
           "moveId": "stormtalon"
         },
         {
+          "level": 42,
+          "moveId": "aerial-rhythm"
+        },
+        {
           "level": 44,
           "moveId": "horizon-break"
         }
@@ -10469,50 +11126,57 @@
         "status": "awaiting-upload",
         "spritePath": null
       },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
-      "evolvesTo": {
-        "speciesId": "cr-124-gustwing",
-        "minLevel": 18,
-        "condition": {
-          "kind": "day"
-        }
-      },
+      "notes": "Provisional name and unillustrated base; adult branches visually approved by Kyle. Base art still awaiting approval.",
       "legacySpeciesId": "cr-105-updrift",
       "genderRatio": {
         "malePercent": 50
-      }
+      },
+      "legacyDisplayName": "Updrift",
+      "hoshinoHabitats": [
+        "Route 57 meadow"
+      ],
+      "evolutionBranches": [
+        {
+          "speciesId": "cr-105-ignifawn",
+          "minLevel": 25,
+          "condition": {
+            "kind": "day"
+          }
+        },
+        {
+          "speciesId": "cr-124-gustwing",
+          "minLevel": 25,
+          "condition": {
+            "kind": "night"
+          }
+        },
+        {
+          "speciesId": "cr-089-rotwhisk",
+          "minLevel": 1,
+          "condition": {
+            "kind": "faints",
+            "minimum": 15
+          }
+        }
+      ]
     },
     {
       "speciesId": "cr-124-gustwing",
-      "name": "Gustwing",
+      "name": "Lunavorn",
       "types": [
+        "Shadow",
         "Flying"
       ],
-      "role": "balanced",
+      "role": "attacker",
       "baseStats": {
-        "hp": 80,
-        "attack": 86,
-        "defense": 71,
-        "specialAttack": 66,
-        "specialDefense": 72,
-        "speed": 82
+        "hp": 84,
+        "attack": 91,
+        "defense": 86,
+        "specialAttack": 74,
+        "specialDefense": 80,
+        "speed": 85
       },
-      "habitats": [
-        {
-          "areaId": "garden",
-          "areaName": "Garden Town Outskirts",
-          "minLevel": 18,
-          "maxLevel": 20,
-          "rarity": "uncommon"
-        },
-        {
-          "areaId": "coastRoute",
-          "areaName": "Route 5 · Coastal Trail",
-          "minLevel": 18,
-          "maxLevel": 23,
-          "rarity": "uncommon"
-        }
-      ],
+      "habitats": [],
       "levelUp": [
         {
           "level": 1,
@@ -10527,16 +11191,24 @@
           "moveId": "opening-flick"
         },
         {
+          "level": 1,
+          "moveId": "shade-scratch"
+        },
+        {
           "level": 8,
           "moveId": "gale-whisper"
         },
         {
-          "level": 13,
-          "moveId": "tailwind-shroud"
+          "level": 8,
+          "moveId": "quiet-resolve"
+        },
+        {
+          "level": 8,
+          "moveId": "updraft-poise"
         },
         {
           "level": 13,
-          "moveId": "updraft-poise"
+          "moveId": "airlock-gust"
         },
         {
           "level": 13,
@@ -10544,35 +11216,73 @@
         },
         {
           "level": 13,
-          "moveId": "airlock-gust"
+          "moveId": "tailwind-shroud"
+        },
+        {
+          "level": 14,
+          "moveId": "umbral-talon"
+        },
+        {
+          "level": 14,
+          "moveId": "wingline-cut"
+        },
+        {
+          "level": 20,
+          "moveId": "dread-whisper"
         },
         {
           "level": 22,
           "moveId": "skyhook"
         },
         {
+          "level": 26,
+          "moveId": "eclipse-slice"
+        },
+        {
           "level": 27,
           "moveId": "cloudpiercer"
+        },
+        {
+          "level": 34,
+          "moveId": "nocturne-rend"
+        },
+        {
+          "level": 34,
+          "moveId": "raptor-dive"
         },
         {
           "level": 36,
           "moveId": "aerial-rhythm"
         },
         {
+          "level": 42,
+          "moveId": "cloakstep"
+        },
+        {
           "level": 45,
           "moveId": "stormtalon"
+        },
+        {
+          "level": 50,
+          "moveId": "horizon-break"
+        },
+        {
+          "level": 50,
+          "moveId": "midnight-bloom"
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/approved-dec7/moon-front.png",
+        "rearSpritePath": "assets/critters/approved-dec7/moon-back.png"
       },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
-      "evolvesFrom": "cr-123-updrift",
+      "notes": "Kyle-approved original creature design, December 7, 2026. Previous draft slot Gustwing retained by stable ID. Provisional name; branch art approved.",
       "legacySpeciesId": "cr-106-gustwing",
       "genderRatio": {
         "malePercent": 50
-      }
+      },
+      "legacyDisplayName": "Gustwing",
+      "evolvesFrom": "cr-123-updrift"
     },
     {
       "speciesId": "cr-125-zephip",
@@ -11554,28 +12264,20 @@
     },
     {
       "speciesId": "cr-135-shroudbun",
-      "name": "Shroudbun",
+      "name": "Triviper",
       "types": [
         "Ghost"
       ],
-      "role": "swift",
+      "role": "balanced",
       "baseStats": {
-        "hp": 56,
-        "attack": 53,
-        "defense": 49,
-        "specialAttack": 74,
-        "specialDefense": 51,
-        "speed": 78
+        "hp": 64,
+        "attack": 60,
+        "defense": 58,
+        "specialAttack": 88,
+        "specialDefense": 70,
+        "speed": 40
       },
-      "habitats": [
-        {
-          "areaId": "route3",
-          "areaName": "Route 3 — Mountain Foothills",
-          "minLevel": 10,
-          "maxLevel": 17,
-          "rarity": "common"
-        }
-      ],
+      "habitats": [],
       "levelUp": [
         {
           "level": 1,
@@ -11586,7 +12288,7 @@
           "moveId": "specter-tap"
         },
         {
-          "level": 13,
+          "level": 8,
           "moveId": "spirit-focus"
         },
         {
@@ -11598,20 +12300,32 @@
           "moveId": "wisp-murmur"
         },
         {
-          "level": 20,
+          "level": 14,
           "moveId": "phantom-clasp"
+        },
+        {
+          "level": 20,
+          "moveId": "haunt-mark"
+        },
+        {
+          "level": 26,
+          "moveId": "veil-ripper"
         },
         {
           "level": 27,
           "moveId": "ectoshard"
         },
         {
-          "level": 36,
-          "moveId": "haunt-mark"
+          "level": 34,
+          "moveId": "soulhook"
         },
         {
           "level": 38,
           "moveId": "grim-reprise"
+        },
+        {
+          "level": 42,
+          "moveId": "afterimage-waltz"
         },
         {
           "level": 44,
@@ -11619,30 +12333,37 @@
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/approved-dec7/hydra-2-front.png",
+        "rearSpritePath": "assets/critters/approved-dec7/hydra-2-back.png"
       },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
+      "notes": "Kyle-approved original creature design, December 7, 2026. Previous draft slot Shroudbun retained by stable ID.",
       "legacySpeciesId": "cr-145-shroudbun",
       "genderRatio": {
         "malePercent": 50
+      },
+      "legacyDisplayName": "Shroudbun",
+      "evolvesFrom": "cr-087-hollowkin",
+      "evolvesTo": {
+        "speciesId": "cr-081-cloakmoth",
+        "minLevel": 32
       }
     },
     {
       "speciesId": "cr-136-brawlbit",
-      "name": "Brawlbit",
+      "name": "Makoji",
       "types": [
-        "Fighting",
-        "Water"
+        "Water",
+        "Shadow"
       ],
-      "role": "attacker",
+      "role": "swift",
       "baseStats": {
-        "hp": 48,
-        "attack": 70,
-        "defense": 34,
-        "specialAttack": 23,
-        "specialDefense": 33,
-        "speed": 46
+        "hp": 43,
+        "attack": 64,
+        "defense": 39,
+        "specialAttack": 38,
+        "specialDefense": 43,
+        "speed": 65
       },
       "habitats": [
         {
@@ -11660,7 +12381,23 @@
         },
         {
           "level": 1,
+          "moveId": "ripple-jab"
+        },
+        {
+          "level": 1,
+          "moveId": "shade-scratch"
+        },
+        {
+          "level": 1,
           "moveId": "training-jab"
+        },
+        {
+          "level": 8,
+          "moveId": "quiet-resolve"
+        },
+        {
+          "level": 8,
+          "moveId": "tidal-calm"
         },
         {
           "level": 9,
@@ -11671,28 +12408,56 @@
           "moveId": "force-palm"
         },
         {
-          "level": 12,
-          "moveId": "ripple-jab"
-        },
-        {
           "level": 13,
           "moveId": "feint-stare"
         },
         {
-          "level": 20,
+          "level": 14,
           "moveId": "current-lash"
         },
         {
-          "level": 27,
+          "level": 14,
+          "moveId": "umbral-talon"
+        },
+        {
+          "level": 20,
+          "moveId": "dread-whisper"
+        },
+        {
+          "level": 20,
           "moveId": "drench-mark"
+        },
+        {
+          "level": 26,
+          "moveId": "eclipse-slice"
+        },
+        {
+          "level": 26,
+          "moveId": "undertow-grip"
         },
         {
           "level": 30,
           "moveId": "comet-uppercut"
         },
         {
+          "level": 34,
+          "moveId": "breaker-fang"
+        },
+        {
+          "level": 34,
+          "moveId": "nocturne-rend"
+        },
+        {
           "level": 36,
           "moveId": "iron-guard"
+        },
+        {
+          "level": 42,
+          "moveId": "cloakstep"
+        },
+        {
+          "level": 42,
+          "moveId": "riverstep"
         },
         {
           "level": 45,
@@ -11701,46 +12466,48 @@
         {
           "level": 48,
           "moveId": "moonwell-deluge"
+        },
+        {
+          "level": 50,
+          "moveId": "midnight-bloom"
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/approved-dec7/shark-1-front.png",
+        "rearSpritePath": "assets/critters/approved-dec7/shark-1-back.png"
       },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
-      "evolvesTo": {
-        "speciesId": "cr-137-strikeling",
-        "minLevel": 12
-      },
+      "notes": "Kyle-approved original creature design, December 7, 2026. Previous draft slot Brawlbit retained by stable ID.",
       "legacySpeciesId": "cr-182-brawlbit",
       "genderRatio": {
         "malePercent": 50
+      },
+      "legacyDisplayName": "Brawlbit",
+      "hoshinoHabitats": [
+        "Route 58 — water habitat"
+      ],
+      "evolvesTo": {
+        "speciesId": "cr-137-strikeling",
+        "minLevel": 22
       }
     },
     {
       "speciesId": "cr-137-strikeling",
-      "name": "Strikeling",
+      "name": "Duskray",
       "types": [
-        "Fighting",
-        "Fire"
+        "Water",
+        "Shadow"
       ],
-      "role": "defender",
+      "role": "swift",
       "baseStats": {
-        "hp": 93,
-        "attack": 70,
-        "defense": 67,
-        "specialAttack": 41,
-        "specialDefense": 62,
-        "speed": 46
+        "hp": 58,
+        "attack": 89,
+        "defense": 54,
+        "specialAttack": 54,
+        "specialDefense": 61,
+        "speed": 89
       },
       "habitats": [
-        {
-          "areaId": "garden",
-          "areaName": "Garden Town Outskirts",
-          "minLevel": 12,
-          "maxLevel": 19,
-          "rarity": "uncommon"
-        },
         {
           "areaId": "canyonRoute",
           "areaName": "Route 7 · Canyon Pass",
@@ -11759,15 +12526,31 @@
       "levelUp": [
         {
           "level": 1,
+          "moveId": "brace-up"
+        },
+        {
+          "level": 1,
           "moveId": "quickstep"
+        },
+        {
+          "level": 1,
+          "moveId": "ripple-jab"
+        },
+        {
+          "level": 1,
+          "moveId": "shade-scratch"
         },
         {
           "level": 1,
           "moveId": "training-jab"
         },
         {
-          "level": 1,
-          "moveId": "brace-up"
+          "level": 8,
+          "moveId": "quiet-resolve"
+        },
+        {
+          "level": 8,
+          "moveId": "tidal-calm"
         },
         {
           "level": 9,
@@ -11786,8 +12569,20 @@
           "moveId": "pressure-lock"
         },
         {
-          "level": 22,
-          "moveId": "spiral-elbow"
+          "level": 14,
+          "moveId": "current-lash"
+        },
+        {
+          "level": 14,
+          "moveId": "umbral-talon"
+        },
+        {
+          "level": 20,
+          "moveId": "dread-whisper"
+        },
+        {
+          "level": 20,
+          "moveId": "drench-mark"
         },
         {
           "level": 22,
@@ -11798,8 +12593,28 @@
           "moveId": "magma-whorl"
         },
         {
+          "level": 22,
+          "moveId": "spiral-elbow"
+        },
+        {
+          "level": 26,
+          "moveId": "eclipse-slice"
+        },
+        {
+          "level": 26,
+          "moveId": "undertow-grip"
+        },
+        {
           "level": 27,
           "moveId": "coalguard"
+        },
+        {
+          "level": 34,
+          "moveId": "breaker-fang"
+        },
+        {
+          "level": 34,
+          "moveId": "nocturne-rend"
         },
         {
           "level": 36,
@@ -11807,68 +12622,75 @@
         },
         {
           "level": 42,
+          "moveId": "cloakstep"
+        },
+        {
+          "level": 42,
           "moveId": "pyre-talon"
+        },
+        {
+          "level": 42,
+          "moveId": "riverstep"
         },
         {
           "level": 45,
           "moveId": "victory-burst"
+        },
+        {
+          "level": 50,
+          "moveId": "midnight-bloom"
+        },
+        {
+          "level": 50,
+          "moveId": "moonwell-deluge"
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/approved-dec7/shark-2-front.png",
+        "rearSpritePath": "assets/critters/approved-dec7/shark-2-back.png"
       },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
-      "evolvesFrom": "cr-136-brawlbit",
-      "evolvesTo": {
-        "speciesId": "cr-138-knucklepup",
-        "minLevel": 28
-      },
+      "notes": "Kyle-approved original creature design, December 7, 2026. Previous draft slot Strikeling retained by stable ID.",
       "legacySpeciesId": "cr-183-strikeling",
       "genderRatio": {
         "malePercent": 50
+      },
+      "legacyDisplayName": "Strikeling",
+      "evolvesFrom": "cr-136-brawlbit",
+      "evolvesTo": {
+        "speciesId": "cr-138-knucklepup",
+        "minLevel": 1,
+        "condition": {
+          "kind": "nightWins",
+          "minimum": 35
+        }
       }
     },
     {
       "speciesId": "cr-138-knucklepup",
-      "name": "Knucklepup",
+      "name": "Abyssark",
       "types": [
-        "Fighting",
-        "Normal"
+        "Water",
+        "Shadow"
       ],
-      "role": "support",
+      "role": "swift",
       "baseStats": {
-        "hp": 118,
-        "attack": 97,
-        "defense": 101,
-        "specialAttack": 47,
-        "specialDefense": 96,
-        "speed": 75
+        "hp": 83,
+        "attack": 123,
+        "defense": 72,
+        "specialAttack": 77,
+        "specialDefense": 78,
+        "speed": 107
       },
-      "habitats": [
-        {
-          "areaId": "cave",
-          "areaName": "Mountain Cave",
-          "minLevel": 28,
-          "maxLevel": 32,
-          "rarity": "rare"
-        },
-        {
-          "areaId": "victoryRoad",
-          "areaName": "Ascension Pass",
-          "minLevel": 46,
-          "maxLevel": 52,
-          "rarity": "rare"
-        }
-      ],
+      "habitats": [],
       "levelUp": [
         {
           "level": 1,
-          "moveId": "measured-blow"
+          "moveId": "brace-up"
         },
         {
           "level": 1,
-          "moveId": "training-jab"
+          "moveId": "measured-blow"
         },
         {
           "level": 1,
@@ -11876,11 +12698,27 @@
         },
         {
           "level": 1,
-          "moveId": "brace-up"
+          "moveId": "ripple-jab"
+        },
+        {
+          "level": 1,
+          "moveId": "shade-scratch"
+        },
+        {
+          "level": 1,
+          "moveId": "training-jab"
         },
         {
           "level": 4,
           "moveId": "quick-nudge"
+        },
+        {
+          "level": 8,
+          "moveId": "quiet-resolve"
+        },
+        {
+          "level": 8,
+          "moveId": "tidal-calm"
         },
         {
           "level": 9,
@@ -11899,20 +12737,60 @@
           "moveId": "pressure-lock"
         },
         {
-          "level": 22,
-          "moveId": "spiral-elbow"
+          "level": 14,
+          "moveId": "current-lash"
+        },
+        {
+          "level": 14,
+          "moveId": "umbral-talon"
+        },
+        {
+          "level": 20,
+          "moveId": "dread-whisper"
+        },
+        {
+          "level": 20,
+          "moveId": "drench-mark"
         },
         {
           "level": 22,
           "moveId": "kinetic-wave"
         },
         {
+          "level": 22,
+          "moveId": "spiral-elbow"
+        },
+        {
+          "level": 26,
+          "moveId": "eclipse-slice"
+        },
+        {
+          "level": 26,
+          "moveId": "undertow-grip"
+        },
+        {
           "level": 27,
           "moveId": "wide-swipe"
         },
         {
+          "level": 34,
+          "moveId": "breaker-fang"
+        },
+        {
+          "level": 34,
+          "moveId": "nocturne-rend"
+        },
+        {
           "level": 36,
           "moveId": "second-wind"
+        },
+        {
+          "level": 42,
+          "moveId": "cloakstep"
+        },
+        {
+          "level": 42,
+          "moveId": "riverstep"
         },
         {
           "level": 44,
@@ -11923,35 +12801,45 @@
           "moveId": "final-roundhouse"
         },
         {
+          "level": 50,
+          "moveId": "midnight-bloom"
+        },
+        {
+          "level": 50,
+          "moveId": "moonwell-deluge"
+        },
+        {
           "level": 52,
           "moveId": "final-flourish"
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/approved-dec7/shark-3-front.png",
+        "rearSpritePath": "assets/critters/approved-dec7/shark-3-back.png"
       },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves. v36: Normal typing and matching moves (editable).",
-      "evolvesFrom": "cr-137-strikeling",
+      "notes": "Kyle-approved original creature design, December 7, 2026. Previous draft slot Knucklepup retained by stable ID.",
       "legacySpeciesId": "cr-184-knucklepup",
       "genderRatio": {
         "malePercent": 50
-      }
+      },
+      "legacyDisplayName": "Knucklepup",
+      "evolvesFrom": "cr-137-strikeling"
     },
     {
       "speciesId": "cr-139-sparlet",
-      "name": "Sparlet",
+      "name": "Rumblit",
       "types": [
-        "Fighting"
+        "Ground"
       ],
-      "role": "swift",
+      "role": "defender",
       "baseStats": {
-        "hp": 46,
-        "attack": 45,
-        "defense": 34,
-        "specialAttack": 42,
-        "specialDefense": 28,
-        "speed": 57
+        "hp": 55,
+        "attack": 60,
+        "defense": 61,
+        "specialAttack": 25,
+        "specialDefense": 45,
+        "speed": 33
       },
       "habitats": [
         {
@@ -11972,6 +12860,10 @@
       "levelUp": [
         {
           "level": 1,
+          "moveId": "dust-kick"
+        },
+        {
+          "level": 1,
           "moveId": "opening-flick"
         },
         {
@@ -11979,8 +12871,16 @@
           "moveId": "training-jab"
         },
         {
+          "level": 8,
+          "moveId": "sand-veil"
+        },
+        {
           "level": 13,
           "moveId": "challenge-ring"
+        },
+        {
+          "level": 14,
+          "moveId": "clay-shot"
         },
         {
           "level": 19,
@@ -11991,8 +12891,20 @@
           "moveId": "breaker-kick"
         },
         {
+          "level": 20,
+          "moveId": "mud-snare"
+        },
+        {
+          "level": 26,
+          "moveId": "dune-spear"
+        },
+        {
           "level": 27,
           "moveId": "force-palm"
+        },
+        {
+          "level": 34,
+          "moveId": "rift-strike"
         },
         {
           "level": 36,
@@ -12007,40 +12919,51 @@
           "moveId": "second-wind"
         },
         {
+          "level": 42,
+          "moveId": "terra-ward"
+        },
+        {
           "level": 44,
           "moveId": "victory-burst"
+        },
+        {
+          "level": 50,
+          "moveId": "seismic-burst"
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/approved-dec7/rhino-1-front.png",
+        "rearSpritePath": "assets/critters/approved-dec7/rhino-1-back.png"
       },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
-      "evolvesTo": {
-        "speciesId": "cr-140-dashkick",
-        "minLevel": 18,
-        "stone": "Fighting Stone"
-      },
+      "notes": "Kyle-approved original creature design, December 7, 2026. Previous draft slot Sparlet retained by stable ID.",
       "legacySpeciesId": "cr-185-sparlet",
       "genderRatio": {
         "malePercent": 50
+      },
+      "legacyDisplayName": "Sparlet",
+      "hoshinoHabitats": [
+        "Route 11 — wild habitat"
+      ],
+      "evolvesTo": {
+        "speciesId": "cr-140-dashkick",
+        "minLevel": 14
       }
     },
     {
       "speciesId": "cr-140-dashkick",
-      "name": "Dashkick",
+      "name": "Terrarhorn",
       "types": [
-        "Fighting",
         "Ground"
       ],
-      "role": "balanced",
+      "role": "defender",
       "baseStats": {
-        "hp": 96,
-        "attack": 106,
-        "defense": 75,
-        "specialAttack": 44,
-        "specialDefense": 58,
-        "speed": 73
+        "hp": 77,
+        "attack": 85,
+        "defense": 86,
+        "specialAttack": 36,
+        "specialDefense": 59,
+        "speed": 38
       },
       "habitats": [
         {
@@ -12079,15 +13002,19 @@
         },
         {
           "level": 1,
-          "moveId": "training-jab"
+          "moveId": "dust-kick"
         },
         {
           "level": 1,
           "moveId": "opening-flick"
         },
         {
-          "level": 4,
-          "moveId": "dust-kick"
+          "level": 1,
+          "moveId": "training-jab"
+        },
+        {
+          "level": 8,
+          "moveId": "sand-veil"
         },
         {
           "level": 8,
@@ -12095,19 +13022,27 @@
         },
         {
           "level": 13,
-          "moveId": "sand-veil"
+          "moveId": "challenge-ring"
         },
         {
-          "level": 13,
-          "moveId": "challenge-ring"
+          "level": 14,
+          "moveId": "clay-shot"
+        },
+        {
+          "level": 20,
+          "moveId": "mud-snare"
         },
         {
           "level": 22,
           "moveId": "spiral-elbow"
         },
         {
-          "level": 27,
+          "level": 26,
           "moveId": "dune-spear"
+        },
+        {
+          "level": 34,
+          "moveId": "rift-strike"
         },
         {
           "level": 36,
@@ -12118,19 +13053,33 @@
           "moveId": "silt-wave"
         },
         {
+          "level": 42,
+          "moveId": "terra-ward"
+        },
+        {
           "level": 45,
           "moveId": "final-roundhouse"
+        },
+        {
+          "level": 50,
+          "moveId": "seismic-burst"
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/approved-dec7/rhino-2-front.png",
+        "rearSpritePath": "assets/critters/approved-dec7/rhino-2-back.png"
       },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves. v36: Ground typing and matching moves (editable).",
-      "evolvesFrom": "cr-139-sparlet",
+      "notes": "Kyle-approved original creature design, December 7, 2026. Previous draft slot Dashkick retained by stable ID.",
       "legacySpeciesId": "cr-186-dashkick",
       "genderRatio": {
         "malePercent": 50
+      },
+      "legacyDisplayName": "Dashkick",
+      "evolvesFrom": "cr-139-sparlet",
+      "evolvesTo": {
+        "speciesId": "cr-107-sparkmoth",
+        "minLevel": 26
       }
     },
     {
@@ -13649,29 +14598,26 @@
     },
     {
       "speciesId": "cr-158-dewfin",
-      "name": "Dewfin",
+      "name": "Quackdraw",
       "types": [
-        "Water"
+        "Water",
+        "Ground"
       ],
-      "role": "defender",
+      "role": "balanced",
       "baseStats": {
-        "hp": 84,
-        "attack": 39,
-        "defense": 67,
-        "specialAttack": 55,
-        "specialDefense": 71,
-        "speed": 41
+        "hp": 82,
+        "attack": 80,
+        "defense": 76,
+        "specialAttack": 83,
+        "specialDefense": 76,
+        "speed": 77
       },
-      "habitats": [
-        {
-          "areaId": "garden",
-          "areaName": "Garden Town Outskirts",
-          "minLevel": 12,
-          "maxLevel": 19,
-          "rarity": "common"
-        }
-      ],
+      "habitats": [],
       "levelUp": [
+        {
+          "level": 1,
+          "moveId": "dust-kick"
+        },
         {
           "level": 1,
           "moveId": "opening-flick"
@@ -13681,20 +14627,32 @@
           "moveId": "ripple-jab"
         },
         {
-          "level": 13,
-          "moveId": "drench-mark"
+          "level": 8,
+          "moveId": "sand-veil"
+        },
+        {
+          "level": 8,
+          "moveId": "tidal-calm"
         },
         {
           "level": 13,
           "moveId": "current-lash"
         },
         {
+          "level": 13,
+          "moveId": "drench-mark"
+        },
+        {
+          "level": 14,
+          "moveId": "clay-shot"
+        },
+        {
           "level": 18,
           "moveId": "clean-slate"
         },
         {
-          "level": 22,
-          "moveId": "undertow-grip"
+          "level": 20,
+          "moveId": "mud-snare"
         },
         {
           "level": 22,
@@ -13705,6 +14663,22 @@
           "moveId": "reef-shell"
         },
         {
+          "level": 22,
+          "moveId": "undertow-grip"
+        },
+        {
+          "level": 26,
+          "moveId": "dune-spear"
+        },
+        {
+          "level": 34,
+          "moveId": "breaker-fang"
+        },
+        {
+          "level": 34,
+          "moveId": "rift-strike"
+        },
+        {
           "level": 36,
           "moveId": "floodplain"
         },
@@ -13713,19 +14687,34 @@
           "moveId": "abyss-break"
         },
         {
+          "level": 42,
+          "moveId": "riverstep"
+        },
+        {
+          "level": 42,
+          "moveId": "terra-ward"
+        },
+        {
           "level": 44,
           "moveId": "moonwell-deluge"
+        },
+        {
+          "level": 50,
+          "moveId": "seismic-burst"
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/approved-dec7/duck-2-front.png",
+        "rearSpritePath": "assets/critters/approved-dec7/duck-2-back.png"
       },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
+      "notes": "Kyle-approved original creature design, December 7, 2026. Previous draft slot Dewfin retained by stable ID.",
       "legacySpeciesId": "cr-033-dewfin",
       "genderRatio": {
         "malePercent": 50
-      }
+      },
+      "legacyDisplayName": "Dewfin",
+      "evolvesFrom": "cr-115-plasmip"
     },
     {
       "speciesId": "cr-159-brookettle",
@@ -13897,39 +14886,25 @@
     },
     {
       "speciesId": "cr-161-torchmink",
-      "name": "Torchmink",
+      "name": "Thermospine",
       "types": [
         "Fire",
         "Water"
       ],
-      "role": "support",
+      "role": "attacker",
       "baseStats": {
-        "hp": 69,
-        "attack": 46,
-        "defense": 56,
-        "specialAttack": 55,
-        "specialDefense": 69,
-        "speed": 60
+        "hp": 91,
+        "attack": 105,
+        "defense": 79,
+        "specialAttack": 120,
+        "specialDefense": 64,
+        "speed": 68
       },
       "habitats": [
         {
-          "areaId": "garden",
-          "areaName": "Garden Town Outskirts",
-          "minLevel": 12,
-          "maxLevel": 19,
-          "rarity": "common"
-        },
-        {
-          "areaId": "marshRoute",
-          "areaName": "Route 6 · Wetlands",
-          "minLevel": 20,
-          "maxLevel": 27,
-          "rarity": "common"
-        },
-        {
           "areaId": "volcanicRoute",
           "areaName": "Route 8 · Volcanic Trail",
-          "minLevel": 28,
+          "minLevel": 30,
           "maxLevel": 35,
           "rarity": "common"
         }
@@ -13937,27 +14912,55 @@
       "levelUp": [
         {
           "level": 1,
+          "moveId": "cinder-tap"
+        },
+        {
+          "level": 1,
           "moveId": "measured-blow"
         },
         {
           "level": 1,
-          "moveId": "cinder-tap"
+          "moveId": "ripple-jab"
         },
         {
-          "level": 12,
-          "moveId": "ripple-jab"
+          "level": 8,
+          "moveId": "kindle-heart"
+        },
+        {
+          "level": 8,
+          "moveId": "tidal-calm"
         },
         {
           "level": 13,
           "moveId": "ash-veil"
         },
         {
-          "level": 27,
+          "level": 14,
+          "moveId": "current-lash"
+        },
+        {
+          "level": 14,
+          "moveId": "furnace-claw"
+        },
+        {
+          "level": 20,
           "moveId": "drench-mark"
         },
         {
+          "level": 20,
+          "moveId": "singe-mark"
+        },
+        {
+          "level": 26,
+          "moveId": "scorch-lunge"
+        },
+        {
+          "level": 26,
+          "moveId": "undertow-grip"
+        },
+        {
           "level": 30,
-          "moveId": "pyre-talon"
+          "moveId": "breaker-fang"
         },
         {
           "level": 30,
@@ -13965,7 +14968,7 @@
         },
         {
           "level": 30,
-          "moveId": "breaker-fang"
+          "moveId": "pyre-talon"
         },
         {
           "level": 36,
@@ -13976,19 +14979,38 @@
           "moveId": "rainneedle"
         },
         {
+          "level": 42,
+          "moveId": "riverstep"
+        },
+        {
+          "level": 42,
+          "moveId": "wildfire-rhythm"
+        },
+        {
           "level": 45,
           "moveId": "volcanic-rend"
+        },
+        {
+          "level": 50,
+          "moveId": "moonwell-deluge"
+        },
+        {
+          "level": 50,
+          "moveId": "sunforge-surge"
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/approved-dec7/spino-3-front.png",
+        "rearSpritePath": "assets/critters/approved-dec7/spino-3-back.png"
       },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
+      "notes": "Kyle-approved original creature design, December 7, 2026. Previous draft slot Torchmink retained by stable ID. Name/level provisional pending final naming review.",
       "legacySpeciesId": "cr-044-torchmink",
       "genderRatio": {
         "malePercent": 50
-      }
+      },
+      "legacyDisplayName": "Torchmink",
+      "evolvesFrom": "cr-103-charhoof"
     },
     {
       "speciesId": "cr-162-pyrelark",
@@ -14170,25 +15192,25 @@
     },
     {
       "speciesId": "cr-164-circuitip",
-      "name": "Circuitip",
+      "name": "Scutalon",
       "types": [
-        "Steel",
-        "Electric"
+        "Water",
+        "Steel"
       ],
       "role": "defender",
       "baseStats": {
-        "hp": 81,
-        "attack": 55,
-        "defense": 74,
-        "specialAttack": 38,
-        "specialDefense": 67,
-        "speed": 38
+        "hp": 78,
+        "attack": 70,
+        "defense": 93,
+        "specialAttack": 49,
+        "specialDefense": 61,
+        "speed": 32
       },
       "habitats": [
         {
           "areaId": "garden",
           "areaName": "Garden Town Outskirts",
-          "minLevel": 12,
+          "minLevel": 16,
           "maxLevel": 19,
           "rarity": "common"
         },
@@ -14207,35 +15229,75 @@
         },
         {
           "level": 1,
+          "moveId": "ripple-jab"
+        },
+        {
+          "level": 1,
           "moveId": "tin-tap"
+        },
+        {
+          "level": 8,
+          "moveId": "steel-iron-guard"
+        },
+        {
+          "level": 8,
+          "moveId": "tidal-calm"
         },
         {
           "level": 12,
           "moveId": "spark-nudge"
         },
         {
-          "level": 13,
-          "moveId": "steel-iron-guard"
+          "level": 14,
+          "moveId": "chrome-beam"
         },
         {
-          "level": 22,
-          "moveId": "plasma-needle"
+          "level": 14,
+          "moveId": "current-lash"
+        },
+        {
+          "level": 20,
+          "moveId": "drench-mark"
+        },
+        {
+          "level": 20,
+          "moveId": "gear-grind"
         },
         {
           "level": 22,
           "moveId": "flint-hammer"
         },
         {
-          "level": 27,
+          "level": 22,
+          "moveId": "plasma-needle"
+        },
+        {
+          "level": 26,
           "moveId": "mirror-shield"
+        },
+        {
+          "level": 26,
+          "moveId": "undertow-grip"
         },
         {
           "level": 30,
           "moveId": "tempered-edge"
         },
         {
+          "level": 34,
+          "moveId": "breaker-fang"
+        },
+        {
+          "level": 34,
+          "moveId": "forge-heart"
+        },
+        {
           "level": 36,
           "moveId": "static-blur"
+        },
+        {
+          "level": 42,
+          "moveId": "riverstep"
         },
         {
           "level": 45,
@@ -14244,16 +15306,27 @@
         {
           "level": 48,
           "moveId": "foundry-crash"
+        },
+        {
+          "level": 50,
+          "moveId": "moonwell-deluge"
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/approved-dec7/croc-2-front.png",
+        "rearSpritePath": "assets/critters/approved-dec7/croc-2-back.png"
       },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves. v36: Steel typing and matching moves (editable).",
+      "notes": "Kyle-approved original creature design, December 7, 2026. Previous draft slot Circuitip retained by stable ID.",
       "legacySpeciesId": "cr-078-circuitip",
       "genderRatio": {
         "malePercent": 50
+      },
+      "legacyDisplayName": "Circuitip",
+      "evolvesFrom": "cr-187-coilfin",
+      "evolvesTo": {
+        "speciesId": "cr-188-arcquill",
+        "minLevel": 30
       }
     },
     {
@@ -14468,28 +15541,21 @@
     },
     {
       "speciesId": "cr-167-clairling",
-      "name": "Clairling",
+      "name": "Voltrasaul",
       "types": [
-        "Psychic",
-        "Steel"
+        "Electric",
+        "Psychic"
       ],
-      "role": "defender",
+      "role": "balanced",
       "baseStats": {
-        "hp": 73,
-        "attack": 43,
-        "defense": 76,
-        "specialAttack": 45,
-        "specialDefense": 77,
-        "speed": 37
+        "hp": 83,
+        "attack": 67,
+        "defense": 73,
+        "specialAttack": 124,
+        "specialDefense": 103,
+        "speed": 74
       },
       "habitats": [
-        {
-          "areaId": "garden",
-          "areaName": "Garden Town Outskirts",
-          "minLevel": 12,
-          "maxLevel": 19,
-          "rarity": "common"
-        },
         {
           "areaId": "ashPass",
           "areaName": "Route 9 · Ashen Pass",
@@ -14515,16 +15581,52 @@
           "moveId": "mind-tap"
         },
         {
+          "level": 1,
+          "moveId": "spark-nudge"
+        },
+        {
           "level": 4,
           "moveId": "tin-tap"
+        },
+        {
+          "level": 8,
+          "moveId": "calm-center"
+        },
+        {
+          "level": 8,
+          "moveId": "coil-charge"
         },
         {
           "level": 13,
           "moveId": "steel-iron-guard"
         },
         {
+          "level": 14,
+          "moveId": "arc-talon"
+        },
+        {
+          "level": 14,
+          "moveId": "psyche-push"
+        },
+        {
+          "level": 20,
+          "moveId": "confound"
+        },
+        {
+          "level": 20,
+          "moveId": "nerve-jolt"
+        },
+        {
           "level": 22,
           "moveId": "astral-line"
+        },
+        {
+          "level": 26,
+          "moveId": "ion-rush"
+        },
+        {
+          "level": 26,
+          "moveId": "willbreaker"
         },
         {
           "level": 27,
@@ -14533,6 +15635,14 @@
         {
           "level": 30,
           "moveId": "silver-torrent"
+        },
+        {
+          "level": 34,
+          "moveId": "mindscythe"
+        },
+        {
+          "level": 34,
+          "moveId": "thunderhook"
         },
         {
           "level": 36,
@@ -14544,22 +15654,33 @@
         },
         {
           "level": 42,
-          "moveId": "mindscythe"
+          "moveId": "steel-hammer"
         },
         {
           "level": 42,
-          "moveId": "steel-hammer"
+          "moveId": "surge-cycle"
+        },
+        {
+          "level": 50,
+          "moveId": "infinite-focus"
+        },
+        {
+          "level": 50,
+          "moveId": "tempest-conduit"
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/approved-dec7/parasaur-3-front.png",
+        "rearSpritePath": "assets/critters/approved-dec7/parasaur-3-back.png"
       },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves. v36: Steel typing and matching moves (editable).",
+      "notes": "Kyle-approved original creature design, December 7, 2026. Previous draft slot Clairling retained by stable ID. Name/level provisional pending final naming review.",
       "legacySpeciesId": "cr-178-clairling",
       "genderRatio": {
         "malePercent": 50
-      }
+      },
+      "legacyDisplayName": "Clairling",
+      "evolvesFrom": "cr-172-flashbun"
     },
     {
       "speciesId": "cr-168-astralkip",
@@ -14838,19 +15959,19 @@
     },
     {
       "speciesId": "cr-171-staticat",
-      "name": "Staticat",
+      "name": "Humlux",
       "types": [
         "Electric",
-        "Normal"
+        "Psychic"
       ],
-      "role": "support",
+      "role": "balanced",
       "baseStats": {
-        "hp": 56,
-        "attack": 38,
-        "defense": 48,
-        "specialAttack": 34,
-        "specialDefense": 51,
-        "speed": 52
+        "hp": 47,
+        "attack": 36,
+        "defense": 44,
+        "specialAttack": 65,
+        "specialDefense": 56,
+        "speed": 43
       },
       "habitats": [
         {
@@ -14868,6 +15989,10 @@
         },
         {
           "level": 1,
+          "moveId": "mind-tap"
+        },
+        {
+          "level": 1,
           "moveId": "spark-nudge"
         },
         {
@@ -14875,8 +16000,40 @@
           "moveId": "quick-nudge"
         },
         {
+          "level": 8,
+          "moveId": "calm-center"
+        },
+        {
+          "level": 8,
+          "moveId": "coil-charge"
+        },
+        {
           "level": 13,
           "moveId": "calm-posture"
+        },
+        {
+          "level": 14,
+          "moveId": "arc-talon"
+        },
+        {
+          "level": 14,
+          "moveId": "psyche-push"
+        },
+        {
+          "level": 20,
+          "moveId": "confound"
+        },
+        {
+          "level": 20,
+          "moveId": "nerve-jolt"
+        },
+        {
+          "level": 26,
+          "moveId": "ion-rush"
+        },
+        {
+          "level": 26,
+          "moveId": "willbreaker"
         },
         {
           "level": 27,
@@ -14884,19 +16041,43 @@
         },
         {
           "level": 30,
-          "moveId": "skywire-flash"
+          "moveId": "comet-uppercut"
         },
         {
           "level": 30,
-          "moveId": "comet-uppercut"
+          "moveId": "skywire-flash"
+        },
+        {
+          "level": 34,
+          "moveId": "mindscythe"
+        },
+        {
+          "level": 34,
+          "moveId": "thunderhook"
         },
         {
           "level": 36,
           "moveId": "grounding-field"
         },
         {
+          "level": 42,
+          "moveId": "clairvoyant-beat"
+        },
+        {
+          "level": 42,
+          "moveId": "surge-cycle"
+        },
+        {
           "level": 45,
           "moveId": "overcurrent"
+        },
+        {
+          "level": 50,
+          "moveId": "infinite-focus"
+        },
+        {
+          "level": 50,
+          "moveId": "tempest-conduit"
         },
         {
           "level": 52,
@@ -14904,35 +16085,39 @@
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/approved-dec7/parasaur-1-front.png",
+        "rearSpritePath": "assets/critters/approved-dec7/parasaur-1-back.png"
       },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves. v36: Normal typing and matching moves (editable).",
-      "evolvesTo": {
-        "speciesId": "cr-172-flashbun",
-        "minLevel": 23,
-        "stone": "Normal Stone"
-      },
+      "notes": "Kyle-approved original creature design, December 7, 2026. Previous draft slot Staticat retained by stable ID. Name/level provisional pending final naming review.",
       "legacySpeciesId": "cr-074-staticat",
       "genderRatio": {
         "malePercent": 50
+      },
+      "legacyDisplayName": "Staticat",
+      "hoshinoHabitats": [
+        "Route 6 — wild habitat"
+      ],
+      "evolvesTo": {
+        "speciesId": "cr-172-flashbun",
+        "minLevel": 18
       }
     },
     {
       "speciesId": "cr-172-flashbun",
-      "name": "Flashbun",
+      "name": "Resson",
       "types": [
-        "Normal",
-        "Electric"
+        "Electric",
+        "Psychic"
       ],
-      "role": "swift",
+      "role": "balanced",
       "baseStats": {
-        "hp": 83,
-        "attack": 86,
-        "defense": 56,
-        "specialAttack": 79,
-        "specialDefense": 53,
-        "speed": 102
+        "hp": 63,
+        "attack": 51,
+        "defense": 58,
+        "specialAttack": 92,
+        "specialDefense": 78,
+        "speed": 57
       },
       "habitats": [
         {
@@ -14946,7 +16131,11 @@
       "levelUp": [
         {
           "level": 1,
-          "moveId": "quickstep"
+          "moveId": "brace-up"
+        },
+        {
+          "level": 1,
+          "moveId": "mind-tap"
         },
         {
           "level": 1,
@@ -14954,27 +16143,55 @@
         },
         {
           "level": 1,
-          "moveId": "spark-nudge"
+          "moveId": "quickstep"
         },
         {
           "level": 1,
-          "moveId": "brace-up"
+          "moveId": "spark-nudge"
         },
         {
           "level": 4,
           "moveId": "tail-flick"
         },
         {
-          "level": 13,
-          "moveId": "paw-tap"
+          "level": 8,
+          "moveId": "calm-center"
+        },
+        {
+          "level": 8,
+          "moveId": "coil-charge"
         },
         {
           "level": 13,
           "moveId": "calm-posture"
         },
         {
-          "level": 20,
+          "level": 13,
+          "moveId": "paw-tap"
+        },
+        {
+          "level": 14,
           "moveId": "arc-talon"
+        },
+        {
+          "level": 14,
+          "moveId": "psyche-push"
+        },
+        {
+          "level": 20,
+          "moveId": "confound"
+        },
+        {
+          "level": 20,
+          "moveId": "nerve-jolt"
+        },
+        {
+          "level": 26,
+          "moveId": "ion-rush"
+        },
+        {
+          "level": 26,
+          "moveId": "willbreaker"
         },
         {
           "level": 27,
@@ -14985,27 +16202,53 @@
           "moveId": "sound-burst"
         },
         {
+          "level": 34,
+          "moveId": "mindscythe"
+        },
+        {
+          "level": 34,
+          "moveId": "thunderhook"
+        },
+        {
           "level": 36,
           "moveId": "storm-net"
+        },
+        {
+          "level": 42,
+          "moveId": "clairvoyant-beat"
         },
         {
           "level": 42,
           "moveId": "rushing-steps"
         },
         {
+          "level": 42,
+          "moveId": "surge-cycle"
+        },
+        {
           "level": 44,
           "moveId": "tempest-conduit"
+        },
+        {
+          "level": 50,
+          "moveId": "infinite-focus"
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/approved-dec7/parasaur-2-front.png",
+        "rearSpritePath": "assets/critters/approved-dec7/parasaur-2-back.png"
       },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves. v36: Normal typing and matching moves (editable).",
-      "evolvesFrom": "cr-171-staticat",
+      "notes": "Kyle-approved original creature design, December 7, 2026. Previous draft slot Flashbun retained by stable ID. Name/level provisional pending final naming review.",
       "legacySpeciesId": "cr-075-flashbun",
       "genderRatio": {
         "malePercent": 50
+      },
+      "legacyDisplayName": "Flashbun",
+      "evolvesFrom": "cr-171-staticat",
+      "evolvesTo": {
+        "speciesId": "cr-167-clairling",
+        "minLevel": 32
       }
     },
     {
@@ -15666,18 +16909,18 @@
     },
     {
       "speciesId": "cr-180-emberling",
-      "name": "Emberling",
+      "name": "Frondlet",
       "types": [
-        "Fire"
+        "Grass"
       ],
       "role": "defender",
       "baseStats": {
-        "hp": 55,
+        "hp": 66,
         "attack": 42,
-        "defense": 45,
-        "specialAttack": 31,
-        "specialDefense": 49,
-        "speed": 31
+        "defense": 60,
+        "specialAttack": 40,
+        "specialDefense": 53,
+        "speed": 25
       },
       "habitats": [
         {
@@ -15705,6 +16948,14 @@
           "moveId": "cinder-tap"
         },
         {
+          "level": 1,
+          "moveId": "leaf-nudge"
+        },
+        {
+          "level": 8,
+          "moveId": "green-vigor"
+        },
+        {
           "level": 13,
           "moveId": "ash-veil"
         },
@@ -15713,12 +16964,28 @@
           "moveId": "kindle-heart"
         },
         {
-          "level": 22,
-          "moveId": "scorch-lunge"
+          "level": 14,
+          "moveId": "briar-swipe"
+        },
+        {
+          "level": 20,
+          "moveId": "spore-tangle"
         },
         {
           "level": 22,
           "moveId": "magma-whorl"
+        },
+        {
+          "level": 22,
+          "moveId": "scorch-lunge"
+        },
+        {
+          "level": 26,
+          "moveId": "thornpath"
+        },
+        {
+          "level": 34,
+          "moveId": "vine-scythe"
         },
         {
           "level": 36,
@@ -15733,40 +17000,51 @@
           "moveId": "wildfire-rhythm"
         },
         {
+          "level": 42,
+          "moveId": "rootbound-tempo"
+        },
+        {
           "level": 44,
           "moveId": "sunforge-surge"
+        },
+        {
+          "level": 50,
+          "moveId": "elderbloom"
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/approved-dec7/sauropod-1-front.png",
+        "rearSpritePath": "assets/critters/approved-dec7/sauropod-1-back.png"
       },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
-      "evolvesTo": {
-        "speciesId": "cr-181-glowpup",
-        "minLevel": 18,
-        "stone": "Fire Stone"
-      },
+      "notes": "Kyle-approved original creature design, December 7, 2026. Previous draft slot Emberling retained by stable ID. Name/level provisional pending final naming review.",
       "legacySpeciesId": "cr-038-emberling",
       "genderRatio": {
         "malePercent": 50
+      },
+      "legacyDisplayName": "Emberling",
+      "hoshinoHabitats": [
+        "Route 7 — wild habitat"
+      ],
+      "evolvesTo": {
+        "speciesId": "cr-181-glowpup",
+        "minLevel": 16
       }
     },
     {
       "speciesId": "cr-181-glowpup",
-      "name": "Glowpup",
+      "name": "Longbloom",
       "types": [
-        "Normal",
-        "Fire"
+        "Grass"
       ],
-      "role": "support",
+      "role": "defender",
       "baseStats": {
-        "hp": 101,
+        "hp": 88,
         "attack": 60,
-        "defense": 71,
-        "specialAttack": 68,
-        "specialDefense": 80,
-        "speed": 73
+        "defense": 83,
+        "specialAttack": 53,
+        "specialDefense": 74,
+        "speed": 32
       },
       "habitats": [
         {
@@ -15787,11 +17065,7 @@
       "levelUp": [
         {
           "level": 1,
-          "moveId": "quickstep"
-        },
-        {
-          "level": 1,
-          "moveId": "quick-nudge"
+          "moveId": "brace-up"
         },
         {
           "level": 1,
@@ -15799,15 +17073,23 @@
         },
         {
           "level": 1,
-          "moveId": "brace-up"
+          "moveId": "leaf-nudge"
+        },
+        {
+          "level": 1,
+          "moveId": "quick-nudge"
+        },
+        {
+          "level": 1,
+          "moveId": "quickstep"
         },
         {
           "level": 4,
           "moveId": "tail-flick"
         },
         {
-          "level": 13,
-          "moveId": "paw-tap"
+          "level": 8,
+          "moveId": "green-vigor"
         },
         {
           "level": 13,
@@ -15818,8 +17100,24 @@
           "moveId": "kindle-heart"
         },
         {
+          "level": 13,
+          "moveId": "paw-tap"
+        },
+        {
+          "level": 14,
+          "moveId": "briar-swipe"
+        },
+        {
+          "level": 20,
+          "moveId": "spore-tangle"
+        },
+        {
           "level": 24,
           "moveId": "wide-swipe"
+        },
+        {
+          "level": 26,
+          "moveId": "thornpath"
         },
         {
           "level": 27,
@@ -15830,12 +17128,24 @@
           "moveId": "flare-torrent"
         },
         {
+          "level": 34,
+          "moveId": "vine-scythe"
+        },
+        {
           "level": 36,
           "moveId": "heat-haze"
         },
         {
+          "level": 42,
+          "moveId": "rootbound-tempo"
+        },
+        {
           "level": 45,
           "moveId": "sunforge-surge"
+        },
+        {
+          "level": 50,
+          "moveId": "elderbloom"
         },
         {
           "level": 52,
@@ -15843,14 +17153,20 @@
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/approved-dec7/sauropod-2-front.png",
+        "rearSpritePath": "assets/critters/approved-dec7/sauropod-2-back.png"
       },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves. v36: Normal typing and matching moves (editable).",
-      "evolvesFrom": "cr-180-emberling",
+      "notes": "Kyle-approved original creature design, December 7, 2026. Previous draft slot Glowpup retained by stable ID. Name/level provisional pending final naming review.",
       "legacySpeciesId": "cr-039-glowpup",
       "genderRatio": {
         "malePercent": 50
+      },
+      "legacyDisplayName": "Glowpup",
+      "evolvesFrom": "cr-180-emberling",
+      "evolvesTo": {
+        "speciesId": "cr-189-powderowl",
+        "minLevel": 28
       }
     },
     {
@@ -16334,19 +17650,19 @@
     },
     {
       "speciesId": "cr-187-coilfin",
-      "name": "Coilfin",
+      "name": "Snappit",
       "types": [
-        "Electric",
+        "Water",
         "Steel"
       ],
-      "role": "attacker",
+      "role": "defender",
       "baseStats": {
-        "hp": 45,
-        "attack": 62,
-        "defense": 34,
-        "specialAttack": 31,
-        "specialDefense": 34,
-        "speed": 48
+        "hp": 56,
+        "attack": 50,
+        "defense": 64,
+        "specialAttack": 39,
+        "specialDefense": 45,
+        "speed": 26
       },
       "habitats": [
         {
@@ -16378,39 +17694,91 @@
         },
         {
           "level": 1,
+          "moveId": "ripple-jab"
+        },
+        {
+          "level": 1,
           "moveId": "spark-nudge"
         },
         {
-          "level": 4,
+          "level": 1,
           "moveId": "tin-tap"
+        },
+        {
+          "level": 8,
+          "moveId": "steel-iron-guard"
+        },
+        {
+          "level": 8,
+          "moveId": "tidal-calm"
         },
         {
           "level": 9,
           "moveId": "voltstream"
         },
         {
-          "level": 13,
-          "moveId": "steel-iron-guard"
+          "level": 14,
+          "moveId": "chrome-beam"
         },
         {
-          "level": 27,
+          "level": 14,
+          "moveId": "current-lash"
+        },
+        {
+          "level": 20,
+          "moveId": "drench-mark"
+        },
+        {
+          "level": 20,
+          "moveId": "gear-grind"
+        },
+        {
+          "level": 26,
           "moveId": "mirror-shield"
         },
         {
-          "level": 30,
-          "moveId": "thunderhook"
+          "level": 26,
+          "moveId": "undertow-grip"
         },
         {
           "level": 30,
           "moveId": "steel-hammer"
         },
         {
+          "level": 30,
+          "moveId": "thunderhook"
+        },
+        {
+          "level": 34,
+          "moveId": "breaker-fang"
+        },
+        {
+          "level": 34,
+          "moveId": "forge-heart"
+        },
+        {
           "level": 36,
           "moveId": "static-blur"
         },
         {
+          "level": 42,
+          "moveId": "riverstep"
+        },
+        {
+          "level": 42,
+          "moveId": "tempered-edge"
+        },
+        {
           "level": 45,
           "moveId": "overcurrent"
+        },
+        {
+          "level": 50,
+          "moveId": "foundry-crash"
+        },
+        {
+          "level": 50,
+          "moveId": "moonwell-deluge"
         },
         {
           "level": 52,
@@ -16418,48 +17786,45 @@
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/approved-dec7/croc-1-front.png",
+        "rearSpritePath": "assets/critters/approved-dec7/croc-1-back.png"
       },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves. v36: Steel typing and matching moves (editable).",
-      "evolvesTo": {
-        "speciesId": "cr-188-arcquill",
-        "minLevel": 18,
-        "stone": "Electric Stone"
-      },
+      "notes": "Kyle-approved original creature design, December 7, 2026. Previous draft slot Coilfin retained by stable ID.",
       "legacySpeciesId": "cr-072-coilfin",
       "genderRatio": {
         "malePercent": 50
+      },
+      "legacyDisplayName": "Coilfin",
+      "hoshinoHabitats": [
+        "Route 8 — water habitat"
+      ],
+      "evolvesTo": {
+        "speciesId": "cr-164-circuitip",
+        "minLevel": 16
       }
     },
     {
       "speciesId": "cr-188-arcquill",
-      "name": "Arcquill",
+      "name": "Crocsteel",
       "types": [
-        "Electric",
+        "Water",
         "Steel"
       ],
       "role": "defender",
       "baseStats": {
-        "hp": 95,
-        "attack": 73,
-        "defense": 99,
-        "specialAttack": 57,
-        "specialDefense": 94,
-        "speed": 59
+        "hp": 100,
+        "attack": 99,
+        "defense": 125,
+        "specialAttack": 63,
+        "specialDefense": 82,
+        "speed": 41
       },
       "habitats": [
         {
-          "areaId": "cave",
-          "areaName": "Mountain Cave",
-          "minLevel": 18,
-          "maxLevel": 24,
-          "rarity": "rare"
-        },
-        {
           "areaId": "canyonRoute",
           "areaName": "Route 7 · Canyon Pass",
-          "minLevel": 26,
+          "minLevel": 30,
           "maxLevel": 31,
           "rarity": "rare"
         },
@@ -16488,7 +17853,15 @@
       "levelUp": [
         {
           "level": 1,
+          "moveId": "measured-blow"
+        },
+        {
+          "level": 1,
           "moveId": "opening-flick"
+        },
+        {
+          "level": 1,
+          "moveId": "ripple-jab"
         },
         {
           "level": 1,
@@ -16496,15 +17869,19 @@
         },
         {
           "level": 1,
-          "moveId": "measured-blow"
+          "moveId": "tin-tap"
         },
         {
           "level": 4,
           "moveId": "rivet-jab"
         },
         {
-          "level": 4,
-          "moveId": "tin-tap"
+          "level": 8,
+          "moveId": "steel-iron-guard"
+        },
+        {
+          "level": 8,
+          "moveId": "tidal-calm"
         },
         {
           "level": 9,
@@ -16515,16 +17892,40 @@
           "moveId": "chrome-beam"
         },
         {
-          "level": 13,
-          "moveId": "steel-iron-guard"
+          "level": 14,
+          "moveId": "current-lash"
+        },
+        {
+          "level": 20,
+          "moveId": "drench-mark"
+        },
+        {
+          "level": 20,
+          "moveId": "gear-grind"
         },
         {
           "level": 22,
           "moveId": "plasma-needle"
         },
         {
+          "level": 26,
+          "moveId": "mirror-shield"
+        },
+        {
+          "level": 26,
+          "moveId": "undertow-grip"
+        },
+        {
           "level": 27,
           "moveId": "alloy-rush"
+        },
+        {
+          "level": 34,
+          "moveId": "breaker-fang"
+        },
+        {
+          "level": 34,
+          "moveId": "forge-heart"
         },
         {
           "level": 36,
@@ -16536,56 +17937,74 @@
         },
         {
           "level": 42,
+          "moveId": "riverstep"
+        },
+        {
+          "level": 42,
           "moveId": "silver-torrent"
+        },
+        {
+          "level": 42,
+          "moveId": "tempered-edge"
         },
         {
           "level": 45,
           "moveId": "tempest-conduit"
+        },
+        {
+          "level": 50,
+          "moveId": "foundry-crash"
+        },
+        {
+          "level": 50,
+          "moveId": "moonwell-deluge"
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/approved-dec7/croc-3-front.png",
+        "rearSpritePath": "assets/critters/approved-dec7/croc-3-back.png"
       },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves. v36: Steel typing and matching moves (editable).",
-      "evolvesFrom": "cr-187-coilfin",
+      "notes": "Kyle-approved original creature design, December 7, 2026. Previous draft slot Arcquill retained by stable ID.",
       "legacySpeciesId": "cr-073-arcquill",
       "genderRatio": {
         "malePercent": 50
-      }
+      },
+      "legacyDisplayName": "Arcquill",
+      "evolvesFrom": "cr-164-circuitip"
     },
     {
       "speciesId": "cr-189-powderowl",
-      "name": "Powderowl",
+      "name": "Verdantitan",
       "types": [
-        "Ice"
+        "Grass"
       ],
-      "role": "attacker",
+      "role": "defender",
       "baseStats": {
-        "hp": 63,
-        "attack": 41,
-        "defense": 44,
-        "specialAttack": 100,
-        "specialDefense": 54,
-        "speed": 57
+        "hp": 116,
+        "attack": 82,
+        "defense": 112,
+        "specialAttack": 72,
+        "specialDefense": 95,
+        "speed": 40
       },
-      "habitats": [
-        {
-          "areaId": "cave",
-          "areaName": "Mountain Cave",
-          "minLevel": 15,
-          "maxLevel": 24,
-          "rarity": "common"
-        }
-      ],
+      "habitats": [],
       "levelUp": [
+        {
+          "level": 1,
+          "moveId": "frost-nip"
+        },
+        {
+          "level": 1,
+          "moveId": "leaf-nudge"
+        },
         {
           "level": 1,
           "moveId": "opening-flick"
         },
         {
-          "level": 1,
-          "moveId": "frost-nip"
+          "level": 8,
+          "moveId": "green-vigor"
         },
         {
           "level": 9,
@@ -16596,6 +18015,22 @@
           "moveId": "cold-focus"
         },
         {
+          "level": 14,
+          "moveId": "briar-swipe"
+        },
+        {
+          "level": 20,
+          "moveId": "spore-tangle"
+        },
+        {
+          "level": 26,
+          "moveId": "thornpath"
+        },
+        {
+          "level": 30,
+          "moveId": "frozen-arc"
+        },
+        {
           "level": 30,
           "moveId": "glacier-lance"
         },
@@ -16604,12 +18039,16 @@
           "moveId": "icicle-rend"
         },
         {
-          "level": 30,
-          "moveId": "frozen-arc"
+          "level": 34,
+          "moveId": "vine-scythe"
         },
         {
           "level": 36,
           "moveId": "chillbind"
+        },
+        {
+          "level": 42,
+          "moveId": "rootbound-tempo"
         },
         {
           "level": 44,
@@ -16618,17 +18057,24 @@
         {
           "level": 45,
           "moveId": "polar-crown"
+        },
+        {
+          "level": 50,
+          "moveId": "elderbloom"
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/approved-dec7/sauropod-3-front.png",
+        "rearSpritePath": "assets/critters/approved-dec7/sauropod-3-back.png"
       },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
+      "notes": "Kyle-approved original creature design, December 7, 2026. Previous draft slot Powderowl retained by stable ID. Name/level provisional pending final naming review.",
       "legacySpeciesId": "cr-097-powderowl",
       "genderRatio": {
         "malePercent": 50
-      }
+      },
+      "legacyDisplayName": "Powderowl",
+      "evolvesFrom": "cr-181-glowpup"
     },
     {
       "speciesId": "cr-190-hailhorn",
@@ -16878,18 +18324,19 @@
     },
     {
       "speciesId": "cr-193-umbrapip",
-      "name": "Umbrapip",
+      "name": "Piercifin",
       "types": [
+        "Water",
         "Shadow"
       ],
-      "role": "balanced",
+      "role": "swift",
       "baseStats": {
-        "hp": 52,
-        "attack": 44,
+        "hp": 45,
+        "attack": 65,
         "defense": 40,
-        "specialAttack": 48,
-        "specialDefense": 36,
-        "speed": 47
+        "specialAttack": 45,
+        "specialDefense": 43,
+        "speed": 69
       },
       "habitats": [
         {
@@ -16907,6 +18354,10 @@
         },
         {
           "level": 1,
+          "moveId": "ripple-jab"
+        },
+        {
+          "level": 1,
           "moveId": "shade-scratch"
         },
         {
@@ -16914,16 +18365,40 @@
           "moveId": "dusk-thread"
         },
         {
-          "level": 13,
+          "level": 8,
           "moveId": "quiet-resolve"
+        },
+        {
+          "level": 8,
+          "moveId": "tidal-calm"
+        },
+        {
+          "level": 14,
+          "moveId": "current-lash"
+        },
+        {
+          "level": 14,
+          "moveId": "umbral-talon"
         },
         {
           "level": 16,
           "moveId": "gloam-dart"
         },
         {
+          "level": 20,
+          "moveId": "dread-whisper"
+        },
+        {
+          "level": 20,
+          "moveId": "drench-mark"
+        },
+        {
           "level": 22,
           "moveId": "eclipse-slice"
+        },
+        {
+          "level": 26,
+          "moveId": "undertow-grip"
         },
         {
           "level": 27,
@@ -16931,56 +18406,65 @@
         },
         {
           "level": 34,
+          "moveId": "breaker-fang"
+        },
+        {
+          "level": 34,
           "moveId": "nocturne-rend"
         },
         {
-          "level": 36,
-          "moveId": "dread-whisper"
+          "level": 42,
+          "moveId": "cloakstep"
+        },
+        {
+          "level": 42,
+          "moveId": "riverstep"
         },
         {
           "level": 45,
           "moveId": "midnight-bloom"
+        },
+        {
+          "level": 50,
+          "moveId": "moonwell-deluge"
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/approved-dec7/fish-1-front.png",
+        "rearSpritePath": "assets/critters/approved-dec7/fish-1-back.png"
       },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
-      "evolvesTo": {
-        "speciesId": "cr-194-noctibun",
-        "minLevel": 18,
-        "stone": "Shadow Stone"
-      },
+      "notes": "Kyle-approved original creature design, December 7, 2026. Previous draft slot Umbrapip retained by stable ID.",
       "legacySpeciesId": "cr-121-umbrapip",
       "genderRatio": {
         "malePercent": 50
+      },
+      "legacyDisplayName": "Umbrapip",
+      "hoshinoHabitats": [
+        "Route 20 — water habitat"
+      ],
+      "evolvesTo": {
+        "speciesId": "cr-194-noctibun",
+        "minLevel": 26
       }
     },
     {
       "speciesId": "cr-194-noctibun",
-      "name": "Noctibun",
+      "name": "Sabrefin",
       "types": [
-        "Shadow",
-        "Normal"
+        "Water",
+        "Shadow"
       ],
-      "role": "attacker",
+      "role": "swift",
       "baseStats": {
-        "hp": 82,
-        "attack": 110,
-        "defense": 57,
-        "specialAttack": 53,
-        "specialDefense": 62,
-        "speed": 86
+        "hp": 70,
+        "attack": 106,
+        "defense": 65,
+        "specialAttack": 70,
+        "specialDefense": 66,
+        "speed": 105
       },
       "habitats": [
-        {
-          "areaId": "cave",
-          "areaName": "Mountain Cave",
-          "minLevel": 18,
-          "maxLevel": 24,
-          "rarity": "uncommon"
-        },
         {
           "areaId": "ashPass",
           "areaName": "Route 9 · Ashen Pass",
@@ -16996,11 +18480,15 @@
         },
         {
           "level": 1,
-          "moveId": "shade-scratch"
+          "moveId": "opening-flick"
         },
         {
           "level": 1,
-          "moveId": "opening-flick"
+          "moveId": "ripple-jab"
+        },
+        {
+          "level": 1,
+          "moveId": "shade-scratch"
         },
         {
           "level": 4,
@@ -17011,6 +18499,14 @@
           "moveId": "dusk-thread"
         },
         {
+          "level": 8,
+          "moveId": "quiet-resolve"
+        },
+        {
+          "level": 8,
+          "moveId": "tidal-calm"
+        },
+        {
           "level": 9,
           "moveId": "gloam-dart"
         },
@@ -17019,8 +18515,28 @@
           "moveId": "calm-posture"
         },
         {
-          "level": 13,
-          "moveId": "quiet-resolve"
+          "level": 14,
+          "moveId": "current-lash"
+        },
+        {
+          "level": 14,
+          "moveId": "umbral-talon"
+        },
+        {
+          "level": 20,
+          "moveId": "dread-whisper"
+        },
+        {
+          "level": 20,
+          "moveId": "drench-mark"
+        },
+        {
+          "level": 26,
+          "moveId": "eclipse-slice"
+        },
+        {
+          "level": 26,
+          "moveId": "undertow-grip"
         },
         {
           "level": 27,
@@ -17031,28 +18547,50 @@
           "moveId": "nocturne-rend"
         },
         {
+          "level": 34,
+          "moveId": "breaker-fang"
+        },
+        {
           "level": 36,
           "moveId": "nightmantle"
+        },
+        {
+          "level": 42,
+          "moveId": "cloakstep"
         },
         {
           "level": 42,
           "moveId": "resonant-call"
         },
         {
+          "level": 42,
+          "moveId": "riverstep"
+        },
+        {
           "level": 45,
           "moveId": "abyssal-hook"
+        },
+        {
+          "level": 50,
+          "moveId": "midnight-bloom"
+        },
+        {
+          "level": 50,
+          "moveId": "moonwell-deluge"
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/approved-dec7/fish-2-front.png",
+        "rearSpritePath": "assets/critters/approved-dec7/fish-2-back.png"
       },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves. v36: Normal typing and matching moves (editable).",
-      "evolvesFrom": "cr-193-umbrapip",
+      "notes": "Kyle-approved original creature design, December 7, 2026. Previous draft slot Noctibun retained by stable ID.",
       "legacySpeciesId": "cr-122-noctibun",
       "genderRatio": {
         "malePercent": 50
-      }
+      },
+      "legacyDisplayName": "Noctibun",
+      "evolvesFrom": "cr-193-umbrapip"
     },
     {
       "speciesId": "cr-195-veilwhisk",
@@ -17435,19 +18973,19 @@
     },
     {
       "speciesId": "cr-199-mirelet",
-      "name": "Mirelet",
+      "name": "Acornip",
       "types": [
-        "Venom",
-        "Fighting"
+        "Grass",
+        "Venom"
       ],
-      "role": "swift",
+      "role": "attacker",
       "baseStats": {
-        "hp": 51,
-        "attack": 53,
-        "defense": 30,
-        "specialAttack": 37,
-        "specialDefense": 33,
-        "speed": 59
+        "hp": 52,
+        "attack": 55,
+        "defense": 55,
+        "specialAttack": 44,
+        "specialDefense": 47,
+        "speed": 26
       },
       "habitats": [
         {
@@ -17465,7 +19003,19 @@
         },
         {
           "level": 1,
+          "moveId": "leaf-nudge"
+        },
+        {
+          "level": 1,
           "moveId": "toxin-pin"
+        },
+        {
+          "level": 8,
+          "moveId": "bitter-focus"
+        },
+        {
+          "level": 8,
+          "moveId": "green-vigor"
         },
         {
           "level": 12,
@@ -17474,6 +19024,30 @@
         {
           "level": 13,
           "moveId": "viral-surge"
+        },
+        {
+          "level": 14,
+          "moveId": "briar-swipe"
+        },
+        {
+          "level": 14,
+          "moveId": "fang-drip"
+        },
+        {
+          "level": 20,
+          "moveId": "septic-sting"
+        },
+        {
+          "level": 20,
+          "moveId": "spore-tangle"
+        },
+        {
+          "level": 26,
+          "moveId": "corrode-claw"
+        },
+        {
+          "level": 26,
+          "moveId": "thornpath"
         },
         {
           "level": 27,
@@ -17488,6 +19062,14 @@
           "moveId": "comet-uppercut"
         },
         {
+          "level": 34,
+          "moveId": "vine-scythe"
+        },
+        {
+          "level": 34,
+          "moveId": "viper-rend"
+        },
+        {
           "level": 36,
           "moveId": "noxious-screen"
         },
@@ -17500,44 +19082,56 @@
           "moveId": "final-roundhouse"
         },
         {
-          "level": 44,
-          "moveId": "plague-bloom"
+          "level": 42,
+          "moveId": "rootbound-tempo"
         },
         {
           "level": 44,
           "moveId": "focused-impact"
+        },
+        {
+          "level": 44,
+          "moveId": "plague-bloom"
+        },
+        {
+          "level": 50,
+          "moveId": "elderbloom"
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/approved-dec7/flytrap-1-front.png",
+        "rearSpritePath": "assets/critters/approved-dec7/flytrap-1-back.png"
       },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
-      "evolvesTo": {
-        "speciesId": "cr-200-toxipup",
-        "minLevel": 12,
-        "stone": "Venom Stone"
-      },
+      "notes": "Kyle-approved original creature design, December 7, 2026. Previous draft slot Mirelet retained by stable ID.",
       "legacySpeciesId": "cr-150-mirelet",
       "genderRatio": {
         "malePercent": 50
+      },
+      "legacyDisplayName": "Mirelet",
+      "hoshinoHabitats": [
+        "Route 5 — wild habitat"
+      ],
+      "evolvesTo": {
+        "speciesId": "cr-200-toxipup",
+        "minLevel": 12
       }
     },
     {
       "speciesId": "cr-200-toxipup",
-      "name": "Toxipup",
+      "name": "Snapbloom",
       "types": [
-        "Venom",
-        "Normal"
+        "Grass",
+        "Venom"
       ],
-      "role": "balanced",
+      "role": "attacker",
       "baseStats": {
-        "hp": 76,
-        "attack": 60,
-        "defense": 60,
-        "specialAttack": 68,
+        "hp": 72,
+        "attack": 76,
+        "defense": 76,
+        "specialAttack": 67,
         "specialDefense": 65,
-        "speed": 59
+        "speed": 30
       },
       "habitats": [
         {
@@ -17551,6 +19145,14 @@
       "levelUp": [
         {
           "level": 1,
+          "moveId": "brace-up"
+        },
+        {
+          "level": 1,
+          "moveId": "leaf-nudge"
+        },
+        {
+          "level": 1,
           "moveId": "quickstep"
         },
         {
@@ -17558,12 +19160,16 @@
           "moveId": "toxin-pin"
         },
         {
-          "level": 1,
-          "moveId": "brace-up"
-        },
-        {
           "level": 4,
           "moveId": "tail-flick"
+        },
+        {
+          "level": 8,
+          "moveId": "bitter-focus"
+        },
+        {
+          "level": 8,
+          "moveId": "green-vigor"
         },
         {
           "level": 8,
@@ -17574,12 +19180,36 @@
           "moveId": "paw-tap"
         },
         {
+          "level": 14,
+          "moveId": "briar-swipe"
+        },
+        {
+          "level": 14,
+          "moveId": "fang-drip"
+        },
+        {
           "level": 20,
           "moveId": "pollen-stitch"
         },
         {
+          "level": 20,
+          "moveId": "septic-sting"
+        },
+        {
+          "level": 20,
+          "moveId": "spore-tangle"
+        },
+        {
           "level": 22,
           "moveId": "echo-bark"
+        },
+        {
+          "level": 26,
+          "moveId": "corrode-claw"
+        },
+        {
+          "level": 26,
+          "moveId": "thornpath"
         },
         {
           "level": 27,
@@ -17590,51 +19220,66 @@
           "moveId": "sporegas"
         },
         {
-          "level": 36,
-          "moveId": "septic-sting"
+          "level": 34,
+          "moveId": "vine-scythe"
+        },
+        {
+          "level": 34,
+          "moveId": "viper-rend"
+        },
+        {
+          "level": 42,
+          "moveId": "rootbound-tempo"
         },
         {
           "level": 42,
           "moveId": "rushing-steps"
         },
         {
+          "level": 42,
+          "moveId": "viral-surge"
+        },
+        {
           "level": 45,
           "moveId": "plague-bloom"
+        },
+        {
+          "level": 50,
+          "moveId": "elderbloom"
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/approved-dec7/flytrap-2-front.png",
+        "rearSpritePath": "assets/critters/approved-dec7/flytrap-2-back.png"
       },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves. v36: Normal typing and matching moves (editable).",
-      "evolvesFrom": "cr-199-mirelet",
-      "evolvesTo": {
-        "speciesId": "cr-201-sporefang",
-        "minLevel": 28,
-        "condition": {
-          "kind": "badge",
-          "minimum": 1
-        }
-      },
+      "notes": "Kyle-approved original creature design, December 7, 2026. Previous draft slot Toxipup retained by stable ID.",
       "legacySpeciesId": "cr-151-toxipup",
       "genderRatio": {
         "malePercent": 50
+      },
+      "legacyDisplayName": "Toxipup",
+      "evolvesFrom": "cr-199-mirelet",
+      "evolvesTo": {
+        "speciesId": "cr-201-sporefang",
+        "minLevel": 20
       }
     },
     {
       "speciesId": "cr-201-sporefang",
-      "name": "Sporefang",
+      "name": "Venomaw",
       "types": [
+        "Grass",
         "Venom"
       ],
       "role": "attacker",
       "baseStats": {
-        "hp": 84,
-        "attack": 126,
-        "defense": 76,
-        "specialAttack": 68,
-        "specialDefense": 79,
-        "speed": 93
+        "hp": 92,
+        "attack": 104,
+        "defense": 97,
+        "specialAttack": 95,
+        "specialDefense": 83,
+        "speed": 37
       },
       "habitats": [
         {
@@ -17655,11 +19300,15 @@
       "levelUp": [
         {
           "level": 1,
-          "moveId": "measured-blow"
+          "moveId": "brace-up"
         },
         {
           "level": 1,
-          "moveId": "toxin-pin"
+          "moveId": "leaf-nudge"
+        },
+        {
+          "level": 1,
+          "moveId": "measured-blow"
         },
         {
           "level": 1,
@@ -17667,7 +19316,15 @@
         },
         {
           "level": 1,
-          "moveId": "brace-up"
+          "moveId": "toxin-pin"
+        },
+        {
+          "level": 8,
+          "moveId": "bitter-focus"
+        },
+        {
+          "level": 8,
+          "moveId": "green-vigor"
         },
         {
           "level": 8,
@@ -17686,20 +19343,52 @@
           "moveId": "noxious-screen"
         },
         {
-          "level": 28,
-          "moveId": "sporegas"
+          "level": 14,
+          "moveId": "briar-swipe"
         },
         {
-          "level": 30,
-          "moveId": "viper-rend"
+          "level": 20,
+          "moveId": "septic-sting"
+        },
+        {
+          "level": 20,
+          "moveId": "spore-tangle"
+        },
+        {
+          "level": 26,
+          "moveId": "corrode-claw"
+        },
+        {
+          "level": 26,
+          "moveId": "thornpath"
+        },
+        {
+          "level": 28,
+          "moveId": "sporegas"
         },
         {
           "level": 30,
           "moveId": "miasma-lance"
         },
         {
+          "level": 30,
+          "moveId": "viper-rend"
+        },
+        {
+          "level": 34,
+          "moveId": "vine-scythe"
+        },
+        {
           "level": 36,
           "moveId": "antidote-skin"
+        },
+        {
+          "level": 42,
+          "moveId": "rootbound-tempo"
+        },
+        {
+          "level": 42,
+          "moveId": "viral-surge"
         },
         {
           "level": 45,
@@ -17708,18 +19397,24 @@
         {
           "level": 48,
           "moveId": "plague-bloom"
+        },
+        {
+          "level": 50,
+          "moveId": "elderbloom"
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/approved-dec7/flytrap-3-front.png",
+        "rearSpritePath": "assets/critters/approved-dec7/flytrap-3-back.png"
       },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
-      "evolvesFrom": "cr-200-toxipup",
+      "notes": "Kyle-approved original creature design, December 7, 2026. Previous draft slot Sporefang retained by stable ID.",
       "legacySpeciesId": "cr-152-sporefang",
       "genderRatio": {
         "malePercent": 50
-      }
+      },
+      "legacyDisplayName": "Sporefang",
+      "evolvesFrom": "cr-200-toxipup"
     },
     {
       "speciesId": "cr-202-vialisk",
