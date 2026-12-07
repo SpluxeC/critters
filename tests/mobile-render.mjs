@@ -24,7 +24,12 @@ try{
   await page.locator('#new').tap();
   await page.locator('#playerName').fill('Mobile QA');
   await page.locator('#begin').tap();
-  await page.locator('#game.show').waitFor();
+  try { await page.locator('#game.show').waitFor(); } catch(error) {
+   console.error(label+' startup state',JSON.stringify(await page.evaluate(()=>({url:location.href,readyState:document.readyState,game:document.querySelector('#game')?.className,begin:document.querySelector('#begin')?.outerHTML,dialog:document.querySelector('#dialogText')?.textContent,savePresent:!!localStorage.getItem('critters-v1'),scripts:[...document.scripts].map(s=>s.src).filter(Boolean)}))));
+   console.error(label+' captured browser errors',JSON.stringify(errors));
+   await page.screenshot({path:output+'/'+label+'-startup-failed.png'});
+   throw error;
+  }
   const seed=await page.evaluate(()=>JSON.parse(localStorage.getItem('critters-v1')));
   assert.equal(seed.name,'Mobile QA');
   assert.equal(seed.hoshinoWorldVersion,1);
