@@ -49,7 +49,44 @@ window.hoshinoAcceptance={
   return {regional:Array.from({length:r.w*r.h},(_,i)=>terrain.cell(i%r.w,Math.floor(i/r.w)).terrain),maps:Object.entries(hoshinoRuntime.blueprint.details).flatMap(([id,m])=>[id,...m.places.filter(p=>p.interior).map(p=>'interior:'+p.id)]).map(id=>{const m=nav.mapDetail(id);return {id,w:m.w,h:m.h,terrain:m.terrain,footprints:nav.footprints(id)}}),bounds:atlas.bounds()};
  },
  atlasImage:()=>{const {atlas,blueprint}=hoshinoRuntime,canvas=document.createElement('canvas'),cells={};for(let i=0;i<blueprint.region.w*blueprint.region.h;i++)cells[i]=true;atlas.draw(canvas,{hoshinoAtlas:{cells}});return canvas.toDataURL()},
- viewport:()=>({w:C.width,h:C.height,tile:S,position:hoshinoRuntime.nav.position()})
+ viewport:()=>({w:C.width,h:C.height,tile:S,position:hoshinoRuntime.nav.position()}),
+ projectedReference:()=>{
+  const {nav,surface}=hoshinoRuntime,p=nav.position(),world=surface.project(p);
+  if(!world)return null;
+  const zoom=Math.max(.85,Math.min(2.25,Math.min(C.width/600,C.height/440))),w=C.width/zoom,h=C.height/zoom;
+  const ox=Math.round((world.x*S+S/2-w/2)*zoom)/zoom,oy=Math.round((world.y*S+S/2-h/2)*zoom)/zoom,cells=[];
+  for(let y=Math.floor(oy/S);y<Math.ceil((oy+h)/S);y++)for(let x=Math.floor(ox/S);x<Math.ceil((ox+w)/S);x++){
+   const sample=surface.sample(x,y);if(!sample?.tile)continue;
+   const q=sample.position,t=sample.tile,e=typeof t==='object'?t:nav.mapDetail(q.map)?.elevation?.[q.x+','+q.y];
+   cells.push({x,y,map:q.map,kind:hoshinoVisualKind(t),elevation:hoshinoElevationKind(e),direction:e?.direction||null,pier:!!surface.localOverride(q.map,q.x,q.y)?.pier});
+  }
+  return {world,zoom,ox,oy,cells};
+ },
+ terrainFixtures:()=>{
+  const {nav,layout,surface,blueprint}=hoshinoRuntime,cap=hoshinoCapabilities(),fixtures=[],seen=new Set();
+  const add=(name,target,position)=>{
+   if(!position||!nav.valid(position,cap))return false;
+   fixtures.push({name,target,position});return true;
+  };
+  for(const c of layout.connections()){
+   const q=c.inside.at(-1),position={map:c.placeId,x:q.x,y:q.y},world=surface.project(position),direction=c.outward.dx===1?'east':c.outward.dx===-1?'west':c.outward.dy===1?'south':'north';
+   if(!seen.has(direction)&&add('seam-'+direction,{world,neighbor:c.exterior,connector:c.id},position))seen.add(direction);
+   for(const q of c.inside){
+    if(!surface.localOverride(c.placeId,q.x,q.y)?.pier)continue;
+    const p={map:c.placeId,x:q.x,y:q.y},w=surface.project(p);
+    const near=[p,...c.inside.map(a=>({map:c.placeId,x:a.x,y:a.y})).filter(a=>Math.abs(a.x-p.x)+Math.abs(a.y-p.y)<=3)];
+    add('pier-'+c.id+'-'+q.x+'-'+q.y,{world:w,connector:c.id},near.find(a=>nav.valid(a,cap)));
+   }
+  }
+  for(const [map,m] of Object.entries(blueprint.details))for(const [k,e] of Object.entries(m.elevation||{})){
+   if(!['stairs','cliff'].includes(e.kind))continue;
+   const label=e.kind+'-'+(e.kind==='stairs'?e.direction:'edge');if(seen.has(label))continue;
+   const [x,y]=k.split(',').map(Number),world=surface.project({map,x,y});if(!world)continue;
+   const positions=[[0,0],[0,1],[0,-1],[1,0],[-1,0]].map(([dx,dy])=>({map,x:x+dx,y:y+dy})).filter(p=>p.x>=0&&p.y>=0&&p.x<m.w&&p.y<m.h);
+   if(add(label,{world,elevation:e.kind,direction:e.direction},positions.find(p=>nav.valid(p,cap))))seen.add(label);
+  }
+  return fixtures;
+ }
 };
 `;
 const instrumented=source.replace(/\}\)\(\);\s*$/,()=>hook+'})();');
@@ -107,7 +144,25 @@ try{
     const vp=await page.evaluate(()=>window.hoshinoAcceptance.viewport()),map=sourceMap(vp.position.map);
     const filename=out+'/'+device+'-'+name;
     await page.screenshot({path:filename+'-game.png'});
-    if(map){
+    const projected=await page.evaluate(()=>window.hoshinoAcceptance.projectedReference());
+    if(projected){
+     // Geometry-only projected reference: includes both charts at outdoor seams.
+     // It is not independent art validation, nor a screenshot of the planner.
+     const png=await page.evaluate(({projected,vp,colors})=>{
+      const c=document.createElement('canvas');c.width=vp.w;c.height=vp.h;const g=c.getContext('2d'),{zoom,ox,oy,world,cells}=projected,S=vp.tile;
+      g.fillStyle='#263d3c';g.fillRect(0,0,c.width,c.height);g.scale(zoom,zoom);
+      for(const q of cells){
+       const x=q.x*S-ox,y=q.y*S-oy;
+       g.fillStyle=colors[q.kind]||'#87977b';g.fillRect(x,y,S,S);
+       if(q.elevation==='cliff'||q.elevation==='stairs'||q.pier){
+        g.strokeStyle=q.pier?'#f3da80':q.elevation==='stairs'?'#fff':'#493b32';g.lineWidth=2;g.strokeRect(x+2,y+2,S-4,S-4);
+       }
+      }
+      g.fillStyle='#fff';g.beginPath();g.arc(world.x*S-ox+S/2,world.y*S-oy+S/2,5,0,Math.PI*2);g.fill();
+      return c.toDataURL();
+     },{projected,vp,colors});
+     await writeFile(filename+'-source.png',Buffer.from(png.split(',')[1],'base64'));
+    }else if(map){
      // Source-only reference, centered on the identical native tile/viewport.
      // This is a geometric reference raster, not a screenshot of the planner UI.
      const ref=await context.newPage();
@@ -124,7 +179,8 @@ try{
       await ref.locator('#ref').screenshot({path:filename+'-source.png'});
      }finally{await ref.close();}
     }
-    row.screenshots.push({name,position:vp.position,sourceReference:!!map});
+    row.screenshots.push({name,position:vp.position,sourceReference:!!(projected||map),referenceKind:projected?'projected-runtime-geometry':map?'authored-local-geometry':null,world:projected?.world||null,visibleMaps:projected?[...new Set(projected.cells.map(c=>c.map))]:[vp.position.map]});
+    return projected;
    };
    assert.deepEqual((await state()).pos,{map:home.id,x:8,y:6});
    await dialogue();await waitReady();row.steps.push('fresh authored home');
@@ -254,6 +310,25 @@ try{
     await shot('fixture-'+p.name.toLowerCase().replace(/[^a-z0-9]+/g,'-')+'-'+p.id.slice(0,6));
    }
    row.steps.push('late-game visual fixtures (not gameplay completion)');
+   // Additional targeted terrain fixtures through ordinary save restoration.
+   // These are screenshot locations, never claims of earned progress or traversal.
+   const fixtures=await page.evaluate(()=>window.hoshinoAcceptance.terrainFixtures());
+   assert.ok(fixtures.some(f=>f.name.startsWith('seam-')),'No reachable seam fixture');
+   row.terrainFixtures=[];
+   for(const f of fixtures){
+    await page.reload({waitUntil:'domcontentloaded'});
+    await page.evaluate(v=>localStorage.setItem('critters-v1',JSON.stringify(v)),{...late,hoshinoPosition:f.position});
+    await page.locator('#continue').tap();await page.waitForFunction(()=>window.hoshinoAcceptance?.ready(),null,{timeout:30000});
+    assert.deepEqual((await state()).pos,f.position,'Terrain fixture restore '+f.name);
+    const view=await shot('terrain-'+f.name.replace(/[^a-z0-9-]+/gi,'-'));
+    const target=view?.cells.find(c=>c.x===f.target.world.x&&c.y===f.target.world.y);
+    assert.ok(target,'Terrain target must be visible: '+f.name);
+    if(f.name.startsWith('seam-')){const n=view.cells.find(c=>c.x===f.target.neighbor.x&&c.y===f.target.neighbor.y);assert.ok(n&&n.map==='region'&&target.map!=='region','Both sides of seam must be visible');}
+    if(f.name.startsWith('pier-'))assert.ok(target.pier&&target.kind==='bridge','Pier target must render as bridge');
+    if(f.target.elevation)assert.equal(target.elevation,f.target.elevation);
+    row.terrainFixtures.push({...f,renderedKind:target.kind});
+   }
+   row.steps.push('projected terrain fixture screenshots (not visual approval)');
    assert.deepEqual(errors,[]);row.status='pass';
   }catch(e){row.status='fail';row.error=e.stack||e.message;await page.screenshot({path:out+'/'+device+'-failure.png'}).catch(()=>{});console.error(device,row.error);}
   finally{row.errors=errors;await context.close();}
