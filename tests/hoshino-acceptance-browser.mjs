@@ -209,7 +209,13 @@ try{
     await page.waitForFunction(()=>!window.hoshinoAcceptance.state().battle||!!document.querySelector('#menuBattle')||!!document.querySelector('#releaseChargedMove'),null,{timeout:30000});
    }
    await page.waitForFunction(()=>!window.hoshinoAcceptance.state().battle&&!window.hoshinoAcceptance.state().busy,null,{timeout:60000});
-   await dialogue();assert.equal((await stored()).hoshinoRivalCompleted,true);row.steps.push('actual tutorial rival battle completed');
+   // Defeat is a supported tutorial outcome, with an explicit recovery screen.
+   // A completed battle does not imply the modal was already dismissed.
+   const recovery=page.locator('#battleDone, #blackoutDone');
+   if(await recovery.isVisible()){await recovery.tap();row.steps.push('native tutorial recovery acknowledged');}
+   await dialogue();
+   await page.waitForFunction(()=>{const s=window.hoshinoAcceptance.state();return !s.modal&&!s.battle&&!s.blocking&&!s.busy},null,{timeout:10000});
+   assert.equal((await stored()).hoshinoRivalCompleted,true);row.steps.push('actual tutorial rival battle completed');
    const seam=await page.evaluate(id=>window.hoshinoAcceptance.seam(id),portal.id);
    assert.ok(seam,'Authored continuous Route 1 seam must be passable after tutorial');
    await walk(seam.from);

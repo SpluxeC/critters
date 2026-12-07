@@ -51,3 +51,23 @@ test('all 24 corrected facade frames decode and keep the architecture and thresh
   assert.equal(data[3][69*97+48+1],10,family+' open doorway');
  }
 });
+
+test('all 44 corrected prop and laboratory frames decode with stable bases and four distinct states',()=>{
+ const entries=read('visual-direction/phase-11.20-prop-corrections.csv').toString().trim().split('\n').slice(1).map(l=>l.split(','));
+ assert.equal(entries.length,44);assert.equal(new Set(entries.map(r=>r[0])).size,44);
+ const families=new Map();
+ for(const [path,sha,w,h] of entries){
+  const b=read(path);assert.equal(createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex'),sha,path);
+  const d=decode(b,+w,+h);assert.equal(d.alpha[0],0);assert.ok(d.colors<=16,path);
+  const f=path.replace(/-(closed|opening-[12]|open|idle|flag-up|lid-open|open-flag-up|blink-[123]|screen-[123]|pulse-[123]|bubbles-[123]|lights-[123]|status-(?:amber|cyan-2|cyan|green))\.png$/,'');
+  // Match compound mailbox state before the shorter suffix.
+  const family=path.includes('/mailbox-')?path.split('/mailbox-')[0]+'/mailbox':f;
+  if(!families.has(family))families.set(family,[]);families.get(family).push({raw:d.raw,w:+w,h:+h});
+ }
+ assert.equal(families.size,11);
+ for(const [name,frames] of families){
+  assert.equal(frames.length,4,name);assert.equal(new Set(frames.map(f=>f.raw.toString('hex'))).size,4,name);
+  const {w,h}=frames[0],offset=(h-4)*(w+1);
+  for(const f of frames){assert.equal(f.w,w);assert.equal(f.h,h);assert.deepEqual(f.raw.subarray(offset),frames[0].raw.subarray(offset),name+' base drift');}
+ }
+});
