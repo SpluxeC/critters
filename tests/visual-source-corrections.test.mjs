@@ -306,3 +306,18 @@ test('all 594 unique outdoor inventory paths are covered by the source correctio
  for(const [path,sha,w,h] of group){const b=read(path);assert.equal(createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex'),sha,path);const d=decode(b,+w,+h);assert.equal(+w,48);assert.equal(+h,48);assert.equal(d.alpha[0],0);assert.ok(d.colors<=16);if(family==='water-edge'){for(let y=0;y<48;y++)for(let x=0;x<48;x++)assert.ok(d.raw[y*49+x+1],path+' opaque bank');}}
  }
 });
+
+test('interactive outdoor gate art preserves posts and clears the open passage',()=>{
+ const entries=read('visual-direction/phase-11.20-gate-animations.csv').toString().trim().split('\n').slice(1).map(l=>l.split(','));
+ assert.equal(entries.length,12);assert.equal(new Set(entries.map(r=>r[1])).size,12);
+ for(const kind of ['timber','bamboo','iron']){
+ const frames=['closed','ajar','half-open','open'].map(f=>{
+  const path='assets2/interactive-animated/outdoor-gates/'+kind+'-'+f+'.png',row=entries.find(r=>r[0]===path);assert.ok(row,path);
+  const b=read(path);assert.equal(createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex'),row[1],path);
+  const d=decode(b,48,48);assert.equal(d.alpha[0],0);assert.ok(d.colors<=16);return d.raw;
+ });
+ const at=(f,x,y)=>f[y*49+x+1];for(const f of frames)for(let y=0;y<48;y++)for(let x=0;x<48;x++)if(x<9||x>=39)assert.equal(at(f,x,y),at(frames[0],x,y),kind+' fixed post');
+ for(let y=0;y<48;y++)for(let x=13;x<35;x++)assert.equal(at(frames[3],x,y),0,kind+' open passage');
+ assert.ok(at(frames[0],23,28)&&at(frames[0],24,28),kind+' closed threshold');
+ }
+});
