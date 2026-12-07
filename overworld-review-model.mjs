@@ -165,7 +165,7 @@ export function buildLayout(area,styleIndex){
    if(styleIndex===0){
     add(P('fountain-stone'),1,1,2,2);add(P('wooden-bench'),0,0,2,1);add(P(theme.flower),3,1,2,2);add(P('lantern-post'),4,3,1,1);
    }else if(styleIndex===1){
-    add(tree('2-054'),0,0,2,2);add(tree('2-057'),3,0,2,2);add(P('flowerbed-pink'),0,2,2,2);add(P('flowerbed-blue'),3,2,2,2);add(P('grass-flower-patch'),2,2,1,1);
+    add(tree('2-054'),0,0,2,2);add(tree('2-057'),3,0,2,2);add(P('flowerbed-pink'),0,2,2,2);add(P('flowerbed-blue'),3,2,2,2);add(P('lantern-post'),2,2,1,1);
    }else{
     add(P('stone-circle'),1,1,2,2);add(P('lantern-stone'),0,0,1,1);add(P('lantern-stone'),4,0,1,1);add(P('wooden-bench'),1,3,2,1);add(P('rock-moss'),4,3,1,1);
    }

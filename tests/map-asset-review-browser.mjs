@@ -119,6 +119,10 @@ try{
  const gitSha=createHash('sha1').update('blob '+historic.length+'\0').update(historic).digest('hex');
  assert.equal(gitSha,HISTORICAL_DESIGNS[oldDesign].sha);
  await kp.screenshot({path:'map-asset-review-qa/iphone13-historical.png'});
+ await kp.locator('#category').selectOption('New original artwork');await loaded(kp);
+ assert.match(await kp.locator('#optionName-2').textContent(),/New original artwork/);
+ assert.match(await kp.locator('#optionType-2').textContent(),/New original artwork/);
+ await kp.screenshot({path:'map-asset-review-qa/iphone13-original-art.png'});
  // Byte revision update requeues both ballots and never silently treats unequal options as consensus.
  revisedPath=first;await kp.reload();await loaded(kp);await reviewed(kp,0);
  await kp.locator('#filter').selectOption('changed');await loaded(kp);assert.equal(await asset(kp),first);

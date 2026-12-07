@@ -29,7 +29,7 @@ try{
  await page.locator('#choose-1').tap();assert.equal(await page.locator('#choose-1').getAttribute('aria-pressed'),'true');
  await page.locator('#saveChoice').tap();assert.match(await page.locator('#ballots').textContent(),/Kyle: Garden/);
  const [planDownload]=await Promise.all([page.waitForEvent('download'),page.locator('#layout-1').tap()]);
- const plan=JSON.parse(await readFile(await planDownload.path(),'utf8'));assert.equal(plan.areaName,'Starting Village');assert.equal(plan.style.id,'garden');assert.equal(plan.placements.filter(x=>x.kind==='building').length,5);assert.deepEqual(plan.acceptedBy,['Kyle']);assert(plan.protectedCells.length>0);assert.match(plan.reviewRevision,/^[a-f0-9]{64}$/);
+ const plan=JSON.parse(await readFile(await planDownload.path(),'utf8'));assert.equal(plan.areaName,'Starting Village');assert.equal(plan.style.id,'garden');assert.equal(plan.placements.filter(x=>x.kind==='building').length,5);assert.deepEqual(plan.acceptedBy,['Kyle']);assert(plan.protectedCells.length>0);assert(plan.placements.flatMap(x=>[x,...(x.components||[])]).some(x=>x.reviewArt?.includes('original-dec7')));assert.match(plan.reviewRevision,/^[a-f0-9]{64}$/);
  await page.locator('.preview').first().tap();assert(await page.locator('#zoomDialog').isVisible());await page.locator('#zoomIn').tap();await page.locator('#zoomClose').tap();
  await page.locator('#showLabels').check();await page.screenshot({path:'overworld-review-qa/iphone-town-labels.png',fullPage:true});
  await page.reload();await ready(page);assert.match(await page.locator('#ballots').textContent(),/Kyle: Garden/);assert.equal(await page.locator('#choose-1').getAttribute('aria-pressed'),'true');

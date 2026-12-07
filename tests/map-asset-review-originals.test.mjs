@@ -22,5 +22,5 @@ test('original designs appear in fully built Garden maps with exact protected an
  for(const a of areas){const p=buildLayout(a,1),old=buildLayout(a,0);assert.deepEqual(p.protectedAnchors,old.protectedAnchors);
   for(const o of p.placements.flatMap(x=>[x,...(x.components||[])]))if(o.reviewArt?.includes('original-dec7')){used.add(o.asset);categories.add(a.category);assert.equal(o.reviewArt,ORIGINAL_DESIGNS[o.asset].path);}
  }
- assert(used.size>=8);assert(categories.has('Towns & villages'));assert(categories.has('Caves'));assert(categories.has('Woods & ruins'));
+ assert.equal(used.size,Object.keys(ORIGINAL_DESIGNS).length);assert(categories.has('Towns & villages'));assert(categories.has('Caves'));assert(categories.has('Woods & ruins'));
 });

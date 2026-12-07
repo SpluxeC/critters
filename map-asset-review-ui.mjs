@@ -145,7 +145,7 @@ function setLabels(c){
   const label=c.optionLabels[i]||('Design '+OPTION_IDS[i]),description=c.optionDescriptions[i]||'';
   el.name.textContent=label;el.pick.setAttribute('aria-label','Select option '+OPTION_IDS[i]+': '+label);
   const historical=/prior|earlier|previous|histor|archive/i.test(label+' '+description);
-  el.type.textContent=i===0?'Current game art':historical?'Previous map art':'Generated design study';el.type.title=description;
+  el.type.textContent=i===0?'Current game art':historical?'Previous map art':i===2&&c.hasOriginalArtwork?'New original artwork':'Generated design study';el.type.title=description;
  }
 }
 function render(preferredId=null){
