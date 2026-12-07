@@ -1,0 +1,38 @@
+name: Overworld design review mobile QA
+on:
+  pull_request:
+    paths:
+      - 'map-overworld-review.html'
+      - 'overworld-review-*.mjs'
+      - 'map-asset-review.html'
+      - 'tests/overworld-review*'
+      - 'data/hoshino-world-design-09.critters.json'
+      - '.github/workflows/overworld-review.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'map-overworld-review.html'
+      - 'overworld-review-*.mjs'
+      - 'map-asset-review.html'
+      - 'tests/overworld-review*'
+      - 'data/hoshino-world-design-09.critters.json'
+      - '.github/workflows/overworld-review.yml'
+  workflow_dispatch:
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/overworld-review.test.mjs
+      - run: npm install --no-save --no-package-lock playwright
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/overworld-review-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: overworld-review-qa
+          path: overworld-review-qa/
