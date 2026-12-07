@@ -23,3 +23,7 @@ No map blueprint, collision rules, species designs, save schema or battle mechan
 ## Source asset correction batch
 - Replaced all 12 directional stair, cliff and ledge SVGs with native-pixel art; retained the 32×32 bounds, direction names and navigation semantics.
 - Replaced the legacy 28-column, four-direction NPC atlas with original native-pixel silhouettes, retaining its 896×128 layout, column indexing and role colors where available. Dedicated/approved character artwork remains unchanged.
+
+- Replaced 55 reviewed PNGs at their existing paths: grass/paving, seven water frames, four encounter-grass overlays, floor/sand materials, outdoor ground/foliage and masonry/cliff faces. These are original 32×32 indexed-palette pixel tiles; the exact replacement blob hashes are in `phase-11.20-terrain-corrections.csv`.
+- Added automated source checks for PNG decoding/CRC/blob integrity, indexed palette and alpha, distinct water frames, directional SVG geometry and NPC atlas layout. Source asset corrections total 68 files in this batch; other reviewed source files are not implicitly marked corrected.
+- Browser acceptance at the earlier `c2f0e39` revision passed its unit suite but both mobile profiles failed to walk to the post-tutorial Route 1 seam. This remains unresolved, not a visual pass.
