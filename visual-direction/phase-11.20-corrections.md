@@ -1,0 +1,21 @@
+# Phase 11.20 — visual correction register
+
+Source: `full-asset-inventory.csv` (1,984 reviewed files, no pending reviews). Review completion is not implementation completion.
+
+## Implemented in the production Hoshino renderer
+- Continuous native-pixel ground materials, unbacked decorative tufts and separate encounter grass layers; seamless wall and cave-wall materials.
+- Original stepped-roof building facades for homes, laboratory, shops, centers, gyms and public buildings. Native door frames use the actual threshold and animate for all eight gyms. No outdoor chart portals are rendered as doors.
+- Original tree, boulder, sign, cave-mouth, chest and directional elevation art, with fixed feet/base anchors. Chest lids animate after collection and open state persists through the existing discovery record.
+- Original generic NPC silhouettes with direction and walking pose; dedicated character and approved creature art remains intact.
+- Authored furniture names map to original furniture and equipment silhouettes, with the previous fallback preserved for new unmapped names.
+- Eighteen original limited-palette pixel scene treatments for battle and the Index, with phase overlays; original source illustrations remain available.
+- Regression tests cover grass, surface wrapping, facade thresholds/frames, prop coverage, chest animation and distinct shared scene artwork.
+- Browser opening acceptance follows the actual continuous surface seam instead of the old planner portal center.
+
+## Outstanding
+- Verify the latest exact revision in browser acceptance, mobile rendering and native combat QA; inspect screenshots for subjective visual quality.
+- Source-level individual redraws and cleanup for editor-only or legacy artwork, unused variants, dedicated character sheets and approved Critter sprite front/back alignment have not been completed by this renderer pass. Preserve original assets and do not mark these rows corrected without evidence.
+- Asset provenance and license verification remain unresolved wherever the inventory says license unverified.
+- Physical iOS/Android testing and final approval remain outstanding.
+
+No map blueprint, collision rules, species designs, save schema or battle mechanics were intentionally changed. The new production artwork is generated from original pixel geometry, rather than copying reference-game assets.
