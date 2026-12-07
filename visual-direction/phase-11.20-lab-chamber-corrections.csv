@@ -1,0 +1,14 @@
+path,new_blob_sha,kind,id,old_width,old_height,new_width,new_height
+assets2/laboratory/lab-crystal-chamber-214.png,2a671af738c62822668e2549d91ce34885333475,crystal,214,77,154,32,64
+assets2/laboratory/lab-crystal-chamber-215.png,88b447fc179e880ee1e9603d079e2a8a18275ca4,crystal,215,75,154,32,64
+assets2/laboratory/lab-crystal-chamber-216.png,d35ceb485f6e1a03799b4e7872612c2b3c90870b,crystal,216,71,153,28,64
+assets2/laboratory/lab-crystal-chamber-217.png,5ad9657d2ba7dd3201bed843e943e10659ab3afa,crystal,217,74,153,32,64
+assets2/laboratory/lab-egg-incubator-205.png,7e230487a947ec90ceebf837d753b4c422d0d215,egg,205,102,188,36,64
+assets2/laboratory/lab-egg-incubator-206.png,b45015f4a75528c38f6a6296504e95c59254b6eb,egg,206,67,177,24,64
+assets2/laboratory/lab-egg-incubator-207.png,db643f07482dac76fffb604dd89bce954e884afa,egg,207,94,188,32,64
+assets2/laboratory/lab-seed-incubator-208.png,30fc88d66169de7d75c8261be142ba7ca2963413,seed,208,76,159,32,64
+assets2/laboratory/lab-seed-incubator-209.png,8782a5d6de90421dbe88a7bf4585ff2a045f46f8,seed,209,59,163,24,64
+assets2/laboratory/lab-seed-incubator-210.png,d8ed46deaa117d60aee291ea7d6ea2038858a7dd,seed,210,78,163,32,64
+assets2/laboratory/lab-plant-chamber-211.png,4ca5ee39d83678d530efb6a10d700d13e33d0057,plant,211,77,152,32,64
+assets2/laboratory/lab-plant-chamber-212.png,824a1464f5c3a1c975f7cf47315050f93b69b218,plant,212,63,149,28,64
+assets2/laboratory/lab-plant-chamber-213.png,d50bf202ae3c7217b56cce59aa26c13395a2698b,plant,213,75,153,32,64
