@@ -6110,7 +6110,7 @@ function hoshinoPropKind(name){
  if(/wind vane/.test(n))return 'vane';
  return null;
 }
-function drawHoshinoProp(name,x,y){
+function drawHoshinoProp(name,x,y,lightFrame=0){
  const kind=hoshinoPropKind(name),p=(a,b,w,h,c)=>hoshinoPixelBox(x+a,y+b,w,h,c),dark='#665443',wood='#a27b54',light='#d0aa73',stone='#747a73';
  if(!kind)return false;
  if(kind==='sign'){drawHoshinoSign(x,y);return true;}
@@ -6134,7 +6134,9 @@ function drawHoshinoProp(name,x,y){
   p(5,14,22,16,dark);p(7,16,18,12,light);for(let i=0;i<3;i++)p(7,18+i*4,18,1,wood);
   p(9,11,14,5,wood);p(12,8,8,4,dark);
  }else if(kind==='lantern'){
-  p(8,25,16,5,stone);p(14,14,4,13,'#535c58');p(9,7,14,9,stone);p(12,9,8,5,'#e7ca87');p(7,5,18,4,'#59635b');p(11,2,10,4,stone);
+  p(8,25,16,5,stone);p(14,14,4,13,'#535c58');p(9,7,14,9,stone);p(12,9,8,5,'#d7b477');p(7,5,18,4,'#59635b');p(11,2,10,4,stone);
+  // Only the light inside the fixed stone housing changes.
+  p(13,10,6,3,['#e7ca87','#efd69a','#e9c67d','#efd69a'][lightFrame&3]);p(15,10,2,3,lightFrame===2?'#f6dc9e':'#f7e5b4');
  }else if(kind==='tablet'){
   p(5,26,22,5,'#515950');p(8,6,16,22,stone);p(10,4,12,4,'#a1a497');p(10,9,12,16,'#a5a697');for(let i=0;i<3;i++)p(12,12+i*4,8,1,'#626e64');
  }else if(kind==='post'||kind==='vane'){
@@ -6142,6 +6144,26 @@ function drawHoshinoProp(name,x,y){
   if(kind==='vane'){p(4,5,24,2,'#52696c');p(24,2,4,8,'#52696c');}
  }
  return true;
+}
+// Visible world-space ripple fragments. The cached bank and ground surface never moves.
+function hoshinoWaterRipples(x,y,now,still=false){
+ const step=still?0:Math.floor(now/180)%16,ox=x*32,oy=y*32,marks=[];
+ for(let row=Math.floor(oy/12);row<=Math.floor((oy+31)/12);row++){
+  const py=row*12+4;if(py<oy||py>=oy+32)continue;
+  const offset=((row%2+2)%2)*12+step;
+  for(let col=Math.floor((ox-offset-7)/24);col<=Math.floor((ox+31-offset)/24);col++){
+   const start=col*24+offset,end=start+7,a=Math.max(ox,start),b=Math.min(ox+32,end);
+   if(a<b)marks.push([a-ox,py-oy,b-a,1]);
+  }
+ }
+ return marks;
+}
+function drawHoshinoWaterRipples(x,y,sx,sy,now,still=false,target=ctx){
+ target.fillStyle='rgba(171,221,220,.32)';
+ for(const [a,b,w,h] of hoshinoWaterRipples(x,y,now,still))target.fillRect(sx+a,sy+b,w,h);
+}
+function hoshinoLanternFrame(x,y,now,still=false){
+ return still?0:Math.floor((now+(((x*83+y*47)%800)+800)%800)/200)%4;
 }
 function drawHoshinoElevation(e,restriction,blockedCutter,x,y){
  const kind=e?.elevationKind||e?.kind,level=e?.level||0;
@@ -6349,8 +6371,10 @@ function drawHoshino(){
  ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#263d3c';ctx.fillRect(0,0,C.width,C.height);ctx.setTransform(zoom,0,0,zoom,0,0);ctx.imageSmoothingEnabled=false;
  const view=hoshinoRenderView(hoshinoRuntime,p,ox,oy,vw,vh);
  drawHoshinoGroundLayer(hoshinoRuntime,hoshinoMotionPoint(hoshinoRuntime,p),ox,oy,vw,vh,colors,gymName);
+ const ambientNow=performance.now(),ambientStill=reducedWorldMotion();
  for(let y=Math.floor(oy/S);y<Math.ceil((oy+vh)/S);y++)for(let x=Math.floor(ox/S);x<Math.ceil((ox+vw)/S);x++){
   const sample=view.sample(x,y),t=sample?.tile;if(!t)continue;const kind=typeof t==='string'?t:t.overlay||t.terrain;
+  if(kind==='water')drawHoshinoWaterRipples(x,y,x*S-ox,y*S-oy,ambientNow,ambientStill);
   const q=sample.position,local=nav.mapDetail(q.map),regional=typeof t==='object',k=q.x+','+q.y,e=regional?t:local?.elevation?.[k],restriction=regional?(t.bridge?null:t.restriction):t==='bridge'?null:local?.restrictions?.[k];
   if((e?.level||restriction||t.cutter)&&!t.overlay)drawHoshinoElevation(e,restriction,!!t.cutter&&!terrain.meets('Vegetation cutter learned',cap),x*S-ox,y*S-oy);
   if(local?.gates.some(g=>g.x===q.x&&g.y===q.y&&!hoshinoRuntime.terrain.meets(g.requirement,cap))){ctx.fillStyle='#6c777d';ctx.fillRect(x*S-ox,y*S-oy+S*.35,S,S*.3);ctx.fillStyle='#d0ac62';ctx.fillRect(x*S-ox+S*.4,y*S-oy+S*.24,S*.2,S*.5);}
@@ -6393,7 +6417,7 @@ function drawHoshino(){
  for(const o of view.furniture){
   if(o.type!=='furniture')continue;const x=o.x*S-ox,y=o.y*S-oy;if(!visible(x,y,S,S))continue;
   const asset=hoshinoFurnitureAsset(o.name,inside);
-  depth.push({y:o.y+1,draw:()=>{if(!drawHoshinoProp(o.name,x,y)&&(!asset||!drawUploadedFit(asset,x,y,S,S))){box(x+3,y+4,S-6,S-6,'#816a51');box(x+5,y+6,S-10,5,'#c0a17b');}}});
+  depth.push({y:o.y+1,draw:()=>{if(!drawHoshinoProp(o.name,x,y,hoshinoLanternFrame(o.x,o.y,ambientNow,ambientStill))&&(!asset||!drawUploadedFit(asset,x,y,S,S))){box(x+3,y+4,S-6,S-6,'#816a51');box(x+5,y+6,S-10,5,'#c0a17b');}}});
  }
  for(const q of endpoints){
   if(q.kind==='settlement')continue;
@@ -6415,7 +6439,7 @@ function drawHoshino(){
   else if(o.type==='container')drawHoshinoChest(x,y,hoshinoChestFrame(o));
   else if(o.type==='switch'){box(x+7,y+12,S-14,S-14,'#627f78');box(x+12,y+15,S-24,5,'#f1ca65');}
   else if(o.type==='resource'){if(o.item&&!s.discoveries?.[o.id])drawHoshinoGroundTuft(x,y,naturalSeed(o.x,o.y),true);}
-  else if(o.type==='other'){const art=hoshinoFurnitureAsset(o.name,inside);if(!drawHoshinoProp(o.name,x,y)&&(!art||!drawUploadedFit(art,x,y,S,S))){box(x+7,y+9,S-14,S-12,'#6d7475');box(x+10,y+12,S-20,6,'#d4c6a1');}}
+  else if(o.type==='other'){const art=hoshinoFurnitureAsset(o.name,inside);if(!drawHoshinoProp(o.name,x,y,hoshinoLanternFrame(o.x,o.y,ambientNow,ambientStill))&&(!art||!drawUploadedFit(art,x,y,S,S))){box(x+7,y+9,S-14,S-12,'#6d7475');box(x+10,y+12,S-20,6,'#d4c6a1');}}
   else if(o.type==='beacon'){box(x+4,y+4,S-8,S-8,'#668a9a');box(x+9,y+9,S-18,S-18,s.gymProgress?.snowBeacons?.[o.gymAction]?'#c6f5ff':'#456879');}
   }});
  }
