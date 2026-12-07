@@ -9,8 +9,9 @@ test('world-space water ripples continue across tile boundaries and remain clipp
  const c=vm.createContext({});vm.runInContext(slice(game,'function hoshinoWaterRipples(','function drawHoshinoElevation('),c);
  const json=v=>JSON.stringify(v);
  assert.notEqual(json(c.hoshinoWaterRipples(0,0,0)),json(c.hoshinoWaterRipples(0,0,180)));
+ assert.equal(json(c.hoshinoWaterRipples(0,0,0)),json(c.hoshinoWaterRipples(0,0,24*180)));
  assert.equal(json(c.hoshinoWaterRipples(-1,0,0,true)),json(c.hoshinoWaterRipples(-1,0,720,true)));
- for(let x=-3;x<=3;x++)for(let y=-3;y<=3;y++)for(let n=0;n<16;n++){
+ for(let x=-3;x<=3;x++)for(let y=-3;y<=3;y++)for(let n=0;n<24;n++){
   const marks=c.hoshinoWaterRipples(x,y,n*180);
   for(const [a,b,w,h] of marks)assert.ok(a>=0&&b>=0&&w>0&&a+w<=32&&b+h<=32&&h===1);
   const cells=[...marks.map(([a,b,w])=>[x*32+a,y*32+b,w]),...c.hoshinoWaterRipples(x+1,y,n*180).map(([a,b,w])=>[(x+1)*32+a,y*32+b,w])];

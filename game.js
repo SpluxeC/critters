@@ -6147,7 +6147,7 @@ function drawHoshinoProp(name,x,y,lightFrame=0){
 }
 // Visible world-space ripple fragments. The cached bank and ground surface never moves.
 function hoshinoWaterRipples(x,y,now,still=false){
- const step=still?0:Math.floor(now/180)%16,ox=x*32,oy=y*32,marks=[];
+ const step=still?0:Math.floor(now/180)%24,ox=x*32,oy=y*32,marks=[];
  for(let row=Math.floor(oy/12);row<=Math.floor((oy+31)/12);row++){
   const py=row*12+4;if(py<oy||py>=oy+32)continue;
   const offset=((row%2+2)%2)*12+step;
