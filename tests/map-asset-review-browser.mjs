@@ -47,7 +47,8 @@ try{
  const first=await asset(kp);assert.match(await kp.locator('#cardTitle').textContent(),/Brick Path/i);assert.match(await kp.locator('#location').textContent(),/Terrain & paths/);
  assert.equal(await kp.locator('#optionGrid .option').count(),4);
  const rect=await kp.locator('#save').boundingBox();assert.ok(rect.y+rect.height<=kp.viewportSize().height,'save should fit portrait phone; y='+rect.y+' h='+rect.height);
- for(let i=0;i<4;i++){assert.ok(await kp.locator('#optionImg-'+i).isVisible());assert.match(await kp.locator('#optionImg-'+i).getAttribute('src'),/^blob:/);}
+ for(let i=0;i<4;i++){assert.ok(await kp.locator('#optionImg-'+i).isVisible());assert.match(await kp.locator('#optionImg-'+i).getAttribute('src'),/^blob:/);
+ const fit=await kp.locator('#optionImg-'+i).evaluate(img=>{const p=img.parentElement.getBoundingClientRect(),r=img.getBoundingClientRect();return r.top>=p.top&&r.bottom<=p.bottom+.5&&r.left>=p.left&&r.right<=p.right+.5&&getComputedStyle(img).objectFit==='contain';});assert.ok(fit,'preview must fit entirely inside the image panel');}
  await kp.screenshot({path:'map-asset-review-qa/iphone13-fresh.png'});
  // A uses untouched bytes; B-D are distinct generated studies for the first source.
  assert.match(await kp.locator('#optionType-0').textContent(),/Current game art/);
@@ -112,6 +113,7 @@ try{
  const oldDesign=await asset(kp);assert.equal(oldDesign,'assets/barn-blue.png');
  assert.match(await kp.locator('#optionName-1').textContent(),/Earlier game design/);
  assert.match(await kp.locator('#optionType-1').textContent(),/Previous map art/);
+ for(let i=0;i<4;i++){const fit=await kp.locator('#optionImg-'+i).evaluate(img=>{const p=img.parentElement.getBoundingClientRect(),r=img.getBoundingClientRect();return r.top>=p.top&&r.bottom<=p.bottom+.5&&r.left>=p.left&&r.right<=p.right+.5;});assert.ok(fit,'historical/large art must fit entirely inside the panel');}
  const [historyDownload]=await Promise.all([kp.waitForEvent('download'),kp.locator('#optionDownload-1').tap()]);
  const historic=await readFile(await historyDownload.path());
  const gitSha=createHash('sha1').update('blob '+historic.length+'\0').update(historic).digest('hex');
