@@ -114,3 +114,5 @@ No map blueprint, collision rules, species designs, save schema or battle mechan
 - Replaced nine outstanding outdoor grass stamp sources with opaque, wrap-safe grass fills without rounded borders. Flower/foliage variants are base-only for now; separate decorative overlays and exact encounter-grass assignment remain outstanding. Cumulative unique outdoor coverage 538/594, 56 outstanding. No encounter logic changed.
 
 - Replaced twelve reviewed dirt, stone, masonry and transition path source variants with borderless 48×48 materials. Exact transition orientations and runtime tiling still need visual verification. Unique outdoor coverage 550/594, 44 outstanding. No navigation changes.
+
+- Replaced two remaining full path materials, two organic transitions and eight dirt/cobblestone strip and junction candidates. Unique outdoor coverage 562/594, 32 outstanding. Four block paving segments remain. Exact direction and seam compatibility need in-game verification.
