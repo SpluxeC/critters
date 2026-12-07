@@ -1,12 +1,13 @@
 // Review-only layouts sourced from Hoshino's authoritative authored blueprint.
 // Proposals retain terrain geometry, entrances, building footprints and NPC/quest anchors.
 import {HISTORICAL_DESIGNS} from './map-asset-review-history.mjs?v=ae78d9e';
+import {ORIGINAL_DESIGNS} from './map-review-originals.mjs';
 export const PLAN_VERSION='hoshino-overworld-review-v1';
 export const STORAGE_KEY='critters-overworld-review-v1';
 export const REVIEWERS=['Kyle','Cody'];
 export const STYLES=[
  {id:'classic',name:'Classic',description:'Clean routes and plaza edges, tidy landscaping, bright roofs.'},
- {id:'garden',name:'Garden',description:'Lush, organic landscaping, cottage roofs, clustered woodland detail.'},
+ {id:'garden',name:'Garden',description:'Lush landscaping and newly created original pixel artwork where available.'},
  {id:'heritage',name:'Heritage',description:'Stone paths, lanterns, and the detailed earlier building art where available.'}
 ];
 export const CATEGORIES=['Towns & villages','Woods & ruins','Caves','Grass & land routes','Water & coast routes','Mountain & tunnel routes'];
@@ -79,7 +80,7 @@ function buildDetailGrid(a){
 }
 const THEMES=[
  {grass:'grass-plain',yard:'grass-01',water:'water-01',bridge:'planks-01',road:'dirt-path',plaza:'stone-path-full',forest:'grass-lush',cavefloor:'ruin-floor-01',cavewall:'cliff-high-01',house:['house-terracotta','house-slate','house-sage-porch'],tree:['1-026','2-052','3-018'],flower:'flowerbed-blue',lantern:'lantern-post',rock:'rock-small',bench:'wooden-bench',space:3},
- {grass:'grass-01',yard:'grass-lush',water:'water-03',bridge:'planks-02',road:'paving-02',plaza:'paving-01',forest:'grass-lush',cavefloor:'ruin-floor-02',cavewall:'cliff-high-02',house:['house-sage-porch','house-terracotta','house-sage-porch'],tree:['2-054','2-057','3-024'],flower:'flowerbed-pink',lantern:'lantern-short-a',rock:'rock-moss',bench:'wooden-bench',space:2},
+ {grass:'grass-01',yard:'grass-lush',water:'water-03',bridge:'planks-02',road:'paving-02',plaza:'paving-01',forest:'grass-lush',cavefloor:'ruin-floor-02',cavewall:'cliff-high-02',house:['house-sage-porch','house-terracotta','house-sage-porch'],tree:['2-054','2-057','2-054'],flower:'flowerbed-pink',lantern:'lantern-post',rock:'rock-moss',bench:'wooden-bench',space:2},
  {grass:'grass-plain',yard:'grass-plain',water:'water-06',bridge:'planks-03',road:'stone-path-full',plaza:'brick-path',forest:'grass-01',cavefloor:'stone-b',cavewall:'cliff-high-01',house:['house-slate','house-terracotta','house-slate'],tree:['3-018','3-030','1-028'],flower:'flowerbed-sunflower',lantern:'lantern-stone',rock:'rocks-cluster',bench:'wooden-bench',space:3}
 ];
 function terrainAsset(t,theme){
@@ -87,14 +88,14 @@ function terrainAsset(t,theme){
  return P(n);
 }
 function houseArt(p,theme,i,style){
- if(p.type==='home')return P(theme.house[i%theme.house.length]);
+ if(p.type==='home')return P(style===1?'house-terracotta':theme.house[i%theme.house.length]);
  if(p.type==='lab')return P(['lab-blue','lab-green','lab-purple'][style]);
  if(p.type==='center')return door('critter-center');
- if(p.type==='shop')return P(['shop-blue','shop-green','shop-red'][style]);
+ if(p.type==='shop')return P(['shop-blue','shop-blue','shop-red'][style]);
  if(p.type==='gym')return /grass/i.test(p.name)?door('grass-gym'):P(['lab-blue','lab-green','lab-red'][style]);
  if(p.type==='landmark')return P(/garden/i.test(p.name)?'fountain-stone':'open-shelter');
  if(/ruin/i.test(p.name))return P('ruin-arch');
- return P(['barn-cream','barn-red','barn-blue'][style]);
+ return P(['barn-cream','barn-blue','barn-blue'][style]);
 }
 export function buildLayout(area,styleIndex){
  if(!STYLES[styleIndex])throw Error('Invalid layout style');
@@ -164,7 +165,7 @@ export function buildLayout(area,styleIndex){
    if(styleIndex===0){
     add(P('fountain-stone'),1,1,2,2);add(P('wooden-bench'),0,0,2,1);add(P(theme.flower),3,1,2,2);add(P('lantern-post'),4,3,1,1);
    }else if(styleIndex===1){
-    add(tree('2-054'),0,0,2,2);add(tree('2-057'),3,0,2,2);add(P('flowerbed-pink'),0,2,2,2);add(P('flowerbed-blue'),3,2,2,2);add(P('grass-flower-patch'),2,2,1,1);
+    add(tree('2-054'),0,0,2,2);add(tree('2-057'),3,0,2,2);add(P('flowerbed-pink'),0,2,2,2);add(P('flowerbed-blue'),3,2,2,2);add(P('lantern-post'),2,2,1,1);
    }else{
     add(P('stone-circle'),1,1,2,2);add(P('lantern-stone'),0,0,1,1);add(P('lantern-stone'),4,0,1,1);add(P('wooden-bench'),1,3,2,1);add(P('rock-moss'),4,3,1,1);
    }
@@ -215,9 +216,15 @@ export function buildLayout(area,styleIndex){
    obj(P(styleIndex===1?'lily-flowers':'lily-pads'),x,y,1,1,'water-detail');
   }
  }
+ // Apply genuinely new candidate artwork to the Garden plan only; retain source IDs,
+ // authored footprints, and immutable replacement provenance for review/export.
+ if(styleIndex===1){
+  function applyOriginal(o){const a=ORIGINAL_DESIGNS[o.asset];if(a){o.reviewArt=a.path;o.reviewArtSource=a.sha;}for(const c of o.components||[])applyOriginal(c);}
+  for(const o of placements)applyOriginal(o);
+ }
  const tiles=d.terrain.map(t=>terrainAsset(t,theme));
- const descriptions=area.category===CATEGORIES[2]?['Warm stone, dark rock walls and natural rubble.','Moss-toned floor, deeper cave shadows and varied stalagmites.','Cool limestone floor, strong wall edges and weathered rock.']:
-  area.category===CATEGORIES[1]?['Open woodland paths and scattered forest-edge trees.','Dense groves, flowering patches and lush forest detail.','Evergreen silhouettes, stone trails and weathered ruins.']:
+ const descriptions=area.category===CATEGORIES[2]?['Warm stone, dark rock walls and natural rubble.','Moss-toned floor, deeper cave shadows and new crystal artwork.','Cool limestone floor, strong wall edges and weathered rock.']:
+  area.category===CATEGORIES[1]?['Open woodland paths and scattered forest-edge trees.','Dense groves, new original trees and flowering patches.','Evergreen silhouettes, stone trails and weathered ruins.']:
   area.kind==='route'?['Clear travel corridor with simple natural terrain.','Organic terrain accents, clustered greenery and an alternate surface.','Stone-lined trail or boardwalk, sparse weathered scenery.']:STYLES.map(x=>x.description);
  return {format:'critters-overworld-design-proposal',version:PLAN_VERSION,areaId:area.id,areaName:area.name,areaKind:area.kind,category:area.category,style:{...STYLES[styleIndex],description:descriptions[styleIndex]},styleIndex,w,h,terrain:d.terrain,tiles,placements,labels,coordinates:d.coordinates,protectedCells:[...locked].sort(),protectedAnchors:{buildings:d.places.map(p=>({id:p.id,name:p.name,type:p.type,x:p.x,y:p.y,w:p.w,h:p.h})),entrances:d.interactive.map(p=>({id:p.id,name:p.name,type:p.type,x:p.x,y:p.y,destination:p.destination||''})),gates:d.gates.map(p=>({id:p.id,name:p.name,type:p.type,x:p.x,y:p.y,requirement:p.requirement||'',oneWay:!!p.oneWay,direction:p.direction||''})),npcs:d.npcs.map(p=>({id:p.id,name:p.name,x:p.x,y:p.y}))},warning:'Design proposal only. Authored geometry, entrances and progression anchors are retained; validate collision, tile connections, sprite scale and all gameplay before implementation.'};
 }
