@@ -47,3 +47,33 @@ test('native elevation art is not hidden by a path overlay',()=>{
  const body=slice('function drawHoshino(){','\nfunction draw(){');
  assert.match(body,/if\(elevationKind==='stairs'\|\|elevationKind==='cliff'\|\|/);assert.match(body,/neighbors,x,y\)/);
 });
+
+test('actual Hoshino chart seams and four pier cells render from authoritative projected neighbors',async()=>{
+ await import('../hoshino-terrain.js');await import('../hoshino-settlements.js');await import('../hoshino-world-layout.js');await import('../hoshino-world-surface.js');
+ const b=JSON.parse(read('data/hoshino-world-design-09.critters.json')),baked=JSON.parse(read('data/hoshino-world-connectors.json'));
+ const terrain=globalThis.CRITTERS_HOSHINO_TERRAIN.create(b),settlements=globalThis.CRITTERS_HOSHINO_SETTLEMENTS.create(b,terrain),layout=globalThis.CRITTERS_HOSHINO_WORLD_LAYOUT.create(b,terrain,settlements),surface=globalThis.CRITTERS_HOSHINO_WORLD_SURFACE.create(terrain,layout,baked);
+ const {c,calls,ctx}=harness(),nav={tile:(x,y)=>surface.sample(x,y)?.tile};
+ let piers=0,seams=0;
+ for(const conn of layout.connections()){
+  const p=conn.inside.at(-1),a=layout.project({map:conn.placeId,x:p.x,y:p.y}),z=conn.exterior;
+  assert.equal(Math.abs(a.x-z.x)+Math.abs(a.y-z.y),1);assert.equal(surface.sample(a.x,a.y).position.map,conn.placeId);assert.equal(surface.sample(z.x,z.y).position.map,'region');
+  for(const q of [a,z]){const kind=c.hoshinoVisualKind(nav.tile(q.x,q.y));assert.ok(kind);
+   const edges=c.hoshinoGroundEdges(nav,kind,q.x,q.y);assert.equal(edges.length,4);
+   if(kind==='bridge'){calls.length=0;c.drawHoshinoBridgeEdges(nav,q.x,q.y,0,0,ctx);const water=[[0,-1],[1,0],[0,1],[-1,0]].filter(([dx,dy])=>c.hoshinoVisualKind(nav.tile(q.x+dx,q.y+dy))==='water').length;assert.equal(calls.length,water*2);}
+  }
+  seams++;
+  for(const q of conn.inside){if(!surface.localOverride(conn.placeId,q.x,q.y)?.pier)continue;piers++;const w=layout.project({map:conn.placeId,x:q.x,y:q.y});assert.equal(c.hoshinoVisualKind(nav.tile(w.x,w.y)),'bridge');calls.length=0;c.drawHoshinoBridgeEdges(nav,w.x,w.y,0,0,ctx);for(const [x,y,width,height] of calls)assert.ok(x>=0&&y>=0&&x+width<=32&&y+height<=32);}
+ }
+ assert.equal(seams,30);assert.equal(piers,4);
+});
+test('all authored elevation directions produce bounded native art and neighboring stairs share treads',()=>{
+ const b=JSON.parse(read('data/hoshino-world-design-09.critters.json')),{c,calls,pixels}=harness(),dirs=new Set();let stairs=0,cliffs=0,joined=0;
+ for(const m of [b.region,...Object.values(b.details)])for(const [key,e] of Object.entries(m.elevation||{})){
+  if(!['cliff','stairs'].includes(e.kind))continue;const [x,y]=key.split(',').map(Number),neighbors=[[0,-1],[1,0],[0,1],[-1,0]].map(([dx,dy])=>m.elevation[(x+dx)+','+(y+dy)]||null),joins=c.hoshinoElevationJoins(e,neighbors);
+  calls.length=0;pixels.clear();c.drawHoshinoElevationArt(e.kind,e.direction,0,0,joins,x,y);
+  assert.equal(pixels.size,1024,key);for(const [px,py,w,h] of calls)assert.ok(px>=0&&py>=0&&px+w<=32&&py+h<=32,key);
+  if(e.kind==='stairs'){stairs++;dirs.add(e.direction);const vertical=e.direction==='N'||e.direction==='S';if(joins[vertical?1:2])joined++;}
+  else cliffs++;
+ }
+ assert.equal(stairs,80);assert.equal(cliffs,962);assert.deepEqual([...dirs].sort(),['E','N','S','W']);assert.ok(joined>0);
+});
