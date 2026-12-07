@@ -1,0 +1,9 @@
+path,blob_sha,width,height,decision
+assets2/interactive-animated/building-doors/family-home-closed.png,5620dd60b7a92e259816768dd744775c59c32709,96,80,original fixed-threshold facade frame
+assets2/interactive-animated/building-doors/family-home-ajar.png,e141d733a6277d88de9937602b4e7cb0906ac9ed,96,80,original fixed-threshold facade frame
+assets2/interactive-animated/building-doors/family-home-half-open.png,f8dc348503f5c1621cb3f10d15d33cf82827ea8e,96,80,original fixed-threshold facade frame
+assets2/interactive-animated/building-doors/family-home-open.png,43173c6d07b11644a2ed4c6c26750bd123848f29,96,80,original fixed-threshold facade frame
+assets2/interactive-animated/building-doors/neighbor-house-closed.png,da42ec6703719610bf670f49abc7f09b2532291e,96,80,original fixed-threshold facade frame
+assets2/interactive-animated/building-doors/neighbor-house-ajar.png,9c90915ca98445d0352662a78651690bb165333a,96,80,original fixed-threshold facade frame
+assets2/interactive-animated/building-doors/neighbor-house-half-open.png,701e01ddeb05afe8536ca95a0140d831419d5eb2,96,80,original fixed-threshold facade frame
+assets2/interactive-animated/building-doors/neighbor-house-open.png,61660b2e86c4f2a01e158f9939b3d0db4059215d,96,80,original fixed-threshold facade frame
