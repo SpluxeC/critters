@@ -116,3 +116,5 @@ No map blueprint, collision rules, species designs, save schema or battle mechan
 - Replaced twelve reviewed dirt, stone, masonry and transition path source variants with borderless 48×48 materials. Exact transition orientations and runtime tiling still need visual verification. Unique outdoor coverage 550/594, 44 outstanding. No navigation changes.
 
 - Replaced two remaining full path materials, two organic transitions and eight dirt/cobblestone strip and junction candidates. Unique outdoor coverage 562/594, 32 outstanding. Four block paving segments remain. Exact direction and seam compatibility need in-game verification.
+
+- Completed four remaining block paving path segments; added grass/path full-family inventory, opacity, approach and blob integrity assertions. Unique outdoor coverage 566/594, 28 outstanding. Runtime tile continuity, overlay separation and encounter behavior remain subject to integration review.
