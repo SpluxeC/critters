@@ -2,7 +2,7 @@ export function gymArchPng(kind,id,w,h){
  const pal=["000000","545e50","757d6b","969c87","bfc0a1","4b7047","658b4e","92aa64","bed18a","4b7477","85a9a8","c8d9be","c1a15b","eed18a","325b47","5c9c69","8fd39a","d7f2b4"].map(v=>[0,2,4].map(i=>parseInt(v.slice(i,i+2),16)));
  const p=new Uint8Array(w*h);const r=(x,y,a,b,c)=>{for(let j=Math.max(0,y);j<Math.min(h,y+b);j++)for(let i=Math.max(0,x);i<Math.min(w,x+a);i++)p[j*w+i]=c;};
  const mid=Math.floor(w/2);
- const stone=(x,y,a,b)=>{r(x,y,a,b,2);for(let yy=y;yy<y+b;yy+=8){r(x,yy,a,1,1);r(x,yy+1,a,1,3);for(let xx=x+((yy-y)/8%2)*6;xx<x+a;xx+=12)r(xx,yy+2,1,6,1);}};
+ const stone=(x,y,a,b)=>{r(x,y,a,b,2);for(let yy=y;yy<y+b;yy+=8){r(x,yy,a,1,1);if(yy+1<y+b)r(x,yy+1,a,1,3);for(let xx=x+((yy-y)/8%2)*6;xx<x+a;xx+=12)r(xx,yy+2,1,Math.min(6,y+b-yy-2),1);}};
  const vine=(x,y,len,dir)=>{for(let j=0;j<len;j+=4){const xx=x+dir*((Math.floor(j/4)%3)-1);r(xx,y+j,2,4,5);r(xx-2,y+j+1,4,2,6);r(xx+2,y+j+2,3,2,7);}};
  const leaf=(x,y)=>{r(x-4,y+2,8,7,8);r(x-2,y,8,7,8);r(x+3,y-2,4,6,7);r(x-3,y+7,8,1,14);r(x,y+2,2,7,14);};
  const solid=["plain","vine","corner","pillar"].includes(kind);
