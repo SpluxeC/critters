@@ -110,3 +110,5 @@ No map blueprint, collision rules, species designs, save schema or battle mechan
 - Replaced ten additional reviewed straight, arched and directional bridge source variants with distinct original indexed bridge artwork. Cumulative source replacements: 792; outdoor coverage 545/594, 49 outstanding. Exact legacy direction, elevation and collision joins remain unverified.
 
 - Completed four remaining bridge variants and added coverage, integrity and approach-edge assertions for all 26 outstanding bridge source replacements. Inventory recount supersedes earlier manually accumulated outdoor coverage figures: unique outdoor inventory 594, corrected 529, outstanding 65. Prior counts overreported unique coverage by 20. Bridge orientation, rail occlusion and traversal require in-game review.
+
+- Replaced nine outstanding outdoor grass stamp sources with opaque, wrap-safe grass fills without rounded borders. Flower/foliage variants are base-only for now; separate decorative overlays and exact encounter-grass assignment remain outstanding. Cumulative unique outdoor coverage 538/594, 56 outstanding. No encounter logic changed.
