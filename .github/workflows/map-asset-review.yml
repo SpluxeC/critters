@@ -4,6 +4,7 @@ on:
     paths:
       - 'map-asset-review*'
       - 'data/map-editor-assets.js'
+      - 'review-alternatives/**'
       - 'tests/map-asset-review*'
       - '.github/workflows/map-asset-review.yml'
   push:
@@ -11,6 +12,7 @@ on:
     paths:
       - 'map-asset-review*'
       - 'data/map-editor-assets.js'
+      - 'review-alternatives/**'
       - 'tests/map-asset-review*'
       - '.github/workflows/map-asset-review.yml'
   workflow_dispatch:
@@ -23,7 +25,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test tests/map-asset-review.test.mjs
+      - run: node --test tests/map-asset-review*.test.mjs
       - run: npm install --no-save --no-package-lock playwright
       - run: npx playwright install --with-deps chromium
       - run: node tests/map-asset-review-browser.mjs
