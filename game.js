@@ -6015,7 +6015,7 @@ function drawHoshinoFacade(b,x,y,w,h,door){
  }
  if(!door)return;
  // Door always shares the actual authored one-tile threshold, regardless of lot shape.
- const frame=door.frame,dx=doorX+3,dy=doorY-2,openWidth=frame*6;
+ const frame=door.frame,dx=doorX+3,dy=doorY-2,openWidth=Math.round(frame*26/3);
  p(dx-2,dy-3,30,35,'#544638');p(dx,dy,26,32,'#2c3030');
  const leaf=26-openWidth;
  if(leaf>0){p(dx,dy,leaf,30,'#987653');p(dx+2,dy+2,Math.max(0,leaf-4),25,'#b68e62');if(leaf>8)p(dx+leaf-5,dy+15,2,3,'#f0d392');}
@@ -6081,6 +6081,62 @@ function drawHoshinoGenericNpc(n,x,y){
  p(x-9,y-38,18,13,hair);p(x-7,y-40,14,5,hair);
  if(!up){p(x-7,y-34,14,9,skin);p(x-7,y-35,14,2,hair);if(side){p(x+(n.face==='left'?-6:4),y-32,2,2,'#39373a');}else{p(x-5,y-32,2,2,'#39373a');p(x+3,y-32,2,2,'#39373a');}}
  if(n.kind==='routetrainer'||n.type==='gymtrainer'){p(x-9,y-41,18,4,shirt);p(x-10,y-38,20,2,'#45494a');}
+}
+// Interior and settlement furniture shares the same two-pixel motif scale.
+// The name mapping is presentation-only and does not change object IDs.
+function hoshinoPropKind(name){
+ const n=name.toLowerCase();
+ if(/starter selection/.test(n))return 'starter';
+ if(/storage access|console|terminal|research|customization/.test(n))return 'console';
+ if(/bed/.test(n))return 'bed';
+ if(/couch|sofa/.test(n))return 'sofa';
+ if(/desk|table/.test(n))return 'table';
+ if(/book|shelf/.test(n))return 'shelf';
+ if(/wardrobe|cabinet/.test(n))return 'cabinet';
+ if(/counter/.test(n))return 'counter';
+ if(/bench/.test(n))return 'bench';
+ if(/planter|potted plant|community garden/.test(n))return 'plant';
+ if(/basket/.test(n))return 'basket';
+ if(/lantern/.test(n))return 'lantern';
+ if(/tablet|altar|dais/.test(n))return 'tablet';
+ if(/display|sculpture/.test(n))return 'display';
+ if(/mooring post/.test(n))return 'post';
+ if(/board/.test(n))return 'sign';
+ if(/wind vane/.test(n))return 'vane';
+ return null;
+}
+function drawHoshinoProp(name,x,y){
+ const kind=hoshinoPropKind(name),p=(a,b,w,h,c)=>hoshinoPixelBox(x+a,y+b,w,h,c),dark='#665443',wood='#a27b54',light='#d0aa73',stone='#747a73';
+ if(!kind)return false;
+ if(kind==='sign'){drawHoshinoSign(x,y);return true;}
+ if(kind==='bed'){
+  p(5,3,22,28,dark);p(7,5,18,23,'#dbcfad');p(9,6,14,7,'#f2e9cf');p(7,14,18,13,'#69928c');p(7,14,18,2,'#a5c2b0');p(7,28,18,2,wood);
+ }else if(kind==='sofa'||kind==='bench'){
+  p(3,9,26,20,dark);p(5,10,22,7,kind==='sofa'?'#7f9b88':light);p(5,19,22,7,kind==='sofa'?'#a9bda0':wood);p(3,17,4,11,wood);p(25,17,4,11,wood);p(5,29,3,2,dark);p(24,29,3,2,dark);
+ }else if(kind==='table'||kind==='counter'){
+  p(4,10,24,15,dark);p(5,9,22,11,light);p(6,11,20,2,'#ead1a0');p(7,24,3,6,dark);p(22,24,3,6,dark);
+  if(kind==='counter'){p(5,20,22,8,wood);p(8,21,6,5,light);p(17,21,7,5,light);}
+ }else if(kind==='shelf'||kind==='cabinet'){
+  p(5,2,22,29,dark);p(7,4,18,25,wood);
+  if(kind==='shelf')for(let row=0;row<3;row++){p(8,5+row*8,16,6,'#514a40');for(let col=0;col<4;col++)p(9+col*4,6+row*8,3,5,['#b48a65','#789b87','#d7c391','#7f8297'][(row+col)%4]);}
+  else{p(8,5,7,22,light);p(17,5,7,22,light);p(13,15,2,3,dark);p(17,15,2,3,dark);}
+ }else if(kind==='console'||kind==='starter'||kind==='display'){
+  p(4,9,24,21,'#53666a');p(6,10,20,18,'#a3b8ac');p(8,5,16,14,'#43565e');p(10,7,12,10,'#91bdba');p(11,8,6,2,'#cce2ca');p(9,22,14,4,'#667b7c');
+  p(10,23,2,2,'#e3c36e');p(14,23,2,2,'#7eae91');if(kind==='starter'){p(10,11,12,3,'#d4bc70');}
+ }else if(kind==='plant'){
+  p(9,19,14,11,'#98694d');p(7,18,18,4,'#c08a61');p(14,9,4,12,'#436846');p(8,8,8,7,'#709757');p(17,4,7,10,'#84ac6a');p(13,2,6,7,'#5e9256');
+ }else if(kind==='basket'){
+  p(5,14,22,16,dark);p(7,16,18,12,light);for(let i=0;i<3;i++)p(7,18+i*4,18,1,wood);
+  p(9,11,14,5,wood);p(12,8,8,4,dark);
+ }else if(kind==='lantern'){
+  p(8,25,16,5,stone);p(14,14,4,13,'#535c58');p(9,7,14,9,stone);p(12,9,8,5,'#e7ca87');p(7,5,18,4,'#59635b');p(11,2,10,4,stone);
+ }else if(kind==='tablet'){
+  p(5,26,22,5,'#515950');p(8,6,16,22,stone);p(10,4,12,4,'#a1a497');p(10,9,12,16,'#a5a697');for(let i=0;i<3;i++)p(12,12+i*4,8,1,'#626e64');
+ }else if(kind==='post'||kind==='vane'){
+  p(8,26,16,4,wood);p(13,6,6,22,dark);p(14,7,2,19,light);p(9,5,14,5,wood);
+  if(kind==='vane'){p(4,5,24,2,'#52696c');p(24,2,4,8,'#52696c');}
+ }
+ return true;
 }
 function drawHoshinoElevation(e,restriction,blockedCutter,x,y){
  const kind=e?.elevationKind||e?.kind,level=e?.level||0;
@@ -6332,7 +6388,7 @@ function drawHoshino(){
  for(const o of view.furniture){
   if(o.type!=='furniture')continue;const x=o.x*S-ox,y=o.y*S-oy;if(!visible(x,y,S,S))continue;
   const asset=hoshinoFurnitureAsset(o.name,inside);
-  depth.push({y:o.y+1,draw:()=>{if(!asset||!drawUploadedFit(asset,x,y,S,S)){box(x+3,y+4,S-6,S-6,'#816a51');box(x+5,y+6,S-10,5,'#c0a17b');}}});
+  depth.push({y:o.y+1,draw:()=>{if(!drawHoshinoProp(o.name,x,y)&&(!asset||!drawUploadedFit(asset,x,y,S,S))){box(x+3,y+4,S-6,S-6,'#816a51');box(x+5,y+6,S-10,5,'#c0a17b');}}});
  }
  for(const q of endpoints){
   if(q.kind==='settlement')continue;
@@ -6354,7 +6410,7 @@ function drawHoshino(){
   else if(o.type==='container')drawHoshinoChest(x,y,!!s.discoveries?.[o.id]);
   else if(o.type==='switch'){box(x+7,y+12,S-14,S-14,'#627f78');box(x+12,y+15,S-24,5,'#f1ca65');}
   else if(o.type==='resource'){if(o.item&&!s.discoveries?.[o.id])drawHoshinoGroundTuft(x,y,naturalSeed(o.x,o.y),true);}
-  else if(o.type==='other'){const art=hoshinoFurnitureAsset(o.name,inside);if(!art||!drawUploadedFit(art,x,y,S,S)){box(x+7,y+9,S-14,S-12,'#6d7475');box(x+10,y+12,S-20,6,'#d4c6a1');}}
+  else if(o.type==='other'){const art=hoshinoFurnitureAsset(o.name,inside);if(!drawHoshinoProp(o.name,x,y)&&(!art||!drawUploadedFit(art,x,y,S,S))){box(x+7,y+9,S-14,S-12,'#6d7475');box(x+10,y+12,S-20,6,'#d4c6a1');}}
   else if(o.type==='beacon'){box(x+4,y+4,S-8,S-8,'#668a9a');box(x+9,y+9,S-18,S-18,s.gymProgress?.snowBeacons?.[o.gymAction]?'#c6f5ff':'#456879');}
   }});
  }
