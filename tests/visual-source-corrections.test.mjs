@@ -95,3 +95,20 @@ test('all 24 environment animation sources decode with fixed support geometry',(
   if(name==='water-channel')for(const f of frames)for(let x=0;x<w;x++)if(x<15||x>=34)assert.equal(f.raw[x+1],f.raw[(h-8)*stride+x+1],name+' periodic bank');
  }
 });
+
+test('32 corrected scenery and furniture source assets retain their recorded native pixel geometry',()=>{
+ const entries=read('visual-direction/phase-11.20-scenery-corrections.csv').toString().trim().split('\n').slice(1).map(l=>l.split(','));
+ assert.equal(entries.length,32);assert.equal(new Set(entries.map(r=>r[0])).size,32);
+ for(const [path,sha,w,h] of entries){
+  const b=read(path);assert.equal(createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex'),sha,path);
+  const d=decode(b,+w,+h);assert.equal(d.alpha[0],0);assert.ok(d.colors<=16,path);
+  let minX=+w,maxX=-1,minY=+h,maxY=-1;
+  for(let y=0;y<+h;y++)for(let x=0;x<+w;x++)if(d.raw[y*(+w+1)+x+1]){
+   minX=Math.min(minX,x);maxX=Math.max(maxX,x);minY=Math.min(minY,y);maxY=Math.max(maxY,y);
+  }
+  assert.ok(maxX>minX&&maxY>minY,path+' nonempty silhouette');
+  assert.ok(maxY>=+h-6&&maxY<+h-1,path+' bottom anchor');
+ }
+ const beds=['east','north','south','west'].map(d=>decode(read('assets/residential-furniture/bed-'+d+'.png'),48,48).raw.toString('hex'));
+ assert.equal(new Set(beds).size,4,'four directional bed silhouettes');
+});
