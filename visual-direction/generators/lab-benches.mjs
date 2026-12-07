@@ -15,7 +15,7 @@ export function labBenchPng(kind,id,w,h){
  if(kind==="chemistry"&&[2,8].includes(id)){for(let x=3;x<w-3;x++)r(x,33,1,2,(Math.floor(x/3)%2===0)?15:1);}
  if(kind==="computer"){
   if(wide){monitor(7,6,24,15);paper(w-18,18);r(9,23,21,2,2);r(w-8,21,4,5,12);}
-  else if(side){const x=id===147?5:w-15;monitor(x,4,10,20);r(id===147?w-9:4,19,5,7,13);r(id===147?w-9:4,19,5,2,5);}
+  else if(side){const x=id===147?5:w-15;monitor(x,3,10,18);r(id===147?w-9:4,19,5,7,13);r(id===147?w-9:4,19,5,2,5);}
   else{monitor(mid-9,7,18,14);r(mid-7,23,14,2,1);r(w-8,20,4,6,id===148?9:12);}
   // A separate stool is deliberately not baked into the workstation.
  }else if(kind==="chemistry"){
