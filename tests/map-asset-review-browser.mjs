@@ -18,6 +18,7 @@ await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const url='http://127.0.0.1:'+server.address().port+'/map-asset-review.html';
 const browser=await chromium.launch({headless:true});
 let debugPage;
+const sessions=new WeakMap();
 const errors=[],saveKey='critters-map-asset-review-v1';
 await mkdir('map-asset-review-qa',{recursive:true});
 const readSaved=page=>page.evaluate(key=>JSON.parse(localStorage.getItem(key)),saveKey);
@@ -28,16 +29,23 @@ const ctx=async profile=>{
  const p=await c.newPage();p.on('pageerror',err=>errors.push(err.message));p.on('response',r=>{if(r.status()>=400&&/\.(mjs|js|png|svg)$/.test(r.url()))errors.push('HTTP '+r.status()+' '+r.url())});
  await p.goto(url);await loaded(p);return {c,p};
 };
+async function touchSession(page){if(!sessions.has(page))sessions.set(page,await page.context().newCDPSession(page));return sessions.get(page);}
+async function tap(page,selector){
+ const el=page.locator(selector);await el.scrollIntoViewIfNeeded();const box=await el.boundingBox();const touch=await touchSession(page);
+ await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:Math.round(box.x+box.width/2),y:Math.round(box.y+box.height/2),id:1}]});
+ await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+}
 async function swipe(page,dir){
  const art=await page.locator('#art').boundingBox(),x=art.x+art.width*(dir==='right'?.26:.74),y=art.y+art.height*.5;
  const from=Math.round(x),to=Math.round(art.x+art.width*(dir==='right'?.83:.17));
- const touch=await page.context().newCDPSession(page);
+ const touch=await touchSession(page);
  await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:from,y:Math.round(y),id:1}]});
  for(let i=1;i<=5;i++)await touch.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:Math.round(from+(to-from)*i/5),y:Math.round(y+2*i/5),id:1}]});
- await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await touch.detach();
+ await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
 }
 try {
  const {c:k,p:kp}=await ctx('iPhone 13');debugPage=kp;
+ await kp.evaluate(()=>{window.reviewEvents=[];for(const kind of ['pointerdown','pointerup','pointercancel','click','touchstart','touchend'])document.addEventListener(kind,e=>window.reviewEvents.push({kind,target:e.target.id,pointerType:e.pointerType,clientX:e.clientX,clientY:e.clientY}),true);});
  assert.equal(await kp.locator('#reviewer').inputValue(),'Kyle');
  assert.equal(await kp.locator('#reviewed').textContent(),'0');
  assert.ok(Number((await kp.locator('#remaining').textContent()).replace(/\D/g,''))>1000);
@@ -48,9 +56,9 @@ try {
  let saved=await readSaved(kp);assert.equal(saved.votes.Kyle[first].decision,'keep');
  const second=await asset(kp);await swipe(kp,'left');await kp.waitForFunction(()=>document.querySelector('#reviewed').textContent==='2');await loaded(kp);
  saved=await readSaved(kp);assert.equal(saved.votes.Kyle[second].decision,'reject');
- await kp.locator('#undo').tap();await kp.waitForFunction(path=>document.querySelector('#assetPath').textContent===path&&document.querySelector('#reviewed').textContent==='1',second);await loaded(kp);assert.equal(await asset(kp),second);
+ await tap(kp,'#undo');await kp.waitForFunction(path=>document.querySelector('#assetPath').textContent===path&&document.querySelector('#reviewed').textContent==='1',second);await loaded(kp);assert.equal(await asset(kp),second);
  assert.equal((await readSaved(kp)).votes.Kyle[second],undefined);
- await kp.locator('#skip').tap();await kp.waitForFunction(path=>document.querySelector('#assetPath').textContent!==path,second);await loaded(kp);assert.notEqual(await asset(kp),second);
+ await tap(kp,'#skip');await kp.waitForFunction(path=>document.querySelector('#assetPath').textContent!==path,second);await loaded(kp);assert.notEqual(await asset(kp),second);
  await kp.reload();await loaded(kp);assert.equal(await kp.locator('#reviewed').textContent(),'1');
  assert.equal((await readSaved(kp)).votes.Kyle[first].decision,'keep');
  assert.equal(await kp.locator('#reviewer').inputValue(),'Kyle');
@@ -71,8 +79,8 @@ try {
  const [csv]=await Promise.all([kp.waitForEvent('download'),kp.locator('#exportCsv').click()]);
  const csvBody=await readFile(await csv.path(),'utf8');assert.match(csvBody,/"keep".*"reject".*"disagree"/);
  await kp.locator('#filter').selectOption('all');await kp.locator('#category').selectOption('Animated scenery');await loaded(kp);
- assert.ok(await kp.locator('#frameControls').isVisible());const oldFrame=await asset(kp);await kp.locator('#nextFrame').tap();await kp.waitForFunction(path=>document.querySelector('#assetPath').textContent!==path,oldFrame);await loaded(kp);assert.notEqual(await asset(kp),oldFrame);
+ assert.ok(await kp.locator('#frameControls').isVisible());const oldFrame=await asset(kp);await tap(kp,'#nextFrame');await kp.waitForFunction(path=>document.querySelector('#assetPath').textContent!==path,oldFrame);await loaded(kp);assert.notEqual(await asset(kp),oldFrame);
  await kp.screenshot({path:'map-asset-review-qa/iphone13-animation.png'});
  await k.close();await d.close();assert.deepEqual(errors,[]);
  console.log('Map Asset Review mobile browser checks passed on iPhone 13 and Pixel 5.');
-} catch(err){if(debugPage){try{await debugPage.screenshot({path:'map-asset-review-qa/iphone13-failure.png'});console.log('Review UI state:',await debugPage.locator('main').innerText());console.log('Saved votes:',JSON.stringify(await readSaved(debugPage)));}catch{}}throw err;} finally {await browser.close();server.close();}
+} catch(err){if(debugPage){try{await debugPage.screenshot({path:'map-asset-review-qa/iphone13-failure.png'});console.log('Review UI state:',await debugPage.locator('main').innerText());console.log('Saved votes:',JSON.stringify(await readSaved(debugPage)));console.log('UI input events:',JSON.stringify(await debugPage.evaluate(()=>window.reviewEvents)));}catch{}}throw err;} finally {await browser.close();server.close();}

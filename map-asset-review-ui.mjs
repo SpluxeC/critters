@@ -66,23 +66,43 @@ function makeDecision(decision){
   notice((decision==='keep'?'Kept: ':'Rejected: ')+prior.title);
   persist();render(next===prior.id?null:next);
 }
-$('keep').onclick=()=>makeDecision('keep');
-$('reject').onclick=()=>makeDecision('reject');
-$('skip').onclick=()=>{const c=current();if(!c)return;const next=nextId();skip(state,state.reviewer,c.id);notice('Deferred: '+c.title);persist();render(next===c.id?null:next);};
-$('undo').onclick=()=>{
+// Prefer the real touch release for mobile action buttons; suppress only the
+// matching synthesized click so a gesture never casts two votes.
+function actionButton(id,action) {
+  const button=$(id);let touchStart=null,lastTouch=-Infinity;
+  button.addEventListener('pointerdown',e=>{
+    if(e.pointerType==='touch'&&!button.disabled)touchStart={id:e.pointerId,x:e.clientX,y:e.clientY};
+  });
+  button.addEventListener('pointercancel',()=>{touchStart=null;});
+  button.addEventListener('pointerup',e=>{
+    if(e.pointerType!=='touch'||!touchStart||touchStart.id!==e.pointerId)return;
+    const movement=Math.hypot(e.clientX-touchStart.x,e.clientY-touchStart.y);touchStart=null;
+    if(movement>15||button.disabled)return;
+    lastTouch=performance.now();e.preventDefault();action();
+  });
+  button.addEventListener('click',e=>{
+    const fromPointer=e.pointerType==='touch'||e.sourceCapabilities?.firesTouchEvents||e.detail>0;
+    if(fromPointer&&performance.now()-lastTouch<600){e.preventDefault();return;}
+    if(!button.disabled)action();
+  });
+}
+actionButton('keep',()=>makeDecision('keep'));
+actionButton('reject',()=>makeDecision('reject'));
+actionButton('skip',()=>{const c=current();if(!c)return;const next=nextId();skip(state,state.reviewer,c.id);notice('Deferred: '+c.title);persist();render(next===c.id?null:next);});
+actionButton('undo',()=>{
   const id=undo(state,state.reviewer);if(!id)return;
   const c=cards.find(x=>x.id===id);
   if(category.value!=='All'&&category.value!==c.category)category.value='All';
   if(!queueFor(cards,state,state.reviewer,category.value,filter.value).some(x=>x.id===id))filter.value='all';
   notice('Undid last choice for '+c.title);persist();render(id);
-};
-$('nextCard').onclick=()=>{render(nextId());notice('Moved to next asset — no decision saved.');};
-$('showAll').onclick=()=>{category.value='All';filter.value='all';render();};
+});
+actionButton('nextCard',()=>{render(nextId());notice('Moved to next asset — no decision saved.');});
+actionButton('showAll',()=>{category.value='All';filter.value='all';render();});
 selector.onchange=()=>{state.reviewer=selector.value;notice('Reviewing as '+state.reviewer);persist();render();};
 category.onchange=()=>render();filter.onchange=()=>render(cardId);
-$('prevFrame').onclick=()=>{stopFrames();changeFrame(-1);};
-$('nextFrame').onclick=()=>{stopFrames();changeFrame(1);};
-$('playFrames').onclick=()=>{if(timer!==null){stopFrames();return;}const c=current();if(!c||c.paths.length<2)return;timer=setInterval(()=>changeFrame(1),Math.max(c.ms,160));$('playFrames').textContent='Pause';};
+actionButton('prevFrame',()=>{stopFrames();changeFrame(-1);});
+actionButton('nextFrame',()=>{stopFrames();changeFrame(1);});
+actionButton('playFrames',()=>{if(timer!==null){stopFrames();return;}const c=current();if(!c||c.paths.length<2)return;timer=setInterval(()=>changeFrame(1),Math.max(c.ms,160));$('playFrames').textContent='Pause';});
 function download(data,mime,name){
   const blob=new Blob([data],{type:mime});const url=URL.createObjectURL(blob),a=document.createElement('a');
   a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
