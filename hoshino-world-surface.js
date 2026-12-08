@@ -33,7 +33,7 @@ function create(terrain,layout,baked){
   const links=regional.get(key(x,y));if(!links)return t;
   const bridge=links.some(p=>p.regionalOverlay==='bridge')&&(t.terrain==='water'||t.bridge);
   const path=!bridge&&(t.path||links.some(p=>p.regionalOverlay==='path'||p.regionalOverlay==='bridge'));
-  return {...t,bridge:bridge||t.bridge,path,overlay:bridge||t.bridge?'bridge':path?'path':t.overlay,connectorIds:links.map(p=>p.id)};
+  return {...t,bridge:bridge||t.bridge,path,overlay:bridge||t.bridge?'bridge':path?'path':t.overlay,landGrass:false,connectorIds:links.map(p=>p.id)};
  }
  function regionalPassable(x,y,cap={}){
   const links=regional.get(key(x,y))||[];
