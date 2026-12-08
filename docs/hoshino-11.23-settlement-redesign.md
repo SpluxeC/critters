@@ -1,5 +1,5 @@
 # Hoshino 11.23 — Settlement redesign
-Status: 11.23.6 continuous overworld audit implemented and isolated tests passed; browser/mobile visual acceptance pending.
+Status: 11.23.7 regression fixes and expanded acceptance automation implemented; full regression passed on 98135f7; final mobile evidence and visual approval pending.
 
 ## Reference library
 Original GBA Pokémon Emerald maps by Jaromaru / BetterVGMaps: https://vgmaps.de/maps/gba/pokemon-emerald-version
@@ -52,7 +52,7 @@ Littleroot and Oldale demonstrate compact residential clearings; Petalburg and V
 - [x] 11.23.4: integrate settlement-specific architecture, scenic motifs and established scenery sprites; screenshot approval deferred to 11.23.7.
 - [x] 11.23.5: actor/entrance verification and Takamine approach correction.
 - [x] 11.23.6: full continuous overworld checks (isolated production-module audit).
-- [ ] 11.23.7: visual acceptance, mobile QA and regression workflows.
+- [ ] 11.23.7: visual acceptance, mobile QA and regression workflows (automation implemented; visual/mobile results pending).
 
 | Settlement | Approved | Design |
 |---|---|---|
@@ -95,3 +95,9 @@ Isolated production-module comparison: 109 building round trips, 30 seam crossin
 - Verified all 66 authored routes: 1,611 shared regional route-cell seams, 1,604 bidirectional regional crossings and seven seams covered by settlement charts. All 13 indexed cave portals round-trip using their intentional interior transitions.
 - All four new test bodies passed in an isolated JavaScript harness against fetched committed source, including extracted production motion/habitat functions. No additional runtime corrections were necessary, and no source planner, approved layout, terrain, asset, progression or connector changes were made in this phase.
 - Full browser/Node CI, real rendered transitions, dynamic actor timing, physical mobile performance and visual acceptance are not yet verified; these remain in 11.23.7.
+
+## 11.23.7 — final QA and visual evidence
+- The full regression workflow at c66b267 initially passed 492 of 494 tests. Fixed the stale opening-layout cache assertion and made facade theme lookup safe when no navigation object exists. The full regression workflow at 98135f7 then passed all 494 tests (run 48129769085).
+- Expanded the actual browser acceptance script to capture all fourteen approved settlements, including those without building relocations, and exercise all thirty registered outdoor seams using native keyboard movement. Both iPhone 13 and Pixel 5 profiles require complete per-settlement and per-seam manifests, nonblank settlement canvases, successful exact fixture restore and adjacent movement without an outdoor transition.
+- Expanded the existing Chromium mobile performance test to sample all fourteen approved settlement scenes on both profiles in addition to the seven existing baseline scenes. No settlement, progression, terrain or asset selections changed.
+- The expanded performance/acceptance workflows were triggered on commit 461dedc076c7cfb2e4fe06e25c5d85aac0552ca6 (runs 48129810143 and 48129810292). At time of recording, their results and screenshots were not yet available. The full visual acceptance checkbox remains open until actual screenshot review, any required correction/recapture and mobile QA pass. Physical iOS/Android testing is separate and still unverified.
