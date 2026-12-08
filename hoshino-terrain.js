@@ -44,6 +44,12 @@ function create(blueprint,{maxChunks=32}={}){
  const routeCells=new Map(),cache=new Map(),gateCells=new Map();
  // Preserve clear arrival/interaction space around authored regional markers.
  const protectedCenters=new Set([...(r.places||[]),...(r.npcs||[]),...(r.interactive||[]),...(r.gates||[])].map(p=>key(p.x,p.y)));
+ // Reserve whole marker cells and their immediate neighbors; this also keeps
+ // authored NPC patrols, facility approaches and existing gate interactions clear.
+ const borderProtected=new Set();
+ for(const p of [...(r.places||[]),...(r.npcs||[]),...(r.interactive||[]),...(r.gates||[]),...(r.npcs||[]).flatMap(n=>n.patrol||[])]){
+  for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)borderProtected.add(key(p.x+dx,p.y+dy));
+ }
  const gateAt=(x,y)=>gateCells.get(key(x,y))||[];
  for(const g of r.gates||[]){if(!cellInside(g.x,g.y))throw Error('Gate outside region '+g.name);const k=key(g.x,g.y);if(!gateCells.has(k))gateCells.set(k,[]);gateCells.get(k).push(g);}
  function meets(requirement,cap={}){
@@ -134,6 +140,36 @@ function create(blueprint,{maxChunks=32}={}){
   };
   return nearY&&(lx<center?adjacent(-1,0):adjacent(1,0))||nearX&&(ly<center?adjacent(0,-1):adjacent(0,1));
  };
+ // Phase 11.22.3: solid, corner-attached natural masses. Keep a wide
+ // cardinal cross in every affected cell so boundaries cannot sever the
+ // authored centerline, create enclosed pockets or require a one-way hop.
+ function borderMask(c,k,overlays){
+  const out=new Uint8Array(CHUNK*CHUNK);
+  if(borderProtected.has(k)||c.restriction||c.cutter||['stairs','cliff'].includes(c.elevationKind)||c.bridge||c.waterRoute)return out;
+  const adjacent=[];
+  for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(dx||dy){
+   const x=c.x+dx,y=c.y+dy;if(cellInside(x,y))adjacent.push({terrain:r.terrain[y*r.w+x],route:routeCells.has(key(x,y))});
+  }
+  const nearRoute=c.routeIds.length>0||adjacent.some(a=>a.route);
+  if(!nearRoute)return out;
+  const rocky=['rock','mountain','volcanic'].includes(c.terrain);
+  const wooded=c.terrain==='forest'||c.terrain==='grass'&&adjacent.some(a=>a.terrain==='forest');
+  const cliff=rocky||c.level>0&&['grass','snow'].includes(c.terrain)&&adjacent.some(a=>['rock','mountain'].includes(a.terrain));
+  if(!wooded&&!cliff)return out;
+  for(let corner=0;corner<4;corner++){
+   const h=grassHash(c.x*4+corner+501,c.y-811);
+   if(h%5===0)continue;
+   const width=5+h%4,depth=5+(h>>>5)%4;
+   for(let v=0;v<depth;v++){
+    const span=width-Math.floor(v*(2+(h>>>11)%3)/depth);
+    for(let u=0;u<span;u++){
+     const x=corner&1?24-u:u,y=corner&2?24-v:v,i=y*CHUNK+x;
+     if(!overlays[i])out[i]=wooded?1:2;
+    }
+   }
+  }
+  return out;
+ }
  function chunk(cx,cy){
   if(!cellInside(cx,cy))return null;
   const k=key(cx,cy);if(cache.has(k)){const v=cache.get(k);cache.delete(k);cache.set(k,v);return v}
@@ -146,21 +182,21 @@ function create(blueprint,{maxChunks=32}={}){
   const eligible=c.encounter==='land'&&c.terrain!=='water'&&!c.restriction&&!c.cutter&&!['stairs','cliff'].includes(c.elevationKind)
    &&(!['rock','mountain','volcanic'].includes(c.terrain)||c.terrain==='rock'&&c.routeIds.some(id=>routesById.get(id)?.type==='wilderness'));
   const landGrass=eligible?grassMask(cx,cy):new Uint8Array(CHUNK*CHUNK);
-  const protectedCenter=protectedCenters.has(k);
+  const protectedCenter=protectedCenters.has(k),borders=borderMask(c,k,overlays);
   for(let y=0;y<CHUNK;y++)for(let x=0;x<CHUNK;x++){
    const i=y*CHUNK+x;
-   if(overlays[i]||protectedCenter&&Math.abs(x-12)<=6&&Math.abs(y-12)<=6)landGrass[i]=0;
+   if(borders[i]||overlays[i]||protectedCenter&&Math.abs(x-12)<=6&&Math.abs(y-12)<=6)landGrass[i]=0;
   }
-  const result={cx,cy,originX:cx*SIZE,originY:cy*SIZE,width:CHUNK,height:CHUNK,cell:c,tiles,overlays,landGrass};
+  const result={cx,cy,originX:cx*SIZE,originY:cy*SIZE,width:CHUNK,height:CHUNK,cell:c,tiles,overlays,landGrass,borders};
   cache.set(k,result);if(cache.size>maxChunks)cache.delete(cache.keys().next().value);return result;
  }
  function tile(x,y){
   if(!inside(x,y))return null;
   const ch=chunk(Math.floor(x/SIZE),Math.floor(y/SIZE)),c=ch.cell,o=ch.overlays[(y%SIZE)*SIZE+x%SIZE];
-  return {...c,x,y,cellX:c.x,cellY:c.y,bridge:o===2,path:o===1,overlay:o===2?'bridge':o===1?'path':null,landGrass:ch.landGrass[(y%SIZE)*SIZE+x%SIZE]===1};
+  return {...c,x,y,cellX:c.x,cellY:c.y,bridge:o===2,path:o===1,overlay:o===2?'bridge':o===1?'path':null,landGrass:ch.landGrass[(y%SIZE)*SIZE+x%SIZE]===1,naturalBorder:[null,'forest','cliff'][ch.borders[(y%SIZE)*SIZE+x%SIZE]]};
  }
  function passable(t,cap={}){
-  if(!t||t.restriction==='boundary'||t.restriction==='land'||t.elevationKind==='cliff')return false;
+  if(!t||t.naturalBorder||t.restriction==='boundary'||t.restriction==='land'||t.elevationKind==='cliff')return false;
   if(gateAt(t.cellX??t.x,t.cellY??t.y).some(g=>!(/admission$/i.test(g.name))&&!meets(g.requirement,cap)))return false;
   const routes=t.routeIds.map(id=>routesById.get(id)).filter(Boolean);
   // Shared junctions remain available when at least one surface route is open.
