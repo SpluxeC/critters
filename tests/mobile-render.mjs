@@ -109,17 +109,27 @@ try{
     ['route-18-coast-woodland',{map:'region',x:2187,y:3887},1],
     ['route-19-shore',{map:'region',x:2312,y:3887},1]
    ];
-   for(const [name,position,badges] of [...southern,...opening]){
-    await page.evaluate(({seed,position,badges,swim})=>localStorage.setItem('critters-v1',JSON.stringify({...seed,inventory:{...seed.inventory,...(swim?{Saddle:1}:{})},hoshinoPosition:position,hoshinoWorldVersion:1,hoshinoRivalCompleted:true,introComplete:true,starter:'Water',rivalPassed:true,cut:badges>=1,badges,face:'down',party:[{speciesId:'cr-001-starter-water-1',type:'Water',name:'Drizzlet',level:5,hp:30,maxHp:30}]})),{seed,position,badges,swim:name==='route-08-channel'});
+   const eastern=[
+    ['route-20-crossing',{map:'region',x:2837,y:3637},2],
+    ['route-21-landing',{map:'region',x:3487,y:3412},2],
+    ['route-22-grass-crossing',{map:'region',x:3412,y:3212},2],
+    ['route-23-marsh-pool',{map:'region',x:3937,y:3187},2],
+    ['route-24-wetland-pool',{map:'region',x:4162,y:3037},2]
+   ];
+   for(const [name,position,badges] of [...eastern,...southern,...opening]){
+    // Install the fixture on the reloaded title screen so the departing
+    // game cannot overwrite it through a final save during navigation.
     await page.reload({waitUntil:'domcontentloaded'});
+    await page.evaluate(({seed,position,badges,swim})=>localStorage.setItem('critters-v1',JSON.stringify({...seed,inventory:{...seed.inventory,...(swim?{Saddle:1}:{})},hoshinoPosition:position,hoshinoWorldVersion:1,hoshinoRivalCompleted:true,introComplete:true,starter:'Water',rivalPassed:true,cut:badges>=1,badges,face:'down',party:[{speciesId:'cr-001-starter-water-1',type:'Water',name:'Drizzlet',level:5,hp:30,maxHp:30}]})),{seed,position,badges,swim:name==='route-08-channel'||name==='route-20-crossing'});
+    assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('critters-v1')).hoshinoPosition),position,name+' title fixture');
     await page.locator('#continue').tap();
     await page.locator('#game.show').waitFor();
     await page.waitForTimeout(1100);
     assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('critters-v1')).hoshinoPosition),position,name+' actual route position');
     const colors=await page.locator('#world').evaluate(c=>{const p=c.getContext('2d').getImageData(0,0,c.width,c.height).data;const set=new Set();for(let i=0;i<p.length;i+=400)set.add(p.slice(i,i+3).join(','));return set.size;});
     assert.ok(colors>3,name+' blank canvas');
-    await page.screenshot({path:output+'/portrait-hoshino-'+(southern.some(q=>q[0]===name)?'southern-':'opening-')+name+'.png'});
-    console.log('opening route portrait',name,position,colors);
+    await page.screenshot({path:output+'/portrait-hoshino-'+(eastern.some(q=>q[0]===name)?'eastern-':southern.some(q=>q[0]===name)?'southern-':'opening-')+name+'.png'});
+    console.log('Hoshino route portrait',name,position,colors);
    }
   }
   // Long press reveals arrows and sliding must not open the Index.
