@@ -104,6 +104,21 @@ function create(blueprint,{maxChunks=32}={}){
   if(p.type==='cave')return caveEntrance(placeId,cap)!==null;
   return gateAt(p.x,p.y).every(g=>meets(g.requirement,cap));
  }
+ // Phase 11.22.14: derive uphill stair directions from actual consecutive
+ // route cells, not nearby parallel segments or decorative tunnel polylines.
+ const authoredRouteEdges=new Set(),routeStairDirections=new Map();
+ const edgeKey=(ax,ay,bx,by)=>[key(ax,ay),key(bx,by)].sort().join('|');
+ function recordRouteEdge(ax,ay,bx,by){
+  if(Math.abs(bx-ax)+Math.abs(by-ay)!==1)return;
+  authoredRouteEdges.add(edgeKey(ax,ay,bx,by));
+  const a=r.elevation[key(ax,ay)],b=r.elevation[key(bx,by)],diff=(b?.level||0)-(a?.level||0);
+  if(Math.abs(diff)!==1||a?.kind==='cliff'||b?.kind==='cliff')return;
+  const dx=(bx-ax)*diff,dy=(by-ay)*diff,dir=Object.keys(DIR).find(d=>DIR[d][0]===dx&&DIR[d][1]===dy);
+  for(const [k,e] of [[key(ax,ay),a],[key(bx,by),b]])if(e?.kind==='stairs'){
+   if(!routeStairDirections.has(k))routeStairDirections.set(k,new Set());
+   routeStairDirections.get(k).add(dir);
+  }
+ }
  // Rasterize only route metadata at planner resolution; underground routes
  // remain portal metadata and never create a surface crossing.
  for(const route of r.routes){
@@ -116,7 +131,7 @@ function create(blueprint,{maxChunks=32}={}){
   mark(route.points[0].x,route.points[0].y);
   for(let i=1;i<route.points.length;i++){
    let {x,y}=route.points[i-1],{x:ex,y:ey}=route.points[i],dx=Math.abs(ex-x),dy=-Math.abs(ey-y),sx=x<ex?1:-1,sy=y<ey?1:-1,err=dx+dy;
-   while(true){mark(x,y);if(x===ex&&y===ey)break;const e=2*err;if(e>=dy){err+=dy;x+=sx}if(e<=dx){err+=dx;y+=sy}}
+   while(true){mark(x,y);if(x===ex&&y===ey)break;const ax=x,ay=y,e=2*err;if(e>=dy){err+=dy;x+=sx}if(e<=dx){err+=dx;y+=sy}recordRouteEdge(ax,ay,x,y)}
   }
  }
  function cell(x,y){
@@ -124,7 +139,9 @@ function create(blueprint,{maxChunks=32}={}){
   const k=key(x,y),terrain=r.terrain[y*r.w+x],authoredElevation=r.elevation[k],restriction=r.restrictions[k]||null,routes=routeCells.get(k)||[];
   // Route 64 approaches the Route 65 cave from the north: ascending is south.
   // Preserve the authored heights and correct only the two reversed stairs.
-  const e=x===151&&(y===31||y===32)&&authoredElevation?.kind==='stairs'?{...authoredElevation,direction:'S'}:authoredElevation;
+  const directions=routeStairDirections.get(k);
+  const corrected=authoredElevation?.kind==='stairs'&&directions?.size===1?[...directions][0]:authoredElevation?.direction;
+  const e=x===151&&(y===31||y===32)&&authoredElevation?.kind==='stairs'?{...authoredElevation,direction:'S'}:authoredElevation?.kind==='stairs'?{...authoredElevation,direction:corrected}:authoredElevation;
   return {x,y,terrain,restriction,level:e?.level??0,elevationKind:e?.kind||null,direction:e?.direction||null,zone:r.progressionZones[k]??null,authoredElevation:authoredElevation?{...authoredElevation}:null,cutter:cutterZones.has(k),encounterConfig:r.encounterConfig?.[k]||null,routeIds:routes.map(a=>a.id),bridge:routes.some(a=>a.type==='bridge'),path:routes.some(a=>a.type==='path'),waterRoute:routes.some(a=>a.type==='water'),encounter:r.encounters[k]||null};
  }
  // Width 1 at planner resolution becomes a five-game-tile corridor.
@@ -993,7 +1010,18 @@ function create(blueprint,{maxChunks=32}={}){
   if(al===bl)return true;
   if(Math.abs(al-bl)!==1)return false;
   const uphill=bl>al,ux=uphill?dx:-dx,uy=uphill?dy:-dy;
-  return [a,b].some(t=>(t?.kind||t?.elevationKind)==='stairs'&&DIR[t.direction]?.[0]===ux&&DIR[t.direction]?.[1]===uy);
+  const stairs=t=>(t?.kind||t?.elevationKind)==='stairs';
+  if([a,b].every(t=>Number.isInteger(t?.cellX)&&Number.isInteger(t?.cellY))){
+   const adjacent=b.cellX-a.cellX===dx&&b.cellY-a.cellY===dy;
+   if(adjacent&&authoredRouteEdges.has(edgeKey(a.cellX,a.cellY,b.cellX,b.cellY)))return [a,b].some(stairs);
+   // Do not extend corrected route-only stair directions into unrelated
+   // terrain. Retain existing non-route edges and the authored island mouth fix.
+   return [a,b].some(t=>{
+    const direction=t.cellX===151&&(t.cellY===31||t.cellY===32)?t.direction:t.authoredElevation?.direction||t.direction;
+    return stairs(t)&&DIR[direction]?.[0]===ux&&DIR[direction]?.[1]===uy;
+   });
+  }
+  return [a,b].some(t=>stairs(t)&&DIR[t.direction]?.[0]===ux&&DIR[t.direction]?.[1]===uy);
  }
  // Coarse elevation is intentionally unchanged: these are local low drops.
  // Validate all three tiles, reject uphill/side entry and any gate bypass.
