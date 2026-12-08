@@ -1,6 +1,6 @@
 # Hoshino 11.22 — Emerald-inspired route design reference library
 
-Status: 11.22.2 implemented — deterministic regional encounter patches. Route-specific redesign, forest/cliff borders and ledges remain pending.
+Status: 11.22.3 implemented — regional encounter patches and natural forest/cliff collision. Route-specific redesign and ledges remain pending.
 Source: `data/hoshino-world-design-09.critters.json` (v4; 200 × 200 planner cells; 25 game tiles per cell; 66 route records). Design guidance is original to Critters. The external maps remain references, not distributable game assets; do not copy tiles, maps, sprites or other protected artwork into the game.
 
 ## Reference library
@@ -124,7 +124,7 @@ Counts are unique rasterized planner centerline cells (Bresenham); not game tile
 
 - [x] 11.22.1: linked reference catalog, runtime baseline and complete route checklist.
 - [x] 11.22.2: deterministic irregular grass masks, shared encounters and visual cues; protected tile rules (implementation committed; CI and portrait visual acceptance pending).
-- [ ] 11.22.3: original forest/cliff border detail and collision; safe route connections.
+- [x] 11.22.3: original forest/cliff border detail and collision; safe route connections (implementation committed; CI and visual acceptance pending).
 - [ ] 11.22.4: directional ledges, landing validation and hop animation; protect progression and return paths.
 - [ ] 11.22.5: Routes 1–5 benchmark, portrait screenshots and review.
 - [ ] 11.22.6: Routes 6–19.
@@ -148,3 +148,11 @@ Phase 11.20 remains paused for creator asset decisions. Phase 11.21 evolution an
 - `hoshinoHabitatRule` reads the mask for regional land encounters and `hoshinoTallGrassTile` uses the same classification. Local authored outdoor encounter areas remain intact except protected/nonwalkable tiles; cave encounters and aquatic rules remain separate. Renderer no longer removes grass under moving NPCs solely because of occupancy.
 - Existing map geometry, movement collision, route requirements, encounter tables and saved positions are unchanged. Effective encounter exposure is lower on regional land because clearings are safe; rate per eligible grass tile is unchanged. Coverage tuning and route-specific mandatory crossings remain future work.
 - Tests: `tests/hoshino-grass-patches.test.mjs` covers stable patterns, cluster shape, cross-chunk continuity, collision/overlay protection, shared classification, actual blueprint and baked connectors. CI and physical/portrait visual acceptance must be checked separately.
+
+## 11.22.3 implementation notes
+
+- The terrain runtime adds deterministic, tapered forest and rock/cliff masses near authored surface routes. A nine-tile-wide cardinal cross and the original path/bridge footprint remain clear in each affected planner cell; obstacle masses occupy corners only. This conservative foundation avoids enclosed pockets and preserves centerline crossings. Route-specific winding corridors and variations are still required in 11.22.5–13.
+- Settlement, cave, NPC, patrol, interaction and gate marker cells and their immediate neighbors are reserved. Existing restrictions, cutter cells, stairs, authored cliffs, water routes and bridge cells are untouched; baked connectors explicitly remove the natural-border overlay.
+- The same tile-level naturalBorder classification controls collision, ground material and tree/cliff rendering. Solid forest masses use dense original trees; cliff masses render exposed faces instead of separate outlined squares. New blockers have no encounter grass. Authored geography, elevations, encounter tables, badge requirements and map IDs remain unchanged.
+- Existing saves on newly blocked tiles can recover to a nearby legal tile within the same planner cell and elevation; the recovery must respect progression, terrain and settlement connector requirements. No new one-way movement is introduced yet.
+- New regression suite: `tests/hoshino-natural-borders.test.mjs`. Tests cover deterministic boundaries, clear cardinal corridors, protected terrain, connector clearance, save recovery and shared rendering/encounter classification. Mobile visual acceptance remains pending.
