@@ -6188,6 +6188,10 @@ function hoshinoApprovedGroundMark(theme,kind,x,y){
  if(theme==='garden-market'&&kind==='plaza'&&edge(17,15,40,24)&&(x+y)%6===0)return 'market-inlay';
  if(['harbor','wetland','canal'].includes(theme)&&kind==='wood')return 'boardwalk';
  if(theme==='quarry'&&kind==='stone'&&(x+y)%9===0)return 'quarry-inlay';
+ if(theme==='orchard'&&kind==='yard'&&((x%4+4)%4===1)&&y%3===0)return 'orchard-blossom';
+ if(theme==='woodland'&&kind==='yard'&&(x+y)%5===0)return 'woodland-flowers';
+ if(theme==='lakeside'&&kind==='yard'&&(x+y)%4===0)return 'lakeside-flowers';
+ if(theme==='rice-basin'&&kind==='rice')return 'rice-rows';
  return null;
 }
 function drawHoshinoApprovedGround(theme,kind,x,y,sx,sy,neighbor){
@@ -6204,6 +6208,11 @@ function drawHoshinoApprovedGround(theme,kind,x,y,sx,sy,neighbor){
    else{p(i===1?28:1,0,3,32,'#805b40');p(i===1?28:1,0,1,32,'#e3bd80');}
   }
   return drawn;
+ }else if(mark==='orchard-blossom'||mark==='woodland-flowers'||mark==='lakeside-flowers'){
+  // Low ground-cover, not a solid tree or obstacle.
+  for(const [u,v] of [[7,9],[23,19],[12,25]]){p(u-3,v+2,6,2,'#58834c');p(u,v-2,2,6,'#648b50');p(u-2,v-2,6,4,mark==='orchard-blossom'?'#edb181':mark==='lakeside-flowers'?'#e9adc7':'#f3dfae');p(u,v-1,2,2,'#f5e0a6');}
+ }else if(mark==='rice-rows'){
+  for(const v of [9,23]){p(2,v+4,28,1,'#75997c');for(const u of [6,16,26]){p(u,v-5,2,8,'#496e3d');p(u-2,v-3,2,5,'#a8bb66');p(u+2,v-2,2,4,'#b9ca77');}}
  }else if(mark==='snow-border'){p(4,14,24,2,'#b6d1db');p(12,8,8,14,'#dcebf1');}
  else if(mark==='wind-inlay'){p(4,14,24,2,'#b1c88d');p(13,11,6,8,'#d3dfaf');}
  else {p(12,11,8,2,accent);p(10,13,12,6,accent);p(12,19,8,2,accent);p(14,14,4,4,'#f0e1bd');}
@@ -6867,6 +6876,21 @@ function drawHoshino(){
    continue;
   }
   const theme=local?.settlementTheme;
+  // Use existing authored garden/market landmark footprints as low, walkable
+  // artwork. Do not place a stall, hedge or greenhouse across a live path.
+  if(local?.approvedLayout&&theme==='garden-market'&&!actorTiles.has(x+','+y)&&!local.restrictions?.[k]&&!local.elevation?.[k]){
+   const landmark=local.places.find(b=>b.type==='landmark'&&q.x>=b.x&&q.x<b.x+b.w&&q.y>=b.y&&q.y<b.y+b.h);
+   if(landmark){
+    const sx=x*S-ox,sy=y*S-oy,p=hoshinoPixelBox;
+    if(landmark.name==='Botanical garden'){
+     if((q.x-landmark.x)%2===0){p(sx+3,sy+5,26,22,'#759052');for(const v of [8,18])for(const u of [6,14,22]){p(sx+u,sy+v,4,5,'#507a45');p(sx+u-1,sy+v-2,6,3,((u+v)%3===0?'#e9d6a1':'#dba4bb'));}}
+     else p(sx+3,sy+14,26,2,'#a6b581');
+    }else if(landmark.name==='Open-air market'){
+     p(sx+2,sy+2,28,2,'#b8a385');p(sx+2,sy+28,28,2,'#b8a385');p(sx+12,sy+12,8,8,'#d7bf93');
+    }
+    continue;
+   }
+  }
   if(local?.approvedLayout&&theme&&!local.restrictions?.[k]&&!local.elevation?.[k]&&!actorTiles.has(x+','+y)){
    const neighbor=(dx,dy)=>{const a=view.sample(x+dx,y+dy)?.tile;return typeof a==='string'?a:a?.overlay||a?.terrain;};
    if(drawHoshinoApprovedGround(theme,kind,q.x,q.y,x*S-ox,y*S-oy,neighbor))continue;
