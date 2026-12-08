@@ -1,5 +1,5 @@
 # Hoshino 11.23 — Settlement redesign
-Status: 11.23.4 original visual integration implemented; actual screenshot approval and Takamine access diagnosis pending.
+Status: 11.23.5 actor/entrance verification and Takamine correction implemented; continuous overworld and visual acceptance pending.
 
 ## Reference library
 Original GBA Pokémon Emerald maps by Jaromaru / BetterVGMaps: https://vgmaps.de/maps/gba/pokemon-emerald-version
@@ -50,7 +50,7 @@ Littleroot and Oldale demonstrate compact residential clearings; Petalburg and V
 - [x] 11.23.2: creator selection of all fourteen settlements.
 - [x] 11.23.3: tile-aligned composition, existing geography preserved.
 - [x] 11.23.4: integrate settlement-specific architecture, scenic motifs and established scenery sprites; screenshot approval deferred to 11.23.7.
-- [ ] 11.23.5: actor/entrance verification and Takamine approach correction.
+- [x] 11.23.5: actor/entrance verification and Takamine approach correction.
 - [ ] 11.23.6: full continuous overworld checks.
 - [ ] 11.23.7: visual acceptance, mobile QA and regression workflows.
 
@@ -81,3 +81,9 @@ Isolated production-module comparison: 109 building round trips, 30 seam crossin
 - Ground artwork: orchard flowers, market paving and botanical beds, harbor/wetland/canal shoreline-facing boardwalk trim, memorial inlay, observatory green edging, alpine court borders, quarry inlay and minerals, rice rows, kiln court inlay, two championship court outlines and lakeside gardens.
 - Five existing base scenery sprites (flowerbed, rope coil, stone lantern, fallen log and hay bale) reused only on already-solid terrain. No selection from the pending swipe pool is assumed. No new collision, terrain, actor, interior, encounter, route or progression edits.
 - Isolated checks: production JavaScript syntax; all 14 art profiles; 109 building footprints and 436 mocked facade/door frame renders; 1,770 candidate ground-decoration cells (boardwalk trim requires actual neighboring water); five asset paths present in the master manifest. Added automated regression tests. No real browser screenshots or physical device review performed here; visual fidelity against the concept boards remains subject to 11.23.7. Takamine approach issue from 11.23.3 remains open.
+
+## 11.23.5 — actor and entrance verification
+- Takamine's two edge arrivals were each isolated on a single tile by pre-existing rock fill. The avenue, two residential side paths, court access and southern cottage walkway now replace 101 unprotected internal rock tiles with stone. Existing signs, building footprints, actors, patrols, doors, regional coordinates, outer border, restrictions and progression requirements are unchanged. No source blueprint or connector edits.
+- The approved B / Training Courts layout is retained. Both Ascension Pass seams are traversable in both directions at Badge 8 and reject Badge 7. All nine local building entrances and five exterior actors are reachable from either arrival.
+- Isolated production-module tests with authored blueprint and baked connectors: all 14 settlements, 30 arrival seams, 109 building round trips, 66 exterior actors, 53 patrol waypoints, 386 absolute arrival-to-door/actor checks, and 78,128 low/full progression tile checks including 1,582 save recoveries. All five approved-layout test cases passed using a lightweight in-memory test harness against the committed JS modules.
+- The actor checks cover initial spawn, waypoint validity, entrance occupancy and adjacent interaction reachability, not every live patrol timing permutation, runtime story overlay, full browser playthrough, screenshots or physical mobile tests. Full continuous overworld and browser/mobile regression checks remain in 11.23.6–7.
