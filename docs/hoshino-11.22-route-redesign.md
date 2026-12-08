@@ -1,6 +1,6 @@
 # Hoshino 11.22 — Emerald-inspired route design reference library
 
-Status: 11.22.14 regional seam and save audit implemented — all 66 route records covered; full CI and visual acceptance pending.
+Status: 11.22.15 regional gameplay and mobile QA implemented — full CI and visual acceptance pending.
 Source: `data/hoshino-world-design-09.critters.json` (v4; 200 × 200 planner cells; 25 game tiles per cell; 66 route records). Design guidance is original to Critters. The external maps remain references, not distributable game assets; do not copy tiles, maps, sprites or other protected artwork into the game.
 
 ## Reference library
@@ -136,7 +136,7 @@ Counts are unique rasterized planner centerline cells (Bresenham); not game tile
 - [x] 11.22.12: Routes 54–56 (Ascension Pass) implemented; isolated runtime checks passed; full CI and portrait acceptance pending.
 - [x] 11.22.13: Routes 57–65 and Route 60 channel bridge implemented; three isolated runtime cases passed; full CI and portrait acceptance pending.
 - [x] 11.22.14: route seam, ledge, collision, connectivity and save audit implemented; five isolated regression cases passed; full CI and physical acceptance pending.
-- [ ] 11.22.15: encounter, progression and mobile performance tests.
+- [x] 11.22.15: encounter, progression and mobile performance tests implemented; isolated checks passed; expanded browser/CI acceptance pending.
 - [ ] 11.22.16: full 66-entry visual acceptance review.
 
 Phase 11.20 remains paused for creator asset decisions. Phase 11.21 evolution and battle controls are not modified here.
@@ -237,3 +237,10 @@ Phase 11.20 remains paused for creator asset decisions. Phase 11.21 evolution an
 - Checked 145,335 visible route border tiles for collision, 47,993 route grass tiles for mask exclusions, and all 252 visible ledge tiles for correct directional hops, progression gates and an ordinary walking return within their cell. Counts are for the source blueprint plus baked surface overlays; game-specific actors and dynamic events still require production integration checks.
 - Verified exact save restoration on 1,635 cells, same-cell natural-border/ledge recovery on 782 cells, and 702 rejected under-badged recovery attempts. Fixed a separate cave-save bypass: a cave position now restores only if at least one of that cave's authored entrances is authorized. All 14 endpoint checks reject unauthorized saves without mutating the navigation position.
 - Added five regression cases in tests/hoshino-regional-seams.test.mjs. Ran the actual JavaScript source with equivalent isolated assertions, not the full Node/CI suite. Actual browser screenshots, physical-device testing and end-to-end gameplay remain pending. Next: 11.22.15 encounter, progression and mobile performance tests.
+
+## 11.22.15 implementation notes
+
+- Added six regional regression cases exercising production habitat classification, resolver and weighted selection against 6,193 authored configurations, including 47,993 visible route grass tiles, 183,675 eligible aquatic tiles, 1,609 cavefloor and 149 hidden-forest detail encounter tiles. Original encounter pools and rates retained. All six passed in isolated JavaScript execution of the test bodies; full Node CI pending.
+- Verified eight Gym admission thresholds, Paragon Badge 8, all explicit route requirements, three level-70 legendary definitions and history prerequisites, and bounded deterministic terrain cache across 72 sampled route cells. This is not a full gameplay playthrough.
+- Previous mobile CI passed six static baseline scenes (approximately 60 draws/s; p95 draw 0.5–1.9ms in Chromium emulation). Expanded performance tests to seven scenes on each iPhone 13 and Pixel 5 profile including dense grass, swimming, cave and safe road, checking live encounter eligibility after save/reload. Existing CI smoke budgets retained. New browser results and physical device performance remain pending.
+- Corrected three cross-VM strict equality assertions from 11.22.14 and rebaked the sole changed Akebana City connector (590 to 390 tiles) after the previous stair correction. All 30 connectors remain passable at full progression. Regional visible natural-border count is now 145,350; grass and ledge counts unchanged. No authored blueprint edits. Full CI must verify the updated data and tests.

@@ -42,8 +42,8 @@ test('11.22.14 all 30 chart connectors cross both ways and enforce baked require
   const a=q.inside.at(-1),p={map:q.placeId,x:a.x,y:a.y},z={map:'region',...q.exterior},plan=baked.plans.find(a=>a.id===q.id);
   assert.ok(u.crossing(p,z,cap));assert.ok(u.crossing(z,p,cap));count++;
   const w=l.project(p),dx=z.x-w.x,dy=z.y-w.y;
-  assert.ok(nav.restore(p,cap));assert.ok(nav.step(dx,dy,cap));assert.deepEqual(nav.position(),z);
-  assert.ok(nav.step(-dx,-dy,cap));assert.deepEqual(nav.position(),p);
+  assert.ok(nav.restore(p,cap));assert.ok(nav.step(dx,dy,cap));assert.deepEqual({...nav.position()},{...z});
+  assert.ok(nav.step(-dx,-dy,cap));assert.deepEqual({...nav.position()},{...p});
   for(const requirement of plan.requirements){
    if(!t.meets(requirement,{badges:0}))assert.equal(u.crossing(p,z,{badges:0}),null);
   }
@@ -74,7 +74,7 @@ test('11.22.14 collision matches all visible route borders and ledges with walki
    assert.ok(seen.has(key(z.x,z.y)));
   }
  }
- assert.equal(ledges,252);assert.equal(borders,145335);assert.equal(grass,47993);
+ assert.equal(ledges,252);assert.equal(borders,145350);assert.equal(grass,47993);
 });
 test('11.22.14 route save restoration and border recovery stay within legal cells',()=>{
  const nav=makeNav();let valid=0,recovered=0,rejected=0;
@@ -83,32 +83,32 @@ test('11.22.14 route save restoration and border recovery stay within legal cell
   for(let i=0;i<625&&(!checked||!restored);i++){
    const tx=x*25+i%25,ty=y*25+Math.floor(i/25),p={map:'region',x:tx,y:ty};if(!outdoor(tx,ty))continue;
    const q=u.regionalTile(tx,ty);
-   if(!restored&&nav.valid(p,cap)){restored=true;assert.ok(nav.restore(p,cap));assert.deepEqual(nav.position(),p);valid++;}
+   if(!restored&&nav.valid(p,cap)){restored=true;assert.ok(nav.restore(p,cap));assert.deepEqual({...nav.position()},{...p});valid++;}
    if(!checked&&(q.naturalBorder||q.ledgeDirection)&&t.passable({...q,naturalBorder:null,ledgeDirection:null},cap)){
     checked=true;assert.ok(nav.recoverNaturalBorder(p,cap));const z=nav.position();
     assert.equal(z.map,'region');assert.equal(Math.floor(z.x/25),x);assert.equal(Math.floor(z.y/25),y);assert.ok(nav.valid(z,cap));recovered++;
-    if(c.zone>0){assert.equal(nav.recoverNaturalBorder(p,{...cap,badges:c.zone-1}),false);assert.deepEqual(nav.position(),z);rejected++;}
+    if(c.zone>0){assert.equal(nav.recoverNaturalBorder(p,{...cap,badges:c.zone-1}),false);assert.deepEqual({...nav.position()},{...z});rejected++;}
    }
   }
  }
  assert.equal(valid,1635);assert.equal(recovered,782);assert.equal(rejected,702);
  const old=nav.position();for(const p of [null,{map:'region',x:-1,y:0},{map:'region',x:0.5,y:0},{map:'missing',x:0,y:0}]){
-  assert.equal(nav.restore(p,cap),false);assert.deepEqual(nav.position(),old);
+  assert.equal(nav.restore(p,cap),false);assert.deepEqual({...nav.position()},{...old});
  }
 });
 test('11.22.14 every cave portal supports authorized saves and rejects locked saves',()=>{
  const nav=makeNav();let count=0;
  for(const c of t.caves())for(const e of c.ends){
   const link=nav.links().find(q=>q.kind==='cave'&&q.placeId===e.placeId),p={map:link.detailId,...link.local};
-  assert.ok(nav.restore(p,cap));assert.deepEqual(nav.position(),p);
-  assert.equal(nav.restore(p,{badges:0}),false);assert.deepEqual(nav.position(),p);count++;
+  assert.ok(nav.restore(p,cap));assert.deepEqual({...nav.position()},{...p});
+  assert.equal(nav.restore(p,{badges:0}),false);assert.deepEqual({...nav.position()},{...p});count++;
  }
  assert.equal(count,14);
  let portals=0;
  for(const q of nav.links().filter(q=>q.kind==='cave')){
   const p={map:'region',...q.regional},z={map:q.detailId,...q.local};
-  assert.ok(nav.restore(p,cap));assert.ok(nav.transition(q.id,cap));assert.deepEqual(nav.position(),z);
-  assert.ok(nav.transition(q.id,cap));assert.deepEqual(nav.position(),p);portals++;
+  assert.ok(nav.restore(p,cap));assert.ok(nav.transition(q.id,cap));assert.deepEqual({...nav.position()},{...z});
+  assert.ok(nav.transition(q.id,cap));assert.deepEqual({...nav.position()},{...p});portals++;
  }
  assert.equal(portals,13);
 });

@@ -11,6 +11,7 @@ window.hoshinoQA={
  enter:()=>enterHoshino(),
  active:()=>hoshinoActive(),
  position:()=>hoshinoRuntime.nav.position(),
+ habitat:()=>{const {nav}=hoshinoRuntime,p=nav.position(),tile=nav.tile(p.x,p.y);const zone=hoshinoEncounterZone();return {rule:hoshinoHabitatRule(tile,nav.detail(),p.x,p.y),grass:hoshinoTallGrassTile(tile,nav.detail(),p.x,p.y),zone:zone?{aquatic:zone.aquatic,rate:zone.rate}:null};},
  scenes:()=>{
   const {nav,terrain}=hoshinoRuntime,cap=hoshinoCapabilities(),initial=nav.position();
   const village=hoshinoRuntime.blueprint.region.places.find(p=>p.name==='Village');
@@ -21,7 +22,7 @@ window.hoshinoQA={
   if(!building)throw Error('Accessible starting building missing');
   return [{name:'settlement',position:{map:village.id,...portal.local}},{name:'region',position:regional},{name:'interior',position:building.b}];
  },
- restore:p=>{if(!hoshinoRuntime.nav.restore(p,hoshinoCapabilities()))return false;s.hoshinoPosition=hoshinoRuntime.nav.position();return save();},
+ restore:(p,advanced=false)=>{if(advanced){s.badges=8;s.cut=true;s.inventory={...s.inventory,Saddle:1};}if(!hoshinoRuntime.nav.restore(p,hoshinoCapabilities()))return false;s.hoshinoPosition=hoshinoRuntime.nav.position();return save();},
  sample:async()=>{
   const times=[],costs=[],original=drawHoshino;
   drawHoshino=function(...args){const start=performance.now();try{return original.apply(this,args)}finally{times.push(start);costs.push(performance.now()-start)}};
@@ -65,14 +66,25 @@ export async function hoshinoMobilePerformance(browser,url,expected,seed,output)
     assert.ok(await page.evaluate(()=>window.hoshinoQA.active()),device+' Hoshino initialization from Continue');
     await page.waitForFunction(()=>window.hoshinoQA?.active());
     // Pick real authored entrances using production navigation, not fabricated coordinates.
-    const scenes=await page.evaluate(()=>window.hoshinoQA.scenes());
+    const scenes=[...await page.evaluate(()=>window.hoshinoQA.scenes()),
+     {name:'dense-grass',position:{map:'region',x:3412,y:3212},advanced:true,rule:'land',grass:true},
+     {name:'aquatic',position:{map:'region',x:2837,y:3637},advanced:true,rule:'water',grass:false},
+     {name:'cave',position:{map:'9fcb15a5-8bc7-4ad8-98db-bfdec6d89161',x:10,y:5},advanced:true,rule:'land',grass:false},
+     {name:'safe-road',position:{map:'region',x:1637,y:3787},advanced:true,rule:null,grass:false}];
     for(const scene of scenes){
      // Restore and reload each position through the real save/continue path.
-     assert.equal(await page.evaluate(p=>window.hoshinoQA.restore(p),scene.position),true,device+' '+scene.name+' restore');
+     assert.equal(await page.evaluate(({position,advanced})=>window.hoshinoQA.restore(position,advanced),scene),true,device+' '+scene.name+' restore');
      await page.reload({waitUntil:'domcontentloaded'});
      await page.locator('#continue').tap();
      await page.waitForFunction(()=>window.hoshinoQA?.active()&&window.hoshinoQA.ready(),null,{timeout:30000});
      assert.deepEqual(await page.evaluate(()=>window.hoshinoQA.position()),scene.position,device+' '+scene.name+' persisted position');
+     if(scene.advanced){
+      const habitat=await page.evaluate(()=>window.hoshinoQA.habitat());
+      assert.equal(habitat.rule,scene.rule,device+' '+scene.name+' habitat');
+      assert.equal(habitat.grass,scene.grass,device+' '+scene.name+' grass');
+      if(scene.rule){assert.ok(habitat.zone&&habitat.zone.rate>0);assert.equal(habitat.zone.aquatic,scene.rule==='water');}
+      else assert.equal(habitat.zone,null);
+     }
      await page.waitForTimeout(900);
      const stats=await page.evaluate(()=>window.hoshinoQA.sample());
      const row={device,scene:scene.name,...stats};results.push(row);console.log('Hoshino performance',JSON.stringify(row));
