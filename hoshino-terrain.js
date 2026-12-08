@@ -170,6 +170,33 @@ function create(blueprint,{maxChunks=32}={}){
   }
   return out;
  }
+ // Phase 11.22.4: small directional drops on the sides of land routes.
+ // Each strip has a clear one-tile approach/landing and a walk-around at
+ // both ends. It never occupies the main centerline or authored stairs.
+ const ledgeDirs=['N','E','S','W'];
+ function ledgeMask(c,k,overlays,borders){
+  const out=new Uint8Array(CHUNK*CHUNK);
+  if(borderProtected.has(k)||c.restriction||c.cutter||['stairs','cliff'].includes(c.elevationKind)||c.bridge||c.waterRoute||!c.routeIds.length)return out;
+  const land=['grass','forest','snow','rice','swamp','desert','beach'].includes(c.terrain)||c.terrain==='rock'&&c.routeIds.some(id=>routesById.get(id)?.type==='wilderness');
+  if(!land||!c.routeIds.some(id=>['path','wilderness'].includes(routesById.get(id)?.type)))return out;
+  const h=grassHash(c.x+1709,c.y-2411);if(h%3!==0)return out;
+  // A three-tile strip parallel to the central corridor, never across it.
+  // Coordinates keep the full bypass rectangle outside corner obstructions.
+  const candidates=[[5,10,1,0],[17,10,1,0],[5,14,1,0],[17,14,1,0],[10,5,0,1],[10,17,0,1],[14,5,0,1],[14,17,0,1]];
+  for(let j=0;j<candidates.length;j++){
+   const [x,y,tx,ty]=candidates[(h+j)%candidates.length],nx=ty,ny=tx;
+   let clear=true;
+   for(let u=-1;u<=3;u++)for(let v=-1;v<=1;v++){
+    const i=(y+ty*u+ny*v)*CHUNK+x+tx*u+nx*v;
+    if(overlays[i]||borders[i])clear=false;
+   }
+   if(!clear)continue;
+   const dir=tx?((h>>>8)&1?'N':'S'):((h>>>8)&1?'E':'W');
+   for(let u=0;u<3;u++)out[(y+ty*u)*CHUNK+x+tx*u]=ledgeDirs.indexOf(dir)+1;
+   break;
+  }
+  return out;
+ }
  function chunk(cx,cy){
   if(!cellInside(cx,cy))return null;
   const k=key(cx,cy);if(cache.has(k)){const v=cache.get(k);cache.delete(k);cache.set(k,v);return v}
@@ -182,21 +209,21 @@ function create(blueprint,{maxChunks=32}={}){
   const eligible=c.encounter==='land'&&c.terrain!=='water'&&!c.restriction&&!c.cutter&&!['stairs','cliff'].includes(c.elevationKind)
    &&(!['rock','mountain','volcanic'].includes(c.terrain)||c.terrain==='rock'&&c.routeIds.some(id=>routesById.get(id)?.type==='wilderness'));
   const landGrass=eligible?grassMask(cx,cy):new Uint8Array(CHUNK*CHUNK);
-  const protectedCenter=protectedCenters.has(k),borders=borderMask(c,k,overlays);
+  const protectedCenter=protectedCenters.has(k),borders=borderMask(c,k,overlays),ledges=ledgeMask(c,k,overlays,borders);
   for(let y=0;y<CHUNK;y++)for(let x=0;x<CHUNK;x++){
    const i=y*CHUNK+x;
-   if(borders[i]||overlays[i]||protectedCenter&&Math.abs(x-12)<=6&&Math.abs(y-12)<=6)landGrass[i]=0;
+   if(ledges[i]||borders[i]||overlays[i]||protectedCenter&&Math.abs(x-12)<=6&&Math.abs(y-12)<=6)landGrass[i]=0;
   }
-  const result={cx,cy,originX:cx*SIZE,originY:cy*SIZE,width:CHUNK,height:CHUNK,cell:c,tiles,overlays,landGrass,borders};
+  const result={cx,cy,originX:cx*SIZE,originY:cy*SIZE,width:CHUNK,height:CHUNK,cell:c,tiles,overlays,landGrass,borders,ledges};
   cache.set(k,result);if(cache.size>maxChunks)cache.delete(cache.keys().next().value);return result;
  }
  function tile(x,y){
   if(!inside(x,y))return null;
   const ch=chunk(Math.floor(x/SIZE),Math.floor(y/SIZE)),c=ch.cell,o=ch.overlays[(y%SIZE)*SIZE+x%SIZE];
-  return {...c,x,y,cellX:c.x,cellY:c.y,bridge:o===2,path:o===1,overlay:o===2?'bridge':o===1?'path':null,landGrass:ch.landGrass[(y%SIZE)*SIZE+x%SIZE]===1,naturalBorder:[null,'forest','cliff'][ch.borders[(y%SIZE)*SIZE+x%SIZE]]};
+  return {...c,x,y,cellX:c.x,cellY:c.y,bridge:o===2,path:o===1,overlay:o===2?'bridge':o===1?'path':null,landGrass:ch.landGrass[(y%SIZE)*SIZE+x%SIZE]===1,naturalBorder:[null,'forest','cliff'][ch.borders[(y%SIZE)*SIZE+x%SIZE]],ledgeDirection:ledgeDirs[ch.ledges[(y%SIZE)*SIZE+x%SIZE]-1]||null};
  }
  function passable(t,cap={}){
-  if(!t||t.naturalBorder||t.restriction==='boundary'||t.restriction==='land'||t.elevationKind==='cliff')return false;
+  if(!t||t.naturalBorder||t.ledgeDirection||t.restriction==='boundary'||t.restriction==='land'||t.elevationKind==='cliff')return false;
   if(gateAt(t.cellX??t.x,t.cellY??t.y).some(g=>!(/admission$/i.test(g.name))&&!meets(g.requirement,cap)))return false;
   const routes=t.routeIds.map(id=>routesById.get(id)).filter(Boolean);
   // Shared junctions remain available when at least one surface route is open.
@@ -223,6 +250,15 @@ function create(blueprint,{maxChunks=32}={}){
   const uphill=bl>al,ux=uphill?dx:-dx,uy=uphill?dy:-dy;
   return [a,b].some(t=>(t?.kind||t?.elevationKind)==='stairs'&&DIR[t.direction]?.[0]===ux&&DIR[t.direction]?.[1]===uy);
  }
+ // Coarse elevation is intentionally unchanged: these are local low drops.
+ // Validate all three tiles, reject uphill/side entry and any gate bypass.
+ function ledgeHop(a,m,b,dx,dy,cap={}){
+  if(!a||!m||!b||Math.abs(dx)+Math.abs(dy)!==1||!Number.isInteger(dx)||!Number.isInteger(dy))return false;
+  const dir=DIR[m.ledgeDirection];
+  if(!dir||dir[0]!==dx||dir[1]!==dy||m.x!==a.x+dx||m.y!==a.y+dy||b.x!==m.x+dx||b.y!==m.y+dy)return false;
+  if([a,m,b].some(t=>t.cellX!==m.cellX||t.cellY!==m.cellY||t.level!==m.level||t.terrain==='water'||t.overlay||t.connectorIds?.length||t.restriction||t.cutter||['stairs','cliff'].includes(t.elevationKind)))return false;
+  return passable(a,cap)&&passable({...m,ledgeDirection:null},cap)&&passable(b,cap);
+ }
  function canStep(x,y,nx,ny,cap={}){
   if(Math.abs(nx-x)+Math.abs(ny-y)!==1)return false;
   const a=tile(x,y),b=tile(nx,ny);
@@ -235,7 +271,7 @@ function create(blueprint,{maxChunks=32}={}){
   if(Math.max(0,x1-x0+1)*Math.max(0,y1-y0+1)>maxChunks)throw Error('Viewport exceeds chunk budget');
   for(let cy=y0;cy<=y1;cy++)for(let cx=x0;cx<=x1;cx++)out.push(chunk(cx,cy));return out;
  }
- return {meets,elevationStep,placeAccess,caveEntrance,caveExit,caves:()=>caves.map(c=>({...c,ends:c.ends.map(e=>({...e}))})),width:w,height:h,cellSize:SIZE,chunkSize:CHUNK,terrainTypes:TYPES.slice(),cell,tile,chunk,canStep,passable,visibleChunks,cacheSize:()=>cache.size,clearCache:()=>cache.clear()};
+ return {meets,elevationStep,placeAccess,caveEntrance,caveExit,caves:()=>caves.map(c=>({...c,ends:c.ends.map(e=>({...e}))})),width:w,height:h,cellSize:SIZE,chunkSize:CHUNK,terrainTypes:TYPES.slice(),cell,tile,chunk,canStep,ledgeHop,passable,visibleChunks,cacheSize:()=>cache.size,clearCache:()=>cache.clear()};
 }
 root.CRITTERS_HOSHINO_TERRAIN={create};
 })(typeof window==='undefined'?globalThis:window);
