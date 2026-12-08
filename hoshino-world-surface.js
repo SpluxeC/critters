@@ -27,13 +27,20 @@ function create(terrain,layout,baked){
   if(Math.abs(a.x-b.x)+Math.abs(a.y-b.y)!==1)throw Error('Disconnected settlement edge '+p.id);
   edges.set(edgeKey(a,b),p);edges.set(edgeKey(b,a),p);
  }
+ // Disable an entire ledge strip in any planner cell touched by a
+ // settlement chart or baked connector, including its approach and landing.
+ const ledgeProtected=new Set(),size=terrain.cellSize;
+ for(const k of regional.keys()){const [x,y]=k.split(',').map(Number);ledgeProtected.add(key(Math.floor(x/size),Math.floor(y/size)));}
+ for(const c of layout.charts())for(let y=Math.floor(c.y/size);y<=Math.floor((c.y+c.h-1)/size);y++)
+  for(let x=Math.floor(c.x/size);x<=Math.floor((c.x+c.w-1)/size);x++)ledgeProtected.add(key(x,y));
  const meets=(requirements,cap)=>requirements.every(r=>terrain.meets(r,cap));
  function regionalTile(x,y){
-  const t=terrain.tile(x,y);if(!t)return null;
+  let t=terrain.tile(x,y);if(!t)return null;
+  if(t.ledgeDirection&&ledgeProtected.has(key(t.cellX,t.cellY)))t={...t,ledgeDirection:null};
   const links=regional.get(key(x,y));if(!links)return t;
   const bridge=links.some(p=>p.regionalOverlay==='bridge')&&(t.terrain==='water'||t.bridge);
   const path=!bridge&&(t.path||links.some(p=>p.regionalOverlay==='path'||p.regionalOverlay==='bridge'));
-  return {...t,bridge:bridge||t.bridge,path,overlay:bridge||t.bridge?'bridge':path?'path':t.overlay,landGrass:false,naturalBorder:null,connectorIds:links.map(p=>p.id)};
+  return {...t,bridge:bridge||t.bridge,path,overlay:bridge||t.bridge?'bridge':path?'path':t.overlay,landGrass:false,naturalBorder:null,ledgeDirection:null,connectorIds:links.map(p=>p.id)};
  }
  function regionalPassable(x,y,cap={}){
   const links=regional.get(key(x,y))||[];
