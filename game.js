@@ -5595,9 +5595,23 @@ function configureHoshinoWindCave(blueprint){
   cave.terrain[i]=material;
  }
 }
+// Phase 11.22.13: mineral alcoves in the island cave; preserve both portals.
+function configureHoshinoIslandCave(blueprint){
+ const cave=blueprint.details?.['0fafa04f-0760-4d05-ab72-7b86e132c57a'];if(!cave)return;
+ const reserved=new Set([...(cave.interactive||[]),...(cave.npcs||[]),...(cave.gates||[]),...(cave.npcs||[]).flatMap(n=>n.patrol||[])].map(p=>p.x+','+p.y));
+ for(const [points,material] of [
+  [[[12,8],[13,8],[13,9],[14,9],[20,13],[19,13],[19,12],[38,6],[39,6],[39,7],[45,10],[44,10],[44,9],[30,20],[31,20],[31,21],[40,23],[40,22],[11,23],[11,24],[12,24],[6,26],[7,26],[7,25]],'cavefloor'],
+  [[[15,5],[12,15],[20,7],[38,11],[45,4],[30,17],[41,24],[6,23],[17,27]],'rock']
+ ])for(const [x,y] of points){
+  const i=y*cave.w+x,k=x+','+y;
+  if(x<=0||y<=0||x>=cave.w-1||y>=cave.h-1||cave.terrain[i]!=='cavewall'||reserved.has(k)||cave.encounters?.[k]||cave.encounterConfig?.[k]||cave.restrictions?.[k]||cave.elevation?.[k])continue;
+  if(material==='cavefloor'&&![i-1,i+1,i-cave.w,i+cave.w].some(j=>cave.terrain[j]==='cavefloor'))continue;
+  cave.terrain[i]=material;
+ }
+}
 function configureHoshinoRuntime(source){
  const blueprint=JSON.parse(JSON.stringify(source));
- configureHoshinoGyms(blueprint);configureHoshinoStory(blueprint);configureHoshinoOpeningCave(blueprint);configureHoshinoMountainCaves(blueprint);configureHoshinoAshCave(blueprint);configureHoshinoGlacierCave(blueprint);configureHoshinoWindCave(blueprint);
+ configureHoshinoGyms(blueprint);configureHoshinoStory(blueprint);configureHoshinoOpeningCave(blueprint);configureHoshinoMountainCaves(blueprint);configureHoshinoAshCave(blueprint);configureHoshinoGlacierCave(blueprint);configureHoshinoWindCave(blueprint);configureHoshinoIslandCave(blueprint);
  const maps=b=>new Map([['region',b.region],...Object.entries(b.details).flatMap(([id,m])=>[[id,m],...(m.places||[]).filter(p=>p.interior).map(p=>['interior:'+p.id,p.interior])])]);
  const before=maps(source),after=maps(blueprint),overlay={};
  for(const [id,m] of after){
@@ -6606,6 +6620,20 @@ function drawHoshino(){
    const u=3+h%6,v=9+(h>>>5)%9;
    p(sx+u,sy+v,17,2,'#b79765');p(sx+u+3,sy+v-2,11,2,'#e0bd82');
    p(sx+u+1,sy+v+2,15,1,'#c2a06b');
+   continue;
+  }
+  // Low reeds and dune ripple accents on the optional sanctuary routes.
+  // These are cosmetic only; encounter grass is drawn by the shared mask above.
+  if(typeof t==='object'&&!t.naturalBorder&&!t.overlay&&kind==='swamp'&&/^sanctuary/.test(t.routeDesign||'')&&h%5===0){
+   const sx=x*S-ox,sy=y*S-oy,p=hoshinoPixelBox;
+   for(const [dx,dy] of [[6,17],[17,23],[24,12]]){
+    p(sx+dx,sy+dy-6,2,7,'#547657');p(sx+dx-2,sy+dy-4,2,4,'#87965b');p(sx+dx+2,sy+dy-2,2,3,'#a7ae74');
+   }
+   continue;
+  }
+  if(typeof t==='object'&&!t.naturalBorder&&!t.overlay&&kind==='beach'&&/^(island|western)/.test(t.routeDesign||'')&&h%5===0){
+   const sx=x*S-ox,sy=y*S-oy,p=hoshinoPixelBox,u=4+h%7,v=10+(h>>>5)%10;
+   p(sx+u,sy+v,14,2,'#c4a97c');p(sx+u+3,sy+v-2,10,1,'#f1d8a5');
    continue;
   }
   // Original planted rows inside the basin fields, not encounter grass.
