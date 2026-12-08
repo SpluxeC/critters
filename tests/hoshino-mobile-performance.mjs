@@ -20,7 +20,13 @@ window.hoshinoQA={
   const regional={map:'region',...portal.regional};
   const building=nav.buildingLinks().find(l=>l.a.map===village.id&&terrain.meets(l.requirement,cap)&&nav.valid(l.a,cap)&&nav.valid(l.b,cap));
   if(!building)throw Error('Accessible starting building missing');
-  return [{name:'settlement',position:{map:village.id,...portal.local}},{name:'region',position:regional},{name:'interior',position:building.b}];
+  const approved=hoshinoRuntime.blueprint.region.places.filter(p=>hoshinoRuntime.blueprint.details[p.id]?.approvedLayout).map(p=>{
+   const links=nav.buildingLinks().filter(l=>l.a.map===p.id),link=links.find(l=>['gym','center','lab','public'].includes(l.buildingType))||links[0];
+   if(!link)throw Error('Missing approved settlement fixture '+p.name);
+   return {name:'approved-'+p.name.toLowerCase().replace(/[^a-z0-9]+/g,'-'),position:link.a,advanced:true};
+  });
+  if(approved.length!==14)throw Error('Expected 14 approved settlements');
+  return [{name:'settlement',position:{map:village.id,...portal.local}},{name:'region',position:regional},{name:'interior',position:building.b},...approved];
  },
  restore:(p,advanced=false)=>{if(advanced){s.badges=8;s.cut=true;s.inventory={...s.inventory,Saddle:1};}if(!hoshinoRuntime.nav.restore(p,hoshinoCapabilities()))return false;s.hoshinoPosition=hoshinoRuntime.nav.position();return save();},
  sample:async()=>{
@@ -78,7 +84,7 @@ export async function hoshinoMobilePerformance(browser,url,expected,seed,output)
      await page.locator('#continue').tap();
      await page.waitForFunction(()=>window.hoshinoQA?.active()&&window.hoshinoQA.ready(),null,{timeout:30000});
      assert.deepEqual(await page.evaluate(()=>window.hoshinoQA.position()),scene.position,device+' '+scene.name+' persisted position');
-     if(scene.advanced){
+     if(Object.hasOwn(scene,'rule')){
       const habitat=await page.evaluate(()=>window.hoshinoQA.habitat());
       assert.equal(habitat.rule,scene.rule,device+' '+scene.name+' habitat');
       assert.equal(habitat.grass,scene.grass,device+' '+scene.name+' grass');
