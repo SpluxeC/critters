@@ -29,6 +29,16 @@ window.hoshinoAcceptance={
   return {position:p,target,cap:{starter:cap.starterReceived,rival:cap.rivalBattleCompleted,intro:cap.introComplete},screen,modal:!!modal,battle:!!battle,blocking:narratorBlocking(),busy:worldTransitionBusy,door:!!doorTransition,trainer:!!trainerApproach,approach:!!r.approach,focus:document.activeElement?.tagName,focusId:document.activeElement?.id,hidden:document.hidden,held:{...held},frameError:lastWorldFrameError,neighbors:[[0,-1],[1,0],[0,1],[-1,0]].map(([dx,dy])=>{const q={map:p.map,x:p.x+dx,y:p.y+dy};return {q,tile:r.nav.tile(q.x,q.y),valid:r.nav.valid(q,cap)};})};
  },
 
+ recoveryFixture:id=>{
+  const {nav}=hoshinoRuntime,cap=hoshinoCapabilities(),m=nav.mapDetail(id);
+  for(const k of m.openingRecovery||[]){
+   const [x,y]=k.split(',').map(Number),p={map:id,x,y};
+   if(nav.valid(p,cap))continue;
+   const expected=window.CRITTERS_HOSHINO_OPENING_DESIGN.recover(nav,p,cap);
+   if(expected)return {position:p,expected};
+  }
+  return null;
+ },
  actor:name=>{const a=hoshinoRuntime.population.actors().find(a=>a.name===name);return a&&{x:a.x,y:a.y}},
  seam:id=>{
   const {nav,layout,surface}=hoshinoRuntime,cap=hoshinoCapabilities();
@@ -337,9 +347,11 @@ try{
       await shot(name);
       row.openingSettlementReview.push({settlement:settlement.name,building:building.name,position,image:device+'-'+name+'-game.png',capture:'pass',visualReview:'pending'});
      }
-     const [x,y]=map.openingRecovery[0].split(',').map(Number),oldPosition={map:settlement.id,x,y};
+     const fixture=await page.evaluate(id=>window.hoshinoAcceptance.recoveryFixture(id),settlement.id);
+     assert.ok(fixture,settlement.name+' missing genuinely obstructed recovery fixture');
+     const oldPosition=fixture.position;
      await restoreFixture({...advanced,hoshinoPosition:oldPosition});
-     const recovered=(await state()).pos;assert.equal(recovered.map,settlement.id);assert.notDeepEqual(recovered,oldPosition);
+     const recovered=(await state()).pos;assert.deepEqual(recovered,fixture.expected);assert.equal(recovered.map,settlement.id);assert.notDeepEqual(recovered,oldPosition);
      row.openingSettlementReview.push({settlement:settlement.name,oldPosition,recovered,recovery:'pass'});
     }
     await writeFile(out+'/'+device+'-opening-settlements.json',JSON.stringify(row.openingSettlementReview,null,2)+'\n');
