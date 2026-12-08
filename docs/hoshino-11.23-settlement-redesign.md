@@ -1,5 +1,5 @@
 # Hoshino 11.23 — Settlement redesign
-Status: creator-approved restart 11.23.3 runtime composition implemented; full visual acceptance and Takamine access diagnosis pending.
+Status: 11.23.4 original visual integration implemented; actual screenshot approval and Takamine access diagnosis pending.
 
 ## Reference library
 Original GBA Pokémon Emerald maps by Jaromaru / BetterVGMaps: https://vgmaps.de/maps/gba/pokemon-emerald-version
@@ -49,7 +49,7 @@ Littleroot and Oldale demonstrate compact residential clearings; Petalburg and V
 - [x] 11.23.1: 42 illustrated A/B/C concepts.
 - [x] 11.23.2: creator selection of all fourteen settlements.
 - [x] 11.23.3: tile-aligned composition, existing geography preserved.
-- [ ] 11.23.4: final approved assets and concept fidelity.
+- [x] 11.23.4: integrate settlement-specific architecture, scenic motifs and established scenery sprites; screenshot approval deferred to 11.23.7.
 - [ ] 11.23.5: actor/entrance verification and Takamine approach correction.
 - [ ] 11.23.6: full continuous overworld checks.
 - [ ] 11.23.7: visual acceptance, mobile QA and regression workflows.
@@ -74,3 +74,10 @@ Littleroot and Oldale demonstrate compact residential clearings; Petalburg and V
 Runtime applies the approved overlay after the previous material and opening passes. 7,726 changed ground tiles, 21 additional building/door relocations; preserve source planner, regional portals, elevations, NPC coordinates, gates, restrictions, encounters, interior IDs and return links. The concept illustrations are not literal geometry: protected canal/terrain shapes and elevation remain unchanged, and candidate lots that cannot safely fit are left in place. No new asset approval assumed.
 
 Isolated production-module comparison: 109 building round trips, 30 seam crossing rules unchanged at low/full progression, 78,128 tile/progression combinations, 1,582 newly blocked previously valid positions recovered, zero newly disconnected previously reachable endpoints. Takamine's two edge arrivals could not reach its building district in the isolated baseline or approved layout; no claim of full navigation acceptance. Full browser/physical mobile and visual fidelity checks remain pending.
+
+
+## 11.23.4 — approved visual direction
+- Fourteen themed architecture palettes; distinct original observatory dome, kiln chimneys, snow roofs, traditional timber and civic profiles, Gym roof motifs and service architecture. Native door artwork and animation remain at the existing threshold.
+- Ground artwork: orchard flowers, market paving and botanical beds, harbor/wetland/canal shoreline-facing boardwalk trim, memorial inlay, observatory green edging, alpine court borders, quarry inlay and minerals, rice rows, kiln court inlay, two championship court outlines and lakeside gardens.
+- Five existing base scenery sprites (flowerbed, rope coil, stone lantern, fallen log and hay bale) reused only on already-solid terrain. No selection from the pending swipe pool is assumed. No new collision, terrain, actor, interior, encounter, route or progression edits.
+- Isolated checks: production JavaScript syntax; all 14 art profiles; 109 building footprints and 436 mocked facade/door frame renders; 1,770 candidate ground-decoration cells (boardwalk trim requires actual neighboring water); five asset paths present in the master manifest. Added automated regression tests. No real browser screenshots or physical device review performed here; visual fidelity against the concept boards remains subject to 11.23.7. Takamine approach issue from 11.23.3 remains open.
