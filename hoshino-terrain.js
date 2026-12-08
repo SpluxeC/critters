@@ -519,6 +519,64 @@ function create(blueprint,{maxChunks=32}={}){
   }
   return motif;
  }
+ // Phase 11.22.8: Ishimine woodland, switchbacks and rocky ridges.
+ const mountainProfiles={
+  'Route 25':['venomGrove','venomGrass','venomFork','venomClearing'],
+  'Route 26':['woodlandSwitchback','woodlandPocket','rockSwitchback','cliffBend','ridgeShoulder'],
+  'Route 27':['ishimineRidge','ishimineReturn','ishimineView','ishimineBend'],
+  'Route 28':['badgeRidge','layeredCliff','mountainView','mountainBend'],
+  'Route 29':['mineApproach','mineBend','mineClearing'],
+  'Route 31':['tunnelApproach','tunnelRidge','tunnelClearing']
+ };
+ const mountainCells=new Map(),mountainCounts=new Map();
+ for(const [k,rs] of routeCells)for(const route of rs){
+  const profile=mountainProfiles[route.name];if(!profile)continue;
+  const index=mountainCounts.get(route.id)||0;mountainCounts.set(route.id,index+1);
+  if(!mountainCells.has(k))mountainCells.set(k,{route,motif:profile[index%profile.length],index});
+ }
+ function mountainRouteDetail(c,k,overlays,grass,borders,ledges,eligible){
+  const d=mountainCells.get(k);if(!d)return null;
+  const {route,motif,index}=d;
+  if(c.restriction||c.cutter||borderProtected.has(k)||['stairs','cliff'].includes(c.elevationKind)||c.bridge||c.waterRoute||!['grass','forest','rock','mountain'].includes(c.terrain))return motif;
+  const rocky=['rock','mountain'].includes(c.terrain),open=/Clearing|Pocket|View|Fork/.test(motif);
+  const n=routeCells.has(key(c.x,c.y-1)),s=routeCells.has(key(c.x,c.y+1)),e=routeCells.has(key(c.x+1,c.y)),w=routeCells.has(key(c.x-1,c.y));
+  const seed=grassHash(c.x*31+index,c.y*23-index);
+  borders.fill(0);ledges.fill(0);
+  const rect=(x0,y0,x1,y1,fn)=>{for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)fn(x,y,y*CHUNK+x);};
+  // Staggered cliff shelves and tree masses outside the clear nine-tile cross.
+  for(let corner=0;corner<4;corner++){
+   if(open&&(corner+index)%3!==0)continue;
+   const width=(open?4:6)+(seed>>>(corner*4))%3,depth=(open?4:6)+(seed>>>(corner*4+2))%3;
+   const kind=rocky||c.level>0&&(corner+index)%3===0?2:1;
+   for(let v=0;v<depth;v++)for(let u=0;u<width-Math.floor(v*2/depth);u++){
+    const x=corner&1?24-u:u,y=corner&2?24-v:v,i=y*CHUNK+x;
+    if(!overlays[i]&&(x<8||x>16)&&(y<8||y>16))borders[i]=kind;
+   }
+  }
+  if(eligible&&route.name==='Route 25'){
+   grass.fill(0);
+   const patch=(x0,y0,x1,y1)=>rect(x0,y0,x1,y1,(x,y,i)=>{
+    if(!borders[i]&&!overlays[i]&&!(x===x0&&y===y0)&&!(x===x1&&y===y1))grass[i]=1;
+   });
+   patch(3,8,10,15);patch(15,13,22,19);
+   if(motif==='venomGrass'||motif==='venomFork')patch(9,9,16,15);
+   if(motif==='venomGrove')patch(9,2,15,6);
+  }
+  // Only explicit path overlays are walkable on rock. Add connected
+  // shoulder/viewpoint pockets without touching the original route core.
+  if(c.path){
+   const shoulder=(x,y,i)=>{if(!borders[i]&&!overlays[i])overlays[i]=1;};
+   if(n||s)rect(index%2?7:15,10,index%2?9:17,14,shoulder);
+   if(e||w)rect(10,index%2?7:15,14,index%2?9:17,shoulder);
+   if(motif==='ishimineReturn'&&rocky){
+    const side=index%2?1:-1,lo=side===1?15:7,hi=side===1?17:9,mid=side===1?16:8;
+    rect(lo,9,hi,15,shoulder);
+    // Optional low drop on a side spur, with both walk-around ends reserved.
+    for(let y=11;y<=13;y++)ledges[y*CHUNK+mid]=ledgeDirs.indexOf(side===1?'E':'W')+1;
+   }
+  }
+  return motif;
+ }
  function chunk(cx,cy){
   if(!cellInside(cx,cy))return null;
   const k=key(cx,cy);if(cache.has(k)){const v=cache.get(k);cache.delete(k);cache.set(k,v);return v}
@@ -532,7 +590,7 @@ function create(blueprint,{maxChunks=32}={}){
    &&(!['rock','mountain','volcanic'].includes(c.terrain)||c.terrain==='rock'&&c.routeIds.some(id=>routesById.get(id)?.type==='wilderness'));
   const landGrass=eligible?grassMask(cx,cy):new Uint8Array(CHUNK*CHUNK);
   const protectedCenter=protectedCenters.has(k),borders=borderMask(c,k,overlays),ledges=ledgeMask(c,k,overlays,borders);
-  const routeDesign=openingRouteDetail(c,k,overlays,landGrass,borders,ledges,eligible)??southernRouteDetail(c,k,overlays,landGrass,borders,ledges,eligible)??easternRouteDetail(c,k,overlays,landGrass,borders,ledges,eligible);
+  const routeDesign=openingRouteDetail(c,k,overlays,landGrass,borders,ledges,eligible)??southernRouteDetail(c,k,overlays,landGrass,borders,ledges,eligible)??easternRouteDetail(c,k,overlays,landGrass,borders,ledges,eligible)??mountainRouteDetail(c,k,overlays,landGrass,borders,ledges,eligible);
   for(let y=0;y<CHUNK;y++)for(let x=0;x<CHUNK;x++){
    const i=y*CHUNK+x;
    if(ledges[i]||borders[i]||overlays[i]||protectedCenter&&Math.abs(x-12)<=6&&Math.abs(y-12)<=6)landGrass[i]=0;
@@ -579,7 +637,7 @@ function create(blueprint,{maxChunks=32}={}){
   if(!a||!m||!b||Math.abs(dx)+Math.abs(dy)!==1||!Number.isInteger(dx)||!Number.isInteger(dy))return false;
   const dir=DIR[m.ledgeDirection];
   if(!dir||dir[0]!==dx||dir[1]!==dy||m.x!==a.x+dx||m.y!==a.y+dy||b.x!==m.x+dx||b.y!==m.y+dy)return false;
-  if([a,m,b].some(t=>t.cellX!==m.cellX||t.cellY!==m.cellY||t.level!==m.level||t.terrain==='water'||t.overlay||t.connectorIds?.length||t.restriction||t.cutter||['stairs','cliff'].includes(t.elevationKind)))return false;
+  if([a,m,b].some(t=>t.cellX!==m.cellX||t.cellY!==m.cellY||t.level!==m.level||t.terrain==='water'||(t.overlay&&!(m.routeDesign==='ishimineReturn'&&[a,m,b].every(q=>q.routeDesign==='ishimineReturn'&&q.overlay==='path')))||t.connectorIds?.length||t.restriction||t.cutter||['stairs','cliff'].includes(t.elevationKind)))return false;
   return passable(a,cap)&&passable({...m,ledgeDirection:null},cap)&&passable(b,cap);
  }
  function canStep(x,y,nx,ny,cap={}){

@@ -5535,9 +5535,27 @@ function configureHoshinoOpeningCave(blueprint){
   cave.terrain[i]='rock';
  }
 }
+function configureHoshinoMountainCaves(blueprint){
+ // Original mine and ridge tunnel alcoves inside existing map boundaries.
+ // Never remove walkable tiles, encounters, portals, actors or elevation.
+ const designs=[
+  ['6fd3c61d-6659-4909-9f42-4fd8a9f1fd2a',[[14,7],[14,6],[15,7],[27,11],[28,11],[27,12],[11,18],[12,18]],[[13,4],[15,5],[28,4],[42,8],[16,16],[30,22]]],
+  ['e8563eb6-01cf-491d-b53d-8d1b0ebc4d49',[[15,9],[16,9],[15,10],[29,10],[30,10],[30,9],[12,21],[13,21],[13,20]],[[3,3],[16,4],[41,8],[46,10],[16,17],[31,24],[44,28]]]
+ ];
+ for(const [id,alcoves,rocks] of designs){
+  const cave=blueprint.details?.[id];if(!cave)continue;
+  const reserved=new Set([...(cave.interactive||[]),...(cave.npcs||[]),...(cave.gates||[]),...(cave.npcs||[]).flatMap(n=>n.patrol||[])].map(p=>p.x+','+p.y));
+  for(const [points,material] of [[alcoves,'cavefloor'],[rocks,'rock']])for(const [x,y] of points){
+   const k=x+','+y,i=y*cave.w+x;
+   if(x<=0||y<=0||x>=cave.w-1||y>=cave.h-1||cave.terrain[i]!=='cavewall'||reserved.has(k)||cave.encounters?.[k]||cave.encounterConfig?.[k]||cave.restrictions?.[k]||cave.elevation?.[k])continue;
+   if(material==='cavefloor'&&![i-1,i+1,i-cave.w,i+cave.w].some(j=>cave.terrain[j]==='cavefloor'))continue;
+   cave.terrain[i]=material;
+  }
+ }
+}
 function configureHoshinoRuntime(source){
  const blueprint=JSON.parse(JSON.stringify(source));
- configureHoshinoGyms(blueprint);configureHoshinoStory(blueprint);configureHoshinoOpeningCave(blueprint);
+ configureHoshinoGyms(blueprint);configureHoshinoStory(blueprint);configureHoshinoOpeningCave(blueprint);configureHoshinoMountainCaves(blueprint);
  const maps=b=>new Map([['region',b.region],...Object.entries(b.details).flatMap(([id,m])=>[[id,m],...(m.places||[]).filter(p=>p.interior).map(p=>['interior:'+p.id,p.interior])])]);
  const before=maps(source),after=maps(blueprint),overlay={};
  for(const [id,m] of after){

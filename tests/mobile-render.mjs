@@ -116,7 +116,17 @@ try{
     ['route-23-marsh-pool',{map:'region',x:3937,y:3187},2],
     ['route-24-wetland-pool',{map:'region',x:4162,y:3037},2]
    ];
-   for(const [name,position,badges] of [...eastern,...southern,...opening]){
+   const mountain=[
+    ['route-25-forest',{map:'region',x:1037,y:2387},3],
+    ['route-26-switchback',{map:'region',x:912,y:1662},3],
+    ['route-27-ridge',{map:'region',x:987,y:1512},3],
+    ['route-28-badge-ridge',{map:'region',x:1512,y:1062},4],
+    ['route-29-mine-approach',{map:'region',x:837,y:1612},3],
+    ['route-30-mine',{map:'6fd3c61d-6659-4909-9f42-4fd8a9f1fd2a',x:23,y:26},3],
+    ['route-31-tunnel-approach',{map:'region',x:1437,y:1062},4],
+    ['route-32-ridge-tunnel',{map:'e8563eb6-01cf-491d-b53d-8d1b0ebc4d49',x:8,y:29},4]
+   ];
+   for(const [name,position,badges] of [...mountain,...eastern,...southern,...opening]){
     // Install the fixture on the reloaded title screen so the departing
     // game cannot overwrite it through a final save during navigation.
     await page.reload({waitUntil:'domcontentloaded'});
@@ -128,7 +138,7 @@ try{
     assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('critters-v1')).hoshinoPosition),position,name+' actual route position');
     const colors=await page.locator('#world').evaluate(c=>{const p=c.getContext('2d').getImageData(0,0,c.width,c.height).data;const set=new Set();for(let i=0;i<p.length;i+=400)set.add(p.slice(i,i+3).join(','));return set.size;});
     assert.ok(colors>3,name+' blank canvas');
-    await page.screenshot({path:output+'/portrait-hoshino-'+(eastern.some(q=>q[0]===name)?'eastern-':southern.some(q=>q[0]===name)?'southern-':'opening-')+name+'.png'});
+    await page.screenshot({path:output+'/portrait-hoshino-'+(mountain.some(q=>q[0]===name)?'mountain-':eastern.some(q=>q[0]===name)?'eastern-':southern.some(q=>q[0]===name)?'southern-':'opening-')+name+'.png'});
     console.log('Hoshino route portrait',name,position,colors);
    }
   }

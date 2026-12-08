@@ -1,6 +1,6 @@
 # Hoshino 11.22 — Emerald-inspired route design reference library
 
-Status: 11.22.7 eastern-route implementation — Routes 1–24 redesigned; portrait visual acceptance pending.
+Status: 11.22.8 mountain-route implementation — Routes 1–32 redesigned; portrait visual acceptance pending.
 Source: `data/hoshino-world-design-09.critters.json` (v4; 200 × 200 planner cells; 25 game tiles per cell; 66 route records). Design guidance is original to Critters. The external maps remain references, not distributable game assets; do not copy tiles, maps, sprites or other protected artwork into the game.
 
 ## Reference library
@@ -129,7 +129,7 @@ Counts are unique rasterized planner centerline cells (Bresenham); not game tile
 - [x] 11.22.5: Routes 1–5 redesign implemented; regression 440/440 passed. Targeted portrait screenshot workflow added; visual benchmark approval pending.
 - [x] 11.22.6: Routes 6–19 terrain pass implemented; three targeted runtime cases passed; full CI and portrait acceptance pending.
 - [x] 11.22.7: Routes 20–24 terrain and wetland renderer implemented; three targeted runtime cases passed; full CI and portrait acceptance pending.
-- [ ] 11.22.8: Routes 25–32.
+- [x] 11.22.8: Routes 25–32 surface terrain and two cave interiors implemented; targeted runtime checks performed; CI and portrait visual acceptance pending.
 - [ ] 11.22.9: Routes 33–39.
 - [ ] 11.22.10: Routes 40–45.
 - [ ] 11.22.11: Routes 46–53.
@@ -188,3 +188,10 @@ Phase 11.20 remains paused for creator asset decisions. Phase 11.21 evolution an
 - Route 22 has 4,299 grass tiles and 15 directional ledge tiles in the raw terrain runtime. Three explicit straight sections (141,127; 136,128; 140,129) have full-width grass bands: opposite seam crossings within those chunks require grass. The regional loop and off-route alternatives remain; no claim is made that every route-wide detour is impossible. Both authored stairs are unchanged.
 - Routes 23 and 24 use native swamp art, varied road shoulders, tree masses and 1,082 / 687 blocked pool tiles respectively. Pools render using water material and original pixel reed edges; they are not new aquatic encounter cells and cannot be swum through. Their underlying swamp terrain is retained to support same-cell legacy save recovery. Connectors clear the pool mask like other natural borders.
 - Added three cases in tests/hoshino-eastern-routes.test.mjs; all passed in an isolated runtime harness against the actual repository files. Five regional portrait scenes added to tests/mobile-render.mjs; fixture installation moved after title reload to address a prior route-position failure, but browser confirmation is pending. Updated terrain/game script cache tags. Earlier cave comparison failure remains unresolved. Counts describe raw terrain before connector overlays; physical and portrait visual acceptance remain pending.
+
+## 11.22.8 implementation notes
+
+- Route 25 keeps Badge 3 and its original land habitat; Routes 26–29 and 31 use distinct forest, switchback, cliff, viewpoint and cave approach motifs. Route 28 retains Badge 4. Original planner terrain, stairs, route IDs and gates are untouched. All six surface routes retain the original road cores; side shoulders and local drops add optional exploration, not new through-routes.
+- Route 27 uses optional path-overlay ledges only on designated rocky return spurs; their approaches and landings remain within the same planner cell and have a walk-around. The general ban on bridge/connector ledges and the original direction/elevation rules remain.
+- Route 30 remains a single-entry mine with Badge 3; Route 32 remains a shared two-portal tunnel with Badge 4. Both gain small connected alcoves and rock wall accents, with no removal of former walkable floor or addition of encounter authorization. No surface tunnel road is created. Raw-runtime targeted checks found 655 land-grass tiles, 8,079 cliff-border tiles and nine Route 27 ledge tiles across the six surface routes; existing overlays may suppress some. The two caves gain 8 and 9 floor tiles respectively; all cave floor and portals remained connected in the isolated checks. These are not visual approvals.
+- Added mountain-specific tests and eight portrait scenes, refreshed index script cache tags, and retained all previous route captures. Full CI, actual portrait inspection and owner approval remain pending. The previous Hoshino acceptance failure remains unresolved.
