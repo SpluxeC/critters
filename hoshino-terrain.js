@@ -292,6 +292,134 @@ function create(blueprint,{maxChunks=32}={}){
   }
   return motif;
  }
+ // Phase 11.22.6: southern forest and coast, Routes 6–19.
+ // Route-specific profiles follow the authored raster, not a second world map.
+ // Each sequence alternates enclosed sections and clearings; local turns rotate
+ // the shoulders. Water and bridge footprints never receive new obstacles.
+ const southernProfiles={
+  'Route 6':['southAvenue','southGrove','southBend','southPocket','southGrove'],
+  'Route 7':['terraceGrove','terraceGrass','terraceLedge','terraceFork','terraceGrass'],
+  'Route 8':['saddleChannel'],
+  'Route 9':['ridgePassage','ridgeGrass','ridgeGrove','ridgeFork'],
+  'Route 10':['reedbankRoad','terraceRoad','reedbankClearing'],
+  'Route 11':['meadowRoad','meadowPocket','forestTransition'],
+  'Route 12':['riverBridge'],
+  'Route 13':['forestCorridor','forestMeadow','forestReturn','forestBend'],
+  'Route 14':['coastBridge'],
+  'Route 15':['duneRoad','dunePocket','coastBend'],
+  'Route 16':['cityBridge'],
+  'Route 17':['gymPier'],
+  'Route 18':['coastWoodland','coastGrove','woodlandBend','woodlandClearing'],
+  'Route 19':['shoreRock','shorePocket','shoreBend','shoreMeadow']
+ };
+ const southernCells=new Map(),southernCounts=new Map();
+ for(const [k,rs] of routeCells){
+  for(const route of rs){
+   const profile=southernProfiles[route.name];if(!profile)continue;
+   const index=southernCounts.get(route.id)||0;southernCounts.set(route.id,index+1);
+   // At shared junctions, favor the bridge/water geometry, then the first road.
+   const old=southernCells.get(k);
+   if(!old||['bridge','water'].includes(route.type))southernCells.set(k,{route,motif:profile[index%profile.length],index});
+  }
+ }
+ // Route 8 has no dry tiles. Frame the banks on adjacent, unclaimed land
+ // instead of filling the channel or moving its saddle-only crossing.
+ for(const [k,d] of [...southernCells]){
+  if(d.route.name!=='Route 8')continue;
+  const [x,y]=k.split(',').map(Number);
+  for(const [dx,dy] of Object.values(DIR)){
+   const nx=x+dx,ny=y+dy,nk=key(nx,ny);
+   if(cellInside(nx,ny)&&!routeCells.has(nk)&&!openingDesign.has(nk)&&['grass','forest','beach'].includes(r.terrain[ny*r.w+nx])&&!southernCells.has(nk))
+    southernCells.set(nk,{route:d.route,motif:'saddleBank',index:d.index,bank:true});
+  }
+ }
+ function southernRouteDetail(c,k,overlays,grass,borders,ledges,eligible){
+  const d=southernCells.get(k);if(!d)return null;
+  const {route,motif,index}=d;
+  if(c.restriction||c.cutter||borderProtected.has(k)||['stairs','cliff'].includes(c.elevationKind))return motif;
+  if(c.terrain==='water'||c.waterRoute)return motif;
+  if(!['grass','forest','beach'].includes(c.terrain))return motif;
+  // Bridge landfalls retain the original footprint and never add a dry bypass.
+  // All new blockers occupy the four corners; the nine-wide cross is clear.
+  const bridge=c.bridge||route.type==='bridge';
+  const neighbors=Object.values(DIR).map(([dx,dy])=>routeCells.has(key(c.x+dx,c.y+dy)));
+  const vertical=neighbors[0]||neighbors[1],horizontal=neighbors[2]||neighbors[3];
+  const turn=vertical&&horizontal;
+  const coastal=['duneRoad','dunePocket','coastBend','shoreRock','shorePocket','shoreBend','shoreMeadow','coastWoodland','saddleBank','riverBridge','coastBridge','cityBridge','gymPier'].includes(motif);
+  const clearing=/Pocket|Meadow|Clearing|Fork|Avenue|Grass/.test(motif);
+  const wooded=c.terrain==='forest'||!coastal&&c.terrain==='grass';
+  const rocky=c.terrain==='beach'||motif==='saddleBank'||motif==='shoreRock'||motif==='coastBridge'||c.level>0&&/terrace|ridge/.test(motif);
+  const shape=(x0,y0,x1,y1,fn)=>{for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)fn(x,y,y*CHUNK+x);};
+  borders.fill(0);ledges.fill(0);
+  const seed=grassHash(c.x*17+index,c.y*13+index);
+  for(let corner=0;corner<4;corner++){
+   // Unequal, tapered masses with occasional open shoulders; bends have a
+   // wider outside corner and alternating clearings instead of repeated boxes.
+   if(clearing&&((corner+index)%3!==0)||bridge&&((corner+index)%2!==0))continue;
+   const width=clearing?4+(seed>>>corner)%3:6+(seed>>>(corner*3))%3;
+   const depth=turn?7+(corner+index)%2:width;
+   const rock=rocky&&(!wooded||(corner+index)%3===0);
+   for(let v=0;v<depth;v++){
+    const span=width-Math.floor(v*(2+(corner+index)%2)/depth);
+    for(let u=0;u<span;u++){
+     const x=corner&1?24-u:u,y=corner&2?24-v:v,i=y*CHUNK+x;
+     if(!overlays[i]&&(x<8||x>16)&&(y<8||y>16))borders[i]=rock?2:1;
+    }
+   }
+  }
+  if(!bridge&&!clearing&&wooded){
+   // Forest walls hug the unused sides of the route, taper into corner masses,
+   // and leave the seam crossing unobstructed even at independently authored joins.
+   const wall=(x,y,i)=>{if(!overlays[i]&&(x<8||x>16)&&(y<8||y>16))borders[i]=1;};
+   if(!neighbors[3])shape(0,0,3,7,wall);
+   if(!neighbors[2])shape(21,17,24,24,wall);
+   if(!neighbors[0])shape(0,0,7,3,wall);
+   if(!neighbors[1])shape(17,21,24,24,wall);
+  }
+  if(eligible&&!bridge){
+   grass.fill(0);
+   const patch=(x0,y0,x1,y1)=>shape(x0,y0,x1,y1,(x,y,i)=>{
+    if(overlays[i]||borders[i]||x===x0&&y===y0||x===x1&&y===y1||((index&1)&&x===x1&&y===y0))return;
+    grass[i]=1;
+   });
+   if(route.name==='Route 7'){
+    patch(3,8,10,14);patch(14,14,21,19);patch(9,2,15,6);
+    if(motif==='terraceGrass')patch(8,9,16,15);
+    if(motif==='terraceFork')patch(8,19,16,24);
+   }else if(route.name==='Route 9'){
+    patch(2,9,8,16);patch(16,8,22,13);patch(9,17,15,22);
+    if(motif==='ridgeGrass'||motif==='ridgeFork')patch(9,8,16,14);
+   }else{
+    // Never introduce encounter authorization on otherwise safe roads.
+    patch(3,8,9,14);patch(15,15,21,20);
+   }
+  }
+  if(!bridge&&c.path&&motif!=='dunePocket'){
+   // Small road shoulders, not changes to the connected five-tile core.
+   const widen=motif==='southBend'||motif==='forestBend'||motif==='coastBend'||motif==='shoreBend'||motif==='woodlandBend'||motif==='meadowPocket'||motif==='terraceRoad';
+   if(widen){
+    const shoulder=(x,y,i)=>{if(!borders[i]&&!overlays[i])overlays[i]=1;};
+    if(vertical)shape(index%2?9:15,10,index%2?9:15,14,shoulder);
+    if(horizontal)shape(10,index%2?9:15,14,index%2?9:15,shoulder);
+   }
+  }
+  if(!bridge&&(motif==='terraceLedge'||motif==='forestReturn')){
+   // A side drop only; verify a full walk-around and legal approaches.
+   const candidates=[[5,10,1,0],[17,14,1,0],[10,5,0,1],[14,17,0,1]];
+   for(const [x,y,tx,ty] of candidates){
+    let clear=true;
+    for(let u=-1;u<=3;u++)for(let v=-1;v<=1;v++){
+     const i=(y+ty*u+tx*v)*CHUNK+x+tx*u+ty*v;
+     if(overlays[i]||borders[i])clear=false;
+    }
+    if(!clear)continue;
+    const dir=tx?(index%2?'N':'S'):(index%2?'E':'W');
+    for(let u=0;u<3;u++)ledges[(y+ty*u)*CHUNK+x+tx*u]=ledgeDirs.indexOf(dir)+1;
+    break;
+   }
+  }
+  return motif;
+ }
  function chunk(cx,cy){
   if(!cellInside(cx,cy))return null;
   const k=key(cx,cy);if(cache.has(k)){const v=cache.get(k);cache.delete(k);cache.set(k,v);return v}
@@ -305,7 +433,7 @@ function create(blueprint,{maxChunks=32}={}){
    &&(!['rock','mountain','volcanic'].includes(c.terrain)||c.terrain==='rock'&&c.routeIds.some(id=>routesById.get(id)?.type==='wilderness'));
   const landGrass=eligible?grassMask(cx,cy):new Uint8Array(CHUNK*CHUNK);
   const protectedCenter=protectedCenters.has(k),borders=borderMask(c,k,overlays),ledges=ledgeMask(c,k,overlays,borders);
-  const routeDesign=openingRouteDetail(c,k,overlays,landGrass,borders,ledges,eligible);
+  const routeDesign=openingRouteDetail(c,k,overlays,landGrass,borders,ledges,eligible)??southernRouteDetail(c,k,overlays,landGrass,borders,ledges,eligible);
   for(let y=0;y<CHUNK;y++)for(let x=0;x<CHUNK;x++){
    const i=y*CHUNK+x;
    if(ledges[i]||borders[i]||overlays[i]||protectedCenter&&Math.abs(x-12)<=6&&Math.abs(y-12)<=6)landGrass[i]=0;
