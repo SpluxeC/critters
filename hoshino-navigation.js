@@ -116,6 +116,10 @@ function create(blueprint,terrain,settlements,initial,{surface=null}={}){
   if(candidate?.map==='region'&&surface){const owner=surface.locate(candidate.x,candidate.y);if(owner&&owner.map!=='region')candidate=owner;}
   if(!candidate||!valid(candidate,cap))return false;
   if(candidate.map!=='region'&&!endpoints(candidate.map).length)return false;
+  // An interior save must not skip a cave's entry gate or strand the
+  // player inside when both exits would reject their current capabilities.
+  const caveLinks=links.filter(l=>l.kind==='cave'&&l.detailId===candidate.map);
+  if(caveLinks.length&&!caveLinks.some(l=>terrain.caveEntrance(l.placeId,cap)))return false;
   if(mapNames.get(candidate.map)==='Personal Home'&&!cap.homesteadOwned)return false;
   pos={map:candidate.map,x:candidate.x,y:candidate.y};return true;
  }
