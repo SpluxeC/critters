@@ -127,7 +127,7 @@ function create(blueprint,terrain,settlements,initial,{surface=null}={}){
     const x=p.x+dx,y=p.y+dy,k=x+','+y;
     if(seen.has(k)||x<ox||x>=ox+size||y<oy||y>=oy+size||surface&&surface.locate(x,y)?.map!=='region')continue;
     const t=regionalTile(x,y);
-    if(!t||t.level!==original.level||!terrain.passable({...t,naturalBorder:null},cap))continue;
+    if(!t||t.level!==original.level||!terrain.passable({...t,naturalBorder:null},cap)||surface&&!t.naturalBorder&&!surface.regionalPassable(x,y,cap))continue;
     seen.add(k);queue.push({map:'region',x,y});
    }
   }
