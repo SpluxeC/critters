@@ -36,5 +36,5 @@ test('11.23.2 all seventeen building round trips, local pedestrian connectivity 
  for(const c of z.l.connections()){const q=c.inside.at(-1),p={map:c.placeId,x:q.x,y:q.y},r={map:'region',...c.exterior};for(const caps of [cap,{badges:0}])assert.equal(json(z.u.crossing(p,r,caps)),json(a.u.crossing(p,r,caps)));}
 });
 test('11.23.2 production wires composition and recovery before fallback and facade variant art',()=>{
- const g=read('game.js'),html=read('index.html');assert.ok(g.includes('CRITTERS_HOSHINO_OPENING_DESIGN.apply(blueprint);const terrain='));assert.ok(g.includes('CRITTERS_HOSHINO_OPENING_DESIGN.recover(nav,state.hoshinoPosition,cap)'));assert.ok(g.includes('HOSHINO_OPENING_FACADES[b.facadeStyle]'));assert.ok(html.includes('hoshino-opening-design.js?v=11.23.2'));
+ const g=read('game.js'),html=read('index.html');assert.ok(g.includes('CRITTERS_HOSHINO_OPENING_DESIGN.applyApproved(blueprint);const terrain='));assert.ok(g.includes('CRITTERS_HOSHINO_OPENING_DESIGN.recover(nav,state.hoshinoPosition,cap)'));assert.ok(g.includes('HOSHINO_OPENING_FACADES[b.facadeStyle]'));assert.ok(html.includes('hoshino-opening-design.js?v=11.23.3'));
 });
