@@ -5765,6 +5765,16 @@ function hoshinoHabitatRule(tile,detail,x,y){
  if(rule!=='land'&&rule!=='water')return null;
  if(regional&&tile.overlay||['road','path','bridge','door','wall','cavewall','counter','floor','wood','plaza'].includes(kind))return null;
  if((kind==='water')!==(rule==='water'))return null;
+ // The same regional mask controls the visible blades and encounter rolls.
+ // Local cave encounter floors are intentionally not part of the outdoor mask.
+ if(rule==='land'){
+  if(regional&&(tile.landGrass===false||tile.connectorIds?.length||tile.restriction||tile.cutter||['stairs','cliff'].includes(tile.elevationKind)))return null;
+  if(!regional&&detail?.kind!=='cave'&&detail?.kind!=='interior'){
+   const k=x+','+y;
+   if(detail?.restrictions?.[k]||['stairs','cliff'].includes(detail?.elevation?.[k]?.kind)||['forest','rock'].includes(kind))return null;
+   if(detail?.places?.some(b=>x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h))return null;
+  }
+ }
  return rule;
 }
 function hoshinoTallGrassTile(tile,detail,x,y){
@@ -6436,7 +6446,7 @@ function drawHoshino(){
   if(local?.gates.some(g=>g.x===q.x&&g.y===q.y&&!hoshinoRuntime.terrain.meets(g.requirement,cap))){ctx.fillStyle='#6c777d';ctx.fillRect(x*S-ox,y*S-oy+S*.35,S,S*.3);ctx.fillStyle='#d0ac62';ctx.fillRect(x*S-ox+S*.4,y*S-oy+S*.24,S*.2,S*.5);}
   const gym=currentHoshinoGym();if(gym&&!hoshinoGymOpen(gym)&&y===detail.hoshinoGym.sealY&&['floor','yard','plaza','stone','wood'].includes(kind)&&!detail.restrictions[x+','+y]){ctx.fillStyle='#5d6664';ctx.fillRect(x*S-ox,y*S-oy+S*.45,S+1,S*.2);ctx.fillStyle='#c5a56b';ctx.fillRect(x*S-ox+S*.44,y*S-oy+S*.28,S*.12,S*.54);}
  }
- const {endpoints,props,places}=view,depth=[],propTiles=new Set(props.map(o=>o.x+','+o.y));
+ const {endpoints,props,places}=view,depth=[],propTiles=new Set(props.map(o=>o.x+','+o.y)),actorTiles=new Map(view.actors.map(o=>[o.x+','+o.y,o.id]));
  // Stable, sparse biome decoration; tall objects only on obstructed terrain.
  // Render the visible area only and preserve the authored walkable network.
  const seed=window.CRITTERS_HOSHINO_POPULATION.hash(view.outdoor?'outdoor':p.map);
@@ -6447,7 +6457,7 @@ function drawHoshino(){
   const kind=typeof t==='string'?t:t.terrain,h=decoration(x,y);
   if(hoshinoTallGrassTile(t,local,q.x,q.y)&&!endpoints.some(e=>e.x===x&&e.y===y)&&!propTiles.has(x+','+y)&&!places.some(b=>x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h)){
    const restriction=typeof t==='object'?t.restriction:local?.restrictions?.[k],e=typeof t==='object'?t:local?.elevation?.[k];
-   if(!restriction&&!(typeof t==='object'?t.elevationKind==='cliff':e?.kind==='cliff')&&nav.valid(q,cap)){
+   if(!restriction&&!(typeof t==='object'?t.elevationKind==='cliff':e?.kind==='cliff')&&nav.valid(q,cap,actorTiles.get(x+','+y))){
     const sx=x*S-ox,sy=y*S-oy;
     drawHoshinoTallGrass(x,y,sx,sy,false);
     // The foreground sits just after the player/actor depth at this tile.
