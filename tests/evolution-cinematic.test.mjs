@@ -18,7 +18,30 @@ test('production script includes persistent source identity and cinematic routin
  const game=readFileSync(new URL('../game.js',import.meta.url),'utf8'),html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
  assert.ok(html.indexOf('evolution-cinematic.js')<html.indexOf('game.js?v='));
  assert.match(game,/fromId:from\.speciesId/);assert.match(game,/s\.evolutionNews\.slice\(-20\);save\(\)/);
- assert.match(game,/function close\(\)\{\s*if\(battle\)return;\s*if\(startEvolutionCinematics\(close\)\)return;/);
- assert.match(game,/if\(!startEvolutionCinematics\(finishVictory\)\)finishVictory\(\)/);
+ assert.match(game,/function close\(\)\{\s*if\(battle\)return;\s*if\(typeof window!=='undefined'&&window\.CRITTERS_EVOLUTION_CINEMATIC&&startEvolutionCinematics\(close\)\)return;/);
+ assert.match(game,/if\(typeof window==='undefined'\|\|!window\.CRITTERS_EVOLUTION_CINEMATIC\|\|!startEvolutionCinematics\(finishVictory\)\)finishVictory\(\)/);
  assert.match(game,/evolutionNews\.shift\(\);save\(\);/);
+});
+
+test('actual game routing plays queued evolutions in order, saves acknowledgement and resumes once',()=>{
+ const game=readFileSync(new URL('../game.js',import.meta.url),'utf8');
+ const records=[{from:'Drizzlet',to:'Riptalon',fromId:'one',toId:'two',level:16},{from:'Riptalon',to:'Tidalisk',fromId:'two',toId:'three',level:32}];
+ const speciesRegistry=new Map([['one',{name:'Drizzlet',art:'one.png',types:['Water']}],['two',{name:'Riptalon',art:'two.png',types:['Water']}],['three',{name:'Tidalisk',art:'three.png',types:['Water']}]]);
+ let active=false,callback,finished=0,saves=0;const played=[];
+ const state={evolutionNews:records.slice()};
+ const c=vm.createContext({s:state,battle:null,screen:'game',modal:false,speciesRegistry,critterSpritePath:sp=>sp.art,finishWatchGesture:()=>{},releaseMovement:()=>{},suspendWorldNotice:()=>{},save:()=>saves++,console,window:{CRITTERS_EVOLUTION_CINEMATIC:{isActive:()=>active,play:(r,done)=>{played.push(r);callback=done;active=true;return true;}}}});
+ vm.runInContext(game.slice(game.indexOf('function flushEvolutionNotices('),game.indexOf('function evolutionNotification(')),c);
+ assert.equal(c.startEvolutionCinematics(()=>finished++),true);
+ assert.equal(played[0].fromSprite,'one.png');assert.equal(played[0].toSprite,'two.png');assert.equal(state.evolutionNews.length,2);
+ assert.equal(c.startEvolutionCinematics(()=>finished++),true);assert.equal(played.length,1);
+ active=false;callback();assert.equal(played.length,2);assert.equal(state.evolutionNews.length,1);
+ active=false;callback();assert.equal(state.evolutionNews.length,0);assert.equal(saves,2);assert.equal(finished,1);
+});
+test('battle move grid shares command dock dimensions and overrides legacy absolute slots',()=>{
+ const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+ assert.match(html,/--battle-command-height:calc\(2 \* var\(--battle-command-row\) \+ var\(--battle-command-gap\)\)/);
+ assert.match(html,/grid-template-rows:repeat\(2,var\(--battle-command-row\)\)!important/);
+ assert.match(html,/var\(--battle-safe-bottom\) \+ var\(--battle-command-height\) \+ 10px/);
+ assert.match(html,/\.combatArena \.battleMovesAround \.battleMove:nth-child\(n\)\{\s*position:relative!important;inset:auto!important/);
+ assert.match(html,/\.combatArena \.battleMovesAround\{[^}]*grid-template-columns:repeat\(2,minmax\(0,1fr\)\)[^}]*overflow-y:auto/);
 });
