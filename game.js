@@ -6297,7 +6297,7 @@ function hoshinoFurnitureAsset(name,inside){
  for(const [pattern,asset] of rules)if(pattern.test(n))return asset;
  return null;
 }
-function hoshinoVisualKind(tile){return typeof tile==='string'?tile:tile?.overlay||(tile?.naturalBorder==='forest'?'forest':tile?.naturalBorder==='cliff'?'rock':tile?.terrain)||null;}
+function hoshinoVisualKind(tile){return typeof tile==='string'?tile:tile?.overlay||(tile?.naturalBorder==='forest'?'forest':tile?.naturalBorder==='cliff'?'rock':tile?.naturalBorder==='pond'?'water':tile?.terrain)||null;}
 function hoshinoGroundAsset(kind,x,y){
  const options=HOSHINO_GROUND_ART[kind];if(!options)return null;
  return 'assets/'+options[((Math.imul(x,73856093)^Math.imul(y,19349663))>>>0)%options.length]+'.png';
@@ -6499,6 +6499,19 @@ function drawHoshino(){
   if(t.ledgeDirection){drawHoshinoLedge(x*S-ox,y*S-oy,t.ledgeDirection,h);continue;}
   if(t.naturalBorder==='forest'){
    depth.push({y:y+1,draw:()=>drawHoshinoTree(x*S-ox-8,y*S-oy,h)});continue;
+  }
+  if(t.naturalBorder==='pond'){
+   // Render reeds along exposed wetland edges; water material is drawn by
+   // the shared ground layer. Pools stay blocked, not swim encounter habitat.
+   const sx=x*S-ox,sy=y*S-oy;
+   for(const [dx,dy] of HOSHINO_CARDINALS){
+    if(view.sample(x+dx,y+dy)?.tile?.naturalBorder==='pond')continue;
+    const px=sx+(dx<0?3:dx>0?S-4:8+h%16),py=sy+(dy<0?3:dy>0?S-4:8+(h>>>4)%16);
+    ctx.fillStyle='#77905b';ctx.fillRect(px-1,py-6,2,7);
+    ctx.fillStyle='#a3ad72';ctx.fillRect(px+1,py-4,1,5);
+    ctx.fillStyle='#67563b';ctx.fillRect(px-1,py-8,2,3);
+   }
+   continue;
   }
   if(t.naturalBorder==='cliff'){
    const neighbors=HOSHINO_CARDINALS.map(([dx,dy])=>view.sample(x+dx,y+dy)?.tile?.naturalBorder==='cliff');
