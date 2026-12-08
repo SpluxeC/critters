@@ -1,6 +1,6 @@
 # Hoshino 11.22 — Emerald-inspired route design reference library
 
-Status: 11.22.12 desert and Ascension Pass implementation — Routes 1–56 redesigned; portrait visual acceptance pending.
+Status: 11.22.13 sanctuary and optional branch implementation — all 66 route records covered; region-wide QA and portrait visual acceptance pending.
 Source: `data/hoshino-world-design-09.critters.json` (v4; 200 × 200 planner cells; 25 game tiles per cell; 66 route records). Design guidance is original to Critters. The external maps remain references, not distributable game assets; do not copy tiles, maps, sprites or other protected artwork into the game.
 
 ## Reference library
@@ -116,7 +116,7 @@ Counts are unique rasterized planner centerline cells (Bresenham); not game tile
 | Route 61 | I | path | mountain 43 | — | high 34, stairs 9 | — | E03/E06/E10/E12 | Summit ascent with authored stairs and elevation levels; preserve sanctuary. |
 | Route 62 | I | wilderness | desert 14 | land 14 | — | — | E03/E06/E10/E12 | Ancient desert spur with dry encounter vegetation and rock formations. |
 | Route 63 | I | water | water 28 | water 28 | — | Water Critter + saddle | E03/E06/E12 | Island swimming approach; keep Badge 8 and saddle access. |
-| Route 64 | I | wilderness | beach 6 | — | stairs 1 | — | E03/E06/E10/E12 | Island beach landing, authorized encounter vegetation, preserve cave stairs. |
+| Route 64 | I | wilderness | beach 6 | — | stairs 1 | — | E03/E06/E10/E12 | Island beach landing with no new encounter authorization; preserve cave stairs. |
 | Route 65 | I | tunnel | grass 43 | — | high 42, stairs 1 | Badge 8 | E11 | Island cave chambers and sanctuary exit; no surface road or grass. |
 | Route 60 channel bridge | I | bridge | grass 2, water 2 | land 2, water 2 | high 4 | Badge 6 | E03/E08 | Preserve Badge 6 walking bridge and water below; connect both banks. |
 
@@ -134,7 +134,7 @@ Counts are unique rasterized planner centerline cells (Bresenham); not game tile
 - [x] 11.22.10: Routes 40–45 implemented; isolated runtime checks passed; CI and portrait visual acceptance pending.
 - [x] 11.22.11: Routes 46–53 implemented; isolated runtime checks passed; CI and portrait visual acceptance pending.
 - [x] 11.22.12: Routes 54–56 (Ascension Pass) implemented; isolated runtime checks passed; full CI and portrait acceptance pending.
-- [ ] 11.22.13: Routes 57–65 and Route 60 channel bridge.
+- [x] 11.22.13: Routes 57–65 and Route 60 channel bridge implemented; three isolated runtime cases passed; full CI and portrait acceptance pending.
 - [ ] 11.22.14: route seam, ledge, collision, connectivity and save checks.
 - [ ] 11.22.15: encounter, progression and mobile performance tests.
 - [ ] 11.22.16: full 66-entry visual acceptance review.
@@ -222,3 +222,10 @@ Phase 11.20 remains paused for creator asset decisions. Phase 11.21 evolution an
 - Route 54 retains Badge 7 and the 11 original habitat cells; original dry grass palette and irregular verge patches on rock and desert, with cliff-lined passages and protected interaction centers. Route 55 retains all road cores, no new encounter authorization, with sandstone cliff masses and cosmetic dune ripples.
 - Ascension Pass retains Badge 8 and all three authored stairs; winding path shoulders, cliff edges and optional directional drops with walk-around returns. The authored name has a trailing space; matching trims it without changing source data.
 - Isolated runtime checks counted 721 rock and 534 desert encounter grass tiles, 13112 cliff border tiles, and 24 legal directional ledge tiles, before connector/chart overlays. Added 7 portrait fixtures and two regression cases. Corrected stale prior grass-renderer regex and alpine baseline overlap test, plus a Route 44 fixture on a Badge 6 connector while testing with Badge 5. Full CI and visual/physical acceptance pending.
+
+## 11.22.13 implementation notes
+
+- Routes 57–60 and 62 now use irregular authorized land grass pockets, varied forest/cliff corners, wetland pools and legal optional drops; Route 59's protected rocky landing retains its original collision and clear approach, with encounter verge patches. The homestead and legendary interactions remain unchanged. Route 61 preserves nine authored mountain stairs with tapered cliff borders and road shoulders.
+- Routes 58 and 63 retain all 89 original water-route cells, with dry-bank detail only in unclaimed adjacent cells. Route 60's four channel-bridge cells retain their original masks, including water under the bridge and Badge 6 walking access without saddle. Route 64 preserves its beach landing and stair, with no invented habitat.
+- Route 65 keeps its Badge 8 two-way portals, existing cave encounters and interaction metadata; added 18 connected cavefloor alcove tiles and eight rock accents, with no surface road or tall grass.
+- Isolated JavaScript checks passed for the new three-case regression suite (using the actual runtime source and equivalent assertions, not a full Node test runner). Counted 12,463 land grass tiles and 75 legal directional ledge tiles across target surface cells before connector/chart overlays. All 11 authored stair cells, 89 swimming cells and four bridge cells retain the prior masks. Nine regional portrait fixtures added; actual screenshot, physical-device, full CI and region-wide acceptance remain pending. Phase 11.22.14 is the next step.
