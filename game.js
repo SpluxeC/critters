@@ -6248,7 +6248,7 @@ function drawHoshinoFacade(b,x,y,w,h,door){
  const colors={home:['#975e4b','#74483d','#c18468','#e1c49b'],lab:['#507c8a','#36565f','#83aab0','#d9dfcf'],shop:['#577e94','#38566d','#85acb7','#e4d5b4'],center:['#b46c67','#854c4c','#d99a8a','#e8dfc5'],gym:['#647b62','#415748','#8fa389','#d5d2b6'],public:['#88785f','#62543f','#b5a27c','#d8c5a4']};
  let [roof,shadow,light,wall]=colors[type]||colors.public;
  if(style){roof=style[0];wall=style[1];light=style[2];}
- const approved=hoshinoApprovedFacade(b,hoshinoRuntime?.nav.mapDetail(b.sourceMap)?.settlementTheme);
+ const approved=hoshinoApprovedFacade(b,hoshinoRuntime?.nav?.mapDetail?.(b.sourceMap)?.settlementTheme);
  const variant=approved?.palette||HOSHINO_OPENING_FACADES[b.facadeStyle];
  if(variant)[roof,shadow,light,wall]=variant;
  const profile=variant?.[5]||'hip';
