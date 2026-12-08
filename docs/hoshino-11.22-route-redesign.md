@@ -1,6 +1,6 @@
 # Hoshino 11.22 — Emerald-inspired route design reference library
 
-Status: 11.22.1 reference and design baseline. No production terrain changes in this stage.
+Status: 11.22.2 implemented — deterministic regional encounter patches. Route-specific redesign, forest/cliff borders and ledges remain pending.
 Source: `data/hoshino-world-design-09.critters.json` (v4; 200 × 200 planner cells; 25 game tiles per cell; 66 route records). Design guidance is original to Critters. The external maps remain references, not distributable game assets; do not copy tiles, maps, sprites or other protected artwork into the game.
 
 ## Reference library
@@ -123,7 +123,7 @@ Counts are unique rasterized planner centerline cells (Bresenham); not game tile
 ## Implementation order
 
 - [x] 11.22.1: linked reference catalog, runtime baseline and complete route checklist.
-- [ ] 11.22.2: deterministic irregular grass masks, shared encounters and visual cues; protected tile rules.
+- [x] 11.22.2: deterministic irregular grass masks, shared encounters and visual cues; protected tile rules (implementation committed; CI and portrait visual acceptance pending).
 - [ ] 11.22.3: original forest/cliff border detail and collision; safe route connections.
 - [ ] 11.22.4: directional ledges, landing validation and hop animation; protect progression and return paths.
 - [ ] 11.22.5: Routes 1–5 benchmark, portrait screenshots and review.
@@ -140,3 +140,11 @@ Counts are unique rasterized planner centerline cells (Bresenham); not game tile
 - [ ] 11.22.16: full 66-entry visual acceptance review.
 
 Phase 11.20 remains paused for creator asset decisions. Phase 11.21 evolution and battle controls are not modified here.
+
+## 11.22.2 implementation notes
+
+- `hoshino-terrain.js` generates seeded, asymmetric contiguous grass stamps on a global 12×10 tile lattice, clipped into the existing lazy 25×25 chunks. Patterns are identical across reloads/cache eviction and can continue across chunk seams. No new biome or encounter cells are authored.
+- The per-chunk `landGrass` mask excludes overlays, water, restrictions, stairs, cliffs, cutter zones, nonwalkable rock/mountain terrain and a clear 13×13 area around authored regional markers. Baked settlement connector tiles explicitly clear the mask.
+- `hoshinoHabitatRule` reads the mask for regional land encounters and `hoshinoTallGrassTile` uses the same classification. Local authored outdoor encounter areas remain intact except protected/nonwalkable tiles; cave encounters and aquatic rules remain separate. Renderer no longer removes grass under moving NPCs solely because of occupancy.
+- Existing map geometry, movement collision, route requirements, encounter tables and saved positions are unchanged. Effective encounter exposure is lower on regional land because clearings are safe; rate per eligible grass tile is unchanged. Coverage tuning and route-specific mandatory crossings remain future work.
+- Tests: `tests/hoshino-grass-patches.test.mjs` covers stable patterns, cluster shape, cross-chunk continuity, collision/overlay protection, shared classification, actual blueprint and baked connectors. CI and physical/portrait visual acceptance must be checked separately.
