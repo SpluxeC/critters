@@ -6218,6 +6218,17 @@ function drawHoshinoApprovedGround(theme,kind,x,y,sx,sy,neighbor){
  else {p(12,11,8,2,accent);p(10,13,12,6,accent);p(12,19,8,2,accent);p(14,14,4,4,'#f0e1bd');}
  return true;
 }
+// Reuse established base scenery assets, never select pending swipe variants.
+function hoshinoApprovedSceneryAsset(theme,kind,h){
+ if(h%19!==0)return null;
+ if(kind==='forest'&&theme==='woodland')return 'assets/fallen-log.png';
+ if(kind==='forest'&&theme==='orchard')return 'assets/flowerbed-pink.png';
+ if(kind==='forest'&&theme==='lakeside')return 'assets/flowerbed-pink.png';
+ if(kind==='rock'&&theme==='rice-basin')return 'assets/hay-bale.png';
+ if(kind==='rock'&&theme==='memorial')return 'assets/lantern-stone.png';
+ if(kind==='rock'&&['harbor','canal'].includes(theme))return 'assets/rope-coil.png';
+ return null;
+}
 function drawHoshinoApprovedSolid(theme,sx,sy){
  const p=(a,b,w,h,c)=>hoshinoPixelBox(sx+a,sy+b,w,h,c),a=HOSHINO_APPROVED_ART[theme]?.[6];
  if(theme==='quarry'){
@@ -6894,6 +6905,10 @@ function drawHoshino(){
   if(local?.approvedLayout&&theme&&!local.restrictions?.[k]&&!local.elevation?.[k]&&!actorTiles.has(x+','+y)){
    const neighbor=(dx,dy)=>{const a=view.sample(x+dx,y+dy)?.tile;return typeof a==='string'?a:a?.overlay||a?.terrain;};
    if(drawHoshinoApprovedGround(theme,kind,q.x,q.y,x*S-ox,y*S-oy,neighbor))continue;
+  }
+  if(local?.approvedLayout&&theme&&!local.elevation?.[k]&&!actorTiles.has(x+','+y)&&['forest','rock'].includes(kind)&&!nav.valid(q,cap)){
+   const asset=hoshinoApprovedSceneryAsset(theme,kind,h);
+   if(asset&&drawUploadedFit(asset,x*S-ox,y*S-oy,S,S))continue;
   }
   if(local?.approvedLayout&&theme&&['rock','mountain','volcanic'].includes(kind)&&h%13===0&&!nav.valid(q,cap)&&!local.elevation?.[k]&&drawHoshinoApprovedSolid(theme,x*S-ox,y*S-oy))continue;
   if(theme&&drawHoshinoSettlementDetail(theme,kind,x*S-ox,y*S-oy,h))continue;
