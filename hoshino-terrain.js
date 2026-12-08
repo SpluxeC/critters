@@ -4,6 +4,35 @@
 const SIZE=25, CHUNK=25, DIR={N:[0,-1],S:[0,1],E:[1,0],W:[-1,0]};
 const TYPES=['water','beach','mountain','grass','volcanic','desert','forest','rock','snow','rice','swamp'];
 const ROUTES=['path','wilderness','tunnel','water','bridge'];
+// Phase 11.22.2: world-coordinate, seeded grass clusters. A jittered lattice
+// of overlapping, asymmetric stamps gives stepped edges without per-tile noise.
+// Generate only the visible chunk; neighboring chunks use identical stamps.
+function grassHash(x,y){
+ let h=Math.imul(x+137,374761393)^Math.imul(y-71,668265263);
+ h=Math.imul(h^(h>>>13),1274126177);return (h^(h>>>16))>>>0;
+}
+function grassMask(cx,cy){
+ const out=new Uint8Array(CHUNK*CHUNK),ox=cx*CHUNK,oy=cy*CHUNK;
+ const stepX=12,stepY=10,reach=9;
+ for(let gy=Math.floor((oy-reach)/stepY);gy<=Math.floor((oy+CHUNK-1+reach)/stepY);gy++)
+ for(let gx=Math.floor((ox-reach)/stepX);gx<=Math.floor((ox+CHUNK-1+reach)/stepX);gx++){
+  const h=grassHash(gx,gy);
+  if(h%7===0)continue;
+  const mx=gx*stepX+2+(h>>>3)%7,my=gy*stepY+1+(h>>>9)%7;
+  const rx=3+(h>>>15)%4,ry=2+(h>>>19)%3;
+  for(let dy=-ry;dy<=ry;dy++){
+   const taper=Math.floor(Math.abs(dy)*rx/(ry+2));
+   const left=rx-taper-((h>>>(24+(dy+ry)%5))&1);
+   const right=rx-taper+((h>>>(19+(dy+ry)%6))&1);
+   const shift=dy<0?((h>>>29)&1):dy>0?-((h>>>30)&1):0;
+   const ly=my+dy-oy;if(ly<0||ly>=CHUNK)continue;
+   for(let dx=-left;dx<=right;dx++){
+    const lx=mx+dx+shift-ox;if(lx>=0&&lx<CHUNK)out[ly*CHUNK+lx]=1;
+   }
+  }
+ }
+ return out;
+}
 function create(blueprint,{maxChunks=32}={}){
  if(blueprint?.format!=='critters-region-blueprint'||blueprint.version!==4||blueprint.tileScale!==SIZE)throw Error('Unsupported Hoshino blueprint');
  const r=blueprint.region,w=r.w*SIZE,h=r.h*SIZE;
@@ -13,6 +42,8 @@ function create(blueprint,{maxChunks=32}={}){
  const cellInside=(x,y)=>inside(x*SIZE,y*SIZE);
  const key=(x,y)=>x+','+y;
  const routeCells=new Map(),cache=new Map(),gateCells=new Map();
+ // Preserve clear arrival/interaction space around authored regional markers.
+ const protectedCenters=new Set([...(r.places||[]),...(r.npcs||[]),...(r.interactive||[]),...(r.gates||[])].map(p=>key(p.x,p.y)));
  const gateAt=(x,y)=>gateCells.get(key(x,y))||[];
  for(const g of r.gates||[]){if(!cellInside(g.x,g.y))throw Error('Gate outside region '+g.name);const k=key(g.x,g.y);if(!gateCells.has(k))gateCells.set(k,[]);gateCells.get(k).push(g);}
  function meets(requirement,cap={}){
@@ -111,13 +142,22 @@ function create(blueprint,{maxChunks=32}={}){
   tiles.fill(TYPES.indexOf(c.terrain));
   const overlays=new Uint8Array(CHUNK*CHUNK);
   for(let y=0;y<CHUNK;y++)for(let x=0;x<CHUNK;x++)overlays[y*CHUNK+x]=footprint(c,'bridge',x,y)?2:footprint(c,'path',x,y)?1:0;
-  const result={cx,cy,originX:cx*SIZE,originY:cy*SIZE,width:CHUNK,height:CHUNK,cell:c,tiles,overlays};
+  // Never expand the authored habitat or change collision, elevation or route metadata.
+  const eligible=c.encounter==='land'&&c.terrain!=='water'&&!c.restriction&&!c.cutter&&!['stairs','cliff'].includes(c.elevationKind)
+   &&(!['rock','mountain','volcanic'].includes(c.terrain)||c.terrain==='rock'&&c.routeIds.some(id=>routesById.get(id)?.type==='wilderness'));
+  const landGrass=eligible?grassMask(cx,cy):new Uint8Array(CHUNK*CHUNK);
+  const protectedCenter=protectedCenters.has(k);
+  for(let y=0;y<CHUNK;y++)for(let x=0;x<CHUNK;x++){
+   const i=y*CHUNK+x;
+   if(overlays[i]||protectedCenter&&Math.abs(x-12)<=6&&Math.abs(y-12)<=6)landGrass[i]=0;
+  }
+  const result={cx,cy,originX:cx*SIZE,originY:cy*SIZE,width:CHUNK,height:CHUNK,cell:c,tiles,overlays,landGrass};
   cache.set(k,result);if(cache.size>maxChunks)cache.delete(cache.keys().next().value);return result;
  }
  function tile(x,y){
   if(!inside(x,y))return null;
   const ch=chunk(Math.floor(x/SIZE),Math.floor(y/SIZE)),c=ch.cell,o=ch.overlays[(y%SIZE)*SIZE+x%SIZE];
-  return {...c,x,y,cellX:c.x,cellY:c.y,bridge:o===2,path:o===1,overlay:o===2?'bridge':o===1?'path':null};
+  return {...c,x,y,cellX:c.x,cellY:c.y,bridge:o===2,path:o===1,overlay:o===2?'bridge':o===1?'path':null,landGrass:ch.landGrass[(y%SIZE)*SIZE+x%SIZE]===1};
  }
  function passable(t,cap={}){
   if(!t||t.restriction==='boundary'||t.restriction==='land'||t.elevationKind==='cliff')return false;
