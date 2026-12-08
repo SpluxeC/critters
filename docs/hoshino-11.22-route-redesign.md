@@ -1,6 +1,6 @@
 # Hoshino 11.22 — Emerald-inspired route design reference library
 
-Status: 11.22.13 sanctuary and optional branch implementation — all 66 route records covered; region-wide QA and portrait visual acceptance pending.
+Status: 11.22.14 regional seam and save audit implemented — all 66 route records covered; full CI and visual acceptance pending.
 Source: `data/hoshino-world-design-09.critters.json` (v4; 200 × 200 planner cells; 25 game tiles per cell; 66 route records). Design guidance is original to Critters. The external maps remain references, not distributable game assets; do not copy tiles, maps, sprites or other protected artwork into the game.
 
 ## Reference library
@@ -135,7 +135,7 @@ Counts are unique rasterized planner centerline cells (Bresenham); not game tile
 - [x] 11.22.11: Routes 46–53 implemented; isolated runtime checks passed; CI and portrait visual acceptance pending.
 - [x] 11.22.12: Routes 54–56 (Ascension Pass) implemented; isolated runtime checks passed; full CI and portrait acceptance pending.
 - [x] 11.22.13: Routes 57–65 and Route 60 channel bridge implemented; three isolated runtime cases passed; full CI and portrait acceptance pending.
-- [ ] 11.22.14: route seam, ledge, collision, connectivity and save checks.
+- [x] 11.22.14: route seam, ledge, collision, connectivity and save audit implemented; five isolated regression cases passed; full CI and physical acceptance pending.
 - [ ] 11.22.15: encounter, progression and mobile performance tests.
 - [ ] 11.22.16: full 66-entry visual acceptance review.
 
@@ -229,3 +229,11 @@ Phase 11.20 remains paused for creator asset decisions. Phase 11.21 evolution an
 - Routes 58 and 63 retain all 89 original water-route cells, with dry-bank detail only in unclaimed adjacent cells. Route 60's four channel-bridge cells retain their original masks, including water under the bridge and Badge 6 walking access without saddle. Route 64 preserves its beach landing and stair, with no invented habitat.
 - Route 65 keeps its Badge 8 two-way portals, existing cave encounters and interaction metadata; added 18 connected cavefloor alcove tiles and eight rock accents, with no surface road or tall grass.
 - Isolated JavaScript checks passed for the new three-case regression suite (using the actual runtime source and equivalent assertions, not a full Node test runner). Counted 12,463 land grass tiles and 75 legal directional ledge tiles across target surface cells before connector/chart overlays. All 11 authored stair cells, 89 swimming cells and four bridge cells retain the prior masks. Nine regional portrait fixtures added; actual screenshot, physical-device, full CI and region-wide acceptance remain pending. Phase 11.22.14 is the next step.
+
+## 11.22.14 implementation notes
+
+- The region-wide audit of 1,638 surface route cells identified 21 blocked cardinal seams where authored stair directions pointed downhill. The runtime derives corrected uphill directions from consecutive rasterized route cells (26 stair cells corrected for display), preserves the original authored elevation metadata and levels, and permits one-level transitions only across actual authored route edges with a stair. Unrelated terrain retains the previous directional restriction; cave polylines never create surface routes. The earlier Route 64 cave-mouth correction remains intact.
+- All 1,604 outdoor shared-route seams now permit bidirectional movement with full relevant capabilities; seven further seams overlap settlement charts. All 30 baked connectors support actual navigation round trips and retain requirements. All 13 distinct cave doorways support authorized round trips (14 authored endpoints including the repeated one).
+- Checked 145,335 visible route border tiles for collision, 47,993 route grass tiles for mask exclusions, and all 252 visible ledge tiles for correct directional hops, progression gates and an ordinary walking return within their cell. Counts are for the source blueprint plus baked surface overlays; game-specific actors and dynamic events still require production integration checks.
+- Verified exact save restoration on 1,635 cells, same-cell natural-border/ledge recovery on 782 cells, and 702 rejected under-badged recovery attempts. Fixed a separate cave-save bypass: a cave position now restores only if at least one of that cave's authored entrances is authorized. All 14 endpoint checks reject unauthorized saves without mutating the navigation position.
+- Added five regression cases in tests/hoshino-regional-seams.test.mjs. Ran the actual JavaScript source with equivalent isolated assertions, not the full Node/CI suite. Actual browser screenshots, physical-device testing and end-to-end gameplay remain pending. Next: 11.22.15 encounter, progression and mobile performance tests.
