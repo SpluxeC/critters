@@ -1,6 +1,6 @@
 # Hoshino 11.22 — Emerald-inspired route design reference library
 
-Status: 11.22.4 implemented — regional grass, forest/cliff collision and one-way ledges. Route-specific redesign remains pending.
+Status: 11.22.5 opening-route implementation — Routes 1–5 redesigned; portrait benchmark acceptance pending.
 Source: `data/hoshino-world-design-09.critters.json` (v4; 200 × 200 planner cells; 25 game tiles per cell; 66 route records). Design guidance is original to Critters. The external maps remain references, not distributable game assets; do not copy tiles, maps, sprites or other protected artwork into the game.
 
 ## Reference library
@@ -126,7 +126,7 @@ Counts are unique rasterized planner centerline cells (Bresenham); not game tile
 - [x] 11.22.2: deterministic irregular grass masks, shared encounters and visual cues; protected tile rules (implementation committed; CI and portrait visual acceptance pending).
 - [x] 11.22.3: original forest/cliff border detail and collision; safe route connections (implementation committed; CI and visual acceptance pending).
 - [x] 11.22.4: directional ledges, landing validation and hop animation; protect progression and return paths (implementation committed; visual acceptance and CI pending).
-- [ ] 11.22.5: Routes 1–5 benchmark, portrait screenshots and review.
+- [x] 11.22.5: Routes 1–5 redesign implemented; regression 440/440 passed. Targeted portrait screenshot workflow added; visual benchmark approval pending.
 - [ ] 11.22.6: Routes 6–19.
 - [ ] 11.22.7: Routes 20–24.
 - [ ] 11.22.8: Routes 25–32.
@@ -165,3 +165,11 @@ Phase 11.20 remains paused for creator asset decisions. Phase 11.21 evolution an
 - Legacy saves on newly blocked ledge tiles use the existing same-cell legal-position recovery.
 - Added `tests/hoshino-ledges.test.mjs` to exercise all directions, return reachability, blocked landings, protected connectors, save recovery and motion interpolation.
 - Future route batches can place/refine ledges to create deliberate return shortcuts. In-game visual inspection and physical device testing remain pending.
+
+## 11.22.5 implementation notes
+
+- Authored route motifs at actual planner coordinates retain the underlying route IDs, authored elevation, entrance links, and progression gates. Route 1 remains encounter-free as authored; Route 2 alternates grass bends, meadow pockets, forest walls, forks and one-way ledges; Route 3 retains its connected road core with varied shoulders and forested stretches.
+- Route 4 frames both portals and adds rock partitions only on unoccupied, non-encounter floor corners of the canonical shared cave. Both portals, the optional cache, the wayfinding marker and all 122 authored encounter tiles remain reachable.
+- Route 5 adds sheltered woodland motifs and restores its authored land encounters after cutter access. Existing Badge 1 and cutter restrictions remain. Existing protected centers, seam connectors and main route lanes remain clear.
+- The motif pass is intentionally conservative about collision: it does not yet guarantee mandatory grass crossings on every wilderness approach or eliminate all off-route wandering. Final route-specific density and visual refinements depend on portrait inspection and the later regional navigation audit.
+- `tests/hoshino-opening-routes.test.mjs`: three new regression cases, all passed in the 440/440 suite on commit c79eb9bf0bf88f77c54e050754aa7ac4124f5eef. `tests/mobile-render.mjs` now captures the five real Hoshino route positions in a portrait viewport; screenshots and visual acceptance have not yet been inspected.
