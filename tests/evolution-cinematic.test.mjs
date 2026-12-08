@@ -37,11 +37,14 @@ test('actual game routing plays queued evolutions in order, saves acknowledgemen
  active=false;callback();assert.equal(played.length,2);assert.equal(state.evolutionNews.length,1);
  active=false;callback();assert.equal(state.evolutionNews.length,0);assert.equal(saves,2);assert.equal(finished,1);
 });
-test('battle move grid shares command dock dimensions and overrides legacy absolute slots',()=>{
+test('fourth attack clears the command dock while original surrounding move positions remain',()=>{
  const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
  assert.match(html,/--battle-command-height:calc\(2 \* var\(--battle-command-row\) \+ var\(--battle-command-gap\)\)/);
- assert.match(html,/grid-template-rows:repeat\(2,var\(--battle-command-row\)\)!important/);
- assert.match(html,/var\(--battle-safe-bottom\) \+ var\(--battle-command-height\) \+ 10px/);
- assert.match(html,/\.combatArena \.battleMovesAround \.battleMove:nth-child\(n\)\{\s*position:relative!important;inset:auto!important/);
- assert.match(html,/\.combatArena \.battleMovesAround\{[^}]*grid-template-columns:repeat\(2,minmax\(0,1fr\)\)[^}]*overflow-y:auto/);
+ assert.match(html,/--battle-move-clearance:calc\(var\(--battle-narrator-height\) \+ var\(--battle-safe-bottom\) \+ var\(--battle-command-height\) \+ 10px\)/);
+ const fix=html.slice(html.indexOf('/* Phase 11.21 — retain the original'),html.lastIndexOf('</style>'));
+ assert.match(fix,/\.combatArena \.battleMovesAround \.battleMove:nth-child\(4\)\{\s*top:auto!important;bottom:max\(23%,var\(--battle-move-clearance\)\)!important/);
+ assert.match(fix,/right:9%!important;top:auto!important;\s*bottom:max\(calc\(31% \+ 10px\),var\(--battle-move-clearance\)\)!important/);
+ assert.doesNotMatch(fix,/\.battleMovesAround\s*\{/);
+ assert.doesNotMatch(fix,/\.battleMove:nth-child\((?!4\))/);
+ for(const [slot,top] of [[1,36],[2,69],[3,70]]) assert.match(html,new RegExp('nth-child\\(4n\\+'+slot+'\\)\\{[^}]*top:'+top+'%!important'));
 });
