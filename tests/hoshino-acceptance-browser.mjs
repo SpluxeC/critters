@@ -278,6 +278,48 @@ try{
     await page.locator('#continue').tap();
     await page.waitForFunction(()=>window.hoshinoAcceptance?.ready(),null,{timeout:30000});
    };
+   row.settlementReview=[];row.seamReview=[];
+   // Use actual runtime building links and seam coordinates, including layouts
+   // with no relocated buildings. Capture failures individually.
+   await restoreFixture(advanced);
+   const buildingLinks=(await page.evaluate(()=>window.hoshinoAcceptance.links())).buildings;
+   for(const settlement of openingDesigns){
+    const entry={id:settlement.id,name:settlement.name,option:settlement.option,visualReview:'pending inspection'};
+    row.settlementReview.push(entry);
+    try{
+     const links=buildingLinks.filter(l=>l.a.map===settlement.id);
+     const link=links.find(l=>['gym','center','lab','public'].includes(l.buildingType))||links[0];
+     assert.ok(link,settlement.name+' missing building');
+     const position=link.a;
+     await restoreFixture({...advanced,hoshinoPosition:position});
+     assert.deepEqual((await state()).pos,position);
+     const name='approved-'+settlement.name.toLowerCase().replace(/[^a-z0-9]+/g,'-');
+     const view=await shot(name);
+     const canvas=await page.locator('#world').evaluate(c=>{const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data,colors=new Set();for(let i=0;i<d.length;i+=400)colors.add(d.slice(i,i+3).join(','));return {w:c.width,h:c.height,colors:colors.size};});
+     assert.ok(canvas.w>0&&canvas.h>0&&canvas.colors>3);assert.ok(view?.world);
+     Object.assign(entry,{position,building:link.name,image:device+'-'+name+'-game.png',canvas,capture:'pass'});
+    }catch(e){entry.capture='fail';entry.error=e.message;}
+   }
+   await writeFile(out+'/'+device+'-approved-settlements.json',JSON.stringify(row.settlementReview,null,2)+'\n');
+   await restoreFixture(advanced);
+   const seamIds=(await page.evaluate(()=>window.hoshinoAcceptance.links())).portals.filter(l=>l.kind==='settlement').map(l=>l.id);
+   for(const id of seamIds){
+    const entry={id,visualReview:'pending inspection'};row.seamReview.push(entry);
+    try{
+     const seam=await page.evaluate(id=>window.hoshinoAcceptance.seam(id),id);assert.ok(seam,'Missing authorized seam '+id);
+     await restoreFixture({...advanced,hoshinoPosition:seam.from});
+     assert.deepEqual((await state()).pos,seam.from);
+     const before=await shot('approved-seam-'+id);
+     await page.keyboard.down(seam.key);
+     try{await page.waitForFunction(()=>window.hoshinoAcceptance.state().pos.map==='region',null,{timeout:3000,polling:20});}finally{await page.keyboard.up(seam.key);}
+     const after=(await state()).pos;
+     assert.equal(after.map,'region');assert.ok(Math.abs(after.x-seam.arrival.x)+Math.abs(after.y-seam.arrival.y)<=2,'Unexpected seam displacement');
+     assert.ok(!(await state()).busy,'Outdoor seam must not start a transition');
+     assert.ok(before?.world);
+     Object.assign(entry,{from:seam.from,arrival:after,image:device+'-approved-seam-'+id+'-game.png',capture:'pass'});
+    }catch(e){entry.capture='fail';entry.error=e.message;}
+   }
+   await writeFile(out+'/'+device+'-approved-seams.json',JSON.stringify(row.seamReview,null,2)+'\n');
    row.routeReview=[];
    try{
     await restoreFixture(advanced);
@@ -470,7 +512,7 @@ try{
     row.terrainFixtures.push({...f,renderedKind:target.kind});
    }
    row.steps.push('projected terrain fixture screenshots (not visual approval)');
-   assert.deepEqual(errors,[]);assert.ok(!row.routeReviewError&&row.routeReview.length===66&&row.routeReview.every(r=>r.capture==='pass'),'All 66 route evidence captures must pass');row.status='pass';
+   assert.deepEqual(errors,[]);assert.ok(row.settlementReview.length===14&&row.settlementReview.every(r=>r.capture==='pass'),'All 14 approved settlement captures must pass');assert.ok(row.seamReview.length===30&&row.seamReview.every(r=>r.capture==='pass'),'All 30 native seam crossings must pass');assert.ok(!row.routeReviewError&&row.routeReview.length===66&&row.routeReview.every(r=>r.capture==='pass'),'All 66 route evidence captures must pass');row.status='pass';
   }catch(e){row.status='fail';row.error=e.stack||e.message;await page.screenshot({path:out+'/'+device+'-failure.png'}).catch(()=>{});console.error(device,row.error);}
   finally{row.errors=errors;await context.close();}
  }
