@@ -5568,9 +5568,23 @@ function configureHoshinoAshCave(blueprint){
   cave.terrain[i]=material;
  }
 }
+function configureHoshinoGlacierCave(blueprint){
+ const cave=blueprint.details?.['b275abc7-4b95-4c59-9573-4707245ff48a'];if(!cave)return;
+ const reserved=new Set([...(cave.interactive||[]),...(cave.npcs||[]),...(cave.gates||[]),...(cave.npcs||[]).flatMap(n=>n.patrol||[])].map(p=>p.x+','+p.y));
+ // Connected wall alcoves; preserve every authored floor, actor and portal.
+ for(const [points,material] of [
+  [[[17,12],[18,12],[18,11],[19,11],[25,17],[26,17],[26,18],[26,19],[17,23],[16,23],[16,22],[31,24],[32,24],[32,25]],'cavefloor'],
+  [[[4,4],[17,5],[44,8],[49,10],[17,20],[30,21],[47,30]],'rock']
+ ])for(const [x,y] of points){
+  const i=y*cave.w+x,k=x+','+y;
+  if(x<=0||y<=0||x>=cave.w-1||y>=cave.h-1||cave.terrain[i]!=='cavewall'||reserved.has(k)||cave.encounters?.[k]||cave.encounterConfig?.[k]||cave.restrictions?.[k]||cave.elevation?.[k])continue;
+  if(material==='cavefloor'&&![i-1,i+1,i-cave.w,i+cave.w].some(j=>cave.terrain[j]==='cavefloor'))continue;
+  cave.terrain[i]=material;
+ }
+}
 function configureHoshinoRuntime(source){
  const blueprint=JSON.parse(JSON.stringify(source));
- configureHoshinoGyms(blueprint);configureHoshinoStory(blueprint);configureHoshinoOpeningCave(blueprint);configureHoshinoMountainCaves(blueprint);configureHoshinoAshCave(blueprint);
+ configureHoshinoGyms(blueprint);configureHoshinoStory(blueprint);configureHoshinoOpeningCave(blueprint);configureHoshinoMountainCaves(blueprint);configureHoshinoAshCave(blueprint);configureHoshinoGlacierCave(blueprint);
  const maps=b=>new Map([['region',b.region],...Object.entries(b.details).flatMap(([id,m])=>[[id,m],...(m.places||[]).filter(p=>p.interior).map(p=>['interior:'+p.id,p.interior])])]);
  const before=maps(source),after=maps(blueprint),overlay={};
  for(const [id,m] of after){
@@ -5841,16 +5855,16 @@ function hoshinoGrassBlades(x,y,foreground=false){
  }
  return blades;
 }
-function drawHoshinoTallGrass(x,y,sx,sy,foreground=false){
+function drawHoshinoTallGrass(x,y,sx,sy,foreground=false,cold=false){
  for(const blade of hoshinoGrassBlades(x,y,foreground)){
   const {x:px,base,height,bend}=blade;
   const bx=sx+px,by=sy+base;
-  ctx.fillStyle=foreground?'#345d39':'#4a743d';
+  ctx.fillStyle=cold?(foreground?'#355e60':'#497975'):(foreground?'#345d39':'#4a743d');
   ctx.fillRect(bx,by-height+4,4,height-4);
   ctx.fillRect(bx+bend,by-height,2,4);
-  ctx.fillStyle=foreground?'#68964c':'#79a953';
+  ctx.fillStyle=cold?(foreground?'#71998c':'#8db7ab'):(foreground?'#68964c':'#79a953');
   ctx.fillRect(bx,by-height+4,2,height-6);
-  ctx.fillStyle='#a0bd68';ctx.fillRect(bx+bend,by-height,2,2);
+  ctx.fillStyle=cold?'#d2e7df':'#a0bd68';ctx.fillRect(bx+bend,by-height,2,2);
  }
 }
 // Decorative tufts remain visibly shorter than encounter grass and have no backing.
@@ -6103,6 +6117,16 @@ function drawHoshinoTree(x,y,seed){
  for(const [dx,dy,w] of rows){p(x+dx,top+dy,w,8,greens[0]);p(x+dx+2,top+dy+1,w-4,6,greens[1]);}
  for(const [dx,dy,w] of [[14,9,10],[8,19,13],[25,15,12],[18,27,16],[30,25,7]]){p(x+dx,top+dy,w,5,greens[2]);p(x+dx+2,top+dy-2,w-4,3,greens[3]);}
 }
+// Original snow-covered conifer, grounded at the existing tree foot anchor.
+function drawHoshinoSnowPine(x,y,seed){
+ const p=hoshinoPixelBox,base=y+32,top=base-49;
+ p(x+12,base-3,22,3,'#b2c8cb');p(x+21,base-15,6,15,'#665c51');
+ for(const [dx,dy,w] of [[19,2,10],[14,8,20],[9,15,30],[6,23,36],[3,32,42]]){
+  p(x+dx,top+dy,w,10,'#315655');p(x+dx+2,top+dy+1,w-4,6,'#527976');
+  p(x+dx+3,top+dy,w-6,3,'#e3efec');p(x+dx+5,top+dy+3,w-10,2,'#b5d0d1');
+ }
+ p(x+14+(seed%3),top+30,8,2,'#eff5f0');
+}
 // Solid rock masses share their ground material; only exposed faces are drawn.
 function drawHoshinoNaturalCliff(x,y,neighbors,biome,seed){
  const p=hoshinoPixelBox,volcanic=biome==='volcanic',snow=biome==='snow';
@@ -6330,7 +6354,7 @@ function hoshinoFurnitureAsset(name,inside){
  for(const [pattern,asset] of rules)if(pattern.test(n))return asset;
  return null;
 }
-function hoshinoVisualKind(tile){return typeof tile==='string'?tile:tile?.overlay||(tile?.naturalBorder==='forest'?'forest':tile?.naturalBorder==='cliff'?(tile.terrain==='volcanic'?'volcanic':'rock'):tile?.naturalBorder==='pond'?'water':tile?.terrain)||null;}
+function hoshinoVisualKind(tile){return typeof tile==='string'?tile:tile?.overlay||(tile?.naturalBorder==='forest'?(tile.terrain==='snow'?'snow':'forest'):tile?.naturalBorder==='cliff'?(['volcanic','snow'].includes(tile.terrain)?tile.terrain:'rock'):tile?.naturalBorder==='pond'?'water':tile?.terrain)||null;}
 function hoshinoGroundAsset(kind,x,y){
  const options=HOSHINO_GROUND_ART[kind];if(!options)return null;
  return 'assets/'+options[((Math.imul(x,73856093)^Math.imul(y,19349663))>>>0)%options.length]+'.png';
@@ -6531,7 +6555,7 @@ function drawHoshino(){
   const kind=typeof t==='string'?t:t.terrain,h=decoration(x,y);
   if(t.ledgeDirection){drawHoshinoLedge(x*S-ox,y*S-oy,t.ledgeDirection,h);continue;}
   if(t.naturalBorder==='forest'){
-   depth.push({y:y+1,draw:()=>drawHoshinoTree(x*S-ox-8,y*S-oy,h)});continue;
+   depth.push({y:y+1,draw:()=>t.terrain==='snow'?drawHoshinoSnowPine(x*S-ox-8,y*S-oy,h):drawHoshinoTree(x*S-ox-8,y*S-oy,h)});continue;
   }
   if(t.naturalBorder==='pond'){
    // Render reeds along exposed wetland edges; water material is drawn by
@@ -6554,9 +6578,10 @@ function drawHoshino(){
    const restriction=typeof t==='object'?t.restriction:local?.restrictions?.[k],e=typeof t==='object'?t:local?.elevation?.[k];
    if(!restriction&&!(typeof t==='object'?t.elevationKind==='cliff':e?.kind==='cliff')&&nav.valid(q,cap,actorTiles.get(x+','+y))){
     const sx=x*S-ox,sy=y*S-oy;
-    drawHoshinoTallGrass(x,y,sx,sy,false);
+    const cold=t.terrain==='snow'||t.alpineTrail===true;
+    drawHoshinoTallGrass(x,y,sx,sy,false,cold);
     // The foreground sits just after the player/actor depth at this tile.
-    depth.push({y:y+1.01,draw:()=>drawHoshinoTallGrass(x,y,sx,sy,true)});continue;
+    depth.push({y:y+1.01,draw:()=>drawHoshinoTallGrass(x,y,sx,sy,true,cold)});continue;
    }
   }
   if(endpoints.some(e=>Math.abs(e.x-x)+Math.abs(e.y-y)<=1))continue;

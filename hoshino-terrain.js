@@ -640,6 +640,75 @@ function create(blueprint,{maxChunks=32}={}){
   }
   return motif;
  }
+ // Phase 11.22.10: elevated forest, glacier ridge, Yukimine and terrace descent.
+ const alpineProfiles={
+  'Route 40':['canopyPass','canopyGrass','canopyDrop','canopyFork','canopyClearing'],
+  'Route 42':['alpinePass','alpineGrass','snowGrass','alpineFork'],
+  'Route 43':['yukiminePines','snowBend','snowPocket','snowbankRoad'],
+  'Route 44':['snowTerrace','snowDrop','snowView','snowRidge'],
+  'Route 45':['terraceDescent','terraceBend','terracePocket','terraceRidge']
+ };
+ const alpineCells=new Map(),alpineCounts=new Map();
+ for(const [k,rs] of routeCells)for(const route of rs){
+  const profile=alpineProfiles[route.name];if(!profile)continue;
+  const index=alpineCounts.get(route.id)||0;alpineCounts.set(route.id,index+1);
+  // At the shared Route 42/44 junction, preserve the wilderness classification.
+  if(!alpineCells.has(k)||route.type==='wilderness')alpineCells.set(k,{route,motif:profile[index%profile.length],index});
+ }
+ const alpineTrail=(c,x,y)=>c.terrain==='mountain'&&c.routeIds.some(id=>routesById.get(id)?.name==='Route 42')&&(Math.abs(x-12)<=4||Math.abs(y-12)<=4);
+ function alpineRouteDetail(c,k,overlays,grass,borders,ledges,eligible){
+  const d=alpineCells.get(k);if(!d)return null;
+  const {route,motif,index}=d;
+  if(c.restriction||c.cutter||borderProtected.has(k)||['stairs','cliff'].includes(c.elevationKind)||c.bridge||c.waterRoute||!['forest','grass','mountain','rock','snow','rice'].includes(c.terrain))return motif;
+  const rocky=['rock','mountain'].includes(c.terrain),snow=c.terrain==='snow',open=/Fork|Clearing|Pocket|View/.test(motif);
+  const n=routeCells.has(key(c.x,c.y-1)),s=routeCells.has(key(c.x,c.y+1)),e=routeCells.has(key(c.x+1,c.y)),w=routeCells.has(key(c.x-1,c.y));
+  const seed=grassHash(c.x*43+index,c.y*37-index);
+  borders.fill(0);ledges.fill(0);
+  const rect=(x0,y0,x1,y1,fn)=>{for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)fn(x,y,y*CHUNK+x);};
+  for(let corner=0;corner<4;corner++){
+   if(open&&(corner+index)%3===1)continue;
+   const width=(open?4:7)+(seed>>>(corner*4))%2,depth=(open?5:7)+(seed>>>(corner*4+2))%2;
+   const kind=rocky||snow&&(corner+index)%3!==0||c.terrain==='rice'||c.level>0&&(corner+index)%4===0?2:1;
+   for(let v=0;v<depth;v++)for(let u=0;u<width-Math.floor(v*(2+(corner+index)%2)/depth);u++){
+    const x=corner&1?24-u:u,y=corner&2?24-v:v,i=y*CHUNK+x;
+    if(!overlays[i]&&(x<8||x>16)&&(y<8||y>16))borders[i]=kind;
+   }
+  }
+  if(eligible&&['Route 40','Route 42'].includes(route.name)){
+   grass.fill(0);
+   const patch=(x0,y0,x1,y1)=>rect(x0,y0,x1,y1,(x,y,i)=>{
+    if(borders[i]||overlays[i]||rocky&&!alpineTrail(c,x,y)||x===x0&&y===y0||x===x1&&y===y1)return;
+    grass[i]=1;
+   });
+   if(route.name==='Route 40'){
+    patch(3,8,11,15);patch(14,13,22,19);patch(9,2,15,6);
+    if(motif==='canopyGrass'||motif==='canopyFork')patch(9,10,16,15);
+   }else{
+    patch(8,2,16,8);patch(2,9,10,15);patch(14,10,22,15);patch(9,17,15,22);
+    if(motif==='snowGrass'||motif==='alpineGrass')patch(9,9,16,16);
+   }
+  }
+  if(c.path){
+   const shoulder=(x,y,i)=>{if(!borders[i]&&!overlays[i])overlays[i]=1;};
+   if(n||s)rect(index%2?8:15,10,index%2?9:16,14,shoulder);
+   if(e||w)rect(10,index%2?8:15,14,index%2?9:16,shoulder);
+  }
+  // Non-path low drops on traversable forest/snow; preserve legal bypasses.
+  if(!rocky&&['canopyDrop','snowDrop'].includes(motif)){
+   for(const [x,y,tx,ty] of [[5,10,1,0],[17,14,1,0],[10,5,0,1],[14,17,0,1]]){
+    let clear=true;
+    for(let u=-1;u<=3;u++)for(let v=-1;v<=1;v++){
+     const i=(y+ty*u+tx*v)*CHUNK+x+tx*u+ty*v;
+     if(overlays[i]||borders[i])clear=false;
+    }
+    if(!clear)continue;
+    const dir=tx?(index%2?'N':'S'):(index%2?'E':'W');
+    for(let u=0;u<3;u++)ledges[(y+ty*u)*CHUNK+x+tx*u]=ledgeDirs.indexOf(dir)+1;
+    break;
+   }
+  }
+  return motif;
+ }
  function chunk(cx,cy){
   if(!cellInside(cx,cy))return null;
   const k=key(cx,cy);if(cache.has(k)){const v=cache.get(k);cache.delete(k);cache.set(k,v);return v}
@@ -650,13 +719,13 @@ function create(blueprint,{maxChunks=32}={}){
   for(let y=0;y<CHUNK;y++)for(let x=0;x<CHUNK;x++)overlays[y*CHUNK+x]=footprint(c,'bridge',x,y)?2:footprint(c,'path',x,y)?1:0;
   // Never expand the authored habitat or change collision, elevation or route metadata.
   const eligible=c.encounter==='land'&&c.terrain!=='water'&&!c.restriction&&(!c.cutter||openingDesign.has(k)&&c.routeIds.some(id=>routesById.get(id)?.name==='Route 5'))&&!['stairs','cliff'].includes(c.elevationKind)
-   &&(!['rock','mountain','volcanic'].includes(c.terrain)||c.terrain==='rock'&&c.routeIds.some(id=>routesById.get(id)?.type==='wilderness'));
+   &&(!['rock','mountain','volcanic'].includes(c.terrain)||c.terrain==='rock'&&c.routeIds.some(id=>routesById.get(id)?.type==='wilderness')||c.terrain==='mountain'&&c.routeIds.some(id=>routesById.get(id)?.name==='Route 42'));
   const landGrass=eligible?grassMask(cx,cy):new Uint8Array(CHUNK*CHUNK);
   const protectedCenter=protectedCenters.has(k),borders=borderMask(c,k,overlays),ledges=ledgeMask(c,k,overlays,borders);
-  const routeDesign=openingRouteDetail(c,k,overlays,landGrass,borders,ledges,eligible)??southernRouteDetail(c,k,overlays,landGrass,borders,ledges,eligible)??easternRouteDetail(c,k,overlays,landGrass,borders,ledges,eligible)??mountainRouteDetail(c,k,overlays,landGrass,borders,ledges,eligible)??volcanicRouteDetail(c,k,overlays,landGrass,borders,ledges,eligible);
+  const routeDesign=openingRouteDetail(c,k,overlays,landGrass,borders,ledges,eligible)??southernRouteDetail(c,k,overlays,landGrass,borders,ledges,eligible)??easternRouteDetail(c,k,overlays,landGrass,borders,ledges,eligible)??mountainRouteDetail(c,k,overlays,landGrass,borders,ledges,eligible)??volcanicRouteDetail(c,k,overlays,landGrass,borders,ledges,eligible)??alpineRouteDetail(c,k,overlays,landGrass,borders,ledges,eligible);
   for(let y=0;y<CHUNK;y++)for(let x=0;x<CHUNK;x++){
    const i=y*CHUNK+x;
-   if(ledges[i]||borders[i]||overlays[i]||protectedCenter&&Math.abs(x-12)<=6&&Math.abs(y-12)<=6)landGrass[i]=0;
+   if(c.terrain==='mountain'&&!alpineTrail(c,x,y)||ledges[i]||borders[i]||overlays[i]||protectedCenter&&Math.abs(x-12)<=6&&Math.abs(y-12)<=6)landGrass[i]=0;
   }
   const result={cx,cy,originX:cx*SIZE,originY:cy*SIZE,width:CHUNK,height:CHUNK,cell:c,tiles,overlays,landGrass,borders,ledges,routeDesign};
   cache.set(k,result);if(cache.size>maxChunks)cache.delete(cache.keys().next().value);return result;
@@ -664,7 +733,7 @@ function create(blueprint,{maxChunks=32}={}){
  function tile(x,y){
   if(!inside(x,y))return null;
   const ch=chunk(Math.floor(x/SIZE),Math.floor(y/SIZE)),c=ch.cell,o=ch.overlays[(y%SIZE)*SIZE+x%SIZE];
-  return {...c,x,y,routeDesign:ch.routeDesign,cellX:c.x,cellY:c.y,bridge:o===2,path:o===1,overlay:o===2?'bridge':o===1?'path':null,landGrass:ch.landGrass[(y%SIZE)*SIZE+x%SIZE]===1,naturalBorder:[null,'forest','cliff','pond'][ch.borders[(y%SIZE)*SIZE+x%SIZE]],ledgeDirection:ledgeDirs[ch.ledges[(y%SIZE)*SIZE+x%SIZE]-1]||null};
+  return {...c,x,y,routeDesign:ch.routeDesign,cellX:c.x,cellY:c.y,alpineTrail:alpineTrail(c,x%SIZE,y%SIZE),bridge:o===2,path:o===1,overlay:o===2?'bridge':o===1?'path':null,landGrass:ch.landGrass[(y%SIZE)*SIZE+x%SIZE]===1,naturalBorder:[null,'forest','cliff','pond'][ch.borders[(y%SIZE)*SIZE+x%SIZE]],ledgeDirection:ledgeDirs[ch.ledges[(y%SIZE)*SIZE+x%SIZE]-1]||null};
  }
  function passable(t,cap={}){
   if(!t||t.naturalBorder||t.ledgeDirection||t.restriction==='boundary'||t.restriction==='land'||t.elevationKind==='cliff')return false;
@@ -682,7 +751,7 @@ function create(blueprint,{maxChunks=32}={}){
    const cx=t.cellX??t.x,cy=t.cellY??t.y;
    const mouth=caves.find(c=>c.ends.some(e=>e.x===cx&&e.y===cy));
    // Only the authored mouth cell is accessible, never the illustrated tunnel corridor.
-   return t.path||t.terrain==='rock'&&routes.some(a=>a.type==='wilderness')||t.elevationKind==='stairs'||!!(mouth&&caveAllowed(mouth,cap));
+   return t.path||t.terrain==='mountain'&&t.alpineTrail&&routes.some(a=>a.name==='Route 42')||t.terrain==='rock'&&routes.some(a=>a.type==='wilderness')||t.elevationKind==='stairs'||!!(mouth&&caveAllowed(mouth,cap));
   }
   return true;
  }

@@ -191,7 +191,63 @@ try{
        5
      ]
    ];
-   for(const [name,position,badges] of [...volcanic,...mountain,...eastern,...southern,...opening]){
+   const alpine=[
+     [
+       "route-40-canopy",
+       {
+         "map": "region",
+         "x": 2787,
+         "y": 1337
+       },
+       5
+     ],
+     [
+       "route-41-glacier-cave",
+       {
+         "map": "b275abc7-4b95-4c59-9573-4707245ff48a",
+         "x": 6,
+         "y": 35
+       },
+       5
+     ],
+     [
+       "route-42-snow-grass",
+       {
+         "map": "region",
+         "x": 4087,
+         "y": 1862
+       },
+       5
+     ],
+     [
+       "route-43-yukimine",
+       {
+         "map": "region",
+         "x": 4287,
+         "y": 1587
+       },
+       5
+     ],
+     [
+       "route-44-snow-terrace",
+       {
+         "map": "region",
+         "x": 4362,
+         "y": 1637
+       },
+       5
+     ],
+     [
+       "route-45-descent",
+       {
+         "map": "region",
+         "x": 4037,
+         "y": 2187
+       },
+       6
+     ]
+   ];
+   for(const [name,position,badges] of [...alpine,...volcanic,...mountain,...eastern,...southern,...opening]){
     // Install the fixture on the reloaded title screen so the departing
     // game cannot overwrite it through a final save during navigation.
     await page.reload({waitUntil:'domcontentloaded'});
@@ -203,7 +259,7 @@ try{
     assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('critters-v1')).hoshinoPosition),position,name+' actual route position');
     const colors=await page.locator('#world').evaluate(c=>{const p=c.getContext('2d').getImageData(0,0,c.width,c.height).data;const set=new Set();for(let i=0;i<p.length;i+=400)set.add(p.slice(i,i+3).join(','));return set.size;});
     assert.ok(colors>3,name+' blank canvas');
-    await page.screenshot({path:output+'/portrait-hoshino-'+(volcanic.some(q=>q[0]===name)?'volcanic-':mountain.some(q=>q[0]===name)?'mountain-':eastern.some(q=>q[0]===name)?'eastern-':southern.some(q=>q[0]===name)?'southern-':'opening-')+name+'.png'});
+    await page.screenshot({path:output+'/portrait-hoshino-'+(alpine.some(q=>q[0]===name)?'alpine-':volcanic.some(q=>q[0]===name)?'volcanic-':mountain.some(q=>q[0]===name)?'mountain-':eastern.some(q=>q[0]===name)?'eastern-':southern.some(q=>q[0]===name)?'southern-':'opening-')+name+'.png'});
     console.log('Hoshino route portrait',name,position,colors);
    }
   }
