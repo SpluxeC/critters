@@ -112,12 +112,33 @@ function create(blueprint,terrain,settlements,initial,{surface=null}={}){
   if(mapNames.get(candidate.map)==='Personal Home'&&!cap.homesteadOwned)return false;
   pos={map:candidate.map,x:candidate.x,y:candidate.y};return true;
  }
+ // Compatibility for saves made before the natural boundary overlay. Never
+ // cross planner cells, settlement seams, gates or elevation during recovery.
+ function recoverNaturalBorder(candidate,cap={}){
+  if(candidate?.map!=='region'||!Number.isInteger(candidate.x)||!Number.isInteger(candidate.y)||surface&&surface.locate(candidate.x,candidate.y)?.map!=='region')return false;
+  const original=regionalTile(candidate.x,candidate.y);
+  if(!original?.naturalBorder||!terrain.passable({...original,naturalBorder:null},cap))return false;
+  const ox=original.cellX*terrain.cellSize,oy=original.cellY*terrain.cellSize,size=terrain.cellSize;
+  const queue=[candidate],seen=new Set([candidate.x+','+candidate.y]);
+  for(let i=0;i<queue.length;i++){
+   const p=queue[i];
+   if(valid(p,cap)){pos={map:'region',x:p.x,y:p.y};return true;}
+   for(const [dx,dy] of [[0,-1],[-1,0],[1,0],[0,1]]){
+    const x=p.x+dx,y=p.y+dy,k=x+','+y;
+    if(seen.has(k)||x<ox||x>=ox+size||y<oy||y>=oy+size||surface&&surface.locate(x,y)?.map!=='region')continue;
+    const t=regionalTile(x,y);
+    if(!t||t.level!==original.level||!terrain.passable({...t,naturalBorder:null},cap))continue;
+    seen.add(k);queue.push({map:'region',x,y});
+   }
+  }
+  return false;
+ }
  function tile(x,y){
   const world=surface?.project({map:pos.map,x,y});
   if(world)return surface.sample(world.x,world.y)?.tile||null;
   return pos.map==='region'?terrain.tile(x,y):localTile(pos.map,x,y);
  }
- return {position:()=>({...pos}),surface,restore,step,localElevationStep,options,transition,tile,valid,links:()=>JSON.parse(JSON.stringify(links)),endpoints:(map=pos.map)=>endpoints(map),detail:()=>localMap(pos.map)||null,mapName:()=>pos.map==='region'?'Hoshino Region':mapNames.get(pos.map)||'Hoshino',mapKind:()=>mapKinds.get(pos.map)||'region',buildingLinks:()=>JSON.parse(JSON.stringify(buildingLinks)),setActorProvider:fn=>{actorProvider=fn},actorStep,mapDetail:id=>localMap(id)||null,footprints:id=>(footprints.get(id)||[]).map(({id,type,name,x,y,w,h})=>({id,type,name,x,y,w,h,solid:!['gate','landmark'].includes(type)}))};
+ return {position:()=>({...pos}),surface,restore,recoverNaturalBorder,step,localElevationStep,options,transition,tile,valid,links:()=>JSON.parse(JSON.stringify(links)),endpoints:(map=pos.map)=>endpoints(map),detail:()=>localMap(pos.map)||null,mapName:()=>pos.map==='region'?'Hoshino Region':mapNames.get(pos.map)||'Hoshino',mapKind:()=>mapKinds.get(pos.map)||'region',buildingLinks:()=>JSON.parse(JSON.stringify(buildingLinks)),setActorProvider:fn=>{actorProvider=fn},actorStep,mapDetail:id=>localMap(id)||null,footprints:id=>(footprints.get(id)||[]).map(({id,type,name,x,y,w,h})=>({id,type,name,x,y,w,h,solid:!['gate','landmark'].includes(type)}))};
 }
 root.CRITTERS_HOSHINO_NAVIGATION={create};
 })(typeof window==='undefined'?globalThis:window);
