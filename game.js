@@ -5553,9 +5553,24 @@ function configureHoshinoMountainCaves(blueprint){
   }
  }
 }
+function configureHoshinoAshCave(blueprint){
+ const cave=blueprint.details?.['d57232e4-24e8-4b92-9558-5d0166c148dc'];if(!cave)return;
+ const reserved=new Set([...(cave.interactive||[]),...(cave.npcs||[]),...(cave.gates||[]),...(cave.npcs||[]).flatMap(n=>n.patrol||[])].map(p=>p.x+','+p.y));
+ // Small connected side passages and original rock accents within the walls.
+ // Never remove any former walkable floor or change an encounter or exit.
+ for(const [points,material] of [
+  [[[16,10],[17,10],[17,9],[18,9],[22,14],[23,14],[23,15],[23,16],[15,22],[14,22],[14,21],[28,22],[29,22],[29,21]],'cavefloor'],
+  [[[4,3],[16,4],[35,7],[39,9],[15,19],[26,20],[42,27]],'rock']
+ ])for(const [x,y] of points){
+  const i=y*cave.w+x,k=x+','+y;
+  if(x<=0||y<=0||x>=cave.w-1||y>=cave.h-1||cave.terrain[i]!=='cavewall'||reserved.has(k)||cave.encounters?.[k]||cave.encounterConfig?.[k]||cave.restrictions?.[k]||cave.elevation?.[k])continue;
+  if(material==='cavefloor'&&![i-1,i+1,i-cave.w,i+cave.w].some(j=>cave.terrain[j]==='cavefloor'))continue;
+  cave.terrain[i]=material;
+ }
+}
 function configureHoshinoRuntime(source){
  const blueprint=JSON.parse(JSON.stringify(source));
- configureHoshinoGyms(blueprint);configureHoshinoStory(blueprint);configureHoshinoOpeningCave(blueprint);configureHoshinoMountainCaves(blueprint);
+ configureHoshinoGyms(blueprint);configureHoshinoStory(blueprint);configureHoshinoOpeningCave(blueprint);configureHoshinoMountainCaves(blueprint);configureHoshinoAshCave(blueprint);
  const maps=b=>new Map([['region',b.region],...Object.entries(b.details).flatMap(([id,m])=>[[id,m],...(m.places||[]).filter(p=>p.interior).map(p=>['interior:'+p.id,p.interior])])]);
  const before=maps(source),after=maps(blueprint),overlay={};
  for(const [id,m] of after){
@@ -6315,7 +6330,7 @@ function hoshinoFurnitureAsset(name,inside){
  for(const [pattern,asset] of rules)if(pattern.test(n))return asset;
  return null;
 }
-function hoshinoVisualKind(tile){return typeof tile==='string'?tile:tile?.overlay||(tile?.naturalBorder==='forest'?'forest':tile?.naturalBorder==='cliff'?'rock':tile?.naturalBorder==='pond'?'water':tile?.terrain)||null;}
+function hoshinoVisualKind(tile){return typeof tile==='string'?tile:tile?.overlay||(tile?.naturalBorder==='forest'?'forest':tile?.naturalBorder==='cliff'?(tile.terrain==='volcanic'?'volcanic':'rock'):tile?.naturalBorder==='pond'?'water':tile?.terrain)||null;}
 function hoshinoGroundAsset(kind,x,y){
  const options=HOSHINO_GROUND_ART[kind];if(!options)return null;
  return 'assets/'+options[((Math.imul(x,73856093)^Math.imul(y,19349663))>>>0)%options.length]+'.png';

@@ -577,6 +577,69 @@ function create(blueprint,{maxChunks=32}={}){
   }
   return motif;
  }
+ // Phase 11.22.9: volcanic foothills, high ridge, eastern descent and Aonagi.
+ const volcanicProfiles={
+  'Route 33':['highSwitchback','highDrop','highView','highCliff'],
+  'Route 34':['ashTransition','ashBend','ashPocket','ashRidge'],
+  'Route 35':['fireGateRidge','fireView','fireCliff'],
+  'Route 37':['descentCliff','descentDrop','descentBend','descentLanding'],
+  'Route 38':['easternBasin','basinChannel','openBasin'],
+  'Route 39':['aonagiGrove','aonagiBend','aonagiClearing','aonagiPocket']
+ };
+ const volcanicCells=new Map(),volcanicCounts=new Map();
+ for(const [k,rs] of routeCells)for(const route of rs){
+  const profile=volcanicProfiles[route.name];if(!profile)continue;
+  const index=volcanicCounts.get(route.id)||0;volcanicCounts.set(route.id,index+1);
+  if(!volcanicCells.has(k)||route.type==='water')volcanicCells.set(k,{route,motif:profile[index%profile.length],index});
+ }
+ // Only unclaimed dry banks can receive basin border detail. Never alter water.
+ for(const [k,d] of [...volcanicCells]){
+  if(d.route.name!=='Route 38')continue;
+  const [x,y]=k.split(',').map(Number);
+  for(const [dx,dy] of Object.values(DIR)){
+   const nx=x+dx,ny=y+dy,nk=key(nx,ny);
+   if(cellInside(nx,ny)&&!routeCells.has(nk)&&!volcanicCells.has(nk)&&['rock','mountain','forest','grass','beach'].includes(r.terrain[ny*r.w+nx]))volcanicCells.set(nk,{route:d.route,motif:'basinBank',index:d.index});
+  }
+ }
+ function volcanicRouteDetail(c,k,overlays,grass,borders,ledges,eligible){
+  const d=volcanicCells.get(k);if(!d)return null;
+  const {route,motif,index}=d;
+  if(c.restriction||c.cutter||borderProtected.has(k)||['stairs','cliff'].includes(c.elevationKind)||c.bridge||c.waterRoute||c.terrain==='water')return motif;
+  if(!['forest','grass','beach','rock','mountain','volcanic'].includes(c.terrain))return motif;
+  const rocky=['rock','mountain','volcanic'].includes(c.terrain),bank=motif==='basinBank',wooded=c.terrain==='forest'||c.terrain==='grass'&&!bank;
+  const open=/View|Pocket|Clearing|Landing/.test(motif);
+  const n=routeCells.has(key(c.x,c.y-1)),s=routeCells.has(key(c.x,c.y+1)),e=routeCells.has(key(c.x+1,c.y)),w=routeCells.has(key(c.x-1,c.y));
+  const seed=grassHash(c.x*37+index,c.y*29-index);
+  borders.fill(0);ledges.fill(0);
+  const rect=(x0,y0,x1,y1,fn)=>{for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)fn(x,y,y*CHUNK+x);};
+  for(let corner=0;corner<4;corner++){
+   if(open&&(corner+index)%3===1)continue;
+   const width=(open?4:7)+(seed>>>(corner*4))%2,depth=(open?5:7)+(seed>>>(corner*4+2))%2;
+   const kind=rocky||bank&&!wooded?2:1;
+   for(let v=0;v<depth;v++)for(let u=0;u<width-Math.floor(v*(2+(corner+index)%2)/depth);u++){
+    const x=corner&1?24-u:u,y=corner&2?24-v:v,i=y*CHUNK+x;
+    if(!overlays[i]&&(x<8||x>16)&&(y<8||y>16))borders[i]=kind;
+   }
+  }
+  // Aonagi forest masses close unused shoulders while leaving the seam cross.
+  if(route.name==='Route 39'&&!open){
+   const wall=(x,y,i)=>{if(!overlays[i]&&(x<8||x>16)&&(y<8||y>16))borders[i]=1;};
+   if(!n)rect(0,0,7,3,wall);if(!s)rect(17,21,24,24,wall);
+   if(!w)rect(0,17,3,24,wall);if(!e)rect(21,0,24,7,wall);
+  }
+  // Connected shoulder flares do not replace the authored path core.
+  if(c.path&&!bank){
+   const shoulder=(x,y,i)=>{if(!borders[i]&&!overlays[i])overlays[i]=1;};
+   if(n||s)rect(index%2?7:15,10,index%2?9:17,14,shoulder);
+   if(e||w)rect(10,index%2?7:15,14,index%2?9:17,shoulder);
+   if(rocky&&['highDrop','descentDrop'].includes(motif)){
+    const side=index%2?1:-1,lo=side===1?15:7,hi=side===1?17:9,mid=side===1?16:8;
+    rect(lo,9,hi,15,shoulder);
+    for(let y=11;y<=13;y++)ledges[y*CHUNK+mid]=ledgeDirs.indexOf(side===1?'E':'W')+1;
+   }
+  }
+  return motif;
+ }
  function chunk(cx,cy){
   if(!cellInside(cx,cy))return null;
   const k=key(cx,cy);if(cache.has(k)){const v=cache.get(k);cache.delete(k);cache.set(k,v);return v}
@@ -590,7 +653,7 @@ function create(blueprint,{maxChunks=32}={}){
    &&(!['rock','mountain','volcanic'].includes(c.terrain)||c.terrain==='rock'&&c.routeIds.some(id=>routesById.get(id)?.type==='wilderness'));
   const landGrass=eligible?grassMask(cx,cy):new Uint8Array(CHUNK*CHUNK);
   const protectedCenter=protectedCenters.has(k),borders=borderMask(c,k,overlays),ledges=ledgeMask(c,k,overlays,borders);
-  const routeDesign=openingRouteDetail(c,k,overlays,landGrass,borders,ledges,eligible)??southernRouteDetail(c,k,overlays,landGrass,borders,ledges,eligible)??easternRouteDetail(c,k,overlays,landGrass,borders,ledges,eligible)??mountainRouteDetail(c,k,overlays,landGrass,borders,ledges,eligible);
+  const routeDesign=openingRouteDetail(c,k,overlays,landGrass,borders,ledges,eligible)??southernRouteDetail(c,k,overlays,landGrass,borders,ledges,eligible)??easternRouteDetail(c,k,overlays,landGrass,borders,ledges,eligible)??mountainRouteDetail(c,k,overlays,landGrass,borders,ledges,eligible)??volcanicRouteDetail(c,k,overlays,landGrass,borders,ledges,eligible);
   for(let y=0;y<CHUNK;y++)for(let x=0;x<CHUNK;x++){
    const i=y*CHUNK+x;
    if(ledges[i]||borders[i]||overlays[i]||protectedCenter&&Math.abs(x-12)<=6&&Math.abs(y-12)<=6)landGrass[i]=0;
@@ -637,7 +700,7 @@ function create(blueprint,{maxChunks=32}={}){
   if(!a||!m||!b||Math.abs(dx)+Math.abs(dy)!==1||!Number.isInteger(dx)||!Number.isInteger(dy))return false;
   const dir=DIR[m.ledgeDirection];
   if(!dir||dir[0]!==dx||dir[1]!==dy||m.x!==a.x+dx||m.y!==a.y+dy||b.x!==m.x+dx||b.y!==m.y+dy)return false;
-  if([a,m,b].some(t=>t.cellX!==m.cellX||t.cellY!==m.cellY||t.level!==m.level||t.terrain==='water'||(t.overlay&&!(m.routeDesign==='ishimineReturn'&&[a,m,b].every(q=>q.routeDesign==='ishimineReturn'&&q.overlay==='path')))||t.connectorIds?.length||t.restriction||t.cutter||['stairs','cliff'].includes(t.elevationKind)))return false;
+  if([a,m,b].some(t=>t.cellX!==m.cellX||t.cellY!==m.cellY||t.level!==m.level||t.terrain==='water'||(t.overlay&&!(['ishimineReturn','highDrop','descentDrop'].includes(m.routeDesign)&&[a,m,b].every(q=>q.routeDesign===m.routeDesign&&q.overlay==='path')))||t.connectorIds?.length||t.restriction||t.cutter||['stairs','cliff'].includes(t.elevationKind)))return false;
   return passable(a,cap)&&passable({...m,ledgeDirection:null},cap)&&passable(b,cap);
  }
  function canStep(x,y,nx,ny,cap={}){

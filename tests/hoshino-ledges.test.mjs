@@ -31,7 +31,7 @@ test('11.22.4 ledges exist in all four directions and have safe local returns',(
  assert.deepEqual([...new Set(all.map(t=>t.ledgeDirection))].sort(),['E','N','S','W']);
  for(const t of all){
   const {dx,dy,a,z}=points(t),from=tile(a.x,a.y),to=tile(z.x,z.y);
-  assert.equal(t.landGrass,false);assert.equal(t.overlay,t.routeDesign==='ishimineReturn'?'path':null);assert.equal(t.naturalBorder,null);
+  assert.equal(t.landGrass,false);assert.equal(t.overlay,['ishimineReturn','highDrop','descentDrop'].includes(t.routeDesign)?'path':null);assert.equal(t.naturalBorder,null);
   assert.equal(m.passable(t,cap),false);
   // Only test traversal when the authored gate permits access.
   if(!surface.regionalPassable(a.x,a.y,cap)||!surface.regionalPassable(z.x,z.y,cap))continue;
