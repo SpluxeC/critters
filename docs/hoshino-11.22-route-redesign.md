@@ -1,6 +1,6 @@
 # Hoshino 11.22 — Emerald-inspired route design reference library
 
-Status: 11.22.6 southern-route implementation — Routes 1–19 redesigned; full regression and portrait visual acceptance pending.
+Status: 11.22.7 eastern-route implementation — Routes 1–24 redesigned; portrait visual acceptance pending.
 Source: `data/hoshino-world-design-09.critters.json` (v4; 200 × 200 planner cells; 25 game tiles per cell; 66 route records). Design guidance is original to Critters. The external maps remain references, not distributable game assets; do not copy tiles, maps, sprites or other protected artwork into the game.
 
 ## Reference library
@@ -128,7 +128,7 @@ Counts are unique rasterized planner centerline cells (Bresenham); not game tile
 - [x] 11.22.4: directional ledges, landing validation and hop animation; protect progression and return paths (implementation committed; visual acceptance and CI pending).
 - [x] 11.22.5: Routes 1–5 redesign implemented; regression 440/440 passed. Targeted portrait screenshot workflow added; visual benchmark approval pending.
 - [x] 11.22.6: Routes 6–19 terrain pass implemented; three targeted runtime cases passed; full CI and portrait acceptance pending.
-- [ ] 11.22.7: Routes 20–24.
+- [x] 11.22.7: Routes 20–24 terrain and wetland renderer implemented; three targeted runtime cases passed; full CI and portrait acceptance pending.
 - [ ] 11.22.8: Routes 25–32.
 - [ ] 11.22.9: Routes 33–39.
 - [ ] 11.22.10: Routes 40–45.
@@ -181,3 +181,10 @@ Phase 11.20 remains paused for creator asset decisions. Phase 11.21 evolution an
 - Route 6 retains Badge 1; Route 8 retains Water Critter and saddle access; Routes 12, 14, 16 and 17 retain their original walking bridge footprints. Route 17's protected Gym approach is deliberately not altered. Authored stairs, water restrictions, protected actor/marker cells and settlement connectors remain protected.
 - The pass retains the existing cardinal cross in every chunk and does not guarantee mandatory grass crossings or eliminate every off-route path. Dunes and reedbanks use existing native terrain/border art rather than new dedicated sprites; protected approaches remain conservative. Visual composition remains subject to review.
 - Added tests/hoshino-southern-routes.test.mjs. All three test bodies passed against fetched runtime and blueprint using an isolated JavaScript harness; the full Node regression suite is not yet confirmed. Added 14 actual regional portrait positions to tests/mobile-render.mjs, including a saddle-equipped Route 8 save, and retained the opening-route captures. Browser screenshots and physical device approval remain pending.
+
+## 11.22.7 implementation notes
+
+- All 46 Route 20 water cells retain their original aquatic encounter rules, Badge 2 progression zone, water boundary restrictions and Water Critter plus saddle requirement. Dry bank detailing is limited to eligible unclaimed neighboring land. Route 21 retains its safe shoreline landing and road with irregular forest-framed clearings.
+- Route 22 has 4,299 grass tiles and 15 directional ledge tiles in the raw terrain runtime. Three explicit straight sections (141,127; 136,128; 140,129) have full-width grass bands: opposite seam crossings within those chunks require grass. The regional loop and off-route alternatives remain; no claim is made that every route-wide detour is impossible. Both authored stairs are unchanged.
+- Routes 23 and 24 use native swamp art, varied road shoulders, tree masses and 1,082 / 687 blocked pool tiles respectively. Pools render using water material and original pixel reed edges; they are not new aquatic encounter cells and cannot be swum through. Their underlying swamp terrain is retained to support same-cell legacy save recovery. Connectors clear the pool mask like other natural borders.
+- Added three cases in tests/hoshino-eastern-routes.test.mjs; all passed in an isolated runtime harness against the actual repository files. Five regional portrait scenes added to tests/mobile-render.mjs; fixture installation moved after title reload to address a prior route-position failure, but browser confirmation is pending. Updated terrain/game script cache tags. Earlier cave comparison failure remains unresolved. Counts describe raw terrain before connector overlays; physical and portrait visual acceptance remain pending.
