@@ -30,3 +30,25 @@ test('scenery references existing base library and no new gameplay object or rou
  for(const theme of Object.keys(art.HOSHINO_APPROVED_ART))for(const kind of ['forest','rock','grass','road','water','wood']){const a=art.hoshinoApprovedSceneryAsset(theme,kind,0);if(a){assert.ok(['forest','rock'].includes(kind));assert.ok(manifest.includes('"'+a+'"'));assets.add(a);}assert.equal(art.hoshinoApprovedSceneryAsset(theme,kind,1),null);}
  assert.equal(assets.size,5);assert.ok(source.includes('drawHoshinoApprovedArchitecture(b,approved'));assert.ok(source.includes('drawHoshinoApprovedGround(theme,kind,q.x,q.y'));assert.ok(read('index.html').includes('11.23.4-approved-art'));
 });
+
+test('settlement restricted terrain uses natural visual material without mutating collision metadata',()=>{
+ const first=source.indexOf('function hoshinoSettlementRestrictionKind('),last=source.indexOf('function hoshinoOutdoorTile(',first);
+ assert.ok(first>=0&&last>first);
+ const fn=new Function('hoshinoVisualKind',source.slice(first,last)+';return hoshinoSettlementRestrictionKind;')(t=>typeof t==='string'?t:t?.overlay||t?.terrain||null);
+ let count=0;
+ for(const p of settlements){
+  const m=b.details[p.id],before=JSON.stringify(m);
+  for(const [k,r] of Object.entries(m.restrictions)){
+   const [x,y]=k.split(',').map(Number),kind=m.terrain[y*m.w+x];
+   if(!['land','water','boundary'].includes(r))continue;
+   assert.ok(['forest','rock','mountain','volcanic','wall','cavewall','water'].includes(fn(m,kind,x,y)),p.name+' '+k);
+   assert.equal(fn(m,'bridge',x,y),'bridge');
+   assert.equal(fn({...m,approvedLayout:null},kind,x,y),kind);
+   count++;
+  }
+  assert.equal(JSON.stringify(m),before);
+ }
+ assert.ok(count>1000);
+ assert.equal(fn({approvedLayout:{},restrictions:{}},'stone',2,2),'stone');
+ assert.ok(source.includes("drawHoshinoElevation(art,naturalRestriction||"));
+});
