@@ -82,6 +82,29 @@ try{
    await page.screenshot({path:output+'/'+label+'-'+scene+'.png'});
    console.log(label,area,canvas);
   }
+  // Phase 11.22.5: capture actual regional route coordinates, not legacy
+  // area migration aliases (which can place the player inside a settlement).
+  if(label==='portrait'){
+   const opening=[
+    ['route-01-road',{map:'region',x:612,y:2287},0],
+    ['route-02-wilderness',{map:'region',x:637,y:2362},0],
+    ['route-03-forest-road',{map:'region',x:787,y:2712},0],
+    ['route-04-cave',{map:'9fcb15a5-8bc7-4ad8-98db-bfdec6d89161',x:20,y:15},1],
+    ['route-05-hidden-forest',{map:'region',x:862,y:2512},1]
+   ];
+   for(const [name,position,badges] of opening){
+    await page.evaluate(({seed,position,badges})=>localStorage.setItem('critters-v1',JSON.stringify({...seed,hoshinoPosition:position,hoshinoWorldVersion:1,hoshinoRivalCompleted:true,introComplete:true,starter:'Water',rivalPassed:true,cut:badges>=1,badges,face:'down',party:[{speciesId:'cr-001-starter-water-1',type:'Water',name:'Drizzlet',level:5,hp:30,maxHp:30}]})),{seed,position,badges});
+    await page.reload({waitUntil:'domcontentloaded'});
+    await page.locator('#continue').tap();
+    await page.locator('#game.show').waitFor();
+    await page.waitForTimeout(1100);
+    assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('critters-v1')).hoshinoPosition),position,name+' actual route position');
+    const colors=await page.locator('#world').evaluate(c=>{const p=c.getContext('2d').getImageData(0,0,c.width,c.height).data;const set=new Set();for(let i=0;i<p.length;i+=400)set.add(p.slice(i,i+3).join(','));return set.size;});
+    assert.ok(colors>3,name+' blank canvas');
+    await page.screenshot({path:output+'/portrait-hoshino-opening-'+name+'.png'});
+    console.log('opening route portrait',name,position,colors);
+   }
+  }
   // Long press reveals arrows and sliding must not open the Index.
   const watch=page.locator('#index2');
   await watch.waitFor();
