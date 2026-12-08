@@ -92,8 +92,25 @@ try{
     ['route-04-cave',{map:'9fcb15a5-8bc7-4ad8-98db-bfdec6d89161',x:20,y:15},1],
     ['route-05-hidden-forest',{map:'region',x:862,y:2512},1]
    ];
-   for(const [name,position,badges] of opening){
-    await page.evaluate(({seed,position,badges})=>localStorage.setItem('critters-v1',JSON.stringify({...seed,hoshinoPosition:position,hoshinoWorldVersion:1,hoshinoRivalCompleted:true,introComplete:true,starter:'Water',rivalPassed:true,cut:badges>=1,badges,face:'down',party:[{speciesId:'cr-001-starter-water-1',type:'Water',name:'Drizzlet',level:5,hp:30,maxHp:30}]})),{seed,position,badges});
+   // Phase 11.22.6: all fourteen southern routes at validated regional centers.
+   const southern=[
+    ['route-06-road',{map:'region',x:1037,y:3262},1],
+    ['route-07-terrace',{map:'region',x:1387,y:3212},1],
+    ['route-08-channel',{map:'region',x:1562,y:3212},1],
+    ['route-09-ridge',{map:'region',x:1737,y:3262},1],
+    ['route-10-reedbank',{map:'region',x:1737,y:3087},1],
+    ['route-11-meadow',{map:'region',x:1312,y:3562},1],
+    ['route-12-river-bridge',{map:'region',x:1412,y:3662},1],
+    ['route-13-forest-return',{map:'region',x:1637,y:3787},1],
+    ['route-14-coastal-bridge',{map:'region',x:1787,y:4037},1],
+    ['route-15-dunes',{map:'region',x:1937,y:4087},1],
+    ['route-16-city-bridge',{map:'region',x:1987,y:4037},1],
+    ['route-17-gym-pier',{map:'region',x:1912,y:4162},1],
+    ['route-18-coast-woodland',{map:'region',x:2187,y:3887},1],
+    ['route-19-shore',{map:'region',x:2312,y:3887},1]
+   ];
+   for(const [name,position,badges] of [...southern,...opening]){
+    await page.evaluate(({seed,position,badges,swim})=>localStorage.setItem('critters-v1',JSON.stringify({...seed,inventory:{...seed.inventory,...(swim?{Saddle:1}:{})},hoshinoPosition:position,hoshinoWorldVersion:1,hoshinoRivalCompleted:true,introComplete:true,starter:'Water',rivalPassed:true,cut:badges>=1,badges,face:'down',party:[{speciesId:'cr-001-starter-water-1',type:'Water',name:'Drizzlet',level:5,hp:30,maxHp:30}]})),{seed,position,badges,swim:name==='route-08-channel'});
     await page.reload({waitUntil:'domcontentloaded'});
     await page.locator('#continue').tap();
     await page.locator('#game.show').waitFor();
@@ -101,7 +118,7 @@ try{
     assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('critters-v1')).hoshinoPosition),position,name+' actual route position');
     const colors=await page.locator('#world').evaluate(c=>{const p=c.getContext('2d').getImageData(0,0,c.width,c.height).data;const set=new Set();for(let i=0;i<p.length;i+=400)set.add(p.slice(i,i+3).join(','));return set.size;});
     assert.ok(colors>3,name+' blank canvas');
-    await page.screenshot({path:output+'/portrait-hoshino-opening-'+name+'.png'});
+    await page.screenshot({path:output+'/portrait-hoshino-'+(southern.some(q=>q[0]===name)?'southern-':'opening-')+name+'.png'});
     console.log('opening route portrait',name,position,colors);
    }
   }
