@@ -197,6 +197,90 @@ function create(blueprint,{maxChunks=32}={}){
   }
   return out;
  }
+ // Phase 11.22.5: authored opening-route motif sequence at actual planner cells.
+ // Each motif uses the 25-tile coordinate system and retains a clear seam
+ // cross. No changes to route IDs, source habitat authorizations or gates.
+ const openingDesign=new Map([
+  ['24,91','avenue'],['24,92','gateway'],
+  ['24,93','entryMeadow'],['24,94','fork'],['25,94','grassBend'],['26,94','grove'],['27,94','grassBend'],
+  ['27,95','ledgeSouth'],['27,96','fork'],['26,96','meadow'],['25,96','grassBend'],['24,96','grove'],['23,96','meadow'],['22,96','grassBend'],
+  ['21,96','fork'],['21,97','grove'],['21,98','ledgeSouth'],['21,99','fork'],['20,99','grassBend'],['20,100','grove'],
+  ['20,101','fork'],['21,101','meadow'],['22,101','trainerClearing'],['23,101','fork'],['23,100','ledgeNorth'],['23,99','grove'],
+  ['23,98','fork'],['24,98','meadow'],['25,98','grassBend'],['26,98','caveApproach'],['26,99','caveApproach'],['26,100','meadow'],
+  ['26,101','grove'],['26,102','ledgeSouth'],['26,103','fork'],['27,103','grassBend'],['28,103','fork'],['28,104','grove'],['28,105','meadow'],['28,106','ledgeSouth'],['28,107','grassBend'],['28,108','gateway'],
+  ['33,106','avenue'],['33,107','roadBend'],['33,108','roadBend'],['32,108','roadGrove'],['31,108','roadMeadow'],['30,108','roadBend'],
+  ['30,109','roadBend'],['29,109','roadGrove'],['28,109','gateway'],['27,109','roadMeadow'],['26,109','roadGrove'],['25,109','roadBend'],
+  ['24,109','roadBend'],['24,110','roadBend'],['23,110','roadGrove'],['22,110','roadMeadow'],['21,110','gateway'],['20,110','gateway'],
+  ['20,118','gateway'],['20,119','roadGrove'],['20,120','roadBend'],['21,120','roadMeadow'],['22,120','roadGrove'],['23,120','roadBend'],
+  ['24,120','roadMeadow'],['25,120','roadGrove'],['26,120','roadBend'],['27,120','roadBend'],['27,121','gateway'],['27,122','roadGrove'],['27,123','gateway'],
+  ['27,98','caveMouth'],['32,100','caveMouth'],['33,100','hiddenGateway'],['34,100','hiddenGrove'],['35,100','hiddenBend'],['35,99','trainerClearing'],['35,98','hiddenBend'],['36,98','hiddenGrove'],['37,98','hiddenGateway'],['37,97','ruinsClearing']
+ ]);
+ function openingRouteDetail(c,k,overlays,grass,borders,ledges,eligible){
+  const motif=openingDesign.get(k);if(!motif)return null;
+  if(c.restriction||['stairs','cliff'].includes(c.elevationKind)||c.bridge||c.waterRoute||!['grass','forest'].includes(c.terrain))return null;
+  // Marker cells retain generous clearance; gate/cutter flags are never removed.
+  const protectedCell=borderProtected.has(k),marker=protectedCenters.has(k);
+  borders.fill(0);ledges.fill(0);
+  if(eligible)grass.fill(0);
+  const rect=(x0,y0,x1,y1,fn)=>{for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)fn(x,y,y*CHUNK+x);};
+  const tree=(x,y,i)=>{if(!overlays[i]&&(x<8||x>16)&&(y<8||y>16)&&!marker)borders[i]=1;};
+  const patch=(x0,y0,x1,y1,flip=0)=>{
+   if(!eligible)return;
+   rect(x0,y0,x1,y1,(x,y,i)=>{
+    if(overlays[i]||borders[i]||marker&&Math.abs(x-12)<=6&&Math.abs(y-12)<=6)return;
+    if((x===x0&&y===y0)||(x===x1&&y===y1)||(flip&&x===x1&&y===y0))return;
+    grass[i]=1;
+   });
+  };
+  // Deliberate varied corner outlines; cross and all authored overlays stay clear.
+  if(!protectedCell||!marker){
+   const shapes={
+    avenue:[[0,0,5,7],[19,0,24,7],[0,17,5,24],[19,17,24,24]],
+    gateway:[[0,0,6,7],[18,17,24,24]],
+    fork:[[0,0,7,5],[18,0,24,6],[0,18,5,24]],
+    grove:[[0,0,7,7],[17,0,24,7],[0,17,7,24],[17,17,24,24]],
+    grassBend:[[0,0,7,7],[17,17,24,24]],
+    meadow:[[0,0,4,5],[20,19,24,24]],
+    roadBend:[[0,0,7,7],[17,17,24,24]],
+    roadGrove:[[0,0,7,7],[17,0,24,7],[0,17,7,24]],
+    roadMeadow:[[0,0,5,5],[19,18,24,24]],
+    hiddenGateway:[[0,0,7,7],[17,17,24,24]],
+    hiddenGrove:[[0,0,7,7],[17,0,24,7],[0,17,7,24],[17,17,24,24]],
+    hiddenBend:[[0,0,7,6],[17,17,24,24]],
+    ledgeSouth:[[0,0,7,7],[17,17,24,24]],
+    ledgeNorth:[[17,0,24,7],[0,17,7,24]],
+    caveApproach:[[0,0,6,6],[19,17,24,24]]
+   };
+   if(!protectedCell)for(const r of shapes[motif]||[])rect(...r,tree);
+  }
+  if(motif==='caveMouth'){
+   // Rock wings frame the portal while the center/arrival lane stays clear.
+   // These authored portal cells retain their existing cutter checks.
+   for(const r of [[3,3,7,7],[17,3,21,7]])rect(...r,(x,y,i)=>{if(!overlays[i])borders[i]=2;});
+  }
+  if(['entryMeadow','meadow','trainerClearing','gateway'].includes(motif)){
+   patch(2,9,8,13,1);patch(17,16,22,21);patch(10,3,14,6);
+  }else if(['fork','grassBend','grove','hiddenGrove','hiddenBend','hiddenGateway'].includes(motif)){
+   patch(7,2,15,8,1);patch(3,10,10,15);patch(14,14,22,19,1);patch(8,20,14,24);
+   if(motif==='grassBend')patch(9,10,16,14,1);
+  }else if(motif==='ledgeSouth'||motif==='ledgeNorth'){
+   patch(3,9,9,15);patch(15,12,22,19,1);
+   if(!protectedCell&&!c.cutter){
+    const dir=motif==='ledgeSouth'?'S':'N',y=10,x=5;
+    let clear=true;rect(x-1,y-1,x+3,y+1,(a,b,i)=>{if(overlays[i]||borders[i])clear=false;});
+    if(clear)for(let u=0;u<3;u++)ledges[y*CHUNK+x+u]=ledgeDirs.indexOf(dir)+1;
+   }
+  }else if(motif==='caveApproach')patch(2,10,7,13);
+  // Road motifs retain the original connected path core, with short, irregular
+  // shoulder flares instead of changing the baked route geometry.
+  if(c.path&&!protectedCell&&['avenue','roadBend','roadGrove','roadMeadow','gateway'].includes(motif)){
+   const north=routeCells.has(key(c.x,c.y-1)),south=routeCells.has(key(c.x,c.y+1));
+   const east=routeCells.has(key(c.x+1,c.y)),west=routeCells.has(key(c.x-1,c.y));
+   if(north||south)rect(9,8,15,16,(x,y,i)=>{if(!borders[i]&&(y>=10&&y<=14||x===10||x===14))overlays[i]=1;});
+   if(east||west)rect(8,9,16,15,(x,y,i)=>{if(!borders[i]&&(x>=10&&x<=14||y===10||y===14))overlays[i]=1;});
+  }
+  return motif;
+ }
  function chunk(cx,cy){
   if(!cellInside(cx,cy))return null;
   const k=key(cx,cy);if(cache.has(k)){const v=cache.get(k);cache.delete(k);cache.set(k,v);return v}
@@ -210,17 +294,18 @@ function create(blueprint,{maxChunks=32}={}){
    &&(!['rock','mountain','volcanic'].includes(c.terrain)||c.terrain==='rock'&&c.routeIds.some(id=>routesById.get(id)?.type==='wilderness'));
   const landGrass=eligible?grassMask(cx,cy):new Uint8Array(CHUNK*CHUNK);
   const protectedCenter=protectedCenters.has(k),borders=borderMask(c,k,overlays),ledges=ledgeMask(c,k,overlays,borders);
+  const routeDesign=openingRouteDetail(c,k,overlays,landGrass,borders,ledges,eligible);
   for(let y=0;y<CHUNK;y++)for(let x=0;x<CHUNK;x++){
    const i=y*CHUNK+x;
    if(ledges[i]||borders[i]||overlays[i]||protectedCenter&&Math.abs(x-12)<=6&&Math.abs(y-12)<=6)landGrass[i]=0;
   }
-  const result={cx,cy,originX:cx*SIZE,originY:cy*SIZE,width:CHUNK,height:CHUNK,cell:c,tiles,overlays,landGrass,borders,ledges};
+  const result={cx,cy,originX:cx*SIZE,originY:cy*SIZE,width:CHUNK,height:CHUNK,cell:c,tiles,overlays,landGrass,borders,ledges,routeDesign};
   cache.set(k,result);if(cache.size>maxChunks)cache.delete(cache.keys().next().value);return result;
  }
  function tile(x,y){
   if(!inside(x,y))return null;
   const ch=chunk(Math.floor(x/SIZE),Math.floor(y/SIZE)),c=ch.cell,o=ch.overlays[(y%SIZE)*SIZE+x%SIZE];
-  return {...c,x,y,cellX:c.x,cellY:c.y,bridge:o===2,path:o===1,overlay:o===2?'bridge':o===1?'path':null,landGrass:ch.landGrass[(y%SIZE)*SIZE+x%SIZE]===1,naturalBorder:[null,'forest','cliff'][ch.borders[(y%SIZE)*SIZE+x%SIZE]],ledgeDirection:ledgeDirs[ch.ledges[(y%SIZE)*SIZE+x%SIZE]-1]||null};
+  return {...c,x,y,routeDesign:ch.routeDesign,cellX:c.x,cellY:c.y,bridge:o===2,path:o===1,overlay:o===2?'bridge':o===1?'path':null,landGrass:ch.landGrass[(y%SIZE)*SIZE+x%SIZE]===1,naturalBorder:[null,'forest','cliff'][ch.borders[(y%SIZE)*SIZE+x%SIZE]],ledgeDirection:ledgeDirs[ch.ledges[(y%SIZE)*SIZE+x%SIZE]-1]||null};
  }
  function passable(t,cap={}){
   if(!t||t.naturalBorder||t.ledgeDirection||t.restriction==='boundary'||t.restriction==='land'||t.elevationKind==='cliff')return false;
