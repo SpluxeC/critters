@@ -37,10 +37,13 @@ test('11.22.14 all shared route seams have bidirectional outdoor crossings or ch
  assert.equal(t.elevationStep({level:0},{level:2,kind:'stairs',direction:'E'},1,0),false);
 });
 test('11.22.14 all 30 chart connectors cross both ways and enforce baked requirements',()=>{
- let count=0;
+ const nav=makeNav();let count=0;
  for(const q of l.connections()){
   const a=q.inside.at(-1),p={map:q.placeId,x:a.x,y:a.y},z={map:'region',...q.exterior},plan=baked.plans.find(a=>a.id===q.id);
   assert.ok(u.crossing(p,z,cap));assert.ok(u.crossing(z,p,cap));count++;
+  const w=l.project(p),dx=z.x-w.x,dy=z.y-w.y;
+  assert.ok(nav.restore(p,cap));assert.ok(nav.step(dx,dy,cap));assert.deepEqual(nav.position(),z);
+  assert.ok(nav.step(-dx,-dy,cap));assert.deepEqual(nav.position(),p);
   for(const requirement of plan.requirements){
    if(!t.meets(requirement,{badges:0}))assert.equal(u.crossing(p,z,{badges:0}),null);
   }
@@ -101,4 +104,11 @@ test('11.22.14 every cave portal supports authorized saves and rejects locked sa
   assert.equal(nav.restore(p,{badges:0}),false);assert.deepEqual(nav.position(),p);count++;
  }
  assert.equal(count,14);
+ let portals=0;
+ for(const q of nav.links().filter(q=>q.kind==='cave')){
+  const p={map:'region',...q.regional},z={map:q.detailId,...q.local};
+  assert.ok(nav.restore(p,cap));assert.ok(nav.transition(q.id,cap));assert.deepEqual(nav.position(),z);
+  assert.ok(nav.transition(q.id,cap));assert.deepEqual(nav.position(),p);portals++;
+ }
+ assert.equal(portals,13);
 });
