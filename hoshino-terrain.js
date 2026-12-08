@@ -709,6 +709,96 @@ function create(blueprint,{maxChunks=32}={}){
   }
   return motif;
  }
+ // Phase 11.22.11: terraced rice basins, Kazehara and the wind cave approach.
+ const basinProfiles={
+  'Route 46':['paddyTerrace','paddyIrrigation','paddyBend','paddyView'],
+  'Route 47':['basinCrossing','basinLanding'],
+  'Route 48':['basinShortcut','basinNarrows'],
+  'Route 49':['fieldTerrace','fieldBend','fieldIrrigation','fieldView'],
+  'Route 50':['kazeharaFields','kazeharaIrrigation','kazeharaBend','kazeharaView'],
+  'Route 51':['returnChannel','returnLanding','returnBasin'],
+  'Route 52':['windCaveApproach','windGrass','windGrassPocket','windClearing']
+ };
+ const basinCells=new Map(),basinCounts=new Map();
+ for(const [k,rs] of routeCells)for(const route of rs){
+  const profile=basinProfiles[route.name];if(!profile)continue;
+  const index=basinCounts.get(route.id)||0;basinCounts.set(route.id,index+1);
+  if(!basinCells.has(k))basinCells.set(k,{route,motif:profile[index%profile.length],index});
+ }
+ // Banks are only on unclaimed dry cells adjoining authored swim routes.
+ // Never redraw a water cell or open a shortcut across the existing boundary.
+ for(const [k,d] of [...basinCells]){
+  if(d.route.type!=='water')continue;
+  const [x,y]=k.split(',').map(Number);
+  for(const [dx,dy] of Object.values(DIR)){
+   const nx=x+dx,ny=y+dy,nk=key(nx,ny);
+   if(cellInside(nx,ny)&&!routeCells.has(nk)&&!basinCells.has(nk)&&['grass','rice','rock','forest','beach','mountain'].includes(r.terrain[ny*r.w+nx]))
+    basinCells.set(nk,{route:d.route,motif:'riceBasinBank',index:d.index});
+  }
+ }
+ // The wind cave approach's actors reserve whole cells. Its two encounter
+ // cells may still use asymmetric verge grass outside the central 13x13.
+ // Frame the approach from unclaimed flanks, never the portal/actor cells.
+ for(const [k,d] of [...basinCells]){
+  if(d.route.name!=='Route 52')continue;
+  const [x,y]=k.split(',').map(Number);
+  for(const dx of [-2,2]){
+   const nx=x+dx,nk=key(nx,y);
+   if(cellInside(nx,y)&&!routeCells.has(nk)&&!basinCells.has(nk)&&['grass','rock','forest','mountain'].includes(r.terrain[y*r.w+nx]))
+    basinCells.set(nk,{route:d.route,motif:'windCaveFlank',index:d.index});
+  }
+ }
+ function basinRouteDetail(c,k,overlays,grass,borders,ledges,eligible){
+  const d=basinCells.get(k);if(!d)return null;
+  const {route,motif,index}=d;
+  if(c.restriction||c.cutter||['stairs','cliff'].includes(c.elevationKind)||c.bridge||c.waterRoute||c.terrain==='water')return motif;
+  if(borderProtected.has(k)){
+   if(eligible&&route.name==='Route 52'&&motif!=='windCaveFlank'){
+    grass.fill(0);
+    for(const [x0,y0,x1,y1] of (index%2?[[2,3,5,14],[19,11,23,20]]:[[2,8,5,20],[19,3,22,14]]))
+     for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)if(!(x===x0&&y===y0)&&!(x===x1&&y===y1))grass[y*CHUNK+x]=1;
+   }
+   return motif;
+  }
+  const bank=motif==='riceBasinBank',rice=c.terrain==='rice',open=/View|Clearing|Pocket/.test(motif);
+  const flank=motif==='windCaveFlank';
+  if(!bank&&!flank&&!['grass','rice'].includes(c.terrain))return motif;
+  const seed=grassHash(c.x*41+index,c.y*31-index);
+  const n=routeCells.has(key(c.x,c.y-1)),s=routeCells.has(key(c.x,c.y+1)),e=routeCells.has(key(c.x+1,c.y)),w=routeCells.has(key(c.x-1,c.y));
+  const rect=(x0,y0,x1,y1,fn)=>{for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)fn(x,y,y*CHUNK+x);};
+  borders.fill(0);ledges.fill(0);
+  for(let corner=0;corner<4;corner++){
+   if(open&&(corner+index)%3===1)continue;
+   const width=(open?4:6)+(seed>>>(corner*4))%3,depth=(open?4:6)+(seed>>>(corner*4+2))%2;
+   const waterFacing=(dx,dy)=>cellInside(c.x+dx,c.y+dy)&&r.terrain[(c.y+dy)*r.w+c.x+dx]==='water';
+   if(bank&&!waterFacing(corner&1?1:-1,0)&&!waterFacing(0,corner&2?1:-1))continue;
+   const kind=rice||flank||bank&&c.terrain!=='forest'||c.level>0&&(corner+index)%3===0?2:1;
+   for(let v=0;v<depth;v++)for(let u=0;u<width-Math.floor(v*2/depth);u++){
+    const x=corner&1?24-u:u,y=corner&2?24-v:v,i=y*CHUNK+x;
+    if(!overlays[i]&&(x<8||x>16)&&(y<8||y>16))borders[i]=kind;
+   }
+  }
+  // Shallow irrigation pools are decorative collision borders, not swim habitat.
+  // Inset one small channel within a rice corner, leaving the seam cross free.
+  if(rice&&!bank&&/Irrigation/.test(motif)){
+   const flip=index%2===1;
+   rect(flip?18:2,2,flip?22:6,5,(x,y,i)=>{if(!overlays[i])borders[i]=3;});
+  }
+  if(c.path&&!bank){
+   const shoulder=(x,y,i)=>{if(!borders[i]&&!overlays[i])overlays[i]=1;};
+   if(n||s)rect(index%2?7:15,10,index%2?9:17,14,shoulder);
+   if(e||w)rect(10,index%2?7:15,14,index%2?9:17,shoulder);
+  }
+  if(eligible&&!flank&&route.name==='Route 52'){
+   grass.fill(0);
+   const patch=(x0,y0,x1,y1)=>rect(x0,y0,x1,y1,(x,y,i)=>{
+    if(!borders[i]&&!overlays[i]&&!(x===x0&&y===y0)&&!(x===x1&&y===y1))grass[i]=1;
+   });
+   patch(3,8,11,15);patch(14,13,22,19);
+   if(motif==='windGrass'||motif==='windGrassPocket')patch(9,2,15,7);
+  }
+  return motif;
+ }
  function chunk(cx,cy){
   if(!cellInside(cx,cy))return null;
   const k=key(cx,cy);if(cache.has(k)){const v=cache.get(k);cache.delete(k);cache.set(k,v);return v}
@@ -722,7 +812,7 @@ function create(blueprint,{maxChunks=32}={}){
    &&(!['rock','mountain','volcanic'].includes(c.terrain)||c.terrain==='rock'&&c.routeIds.some(id=>routesById.get(id)?.type==='wilderness')||c.terrain==='mountain'&&c.routeIds.some(id=>routesById.get(id)?.name==='Route 42'));
   const landGrass=eligible?grassMask(cx,cy):new Uint8Array(CHUNK*CHUNK);
   const protectedCenter=protectedCenters.has(k),borders=borderMask(c,k,overlays),ledges=ledgeMask(c,k,overlays,borders);
-  const routeDesign=openingRouteDetail(c,k,overlays,landGrass,borders,ledges,eligible)??southernRouteDetail(c,k,overlays,landGrass,borders,ledges,eligible)??easternRouteDetail(c,k,overlays,landGrass,borders,ledges,eligible)??mountainRouteDetail(c,k,overlays,landGrass,borders,ledges,eligible)??volcanicRouteDetail(c,k,overlays,landGrass,borders,ledges,eligible)??alpineRouteDetail(c,k,overlays,landGrass,borders,ledges,eligible);
+  const routeDesign=openingRouteDetail(c,k,overlays,landGrass,borders,ledges,eligible)??southernRouteDetail(c,k,overlays,landGrass,borders,ledges,eligible)??easternRouteDetail(c,k,overlays,landGrass,borders,ledges,eligible)??mountainRouteDetail(c,k,overlays,landGrass,borders,ledges,eligible)??volcanicRouteDetail(c,k,overlays,landGrass,borders,ledges,eligible)??alpineRouteDetail(c,k,overlays,landGrass,borders,ledges,eligible)??basinRouteDetail(c,k,overlays,landGrass,borders,ledges,eligible);
   for(let y=0;y<CHUNK;y++)for(let x=0;x<CHUNK;x++){
    const i=y*CHUNK+x;
    if(c.terrain==='mountain'&&!alpineTrail(c,x,y)||ledges[i]||borders[i]||overlays[i]||protectedCenter&&Math.abs(x-12)<=6&&Math.abs(y-12)<=6)landGrass[i]=0;

@@ -247,11 +247,85 @@ try{
        6
      ]
    ];
-   for(const [name,position,badges] of [...alpine,...volcanic,...mountain,...eastern,...southern,...opening]){
+   const basin=[
+  [
+    "route-46-basin",
+    {
+      "map": "region",
+      "x": 2962,
+      "y": 2562
+    },
+    6
+  ],
+  [
+    "route-47-basin",
+    {
+      "map": "region",
+      "x": 2873,
+      "y": 2987
+    },
+    6
+  ],
+  [
+    "route-48-basin",
+    {
+      "map": "region",
+      "x": 2862,
+      "y": 3112
+    },
+    6
+  ],
+  [
+    "route-49-basin",
+    {
+      "map": "region",
+      "x": 2337,
+      "y": 2912
+    },
+    6
+  ],
+  [
+    "route-50-basin",
+    {
+      "map": "region",
+      "x": 2387,
+      "y": 2387
+    },
+    6
+  ],
+  [
+    "route-51-basin",
+    {
+      "map": "region",
+      "x": 2576,
+      "y": 2262
+    },
+    6
+  ],
+  [
+    "route-52-basin",
+    {
+      "map": "region",
+      "x": 2562,
+      "y": 2312
+    },
+    6
+  ],
+  [
+    "route-53-wind-cave",
+    {
+      "map": "b0cb12dd-9c65-48f2-9cbe-726b4089efef",
+      "x": 6,
+      "y": 26
+    },
+    6
+  ]
+];
+   for(const [name,position,badges] of [...basin,...alpine,...volcanic,...mountain,...eastern,...southern,...opening]){
     // Install the fixture on the reloaded title screen so the departing
     // game cannot overwrite it through a final save during navigation.
     await page.reload({waitUntil:'domcontentloaded'});
-    await page.evaluate(({seed,position,badges,swim})=>localStorage.setItem('critters-v1',JSON.stringify({...seed,inventory:{...seed.inventory,...(swim?{Saddle:1}:{})},hoshinoPosition:position,hoshinoWorldVersion:1,hoshinoRivalCompleted:true,introComplete:true,starter:'Water',rivalPassed:true,cut:badges>=1,badges,face:'down',party:[{speciesId:'cr-001-starter-water-1',type:'Water',name:'Drizzlet',level:5,hp:30,maxHp:30}]})),{seed,position,badges,swim:name==='route-08-channel'||name==='route-20-crossing'||name==='route-38-basin'});
+    await page.evaluate(({seed,position,badges,swim})=>localStorage.setItem('critters-v1',JSON.stringify({...seed,inventory:{...seed.inventory,...(swim?{Saddle:1}:{})},hoshinoPosition:position,hoshinoWorldVersion:1,hoshinoRivalCompleted:true,introComplete:true,starter:'Water',rivalPassed:true,cut:badges>=1,badges,face:'down',party:[{speciesId:'cr-001-starter-water-1',type:'Water',name:'Drizzlet',level:5,hp:30,maxHp:30}]})),{seed,position,badges,swim:['route-08-channel','route-20-crossing','route-38-basin','route-47-basin','route-48-basin','route-51-basin'].includes(name)});
     assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('critters-v1')).hoshinoPosition),position,name+' title fixture');
     await page.locator('#continue').tap();
     await page.locator('#game.show').waitFor();
@@ -259,7 +333,7 @@ try{
     assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('critters-v1')).hoshinoPosition),position,name+' actual route position');
     const colors=await page.locator('#world').evaluate(c=>{const p=c.getContext('2d').getImageData(0,0,c.width,c.height).data;const set=new Set();for(let i=0;i<p.length;i+=400)set.add(p.slice(i,i+3).join(','));return set.size;});
     assert.ok(colors>3,name+' blank canvas');
-    await page.screenshot({path:output+'/portrait-hoshino-'+(alpine.some(q=>q[0]===name)?'alpine-':volcanic.some(q=>q[0]===name)?'volcanic-':mountain.some(q=>q[0]===name)?'mountain-':eastern.some(q=>q[0]===name)?'eastern-':southern.some(q=>q[0]===name)?'southern-':'opening-')+name+'.png'});
+    await page.screenshot({path:output+'/portrait-hoshino-'+(basin.some(q=>q[0]===name)?'basin-':alpine.some(q=>q[0]===name)?'alpine-':volcanic.some(q=>q[0]===name)?'volcanic-':mountain.some(q=>q[0]===name)?'mountain-':eastern.some(q=>q[0]===name)?'eastern-':southern.some(q=>q[0]===name)?'southern-':'opening-')+name+'.png'});
     console.log('Hoshino route portrait',name,position,colors);
    }
   }

@@ -5582,9 +5582,22 @@ function configureHoshinoGlacierCave(blueprint){
   cave.terrain[i]=material;
  }
 }
+function configureHoshinoWindCave(blueprint){
+ const cave=blueprint.details?.['b0cb12dd-9c65-48f2-9cbe-726b4089efef'];if(!cave)return;
+ const reserved=new Set([...(cave.interactive||[]),...(cave.npcs||[]),...(cave.gates||[]),...(cave.npcs||[]).flatMap(n=>n.patrol||[])].map(p=>p.x+','+p.y));
+ for(const [points,material] of [
+  [[[14,4],[15,4],[15,5],[15,6],[17,10],[16,10],[16,11],[21,12],[22,12],[22,11],[14,15],[13,15],[13,16],[25,20],[24,20],[24,21],[8,23],[9,23]],'cavefloor'],
+  [[[3,5],[16,3],[29,4],[12,10],[23,14],[12,21],[35,23]],'rock']
+ ])for(const [x,y] of points){
+  const i=y*cave.w+x,k=x+','+y;
+  if(x<=0||y<=0||x>=cave.w-1||y>=cave.h-1||cave.terrain[i]!=='cavewall'||reserved.has(k)||cave.encounters?.[k]||cave.encounterConfig?.[k]||cave.restrictions?.[k]||cave.elevation?.[k])continue;
+  if(material==='cavefloor'&&![i-1,i+1,i-cave.w,i+cave.w].some(j=>cave.terrain[j]==='cavefloor'))continue;
+  cave.terrain[i]=material;
+ }
+}
 function configureHoshinoRuntime(source){
  const blueprint=JSON.parse(JSON.stringify(source));
- configureHoshinoGyms(blueprint);configureHoshinoStory(blueprint);configureHoshinoOpeningCave(blueprint);configureHoshinoMountainCaves(blueprint);configureHoshinoAshCave(blueprint);configureHoshinoGlacierCave(blueprint);
+ configureHoshinoGyms(blueprint);configureHoshinoStory(blueprint);configureHoshinoOpeningCave(blueprint);configureHoshinoMountainCaves(blueprint);configureHoshinoAshCave(blueprint);configureHoshinoGlacierCave(blueprint);configureHoshinoWindCave(blueprint);
  const maps=b=>new Map([['region',b.region],...Object.entries(b.details).flatMap(([id,m])=>[[id,m],...(m.places||[]).filter(p=>p.interior).map(p=>['interior:'+p.id,p.interior])])]);
  const before=maps(source),after=maps(blueprint),overlay={};
  for(const [id,m] of after){
@@ -6129,8 +6142,8 @@ function drawHoshinoSnowPine(x,y,seed){
 }
 // Solid rock masses share their ground material; only exposed faces are drawn.
 function drawHoshinoNaturalCliff(x,y,neighbors,biome,seed){
- const p=hoshinoPixelBox,volcanic=biome==='volcanic',snow=biome==='snow';
- const shadow=volcanic?'#523932':snow?'#687d87':'#505851',mid=volcanic?'#855b49':snow?'#9aaeb5':'#7c8175',light=volcanic?'#b68a69':snow?'#e1edec':'#b3b5a0';
+ const p=hoshinoPixelBox,volcanic=biome==='volcanic',snow=biome==='snow',rice=biome==='rice';
+ const shadow=volcanic?'#523932':snow?'#687d87':rice?'#615d3c':'#505851',mid=volcanic?'#855b49':snow?'#9aaeb5':rice?'#9b8b54':'#7c8175',light=volcanic?'#b68a69':snow?'#e1edec':rice?'#b6ba71':'#b3b5a0';
  for(let i=0;i<4;i++){
   if(neighbors[i])continue;
   if(i===0){p(x,y,32,5,shadow);p(x,y+5,32,3,light);}
@@ -6354,7 +6367,7 @@ function hoshinoFurnitureAsset(name,inside){
  for(const [pattern,asset] of rules)if(pattern.test(n))return asset;
  return null;
 }
-function hoshinoVisualKind(tile){return typeof tile==='string'?tile:tile?.overlay||(tile?.naturalBorder==='forest'?(tile.terrain==='snow'?'snow':'forest'):tile?.naturalBorder==='cliff'?(['volcanic','snow'].includes(tile.terrain)?tile.terrain:'rock'):tile?.naturalBorder==='pond'?'water':tile?.terrain)||null;}
+function hoshinoVisualKind(tile){return typeof tile==='string'?tile:tile?.overlay||(tile?.naturalBorder==='forest'?(tile.terrain==='snow'?'snow':'forest'):tile?.naturalBorder==='cliff'?(['volcanic','snow','rice'].includes(tile.terrain)?tile.terrain:'rock'):tile?.naturalBorder==='pond'?'water':tile?.terrain)||null;}
 function hoshinoGroundAsset(kind,x,y){
  const options=HOSHINO_GROUND_ART[kind];if(!options)return null;
  return 'assets/'+options[((Math.imul(x,73856093)^Math.imul(y,19349663))>>>0)%options.length]+'.png';
@@ -6587,6 +6600,20 @@ function drawHoshino(){
   if(endpoints.some(e=>Math.abs(e.x-x)+Math.abs(e.y-y)<=1))continue;
   if(places.some(b=>(b.interior||b.type==='gym'||b.name==='Player home')&&x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h))continue;
   if(propTiles.has(x+','+y))continue;
+  // Original planted rows inside the basin fields, not encounter grass.
+  if(kind==='rice'&&typeof t==='object'&&/^(paddy|field|kazehara)/.test(t.routeDesign||'')){
+   const sx=x*S-ox,sy=y*S-oy,p=hoshinoPixelBox;
+   for(const dy of [8,22]){
+    p(sx+2,sy+dy+4,28,2,'#74967a');
+    for(const dx of [5,15,25]){
+     const lean=(h+dx+dy)%2?1:-1;
+     p(sx+dx-2,sy+dy,5,3,'#67824a');
+     p(sx+dx,sy+dy-5,2,8,'#4c7942');
+     p(sx+dx+lean*2,sy+dy-4,2,5,'#a3bb64');
+    }
+   }
+   continue;
+  }
   if(kind==='forest'&&h%9===0&&!nav.valid(q,cap))depth.push({y:y+1,draw:()=>drawHoshinoTree(x*S-ox-8,y*S-oy,h)});
   else if(['rock','mountain','volcanic'].includes(kind)&&(kind==='rock'&&local?.kind==='interior'||h%17===0)&&!nav.valid(q,cap))depth.push({y:y+1,draw:()=>drawHoshinoRock(x*S-ox,y*S-oy,h)});
   else if(['grass','yard','rice','swamp'].includes(kind)&&h%23===0)drawHoshinoGroundTuft(x*S-ox,y*S-oy,h,h%3===0);

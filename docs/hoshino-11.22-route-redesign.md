@@ -1,6 +1,6 @@
 # Hoshino 11.22 — Emerald-inspired route design reference library
 
-Status: 11.22.10 alpine-route implementation — Routes 1–45 redesigned; portrait visual acceptance pending.
+Status: 11.22.11 rice-basin implementation — Routes 1–53 redesigned; portrait visual acceptance pending.
 Source: `data/hoshino-world-design-09.critters.json` (v4; 200 × 200 planner cells; 25 game tiles per cell; 66 route records). Design guidance is original to Critters. The external maps remain references, not distributable game assets; do not copy tiles, maps, sprites or other protected artwork into the game.
 
 ## Reference library
@@ -132,7 +132,7 @@ Counts are unique rasterized planner centerline cells (Bresenham); not game tile
 - [x] 11.22.8: Routes 25–32 surface terrain and two cave interiors implemented; targeted runtime checks performed; CI and portrait visual acceptance pending.
 - [x] 11.22.9: Routes 33–39 implemented; isolated runtime checks passed; full CI and portrait acceptance pending.
 - [x] 11.22.10: Routes 40–45 implemented; isolated runtime checks passed; CI and portrait visual acceptance pending.
-- [ ] 11.22.11: Routes 46–53.
+- [x] 11.22.11: Routes 46–53 implemented; isolated runtime checks passed; CI and portrait visual acceptance pending.
 - [ ] 11.22.12: Routes 54–56 (Ascension Pass).
 - [ ] 11.22.13: Routes 57–65 and Route 60 channel bridge.
 - [ ] 11.22.14: route seam, ledge, collision, connectivity and save checks.
@@ -209,3 +209,10 @@ Phase 11.20 remains paused for creator asset decisions. Phase 11.21 evolution an
 - Routes 43–44 use snow banks, snow-covered original pixel conifers, cliff borders and optional snow drops. Route 45 preserves Badge 6 and its thirteen authored stairs with terrain-specific shoulder/cliff details across snow, rock, grass and rice. All original surface route cores remain.
 - Route 41 keeps both Badge 5 portals and the complete original cave floor and encounter configuration; 11 connected alcove floor tiles and 7 wall rock accents added. No underground route is drawn as a surface road.
 - Raw-runtime checks counted 7971 Route 40 and 5450 Route 42 land-grass tiles (including 2931 mountain and 2519 snow tiles), 16963 cliff and 9923 forest border tiles, 45 legal directional ledge tiles. Counts precede settlement/connector overlays. Added six portrait scenes and three regression cases; full CI and actual visual/physical acceptance pending. Earlier Hoshino acceptance failure remains unresolved.
+
+## 11.22.11 implementation notes
+
+- Routes 46, 49 and 50 retain their authored road cores and stairs, with terraced field borders, dry shoulder flares, shallow non-swimmable irrigation pools and original planted rice rows. Route 52 retains its two authored encounter cells, with 190 verge grass tiles outside the protected trainer/sign centers and a protected cave approach. No new encounter authorization.
+- Routes 47, 48 and 51 retain all 90 authored water-route cells and swimming requirements. Only unclaimed dry shoreline cells receive bank detail; shared earlier route junction behavior is unchanged.
+- Route 53 retains both Badge 6 portals and all original cave floors, actors and encounter metadata. Added 18 connected alcove floors and 6 rock accents; no surface road.
+- Isolated runtime checks passed for road cores, stairs, land grass, water gates, cave connectivity and original metadata. Added eight portrait fixtures (including saddle-equipped shoreline scenes) and two regression cases. Full CI and actual portrait/physical acceptance remain pending; earlier Hoshino acceptance failure remains unresolved.
