@@ -1,6 +1,6 @@
 # Hoshino 11.22 — Emerald-inspired route design reference library
 
-Status: 11.22.16 visual review underway — initial visual corrections committed; corrected screenshots and final approval pending.
+Status: 11.22.16 full 66-entry baseline visual review complete; visual corrections committed and regression verified; corrected-build screenshot acceptance pending.
 Source: `data/hoshino-world-design-09.critters.json` (v4; 200 × 200 planner cells; 25 game tiles per cell; 66 route records). Design guidance is original to Critters. The external maps remain references, not distributable game assets; do not copy tiles, maps, sprites or other protected artwork into the game.
 
 ## Reference library
@@ -137,7 +137,7 @@ Counts are unique rasterized planner centerline cells (Bresenham); not game tile
 - [x] 11.22.13: Routes 57–65 and Route 60 channel bridge implemented; three isolated runtime cases passed; full CI and portrait acceptance pending.
 - [x] 11.22.14: route seam, ledge, collision, connectivity and save audit implemented; five isolated regression cases passed; full CI and physical acceptance pending.
 - [x] 11.22.15: encounter, progression and mobile performance tests implemented; isolated checks passed; expanded browser/CI acceptance pending.
-- [ ] 11.22.16: full 66-entry visual acceptance review.
+- [ ] 11.22.16: all 66 baseline route entries visually reviewed on both portrait profiles; corrections committed and regression verified; final corrected-build screenshot acceptance pending.
 
 Phase 11.20 remains paused for creator asset decisions. Phase 11.21 evolution and battle controls are not modified here.
 
@@ -259,3 +259,80 @@ Phase 11.20 remains paused for creator asset decisions. Phase 11.21 evolution an
 - Observed defects: horizontal grass banding in wilderness scenes, very straight and uniform dirt margins, indoor-brick appearance in caves, and full-viewport stair treads at Ascension Pass. Some old cave captures were partially obscured by dialogue. Open-water and bridge views are repetitive; some route centers have no visible shore or forest/cliff edge. These are not final visual approvals.
 - Corrected original native-pixel grass root variation, dirt shoulder treatment, cavewall material and regional stair presentation (draw directional treads only where a legal height transition actually occurs). No gameplay, collision, authored geometry, encounter masks or asset selections changed. Cache-busted the game script and added targeted renderer regression tests.
 - Outstanding: inspect the new full-route artifact including island cave; confirm stair-edge and grass changes in-game, close remaining art and fixture issues, and record 66 route-level review dispositions. Phase remains open until that evidence exists.
+
+### Full 66-entry baseline visual review — December 8, 2026
+
+Evidence: [acceptance run 321](https://github.com/SpluxeC/critters/actions/runs/48083717740), [artifact 16179276398](https://github.com/SpluxeC/critters/actions/runs/48083717740/artifacts/16179276398), exact code revision `1ee2418b890bdef11ab7d9830c2a6ef8f3264404` (before visual corrections). All 66 entries captured on iPhone 13 and Pixel 5, 132/132 game images, both report statuses pass, no page or asset errors. Inspected the paired game screenshots in six contact sheets, including the previously missing island cave. Native opening, atlas, migration, and terrain fixture assertions also passed. The observations below are the baseline, not a claim of approval of corrected pixels.
+
+| Route entry | Observation on paired portrait evidence | Capture |
+|---|---|---|
+| Route 1 | Forest-framed starting crossroads; squared dirt shoulders. | 2/2 pass |
+| Route 2 | Irregular forest/grass pockets; grass blade rows too regular. | 2/2 pass |
+| Route 3 | Forest clearing and broad cross-path; squared shoulders. | 2/2 pass |
+| Route 4 | Opening tunnel, chest and rock accents visible; brick-pattern walls and exterior void. | 2/2 pass |
+| Route 5 | Forested grass pockets and clear lane; grass banding. | 2/2 pass |
+| Route 6 | Forested road corridor; straight shoulder. | 2/2 pass |
+| Route 7 | Forest grass and visible ledge; grass banding. | 2/2 pass |
+| Route 8 | Swimmer visible; no shoreline in representative viewport. | 2/2 pass |
+| Route 9 | High woodland grass and open lane; grass banding. | 2/2 pass |
+| Route 10 | Forest corridor and terrace edge; squared dirt margin. | 2/2 pass |
+| Route 11 | Forest-lined meadow path; straight margin. | 2/2 pass |
+| Route 12 | Bridge deck and bank trees visible; earlier water-crossing capture supplies water context. | 2/2 pass |
+| Route 13 | Ledge and forest clearings visible; straight path margin. | 2/2 pass |
+| Route 14 | Bridge approach and rocky/grass banks; water context limited on iPhone view. | 2/2 pass |
+| Route 15 | Sand path and rocky sides; square road margin. | 2/2 pass |
+| Route 16 | Coastal bridge and cliff margins; water context limited on iPhone view. | 2/2 pass |
+| Route 17 | Walkable pier on sand; earlier crossing screenshot confirms approach. | 2/2 pass |
+| Route 18 | Coastal forest corridor; squared dirt shoulders. | 2/2 pass |
+| Route 19 | Meadow and coastal forest; earlier view lacks visible shoreline. | 2/2 pass |
+| Route 20 | Swimming shown; open-water viewport lacks shore context. | 2/2 pass |
+| Route 21 | Grass landing junction framed by trees; squared margin. | 2/2 pass |
+| Route 22 | Dense irregular encounter patches and trees; banded grass. | 2/2 pass |
+| Route 23 | Wetland road with visible water/vegetation; right-angle road edge. | 2/2 pass |
+| Route 24 | Wetland water, forest and dry corridor visible; squared shoulders. | 2/2 pass |
+| Route 25 | Wooded grass openings; grass banding. | 2/2 pass |
+| Route 26 | Entire viewport rendered as stairs; elevation-art defect. | 2/2 pass |
+| Route 27 | Mountain road, cliffs and rocky props; squared shoulders. | 2/2 pass |
+| Route 28 | Entire viewport rendered as stairs; elevation-art defect. | 2/2 pass |
+| Route 29 | Cave approach crossroads and rocky margins; squared shoulders. | 2/2 pass |
+| Route 30 | Mine corridors and rock accents; brick-pattern walls, exterior void visible. | 2/2 pass |
+| Route 31 | Rocky road approach; squared shoulders. | 2/2 pass |
+| Route 32 | Ridge tunnel chambers, NPC and rock accents visible; brick-pattern walls. | 2/2 pass |
+| Route 33 | High rocky junction and natural cliff margins; squared shoulders. | 2/2 pass |
+| Route 34 | Entire viewport rendered as stairs; elevation-art defect. | 2/2 pass |
+| Route 35 | Mountain corridor and cliff sides; squared shoulders. | 2/2 pass |
+| Route 36 | Ash cave corridor and alcove accents; brick-pattern walls. | 2/2 pass |
+| Route 37 | Rocky descending junction; squared shoulders. | 2/2 pass |
+| Route 38 | Swimmer shown in open water; no shore in representative viewport. | 2/2 pass |
+| Route 39 | Forest road bend; squared shoulders. | 2/2 pass |
+| Route 40 | Forest grass and ledge visible; grass banding. | 2/2 pass |
+| Route 41 | Glacier tunnel corridor and doorway; brick-pattern walls. | 2/2 pass |
+| Route 42 | Snow encounter vegetation and cliffs; grass banding. | 2/2 pass |
+| Route 43 | Snow road and pine/cliff boundary; square path margins. | 2/2 pass |
+| Route 44 | Snow terrace, ledge and pines; square path margins. | 2/2 pass |
+| Route 45 | Entire viewport rendered as stairs; elevation-art defect. | 2/2 pass |
+| Route 46 | Rice terrace rows beside a full-length stair texture; elevation-art defect. | 2/2 pass |
+| Route 47 | Swimmer shown; distant bank on Pixel view. | 2/2 pass |
+| Route 48 | Swimmer shown; no shore in representative viewport. | 2/2 pass |
+| Route 49 | Rice terraces beside a full-length stair texture; elevation-art defect. | 2/2 pass |
+| Route 50 | Rice rows and broad path with pond margin; square shoulder. | 2/2 pass |
+| Route 51 | Swimmer shown in open water; older capture includes bank. | 2/2 pass |
+| Route 52 | Meadow, grass fringes and sign; little visible natural border. | 2/2 pass |
+| Route 53 | Wind cave alcoves, signs and rock accents visible; brick-pattern walls and exterior void. | 2/2 pass |
+| Route 54 | Dry grass patches on rocky ground, cliffs; grass banding. | 2/2 pass |
+| Route 55 | Desert route and sandstone borders; squared dirt shoulders. | 2/2 pass |
+| Ascension Pass | Ascension Pass sandstone corridor and ledge; earlier stair fixture showed full-screen treads. | 2/2 pass |
+| Route 57 | Woodland homestead branch, grass pockets and ledge; grass banding. | 2/2 pass |
+| Route 58 | Western swimmer visible; open-water view without shore. | 2/2 pass |
+| Route 59 | Rocky landing, sign and grass fringes; earlier capture little border detail. | 2/2 pass |
+| Route 60 | Wetland forest, grass and ledge; grass banding. | 2/2 pass |
+| Route 61 | Entire viewport rendered as stairs; elevation-art defect. | 2/2 pass |
+| Route 62 | Dry grass and sandstone cliffs; grass banding. | 2/2 pass |
+| Route 63 | Island swimmer visible; open-water view without shore. | 2/2 pass |
+| Route 64 | Entire viewport rendered as stairs; elevation-art defect. | 2/2 pass |
+| Route 65 | Island cave alcoves and rock accents visible on both devices; brick-pattern walls and exterior void. | 2/2 pass |
+| Route 60 channel bridge | Channel bridge deck, grass banks; water visible at Pixel viewport edge; earlier capture shows water crossing. | 2/2 pass |
+
+The baseline review confirms the stair-carpet defect also affects Routes 26, 28, 34, 45, 46, 49, 61 and 64. The shared regional stair-art correction already committed in `9b2ab4547db4a5aa0c04cecf743b231032420047` applies to all of these; no new route geometry or collision edits are required for this rendering defect. The grass, dirt shoulder and cave material corrections likewise apply region-wide. Representative water scenes do not prove all shoreline art or all route traversals; the earlier shoreline/bridge fixtures supplement them, and creator aesthetic review remains separate from automatic capture checks.
+
+The corrected revision's [regression run 1375](https://github.com/SpluxeC/critters/actions/runs/48085369378) passed 475/475, and [native combat browser QA](https://github.com/SpluxeC/critters/actions/runs/48085369588) passed. The corrected revision's [full visual evidence run 322](https://github.com/SpluxeC/critters/actions/runs/48085369065) and [mobile rendering run 884](https://github.com/SpluxeC/critters/actions/runs/48085369022) have not yet published their results. Final closure requires checking those exact corrected-build artifacts, not substituting the earlier baseline. No physical-device verification is claimed.
