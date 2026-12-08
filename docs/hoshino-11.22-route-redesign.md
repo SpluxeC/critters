@@ -1,6 +1,6 @@
 # Hoshino 11.22 — Emerald-inspired route design reference library
 
-Status: 11.22.5 opening-route implementation — Routes 1–5 redesigned; portrait benchmark acceptance pending.
+Status: 11.22.6 southern-route implementation — Routes 1–19 redesigned; full regression and portrait visual acceptance pending.
 Source: `data/hoshino-world-design-09.critters.json` (v4; 200 × 200 planner cells; 25 game tiles per cell; 66 route records). Design guidance is original to Critters. The external maps remain references, not distributable game assets; do not copy tiles, maps, sprites or other protected artwork into the game.
 
 ## Reference library
@@ -127,7 +127,7 @@ Counts are unique rasterized planner centerline cells (Bresenham); not game tile
 - [x] 11.22.3: original forest/cliff border detail and collision; safe route connections (implementation committed; CI and visual acceptance pending).
 - [x] 11.22.4: directional ledges, landing validation and hop animation; protect progression and return paths (implementation committed; visual acceptance and CI pending).
 - [x] 11.22.5: Routes 1–5 redesign implemented; regression 440/440 passed. Targeted portrait screenshot workflow added; visual benchmark approval pending.
-- [ ] 11.22.6: Routes 6–19.
+- [x] 11.22.6: Routes 6–19 terrain pass implemented; three targeted runtime cases passed; full CI and portrait acceptance pending.
 - [ ] 11.22.7: Routes 20–24.
 - [ ] 11.22.8: Routes 25–32.
 - [ ] 11.22.9: Routes 33–39.
@@ -173,3 +173,11 @@ Phase 11.20 remains paused for creator asset decisions. Phase 11.21 evolution an
 - Route 5 adds sheltered woodland motifs and restores its authored land encounters after cutter access. Existing Badge 1 and cutter restrictions remain. Existing protected centers, seam connectors and main route lanes remain clear.
 - The motif pass is intentionally conservative about collision: it does not yet guarantee mandatory grass crossings on every wilderness approach or eliminate all off-route wandering. Final route-specific density and visual refinements depend on portrait inspection and the later regional navigation audit.
 - `tests/hoshino-opening-routes.test.mjs`: three new regression cases, all passed in the 440/440 suite on commit c79eb9bf0bf88f77c54e050754aa7ac4124f5eef. `tests/mobile-render.mjs` now captures the five real Hoshino route positions in a portrait viewport; screenshots and visual acceptance have not yet been inspected.
+
+## 11.22.6 implementation notes
+
+- Added distinct deterministic route profiles for all 14 southern routes, with forest masses, varied road shoulders, elevated forest/cliff details, coastal rock formations, and irregular authorized encounter patches. The actual authored blueprint and route metadata are unchanged.
+- Routes 7 and 9 contain 6,139 and 3,603 land-grass tiles respectively in the raw terrain runtime. Route 7 and Route 13 have 18 directional ledge tiles each. Counts precede any settlement or connector overlays; they are not measurements of encounter frequency or visual density.
+- Route 6 retains Badge 1; Route 8 retains Water Critter and saddle access; Routes 12, 14, 16 and 17 retain their original walking bridge footprints. Route 17's protected Gym approach is deliberately not altered. Authored stairs, water restrictions, protected actor/marker cells and settlement connectors remain protected.
+- The pass retains the existing cardinal cross in every chunk and does not guarantee mandatory grass crossings or eliminate every off-route path. Dunes and reedbanks use existing native terrain/border art rather than new dedicated sprites; protected approaches remain conservative. Visual composition remains subject to review.
+- Added tests/hoshino-southern-routes.test.mjs. All three test bodies passed against fetched runtime and blueprint using an isolated JavaScript harness; the full Node regression suite is not yet confirmed. Added 14 actual regional portrait positions to tests/mobile-render.mjs, including a saddle-equipped Route 8 save, and retained the opening-route captures. Browser screenshots and physical device approval remain pending.
