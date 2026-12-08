@@ -1,6 +1,6 @@
 # Hoshino 11.22 — Emerald-inspired route design reference library
 
-Status: 11.22.11 rice-basin implementation — Routes 1–53 redesigned; portrait visual acceptance pending.
+Status: 11.22.12 desert and Ascension Pass implementation — Routes 1–56 redesigned; portrait visual acceptance pending.
 Source: `data/hoshino-world-design-09.critters.json` (v4; 200 × 200 planner cells; 25 game tiles per cell; 66 route records). Design guidance is original to Critters. The external maps remain references, not distributable game assets; do not copy tiles, maps, sprites or other protected artwork into the game.
 
 ## Reference library
@@ -133,7 +133,7 @@ Counts are unique rasterized planner centerline cells (Bresenham); not game tile
 - [x] 11.22.9: Routes 33–39 implemented; isolated runtime checks passed; full CI and portrait acceptance pending.
 - [x] 11.22.10: Routes 40–45 implemented; isolated runtime checks passed; CI and portrait visual acceptance pending.
 - [x] 11.22.11: Routes 46–53 implemented; isolated runtime checks passed; CI and portrait visual acceptance pending.
-- [ ] 11.22.12: Routes 54–56 (Ascension Pass).
+- [x] 11.22.12: Routes 54–56 (Ascension Pass) implemented; isolated runtime checks passed; full CI and portrait acceptance pending.
 - [ ] 11.22.13: Routes 57–65 and Route 60 channel bridge.
 - [ ] 11.22.14: route seam, ledge, collision, connectivity and save checks.
 - [ ] 11.22.15: encounter, progression and mobile performance tests.
@@ -216,3 +216,9 @@ Phase 11.20 remains paused for creator asset decisions. Phase 11.21 evolution an
 - Routes 47, 48 and 51 retain all 90 authored water-route cells and swimming requirements. Only unclaimed dry shoreline cells receive bank detail; shared earlier route junction behavior is unchanged.
 - Route 53 retains both Badge 6 portals and all original cave floors, actors and encounter metadata. Added 18 connected alcove floors and 6 rock accents; no surface road.
 - Isolated runtime checks passed for road cores, stairs, land grass, water gates, cave connectivity and original metadata. Added eight portrait fixtures (including saddle-equipped shoreline scenes) and two regression cases. Full CI and actual portrait/physical acceptance remain pending; earlier Hoshino acceptance failure remains unresolved.
+
+## 11.22.12 implementation notes
+
+- Route 54 retains Badge 7 and the 11 original habitat cells; original dry grass palette and irregular verge patches on rock and desert, with cliff-lined passages and protected interaction centers. Route 55 retains all road cores, no new encounter authorization, with sandstone cliff masses and cosmetic dune ripples.
+- Ascension Pass retains Badge 8 and all three authored stairs; winding path shoulders, cliff edges and optional directional drops with walk-around returns. The authored name has a trailing space; matching trims it without changing source data.
+- Isolated runtime checks counted 721 rock and 534 desert encounter grass tiles, 13112 cliff border tiles, and 24 legal directional ledge tiles, before connector/chart overlays. Added 7 portrait fixtures and two regression cases. Corrected stale prior grass-renderer regex and alpine baseline overlap test, plus a Route 44 fixture on a Badge 6 connector while testing with Badge 5. Full CI and visual/physical acceptance pending.

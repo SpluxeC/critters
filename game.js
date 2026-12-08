@@ -5868,16 +5868,16 @@ function hoshinoGrassBlades(x,y,foreground=false){
  }
  return blades;
 }
-function drawHoshinoTallGrass(x,y,sx,sy,foreground=false,cold=false){
+function drawHoshinoTallGrass(x,y,sx,sy,foreground=false,cold=false,dry=false){
  for(const blade of hoshinoGrassBlades(x,y,foreground)){
   const {x:px,base,height,bend}=blade;
   const bx=sx+px,by=sy+base;
-  ctx.fillStyle=cold?(foreground?'#355e60':'#497975'):(foreground?'#345d39':'#4a743d');
+  ctx.fillStyle=dry?(foreground?'#70633a':'#8a7945'):cold?(foreground?'#355e60':'#497975'):(foreground?'#345d39':'#4a743d');
   ctx.fillRect(bx,by-height+4,4,height-4);
   ctx.fillRect(bx+bend,by-height,2,4);
-  ctx.fillStyle=cold?(foreground?'#71998c':'#8db7ab'):(foreground?'#68964c':'#79a953');
+  ctx.fillStyle=dry?(foreground?'#ab9a55':'#c2ae62'):cold?(foreground?'#71998c':'#8db7ab'):(foreground?'#68964c':'#79a953');
   ctx.fillRect(bx,by-height+4,2,height-6);
-  ctx.fillStyle=cold?'#d2e7df':'#a0bd68';ctx.fillRect(bx+bend,by-height,2,2);
+  ctx.fillStyle=dry?'#e1ca86':cold?'#d2e7df':'#a0bd68';ctx.fillRect(bx+bend,by-height,2,2);
  }
 }
 // Decorative tufts remain visibly shorter than encounter grass and have no backing.
@@ -6142,8 +6142,8 @@ function drawHoshinoSnowPine(x,y,seed){
 }
 // Solid rock masses share their ground material; only exposed faces are drawn.
 function drawHoshinoNaturalCliff(x,y,neighbors,biome,seed){
- const p=hoshinoPixelBox,volcanic=biome==='volcanic',snow=biome==='snow',rice=biome==='rice';
- const shadow=volcanic?'#523932':snow?'#687d87':rice?'#615d3c':'#505851',mid=volcanic?'#855b49':snow?'#9aaeb5':rice?'#9b8b54':'#7c8175',light=volcanic?'#b68a69':snow?'#e1edec':rice?'#b6ba71':'#b3b5a0';
+ const p=hoshinoPixelBox,volcanic=biome==='volcanic',snow=biome==='snow',rice=biome==='rice',desert=biome==='desert';
+ const shadow=volcanic?'#523932':snow?'#687d87':rice?'#615d3c':desert?'#896444':'#505851',mid=volcanic?'#855b49':snow?'#9aaeb5':rice?'#9b8b54':desert?'#b98d5c':'#7c8175',light=volcanic?'#b68a69':snow?'#e1edec':rice?'#b6ba71':desert?'#e0bc84':'#b3b5a0';
  for(let i=0;i<4;i++){
   if(neighbors[i])continue;
   if(i===0){p(x,y,32,5,shadow);p(x,y+5,32,3,light);}
@@ -6367,7 +6367,7 @@ function hoshinoFurnitureAsset(name,inside){
  for(const [pattern,asset] of rules)if(pattern.test(n))return asset;
  return null;
 }
-function hoshinoVisualKind(tile){return typeof tile==='string'?tile:tile?.overlay||(tile?.naturalBorder==='forest'?(tile.terrain==='snow'?'snow':'forest'):tile?.naturalBorder==='cliff'?(['volcanic','snow','rice'].includes(tile.terrain)?tile.terrain:'rock'):tile?.naturalBorder==='pond'?'water':tile?.terrain)||null;}
+function hoshinoVisualKind(tile){return typeof tile==='string'?tile:tile?.overlay||(tile?.naturalBorder==='forest'?(tile.terrain==='snow'?'snow':'forest'):tile?.naturalBorder==='cliff'?(['volcanic','snow','rice','desert'].includes(tile.terrain)?tile.terrain:'rock'):tile?.naturalBorder==='pond'?'water':tile?.terrain)||null;}
 function hoshinoGroundAsset(kind,x,y){
  const options=HOSHINO_GROUND_ART[kind];if(!options)return null;
  return 'assets/'+options[((Math.imul(x,73856093)^Math.imul(y,19349663))>>>0)%options.length]+'.png';
@@ -6591,15 +6591,23 @@ function drawHoshino(){
    const restriction=typeof t==='object'?t.restriction:local?.restrictions?.[k],e=typeof t==='object'?t:local?.elevation?.[k];
    if(!restriction&&!(typeof t==='object'?t.elevationKind==='cliff':e?.kind==='cliff')&&nav.valid(q,cap,actorTiles.get(x+','+y))){
     const sx=x*S-ox,sy=y*S-oy;
-    const cold=t.terrain==='snow'||t.alpineTrail===true;
-    drawHoshinoTallGrass(x,y,sx,sy,false,cold);
+    const cold=t.terrain==='snow'||t.alpineTrail===true,dry=/^ancient/.test(t.routeDesign||'');
+    drawHoshinoTallGrass(x,y,sx,sy,false,cold,dry);
     // The foreground sits just after the player/actor depth at this tile.
-    depth.push({y:y+1.01,draw:()=>drawHoshinoTallGrass(x,y,sx,sy,true,cold)});continue;
+    depth.push({y:y+1.01,draw:()=>drawHoshinoTallGrass(x,y,sx,sy,true,cold,dry)});continue;
    }
   }
   if(endpoints.some(e=>Math.abs(e.x-x)+Math.abs(e.y-y)<=1))continue;
   if(places.some(b=>(b.interior||b.type==='gym'||b.name==='Player home')&&x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h))continue;
   if(propTiles.has(x+','+y))continue;
+  // Original wind-shaped sand ripples; cosmetic only, no added habitat.
+  if(kind==='desert'&&typeof t==='object'&&/^(desert|summit|ancient)/.test(t.routeDesign||'')&&h%4===0){
+   const sx=x*S-ox,sy=y*S-oy,p=hoshinoPixelBox;
+   const u=3+h%6,v=9+(h>>>5)%9;
+   p(sx+u,sy+v,17,2,'#b79765');p(sx+u+3,sy+v-2,11,2,'#e0bd82');
+   p(sx+u+1,sy+v+2,15,1,'#c2a06b');
+   continue;
+  }
   // Original planted rows inside the basin fields, not encounter grass.
   if(kind==='rice'&&typeof t==='object'&&/^(paddy|field|kazehara)/.test(t.routeDesign||'')){
    const sx=x*S-ox,sy=y*S-oy,p=hoshinoPixelBox;

@@ -799,6 +799,73 @@ function create(blueprint,{maxChunks=32}={}){
   }
   return motif;
  }
+ // Phase 11.22.12: ancient desert and the final Ascension Pass.
+ const summitProfiles={
+  'Route 54':['ancientRock','ancientGrass','ancientNarrows','ancientPocket'],
+  'Route 55':['desertRidge','desertDunes','desertBend','desertView'],
+  'Ascension Pass':['summitCliff','summitDrop','summitBend','summitView','summitRidge']
+ };
+ const summitCells=new Map(),summitCounts=new Map();
+ for(const [k,rs] of routeCells)for(const route of rs){
+  const profile=summitProfiles[route.name.trim()];if(!profile)continue;
+  const index=summitCounts.get(route.id)||0;summitCounts.set(route.id,index+1);
+  if(!summitCells.has(k))summitCells.set(k,{route,motif:profile[index%profile.length],index});
+ }
+ function summitRouteDetail(c,k,overlays,grass,borders,ledges,eligible){
+  const d=summitCells.get(k);if(!d)return null;
+  const {route,motif,index}=d;
+  if(c.restriction||c.cutter||['stairs','cliff'].includes(c.elevationKind)||c.bridge||c.waterRoute||!['rock','desert','grass'].includes(c.terrain))return motif;
+  const ancient=route.name==='Route 54',summit=route.name.trim()==='Ascension Pass',open=/Pocket|View/.test(motif);
+  const protectedCell=borderProtected.has(k);
+  const seed=grassHash(c.x*47+index,c.y*41-index);
+  const rect=(x0,y0,x1,y1,fn)=>{for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)fn(x,y,y*CHUNK+x);};
+  if(!protectedCell){
+   borders.fill(0);ledges.fill(0);
+   for(let corner=0;corner<4;corner++){
+    if(open&&(corner+index)%3===0)continue;
+    const width=(open?5:7)+(seed>>>(corner*4))%3,depth=(open?4:7)+(seed>>>(corner*4+2))%2;
+    const kind=c.terrain==='grass'&&!summit&&(corner+index)%3===0?1:2;
+    for(let v=0;v<depth;v++)for(let u=0;u<width-Math.floor(v*(2+(corner+index)%3)/depth);u++){
+     const x=corner&1?24-u:u,y=corner&2?24-v:v,i=y*CHUNK+x;
+     if(!overlays[i]&&(x<8||x>16)&&(y<8||y>16))borders[i]=kind;
+    }
+   }
+   if(c.path){
+    const n=routeCells.has(key(c.x,c.y-1)),s=routeCells.has(key(c.x,c.y+1)),e=routeCells.has(key(c.x+1,c.y)),w=routeCells.has(key(c.x-1,c.y));
+    const shoulder=(x,y,i)=>{if(!borders[i]&&!overlays[i])overlays[i]=1;};
+    if(n||s)rect(index%2?7:15,10,index%2?9:17,14,shoulder);
+    if(e||w)rect(10,index%2?7:15,14,index%2?9:17,shoulder);
+   }
+   // Low drops never occupy the road or an authored stair. Both ends have
+   // an ordinary walking bypass, and ledgeHop still checks all route gates.
+   if(summit&&motif==='summitDrop'&&c.terrain!=='rock'){
+    for(const [x,y,tx,ty] of [[5,10,1,0],[17,14,1,0],[10,5,0,1],[14,17,0,1],[5,14,1,0],[14,5,0,1]]){
+     let clear=true;
+     for(let u=-1;u<=3;u++)for(let v=-1;v<=1;v++){
+      const i=(y+ty*u+tx*v)*CHUNK+x+tx*u+ty*v;
+      if(overlays[i]||borders[i])clear=false;
+     }
+     if(!clear)continue;
+     const dir=tx?(index%2?'N':'S'):(index%2?'E':'W');
+     for(let u=0;u<3;u++)ledges[(y+ty*u)*CHUNK+x+tx*u]=ledgeDirs.indexOf(dir)+1;
+     break;
+    }
+   }
+  }
+  if(ancient&&eligible){
+   grass.fill(0);
+   const patch=(x0,y0,x1,y1)=>rect(x0,y0,x1,y1,(x,y,i)=>{
+    if(!borders[i]&&!overlays[i]&&!(x===x0&&y===y0)&&!(x===x1&&y===y1))grass[i]=1;
+   });
+   if(protectedCell){
+    patch(2,5,5,15);patch(19,11,23,20);
+   }else{
+    patch(3,8,11,15);patch(14,13,22,19);patch(9,2,15,6);
+    if(motif==='ancientGrass'||motif==='ancientNarrows')patch(9,10,16,15);
+   }
+  }
+  return motif;
+ }
  function chunk(cx,cy){
   if(!cellInside(cx,cy))return null;
   const k=key(cx,cy);if(cache.has(k)){const v=cache.get(k);cache.delete(k);cache.set(k,v);return v}
@@ -812,7 +879,7 @@ function create(blueprint,{maxChunks=32}={}){
    &&(!['rock','mountain','volcanic'].includes(c.terrain)||c.terrain==='rock'&&c.routeIds.some(id=>routesById.get(id)?.type==='wilderness')||c.terrain==='mountain'&&c.routeIds.some(id=>routesById.get(id)?.name==='Route 42'));
   const landGrass=eligible?grassMask(cx,cy):new Uint8Array(CHUNK*CHUNK);
   const protectedCenter=protectedCenters.has(k),borders=borderMask(c,k,overlays),ledges=ledgeMask(c,k,overlays,borders);
-  const routeDesign=openingRouteDetail(c,k,overlays,landGrass,borders,ledges,eligible)??southernRouteDetail(c,k,overlays,landGrass,borders,ledges,eligible)??easternRouteDetail(c,k,overlays,landGrass,borders,ledges,eligible)??mountainRouteDetail(c,k,overlays,landGrass,borders,ledges,eligible)??volcanicRouteDetail(c,k,overlays,landGrass,borders,ledges,eligible)??alpineRouteDetail(c,k,overlays,landGrass,borders,ledges,eligible)??basinRouteDetail(c,k,overlays,landGrass,borders,ledges,eligible);
+  const routeDesign=openingRouteDetail(c,k,overlays,landGrass,borders,ledges,eligible)??southernRouteDetail(c,k,overlays,landGrass,borders,ledges,eligible)??easternRouteDetail(c,k,overlays,landGrass,borders,ledges,eligible)??mountainRouteDetail(c,k,overlays,landGrass,borders,ledges,eligible)??volcanicRouteDetail(c,k,overlays,landGrass,borders,ledges,eligible)??alpineRouteDetail(c,k,overlays,landGrass,borders,ledges,eligible)??basinRouteDetail(c,k,overlays,landGrass,borders,ledges,eligible)??summitRouteDetail(c,k,overlays,landGrass,borders,ledges,eligible);
   for(let y=0;y<CHUNK;y++)for(let x=0;x<CHUNK;x++){
    const i=y*CHUNK+x;
    if(c.terrain==='mountain'&&!alpineTrail(c,x,y)||ledges[i]||borders[i]||overlays[i]||protectedCenter&&Math.abs(x-12)<=6&&Math.abs(y-12)<=6)landGrass[i]=0;

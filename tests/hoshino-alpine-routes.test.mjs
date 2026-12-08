@@ -10,7 +10,7 @@ const routes=b.region.routes.filter(q=>/^Route (40|42|43|44|45)$/.test(q.name)),
 const cells=[];
 for(let y=52;y<=99;y++)for(let x=110;x<=175;x++)if(m.cell(x,y).routeIds.some(id=>names.has(id)))cells.push([x,y]);
 test('11.22.10 alpine routes retain road cores, stairs, habitats and Badge 6',()=>{
- const counts={},baseline=JSON.parse(JSON.stringify(b));for(const q of baseline.region.routes)if(names.has(q.id))q.name='Baseline '+q.name;
+ const counts={},baseline=JSON.parse(JSON.stringify(b));for(const q of baseline.region.routes)if(names.has(q.id)||/^Route (4[6-9]|5[0-2])$/.test(q.name))q.name='Baseline '+q.name;
  const old=root.CRITTERS_HOSHINO_TERRAIN.create(baseline);
  const source=read('game.js'),ctx=vm.createContext({});
  vm.runInContext(source.slice(source.indexOf('function hoshinoHabitatRule('),source.indexOf('// Original native-pixel foliage:')),ctx);
