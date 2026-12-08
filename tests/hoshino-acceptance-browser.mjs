@@ -62,6 +62,54 @@ window.hoshinoAcceptance={
   }
   return {world,zoom,ox,oy,cells};
  },
+ routeFixtures:()=>{
+  const {nav,terrain,layout,surface,blueprint}=hoshinoRuntime,cap=hoshinoCapabilities(),r=blueprint.region;
+  const best=new Map(),caves=new Map(terrain.caves().map(c=>[c.id,c])),routes=new Map(r.routes.map(q=>[q.id,q]));
+  for(let y=0;y<r.h;y++)for(let x=0;x<r.w;x++){
+   const cell=terrain.cell(x,y);if(!cell.routeIds.length)continue;
+   const chunk=terrain.chunk(x,y);
+   const count=a=>Array.from(a).filter(Boolean).length;
+   for(const id of cell.routeIds){
+    const route=routes.get(id),score=count(chunk.borders)/100+count(chunk.landGrass)/70+count(chunk.ledges)/3+(cell.elevationKind==='stairs'?3:0)+(cell.routeIds.length===1?2:0);
+    if(best.has(id)&&best.get(id).score>=score)continue;
+    let position=null,world=null;
+    for(const [dx,dy] of [[0,0],[0,4],[4,0],[0,-4],[-4,0],[5,5],[-5,-5],[-5,5],[5,-5],...Array.from({length:625},(_,i)=>[i%25-12,Math.floor(i/25)-12])]){
+     const wx=x*25+12+dx,wy=y*25+12+dy,p=layout.locate(wx,wy);
+     if(!p||!nav.valid(p,cap))continue;
+     const q=surface.regionalTile(wx,wy);
+     if(route.type==='water'&&(p.map!=='region'||q.terrain!=='water'||q.overlay))continue;
+     if(route.type==='bridge'&&(p.map!=='region'||q.overlay!=='bridge'))continue;
+     position=p;world={x:wx,y:wy};break;
+    }
+    if(position)best.set(id,{position,world,score});
+   }
+  }
+  return r.routes.map(route=>{
+   const cave=caves.get(route.id);
+   if(cave){
+    const links=nav.links().filter(q=>q.kind==='cave'&&q.routeId===route.id);
+    const link=links.find(q=>nav.valid({map:q.detailId,...q.local},cap));
+    if(!link)return {id:route.id,name:route.name,type:route.type,error:'No authorized cave fixture'};
+    const m=nav.mapDetail(link.detailId),start={map:link.detailId,...link.local},queue=[start],seen=new Set([start.x+','+start.y]);let position=start,score=-1;
+    for(let i=0;i<queue.length;i++){
+     const p=queue[i];let walls=0,rocks=0;
+     for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){
+      const tile=m.terrain[(p.y+dy)*m.w+p.x+dx];walls+=tile==='cavewall';rocks+=tile==='rock';
+     }
+     const value=rocks*3+Math.min(walls,30)/10;
+     if(m.terrain[p.y*m.w+p.x]==='cavefloor'&&value>score){score=value;position=p;}
+     for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
+      const q={map:p.map,x:p.x+dx,y:p.y+dy},key=q.x+','+q.y;
+      if(seen.has(key)||!nav.valid(q,cap)||!nav.localElevationStep(p.map,p.x,p.y,q.x,q.y))continue;
+      seen.add(key);queue.push(q);
+     }
+    }
+    return {id:route.id,name:route.name,type:route.type,position,portals:links.map(q=>q.local)};
+   }
+   const chosen=best.get(route.id);
+   return {id:route.id,name:route.name,type:route.type,...(chosen||{error:'No authorized route fixture'})};
+  });
+ },
  terrainFixtures:()=>{
   const {nav,layout,surface,blueprint}=hoshinoRuntime,cap=hoshinoCapabilities(),fixtures=[],seen=new Set();
   const add=(name,target,position)=>{
@@ -96,6 +144,30 @@ const report=[];
 const directions={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right'};
 const colors={grass:'#78a568',forest:'#375d43',water:'#438db5',beach:'#d7c18c',mountain:'#827d75',rock:'#777b75',volcanic:'#79564a',desert:'#c8a76e',snow:'#e1eaf0',rice:'#8ba76a',swamp:'#617c69',path:'#bdab83',bridge:'#a88b61',wall:'#555b59',cavewall:'#474b50',floor:'#89857a',stone:'#96978c',wood:'#ae875f',road:'#c7b69a',yard:'#85a96b',plaza:'#c4c4af',sand:'#d7c18c',cavefloor:'#827e70',counter:'#795d43',door:'#b69565'};
 function sourceMap(id){if(blueprint.details[id])return blueprint.details[id];for(const m of Object.values(blueprint.details))for(const p of m.places)if('interior:'+p.id===id)return p.interior;return null;}
+function assertTerrain(m,expected){
+ const caveEdits={
+  '9fcb15a5-8bc7-4ad8-98db-bfdec6d89161':[[4,11],[8,13],[10,4],[21,4],[28,7],[28,13],[13,18],[13,21],[21,21]],
+  '6fd3c61d-6659-4909-9f42-4fd8a9f1fd2a':[[14,7],[14,6],[15,7],[27,11],[28,11],[27,12],[11,18],[12,18],[13,4],[15,5],[28,4],[42,8],[16,16],[30,22]],
+  'e8563eb6-01cf-491d-b53d-8d1b0ebc4d49':[[15,9],[16,9],[15,10],[29,10],[30,10],[30,9],[12,21],[13,21],[13,20],[3,3],[16,4],[41,8],[46,10],[16,17],[31,24],[44,28]],
+  'd57232e4-24e8-4b92-9558-5d0166c148dc':[[16,10],[17,10],[17,9],[18,9],[22,14],[23,14],[23,15],[23,16],[15,22],[14,22],[14,21],[28,22],[29,22],[29,21],[4,3],[16,4],[35,7],[39,9],[15,19],[26,20],[42,27]],
+  'b275abc7-4b95-4c59-9573-4707245ff48a':[[17,12],[18,12],[18,11],[19,11],[25,17],[26,17],[26,18],[26,19],[17,23],[16,23],[16,22],[31,24],[32,24],[32,25],[4,4],[17,5],[44,8],[49,10],[17,20],[30,21],[47,30]],
+  'b0cb12dd-9c65-48f2-9cbe-726b4089efef':[[14,4],[15,4],[15,5],[15,6],[17,10],[16,10],[16,11],[21,12],[22,12],[22,11],[14,15],[13,15],[13,16],[25,20],[24,20],[24,21],[8,23],[9,23],[3,5],[16,3],[29,4],[12,10],[23,14],[12,21],[35,23]],
+  '0fafa04f-0760-4d05-ab72-7b86e132c57a':[[12,8],[13,8],[13,9],[14,9],[20,13],[19,13],[19,12],[38,6],[39,6],[39,7],[45,10],[44,10],[44,9],[30,20],[31,20],[31,21],[40,23],[40,22],[11,23],[11,24],[12,24],[6,26],[7,26],[7,25],[15,5],[12,15],[20,7],[38,11],[45,4],[30,17],[41,24],[6,23],[17,27]]
+ };
+ const allowed=new Set((caveEdits[m.id]||[]).map(p=>p.join(',')));
+ const reserved=new Set([...(expected.interactive||[]),...(expected.npcs||[]),...(expected.gates||[]),...(expected.npcs||[]).flatMap(n=>n.patrol||[])].map(p=>p.x+','+p.y));
+ assert.equal(m.terrain.length,expected.terrain.length,m.id);
+ let changed=0;
+ for(let i=0;i<m.terrain.length;i++){
+  const before=expected.terrain[i],after=m.terrain[i];if(before===after)continue;
+  const x=i%m.w,y=Math.floor(i/m.w),k=x+','+y;
+  assert.ok(allowed.has(k)&&!reserved.has(k)&&!expected.encounters?.[k]&&!expected.encounterConfig?.[k]&&!expected.restrictions?.[k]&&!expected.elevation?.[k],m.id+' unauthorized terrain edit '+k);
+  assert.ok(m.id==='9fcb15a5-8bc7-4ad8-98db-bfdec6d89161'?before==='cavefloor'&&after==='rock':before==='cavewall'&&['rock','cavefloor'].includes(after),m.id+' invalid cave material '+k);
+  changed++;
+ }
+ if(allowed.size)assert.ok(changed>0,m.id+' missing cave redesign');
+ return changed;
+}
 try{
  for(const [device,profile] of [['iphone13',devices['iPhone 13']],['pixel5',devices['Pixel 5']]]){
   const context=await browser.newContext(profile),page=await context.newPage(),errors=[],row={device,steps:[],screenshots:[]};report.push(row);
@@ -184,6 +256,42 @@ try{
    };
    assert.deepEqual((await state()).pos,{map:home.id,x:8,y:6});
    await dialogue();await waitReady();row.steps.push('fresh authored home');
+   // Full route evidence is independent of the native opening assertions.
+   // These are advanced save fixtures, not claims of a completed playthrough.
+   const fresh=await stored();
+   const advanced={...fresh,badges:8,cut:true,starter:'Water',introComplete:true,hoshinoRivalCompleted:true,rivalPassed:true,inventory:{...fresh.inventory,Saddle:1},party:[{speciesId:'cr-001-starter-water-1',type:'Water',name:'Drizzlet',level:5,hp:30,maxHp:30}],homestead:{...fresh.homestead,owned:true}};
+   const restoreFixture=async fixture=>{
+    await page.reload({waitUntil:'domcontentloaded'});
+    await page.evaluate(v=>localStorage.setItem('critters-v1',JSON.stringify(v)),fixture);
+    await page.locator('#continue').tap();
+    await page.waitForFunction(()=>window.hoshinoAcceptance?.ready(),null,{timeout:30000});
+   };
+   row.routeReview=[];
+   try{
+    await restoreFixture(advanced);
+    const fixtures=await page.evaluate(()=>window.hoshinoAcceptance.routeFixtures());
+    assert.equal(fixtures.length,66);
+    assert.deepEqual(fixtures.map(f=>f.id),blueprint.region.routes.map(f=>f.id));
+    for(const [index,f] of fixtures.entries()){
+     const entry={...f,visualReview:'pending human inspection'};row.routeReview.push(entry);
+     try{
+      assert.ok(f.position,f.error||f.name);
+      await restoreFixture({...advanced,hoshinoPosition:f.position});
+      assert.deepEqual((await state()).pos,f.position,'Route fixture restore '+f.name);
+      const name='review-'+String(index+1).padStart(2,'0')+'-'+f.name.trim().toLowerCase().replace(/[^a-z0-9]+/g,'-');
+      const view=await shot(name);
+      const canvas=await page.locator('#world').evaluate(c=>{const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data,colors=new Set();for(let i=0;i<d.length;i+=400)colors.add(d.slice(i,i+3).join(','));return {w:c.width,h:c.height,colors:colors.size};});
+      assert.ok(canvas.w>0&&canvas.h>0&&canvas.colors>3,'Blank route canvas '+f.name);
+      if(f.world)assert.deepEqual(view?.world,f.world,'Route must project to authored cell');
+      entry.capture='pass';entry.image=device+'-'+name+'-game.png';entry.canvas=canvas;
+     }catch(e){entry.capture='fail';entry.error=e.message;console.error(device,f.name,e.message);}
+    }
+   }catch(e){row.routeReviewError=e.message;console.error(device,'route review',e.message);}
+   finally{
+    await writeFile(out+'/'+device+'-route-review.json',JSON.stringify(row.routeReview,null,2)+'\n');
+    await restoreFixture(fresh);
+    await dialogue();await waitReady();
+   }
    await shot('home');
    await page.locator('#index2').tap();await page.locator('[data-index-section="map"]').tap();
    const atlasBoard=page.locator('#regionMapBoard'),atlasScroll=page.locator('#regionMapScroll');
@@ -202,8 +310,8 @@ try{
    const g=await page.evaluate(()=>window.hoshinoAcceptance.geometry());
    assert.deepEqual(g.regional,blueprint.region.terrain);
    assert.deepEqual(g.bounds,{w:200,h:200});assert.equal(g.maps.length,136);
-   for(const m of g.maps){const expected=sourceMap(m.id);assert.ok(expected,m.id);assert.equal(m.w,expected.w);assert.equal(m.h,expected.h);assert.deepEqual(m.terrain,expected.terrain,m.id);assert.deepEqual(m.footprints.map(({solid,...p})=>p),expected.places.map(({id,type,name,x,y,w,h})=>({id,type,name,x,y,w,h})),m.id);}
-   row.steps.push('40000 regional cells and 136 local maps exact terrain/footprints');
+   for(const m of g.maps){const expected=sourceMap(m.id);assert.ok(expected,m.id);assert.equal(m.w,expected.w);assert.equal(m.h,expected.h);assertTerrain(m,expected);assert.deepEqual(m.footprints.map(({solid,...p})=>p),expected.places.map(({id,type,name,x,y,w,h})=>({id,type,name,x,y,w,h})),m.id);}
+   row.steps.push('40000 regional cells and 136 local maps audited against authored geometry and allowed cave redesigns');
    const data=await page.evaluate(()=>window.hoshinoAcceptance.atlasImage());
    await writeFile(out+'/'+device+'-atlas-full-discovery-fixture.png',Buffer.from(data.split(',')[1],'base64'));
    const reference=await page.evaluate(async({r,actual})=>{
@@ -329,7 +437,7 @@ try{
     row.terrainFixtures.push({...f,renderedKind:target.kind});
    }
    row.steps.push('projected terrain fixture screenshots (not visual approval)');
-   assert.deepEqual(errors,[]);row.status='pass';
+   assert.deepEqual(errors,[]);assert.ok(!row.routeReviewError&&row.routeReview.length===66&&row.routeReview.every(r=>r.capture==='pass'),'All 66 route evidence captures must pass');row.status='pass';
   }catch(e){row.status='fail';row.error=e.stack||e.message;await page.screenshot({path:out+'/'+device+'-failure.png'}).catch(()=>{});console.error(device,row.error);}
   finally{row.errors=errors;await context.close();}
  }

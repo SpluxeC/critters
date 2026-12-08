@@ -1,6 +1,6 @@
 # Hoshino 11.22 — Emerald-inspired route design reference library
 
-Status: 11.22.15 regional gameplay and mobile QA implemented — full CI and visual acceptance pending.
+Status: 11.22.16 complete-route portrait evidence automation implemented — capture results and visual approval pending.
 Source: `data/hoshino-world-design-09.critters.json` (v4; 200 × 200 planner cells; 25 game tiles per cell; 66 route records). Design guidance is original to Critters. The external maps remain references, not distributable game assets; do not copy tiles, maps, sprites or other protected artwork into the game.
 
 ## Reference library
@@ -244,3 +244,11 @@ Phase 11.20 remains paused for creator asset decisions. Phase 11.21 evolution an
 - Verified eight Gym admission thresholds, Paragon Badge 8, all explicit route requirements, three level-70 legendary definitions and history prerequisites, and bounded deterministic terrain cache across 72 sampled route cells. This is not a full gameplay playthrough.
 - Previous mobile CI passed six static baseline scenes (approximately 60 draws/s; p95 draw 0.5–1.9ms in Chromium emulation). Expanded performance tests to seven scenes on each iPhone 13 and Pixel 5 profile including dense grass, swimming, cave and safe road, checking live encounter eligibility after save/reload. Existing CI smoke budgets retained. New browser results and physical device performance remain pending.
 - Corrected three cross-VM strict equality assertions from 11.22.14 and rebaked the sole changed Akebana City connector (590 to 390 tiles) after the previous stair correction. All 30 connectors remain passable at full progression. Regional visible natural-border count is now 145,350; grass and ledge counts unchanged. No authored blueprint edits. Full CI must verify the updated data and tests.
+
+## 11.22.16 visual acceptance evidence
+
+- Phase 11.22.15 full regression: 473/473 passed on commit 7020d7b32a1517764252476c3e79e6ed4aeb5719. The previous native browser acceptance failed on both mobile profiles because it required original cave terrain byte-for-byte after intentional cave redesign.
+- Updated the acceptance check to preserve exact dimensions, footprints and unchanged terrain outside explicitly listed cave edit coordinates; reject protected tile changes and incompatible materials. This is not a relaxation for unrelated maps.
+- Added a route-ID keyed fixture pass on both iPhone 13 and Pixel 5 Chromium profiles, using authorized navigation positions and the real Continue flow. All 66 authored entries (including the separate Route 60 channel bridge and seven tunnels) must have nonblank game screenshots and exact fixture restoration. Per-profile JSON manifests record individual capture errors and leave visual review pending. Fixtures are not a full playthrough.
+- Selection prioritizes terrain detail, elevation and unique route cells; tunnel views use reachable cavefloor near rock/wall detail. A representative view is not proof of every tile or seam. Visual approval still requires inspecting screenshots for irregular grass silhouettes, natural borders, ledge direction, route identity, seam quality and UI occlusion, recording defects and re-capturing corrections. Do not mark 11.22.16 complete until reviewed.
+- No change to production terrain, authored geography, progression or asset selection in this evidence pass.
