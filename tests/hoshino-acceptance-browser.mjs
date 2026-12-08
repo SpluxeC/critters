@@ -12,8 +12,8 @@ const expectedSettlements=JSON.parse(JSON.stringify(blueprint));
 const settlementDesigns=globalThis.CRITTERS_HOSHINO_SETTLEMENT_DESIGN.apply(expectedSettlements);
 assert.equal(settlementDesigns.length,14);
 await import('../hoshino-opening-design.js');
-const openingDesigns=globalThis.CRITTERS_HOSHINO_OPENING_DESIGN.apply(expectedSettlements);
-assert.equal(openingDesigns.length,3);
+const openingDesigns=globalThis.CRITTERS_HOSHINO_OPENING_DESIGN.applyApproved(expectedSettlements);
+assert.equal(openingDesigns.length,14);
 const settlementIds=new Set(settlementDesigns.map(q=>q.id));
 const home=blueprint.region.places.find(p=>p.type==='start');
 const village=blueprint.region.places.find(p=>p.name==='Village');
@@ -282,7 +282,7 @@ try{
    try{
     await restoreFixture(advanced);
     row.openingSettlementReview=[];
-    for(const settlement of openingDesigns){
+    for(const settlement of openingDesigns.filter(q=>q.recovery>0)){
      const map=expectedSettlements.details[settlement.id];
      const targets=[...map.places.filter(p=>['lab','gym','shop'].includes(p.type)).slice(0,2),...map.places.filter(p=>settlement.moves.some(m=>m.id===p.id)).slice(0,2)];
      for(const building of targets){
