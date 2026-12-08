@@ -5632,7 +5632,7 @@ async function loadHoshino(){
  if(!hoshinoLoading)hoshinoLoading=(async()=>{
   const response=await fetch('data/hoshino-world-design-09.critters.json');
   if(!response.ok)throw Error('Hoshino map unavailable');
-  const {blueprint,overlay}=configureHoshinoRuntime(await response.json());const terrain=window.CRITTERS_HOSHINO_TERRAIN.create(blueprint),settlements=window.CRITTERS_HOSHINO_SETTLEMENTS.create(blueprint,terrain);
+  const {blueprint,overlay}=configureHoshinoRuntime(await response.json());window.CRITTERS_HOSHINO_SETTLEMENT_DESIGN.apply(blueprint);const terrain=window.CRITTERS_HOSHINO_TERRAIN.create(blueprint),settlements=window.CRITTERS_HOSHINO_SETTLEMENTS.create(blueprint,terrain);
   const connectorResponse=await fetch('data/hoshino-world-connectors.json');
   if(!connectorResponse.ok)throw Error('Hoshino connector data unavailable');
   const layout=window.CRITTERS_HOSHINO_WORLD_LAYOUT.create(blueprint,terrain,settlements),surface=window.CRITTERS_HOSHINO_WORLD_SURFACE.create(terrain,layout,await connectorResponse.json());
@@ -6590,6 +6590,21 @@ function hoshinoRegionalStairArt(tile,neighbors,terrain,cap){
  }
  return {...tile,elevationKind:'high'};
 }
+// Original settlement landscaping; never encounter grass or new collision.
+function drawHoshinoSettlementDetail(theme,kind,sx,sy,h){
+ const p=hoshinoPixelBox;
+ if(kind==='rice'&&['rice-basin','wind-garden'].includes(theme)){
+  for(const y of [9,23]){p(sx+2,sy+y+4,28,1,'#6d927b');for(const x of [6,16,26]){p(sx+x,sy+y-5,2,8,'#496e3d');p(sx+x-2,sy+y-3,2,5,'#9cb96a');p(sx+x+2,sy+y-2,2,4,'#b9ca77');}}return true;
+ }
+ if(kind==='yard'&&h%3===0){
+  const flowers=theme==='memorial'?'#d9c3aa':theme==='alpine'?'#e5edf0':theme==='thermal'?'#d18c57':'#e7b8a4';
+  for(const [x,y] of [[7,10],[20,22]]){p(sx+x,sy+y,2,6,'#527b42');p(sx+x-2,sy+y+3,5,2,'#789650');p(sx+x-2,sy+y-2,6,4,flowers);p(sx+x,sy+y-1,2,2,'#e4cf88');}return true;
+ }
+ if(kind==='swamp'&&theme==='wetland'&&h%3===0){for(const [x,y] of [[6,15],[18,25],[25,10]]){p(sx+x,sy+y-7,2,7,'#769359');p(sx+x-2,sy+y-5,2,4,'#a5b16f');p(sx+x,sy+y-9,2,3,'#695640');}return true;}
+ if(kind==='snow'&&theme==='alpine'&&h%5===0){p(sx+7,sy+20,15,3,'#c0d3d3');p(sx+9,sy+18,12,2,'#f3f7f5');return true;}
+ if(kind==='plaza'&&['quarry','memorial','championship','harbor','garden-market'].includes(theme)&&h%7===0){p(sx+12,sy+13,8,2,'#a59a84');p(sx+15,sy+10,2,8,'#cfc3ab');return true;}
+ return false;
+}
 function drawHoshino(){
  const {nav,blueprint,terrain}=hoshinoRuntime,p=nav.position(),detail=nav.detail(),cap=hoshinoCapabilities();
  const inside=detail?.kind==='interior'||p.map.startsWith('interior:'),gymName=inside?nav.mapName():'';
@@ -6703,7 +6718,9 @@ function drawHoshino(){
    }
    continue;
   }
-  if(kind==='forest'&&h%9===0&&!nav.valid(q,cap))depth.push({y:y+1,draw:()=>drawHoshinoTree(x*S-ox-8,y*S-oy,h)});
+  const theme=local?.settlementTheme;
+  if(theme&&drawHoshinoSettlementDetail(theme,kind,x*S-ox,y*S-oy,h))continue;
+  if(kind==='forest'&&h%(theme?3:9)===0&&!nav.valid(q,cap))depth.push({y:y+1,draw:()=>theme==='alpine'?drawHoshinoSnowPine(x*S-ox-8,y*S-oy,h):drawHoshinoTree(x*S-ox-8,y*S-oy,h)});
   else if(['rock','mountain','volcanic'].includes(kind)&&(kind==='rock'&&local?.kind==='interior'||h%17===0)&&!nav.valid(q,cap))depth.push({y:y+1,draw:()=>drawHoshinoRock(x*S-ox,y*S-oy,h)});
   else if(['grass','yard','rice','swamp'].includes(kind)&&h%23===0)drawHoshinoGroundTuft(x*S-ox,y*S-oy,h,h%3===0);
  }

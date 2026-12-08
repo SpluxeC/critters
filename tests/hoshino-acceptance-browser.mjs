@@ -7,6 +7,11 @@ const out='hoshino-acceptance';
 await mkdir(out,{recursive:true});
 const source=await readFile(new URL('../game.js',import.meta.url),'utf8');
 const blueprint=JSON.parse(await readFile(new URL('../data/hoshino-world-design-09.critters.json',import.meta.url),'utf8'));
+await import('../hoshino-settlement-design.js');
+const expectedSettlements=JSON.parse(JSON.stringify(blueprint));
+const settlementDesigns=globalThis.CRITTERS_HOSHINO_SETTLEMENT_DESIGN.apply(expectedSettlements);
+assert.equal(settlementDesigns.length,14);
+const settlementIds=new Set(settlementDesigns.map(q=>q.id));
 const home=blueprint.region.places.find(p=>p.type==='start');
 const village=blueprint.region.places.find(p=>p.name==='Village');
 // Read-only test bridge: route planning and observations. All opening gameplay
@@ -145,6 +150,10 @@ const directions={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'rig
 const colors={grass:'#78a568',forest:'#375d43',water:'#438db5',beach:'#d7c18c',mountain:'#827d75',rock:'#777b75',volcanic:'#79564a',desert:'#c8a76e',snow:'#e1eaf0',rice:'#8ba76a',swamp:'#617c69',path:'#bdab83',bridge:'#a88b61',wall:'#555b59',cavewall:'#474b50',floor:'#89857a',stone:'#96978c',wood:'#ae875f',road:'#c7b69a',yard:'#85a96b',plaza:'#c4c4af',sand:'#d7c18c',cavefloor:'#827e70',counter:'#795d43',door:'#b69565'};
 function sourceMap(id){if(blueprint.details[id])return blueprint.details[id];for(const m of Object.values(blueprint.details))for(const p of m.places)if('interior:'+p.id===id)return p.interior;return null;}
 function assertTerrain(m,expected){
+ if(settlementIds.has(m.id)){
+  assert.deepEqual(m.terrain,expectedSettlements.details[m.id].terrain,m.id+' settlement surface design');
+  return;
+ }
  const caveEdits={
   '9fcb15a5-8bc7-4ad8-98db-bfdec6d89161':[[4,11],[8,13],[10,4],[21,4],[28,7],[28,13],[13,18],[13,21],[21,21]],
   '6fd3c61d-6659-4909-9f42-4fd8a9f1fd2a':[[14,7],[14,6],[15,7],[27,11],[28,11],[27,12],[11,18],[12,18],[13,4],[15,5],[28,4],[42,8],[16,16],[30,22]],
