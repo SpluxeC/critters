@@ -251,7 +251,18 @@ function create(blueprint,{maxChunks=32}={}){
     ledgeNorth:[[17,0,24,7],[0,17,7,24]],
     caveApproach:[[0,0,6,6],[19,17,24,24]]
    };
-   if(!protectedCell)for(const r of shapes[motif]||[])rect(...r,tree);
+   // Keep exact marker/patrol cells clear; neighboring cells may frame
+   // the route, but the central cross and all path overlays stay intact.
+   const patrolCell=(r.npcs||[]).some(n=>(n.patrol||[]).some(p=>p.x===c.x&&p.y===c.y));
+   if(!marker&&!patrolCell)for(const shape of shapes[motif]||[])rect(...shape,tree);
+   // Continuous side walls along non-route-facing edges. Leave a gap at
+   // the middle of each seam and preserve a broad walking alternative.
+   if(!protectedCell&&['grove','hiddenGrove','hiddenBend','roadGrove','grassBend'].includes(motif)){
+    if(!routeCells.has(key(c.x-1,c.y)))rect(0,4,3,20,(x,y,i)=>{if(!overlays[i]&&(y<10||y>14))borders[i]=1;});
+    if(!routeCells.has(key(c.x+1,c.y)))rect(21,4,24,20,(x,y,i)=>{if(!overlays[i]&&(y<10||y>14))borders[i]=1;});
+    if(!routeCells.has(key(c.x,c.y-1)))rect(4,0,20,3,(x,y,i)=>{if(!overlays[i]&&(x<10||x>14))borders[i]=1;});
+    if(!routeCells.has(key(c.x,c.y+1)))rect(4,21,20,24,(x,y,i)=>{if(!overlays[i]&&(x<10||x>14))borders[i]=1;});
+   }
   }
   if(motif==='caveMouth'){
    // Rock wings frame the portal while the center/arrival lane stays clear.
@@ -290,7 +301,7 @@ function create(blueprint,{maxChunks=32}={}){
   const overlays=new Uint8Array(CHUNK*CHUNK);
   for(let y=0;y<CHUNK;y++)for(let x=0;x<CHUNK;x++)overlays[y*CHUNK+x]=footprint(c,'bridge',x,y)?2:footprint(c,'path',x,y)?1:0;
   // Never expand the authored habitat or change collision, elevation or route metadata.
-  const eligible=c.encounter==='land'&&c.terrain!=='water'&&!c.restriction&&!c.cutter&&!['stairs','cliff'].includes(c.elevationKind)
+  const eligible=c.encounter==='land'&&c.terrain!=='water'&&!c.restriction&&(!c.cutter||openingDesign.has(k)&&c.routeIds.some(id=>routesById.get(id)?.name==='Route 5'))&&!['stairs','cliff'].includes(c.elevationKind)
    &&(!['rock','mountain','volcanic'].includes(c.terrain)||c.terrain==='rock'&&c.routeIds.some(id=>routesById.get(id)?.type==='wilderness'));
   const landGrass=eligible?grassMask(cx,cy):new Uint8Array(CHUNK*CHUNK);
   const protectedCenter=protectedCenters.has(k),borders=borderMask(c,k,overlays),ledges=ledgeMask(c,k,overlays,borders);
