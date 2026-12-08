@@ -5584,6 +5584,9 @@ function hoshinoArrival(blueprint,nav,cap,state,fresh=false){
  if(!nav.valid(initial,cap))throw Error('Invalid authored home spawn');
  if(fresh)return initial;
  if(state.hoshinoPosition&&nav.restore(state.hoshinoPosition,cap))return nav.position();
+ // A pre-border save can occupy a newly blocked corner. Recover within the
+ // same planner cell, at the same elevation and only when the old tile was legal.
+ if(state.hoshinoPosition?.map==='region'&&nav.recoverNaturalBorder?.(state.hoshinoPosition,cap))return nav.position();
  const links=nav.buildingLinks();
  const lab=links.find(l=>l.a.map===village.id&&l.name==='Research laboratory');
  const cottage=links.find(l=>l.a.map===village.id&&l.name==='Neighbor cottage');
@@ -5768,7 +5771,7 @@ function hoshinoHabitatRule(tile,detail,x,y){
  // The same regional mask controls the visible blades and encounter rolls.
  // Local cave encounter floors are intentionally not part of the outdoor mask.
  if(rule==='land'){
-  if(regional&&(tile.landGrass===false||tile.connectorIds?.length||tile.restriction||tile.cutter||['stairs','cliff'].includes(tile.elevationKind)))return null;
+  if(regional&&(tile.landGrass===false||tile.naturalBorder||tile.connectorIds?.length||tile.restriction||tile.cutter||['stairs','cliff'].includes(tile.elevationKind)))return null;
   if(!regional&&detail?.kind!=='cave'&&detail?.kind!=='interior'){
    const k=x+','+y;
    if(detail?.restrictions?.[k]||['stairs','cliff'].includes(detail?.elevation?.[k]?.kind)||['forest','rock'].includes(kind))return null;
@@ -6048,6 +6051,18 @@ function drawHoshinoTree(x,y,seed){
  for(const [dx,dy,w] of rows){p(x+dx,top+dy,w,8,greens[0]);p(x+dx+2,top+dy+1,w-4,6,greens[1]);}
  for(const [dx,dy,w] of [[14,9,10],[8,19,13],[25,15,12],[18,27,16],[30,25,7]]){p(x+dx,top+dy,w,5,greens[2]);p(x+dx+2,top+dy-2,w-4,3,greens[3]);}
 }
+// Solid rock masses share their ground material; only exposed faces are drawn.
+function drawHoshinoNaturalCliff(x,y,neighbors,biome,seed){
+ const p=hoshinoPixelBox,volcanic=biome==='volcanic',snow=biome==='snow';
+ const shadow=volcanic?'#523932':snow?'#687d87':'#505851',mid=volcanic?'#855b49':snow?'#9aaeb5':'#7c8175',light=volcanic?'#b68a69':snow?'#e1edec':'#b3b5a0';
+ for(let i=0;i<4;i++){
+  if(neighbors[i])continue;
+  if(i===0){p(x,y,32,5,shadow);p(x,y+5,32,3,light);}
+  if(i===1){p(x+24,y,8,32,shadow);p(x+24,y,2,32,light);p(x+26,y,3,32,mid);}
+  if(i===2){p(x,y+18,32,14,shadow);p(x,y+17,32,3,light);p(x,y+21,32,7,mid);for(let k=0;k<32;k+=8)p(x+k+((seed+k)%3),y+23,2,9,shadow);}
+  if(i===3){p(x,y,8,32,shadow);p(x+6,y,2,32,light);p(x+2,y,3,32,mid);}
+ }
+}
 function drawHoshinoRock(x,y,seed){
  const p=hoshinoPixelBox,a=seed%2;
  p(x+4,y+27,24,3,'#575e55');p(x+6,y+14,20,13,'#565b58');p(x+10,y+10,12,4,'#565b58');
@@ -6256,7 +6271,7 @@ function hoshinoFurnitureAsset(name,inside){
  for(const [pattern,asset] of rules)if(pattern.test(n))return asset;
  return null;
 }
-function hoshinoVisualKind(tile){return typeof tile==='string'?tile:tile?.overlay||tile?.terrain||null;}
+function hoshinoVisualKind(tile){return typeof tile==='string'?tile:tile?.overlay||(tile?.naturalBorder==='forest'?'forest':tile?.naturalBorder==='cliff'?'rock':tile?.terrain)||null;}
 function hoshinoGroundAsset(kind,x,y){
  const options=HOSHINO_GROUND_ART[kind];if(!options)return null;
  return 'assets/'+options[((Math.imul(x,73856093)^Math.imul(y,19349663))>>>0)%options.length]+'.png';
@@ -6455,6 +6470,13 @@ function drawHoshino(){
   const sample=view.sample(x,y),t=sample?.tile;if(!t||typeof t==='object'&&t.overlay)continue;
   const q=sample.position,local=nav.mapDetail(q.map),k=q.x+','+q.y;
   const kind=typeof t==='string'?t:t.terrain,h=decoration(x,y);
+  if(t.naturalBorder==='forest'){
+   depth.push({y:y+1,draw:()=>drawHoshinoTree(x*S-ox-8,y*S-oy,h)});continue;
+  }
+  if(t.naturalBorder==='cliff'){
+   const neighbors=HOSHINO_CARDINALS.map(([dx,dy])=>view.sample(x+dx,y+dy)?.tile?.naturalBorder==='cliff');
+   drawHoshinoNaturalCliff(x*S-ox,y*S-oy,neighbors,kind,h);continue;
+  }
   if(hoshinoTallGrassTile(t,local,q.x,q.y)&&!endpoints.some(e=>e.x===x&&e.y===y)&&!propTiles.has(x+','+y)&&!places.some(b=>x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h)){
    const restriction=typeof t==='object'?t.restriction:local?.restrictions?.[k],e=typeof t==='object'?t:local?.elevation?.[k];
    if(!restriction&&!(typeof t==='object'?t.elevationKind==='cliff':e?.kind==='cliff')&&nav.valid(q,cap,actorTiles.get(x+','+y))){
