@@ -6,13 +6,14 @@ import '../hoshino-terrain.js';
 import '../hoshino-settlements.js';
 import '../hoshino-navigation.js';
 import '../hoshino-population.js';
+import '../hoshino-opening-design.js';
 
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const source=read('game.js');
 const blueprint=JSON.parse(read('data/hoshino-world-design-09.critters.json'));
 const home=blueprint.region.places.find(p=>p.type==='start');
 const village=blueprint.region.places.find(p=>p.name==='Village');
-const ctx=vm.createContext({TOWN_ROOMS:{harborTownCenter:{parent:'harborTown',kind:'center'}},SECRET_AREAS:{},console:{warn(){}}});
+const ctx=vm.createContext({window:{CRITTERS_HOSHINO_OPENING_DESIGN:globalThis.CRITTERS_HOSHINO_OPENING_DESIGN},TOWN_ROOMS:{harborTownCenter:{parent:'harborTown',kind:'center'}},SECRET_AREAS:{},console:{warn(){}}});
 const a=source.indexOf('function backUpHoshinoSave('),b=source.indexOf('async function enterHoshino(',a);
 assert.ok(a>=0&&b>a);
 vm.runInContext(source.slice(a,b),ctx);
