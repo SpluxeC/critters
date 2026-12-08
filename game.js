@@ -5525,9 +5525,19 @@ function hoshinoStoryObject(o){
  return false;
 }
 // Runtime modifications are indexed by map and stable authored ID.
+// 11.22.5: shape the canonical Route 4 cave with original rock partitions.
+// Only unoccupied, non-encounter floor corners may become solid rock.
+function configureHoshinoOpeningCave(blueprint){
+ const cave=blueprint.details?.['9fcb15a5-8bc7-4ad8-98db-bfdec6d89161'];if(!cave)return;
+ for(const [x,y] of [[4,11],[8,13],[10,4],[21,4],[28,7],[28,13],[13,18],[13,21],[21,21]]){
+  const k=x+','+y,i=y*cave.w+x;
+  if(cave.terrain[i]!=='cavefloor'||cave.encounters?.[k]||cave.encounterConfig?.[k]||cave.restrictions?.[k]||cave.elevation?.[k]||[...(cave.interactive||[]),...(cave.npcs||[]),...(cave.gates||[])].some(p=>p.x===x&&p.y===y))continue;
+  cave.terrain[i]='rock';
+ }
+}
 function configureHoshinoRuntime(source){
  const blueprint=JSON.parse(JSON.stringify(source));
- configureHoshinoGyms(blueprint);configureHoshinoStory(blueprint);
+ configureHoshinoGyms(blueprint);configureHoshinoStory(blueprint);configureHoshinoOpeningCave(blueprint);
  const maps=b=>new Map([['region',b.region],...Object.entries(b.details).flatMap(([id,m])=>[[id,m],...(m.places||[]).filter(p=>p.interior).map(p=>['interior:'+p.id,p.interior])])]);
  const before=maps(source),after=maps(blueprint),overlay={};
  for(const [id,m] of after){
@@ -5772,7 +5782,7 @@ function hoshinoHabitatRule(tile,detail,x,y){
  // The same regional mask controls the visible blades and encounter rolls.
  // Local cave encounter floors are intentionally not part of the outdoor mask.
  if(rule==='land'){
-  if(regional&&(tile.landGrass===false||tile.naturalBorder||tile.ledgeDirection||tile.connectorIds?.length||tile.restriction||tile.cutter||['stairs','cliff'].includes(tile.elevationKind)))return null;
+  if(regional&&(tile.landGrass===false||tile.naturalBorder||tile.ledgeDirection||tile.connectorIds?.length||tile.restriction||tile.cutter&&!tile.routeDesign||['stairs','cliff'].includes(tile.elevationKind)))return null;
   if(!regional&&detail?.kind!=='cave'&&detail?.kind!=='interior'){
    const k=x+','+y;
    if(detail?.restrictions?.[k]||['stairs','cliff'].includes(detail?.elevation?.[k]?.kind)||['forest','rock'].includes(kind))return null;
@@ -6507,7 +6517,7 @@ function drawHoshino(){
   if(places.some(b=>(b.interior||b.type==='gym'||b.name==='Player home')&&x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h))continue;
   if(propTiles.has(x+','+y))continue;
   if(kind==='forest'&&h%9===0&&!nav.valid(q,cap))depth.push({y:y+1,draw:()=>drawHoshinoTree(x*S-ox-8,y*S-oy,h)});
-  else if(['rock','mountain','volcanic'].includes(kind)&&h%17===0&&!nav.valid(q,cap))depth.push({y:y+1,draw:()=>drawHoshinoRock(x*S-ox,y*S-oy,h)});
+  else if(['rock','mountain','volcanic'].includes(kind)&&(kind==='rock'&&local?.kind==='interior'||h%17===0)&&!nav.valid(q,cap))depth.push({y:y+1,draw:()=>drawHoshinoRock(x*S-ox,y*S-oy,h)});
   else if(['grass','yard','rice','swamp'].includes(kind)&&h%23===0)drawHoshinoGroundTuft(x*S-ox,y*S-oy,h,h%3===0);
  }
  const box=(x,y,w,h,color)=>{ctx.fillStyle=color;ctx.fillRect(x,y,w,h);};
