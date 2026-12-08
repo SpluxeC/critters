@@ -1,0 +1,142 @@
+# Hoshino 11.22 — Emerald-inspired route design reference library
+
+Status: 11.22.1 reference and design baseline. No production terrain changes in this stage.
+Source: `data/hoshino-world-design-09.critters.json` (v4; 200 × 200 planner cells; 25 game tiles per cell; 66 route records). Design guidance is original to Critters. The external maps remain references, not distributable game assets; do not copy tiles, maps, sprites or other protected artwork into the game.
+
+## Reference library
+
+Catalog: [Emerald GBA maps, BetterVGMaps / Jaromaru](https://vgmaps.de/maps/gba/pokemon-emerald-version). The catalog includes all Routes 101–134 and numerous cave and settlement layouts. The entries below are specific inspection targets, not a claim that every image has already been visually reviewed.
+
+| ID | Reference | Study focus |
+|---|---|---|
+| E01 | [Route 101](https://vgmaps.de/maps/view?m=23384) | Compact starting route; irregular grass pockets and recognizable forest openings. |
+| E02 | [Route 102](https://vgmaps.de/maps/view?m=23385) | Grass patches, pond, trainers, ledges and alternate movement. |
+| E03 | [Route 104](https://vgmaps.de/maps/view?m=23387) | Coastal forest boundaries, ledges, paths and bridge approaches. |
+| E04 | [Petalburg Woods](https://vgmaps.de/maps/view?m=23481) | Dense forest walls, small clearings, grass pockets and return ledges. |
+| E05 | [Route 111](https://vgmaps.de/maps/view?m=23395) | Arid terrain, distinct landforms and cliffs. |
+| E06 | [Route 115](https://vgmaps.de/maps/view?m=23399) | Coastal elevation, stairs and cliff-constrained routes. |
+| E07 | [Route 119](https://vgmaps.de/maps/view?m=23403) | Long forest route, winding channels, encounter grass and crossings. |
+| E08 | [Route 120](https://vgmaps.de/maps/view?m=23404) | Ponds, forest masses, grass shapes and elevated bridge approaches. |
+| E09 | [Route 123](https://vgmaps.de/maps/view?m=23407) | Directional ledge chains, forks and grass bypasses. |
+| E10 | [Jagged Pass](https://vgmaps.de/maps/view?m=23456) | Terraced slopes and downhill route design. |
+| E11 | [Rusturf Tunnel](https://vgmaps.de/maps/view?m=23483) | Cave entrances, enclosed passages and rocks; no encounter grass. |
+| E12 | [Sky Pillar exterior](https://vgmaps.de/maps/view?m=23516) | Distinct island landing and sanctuary approach. |
+
+Additional reference images and descriptions:
+- [Emerald Route 104 map (Pokébip)](https://www.pokebip.com/pokedex/emeraude/localisations/hoenn/route-104): coastal forest, staggered grass, ledges and paths.
+- [Emerald Petalburg Woods (PKMN.NET)](https://pkmn.net/?action=dex&game=13&location=155&page=gamelocation): dense tree walls, open clearings, grass and ledges.
+- [Route 120 regional map (Pokébip)](https://www.pokebip.com/pages/jeuxvideo/rse/map_hoenn/map_hoenn.html): reference for mixed water, raised terrain and forest borders (R/S/E map collection).
+- [Route 102 design description](https://bulbapedia.bulbagarden.net/wiki/Hoenn_Route_102), [Route 104](https://bulbapedia.bulbagarden.net/wiki/Hoenn_Route_104), [Route 123](https://bulbapedia.bulbagarden.net/wiki/Route_123): corroboration of ledges, grass, path choices.
+
+## Runtime baseline and technical gaps
+
+- `hoshino-terrain.js` expands each planner cell into a 25×25 tile chunk with a uniform five-tile road/bridge footprint; the original biome fills the rest. No irregular tile-resolution encounter mask is present. Every eligible non-overlay land encounter tile inherits its cell's rule.
+- `game.js` uses `hoshinoHabitatRule` for both encounter eligibility and `hoshinoTallGrassTile`; preserve this shared source of truth when adding a deterministic mask. Cave interiors must continue to have no tall grass; water encounters remain aquatic.
+- Forest tiles are not inherently impassable in the regional terrain rules. The renderer currently adds sparse trees only on tiles rejected by navigation; dense forest borders must be represented by real tile-level collision plus visible tree art, not decoration alone.
+- Regional elevation movement accepts only equal heights or an authored staircase one-level change; it does not yet implement a tile-scale one-way ledge. Do not change a whole route's direction flag. Use directed, validated downhill edges while preserving bidirectional required progression.
+- `hoshino-world-surface.js` owns the baked continuous connector overlays. These, chart boundaries, cave mouths, existing actor/prop placements, progression zones and settlement/interior links must be protected from any new obstacles or grass.
+- The coarse authored planner blueprint stays unchanged; detail overrides must be deterministic, tile-resolution, and share the renderer, encounter and collision sources. Do not randomly reroll geography on reload.
+
+## Required visual and gameplay acceptance
+
+1. Irregular contiguous grass clusters with varied outlines, narrow strips and clear gaps; no full 25×25 carpet or isolated random noise. Mandatory grass only on selected authorized wilderness passages; safe roads must still work.
+2. Use dense, nonwalkable forest masses, cliff faces, rock walls or water to shape corridors, forks and dead ends. Preserve biome identity. Natural borders must be visibly blocked and collision must match art.
+3. One-way ledges visually distinguish top/bottom; require legal downhill hop and landing, reject uphill approach; preserve a legal return route and never skip a badge gate. Retain authored stairs and heights.
+4. No grass on paths, bridges, water, caves, protected interaction cells, or blocked terrain. Keep the existing encounter roster and rates on eligible tiles; assess encounter frequency through playtesting rather than changing tables.
+5. Preserve original geography, route IDs, entrances, badge and story restrictions, three level-70 legendary encounters, authored water limits and Water Critter + saddle swimming prerequisites. Walking bridges remain walking bridges.
+6. Keep outdoors seamless; doors only for actual interiors/caves. Retain saved coordinates or explicitly migrate invalid legacy positions safely.
+7. Preview the opening Routes 1–5 in portrait before scaling design across Hoshino. For every route, capture in-game screenshots, check all authorized entrances/exits, verify blockers and ledges, and record QA results.
+
+## Route-specific baseline and checklist
+
+Counts are unique rasterized planner centerline cells (Bresenham); not game tiles or proposed coverage. For tunnels, counts describe the illustrative surface polyline only, not walkable tunnel terrain. Requirements shown are route fields only; all existing gates, zones, portal-specific requirements and swimming checks still apply. All entries are pending implementation.
+
+| Route | Batch | Type | Biome cells | Encounter cells | Elevation cells | Route requirement | Reference IDs | Required design correction |
+|---|---|---|---|---|---|---|---|---|
+| Route 1 | A | path | grass 3 | — | — | Starter received and rival battle completed | E01/E02/E04 | Preserve starter/rival gate; short forest-framed path with staggered openings and clear ground. |
+| Route 2 | A | wilderness | grass 40 | land 38 | — | — | E01/E02/E04 | Connected irregular grass pockets, wooded barriers, required grass crossing, reversible main route and downhill return option. |
+| Route 3 | A | path | grass 39, forest 1 | — | — | — | E01/E02/E04 | Meandering path, forest pockets and route-side clearings; reserve return shortcut only where legal. |
+| Route 4 | A | tunnel | grass 12 | — | — | Vegetation cutter learned | E11 | Retain both gated cave mouths; frame rock and vegetation; cave interior rocks and no grass. |
+| Route 5 | A | wilderness | forest 7 | land 4 | — | — | E01/E02/E04 | Enclosed woodland with grass openings and hidden-clearing approach; retain Badge 1 access to secret. |
+| Route 6 | B | path | grass 34, forest 11 | — | — | Badge 1 | E03/E04/E06 | Forest-framed southern road, bends and side pockets; preserve Badge 1 exit. |
+| Route 7 | B | wilderness | forest 41 | land 39 | high 22, stairs 2 | — | E03/E04/E06 | Terraced forest, stairs, grass patches and optional downhill returns. |
+| Route 8 | B | water | water 3 | water 3 | high 3 | Water Critter + saddle | E03/E06/E12 | Rocky shores and forest banks; preserve swimming capability and water limits. |
+| Route 9 | B | wilderness | forest 20 | land 20 | high 20 | — | E03/E04/E06 | Elevated woodland with encounter clearings and narrow winding passages. |
+| Route 10 | B | path | forest 10 | — | high 10 | — | E03/E04/E06 | Reedbank approach with trees, terrace edges and open settlement access. |
+| Route 11 | B | path | grass 13, forest 1 | — | — | — | E03/E04/E06 | Forest-to-meadow road with staggered borders and exploration pockets. |
+| Route 12 | B | bridge | grass 2, water 1 | water 1 | — | — | E03/E08 | Natural riverbank transition and walking bridge; no dry bypass through water. |
+| Route 13 | B | path | grass 21, forest 8 | — | — | — | E03/E04/E06 | Forest corridors and open meadow; return ledges where elevation permits. |
+| Route 14 | B | bridge | grass 2, water 1 | water 1 | — | — | E03/E08 | Coastal bridge approach with grass, sand and rocky shoreline. |
+| Route 15 | B | path | beach 12, grass 1 | — | — | — | E03/E04/E06 | Mizuhama approach with dunes, coastal shrubs and variable road edges. |
+| Route 16 | B | bridge | beach 2, water 1 | water 1 | — | — | E03/E08 | Coastal bridge integrated with the city; preserve crossing. |
+| Route 17 | B | bridge | beach 3, water 1 | water 1 | — | — | E03/E08 | Walking pier to Water Gym; no saddle requirement. |
+| Route 18 | B | path | forest 13, beach 5, grass 1 | — | — | — | E03/E04/E06 | Coastal-to-forest transition; progressively dense vegetation. |
+| Route 19 | B | path | grass 11, beach 8 | — | — | — | E03/E04/E06 | Shoreline bends, rock formations and sheltered grass-side spaces. |
+| Route 20 | C | water | water 46 | water 46 | — | Water Critter + saddle | E03/E06/E12 | Preserve Badge 2 crossing and saddle; visually define water boundaries. |
+| Route 21 | C | path | grass 28 | — | — | — | E07/E08 | Shore landing with grassy clearings; safe entrance. |
+| Route 22 | C | wilderness | forest 17, grass 11 | land 26 | high 3, stairs 2 | — | E07/E08 | Required grass passages, dense trees, raised ground and directional ledges. |
+| Route 23 | C | path | swamp 18, grass 15 | — | — | — | E07/E08 | Grass-to-wetland transitions; dry paths framed by reeds, ponds and trees. |
+| Route 24 | C | path | swamp 23 | — | — | — | E07/E08 | Swamp approach to Kirisawa; winding dry banks and water barriers. |
+| Route 25 | D | wilderness | forest 8 | land 6 | — | Badge 3 | E05/E06/E10 | Forest encounter pockets; preserve Badge 3 gate beyond hidden clearing. |
+| Route 26 | D | path | forest 28, rock 14 | — | high 13, stairs 1 | — | E05/E06/E10 | Woodland-to-rock transition, stairs, switchbacks and cliff-lined passages. |
+| Route 27 | D | path | rock 22 | — | high 22 | — | E05/E06/E10 | Elevated rocky approach to Ishimine; boulders and legal return ledges. |
+| Route 28 | D | path | rock 41 | — | high 40, stairs 1 | Badge 4 | E05/E06/E10 | Mountain path with layered cliffs and viewpoints; preserve Badge 4. |
+| Route 29 | D | path | rock 5 | — | high 5 | — | E05/E06/E10 | Rock-framed cave entrance clearing; maintain portal coordinates. |
+| Route 30 | D | tunnel | rock 34 | — | high 34 | — | E11 | Underground rock corridors and chambers; no surface tunnel road. |
+| Route 31 | D | path | rock 5 | — | high 5 | — | E05/E06/E10 | Narrow mountain approach with cliff and rock borders. |
+| Route 32 | D | tunnel | mountain 51, rock 1 | — | high 47, cliff 4, stairs 1 | — | E11 | Cave chambers, elevation and dead ends; preserve underground exits. |
+| Route 33 | E | path | mountain 26 | — | high 26 | — | E05/E06/E10 | Mountain switchbacks, cliffs and optional drops. |
+| Route 34 | E | path | volcanic 22, mountain 10 | — | high 30, stairs 2 | — | E05/E06/E10 | Volcanic terrain transition, original ash soil and rock clusters; preserve stairs. |
+| Route 35 | E | path | mountain 30 | — | high 30 | Badge 5 | E05/E06/E10 | High mountain route; preserve Badge 5 access. |
+| Route 36 | E | tunnel | mountain 44, rock 4 | — | high 33, cliff 15 | — | E11 | Underground branching chambers; preserve underground transition. |
+| Route 37 | E | path | rock 43 | — | high 39, stairs 2 | — | E05/E06/E10 | Rocky descent with existing stairs, directional drops and shoreline landing. |
+| Route 38 | E | water | water 63 | water 63 | — | Water Critter + saddle | E03/E06/E12 | Rocky shores and clear swimming limits. |
+| Route 39 | E | path | forest 34 | — | — | — | E05/E06/E10 | Wooded Aonagi approach with bends and side clearings. |
+| Route 40 | F | wilderness | forest 50, grass 5 | land 46 | high 33, stairs 6 | — | E07/E08/E10 | Multi-level forest, grass pockets, stairs, ledges and alternate paths. |
+| Route 41 | F | tunnel | rock 22, mountain 11 | — | high 27, cliff 6 | — | E11 | Cave corridors with recognizable entrance/exit and no surface shortcut. |
+| Route 42 | F | wilderness | mountain 15, snow 13 | land 25 | high 27, stairs 1 | — | E07/E08/E10 | Mountain-to-snow transition; original snowy encounter vegetation where authorized. |
+| Route 43 | F | path | snow 37 | — | high 37 | — | E07/E08/E10 | Snowy Yukimine approach with boulders, snowbanks and evergreen edges. |
+| Route 44 | F | path | snow 50 | — | high 50 | — | E07/E08/E10 | Elevated snowy terraces and return drops. |
+| Route 45 | F | path | grass 19, rice 16, snow 13, rock 11, mountain 6 | — | high 52, stairs 13 | Badge 6 | E07/E08/E10 | Snow-to-rice descent with cliffs, stairs and biome changes; preserve Badge 6. |
+| Route 46 | G | path | rice 47, grass 28 | — | high 65, stairs 8 | — | E07/E08/E09 | Terraced rice fields, dry banks, irrigation and winding pedestrian paths. |
+| Route 47 | G | water | water 12 | water 12 | — | Badge 6 | E03/E06/E12 | Swimming crossing with distinct landings; keep Badge 6 and saddle. |
+| Route 48 | G | water | water 21 | water 21 | — | Badge 6 | E03/E06/E12 | Optional basin swim shortcut; no bypass of gates. |
+| Route 49 | G | path | grass 25, rice 24 | — | high 42, stairs 2 | — | E07/E08/E09 | Terraced grass/rice route, stairs and authorized grass pockets. |
+| Route 50 | G | path | rice 22, grass 14 | — | high 36 | — | E07/E08/E09 | Elevated farmland around Kazehara with natural paths. |
+| Route 51 | G | water | water 57 | water 57 | — | Badge 6 | E03/E06/E12 | Return swimming route; preserve Badge 6 and saddle. |
+| Route 52 | G | wilderness | grass 4 | land 2 | — | — | E07/E08/E09 | Small irregular grass patches and cliff-framed cave mouth. |
+| Route 53 | G | tunnel | grass 8 | — | high 8 | — | E11 | Underground passages and chambers; no grass or surface road. |
+| Route 54 | H | wilderness | rock 8, desert 4 | land 11 | — | Badge 7 | E05/E09/E10 | Rock-to-desert encounter vegetation, boulders and narrow passages; preserve Badge 7. |
+| Route 55 | H | path | desert 44 | — | — | — | E05/E09/E10 | Desert corridors, dunes and sandstone features; no new encounter authorization. |
+| Ascension Pass | H | path | grass 33, desert 31 | — | high 48, stairs 3 | Badge 8 | E05/E09/E10 | Ascension Pass: final multi-level journey with cliffs, stairs and legal return ledges; preserve Badge 8. |
+| Route 57 | I | wilderness | grass 11 | land 10 | — | — | E03/E06/E10/E12 | Optional coastal homestead branch; grass, trees, shoreline and peaceful home clearing. |
+| Route 58 | I | water | water 61 | water 61 | — | Water Critter + saddle | E03/E06/E12 | Western shoreline swimming excursion; boundaries and original rocky shores. |
+| Route 59 | I | wilderness | rock 4 | land 4 | — | — | E03/E06/E10/E12 | Rocky landing with authorized encounter vegetation and mountain entrance. |
+| Route 60 | I | wilderness | forest 26, swamp 15, grass 13, water 2 | land 51, water 2 | high 27, stairs 1 | — | E03/E06/E10/E12 | Wetland sanctuary approach, dry grass pockets and preserved descending stairs; retain channel bridge. |
+| Route 61 | I | path | mountain 43 | — | high 34, stairs 9 | — | E03/E06/E10/E12 | Summit ascent with authored stairs and elevation levels; preserve sanctuary. |
+| Route 62 | I | wilderness | desert 14 | land 14 | — | — | E03/E06/E10/E12 | Ancient desert spur with dry encounter vegetation and rock formations. |
+| Route 63 | I | water | water 28 | water 28 | — | Water Critter + saddle | E03/E06/E12 | Island swimming approach; keep Badge 8 and saddle access. |
+| Route 64 | I | wilderness | beach 6 | — | stairs 1 | — | E03/E06/E10/E12 | Island beach landing, authorized encounter vegetation, preserve cave stairs. |
+| Route 65 | I | tunnel | grass 43 | — | high 42, stairs 1 | Badge 8 | E11 | Island cave chambers and sanctuary exit; no surface road or grass. |
+| Route 60 channel bridge | I | bridge | grass 2, water 2 | land 2, water 2 | high 4 | Badge 6 | E03/E08 | Preserve Badge 6 walking bridge and water below; connect both banks. |
+
+## Implementation order
+
+- [x] 11.22.1: linked reference catalog, runtime baseline and complete route checklist.
+- [ ] 11.22.2: deterministic irregular grass masks, shared encounters and visual cues; protected tile rules.
+- [ ] 11.22.3: original forest/cliff border detail and collision; safe route connections.
+- [ ] 11.22.4: directional ledges, landing validation and hop animation; protect progression and return paths.
+- [ ] 11.22.5: Routes 1–5 benchmark, portrait screenshots and review.
+- [ ] 11.22.6: Routes 6–19.
+- [ ] 11.22.7: Routes 20–24.
+- [ ] 11.22.8: Routes 25–32.
+- [ ] 11.22.9: Routes 33–39.
+- [ ] 11.22.10: Routes 40–45.
+- [ ] 11.22.11: Routes 46–53.
+- [ ] 11.22.12: Routes 54–56 (Ascension Pass).
+- [ ] 11.22.13: Routes 57–65 and Route 60 channel bridge.
+- [ ] 11.22.14: route seam, ledge, collision, connectivity and save checks.
+- [ ] 11.22.15: encounter, progression and mobile performance tests.
+- [ ] 11.22.16: full 66-entry visual acceptance review.
+
+Phase 11.20 remains paused for creator asset decisions. Phase 11.21 evolution and battle controls are not modified here.
