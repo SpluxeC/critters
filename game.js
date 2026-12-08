@@ -5745,6 +5745,7 @@ function hoshinoTrainerDialogue(n){
 function tickHoshinoPopulation(now){
  if(!hoshinoActive()||modal||battle||narratorBlocking()||worldTransitionBusy)return;
  const r=hoshinoRuntime,p=r.nav.position(),cap=hoshinoCapabilities();
+ if(r.ledgeLanding){if(now>=r.ledgeLanding.end){r.ledgeLanding=null;finishHoshinoWalkingStep(r,cap);}return;}
  r.population.tick(now,cap,r.approach?.actor.id);
  if(r.approach){
   const a=r.approach.actor;
@@ -5771,7 +5772,7 @@ function hoshinoHabitatRule(tile,detail,x,y){
  // The same regional mask controls the visible blades and encounter rolls.
  // Local cave encounter floors are intentionally not part of the outdoor mask.
  if(rule==='land'){
-  if(regional&&(tile.landGrass===false||tile.naturalBorder||tile.connectorIds?.length||tile.restriction||tile.cutter||['stairs','cliff'].includes(tile.elevationKind)))return null;
+  if(regional&&(tile.landGrass===false||tile.naturalBorder||tile.ledgeDirection||tile.connectorIds?.length||tile.restriction||tile.cutter||['stairs','cliff'].includes(tile.elevationKind)))return null;
   if(!regional&&detail?.kind!=='cave'&&detail?.kind!=='interior'){
    const k=x+','+y;
    if(detail?.restrictions?.[k]||['stairs','cliff'].includes(detail?.elevation?.[k]?.kind)||['forest','rock'].includes(kind))return null;
@@ -5866,7 +5867,7 @@ function hoshinoEncounterLocation(){
 function hoshinoMotionSample(m,now){
  const t=Math.max(0,Math.min(1,(now-m.start)/m.duration));
  return {map:m.map,x:m.fromX+(m.toX-m.fromX)*t,y:m.fromY+(m.toY-m.fromY)*t,
-  distance:m.distance+Math.hypot(m.toX-m.fromX,m.toY-m.fromY)*t,moving:t<1&&(m.fromX!==m.toX||m.fromY!==m.toY)};
+  distance:m.distance+Math.hypot(m.toX-m.fromX,m.toY-m.fromY)*t,moving:t<1&&(m.fromX!==m.toX||m.fromY!==m.toY),...(m.hop?{lift:Math.sin(Math.PI*t)*18,hop:t<1}:{})};
 }
 function hoshinoMotionReset(p,now){
  return {map:p.map,fromX:p.x,fromY:p.y,toX:p.x,toY:p.y,start:now,duration:1,distance:0};
@@ -5883,7 +5884,7 @@ function hoshinoVisualPosition(r,p,now=performance.now()){
  return hoshinoMotionSample(r.motion,now);
 }
 function hoshinoMove(d){
- if(hoshinoRuntime.approach)return;
+ if(hoshinoRuntime.approach||hoshinoRuntime.ledgeLanding)return;
  const v=dirs[d];if(!v)return;s.face=d;
  const r=hoshinoRuntime,nav=r.nav,cap=hoshinoCapabilities(),p=nav.position(),next=nav.tile(p.x+v[0],p.y+v[1]);
  const gym=currentHoshinoGym(),sealY=nav.detail()?.hoshinoGym?.sealY;
@@ -5893,11 +5894,18 @@ function hoshinoMove(d){
   else if(!waterMount())notifyWorld('You need a Water-type Critter in your active party to cross water.');
   return;
  }
- if(!nav.step(v[0],v[1],cap))return;
+ if(!nav.step(v[0],v[1],cap,q=>r.population.props(q.map).some(o=>o.x===q.x&&o.y===q.y)))return;
  s.hoshinoPosition=nav.position();watchLastStep=performance.now();
- r.motion=hoshinoMotionStart(r.motion,hoshinoMotionPoint(r,p),hoshinoMotionPoint(r,s.hoshinoPosition),watchLastStep,movementStepInterval());
+ const hop=p.map===s.hoshinoPosition.map&&Math.abs(p.x-s.hoshinoPosition.x)+Math.abs(p.y-s.hoshinoPosition.y)===2;
+ r.motion=hoshinoMotionStart(r.motion,hoshinoMotionPoint(r,p),hoshinoMotionPoint(r,s.hoshinoPosition),watchLastStep,hop?Math.max(260,movementStepInterval()):movementStepInterval());
+ if(hop){r.motion.hop=true;r.ledgeLanding={end:watchLastStep+r.motion.duration};}
  if(p.map!==s.hoshinoPosition.map){r.atlas.record(s,s.hoshinoPosition,p);worldInteractionHits=[];}
- setWatchHUDMoving(true);recordWalkingStep();visitHoshinoGymBeacon();
+ setWatchHUDMoving(true);
+ if(hop){save();return;}
+ finishHoshinoWalkingStep(r,cap);
+}
+function finishHoshinoWalkingStep(r,cap){
+ recordWalkingStep();visitHoshinoGymBeacon();
  // A trainer sightline takes priority over a random encounter.
  const now=performance.now();
  if(now>=r.trainerCooldown&&s.introComplete&&firstAlive()>=0&&r.population.actors().some(a=>!s.defeated?.[a.id]&&(!a.requirement||r.terrain.meets(a.requirement,cap))&&r.population.sight(a,s.hoshinoPosition,cap))){
@@ -5911,6 +5919,7 @@ function hoshinoMove(d){
  save();
 }
 function hoshinoInteraction(){
+ if(hoshinoRuntime.ledgeLanding)return null;
  const nav=hoshinoRuntime.nav,p=nav.position(),v=dirs[s.face]||[0,0],detail=nav.detail();
  const x=p.x+v[0],y=p.y+v[1];
  const npc=hoshinoRuntime.population.actors().find(n=>n.x===x&&n.y===y||(['healer','shopkeeper'].includes(n.type)||n.name==='Researcher'&&nav.mapName()==='Research laboratory')&&n.x===x+v[0]&&n.y===y+v[1]&&nav.tile(x,y)==='counter');
@@ -5944,7 +5953,7 @@ function hoshinoCompleteEntrance(r,target,cap){
  r.atlas.record(s,s.hoshinoPosition,from);worldInteractionHits=[];save();
 }
 function hoshinoInteract(){
- if(hoshinoRuntime.approach)return;
+ if(hoshinoRuntime.approach||hoshinoRuntime.ledgeLanding)return;
  const nav=hoshinoRuntime.nav,cap=hoshinoCapabilities(),target=hoshinoInteraction();
  if(!target)return;
  if(target.kind==='npc'){
@@ -6062,6 +6071,13 @@ function drawHoshinoNaturalCliff(x,y,neighbors,biome,seed){
   if(i===2){p(x,y+18,32,14,shadow);p(x,y+17,32,3,light);p(x,y+21,32,7,mid);for(let k=0;k<32;k+=8)p(x+k+((seed+k)%3),y+23,2,9,shadow);}
   if(i===3){p(x,y,8,32,shadow);p(x+6,y,2,32,light);p(x+2,y,3,32,mid);}
  }
+}
+// Low one-way drop: highlight the upper rim and shade the downhill face.
+function drawHoshinoLedge(x,y,direction,seed){
+ const p=hoshinoPixelBox,vertical=direction==='N'||direction==='S',reverse=direction==='N'||direction==='W';
+ const mark=(u,v,w,h,color)=>vertical?p(x+u,y+(reverse?32-v-h:v),w,h,color):p(x+(reverse?32-v-h:v),y+u,h,w,color);
+ mark(0,8,32,4,'#829259');mark(0,12,32,3,'#c8b889');mark(0,15,32,10,'#8a704e');mark(0,25,32,3,'#5f5940');
+ for(let k=0;k<32;k+=8){mark(k,16,6,3,'#aa8f65');mark(k+((seed+k)%3),20,2,5,'#6e5c45');}
 }
 function drawHoshinoRock(x,y,seed){
  const p=hoshinoPixelBox,a=seed%2;
@@ -6470,6 +6486,7 @@ function drawHoshino(){
   const sample=view.sample(x,y),t=sample?.tile;if(!t||typeof t==='object'&&t.overlay)continue;
   const q=sample.position,local=nav.mapDetail(q.map),k=q.x+','+q.y;
   const kind=typeof t==='string'?t:t.terrain,h=decoration(x,y);
+  if(t.ledgeDirection){drawHoshinoLedge(x*S-ox,y*S-oy,t.ledgeDirection,h);continue;}
   if(t.naturalBorder==='forest'){
    depth.push({y:y+1,draw:()=>drawHoshinoTree(x*S-ox-8,y*S-oy,h)});continue;
   }
@@ -6535,7 +6552,7 @@ function drawHoshino(){
  const drawActor=n=>{const x=n.x*S-ox,y=n.y*S-oy;if(n.legendarySpeciesId||n.editorArt||uploadedNpcName(n,n.sourceMap))drawNpc(n,x+16,y+32,n.sourceMap);else drawHoshinoGenericNpc(n,x+16,y+32);if(hoshinoRuntime.approach?.actor===n.source){ctx.font='bold 18px sans-serif';ctx.textAlign='center';ctx.fillStyle='#ffe177';ctx.fillText('!',x+16,y-14);}};
  for(const n of actors)depth.push({y:n.y+1,draw:()=>drawActor(n)});
  const gait=v.moving?[0,1,2,3][Math.floor(v.distance/(s.movementMode==='walk'?2:2.5)*4)%4]:0;
- depth.push({y:v.y+1,draw:()=>drawPlayerTravel(v.x*S+16-ox,v.y*S+32-oy,gait)});
+ depth.push({y:v.y+1,draw:()=>{const x=v.x*S+16-ox,y=v.y*S+32-oy,lift=ambientStill?0:v.lift||0;if(lift>0){ctx.save();ctx.fillStyle='rgba(31,40,29,.28)';ctx.beginPath();ctx.ellipse(x,y-2,9,3,0,0,Math.PI*2);ctx.fill();ctx.restore();}drawPlayerTravel(x,y-lift,v.hop?0:gait);}});
  depth.sort((a,b)=>a.y-b.y);for(const item of depth)item.draw();
  drawHoshinoLight(inside,vw,vh);
  const prompt=hoshinoInteraction();
@@ -9129,7 +9146,7 @@ function worldInteractionAt(x,y){
  return null;
 }
 function worldInteractionAllowed(){
- return !mapEditor?.active&&!!s&&screen==='game'&&!modal&&!battle&&!doorTransition&&!worldTransitionBusy&&!trainerApproachLocked()&&!snowSlideDirection&&!narratorBlocking();
+ return !mapEditor?.active&&!!s&&screen==='game'&&!modal&&!battle&&!doorTransition&&!worldTransitionBusy&&!trainerApproachLocked()&&!snowSlideDirection&&!narratorBlocking()&&!(typeof hoshinoRuntime!=='undefined'&&hoshinoRuntime?.ledgeLanding);
 }
 function canInteractAhead(){
  if(narratorBlocking()&&!modal)return true;
@@ -10954,7 +10971,7 @@ function indexSettings(){
 let moveBookType='Water';
 let critterBookType='All',critterBookArea='all',critterBookPage=0,critterBookSelected=null,critterBookSearch='';
 
-function index(){if(trainerApproachLocked())return;
+function index(){if(trainerApproachLocked()||typeof hoshinoRuntime!=='undefined'&&hoshinoRuntime?.ledgeLanding)return;
  if(screen!=='game'||modal||battle||narratorBlocking())return;
  routeEvolutionNotices();
  indexTab='clock';indexMainSection='clock';mapTravelSelection=null;atlasZoom=hoshinoActive()?0:1;settingsSavedMessage=false;playerIndexSection='bag';fieldBagItem=null;fieldBagTarget=null;fieldBagResult='';indexSelection=0;renderIndex();
