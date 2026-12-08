@@ -1831,14 +1831,13 @@ html:has(#crittersMapEditor),body:has(#crittersMapEditor){touch-action:auto!impo
 #shade .hoshinoAtlasScroll .regionMapPin.fogged{opacity:.65}
 #shade .hoshinoAtlasScroll .regionMapPin.picked .regionMapPinName{display:block;position:absolute;top:18px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#263b39;color:white;padding:3px 6px;border-radius:4px;z-index:4}
 
-/* Phase 11.21 — keep attack choices above the dedicated battle command dock.
-   Shared explicit row sizes reserve the same space for the menu and move overlay. */
+/* Phase 11.21 — retain the original around-Critter attack arrangement.
+   Only the fourth move is repositioned; the command dock has a shared height. */
 #shade:has(.combatTop) #modalBody{
  --battle-command-row:clamp(42px,7dvh,58px);
  --battle-command-gap:6px;
- --battle-move-row:clamp(44px,6.5dvh,56px);
- --battle-move-gap:6px;
  --battle-command-height:calc(2 * var(--battle-command-row) + var(--battle-command-gap));
+ --battle-move-clearance:calc(var(--battle-narrator-height) + var(--battle-safe-bottom) + var(--battle-command-height) + 10px);
 }
 #shade:has(.combatTop) .classicMainMenu{
  grid-template-rows:repeat(2,var(--battle-command-row))!important;
@@ -1847,28 +1846,22 @@ html:has(#crittersMapEditor),body:has(#crittersMapEditor){touch-action:auto!impo
 #shade:has(.combatTop) .classicMainMenu .btn{
  height:var(--battle-command-row)!important;min-height:0!important;max-height:none!important;
 }
-#shade:has(.combatTop) .combatArena .battleMovesAround{
- position:absolute;inset:auto max(12px,env(safe-area-inset-right)) calc(var(--battle-narrator-height) + var(--battle-safe-bottom) + var(--battle-command-height) + 10px) max(12px,env(safe-area-inset-left));
- display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(var(--battle-move-row),auto);
- gap:var(--battle-move-gap);align-items:stretch;justify-items:center;
- max-height:min(38dvh,calc(100dvh - var(--battle-narrator-height) - var(--battle-safe-bottom) - var(--battle-command-height) - 60px));
- overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y;pointer-events:auto;
- padding:3px 4px 6px;
-}
-#shade:has(.combatTop) .combatArena .battleMovesAround .battleMove:nth-child(n){
- position:relative!important;inset:auto!important;display:flex!important;
- width:min(100%,250px)!important;min-width:0!important;max-width:none!important;
- height:auto!important;min-height:var(--battle-move-row)!important;max-height:none!important;
- margin:0!important;white-space:normal!important;overflow:visible;
-}
-#shade:has(.combatTop) .combatArena .battleMovesAround .battleMove .moveMeta{
- white-space:normal;overflow-wrap:anywhere;
+#shade:has(.combatTop) .combatArena .battleMovesAround .battleMove:nth-child(4){
+ top:auto!important;bottom:max(23%,var(--battle-move-clearance))!important;
 }
 @media(max-width:720px){
  #shade:has(.combatTop) #modalBody{--battle-command-row:clamp(39px,6dvh,48px);--battle-command-gap:4px}
 }
+@media(max-width:520px) and (orientation:portrait){
+ /* Move four sits just above move two on the right of the player's Critter,
+    rather than below it behind Attack / Use / Critters / Escape. */
+ #shade:has(.combatTop) .combatArena .battleMovesAround .battleMove:nth-child(4){
+  left:auto!important;right:9%!important;top:auto!important;
+  bottom:max(calc(31% + 10px),var(--battle-move-clearance))!important;
+ }
+}
 @media(max-height:430px) and (orientation:landscape){
- #shade:has(.combatTop) #modalBody{--battle-command-row:clamp(27px,8dvh,37px);--battle-command-gap:3px;--battle-move-row:36px;--battle-move-gap:4px}
+ #shade:has(.combatTop) #modalBody{--battle-command-row:clamp(27px,8dvh,37px);--battle-command-gap:3px}
 }
 </style><script>
 // Suppress double-tap zoom on the game UI while preserving single-tap actions.
