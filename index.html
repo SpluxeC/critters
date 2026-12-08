@@ -1830,6 +1830,46 @@ html:has(#crittersMapEditor),body:has(#crittersMapEditor){touch-action:auto!impo
 #shade .hoshinoAtlasScroll .regionMapPinSymbol{width:13px;height:13px;font-size:9px;line-height:1}
 #shade .hoshinoAtlasScroll .regionMapPin.fogged{opacity:.65}
 #shade .hoshinoAtlasScroll .regionMapPin.picked .regionMapPinName{display:block;position:absolute;top:18px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#263b39;color:white;padding:3px 6px;border-radius:4px;z-index:4}
+
+/* Phase 11.21 — keep attack choices above the dedicated battle command dock.
+   Shared explicit row sizes reserve the same space for the menu and move overlay. */
+#shade:has(.combatTop) #modalBody{
+ --battle-command-row:clamp(42px,7dvh,58px);
+ --battle-command-gap:6px;
+ --battle-move-row:clamp(44px,6.5dvh,56px);
+ --battle-move-gap:6px;
+ --battle-command-height:calc(2 * var(--battle-command-row) + var(--battle-command-gap));
+}
+#shade:has(.combatTop) .classicMainMenu{
+ grid-template-rows:repeat(2,var(--battle-command-row))!important;
+ gap:var(--battle-command-gap)!important;
+}
+#shade:has(.combatTop) .classicMainMenu .btn{
+ height:var(--battle-command-row)!important;min-height:0!important;max-height:none!important;
+}
+#shade:has(.combatTop) .combatArena .battleMovesAround{
+ position:absolute;inset:auto max(12px,env(safe-area-inset-right)) calc(var(--battle-narrator-height) + var(--battle-safe-bottom) + var(--battle-command-height) + 10px) max(12px,env(safe-area-inset-left));
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(var(--battle-move-row),auto);
+ gap:var(--battle-move-gap);align-items:stretch;justify-items:center;
+ max-height:min(38dvh,calc(100dvh - var(--battle-narrator-height) - var(--battle-safe-bottom) - var(--battle-command-height) - 60px));
+ overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y;pointer-events:auto;
+ padding:3px 4px 6px;
+}
+#shade:has(.combatTop) .combatArena .battleMovesAround .battleMove:nth-child(n){
+ position:relative!important;inset:auto!important;display:flex!important;
+ width:min(100%,250px)!important;min-width:0!important;max-width:none!important;
+ height:auto!important;min-height:var(--battle-move-row)!important;max-height:none!important;
+ margin:0!important;white-space:normal!important;overflow:visible;
+}
+#shade:has(.combatTop) .combatArena .battleMovesAround .battleMove .moveMeta{
+ white-space:normal;overflow-wrap:anywhere;
+}
+@media(max-width:720px){
+ #shade:has(.combatTop) #modalBody{--battle-command-row:clamp(39px,6dvh,48px);--battle-command-gap:4px}
+}
+@media(max-height:430px) and (orientation:landscape){
+ #shade:has(.combatTop) #modalBody{--battle-command-row:clamp(27px,8dvh,37px);--battle-command-gap:3px;--battle-move-row:36px;--battle-move-gap:4px}
+}
 </style><script>
 // Suppress double-tap zoom on the game UI while preserving single-tap actions.
 document.addEventListener('dblclick',function(event){
@@ -1854,4 +1894,4 @@ document.addEventListener('dblclick',function(event){
 </section>
 <div id="shade" class="shade"><div id="indexScene" class="indexScene combatArena" aria-hidden="true"><div class="battleScenery" aria-hidden="true"><span class="sceneryCloud cloudA"></span><span class="sceneryCloud cloudB"></span><span class="sceneryTree treeA"></span><span class="sceneryTree treeB"></span><span class="sceneryTree treeC"></span><span class="sceneDetail detailA"></span><span class="sceneDetail detailB"></span><span class="sceneStructure"></span></div></div><div class="panel modal"><div class="modalHead"><h2 id="modalTitle"></h2><button class="btn" id="close">Close</button></div><div id="modalBody"></div></div></div>
 <div id="worldFade" aria-hidden="true"></div></main><script src="data/map-editor-assets.js?v=2.39-all-water-features" defer></script><script src="world-map-data.js?v=2.63-gate-rules" defer></script><script src="data/published-world.js?v=2.62-settlement-wilderness" defer></script><script src="map-editor.js?v=2.64-gates" defer></script><script src="hoshino-terrain.js?v=11.15" defer></script><script src="hoshino-settlements.js?v=11.3" defer></script><script src="hoshino-world-layout.js?v=11.19" defer></script><script src="hoshino-world-surface.js?v=11.19" defer></script><script src="hoshino-navigation.js?v=11.19" defer></script><script src="hoshino-population.js?v=11.19" defer></script><script src="hoshino-atlas.js?v=11.14-overview" defer></script><link rel="stylesheet" href="evolution-cinematic.css?v=1.0"><script src="evolution-cinematic.js?v=1.0" defer></script>
-<script src="game.js?v=11.21-evolution-cinematic" defer></script></body></html>
+<script src="game.js?v=11.21.1-evolution-and-move-dock" defer></script></body></html>
