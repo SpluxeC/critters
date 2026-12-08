@@ -1,5 +1,5 @@
 # Hoshino 11.23 — Settlement redesign
-Status: 11.23.5 actor/entrance verification and Takamine correction implemented; continuous overworld and visual acceptance pending.
+Status: 11.23.6 continuous overworld audit implemented and isolated tests passed; browser/mobile visual acceptance pending.
 
 ## Reference library
 Original GBA Pokémon Emerald maps by Jaromaru / BetterVGMaps: https://vgmaps.de/maps/gba/pokemon-emerald-version
@@ -51,7 +51,7 @@ Littleroot and Oldale demonstrate compact residential clearings; Petalburg and V
 - [x] 11.23.3: tile-aligned composition, existing geography preserved.
 - [x] 11.23.4: integrate settlement-specific architecture, scenic motifs and established scenery sprites; screenshot approval deferred to 11.23.7.
 - [x] 11.23.5: actor/entrance verification and Takamine approach correction.
-- [ ] 11.23.6: full continuous overworld checks.
+- [x] 11.23.6: full continuous overworld checks (isolated production-module audit).
 - [ ] 11.23.7: visual acceptance, mobile QA and regression workflows.
 
 | Settlement | Approved | Design |
@@ -87,3 +87,11 @@ Isolated production-module comparison: 109 building round trips, 30 seam crossin
 - The approved B / Training Courts layout is retained. Both Ascension Pass seams are traversable in both directions at Badge 8 and reject Badge 7. All nine local building entrances and five exterior actors are reachable from either arrival.
 - Isolated production-module tests with authored blueprint and baked connectors: all 14 settlements, 30 arrival seams, 109 building round trips, 66 exterior actors, 53 patrol waypoints, 386 absolute arrival-to-door/actor checks, and 78,128 low/full progression tile checks including 1,582 save recoveries. All five approved-layout test cases passed using a lightweight in-memory test harness against the committed JS modules.
 - The actor checks cover initial spawn, waypoint validity, entrance occupancy and adjacent interaction reachability, not every live patrol timing permutation, runtime story overlay, full browser playthrough, screenshots or physical mobile tests. Full continuous overworld and browser/mobile regression checks remain in 11.23.6–7.
+
+## 11.23.6 — continuous overworld verification
+- Added four regression cases in tests/hoshino-approved-continuous.test.mjs, using both production settlement composition passes and the baked connectors rather than the unmodified planner.
+- All 30 connector paths, 3,118 unique regional connector tiles, and 6,256 bidirectional navigation steps passed with the actual population collision provider and with neither Water Critter nor saddle. Connector surfaces suppress random encounter habitats and tall grass; no outdoor teleport transitions, overlapping connectors, or unintended swimming.
+- Verified 39,064 settlement tile projection round trips, all chart perimeter edges (only the 30 registered seams allow crossings), 600 progression/direction combinations, and save/restore at each seam. The actual game motion interpolation and atlas projection maintain one-tile continuous world-space movement across all seams in both directions.
+- Verified all 66 authored routes: 1,611 shared regional route-cell seams, 1,604 bidirectional regional crossings and seven seams covered by settlement charts. All 13 indexed cave portals round-trip using their intentional interior transitions.
+- All four new test bodies passed in an isolated JavaScript harness against fetched committed source, including extracted production motion/habitat functions. No additional runtime corrections were necessary, and no source planner, approved layout, terrain, asset, progression or connector changes were made in this phase.
+- Full browser/Node CI, real rendered transitions, dynamic actor timing, physical mobile performance and visual acceptance are not yet verified; these remain in 11.23.7.
