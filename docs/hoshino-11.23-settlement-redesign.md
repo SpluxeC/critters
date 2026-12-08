@@ -1,5 +1,5 @@
 # Hoshino 11.23 — Settlement redesign
-Status: 11.23.2 opening settlement composition, facade and save recovery implementation; corrected portrait evidence pending.
+Status: creator-approved restart 11.23.3 runtime composition implemented; full visual acceptance and Takamine access diagnosis pending.
 
 ## Reference library
 Original GBA Pokémon Emerald maps by Jaromaru / BetterVGMaps: https://vgmaps.de/maps/gba/pokemon-emerald-version
@@ -43,3 +43,34 @@ Littleroot and Oldale demonstrate compact residential clearings; Petalburg and V
 - Reedbank: move Woodworker and Orchard cottages onto previously clear terrain; their old forest-restricted lots stay forested. Add woodland boardwalks and smaller garden spaces; preserve shop and both route connectors.
 - 17 existing facades receive original palettes/profiles (13 style families); retain exact native door threshold, animation and interior IDs. Eight cottage doors translate with their lots. 474 additional ground material changes; no NPCs, gates, resources, encounter or elevation edits.
 - Isolated production navigation check: 10,688 tile/progression combinations, 360 successful same-chart save recoveries (180 coordinates × 2 progression levels), 17 door round trips and all six opening seams reachable. Recovery is limited to formerly walkable newly obstructed coordinates and never uses gated/restricted cells or endpoints. Added four regression tests and native Continue screenshot/recovery fixtures on both emulated phones. No physical or corrected-image approval claimed.
+
+
+## Creator-approved restart (supersedes the original sequence above)
+- [x] 11.23.1: 42 illustrated A/B/C concepts.
+- [x] 11.23.2: creator selection of all fourteen settlements.
+- [x] 11.23.3: tile-aligned composition, existing geography preserved.
+- [ ] 11.23.4: final approved assets and concept fidelity.
+- [ ] 11.23.5: actor/entrance verification and Takamine approach correction.
+- [ ] 11.23.6: full continuous overworld checks.
+- [ ] 11.23.7: visual acceptance, mobile QA and regression workflows.
+
+| Settlement | Approved | Design |
+|---|---|---|
+| Village | C | Two Hamlets |
+| Town | A | Market Cross |
+| Yukimine City | A | Sheltered Court |
+| Kazehara Village | C | Observatory Circuit |
+| Mizuhama City | C | Canal Neighborhoods |
+| Reedbank Village | A | Woodland Lane |
+| Kirisawa Town | B | Raised Boardwalk |
+| Aonagi Town | C | Garden Byways |
+| Kagehara Town | B | Old Quarter |
+| Takamine City | B | Training Courts |
+| Ishimine City | C | Switchback City |
+| Akebana City | B | Kiln Quarter |
+| Inaho Village | A | Rice Lane |
+| Kawanami Village | C | Canal Walk |
+
+Runtime applies the approved overlay after the previous material and opening passes. 7,726 changed ground tiles, 21 additional building/door relocations; preserve source planner, regional portals, elevations, NPC coordinates, gates, restrictions, encounters, interior IDs and return links. The concept illustrations are not literal geometry: protected canal/terrain shapes and elevation remain unchanged, and candidate lots that cannot safely fit are left in place. No new asset approval assumed.
+
+Isolated production-module comparison: 109 building round trips, 30 seam crossing rules unchanged at low/full progression, 78,128 tile/progression combinations, 1,582 newly blocked previously valid positions recovered, zero newly disconnected previously reachable endpoints. Takamine's two edge arrivals could not reach its building district in the isolated baseline or approved layout; no claim of full navigation acceptance. Full browser/physical mobile and visual fidelity checks remain pending.
