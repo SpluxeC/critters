@@ -1280,6 +1280,19 @@ function applyApproved(b){
    for(let j=0;j<queue.length;j++){const z=queue[j];if(j&&m.terrain[z.y*m.w+z.x]===street){end=z;break;}for(const [dx,dy] of [[0,1],[-1,0],[1,0],[0,-1]]){const x=z.x+dx,y=z.y+dy,n=key(x,y);if(seen.has(n)||!canPaint(x,y))continue;seen.add(n);prev.set(n,z);queue.push({x,y});}}
    for(let z=end;z&&key(z.x,z.y)!==key(start.x,start.y);z=prev.get(key(z.x,z.y)))put(street,z.x,z.y);
   }
+  // 11.23.5: restore the Training Courts avenue and local pedestrian links.
+  // The rock fill predates the approved layout; only these internal rock tiles
+  // may change. Keep edge portals, restrictions, gates and all actor/prop IDs.
+  if(p.name==='Takamine City'){
+   const lanes=[[1,26,7,28],[70,26,76,28],[14,36,18,37],[58,36,63,37],[37,29,41,29],[37,41,41,41],[36,46,38,51],[28,51,43,51]];
+   const reserved=[...m.gates,...m.npcs,...m.npcs.flatMap(q=>q.patrol||[]),...m.interactive.filter(q=>q.type!=='sign')];
+   for(const [x0,y0,x1,y1] of lanes)for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
+    const k=key(x,y),i=y*m.w+x;
+    if(m.terrain[i]!=='rock')continue;
+    if(x<1||y<1||x>=m.w-1||y>=m.h-1||m.restrictions[k]||m.elevation[k]||m.encounters[k]||m.encounterConfig[k]||reserved.some(q=>q.x===x&&q.y===y)||m.places.some(q=>inside(q,x,y)))continue;
+    m.terrain[i]='stone';
+   }
+  }
   m.openingRecovery=[...recovery];m.approvedLayout={option,title};
   results.push({id:p.id,name:p.name,option,title,moves,paint:m.terrain.reduce((n,t,i)=>n+(t!==old.terrain[i]),0),recovery:recovery.size});
  }return results;
