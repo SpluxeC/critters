@@ -9523,7 +9523,7 @@ function open(title,body){
 }
 function close(){
  if(battle)return;
- if(startEvolutionCinematics(close))return;
+ if(typeof window!=='undefined'&&window.CRITTERS_EVOLUTION_CINEMATIC&&startEvolutionCinematics(close))return;
  modal=false;
  const host=$('shade'),panel=host.querySelector('.modal');
  host.classList.remove('show');
@@ -14048,12 +14048,12 @@ function endBattle(won,message,defeated){
   if(s.money>startingMoney)notices.push('You received '+(s.money-startingMoney)+' money.');
   const progression=message.slice(originalMessage.length).trim();if(progression)notices.push(progression);
   const finishVictory=()=>{afterBattle();if(notices.length)notifyWorld(notices);};
-  if(!startEvolutionCinematics(finishVictory))finishVictory();
+  if(typeof window==='undefined'||!window.CRITTERS_EVOLUTION_CINEMATIC||!startEvolutionCinematics(finishVictory))finishVictory();
   return;
  }
  // Keep the distinct defeat/recovery flow; only the redundant victory modal is removed.
  open('Defeated','<p>'+message+'</p>'+evolveMessages+(b.kind==='tutorial'?'<p>The researcher heals both starters. No money penalty applies.</p>':'')+'<button class="btn primary" id="battleDone">Continue</button>');
- $('battleDone').onclick=()=>{if(!startEvolutionCinematics(afterBattle))afterBattle();};
+ $('battleDone').onclick=()=>{if(typeof window==='undefined'||!window.CRITTERS_EVOLUTION_CINEMATIC||!startEvolutionCinematics(afterBattle))afterBattle();};
 }
 function blackout(){
  const wasParagon=battle?.paragon===true,wasTutorial=battle?.kind==='tutorial';if(battle&&!wasTutorial)s.trainerProgress.losses++;clearCombatNarrator();battle=null;$('close').hidden=false;
@@ -14363,11 +14363,11 @@ function renderWorldFrame(now){
 let lastWorldFrameError='',lastWorldFrameErrorAt=-Infinity;
 function loop(now=performance.now()){
  try{
-  if(window.CRITTERS_EVOLUTION_CINEMATIC?.isActive())return;
+  if(typeof window!=='undefined'&&window.CRITTERS_EVOLUTION_CINEMATIC?.isActive())return;
   if(mapEditor?.active){mapEditor.tick(now);return}
   tickAmbient();
   if(screen==='game'&&!document.hidden){
-   if(!modal&&!battle&&!narratorBlocking()&&!doorTransition&&!worldTransitionBusy&&startEvolutionCinematics(close))return;
+   if(typeof window!=='undefined'&&window.CRITTERS_EVOLUTION_CINEMATIC&&!modal&&!battle&&!narratorBlocking()&&!doorTransition&&!worldTransitionBusy&&startEvolutionCinematics(close))return;
    finishDoorAnimation();if(!hoshinoActive()){tickStoryScenes();tickNpcRoutines();tickEditorTriggers(now);}else tickHoshinoPopulation(now);
    if(snowSlideTick(now)){}else if(stickActive&&stickDirection&&!modal&&!narratorBlocking()&&Date.now()>=stickRepeatAt){move(stickDirection);stickRepeatAt=Date.now()+movementStepInterval();last=Date.now()}
    else if(!stickActive){for(const d of ['up','down','left','right'])if(held[d]&&Date.now()-last>movementStepInterval()){move(d);last=Date.now();break}}
