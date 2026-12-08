@@ -420,6 +420,105 @@ function create(blueprint,{maxChunks=32}={}){
   }
   return motif;
  }
+ // Phase 11.22.7: eastern crossing, forest loop and Kirisawa wetlands.
+ const easternProfiles={
+  'Route 20':['easternChannel','openWater','easternChannel'],
+  'Route 21':['shoreArrival','landingGrove','landingMeadow','landingBend'],
+  'Route 22':['forestEntry','forestGrass','forestDrop','forestPocket','forestPassage'],
+  'Route 23':['marshTransition','marshBend','marshGrove','marshPool'],
+  'Route 24':['wetlandBank','wetlandBend','wetlandPool','kirisawaApproach']
+ };
+ const easternCells=new Map(),easternCounts=new Map();
+ for(const [k,rs] of routeCells)for(const route of rs){
+  const profile=easternProfiles[route.name];if(!profile)continue;
+  const index=easternCounts.get(route.id)||0;easternCounts.set(route.id,index+1);
+  if(!easternCells.has(k))easternCells.set(k,{route,motif:profile[index%profile.length],index});
+ }
+ // The aquatic route is unchanged; only unclaimed dry bank cells can be framed.
+ for(const [k,d] of [...easternCells]){
+  if(d.route.name!=='Route 20')continue;
+  const [x,y]=k.split(',').map(Number);
+  for(const [dx,dy] of Object.values(DIR)){
+   const nx=x+dx,ny=y+dy,nk=key(nx,ny);
+   if(cellInside(nx,ny)&&!routeCells.has(nk)&&!easternCells.has(nk)&&!southernCells.has(nk)&&['grass','beach','forest'].includes(r.terrain[ny*r.w+nx]))
+    easternCells.set(nk,{route:d.route,motif:'easternBank',index:d.index});
+  }
+ }
+ function easternRouteDetail(c,k,overlays,grass,borders,ledges,eligible){
+  const d=easternCells.get(k);if(!d)return null;
+  const {route,index}=d;let {motif}=d;
+  if(c.restriction||c.cutter||borderProtected.has(k)||['stairs','cliff'].includes(c.elevationKind)||c.bridge||c.waterRoute||c.terrain==='water')return motif;
+  if(!['grass','forest','beach','swamp'].includes(c.terrain))return motif;
+  const swamp=c.terrain==='swamp',wild=route.name==='Route 22';
+  const n=routeCells.has(key(c.x,c.y-1)),s=routeCells.has(key(c.x,c.y+1)),e=routeCells.has(key(c.x+1,c.y)),w=routeCells.has(key(c.x-1,c.y));
+  const vert=n&&s&&!e&&!w,horiz=e&&w&&!n&&!s;
+  // Two specific straight forest passages get full-width grass bands.
+  // Crossing the cell from its opposite seams cannot avoid grass, but the
+  // regional loop still permits detours and optional exploration.
+  const crossing=wild&&eligible&&((k==='136,128'&&vert)||(k==='141,127'&&vert)||(k==='140,129'&&horiz));
+  if(crossing)motif='forestCrossing';
+  borders.fill(0);ledges.fill(0);
+  const rect=(x0,y0,x1,y1,fn)=>{for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)fn(x,y,y*CHUNK+x);};
+  const seed=grassHash(c.x*23+index,c.y*19-index);
+  const open=/Arrival|Meadow|Pocket|Approach/.test(motif);
+  for(let corner=0;corner<4;corner++){
+   if(open&&(corner+index)%2)continue;
+   const width=open?4+((seed>>>corner)%3):6+((seed>>>(corner*3))%3);
+   const depth=5+((seed>>>(corner*4+3))%4);
+   // Wetland pools are blocked visual detail, not new aquatic habitat.
+   // Use the existing swamp biome underneath to keep legacy save recovery.
+   const pool=swamp&&((corner+index)%3===0||motif.includes('Pool')&&(corner+index)%2===0);
+   const kind=pool?3:motif==='easternBank'||c.level>0&&(corner+index)%2===0?2:1;
+   for(let v=0;v<depth;v++){
+    const span=width-Math.floor(Math.abs(v-(pool?Math.floor(depth/2):0))*2/depth);
+    for(let u=0;u<span;u++){
+     const x=corner&1?24-u:u,y=corner&2?24-v:v,i=y*CHUNK+x;
+     if(!overlays[i]&&(x<8||x>16)&&(y<8||y>16))borders[i]=kind;
+    }
+   }
+  }
+  if(wild&&!open&&!crossing){
+   // Dense side walls leave a central passage and preserve every seam center.
+   if(vert){
+    rect(0,8,3,16,(x,y,i)=>{if(!overlays[i])borders[i]=1;});
+    rect(21,8,24,16,(x,y,i)=>{if(!overlays[i])borders[i]=1;});
+   }else if(horiz){
+    rect(8,0,16,3,(x,y,i)=>{if(!overlays[i])borders[i]=1;});
+    rect(8,21,16,24,(x,y,i)=>{if(!overlays[i])borders[i]=1;});
+   }
+  }
+  if(eligible){
+   grass.fill(0);
+   const patch=(x0,y0,x1,y1)=>rect(x0,y0,x1,y1,(x,y,i)=>{
+    if(!overlays[i]&&!borders[i]&&!(x===x0&&y===y0)&&!(x===x1&&y===y1))grass[i]=1;
+   });
+   patch(3,8,10,14);patch(14,14,21,20);patch(9,2,15,7);
+   if(motif==='forestGrass'||motif==='forestPassage')patch(8,10,16,16);
+   if(crossing){
+    // Every passable tile in the cross-section is grass. Blockers remain solid.
+    if(vert)rect(0,10,24,14,(x,y,i)=>{if(!borders[i]&&!overlays[i])grass[i]=1;});
+    if(horiz)rect(10,0,14,24,(x,y,i)=>{if(!borders[i]&&!overlays[i])grass[i]=1;});
+   }
+  }
+  if(c.path&&/Bend|Transition|Bank/.test(motif)){
+   const shoulder=(x,y,i)=>{if(!borders[i]&&!overlays[i])overlays[i]=1;};
+   if(n||s)rect(index%2?9:15,10,index%2?9:15,14,shoulder);
+   if(e||w)rect(10,index%2?9:15,14,index%2?9:15,shoulder);
+  }
+  if(wild&&!crossing&&motif==='forestDrop'){
+   for(const [x,y,tx,ty] of [[5,10,1,0],[17,14,1,0],[10,5,0,1],[14,17,0,1]]){
+    let clear=true;
+    for(let u=-1;u<=3;u++)for(let v=-1;v<=1;v++){
+     const i=(y+ty*u+tx*v)*CHUNK+x+tx*u+ty*v;if(overlays[i]||borders[i])clear=false;
+    }
+    if(!clear)continue;
+    const dir=tx?(index%2?'N':'S'):(index%2?'E':'W');
+    for(let u=0;u<3;u++)ledges[(y+ty*u)*CHUNK+x+tx*u]=ledgeDirs.indexOf(dir)+1;
+    break;
+   }
+  }
+  return motif;
+ }
  function chunk(cx,cy){
   if(!cellInside(cx,cy))return null;
   const k=key(cx,cy);if(cache.has(k)){const v=cache.get(k);cache.delete(k);cache.set(k,v);return v}
@@ -433,7 +532,7 @@ function create(blueprint,{maxChunks=32}={}){
    &&(!['rock','mountain','volcanic'].includes(c.terrain)||c.terrain==='rock'&&c.routeIds.some(id=>routesById.get(id)?.type==='wilderness'));
   const landGrass=eligible?grassMask(cx,cy):new Uint8Array(CHUNK*CHUNK);
   const protectedCenter=protectedCenters.has(k),borders=borderMask(c,k,overlays),ledges=ledgeMask(c,k,overlays,borders);
-  const routeDesign=openingRouteDetail(c,k,overlays,landGrass,borders,ledges,eligible)??southernRouteDetail(c,k,overlays,landGrass,borders,ledges,eligible);
+  const routeDesign=openingRouteDetail(c,k,overlays,landGrass,borders,ledges,eligible)??southernRouteDetail(c,k,overlays,landGrass,borders,ledges,eligible)??easternRouteDetail(c,k,overlays,landGrass,borders,ledges,eligible);
   for(let y=0;y<CHUNK;y++)for(let x=0;x<CHUNK;x++){
    const i=y*CHUNK+x;
    if(ledges[i]||borders[i]||overlays[i]||protectedCenter&&Math.abs(x-12)<=6&&Math.abs(y-12)<=6)landGrass[i]=0;
@@ -444,7 +543,7 @@ function create(blueprint,{maxChunks=32}={}){
  function tile(x,y){
   if(!inside(x,y))return null;
   const ch=chunk(Math.floor(x/SIZE),Math.floor(y/SIZE)),c=ch.cell,o=ch.overlays[(y%SIZE)*SIZE+x%SIZE];
-  return {...c,x,y,routeDesign:ch.routeDesign,cellX:c.x,cellY:c.y,bridge:o===2,path:o===1,overlay:o===2?'bridge':o===1?'path':null,landGrass:ch.landGrass[(y%SIZE)*SIZE+x%SIZE]===1,naturalBorder:[null,'forest','cliff'][ch.borders[(y%SIZE)*SIZE+x%SIZE]],ledgeDirection:ledgeDirs[ch.ledges[(y%SIZE)*SIZE+x%SIZE]-1]||null};
+  return {...c,x,y,routeDesign:ch.routeDesign,cellX:c.x,cellY:c.y,bridge:o===2,path:o===1,overlay:o===2?'bridge':o===1?'path':null,landGrass:ch.landGrass[(y%SIZE)*SIZE+x%SIZE]===1,naturalBorder:[null,'forest','cliff','pond'][ch.borders[(y%SIZE)*SIZE+x%SIZE]],ledgeDirection:ledgeDirs[ch.ledges[(y%SIZE)*SIZE+x%SIZE]-1]||null};
  }
  function passable(t,cap={}){
   if(!t||t.naturalBorder||t.ledgeDirection||t.restriction==='boundary'||t.restriction==='land'||t.elevationKind==='cliff')return false;
