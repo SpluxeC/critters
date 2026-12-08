@@ -35,6 +35,6 @@ test('11.23.1 all local passability, building links and 30 continuous seams pres
 });
 test('11.23.1 game loads design before navigation and draws theme details',()=>{
  const source=read('game.js'),html=read('index.html');
- assert.ok(source.includes('CRITTERS_HOSHINO_SETTLEMENT_DESIGN.apply(blueprint);const terrain='));
+ assert.ok(source.includes('CRITTERS_HOSHINO_SETTLEMENT_DESIGN.apply(blueprint);window.CRITTERS_HOSHINO_OPENING_DESIGN.apply(blueprint);const terrain='));
  assert.ok(source.includes('drawHoshinoSettlementDetail(theme,kind,'));assert.ok(html.includes('hoshino-settlement-design.js?v=11.23.1'));
 });

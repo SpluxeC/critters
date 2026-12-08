@@ -5632,7 +5632,7 @@ async function loadHoshino(){
  if(!hoshinoLoading)hoshinoLoading=(async()=>{
   const response=await fetch('data/hoshino-world-design-09.critters.json');
   if(!response.ok)throw Error('Hoshino map unavailable');
-  const {blueprint,overlay}=configureHoshinoRuntime(await response.json());window.CRITTERS_HOSHINO_SETTLEMENT_DESIGN.apply(blueprint);const terrain=window.CRITTERS_HOSHINO_TERRAIN.create(blueprint),settlements=window.CRITTERS_HOSHINO_SETTLEMENTS.create(blueprint,terrain);
+  const {blueprint,overlay}=configureHoshinoRuntime(await response.json());window.CRITTERS_HOSHINO_SETTLEMENT_DESIGN.apply(blueprint);window.CRITTERS_HOSHINO_OPENING_DESIGN.apply(blueprint);const terrain=window.CRITTERS_HOSHINO_TERRAIN.create(blueprint),settlements=window.CRITTERS_HOSHINO_SETTLEMENTS.create(blueprint,terrain);
   const connectorResponse=await fetch('data/hoshino-world-connectors.json');
   if(!connectorResponse.ok)throw Error('Hoshino connector data unavailable');
   const layout=window.CRITTERS_HOSHINO_WORLD_LAYOUT.create(blueprint,terrain,settlements),surface=window.CRITTERS_HOSHINO_WORLD_SURFACE.create(terrain,layout,await connectorResponse.json());
@@ -5668,6 +5668,8 @@ function hoshinoArrival(blueprint,nav,cap,state,fresh=false){
  if(!nav.valid(initial,cap))throw Error('Invalid authored home spawn');
  if(fresh)return initial;
  if(state.hoshinoPosition&&nav.restore(state.hoshinoPosition,cap))return nav.position();
+ const relocated=window.CRITTERS_HOSHINO_OPENING_DESIGN.recover(nav,state.hoshinoPosition,cap);
+ if(relocated&&nav.restore(relocated,cap))return nav.position();
  // A pre-border save can occupy a newly blocked corner. Recover within the
  // same planner cell, at the same elevation and only when the old tile was legal.
  if(state.hoshinoPosition?.map==='region'&&nav.recoverNaturalBorder?.(state.hoshinoPosition,cap))return nav.position();
@@ -6088,18 +6090,38 @@ function hoshinoFacadeDoorFrame(map,x,y,now=performance.now()){
  if(opening)return Math.max(0,Math.min(3,Math.floor((now-doorTransition.start)/90)));
  return closing?.map===map&&closing.x===x&&closing.y===y&&elapsed>=0&&elapsed<360?Math.max(0,3-Math.floor(elapsed/90)):0;
 }
+// Original opening-town facade palettes, kept separate from gameplay lots.
+const HOSHINO_OPENING_FACADES=Object.freeze({
+ 'orchard-home':['#a06b45','#704c38','#c99b64','#e9d5af',.46,'gable'],
+ cedar:['#98604b','#664333','#c18564','#dbc3a0',.48,'gable'],
+ sage:['#668065','#465c49','#9ab08a','#e0cfaa',.45,'gable'],
+ river:['#587d85','#36575f','#8eb0b1','#e6d8bb',.43,'hip'],
+ reed:['#9b8755','#675d3b','#c3ae73','#ddc9a4',.51,'thatch'],
+ timber:['#805b42','#523d30','#b48a5e','#cfb18b',.49,'gable'],
+ research:['#557988','#365761','#99bdc3','#e5e5ce',.34,'flat'],
+ 'garden-gym':['#547952','#364f37','#9ab984','#dfd8b5',.40,'hip'],
+ clinic:['#b56d68','#7b4848','#e2a697','#f1e7d4',.35,'flat'],
+ 'market-shop':['#527b92','#365569','#89b3c1','#e5d6b3',.36,'awning'],
+ 'market-house':['#a47650','#6d4c39','#d3a978','#e6c8a3',.43,'awning'],
+ townhouse:['#74617e','#4e415b','#a696b3','#e5d7c6',.41,'hip'],
+ 'trail-shop':['#65754f','#425037','#9ea87a','#ddc6a1',.45,'awning']
+});
 function drawHoshinoFacade(b,x,y,w,h,door){
  const p=hoshinoPixelBox,style=HOSHINO_GYM_STYLES[b.name],type=b.type;
  const colors={home:['#975e4b','#74483d','#c18468','#e1c49b'],lab:['#507c8a','#36565f','#83aab0','#d9dfcf'],shop:['#577e94','#38566d','#85acb7','#e4d5b4'],center:['#b46c67','#854c4c','#d99a8a','#e8dfc5'],gym:['#647b62','#415748','#8fa389','#d5d2b6'],public:['#88785f','#62543f','#b5a27c','#d8c5a4']};
  let [roof,shadow,light,wall]=colors[type]||colors.public;
  if(style){roof=style[0];wall=style[1];light=style[2];}
- const eave=Math.round(h*.42),inset=Math.max(4,Math.round(w*.04)),bottom=y+h,top=y+eave;
+ const variant=HOSHINO_OPENING_FACADES[b.facadeStyle];
+ if(variant)[roof,shadow,light,wall]=variant;
+ const profile=variant?.[5]||'hip';
+ const eave=Math.round(h*(variant?.[4]||.42)),inset=Math.max(4,Math.round(w*.04)),bottom=y+h,top=y+eave;
  p(x+inset,top,w-inset*2,h-eave,'#544b40');
  p(x+inset+2,top+2,w-inset*2-4,h-eave-6,wall);
  p(x+inset+2,bottom-8,w-inset*2-4,4,'#a59478');
  // Tiered roof rows with square stepped silhouette and world-pixel tile detail.
  for(let row=0;row<eave;row+=2){
-  const margin=Math.round((1-row/Math.max(1,eave))*w*.15/2)*2;
+  const slope=profile==='flat'?.035:profile==='gable'?.24:profile==='thatch'?.20:.15;
+  const margin=Math.round((1-row/Math.max(1,eave))*w*slope/2)*2;
   p(x+margin,y+row,w-2*margin,2,row<3||row>=eave-4?shadow:roof);
   if(row>=4&&row<eave-4&&row%10===4){
    p(x+margin+3,y+row,w-2*margin-6,2,light);
@@ -6107,6 +6129,9 @@ function drawHoshinoFacade(b,x,y,w,h,door){
   }
  }
  p(x,top-3,w,5,shadow);p(x+2,top-4,w-4,2,light);
+ if(profile==='flat'){p(x+inset,y+4,w-inset*2,4,shadow);p(x+inset+2,y+5,w-inset*2-4,2,light);}
+ if(profile==='thatch')for(let i=12;i<w-12;i+=12)p(x+i,top-9,3,6,light);
+ if(profile==='awning'){for(let i=4;i<w-4;i+=12)p(x+i,top+2,Math.min(8,w-4-i),5,i%24===4?light:'#e2cfad');}
  const doorX=door?door.x:x+w/2-16,doorY=door?door.y:bottom-32;
  const winY=top+Math.max(6,Math.round((h-eave-36)*.28));
  const slots=Math.max(2,Math.floor(w/45));
@@ -6118,6 +6143,10 @@ function drawHoshinoFacade(b,x,y,w,h,door){
  }
  if(type==='home'){
   p(x+w*.77,y+4,12,18,shadow);p(x+w*.77-2,y+3,16,4,light);
+  if(variant){
+   const beamY=bottom-14;p(x+inset+3,beamY,w-inset*2-6,3,shadow);
+   if(b.facadeStyle==='timber'||b.facadeStyle==='reed')for(let i=14;i<w-14;i+=28){if(Math.abs(x+i-(doorX+16))>22)p(x+i,top+5,3,Math.max(4,beamY-top-5),shadow);}
+  }
  }else{
   const ex=Math.round(x+w/2),ey=top+4,emblem=style?.[2]||light;
   p(ex-14,ey-4,28,16,shadow);p(ex-12,ey-2,24,12,'#e2d8b9');

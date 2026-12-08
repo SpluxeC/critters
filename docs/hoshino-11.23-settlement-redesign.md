@@ -1,5 +1,5 @@
 # Hoshino 11.23 — Settlement redesign
-Status: 11.23.1 settlement surface and landscaping pass implemented for all 14 settlements; browser visual acceptance pending.
+Status: 11.23.2 opening settlement composition, facade and save recovery implementation; corrected portrait evidence pending.
 
 ## Reference library
 Original GBA Pokémon Emerald maps by Jaromaru / BetterVGMaps: https://vgmaps.de/maps/gba/pokemon-emerald-version
@@ -30,9 +30,16 @@ Littleroot and Oldale demonstrate compact residential clearings; Petalburg and V
 
 ## Sequence
 - [x] 11.23.1 Reference library, inventory, distinct surface and landscaping designs for 14 settlements.
-- [ ] 11.23.2 Opening Village, Town and Reedbank: individual building composition and portrait approval.
+- [x] 11.23.2 Opening Village, Town and Reedbank: composition and architecture implemented; isolated navigation validation passed; portrait approval pending.
 - [ ] 11.23.3 Mizuhama, Kirisawa and Aonagi: waterfronts and wetland streets.
 - [ ] 11.23.4 Ishimine, Akebana and Yukimine: mountain and thermal architecture, elevation integration.
 - [ ] 11.23.5 Inaho, Kawanami and Kazehara: rice, canal and wind districts.
 - [ ] 11.23.6 Kagehara and Takamine: memorial and championship districts.
 - [ ] 11.23.7 Full settlement visual acceptance, save migration if needed, gates, doors, transitions and performance.
+
+## 11.23.2 implementation
+- Village: move Garden and Riverside cottages toward smaller residential clusters; trim unused road head, garden pockets and research forecourt; retain home, laboratory, Rival, all gates and signs.
+- Town: move Market house, Orchard cottage, Townhouse and Gardener cottage into staggered neighborhoods around a landscaped market and Gym forecourt. Retain all service and Gym entrances.
+- Reedbank: move Woodworker and Orchard cottages onto previously clear terrain; their old forest-restricted lots stay forested. Add woodland boardwalks and smaller garden spaces; preserve shop and both route connectors.
+- 17 existing facades receive original palettes/profiles (13 style families); retain exact native door threshold, animation and interior IDs. Eight cottage doors translate with their lots. 474 additional ground material changes; no NPCs, gates, resources, encounter or elevation edits.
+- Isolated production navigation check: 10,688 tile/progression combinations, 360 successful same-chart save recoveries (180 coordinates × 2 progression levels), 17 door round trips and all six opening seams reachable. Recovery is limited to formerly walkable newly obstructed coordinates and never uses gated/restricted cells or endpoints. Added four regression tests and native Continue screenshot/recovery fixtures on both emulated phones. No physical or corrected-image approval claimed.

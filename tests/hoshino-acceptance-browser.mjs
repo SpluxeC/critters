@@ -11,6 +11,9 @@ await import('../hoshino-settlement-design.js');
 const expectedSettlements=JSON.parse(JSON.stringify(blueprint));
 const settlementDesigns=globalThis.CRITTERS_HOSHINO_SETTLEMENT_DESIGN.apply(expectedSettlements);
 assert.equal(settlementDesigns.length,14);
+await import('../hoshino-opening-design.js');
+const openingDesigns=globalThis.CRITTERS_HOSHINO_OPENING_DESIGN.apply(expectedSettlements);
+assert.equal(openingDesigns.length,3);
 const settlementIds=new Set(settlementDesigns.map(q=>q.id));
 const home=blueprint.region.places.find(p=>p.type==='start');
 const village=blueprint.region.places.find(p=>p.name==='Village');
@@ -278,6 +281,27 @@ try{
    row.routeReview=[];
    try{
     await restoreFixture(advanced);
+    row.openingSettlementReview=[];
+    for(const settlement of openingDesigns){
+     const map=expectedSettlements.details[settlement.id];
+     const targets=[...map.places.filter(p=>['lab','gym','shop'].includes(p.type)).slice(0,2),...map.places.filter(p=>settlement.moves.some(m=>m.id===p.id)).slice(0,2)];
+     for(const building of targets){
+      const door=map.interactive.find(o=>o.type==='door'&&o.x>=building.x&&o.x<building.x+building.w&&o.y>=building.y&&o.y<=building.y+building.h);
+      assert.ok(door,building.name);
+      const position={map:settlement.id,x:door.x,y:door.y};
+      await restoreFixture({...advanced,hoshinoPosition:position});
+      assert.deepEqual((await state()).pos,position,building.name+' exact restore');
+      const name='settlement-'+settlement.name.toLowerCase().replace(/[^a-z0-9]+/g,'-')+'-'+building.name.toLowerCase().replace(/[^a-z0-9]+/g,'-');
+      await shot(name);
+      row.openingSettlementReview.push({settlement:settlement.name,building:building.name,position,image:device+'-'+name+'-game.png',capture:'pass',visualReview:'pending'});
+     }
+     const [x,y]=map.openingRecovery[0].split(',').map(Number),oldPosition={map:settlement.id,x,y};
+     await restoreFixture({...advanced,hoshinoPosition:oldPosition});
+     const recovered=(await state()).pos;assert.equal(recovered.map,settlement.id);assert.notDeepEqual(recovered,oldPosition);
+     row.openingSettlementReview.push({settlement:settlement.name,oldPosition,recovered,recovery:'pass'});
+    }
+    await writeFile(out+'/'+device+'-opening-settlements.json',JSON.stringify(row.openingSettlementReview,null,2)+'\n');
+    await restoreFixture(advanced);
     const fixtures=await page.evaluate(()=>window.hoshinoAcceptance.routeFixtures());
     assert.equal(fixtures.length,66);
     assert.deepEqual(fixtures.map(f=>f.id),blueprint.region.routes.map(f=>f.id));
@@ -319,7 +343,7 @@ try{
    const g=await page.evaluate(()=>window.hoshinoAcceptance.geometry());
    assert.deepEqual(g.regional,blueprint.region.terrain);
    assert.deepEqual(g.bounds,{w:200,h:200});assert.equal(g.maps.length,136);
-   for(const m of g.maps){const expected=sourceMap(m.id);assert.ok(expected,m.id);assert.equal(m.w,expected.w);assert.equal(m.h,expected.h);assertTerrain(m,expected);assert.deepEqual(m.footprints.map(({solid,...p})=>p),expected.places.map(({id,type,name,x,y,w,h})=>({id,type,name,x,y,w,h})),m.id);}
+   for(const m of g.maps){const expected=sourceMap(m.id);assert.ok(expected,m.id);assert.equal(m.w,expected.w);assert.equal(m.h,expected.h);assertTerrain(m,expected);assert.deepEqual(m.footprints.map(({solid,...p})=>p),(expectedSettlements.details[m.id]||expected).places.map(({id,type,name,x,y,w,h})=>({id,type,name,x,y,w,h})),m.id);}
    row.steps.push('40000 regional cells and 136 local maps audited against authored geometry and allowed cave redesigns');
    const data=await page.evaluate(()=>window.hoshinoAcceptance.atlasImage());
    await writeFile(out+'/'+device+'-atlas-full-discovery-fixture.png',Buffer.from(data.split(',')[1],'base64'));
