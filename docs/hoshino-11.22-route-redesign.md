@@ -1,6 +1,6 @@
 # Hoshino 11.22 — Emerald-inspired route design reference library
 
-Status: 11.22.16 complete-route portrait evidence automation implemented — capture results and visual approval pending.
+Status: 11.22.16 visual review underway — initial visual corrections committed; corrected screenshots and final approval pending.
 Source: `data/hoshino-world-design-09.critters.json` (v4; 200 × 200 planner cells; 25 game tiles per cell; 66 route records). Design guidance is original to Critters. The external maps remain references, not distributable game assets; do not copy tiles, maps, sprites or other protected artwork into the game.
 
 ## Reference library
@@ -252,3 +252,10 @@ Phase 11.20 remains paused for creator asset decisions. Phase 11.21 evolution an
 - Added a route-ID keyed fixture pass on both iPhone 13 and Pixel 5 Chromium profiles, using authorized navigation positions and the real Continue flow. All 66 authored entries (including the separate Route 60 channel bridge and seven tunnels) must have nonblank game screenshots and exact fixture restoration. Per-profile JSON manifests record individual capture errors and leave visual review pending. Fixtures are not a full playthrough.
 - Selection prioritizes terrain detail, elevation and unique route cells; tunnel views use reachable cavefloor near rock/wall detail. A representative view is not proof of every tile or seam. Visual approval still requires inspecting screenshots for irregular grass silhouettes, natural borders, ledge direction, route identity, seam quality and UI occlusion, recording defects and re-capturing corrections. Do not mark 11.22.16 complete until reviewed.
 - No change to production terrain, authored geography, progression or asset selection in this evidence pass.
+
+### Initial in-game visual inspection (11.22.15 artifact)
+
+- Inspected 69 actual portrait screenshots from mobile rendering workflow 48082686549, covering 65 of 66 route records (Ascension Pass and Route 60 channel bridge included; Route 65 cave missing). The full 14-scene iPhone/Pixel performance run passed at approximately 60 draws/s, with p95 CPU draw 0.4–2.2 ms.
+- Observed defects: horizontal grass banding in wilderness scenes, very straight and uniform dirt margins, indoor-brick appearance in caves, and full-viewport stair treads at Ascension Pass. Some old cave captures were partially obscured by dialogue. Open-water and bridge views are repetitive; some route centers have no visible shore or forest/cliff edge. These are not final visual approvals.
+- Corrected original native-pixel grass root variation, dirt shoulder treatment, cavewall material and regional stair presentation (draw directional treads only where a legal height transition actually occurs). No gameplay, collision, authored geometry, encounter masks or asset selections changed. Cache-busted the game script and added targeted renderer regression tests.
+- Outstanding: inspect the new full-route artifact including island cave; confirm stair-edge and grass changes in-game, close remaining art and fixture issues, and record 66 route-level review dispositions. Phase remains open until that evidence exists.

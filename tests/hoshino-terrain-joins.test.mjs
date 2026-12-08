@@ -45,7 +45,7 @@ test('shoreline profiles are integer-pixel, continuous across tile boundaries, a
 });
 test('native elevation art is not hidden by a path overlay',()=>{
  const body=slice('function drawHoshino(){','\nfunction draw(){');
- assert.match(body,/if\(elevationKind==='stairs'\|\|elevationKind==='cliff'\|\|/);assert.match(body,/neighbors,x,y\)/);
+ assert.match(body,/if\(elevationKind==='stairs'\|\|elevationKind==='cliff'\|\|/);assert.match(body,/artNeighbors,x,y\)/);
 });
 
 test('actual Hoshino chart seams and four pier cells render from authoritative projected neighbors',async()=>{

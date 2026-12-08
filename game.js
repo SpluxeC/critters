@@ -5877,8 +5877,9 @@ function hoshinoGrassBlades(x,y,foreground=false){
  const count=foreground?5:7;
  for(let i=0;i<count;i++){
   const h=(Math.imul(seed^(i+1+(foreground?11:0)),2654435761)>>>0);
-  const px=2+Math.floor(i*28/count)+(h%3),base=foreground?30-(h%2)*2:16+(h%4)*2;
-  blades.push({x:Math.min(28,px),base,height:10+(h%4)*2,bend:(h&8)?2:-2});
+  const px=3+Math.floor(i*26/count)+(h%3),base=foreground?22+((h>>>12)%11):12+((h>>>10)%15);
+  const height=Math.min(base,10+((h>>>19)%4)*2);
+  blades.push({x:Math.min(28,px),base,height,bend:(h&8)?2:-2});
  }
  return blades;
 }
@@ -6412,8 +6413,23 @@ function hoshinoGroundSurface(kind){
  let seed=1729;const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
  // Draw each mark across the texture wrap as needed so the repeated surface has no borders.
  const mark=(x,y,w,h,color)=>{g.fillStyle=color;for(const dx of [0,-size])for(const dy of [0,-size]){if(x+dx+w>0&&y+dy+h>0)g.fillRect(x+dx,y+dy,w,h);}};
- if(['road','plaza','floor','wood','wall','cavewall'].includes(key)){
-  const wood=key==='wood',rock=key==='cavewall',bw=wood?48:rock?30:20,bh=wood?8:rock?20:12;
+ if(key==='cavewall'){
+  // Irregular mineral faces, not indoor masonry. Wrap every mark so the
+  // texture remains seamless across the game grid and cache boundaries.
+  for(let row=0;row<12;row++){
+   const y=row*20;
+   for(let x=0;x<size;){
+    const w=Math.min(size-x,16+Math.floor(rand()*25)),offset=row%2?11:0,left=(x+offset)%size;
+    const top=(y+Math.floor(rand()*4))%size;
+    mark(left,top,w,3,colors[1]);
+    mark((left+2)%size,(top+3)%size,Math.max(1,w-5),2,colors[2]);
+    mark(left,(top+3)%size,2,11+Math.floor(rand()*5),colors[1]);
+    if(w>12){mark((left+5)%size,(top+9)%size,Math.floor(w/3),2,colors[2]);mark((left+w-5)%size,(top+14)%size,3,2,colors[1]);}
+    x+=w;
+   }
+  }
+ }else if(['road','plaza','floor','wood','wall'].includes(key)){
+  const wood=key==='wood',bw=wood?48:20,bh=wood?8:12;
   // Staggered joints cross game-cell boundaries; no outline surrounds a 32px tile.
   for(let row=0;row<size/bh;row++){
    const offset=row%2?bw/2:0;
@@ -6466,6 +6482,23 @@ function hoshinoEdgeBand(target,side,x,y,sx,sy,colors){
   }
  }
 }
+function drawHoshinoPathVerge(nav,x,y,sx,sy,target){
+ // Break up the straight dirt outline with small, deterministic biome-colored
+ // shoulders. This is paint inside the existing walkable path, not collision.
+ const land=new Set(['grass','forest','snow','rice','swamp','desert','beach','sand','rock','mountain','volcanic']);
+ for(let side=0;side<4;side++){
+  const [dx,dy]=HOSHINO_CARDINALS[side],kind=hoshinoVisualKind(nav.tile(x+dx,y+dy));if(!land.has(kind))continue;
+  const colors=HOSHINO_SURFACE_COLORS[hoshinoSurfaceKey(kind)];if(!colors)continue;
+  for(let i=0;i<32;i+=4){
+   const h=(Math.imul(x*32+(side%2?0:i)+17,374761393)^Math.imul(y*32+(side%2?i:0)+side*13,668265263))>>>0;
+   const depth=2+(h>>>13)%6;target.fillStyle=colors[0];
+   if(side===0)target.fillRect(sx+i,sy,4,depth);
+   else if(side===1)target.fillRect(sx+32-depth,sy+i,depth,4);
+   else if(side===2)target.fillRect(sx+i,sy+32-depth,4,depth);
+   else target.fillRect(sx,sy+i,depth,4);
+  }
+ }
+}
 function drawHoshinoBridgeEdges(nav,x,y,sx,sy,target){
  // Low deck edging, not a rail or a new collision boundary. Approaches and
  // junctions remain open; only edges directly adjacent to water are dressed.
@@ -6491,6 +6524,7 @@ function drawHoshinoGround(nav,kind,x,y,sx,sy,colors,gymName='',target=ctx){
   const edges=hoshinoGroundEdges(nav,kind,x,y),water=kind==='water';
   for(let i=0;i<4;i++)if(edges[i])hoshinoEdgeBand(target,i,x,y,sx,sy,water?['#91c7c4','#65a9b6','#5598ad','#4c91b0']:['#97876c','#a79778','#b4a386','#bdaa83']);
  }
+ if(kind==='path')drawHoshinoPathVerge(nav,x,y,sx,sy,target);
  if(kind==='bridge')drawHoshinoBridgeEdges(nav,x,y,sx,sy,target);
  return pending;
 }
@@ -6543,6 +6577,19 @@ function drawHoshinoLight(inside,w,h){
  }
  if(dark>0){ctx.fillStyle='rgba(12,26,53,'+(dark*(inside ? .24 : 1)).toFixed(3)+')';ctx.fillRect(0,0,w,h);}
 }
+// A planner stair represents a 25x25-tile elevation transition. Only its
+// actual legal height-change edges receive treads; the plateau stays ground.
+function hoshinoRegionalStairArt(tile,neighbors,terrain,cap){
+ if(tile?.elevationKind!=='stairs')return tile;
+ const dirs=['N','E','S','W'];
+ for(let i=0;i<4;i++){
+  const other=neighbors[i],[dx,dy]=HOSHINO_CARDINALS[i];
+  if(!other||!Number.isInteger(other.cellX)||Math.abs((other.level||0)-(tile.level||0))!==1)continue;
+  if(!terrain.passable(tile,cap)||!terrain.passable(other,cap)||!terrain.elevationStep(tile,other,dx,dy))continue;
+  return {...tile,direction:other.level>tile.level?dirs[i]:dirs[(i+2)%4]};
+ }
+ return {...tile,elevationKind:'high'};
+}
 function drawHoshino(){
  const {nav,blueprint,terrain}=hoshinoRuntime,p=nav.position(),detail=nav.detail(),cap=hoshinoCapabilities();
  const inside=detail?.kind==='interior'||p.map.startsWith('interior:'),gymName=inside?nav.mapName():'';
@@ -6566,7 +6613,13 @@ function drawHoshino(){
     if(typeof adjacent.tile==='object')return adjacent.tile;
     const a=adjacent.position;return nav.mapDetail(a.map)?.elevation?.[a.x+','+a.y]||null;
    }):[];
-   drawHoshinoElevation(e,t.overlay&&elevationKind!=='cliff'?null:restriction,!!t.cutter&&!t.overlay&&!terrain.meets('Vegetation cutter learned',cap),x*S-ox,y*S-oy,neighbors,x,y);
+   const art=regional&&elevationKind==='stairs'?hoshinoRegionalStairArt(t,neighbors,terrain,cap):e;
+   const artNeighbors=regional&&elevationKind==='stairs'?neighbors.map((n,i)=>{
+    if(n?.elevationKind!=='stairs')return n;
+    const [dx,dy]=HOSHINO_CARDINALS[i],around=HOSHINO_CARDINALS.map(([ax,ay])=>view.sample(x+dx+ax,y+dy+ay)?.tile);
+    return hoshinoRegionalStairArt(n,around,terrain,cap);
+   }):neighbors;
+   drawHoshinoElevation(art,t.overlay&&elevationKind!=='cliff'?null:restriction,!!t.cutter&&!t.overlay&&!terrain.meets('Vegetation cutter learned',cap),x*S-ox,y*S-oy,artNeighbors,x,y);
   }
   if(local?.gates.some(g=>g.x===q.x&&g.y===q.y&&!hoshinoRuntime.terrain.meets(g.requirement,cap))){ctx.fillStyle='#6c777d';ctx.fillRect(x*S-ox,y*S-oy+S*.35,S,S*.3);ctx.fillStyle='#d0ac62';ctx.fillRect(x*S-ox+S*.4,y*S-oy+S*.24,S*.2,S*.5);}
   const gym=currentHoshinoGym();if(gym&&!hoshinoGymOpen(gym)&&y===detail.hoshinoGym.sealY&&['floor','yard','plaza','stone','wood'].includes(kind)&&!detail.restrictions[x+','+y]){ctx.fillStyle='#5d6664';ctx.fillRect(x*S-ox,y*S-oy+S*.45,S+1,S*.2);ctx.fillStyle='#c5a56b';ctx.fillRect(x*S-ox+S*.44,y*S-oy+S*.28,S*.12,S*.54);}
