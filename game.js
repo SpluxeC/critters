@@ -6698,6 +6698,17 @@ function drawHoshinoGround(nav,kind,x,y,sx,sy,colors,gymName='',target=ctx){
 }
 // Rasterize at native world-pixel resolution, then scale the entire terrain as
 // one image. Independent scaled tile edges cannot leave fractional-pixel gaps.
+// Approved settlement collision boundaries need natural visual materials,
+// not a repeated debugging stripe on each restricted tile. Navigation is unchanged.
+function hoshinoSettlementRestrictionKind(detail,tile,x,y){
+ const kind=hoshinoVisualKind(tile);
+ if(!detail?.approvedLayout||kind==='bridge'||!kind)return kind;
+ const restriction=detail.restrictions?.[x+','+y];
+ if(!['land','water','boundary'].includes(restriction))return kind;
+ if(['forest','rock','mountain','volcanic','wall','cavewall','water'].includes(kind))return kind;
+ if(restriction==='water')return 'water';
+ return detail.settlementTheme==='alpine'||detail.settlementTheme==='quarry'||detail.settlementTheme==='championship'||detail.settlementTheme==='memorial'||detail.settlementTheme==='thermal'?'rock':'forest';
+}
 function hoshinoOutdoorTile(r,p,x,y){
  return p.map==='outdoor'?r.surface.sample(x,y)?.tile||null:r.nav.tile(x,y);
 }
@@ -6728,7 +6739,12 @@ function drawHoshinoGroundLayer(r,p,ox,oy,vw,vh,colors,gymName){
   canvas.width=(layer.right-layer.left)*S;canvas.height=(layer.bottom-layer.top)*S;
   const g=canvas.getContext('2d');g.imageSmoothingEnabled=false;
   g.fillStyle='#263d3c';g.fillRect(0,0,canvas.width,canvas.height);
-  const visualNav={tile:(a,b)=>hoshinoOutdoorTile(r,p,a,b)};
+  const visualNav={tile:(a,b)=>{
+   const sample=p.map==='outdoor'?r.surface.sample(a,b):null;
+   if(!sample)return hoshinoOutdoorTile(r,p,a,b);
+   const q=sample.position;
+   return q.map==='region'?sample.tile:hoshinoSettlementRestrictionKind(r.nav.mapDetail(q.map),sample.tile,q.x,q.y);
+  }};
   for(let y=layer.top;y<layer.bottom;y++)for(let x=layer.left;x<layer.right;x++){
    const tile=visualNav.tile(x,y),kind=hoshinoVisualKind(tile);if(!kind)continue;
    layer.pending=drawHoshinoGround(visualNav,kind,x,y,(x-layer.left)*S,(y-layer.top)*S,colors,gymName,g)||layer.pending;
@@ -6802,7 +6818,18 @@ function drawHoshino(){
     const [dx,dy]=HOSHINO_CARDINALS[i],around=HOSHINO_CARDINALS.map(([ax,ay])=>view.sample(x+dx+ax,y+dy+ay)?.tile);
     return hoshinoRegionalStairArt(n,around,terrain,cap);
    }):neighbors;
-   drawHoshinoElevation(art,t.overlay&&elevationKind!=='cliff'?null:restriction,!!t.cutter&&!t.overlay&&!terrain.meets('Vegetation cutter learned',cap),x*S-ox,y*S-oy,artNeighbors,x,y);
+   const naturalRestriction=local?.approvedLayout&&['land','water','boundary'].includes(restriction)&&!['stairs','cliff'].includes(elevationKind);
+   drawHoshinoElevation(art,naturalRestriction||t.overlay&&elevationKind!=='cliff'?null:restriction,!!t.cutter&&!t.overlay&&!terrain.meets('Vegetation cutter learned',cap),x*S-ox,y*S-oy,artNeighbors,x,y);
+   // Restricted water keeps a visible boundary only along the exposed edge,
+   // never across the interior of a contiguous blocked canal or pool.
+   if(naturalRestriction&&hoshinoSettlementRestrictionKind(local,t,q.x,q.y)==='water'){
+    for(let side=0;side<4;side++){
+     const [dx,dy]=HOSHINO_CARDINALS[side],neighbor=view.sample(x+dx,y+dy);
+     const np=neighbor?.position,nd=np&&nav.mapDetail(np.map),nr=np&&nd?.restrictions?.[np.x+','+np.y];
+     if(np?.map===q.map&&['land','water','boundary'].includes(nr)&&hoshinoSettlementRestrictionKind(nd,neighbor.tile,np.x,np.y)==='water')continue;
+     hoshinoEdgeBand(ctx,side,x,y,x*S-ox,y*S-oy,['#264d62','#36758e','#4c91b0']);
+    }
+   }
   }
   if(local?.gates.some(g=>g.x===q.x&&g.y===q.y&&!hoshinoRuntime.terrain.meets(g.requirement,cap))){ctx.fillStyle='#6c777d';ctx.fillRect(x*S-ox,y*S-oy+S*.35,S,S*.3);ctx.fillStyle='#d0ac62';ctx.fillRect(x*S-ox+S*.4,y*S-oy+S*.24,S*.2,S*.5);}
   const gym=currentHoshinoGym();if(gym&&!hoshinoGymOpen(gym)&&y===detail.hoshinoGym.sealY&&['floor','yard','plaza','stone','wood'].includes(kind)&&!detail.restrictions[x+','+y]){ctx.fillStyle='#5d6664';ctx.fillRect(x*S-ox,y*S-oy+S*.45,S+1,S*.2);ctx.fillStyle='#c5a56b';ctx.fillRect(x*S-ox+S*.44,y*S-oy+S*.28,S*.12,S*.54);}
@@ -6815,7 +6842,7 @@ function drawHoshino(){
  for(let y=Math.floor(oy/S)-1;y<Math.ceil((oy+vh)/S);y++)for(let x=Math.floor(ox/S)-1;x<Math.ceil((ox+vw)/S);x++){
   const sample=view.sample(x,y),t=sample?.tile;if(!t||typeof t==='object'&&t.overlay)continue;
   const q=sample.position,local=nav.mapDetail(q.map),k=q.x+','+q.y;
-  const kind=typeof t==='string'?t:t.terrain,h=decoration(x,y);
+  const kind=local?.approvedLayout?hoshinoSettlementRestrictionKind(local,t,q.x,q.y):typeof t==='string'?t:t.terrain,h=decoration(x,y);
   if(t.ledgeDirection){drawHoshinoLedge(x*S-ox,y*S-oy,t.ledgeDirection,h);continue;}
   if(t.naturalBorder==='forest'){
    depth.push({y:y+1,draw:()=>t.terrain==='snow'?drawHoshinoSnowPine(x*S-ox-8,y*S-oy,h):drawHoshinoTree(x*S-ox-8,y*S-oy,h)});continue;
