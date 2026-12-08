@@ -386,11 +386,94 @@ try{
     7
   ]
 ];
-   for(const [name,position,badges] of [...summit,...basin,...alpine,...volcanic,...mountain,...eastern,...southern,...opening]){
+   const sanctuary=[
+  [
+    "route-57-homestead",
+    {
+      "map": "region",
+      "x": 487,
+      "y": 2287
+    },
+    2
+  ],
+  [
+    "route-58-western-swim",
+    {
+      "map": "region",
+      "x": 187,
+      "y": 1237
+    },
+    2
+  ],
+  [
+    "route-59-rock-landing",
+    {
+      "map": "region",
+      "x": 262,
+      "y": 1187
+    },
+    2
+  ],
+  [
+    "route-60-wetland",
+    {
+      "map": "region",
+      "x": 3537,
+      "y": 2262
+    },
+    6
+  ],
+  [
+    "route-60-channel-bridge",
+    {
+      "map": "region",
+      "x": 3537,
+      "y": 2312
+    },
+    6
+  ],
+  [
+    "route-61-summit",
+    {
+      "map": "region",
+      "x": 512,
+      "y": 962
+    },
+    4
+  ],
+  [
+    "route-62-desert-spur",
+    {
+      "map": "region",
+      "x": 3087,
+      "y": 562
+    },
+    8
+  ],
+  [
+    "route-63-island-swim",
+    {
+      "map": "region",
+      "x": 3512,
+      "y": 762
+    },
+    8
+  ],
+  [
+    "route-64-island-landing",
+    {
+      "map": "region",
+      "x": 3687,
+      "y": 762
+    },
+    8
+  ]
+];
+   for(const [name,position,badges] of [...sanctuary,...summit,...basin,...alpine,...volcanic,...mountain,...eastern,...southern,...opening]){
     // Install the fixture on the reloaded title screen so the departing
     // game cannot overwrite it through a final save during navigation.
     await page.reload({waitUntil:'domcontentloaded'});
-    await page.evaluate(({seed,position,badges,swim})=>localStorage.setItem('critters-v1',JSON.stringify({...seed,inventory:{...seed.inventory,...(swim?{Saddle:1}:{})},hoshinoPosition:position,hoshinoWorldVersion:1,hoshinoRivalCompleted:true,introComplete:true,starter:'Water',rivalPassed:true,cut:badges>=1,badges,face:'down',party:[{speciesId:'cr-001-starter-water-1',type:'Water',name:'Drizzlet',level:5,hp:30,maxHp:30}]})),{seed,position,badges,swim:['route-08-channel','route-20-crossing','route-38-basin','route-47-basin','route-48-basin','route-51-basin'].includes(name)});
+    await page.evaluate(({seed,position,badges,swim})=>localStorage.setItem('critters-v1',JSON.stringify({...seed,inventory:{...seed.inventory,...(swim?{Saddle:1}:{})},hoshinoPosition:position,hoshinoWorldVersion:1,hoshinoRivalCompleted:true,introComplete:true,starter:'Water',rivalPassed:true,cut:badges>=1,badges,face:'down',party:[{speciesId:'cr-001-starter-water-1',type:'Water',name:'Drizzlet',level:5,hp:30,maxHp:30}]})),{seed,position,badges,swim:['route-08-channel','route-20-crossing','route-38-basin','route-47-basin','route-48-basin','route-51-basin','route-58-western-swim','route-63-island-swim'].includes(name)});
     assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('critters-v1')).hoshinoPosition),position,name+' title fixture');
     await page.locator('#continue').tap();
     await page.locator('#game.show').waitFor();
@@ -398,7 +481,7 @@ try{
     assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('critters-v1')).hoshinoPosition),position,name+' actual route position');
     const colors=await page.locator('#world').evaluate(c=>{const p=c.getContext('2d').getImageData(0,0,c.width,c.height).data;const set=new Set();for(let i=0;i<p.length;i+=400)set.add(p.slice(i,i+3).join(','));return set.size;});
     assert.ok(colors>3,name+' blank canvas');
-    await page.screenshot({path:output+'/portrait-hoshino-'+(summit.some(q=>q[0]===name)?'summit-':basin.some(q=>q[0]===name)?'basin-':alpine.some(q=>q[0]===name)?'alpine-':volcanic.some(q=>q[0]===name)?'volcanic-':mountain.some(q=>q[0]===name)?'mountain-':eastern.some(q=>q[0]===name)?'eastern-':southern.some(q=>q[0]===name)?'southern-':'opening-')+name+'.png'});
+    await page.screenshot({path:output+'/portrait-hoshino-'+(sanctuary.some(q=>q[0]===name)?'sanctuary-':summit.some(q=>q[0]===name)?'summit-':basin.some(q=>q[0]===name)?'basin-':alpine.some(q=>q[0]===name)?'alpine-':volcanic.some(q=>q[0]===name)?'volcanic-':mountain.some(q=>q[0]===name)?'mountain-':eastern.some(q=>q[0]===name)?'eastern-':southern.some(q=>q[0]===name)?'southern-':'opening-')+name+'.png'});
     console.log('Hoshino route portrait',name,position,colors);
    }
   }
