@@ -3077,7 +3077,7 @@ test('v2.33 atlas uses exact tile coordinates and scaled area footprints',()=>{
  const data=vm.runInContext(`(()=>{const b=atlasBounds(),a=atlasPoint('route1',0,0),z=atlasPoint('route1',outdoorSize('route1').w,0),next=atlasPoint('town',0,0),c=atlasPlacePoint('cave');return {b,a,z,next,c,areas:Object.keys(OUTDOOR_GRID).length}})()`,ctx);
  assert.equal(data.areas,33);assert.ok(Math.abs(data.z.x-data.next.x)<1e-10);assert.ok(data.a.x<data.z.x);assert.ok(data.c.y>0);assert.ok(data.c.y<data.a.y);
  assert.match(game,/outdoorChunk\(area\)/);assert.match(game,/chunk\.tiles\[y\]\[x\]/);assert.match(game,/if\(s\.discoveredAreas\[area\]\)/);assert.match(game,/atlasPoint\(state\.area,state\.x\+\.5,state\.y\+\.5\)/);
- assert.match(game,/id="atlasLocate"/);assert.match(game,/id="atlasZoomIn"/);assert.match(game,/id="regionMapConfirm"/);
+ assert.match(game,/id="atlasLocate"/);assert.doesNotMatch(game,/id="atlas(?:ZoomIn|ZoomOut|Overview)"/);assert.match(game,/function atlasZoomAnchor/);assert.match(game,/id="regionMapConfirm"/);
 });
 
 

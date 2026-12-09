@@ -11489,7 +11489,7 @@ const REGION_MAP_PLACES=[
  ...Object.entries(REGIONAL_EXPANSION).map(([id,d])=>({id,name:d.name,kind:d.kind==='town'?'center':d.kind==='route'?'route':'wild',...(d.kind==='town'?{spawn:[18,13]}:{})}))
 ];
 // Live atlas: coordinates are derived from the same tile grid and portals as movement.
-const ATLAS_PADDING=18,ATLAS_SCALES=[2,3,5,8];
+const ATLAS_PADDING=18;
 function atlasBounds(){if(typeof hoshinoActive==='function'&&hoshinoActive())return hoshinoRuntime.atlas.bounds();const b=outdoorWorldBounds();return {w:b.width+ATLAS_PADDING*2,h:b.height+ATLAS_PADDING*2}}
 function atlasPoint(area,x,y){
  const b=atlasBounds(),o=outdoorOrigin(area);
@@ -11537,7 +11537,7 @@ function mapCanFastTravel(id){
 }
 function regionalPlaceName(p){return p.id==='homestead'&&s?.homestead?.owned?'Personal Home':p.name}
 function regionalPlaceUnlocked(p){return p.id==='homestead'?!!s.homestead?.owned:p.kind==='center'&&!!s.discoveredCenters?.[p.id]}
-let mapTravelSelection=null,atlasZoom=1;
+let mapTravelSelection=null,atlasZoom=0;
 const atlasTerrainCache=new Map();
 function atlasPlayerPoint(state=s){
  if(hoshinoActive()&&state===s)return hoshinoRuntime.atlas.point(state);
@@ -11594,18 +11594,82 @@ function atlasDraw(canvas){
  // The Mountain Cave is an interior, connected to the eastern foothills portal.
  if(s.discoveredAreas.route3){const o=outdoorOrigin('route3'),x=o.x+ATLAS_PADDING+outdoorSize('route3').w,y=o.y+ATLAS_PADDING+20;c.strokeStyle=s.cut?'#e9d0a2':'#a9956a';c.lineWidth=1.4;c.setLineDash(s.cut?[]:[1.5,1.5]);c.beginPath();c.moveTo(x,y);c.lineTo(x+9,y);c.stroke();c.setLineDash([])}
 }
+// Map gestures use a continuous scale and preserve the terrain under the
+// moving pinch midpoint, rather than stepping through fixed zoom levels.
+function atlasZoomAnchor(scale,next,offset,from,to){
+ return (offset+from)*next/scale-to;
+}
 function atlasMount(previous){
  const scroll=$('regionMapScroll'),board=$('regionMapBoard'),canvas=$('regionAtlasCanvas');if(!scroll||!board||!canvas)return;
  const b=atlasBounds(),player=atlasPlayerPoint(),native=hoshinoActive();
  atlasDraw(canvas);
- const fitScale=()=>Math.max(.5,Math.min(scroll.clientWidth/b.w,scroll.clientHeight/b.h));
- const scales=()=>native?[fitScale(),2,3,5,8]:ATLAS_SCALES;
- function size(){const levels=scales(),scale=levels[atlasZoom];board.style.width=b.w*scale+'px';board.style.height=b.h*scale+'px';const label=$('atlasScale');if(label)label.textContent=native&&atlasZoom===0?'Overview':scale+' px / '+(native?'map cell':'tile');const minus=$('atlasZoomOut'),plus=$('atlasZoomIn');if(minus)minus.disabled=atlasZoom===0;if(plus)plus.disabled=atlasZoom===levels.length-1}
- function center(p){if(!p)return;scroll.scrollLeft=board.offsetWidth*p.x/100-scroll.clientWidth/2;scroll.scrollTop=board.offsetHeight*p.y/100-scroll.clientHeight/2}
- function zoom(delta){const p={x:100*(scroll.scrollLeft+scroll.clientWidth/2)/board.offsetWidth,y:100*(scroll.scrollTop+scroll.clientHeight/2)/board.offsetHeight};atlasZoom=Math.max(0,Math.min(scales().length-1,atlasZoom+delta));size();center(p)}
- size();if(previous){scroll.scrollLeft=previous.x;scroll.scrollTop=previous.y}else if(!native||atlasZoom!==0)center(player);
- $('atlasZoomOut').onclick=()=>zoom(-1);$('atlasZoomIn').onclick=()=>zoom(1);$('atlasLocate').onclick=()=>{if(native&&atlasZoom===0){atlasZoom=2;size();}center(player);};
- if($('atlasOverview'))$('atlasOverview').onclick=()=>{atlasZoom=0;size();scroll.scrollLeft=0;scroll.scrollTop=0;};
+ const fit=Math.max(.01,Math.min(scroll.clientWidth/b.w,scroll.clientHeight/b.h)),max=Math.max(fit,8);
+ let scale=fit;
+ const clamp=n=>Math.max(fit,Math.min(max,n));
+ function size(next){
+  scale=clamp(next);atlasZoom=scale<=fit+1e-6?0:scale;
+  board.style.width=b.w*scale+'px';board.style.height=b.h*scale+'px';
+  const label=$('atlasScale');if(label)label.textContent=Math.round(scale/fit*100)+'%';
+ }
+ function center(p){if(!p)return;scroll.scrollLeft=board.offsetWidth*p.x/100-scroll.clientWidth/2;scroll.scrollTop=board.offsetHeight*p.y/100-scroll.clientHeight/2;}
+ function local(p){const r=scroll.getBoundingClientRect();return {x:p.x-r.left-scroll.clientLeft,y:p.y-r.top-scroll.clientTop};}
+ function zoom(next,from,to=from){
+  const old=scale,a=local(from),z=local(to),x=scroll.scrollLeft,y=scroll.scrollTop;
+  size(next);
+  scroll.scrollLeft=atlasZoomAnchor(old,scale,x,a.x,z.x);
+  scroll.scrollTop=atlasZoomAnchor(old,scale,y,a.y,z.y);
+ }
+ function viewportCenter(){const r=scroll.getBoundingClientRect();return {x:r.left+scroll.clientLeft+scroll.clientWidth/2,y:r.top+scroll.clientTop+scroll.clientHeight/2};}
+ size(atlasZoom||fit);
+ if(previous){scroll.scrollLeft=previous.x;scroll.scrollTop=previous.y;}else if(!native||atlasZoom!==0)center(player);
+ const pointers=new Map();let moved=false,suppressClick=false;
+ const point=e=>({x:e.clientX,y:e.clientY});
+ const pair=()=>{const [a,c]=pointers.values();return {mid:{x:(a.x+c.x)/2,y:(a.y+c.y)/2},distance:Math.hypot(a.x-c.x,a.y-c.y)};};
+ function capture(id){try{scroll.setPointerCapture(id)}catch{}}
+ scroll.addEventListener('pointerdown',e=>{
+  if(e.pointerType==='mouse'&&e.button!==0)return;
+  if(pointers.size===0){moved=false;suppressClick=false;}
+  if(pointers.size>=2)return;
+  const p=point(e);pointers.set(e.pointerId,{...p,startX:p.x,startY:p.y});
+  if(pointers.size===2){moved=true;suppressClick=true;for(const id of pointers.keys())capture(id);}
+ });
+ scroll.addEventListener('pointermove',e=>{
+  const old=pointers.get(e.pointerId);if(!old)return;
+  const p=point(e);
+  if(pointers.size===2){
+   const before=pair();pointers.set(e.pointerId,{...old,...p});const after=pair();
+   if(before.distance>1&&after.distance>1)zoom(scale*after.distance/before.distance,before.mid,after.mid);
+  }else{
+   if(!moved&&Math.hypot(p.x-old.startX,p.y-old.startY)<5)return;
+   if(!moved){moved=true;suppressClick=true;capture(e.pointerId);}
+   scroll.scrollLeft+=old.x-p.x;scroll.scrollTop+=old.y-p.y;
+   pointers.set(e.pointerId,{...old,...p});
+  }
+  if(e.cancelable)e.preventDefault();
+ });
+ function finish(e){
+  if(!pointers.has(e.pointerId))return;
+  pointers.delete(e.pointerId);
+  if(moved||e.type!=='pointerup')suppressClick=true;
+  if(!pointers.size)moved=false;
+ }
+ scroll.addEventListener('pointerup',finish);
+ scroll.addEventListener('pointercancel',finish);
+ scroll.addEventListener('lostpointercapture',e=>{if(e.target===scroll)finish(e);});
+ scroll.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'&&!scroll.hasPointerCapture(e.pointerId))finish(e);});
+ // A pan/pinch must never select a marker or open a fast-travel confirmation.
+ // Keyboard-generated clicks retain their normal behavior.
+ scroll.addEventListener('click',e=>{if(suppressClick&&e.detail!==0){e.preventDefault();e.stopImmediatePropagation();}},{capture:true});
+ scroll.addEventListener('wheel',e=>{
+  e.preventDefault();const delta=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?scroll.clientHeight:1);
+  zoom(scale*Math.exp(-Math.max(-1000,Math.min(1000,delta))*.0025),point(e));
+ },{passive:false});
+ scroll.addEventListener('keydown',e=>{
+  if(e.target!==scroll)return;
+  const factor=e.key==='+'||e.key==='='?1.25:e.key==='-'?.8:null;
+  if(factor!==null||e.key==='Home'){e.preventDefault();zoom(factor===null?fit:scale*factor,viewportCenter());}
+ });
+ $('atlasLocate').onclick=()=>{if(native&&atlasZoom===0)size(Math.max(3,fit));center(player);};
 }
 function hoshinoFastTravelTarget(id){
  if(!hoshinoActive()||battle||screen!=='game'||worldTransitionBusy||doorTransition||trainerApproachLocked()||hoshinoRuntime.approach||narratorBlocking())return null;
@@ -11635,9 +11699,9 @@ function indexHoshinoRegionMap(){
  const list=(p,sub)=>'<button type="button" class="btn regionMapLocation" data-map-place="'+escapeHtml(p.id)+'" aria-pressed="'+(p.id===mapTravelSelection)+'"><strong>'+escapeHtml(name(p))+'</strong><small>'+escapeHtml(sub)+'</small></button>';
  const travel=selected&&mapCanFastTravel(selected.id);
  return '<div class="regionMapIntro"><strong>HOSHINO REGION</strong><span>Explore the authored region · Visit attendants to unlock fast travel</span></div>'
- +'<div class="atlasControls"><button type="button" class="btn" id="atlasOverview">Overview</button><button type="button" class="btn" id="atlasZoomOut" aria-label="Zoom out">−</button><span id="atlasScale"></span><button type="button" class="btn" id="atlasZoomIn" aria-label="Zoom in">+</button><button type="button" class="btn" id="atlasLocate">Locate me</button></div>'
- +'<div class="regionMapScroll hoshinoAtlasScroll" id="regionMapScroll"><div class="regionMapBoard expandedRegionMap liveRegionAtlas" id="regionMapBoard" style="width:'+bounds.w*2+'px;height:'+bounds.h*2+'px" role="group" aria-label="Authored Hoshino regional atlas"><canvas class="regionMapArt" id="regionAtlasCanvas" aria-label="Hoshino regional terrain"></canvas>'+overview.filter(p=>discovered.has(p.id)||['village','town','city','gym','league'].includes(p.type)).map(pin).join('')+(player?'<span class="atlasPlayer" role="img" aria-label="Your current position" style="left:'+player.x+'%;top:'+player.y+'%"></span>':'')+'</div></div>'
- +'<div class="regionMapLegend"><span>◆ Location</span><span>▲ Gym</span><span>✚ Fast travel</span><span>● You</span></div><p class="muted atlasHint">Drag in either direction or zoom in. Unvisited terrain is dimmed; fast travel still requires discovery.</p>'
+ +'<div class="atlasControls"><span id="atlasScale" aria-label="Map zoom"></span><button type="button" class="btn" id="atlasLocate">Locate me</button></div>'
+ +'<div class="regionMapScroll hoshinoAtlasScroll" id="regionMapScroll" tabindex="0" aria-label="Regional map. Pinch or scroll to zoom; drag to pan. Keyboard plus, minus and Home change zoom."><div class="regionMapBoard expandedRegionMap liveRegionAtlas" id="regionMapBoard" style="width:'+bounds.w*2+'px;height:'+bounds.h*2+'px" role="group" aria-label="Authored Hoshino regional atlas"><canvas class="regionMapArt" id="regionAtlasCanvas" aria-label="Hoshino regional terrain"></canvas>'+overview.filter(p=>discovered.has(p.id)||['village','town','city','gym','league'].includes(p.type)).map(pin).join('')+(player?'<span class="atlasPlayer" role="img" aria-label="Your current position" style="left:'+player.x+'%;top:'+player.y+'%"></span>':'')+'</div></div>'
+ +'<div class="regionMapLegend"><span>◆ Location</span><span>▲ Gym</span><span>✚ Fast travel</span><span>● You</span></div><p class="muted atlasHint">Pinch to zoom, drag to pan. On desktop, use the mouse wheel. Fast travel still requires discovery.</p>'
  +(selected?'<div class="regionMapTravel" role="status"><strong>'+escapeHtml(name(selected))+'</strong><p>'+escapeHtml(travel?'Confirm travel to this destination?':unlocked(selected)?'Fast Travel is unavailable here or you are already at the destination.':label(selected))+'</p>'+(travel?'<button type="button" class="btn primary" id="regionMapConfirm">Confirm Fast Travel</button>':'')+'<button type="button" class="btn" id="regionMapCancel">Cancel</button></div>':'')
  +'<div class="watchSectionTitle">Discovered locations</div><div class="regionMapLocationList">'+places.map(p=>list(p,label(p))).join('')+routes.map(p=>list(p,'Explored route')).join('')+maps.map(p=>'<div class="regionMapLocation"><strong>'+escapeHtml(p.name)+'</strong><small>'+escapeHtml(p.parent)+'</small></div>').join('')+'</div>';
 }
@@ -11660,12 +11724,12 @@ function indexRegionMap(){
   '<div class="regionMapLocation"><strong>'+escapeHtml(p.name)+'</strong><small>'+escapeHtml(REGION_MAP_PLACES.find(a=>a.id===p.parent)?.name||'Location')+'</small></div>').join('');
  const canTravel=destination&&mapCanFastTravel(destination.id);
  return '<div class="regionMapIntro"><strong>THE VALLEY REGION</strong><span>Locations appear as you explore · Centers unlock when visited</span></div>'
-  +'<div class="atlasControls"><button type="button" class="btn" id="atlasZoomOut" aria-label="Zoom out">−</button><span id="atlasScale"></span><button type="button" class="btn" id="atlasZoomIn" aria-label="Zoom in">+</button><button type="button" class="btn" id="atlasLocate">Locate me</button></div>'
-  +'<div class="regionMapScroll" id="regionMapScroll"><div class="regionMapBoard expandedRegionMap liveRegionAtlas" id="regionMapBoard" style="width:'+bounds.w*ATLAS_SCALES[atlasZoom]+'px;height:'+bounds.h*ATLAS_SCALES[atlasZoom]+'px" role="group" aria-label="Scale-accurate regional terrain and locations">'
+  +'<div class="atlasControls"><span id="atlasScale" aria-label="Map zoom"></span><button type="button" class="btn" id="atlasLocate">Locate me</button></div>'
+  +'<div class="regionMapScroll" id="regionMapScroll" tabindex="0" aria-label="Regional map. Pinch or scroll to zoom; drag to pan. Keyboard plus, minus and Home change zoom."><div class="regionMapBoard expandedRegionMap liveRegionAtlas" id="regionMapBoard" style="width:'+bounds.w*(atlasZoom||2)+'px;height:'+bounds.h*(atlasZoom||2)+'px" role="group" aria-label="Scale-accurate regional terrain and locations">'
   +'<canvas class="regionMapArt" id="regionAtlasCanvas" aria-label="Actual explored overworld terrain"></canvas>'
   +nodes+(player?'<span class="atlasPlayer" role="img" aria-label="Your current position" style="left:'+player.x+'%;top:'+player.y+'%"></span>':'')+'</div></div>'
   +'<div class="regionMapLegend"><span>◆ Route</span><span>⌂ Town</span><span>▲ Landmark</span><span>✚ Fast travel</span><span><i class="atlasSwatch" style="background:#e9d0a2"></i> Trail</span><span><i class="atlasSwatch" style="background:#548ea9"></i> Water</span><span><i class="atlasSwatch" style="background:#477958"></i> Woodland</span><span><i class="atlasSwatch" style="background:#e8f3e6"></i> Center</span><span><i class="atlasSwatch" style="background:#72b4e5"></i> Shop</span><span><i class="atlasSwatch" style="background:#e9b46a"></i> Gym</span><span>● You</span></div>'
-  +'<p class="muted atlasHint">Drag to explore. Unvisited areas remain hidden. Building and terrain positions follow the overworld tile grid.</p>'
+  +'<p class="muted atlasHint">Pinch to zoom, drag to pan. On desktop, use the mouse wheel. Unvisited areas remain hidden.</p>'
   +(destination?'<div class="regionMapTravel" role="status"><strong>'+escapeHtml(s.discoveredAreas[destination.id]?regionalPlaceName(destination):'Undiscovered location')+'</strong>'
     +'<p>'+(!s.discoveredAreas[destination.id]?'Explore this area to reveal it.':destination.id==='homestead'?(s.homestead?.owned?(canTravel?'Fast Travel home?':'You are already home.'):'Western grounds.'):destination.kind!=='center'?'Not a fast travel destination.':canTravel?'Fast Travel to this Critter Center?':'Find and speak to the Critter Center technician to unlock Fast Travel.')+'</p>'
     +(canTravel?'<button type="button" class="btn primary" id="regionMapConfirm">Confirm Fast Travel</button>':'')
@@ -11702,7 +11766,7 @@ let critterBookType='All',critterBookArea='all',critterBookPage=0,critterBookSel
 function index(){if(trainerApproachLocked()||typeof hoshinoRuntime!=='undefined'&&hoshinoRuntime?.ledgeLanding)return;
  if(screen!=='game'||modal||battle||narratorBlocking())return;
  routeEvolutionNotices();
- indexTab='clock';indexMainSection='map';mapTravelSelection=null;atlasZoom=hoshinoActive()?0:1;settingsSavedMessage=false;playerIndexSection='bag';resetFieldBagSelection();indexSelection=0;renderIndex();
+ indexTab='clock';indexMainSection='map';mapTravelSelection=null;atlasZoom=hoshinoActive()?0:3;settingsSavedMessage=false;playerIndexSection='bag';resetFieldBagSelection();indexSelection=0;renderIndex();
 }
 function indexSlotContent(i){
  if(i<8){

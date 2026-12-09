@@ -1891,6 +1891,12 @@ html:has(#crittersMapEditor),body:has(#crittersMapEditor){touch-action:auto!impo
 #selection #error:empty{display:none}
 #selection .selectionBack{min-height:44px;font-size:13px;background:transparent;color:#51391f;border-color:#a77d41}
 @media(max-width:360px){#selection .styleChoice canvas{width:48px;height:54px}#selection .styleChoice{min-height:96px}}
+/* The atlas owns two-finger gestures; outside the map the Index scrolls normally. */
+#shade #regionMapScroll{touch-action:none;overscroll-behavior:contain;user-select:none;-webkit-user-select:none;scrollbar-width:none;cursor:grab}
+#shade #regionMapScroll::-webkit-scrollbar{display:none}
+#shade #regionMapScroll .regionMapPin{touch-action:none}
+#shade #regionMapScroll:active{cursor:grabbing}
+#shade #regionMapScroll:focus-visible{outline:2px solid #ffe0a4;outline-offset:2px}
 </style><script>
 // Suppress double-tap zoom on the game UI while preserving single-tap actions.
 document.addEventListener('dblclick',function(event){
@@ -1934,4 +1940,4 @@ document.addEventListener('dblclick',function(event){
 <script src="actor-visuals.js?v=11.26.14" defer></script>
 <script src="hoshino-town-art.js?v=11.26.15" defer></script>
 <script src="hoshino-environment-art.js?v=11.26.13" defer></script>
-<link rel="stylesheet" href="item-icons.css?v=1.1"><script src="item-icons.js?v=1.1" data-pack-ready="true" defer></script><script src="game.js?v=11.27.8-index-map-first" defer></script></body></html>
+<link rel="stylesheet" href="item-icons.css?v=1.1"><script src="item-icons.js?v=1.1" data-pack-ready="true" defer></script><script src="game.js?v=11.27.8-atlas-pinch" defer></script></body></html>
