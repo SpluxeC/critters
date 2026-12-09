@@ -380,7 +380,9 @@ try{
     await dialogue();await waitReady();
    }
    await shot('home');
-   await page.locator('#index2').tap();await page.locator('[data-index-section="map"]').tap();
+   await page.locator('#index2').tap();
+   await page.locator('[data-index-section="map"][aria-pressed="true"]').waitFor();
+   assert.deepEqual(await page.locator('[data-index-section]').evaluateAll(nodes=>nodes.map(n=>n.dataset.indexSection)),['map','clock','tools']);
    const atlasBoard=page.locator('#regionMapBoard'),atlasScroll=page.locator('#regionMapScroll');
    assert.equal(await page.locator('#atlasScale').innerText(),'Overview');
    const overview=await atlasScroll.evaluate(el=>({w:el.clientWidth,h:el.clientHeight,sw:el.scrollWidth,sh:el.scrollHeight}));

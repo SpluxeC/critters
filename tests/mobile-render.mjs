@@ -528,6 +528,12 @@ try{
   // The opening touch must not click through to a newly rendered control.
   await page.waitForTimeout(800);
   assert.ok(await page.locator('#shade.show').isVisible(),label+' Index closed after opening touch');
+  assert.deepEqual(await page.locator('[data-index-section]').evaluateAll(nodes=>nodes.map(n=>n.dataset.indexSection)),['map','clock','tools']);
+  assert.equal(await page.locator('[data-index-section="map"]').getAttribute('aria-pressed'),'true');
+  await page.locator('#regionAtlasCanvas').waitFor();
+  assert.equal(await page.locator('[data-index-slot]').count(),0);
+  await page.screenshot({path:output+'/'+label+'-index-default-map.png'});
+  await page.locator('[data-index-section="clock"]').tap();
   assert.equal(await page.locator('[data-index-slot]').count(),12);
   assert.equal(await page.locator('[data-watch-tab]').count(),4);
   assert.ok(await page.locator('#indexScene').evaluate(el=>getComputedStyle(el).display!=='none'));

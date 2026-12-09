@@ -11408,8 +11408,8 @@ function activeModifier(side){let value=0;for(const m of s.installed){if(!m)cont
 let indexTab='clock',indexSelection=0;
 let playerIndexSection='bag',encyclopediaSection='critters';
 const INDEX_TABS=[['clock','Index'],['player','Player'],['encyclopedia','Encyclopedia'],['settings','Settings']];
-const INDEX_SECTIONS=[['clock','Critters'],['tools','Tools'],['map','Map']];
-let indexMainSection='clock',settingsSavedMessage=false;
+const INDEX_SECTIONS=[['map','Map'],['clock','Critters'],['tools','Tools']];
+let indexMainSection='map',settingsSavedMessage=false;
 const PLAYER_INDEX_SECTIONS=[['bag','Bag'],['records','Records'],['trainer','Trainer'],['wardrobe','Wardrobe']];
 const TRAINER_OUTFITS=[{id:'original',name:'Original',color:null},{id:'explorer',name:'Forest Explorer',color:'#54865b'},{id:'researcher',name:'Field Researcher',color:'#577fa8'},{id:'challenger',name:'Gym Challenger',color:'#ad594b'},{id:'veteran',name:'Veteran Traveler',color:'#8a729c'},{id:'caretaker',name:'Community Helper',color:'#c4a05d'},{id:'champion',name:'Champion Attire',color:'#d5b15b'}];
 const TRAINER_ACHIEVEMENTS=[
@@ -11702,7 +11702,7 @@ let critterBookType='All',critterBookArea='all',critterBookPage=0,critterBookSel
 function index(){if(trainerApproachLocked()||typeof hoshinoRuntime!=='undefined'&&hoshinoRuntime?.ledgeLanding)return;
  if(screen!=='game'||modal||battle||narratorBlocking())return;
  routeEvolutionNotices();
- indexTab='clock';indexMainSection='clock';mapTravelSelection=null;atlasZoom=hoshinoActive()?0:1;settingsSavedMessage=false;playerIndexSection='bag';resetFieldBagSelection();indexSelection=0;renderIndex();
+ indexTab='clock';indexMainSection='map';mapTravelSelection=null;atlasZoom=hoshinoActive()?0:1;settingsSavedMessage=false;playerIndexSection='bag';resetFieldBagSelection();indexSelection=0;renderIndex();
 }
 function indexSlotContent(i){
  if(i<8){
