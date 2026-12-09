@@ -1051,6 +1051,34 @@ function create(blueprint,{maxChunks=32}={}){
   if(standards&&standards.reviewMask({width:CHUNK,height:CHUNK,blocked:next,protectedCells:[center,...ends],connections:ends.map(p=>[center,p])}).length)return false;
   borders.set(next);return true;
  }
+ // Phase 11.27.6: biome-specific corridors through marshes, rice basins,
+ // deserts and volcanic fields. Preserve all authored travel surfaces.
+ function specialtyCorridor(c,k,overlays,grass,borders,ledges,motif){
+  if(!['swamp','rice','desert','volcanic'].includes(c.terrain)||borderProtected.has(k)||c.restriction||c.cutter||c.bridge||c.waterRoute||['stairs','cliff'].includes(c.elevationKind)||ledges.some(Boolean))return false;
+  if(!c.routeIds.some(id=>['path','wilderness'].includes(routesById.get(id)?.type)))return false;
+  const adjacent=(dx,dy)=>routeCells.has(key(c.x+dx,c.y+dy))||protectedCenters.has(key(c.x+dx,c.y+dy));
+  if([[-1,-1],[1,-1],[-1,1],[1,1]].some(([dx,dy])=>adjacent(dx,dy)&&!adjacent(dx,0)&&!adjacent(0,dy)))return false;
+  const west=adjacent(-1,0),east=adjacent(1,0),north=adjacent(0,-1),south=adjacent(0,1);
+  const seed=grassHash(c.x+3947,c.y-1201),wide=/view|pocket|clearing|fork|landing/i.test(motif||'')||seed%8===0;
+  const half=wide?5:2,standards=root.CRITTERS_BOUNDARY_STANDARDS,next=borders.slice();
+  if(standards&&!standards.validWidth(wide?'clearing':'main',half*2+1))return false;
+  for(let y=0;y<CHUNK;y++)for(let x=0;x<CHUNK;x++){
+   const i=y*CHUNK+x,dx=x-12,dy=y-12;
+   const center=Math.abs(dx)<=half&&Math.abs(dy)<=half;
+   const arm=Math.abs(dy)<=2&&(dx<0?west:east)||Math.abs(dx)<=2&&(dy<0?north:south);
+   const habitat=grass[i]&&(Math.abs(dx)<=3&&(dy<0?north:south)||Math.abs(dy)<=3&&(dx<0?west:east));
+   if(center||arm||habitat||overlays[i]||next[i])continue;
+   // Wetland pools remain non-swimmable scenery. Rice terraces and desert
+   // rock shelves use visible cliff collision, never invisible barriers.
+   if(!standards||standards.mayPlace(c,{}))next[i]=c.terrain==='swamp'?3:2;
+  }
+  if(grass.some(Boolean)&&!grass.some((v,i)=>v&&!next[i]&&!overlays[i]))return false;
+  const center={x:12,y:12},ends=[[west,0,12],[east,24,12],[north,12,0],[south,12,24]].filter(a=>a[0]).map(a=>({x:a[1],y:a[2]}));
+  const blocked=next.map((v,i)=>Number(!!v||c.terrain==='volcanic'&&!overlays[i]));
+  if(blocked[312]||ends.some(p=>blocked[p.y*CHUNK+p.x]))return false;
+  if(standards&&standards.reviewMask({width:CHUNK,height:CHUNK,blocked,protectedCells:[center,...ends],connections:ends.map(p=>[center,p])}).length)return false;
+  borders.set(next);return true;
+ }
  function chunk(cx,cy){
   if(!cellInside(cx,cy))return null;
   const k=key(cx,cy);if(cache.has(k)){const v=cache.get(k);cache.delete(k);cache.set(k,v);return v}
@@ -1068,11 +1096,12 @@ function create(blueprint,{maxChunks=32}={}){
   forestCorridor(c,k,overlays,landGrass,borders,ledges,routeDesign);
   const mountainGuided=mountainCorridor(c,k,overlays,landGrass,borders,ledges,routeDesign);
   const coastalGuided=coastalCorridor(c,k,overlays,landGrass,borders,ledges,routeDesign);
+  const specialtyGuided=specialtyCorridor(c,k,overlays,landGrass,borders,ledges,routeDesign);
   for(let y=0;y<CHUNK;y++)for(let x=0;x<CHUNK;x++){
    const i=y*CHUNK+x;
    if(c.terrain==='mountain'&&!alpineTrail(c,x,y)||ledges[i]||borders[i]||overlays[i]||protectedCenter&&Math.abs(x-12)<=6&&Math.abs(y-12)<=6)landGrass[i]=0;
   }
-  const result={cx,cy,originX:cx*SIZE,originY:cy*SIZE,width:CHUNK,height:CHUNK,cell:c,tiles,overlays,landGrass,borders,ledges,routeDesign,mountainGuided,coastalGuided};
+  const result={cx,cy,originX:cx*SIZE,originY:cy*SIZE,width:CHUNK,height:CHUNK,cell:c,tiles,overlays,landGrass,borders,ledges,routeDesign,mountainGuided,coastalGuided,specialtyGuided};
   cache.set(k,result);if(cache.size>maxChunks)cache.delete(cache.keys().next().value);return result;
  }
  function tile(x,y){
