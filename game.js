@@ -7065,6 +7065,19 @@ function drawHoshino(){
   }
   if(local?.approvedLayout&&theme&&['rock','mountain','volcanic'].includes(kind)&&h%13===0&&!nav.valid(q,cap)&&!local.elevation?.[k]&&drawHoshinoApprovedSolid(theme,x*S-ox,y*S-oy))continue;
   if(theme&&drawHoshinoSettlementDetail(theme,kind,x*S-ox,y*S-oy,h))continue;
+  // Low cosmetic details never replace authored encounters, scenery or interaction cells.
+  if(!inside&&!actorTiles.has(x+','+y)&&!places.some(b=>x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h)){
+   const art=window.CRITTERS_ENVIRONMENT_ART;
+   const plan=art.detailPlan(x,y,kind,theme,{
+    reserved:!!local?.gates?.some(g=>g.x===q.x&&g.y===q.y)||view.furniture.some(o=>o.x===x&&o.y===y),
+    encounter:hoshinoTallGrassTile(t,local,q.x,q.y)||!!t.encounter,
+    elevation:!!(t.elevationKind||t.level||local?.elevation?.[k]),
+    restricted:!!(t.restriction||local?.restrictions?.[k]||t.cutter),
+    overlay:!!t.overlay,
+    verge:HOSHINO_CARDINALS.some(([dx,dy])=>['path','road','stone','plaza'].includes(hoshinoVisualKind(view.sample(x+dx,y+dy)?.tile)))
+   });
+   if(art.drawDetail(ctx,x*S-ox,y*S-oy,plan))continue;
+  }
   if(kind==='forest'&&!actorTiles.has(x+','+y)&&!nav.valid(q,cap)){
    const art=window.CRITTERS_ENVIRONMENT_ART,neighbors=HOSHINO_CARDINALS.map(([dx,dy])=>{const adj=view.sample(x+dx,y+dy);if(!adj?.tile)return false;const ap=adj.position,ad=nav.mapDetail(ap.map);return hoshinoSettlementRestrictionKind(ad,adj.tile,ap.x,ap.y)==='forest';}),biome=typeof t==='object'?t.terrain:theme==='alpine'?'snow':'grass',plan=art.forestPlan(x,y,neighbors,theme,biome);
    if(plan.understory)art.drawUnderstory(ctx,x*S-ox,y*S-oy,plan,biome);
