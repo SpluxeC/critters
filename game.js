@@ -11791,6 +11791,32 @@ function indexProgressLabel(p){
  return p.level>=MAX_CRITTER_LEVEL?'MAX LEVEL · Lv 100':'XP '+Math.max(0,Math.floor(p.xp||0))+' / '+experienceToNextLevel(p);
 }
 function indexSlotOccupied(i){return Number.isInteger(i)&&i>=0&&i<12&&!!(i<8?s.party[i]:s.installed[i-8]);}
+// Shared player-facing elemental palette. Keep module sockets independent.
+const CRITTER_TYPE_COLORS=Object.freeze({
+ Normal:'#b9b8aa',Fighting:'#d97c64',Flying:'#a5c9e8',Venom:'#c18bd8',
+ Ground:'#c99a59',Rock:'#b5aa83',Ghost:'#a79bd7',Steel:'#aebfc9',
+ Beast:'#d5a47e',Typeless:'#a4adb5',Fire:'#f47d56',Water:'#69b9ee',
+ Grass:'#83c66d',Electric:'#f1d55b',Psychic:'#ee92c2',Ice:'#a1e5e9',
+ Dragon:'#8278e6',Shadow:'#787697',Primordial:'#e6b86e'
+});
+const CRITTER_STATUS_TYPES=Object.freeze({
+ Burn:'Fire',Freeze:'Ice',Paralysis:'Electric',Poison:'Venom','Bad Poison':'Venom',
+ Sleep:'Normal',Confusion:'Psychic',Flinch:'Fighting',Infatuation:'Psychic',
+ Drench:'Water',Entangle:'Grass',Stagger:'Fighting',Dread:'Shadow',Haunt:'Ghost',
+ Intimidate:'Beast',Bleed:'Beast',Fracture:'Rock',Bound:'Normal',
+ Airborne:'Flying',Underground:'Ground'
+});
+function critterTypeColor(type){return Object.hasOwn(CRITTER_TYPE_COLORS,type)?CRITTER_TYPE_COLORS[type]:CRITTER_TYPE_COLORS.Typeless;}
+function critterColorBadge(label,type,kind){
+ return '<span class="critterColorBadge '+kind+'" data-type="'+escapeHtml(type)+'" style="--critter-color:'+critterTypeColor(type)+'">'+escapeHtml(label)+'</span>';
+}
+function critterTypeLabels(p){
+ return '<div class="critterTypeLabels" aria-label="Critter types">'+defendTypes(p).map(t=>critterColorBadge(t,t,'critterTypeBadge')).join('')+'</div>';
+}
+function critterStatusLabels(p,side){
+ const labels=statusLabel(p,side);
+ return labels?'<span class="critterStatusLabels" aria-label="Status effects">'+labels.split(' / ').map(label=>critterColorBadge(label,CRITTER_STATUS_TYPES[label]||'Typeless','critterStatusBadge')).join('')+'</span>':'';
+}
 function indexClock(){
  if(indexPartyDetail&&!indexSlotOccupied(indexSelection))indexPartyDetail=false;
  let clock='<div class="watchClock" role="group" aria-label="Critter Index 12 clock slots">'
@@ -11800,9 +11826,10 @@ function indexClock(){
   const angle=(i+1)*Math.PI/6-Math.PI/2;
   const x=50+39*Math.cos(angle),y=50+39*Math.sin(angle);
   const party=s.party[i],module=s.installed[i-8],filled=indexSlotOccupied(i);
+  const slotType=i<8&&party&&!isEgg(party)?defendTypes(party)[0]:'';
   const slotName=i<8?(party?(isEgg(party)?'Egg':party.name||party.type):'Empty party position'):(module||'Empty module socket');
-  clock+='<button type="button" class="watchPosition '+(i>=8?'isModule ':'')+(filled?'filled ':'emptySlot ')+(filled&&indexSelection===i?'selected':'')+'" data-index-slot="'+i+'" '+(filled?'':'disabled ')
-    +'style="left:'+x.toFixed(2)+'%;top:'+y.toFixed(2)+'%" aria-pressed="'+(filled&&indexSelection===i)+'" title="'+escapeHtml(slotName)+'" aria-label="'+(i+1)+' o’clock slot: '+escapeHtml(slotName)+'">'
+  clock+='<button type="button" class="watchPosition '+(i>=8?'isModule ':'')+(filled?'filled ':'emptySlot ')+(filled&&indexSelection===i?'selected':'')+'" data-index-slot="'+i+'" '+(slotType?'data-critter-type="'+escapeHtml(slotType)+'" ':'')+(filled?'':'disabled ')
+    +'style="left:'+x.toFixed(2)+'%;top:'+y.toFixed(2)+'%'+(slotType?';--critter-color:'+critterTypeColor(slotType):'')+'" aria-pressed="'+(filled&&indexSelection===i)+'" title="'+escapeHtml(slotName)+'" aria-label="'+(i+1)+' o’clock slot: '+escapeHtml(slotName)+'">'
     +'<span class="watchTinyIcon">'+(i<8?(party?(isEgg(party)?indexMenuIcon('egg'):critterSpriteTag(party,'watchTinySprite'))||indexMenuIcon('paw'):indexMenuIcon('empty')):indexModuleIcon(module))+'</span></button>';
  }
  clock+='</div>';
@@ -11812,9 +11839,9 @@ function indexClock(){
  if(i<8&&isEgg(p))detail='<div class="watchSelectionHeading">Egg</div><p>'+eggProgress(p.egg,true)+'</p>'+(!battleIndexActive()&&eggReady(p.egg)?'<button class="btn" data-hatch-party="'+i+'">Hatch Egg</button>':'');
  else if(i<8&&p){
   const pct=Math.max(0,Math.min(100,Math.round(p.hp/Math.max(1,p.maxHp)*100)));
-  detail='<div class="watchSelectionHeading">'+(symbols[p.type]||'◇')+' '+escapeHtml(p.name||p.type)+critterGenderLabel(p)+' <span>Lv '+p.level+' · '+escapeHtml(defendTypes(p).join(' / '))+'</span></div>'
+  detail='<div class="watchSelectionHeading">'+escapeHtml(p.name||p.type)+critterGenderLabel(p)+' <span>Lv '+p.level+'</span></div>'+critterTypeLabels(p)
    +'<div class="watchMeter"><div style="width:'+pct+'%"></div></div><div class="watchSelectionStats">HP '+p.hp+' / '+p.maxHp+' · '+indexProgressLabel(p)+'</div>'
-   +'<div class="watchSelectionStats">Status: '+escapeHtml(statusLabel(p,battleIndexActive()?'ally':undefined)||'Healthy')+'</div>'
+   +'<div class="watchSelectionStats">Status: '+(critterStatusLabels(p,battleIndexActive()?'ally':undefined)||'Healthy')+'</div>'
    +indexCurrentStatsHTML(p,battleIndexActive())+indexBattleStagesHTML(p,i)+abilityHTML(p)
    +(!battleIndexActive()?natureHTML(p)+inheritedMoveHTML(p)+(Array.isArray(speciesFor(p)?.evolutionBranches)?partyEvolutionControls(p,i):''):'');
  }else if(i<8){
@@ -11849,8 +11876,8 @@ function indexParty(){
   if(isEgg(p))return '<div class="watchPartyCard"><strong>Egg · Slot '+(i+1)+'</strong><p>'+eggProgress(p.egg,true)+'</p>'+(!battleIndexActive()&&eggReady(p.egg)?'<button class="btn" data-hatch-party="'+i+'">Hatch Egg</button>':'')+'</div>';
   const pct=Math.round(100*p.hp/Math.max(1,p.maxHp));
   return '<div class="watchPartyCard"><div><span class="watchPartyNumber">'+(i+1)+'</span><strong>'+(critterSpriteTag(p,'watchPartySprite')||symbols[p.type]||'◇')+' '+escapeHtml(p.name||p.type)+critterGenderLabel(p)+'</strong>'
-   +'<small>Lv '+p.level+'</small></div><div class="watchPartyMeta">'+escapeHtml(defendTypes(p).join(' / '))+'</div><div class="watchMeter"><div style="width:'+pct+'%"></div></div>'
-   +'<div class="watchPartyMeta">HP '+p.hp+'/'+p.maxHp+' · '+escapeHtml(statusLabel(p)||'Healthy')+'</div>'
+   +'<small>Lv '+p.level+'</small></div>'+critterTypeLabels(p)+'<div class="watchMeter"><div style="width:'+pct+'%"></div></div>'
+   +'<div class="watchPartyMeta">HP '+p.hp+'/'+p.maxHp+' · '+(critterStatusLabels(p,battleIndexActive()?'ally':undefined)||'Healthy')+'</div>'
     +'<div class="watchPartyMeta">'+(p.level>=MAX_CRITTER_LEVEL?'MAX LEVEL · Lv 100':'XP '+Math.floor(p.xp||0)+' / '+experienceToNextLevel(p)+' to Lv '+(p.level+1))+'</div>'
     +'<div class="watchMeter"><div style="width:'+(p.level>=MAX_CRITTER_LEVEL?100:Math.min(100,Math.max(0,Math.round(100*(p.xp||0)/experienceToNextLevel(p)))))+'%"></div></div>'
     +'<div class="watchPartyMeta">'+(nextLevelMove(p)?'Next move: '+escapeHtml(getMove(p,nextLevelMove(p).moveId).name)+' at Lv '+nextLevelMove(p).level:'No further level-up moves assigned')+'</div>'
@@ -12313,7 +12340,7 @@ function indexCritters(){
   }).join('');
   body='<button class="btn speciesBack" type="button" id="critterBack">← Back to all Critters</button>'
    +'<div class="speciesIdentity">'+critterArtwork(selection)+'<div><span class="speciesNumber">#'+String(critterIndexNumber(selection)).padStart(3,'0')+'</span>'
-   +'<h3>'+escapeHtml(selection.name)+'</h3><p>'+selection.types.map(escapeHtml).join(' / ')+'</p>'
+   +'<h3>'+escapeHtml(selection.name)+'</h3>'+critterTypeLabels(selection.types)
    +'<small>'+escapeHtml(selection.role||'balanced')+' · '+(completeCritterArt(selection.art)?'Art uploaded':'Awaiting front and rear art')+'</small>'
    +'<div class="collectionStatus '+discoveryStatus(selection.speciesId)+'">'+discoveryStatus(selection.speciesId).toUpperCase()+'</div></div></div>'
     +abilityHTML(selection)+'<div class="watchSectionTitle">Species base stats</div>'+critterStatTable(selection)
@@ -13382,9 +13409,9 @@ function hpCard(p,side,active=false){
  if(!p)return '';
  const pct=Math.max(0,Math.round(100*p.hp/Math.max(1,p.maxHp))),low=pct<=25;
  return '<div class="combatCard '+side+(active?' active':'')+(p.hp<=0?' fainted':'')+'">'
-  +'<div class="combatCardHead"><strong>'+(symbols[p.type]||'◇')+' '+escapeHtml(p.name||p.type)+critterGenderLabel(p)+'</strong><small>Lv '+p.level+'</small></div>'
+  +'<div class="combatCardHead"><strong>'+escapeHtml(p.name||p.type)+critterGenderLabel(p)+'</strong><small>Lv '+p.level+'</small></div>'+critterTypeLabels(p)
   +'<div class="health"><div class="'+(low?'low':'')+'" style="width:'+pct+'%"></div></div>'
-  +'<div class="combatCardFoot">HP '+p.hp+'/'+p.maxHp+(p.hp===0?' · Fainted':'')+' · '+escapeHtml(defendTypes(p).join('/'))+(statusLabel(p,side)?' · '+escapeHtml(statusLabel(p,side)):'')+'</div></div>';
+  +'<div class="combatCardFoot">HP '+p.hp+'/'+p.maxHp+(p.hp===0?' · Fainted':'')+critterStatusLabels(p,side)+'</div></div>';
 }
 // Only approved starter species have rear battle artwork. Keep Index and enemy fronts unchanged.
 const STARTER_REAR_BATTLE_SPRITES=Object.freeze({
