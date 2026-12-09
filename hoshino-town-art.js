@@ -37,23 +37,55 @@
   const width=Math.max(1,Math.min(w,Math.round(im.naturalWidth*scale))),height=Math.max(1,Math.min(h,Math.round(im.naturalHeight*scale)));
   return {x:x+Math.floor((w-width)/2),y:y+h-height,w:width,h:height};
  }
+ // Door sockets are measured in the source sprite, not the 32px map tile.
+ const socketCache=new WeakMap();
+ function facadeSocket(im){
+  if(socketCache.has(im))return socketCache.get(im);
+  const w=im.naturalWidth,h=im.naturalHeight,cx=Math.floor(w/2);
+  let socket={x:Math.round(w*.38),y:Math.round(h*.73),w:Math.round(w*.24),h:Math.round(h*.24)};
+  try{
+   const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);
+   const data=g.getImageData(0,0,w,h).data,at=(x,y)=>Array.from(data.subarray((y*w+x)*4,(y*w+x)*4+4));
+   // The blank socket is a contiguous, nearly uniform panel near the base.
+   let best=null;
+   for(let y=Math.floor(h*.69);y<Math.floor(h*.95);y++){
+    const color=at(cx,y);if(color[3]<240)continue;
+    const same=(x,z)=>{const p=at(x,z);return p[3]>=240&&Math.abs(p[0]-color[0])+Math.abs(p[1]-color[1])+Math.abs(p[2]-color[2])<=30;};
+    let l=cx,r=cx;while(l>0&&same(l-1,y))l--;while(r<w-1&&same(r+1,y))r++;
+    if(r-l+1<w*.10||r-l+1>w*.48)continue;
+    let top=y,bottom=y;const q1=Math.round(l+(r-l)*.25),q2=Math.round(l+(r-l)*.75);
+    const row=z=>same(q1,z)&&same(cx,z)&&same(q2,z);
+    while(top>h*.45&&row(top-1))top--;while(bottom<h-1&&row(bottom+1))bottom++;
+    const height=bottom-top+1,width=r-l+1,score=width*height;
+    if(height>=h*.12&&bottom>=h*.82&&(!best||score>best.score))best={x:l,y:top,w:width,h:height,score};
+   }
+   if(best)socket=best;
+  }catch(e){/* deterministic centered fallback for unavailable pixel reads */}
+  socketCache.set(im,socket);return socket;
+ }
+ function facadeDoorRect(im,rect){
+  const s=facadeSocket(im),kx=rect.w/im.naturalWidth,ky=rect.h/im.naturalHeight;
+  return {x:rect.x+Math.round(s.x*kx),y:rect.y+Math.round(s.y*ky),w:Math.max(1,Math.round(s.w*kx)),h:Math.max(1,Math.round(s.h*ky))};
+ }
  function drawFacade(ctx,load,theme,b,x,y,w,h,door){
   const im=loadArt(load,facadeAsset(theme,b)),rect=facadeRect(im,x,y,w,h);if(!rect)return false;
-  // A wide authored entrance can be off center. Prefer the original footprint
-  // if fitting the sprite would leave its door floating outside the facade.
-  const threshold=door&&door.x+16;
-  if(door&&(threshold-15<rect.x||threshold+15>rect.x+rect.w||door.y+30<rect.y||door.y+30>rect.y+rect.h+2))return false;
+  if(door){
+   const socket=facadeDoorRect(im,rect),shift=Math.round(door.x+16-socket.x-socket.w/2);
+   // Align the source opening horizontally to the real entrance where the lot permits.
+   rect.x+=Math.max(x-rect.x,Math.min(x+w-rect.x-rect.w,shift));
+   const aligned=facadeDoorRect(im,rect);
+   if(Math.abs(aligned.x+aligned.w/2-(door.x+16))>16)return false;
+   door.artRect=aligned;
+  }
   ctx.save();ctx.imageSmoothingEnabled=false;
-  // Low contact shadow follows the actual artwork instead of the whole lot.
   ctx.fillStyle='rgba(44,48,38,.16)';ctx.fillRect(rect.x+Math.floor(rect.w*.12),rect.y+rect.h-3,Math.max(1,Math.floor(rect.w*.76)),3);
   ctx.drawImage(im,rect.x,rect.y,rect.w,rect.h);ctx.restore();return true;
  }
  function drawDoor(ctx,load,theme,door){
   if(!door)return false;const im=loadArt(load,asset(theme,'doors'));if(!im||im.naturalWidth!==60||im.naturalHeight!==26)return false;
-  const frame=Math.max(0,Math.min(3,Math.trunc(door.frame)||0));
-  // Match existing taller threshold: outer art x+1, y-21; sill at y+30.
-  // Each state is a separate transparent 15×26 native frame at 2× zoom.
-  ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(im,frame*15,0,15,26,door.x+1,door.y-21,30,52);ctx.restore();return true;
+  const frame=Math.max(0,Math.min(3,Math.trunc(door.frame)||0)),r=door.artRect||{x:door.x+1,y:door.y-21,w:30,h:52};
+  ctx.save();ctx.imageSmoothingEnabled=false;ctx.fillStyle='#302c29';ctx.fillRect(r.x,r.y,r.w,r.h);
+  ctx.drawImage(im,frame*15,0,15,26,r.x,r.y,r.w,r.h);ctx.restore();return true;
  }
  function drawTree(ctx,load,theme,x,y){
   const im=loadArt(load,asset(theme,'tree'));if(!im||!(im.naturalWidth>0&&im.naturalHeight>0))return false;
@@ -82,5 +114,5 @@
   for(let py=lot.y;py<lot.y+lot.h;py++){count(lot.x-1,py);count(lot.x+lot.w,py);}
   const material=detail.settlementTheme==='alpine'?'snow':[...counts].sort((a,b)=>b[1]-a[1])[0][0];cached.set(lot.id,material);return material;
  }
- root.CRITTERS_TOWN_ART=Object.freeze({themes,asset,facadeAsset,facadeRect,drawFacade,drawDoor,drawTree,groundMaterial});
+ root.CRITTERS_TOWN_ART=Object.freeze({themes,asset,facadeAsset,facadeRect,facadeDoorRect,drawFacade,drawDoor,drawTree,groundMaterial});
 })(window);
