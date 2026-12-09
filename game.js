@@ -5860,7 +5860,7 @@ function hoshinoHabitatRule(tile,detail,x,y){
  const regional=typeof tile==='object',kind=regional?tile.terrain:tile;
  const rule=regional?tile.encounter:detail?.encounters?.[x+','+y];
  if(rule!=='land'&&rule!=='water')return null;
- if(regional&&tile.overlay||['road','path','bridge','door','wall','cavewall','counter','floor','wood','plaza'].includes(kind))return null;
+ if(regional&&(tile.overlay||tile.naturalBorder||tile.ledgeDirection||tile.restriction||tile.connectorIds?.length)||['road','path','bridge','door','wall','cavewall','counter','floor','wood','plaza'].includes(kind))return null;
  if((kind==='water')!==(rule==='water'))return null;
  // The same regional mask controls the visible blades and encounter rolls.
  // Local cave encounter floors are intentionally not part of the outdoor mask.
