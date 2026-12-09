@@ -2,6 +2,7 @@
 // Proposals retain terrain geometry, entrances, building footprints and NPC/quest anchors.
 import {HISTORICAL_DESIGNS} from './map-asset-review-history.mjs?v=ae78d9e';
 import {ORIGINAL_DESIGNS} from './map-review-originals.mjs';
+import './hoshino-navigation.js';
 export const PLAN_VERSION='hoshino-overworld-review-v1';
 export const STORAGE_KEY='critters-overworld-review-v1';
 export const REVIEWERS=['Kyle','Cody'];
@@ -42,7 +43,7 @@ export function catalogFromBlueprint(b){
   else if(['village','town','city','landmark'].includes(p.type)&&d.kind!=='interior')category=CATEGORIES[0];
   else continue;
   const caveRoutes=[...new Set((d.interactive||[]).flatMap(x=>[...String(x.destination||'').matchAll(/Route (\d+)/gi)].map(m=>m[1])))];
-  const name=p.type==='cave'&&p.name==='Cave entrance'?(caveRoutes.length?'Route '+caveRoutes.join(' / ')+' Cave':'Cave at '+p.x+', '+p.y):p.name==='Village'?'Starting Village':p.name==='Town'?'Grass Gym Town':p.name;
+  const name=p.type==='cave'&&p.name==='Cave entrance'?(caveRoutes.length?'Route '+caveRoutes.join(' / ')+' Cave':'Cave at '+p.x+', '+p.y):globalThis.CRITTERS_HOSHINO_NAVIGATION.placeName(p);
   items.push({id:p.id,name,category,kind:'detail',place:p,detail:d});
  }
  for(const r of b.region.routes){

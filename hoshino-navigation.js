@@ -1,6 +1,9 @@
 /* Hoshino navigation session: owns coordinates independently of legacy save data. */
 (function(root){
 'use strict';
+const SETTLEMENT_NAMES=Object.freeze({'0d5f6b6d-ae76-4f69-9a67-6d8bf2424a31':'Hinode Village','29076a8a-1935-4865-9855-e466f7af7305':'Komorebi Town'});
+// Keep planner keys and saved IDs unchanged.
+const placeName=p=>SETTLEMENT_NAMES[p.id]||p.name;
 function create(blueprint,terrain,settlements,initial,{surface=null}={}){
  const portals=settlements.portals();
  const caves=terrain.caves().flatMap(c=>[...new Map(c.ends.map(e=>[e.placeId,e])).values()].map(e=>{
@@ -21,7 +24,7 @@ function create(blueprint,terrain,settlements,initial,{surface=null}={}){
  const point=d=>({x:d.x,y:d.y});
  for(const [map,detail] of Object.entries(blueprint.details)){
   const place=blueprint.region.places.find(p=>p.id===map);
-  mapNames.set(map,place?.name||map);mapKinds.set(map,place?.type||detail.kind);
+  mapNames.set(map,place?placeName(place):map);mapKinds.set(map,place?.type||detail.kind);
   const all=detail.places||[];
   const buildings=all.filter(p=>p.interior||p.type==='gym'||p.name==='Player home');
   footprints.set(map,all);
@@ -153,5 +156,5 @@ function create(blueprint,terrain,settlements,initial,{surface=null}={}){
  }
  return {position:()=>({...pos}),surface,restore,recoverNaturalBorder,step,localElevationStep,options,transition,tile,valid,links:()=>JSON.parse(JSON.stringify(links)),endpoints:(map=pos.map)=>endpoints(map),detail:()=>localMap(pos.map)||null,mapName:()=>pos.map==='region'?'Hoshino Region':mapNames.get(pos.map)||'Hoshino',mapKind:()=>mapKinds.get(pos.map)||'region',buildingLinks:()=>JSON.parse(JSON.stringify(buildingLinks)),setActorProvider:fn=>{actorProvider=fn},actorStep,mapDetail:id=>localMap(id)||null,footprints:id=>(footprints.get(id)||[]).map(({id,type,name,x,y,w,h})=>({id,type,name,x,y,w,h,solid:!['gate','landmark'].includes(type)}))};
 }
-root.CRITTERS_HOSHINO_NAVIGATION={create};
+root.CRITTERS_HOSHINO_NAVIGATION={create,placeName};
 })(typeof window==='undefined'?globalThis:window);

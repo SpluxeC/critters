@@ -23,13 +23,13 @@ try{
  const a=await session('iPhone 13');page=a.p;
  await page.goto(url+'/map-asset-review.html');await page.waitForFunction(()=>document.querySelector('#save')&&!document.querySelector('#save').disabled);
  await page.locator('nav a[href="map-overworld-review.html"]').tap();await page.waitForURL('**/map-overworld-review.html');await ready(page);await verifyCanvases(page);
- assert.equal(await page.locator('#areaName').textContent(),'Starting Village');assert.match(await page.locator('#areaMeta').textContent(),/Full authored area/);
+ assert.equal(await page.locator('#areaName').textContent(),'Hinode Village');assert.match(await page.locator('#areaMeta').textContent(),/Full authored area/);
  assert.equal(await page.locator('#area option').count(),89);
  await page.screenshot({path:'overworld-review-qa/iphone-town.png',fullPage:true});
  await page.locator('#choose-1').tap();assert.equal(await page.locator('#choose-1').getAttribute('aria-pressed'),'true');
  await page.locator('#saveChoice').tap();assert.match(await page.locator('#ballots').textContent(),/Kyle: Garden/);
  const [planDownload]=await Promise.all([page.waitForEvent('download'),page.locator('#layout-1').tap()]);
- const plan=JSON.parse(await readFile(await planDownload.path(),'utf8'));assert.equal(plan.areaName,'Starting Village');assert.equal(plan.style.id,'garden');assert.equal(plan.placements.filter(x=>x.kind==='building').length,5);assert.deepEqual(plan.acceptedBy,['Kyle']);assert(plan.protectedCells.length>0);assert(plan.placements.flatMap(x=>[x,...(x.components||[])]).some(x=>x.reviewArt?.includes('original-dec7')));assert.match(plan.reviewRevision,/^[a-f0-9]{64}$/);
+ const plan=JSON.parse(await readFile(await planDownload.path(),'utf8'));assert.equal(plan.areaName,'Hinode Village');assert.equal(plan.style.id,'garden');assert.equal(plan.placements.filter(x=>x.kind==='building').length,5);assert.deepEqual(plan.acceptedBy,['Kyle']);assert(plan.protectedCells.length>0);assert(plan.placements.flatMap(x=>[x,...(x.components||[])]).some(x=>x.reviewArt?.includes('original-dec7')));assert.match(plan.reviewRevision,/^[a-f0-9]{64}$/);
  await page.locator('.preview').first().tap();assert(await page.locator('#zoomDialog').isVisible());await page.locator('#zoomIn').tap();await page.locator('#zoomClose').tap();
  await page.locator('#showLabels').check();await page.screenshot({path:'overworld-review-qa/iphone-town-labels.png',fullPage:true});
  await page.reload();await ready(page);assert.match(await page.locator('#ballots').textContent(),/Kyle: Garden/);assert.equal(await page.locator('#choose-1').getAttribute('aria-pressed'),'true');

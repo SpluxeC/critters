@@ -58,10 +58,11 @@ function create(blueprint,terrain,nav,settlements){
   const [id,l]=found;if(!nav.mapDetail(l.b.map)?.npcs.some(n=>n.type==='healer'))return false;
   record(state,p).centers[id]=true;return true;
  }
- function overviewPlaces(){return r.places.slice();}
- function seenPlaces(state){const a=progress(state);return r.places.filter(p=>own(a.places,p.id));}
+ const displayPlace=p=>{const name=root.CRITTERS_HOSHINO_NAVIGATION.placeName(p);return name===p.name?p:{...p,name};};
+ function overviewPlaces(){return r.places.map(displayPlace);}
+ function seenPlaces(state){const a=progress(state);return r.places.filter(p=>own(a.places,p.id)).map(displayPlace);}
  function seenRoutes(state){const a=progress(state);return r.routes.filter(p=>own(a.routes,p.id));}
- function seenMaps(state){const a=progress(state);return buildings.filter(l=>own(a.maps,l.b.map)).map(l=>({id:l.b.map,name:l.name,parent:places.get(l.a.map)?.name||'Hoshino'}));}
+ function seenMaps(state){const a=progress(state);return buildings.filter(l=>own(a.maps,l.b.map)).map(l=>({id:l.b.map,name:l.name,parent:places.has(l.a.map)?displayPlace(places.get(l.a.map)).name:'Hoshino'}));}
  function destination(state,id){const a=progress(state);return id===home?.id&&state.homestead?.owned?house:own(a.centers,id)?destinations.get(id):null;}
  function travelTarget(state,id,cap){
   if(!cap.starterReceived||!cap.rivalBattleCompleted||!cap.introComplete)return null;
@@ -96,7 +97,7 @@ function create(blueprint,terrain,nav,settlements){
    if(!own(a.cells,n)){c.fillStyle='rgba(22,43,47,.38)';c.fillRect(x*3,y*3,3,3);}
   }
  }
- return {bounds:()=>({w:r.w,h:r.h}),point,record,unlockCenter,overviewPlaces,seenPlaces,seenRoutes,seenMaps,destination,travelTarget,draw,place:id=>places.get(id),route:id=>routes.get(id),hasCenter:id=>destinations.has(id),isHome:id=>id===home?.id};
+ return {bounds:()=>({w:r.w,h:r.h}),point,record,unlockCenter,overviewPlaces,seenPlaces,seenRoutes,seenMaps,destination,travelTarget,draw,place:id=>places.has(id)?displayPlace(places.get(id)):undefined,route:id=>routes.get(id),hasCenter:id=>destinations.has(id),isHome:id=>id===home?.id};
 }
 root.CRITTERS_HOSHINO_ATLAS={create};
 })(typeof window==='undefined'?globalThis:window);

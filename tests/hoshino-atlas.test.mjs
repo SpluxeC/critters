@@ -62,3 +62,23 @@ test('atlas shows authored geography before exploration without unlocking destin
  assert.equal(atlas.seenPlaces(state).length,0);
  for(const p of atlas.overviewPlaces())assert.equal(atlas.destination(state,p.id),null);
 });
+
+test('approved settlement names preserve planner keys and saved map IDs',()=>{
+ const {atlas,nav}=fixture(),state={};
+ for(const [legacy,name] of [['Village','Hinode Village'],['Town','Komorebi Town']]){
+  const p=blueprint.region.places.find(q=>q.name===legacy);
+  assert.ok(p);
+  const portal=nav.links().find(l=>l.kind==='settlement'&&l.detailId===p.id);
+  assert.ok(portal);
+  const saved={map:p.id,...portal.local};
+  assert.ok(nav.restore(saved,cap));
+  assert.deepEqual(nav.position(),saved);
+  assert.equal(nav.mapName(),name);
+  atlas.record(state);
+  assert.equal(atlas.place(p.id).name,name);
+  assert.equal(atlas.overviewPlaces().find(q=>q.id===p.id).name,name);
+  assert.equal(atlas.seenPlaces(state).find(q=>q.id===p.id).name,name);
+  assert.equal(p.name,legacy);
+  assert.equal(state.hoshinoAtlas.places[p.id],true);
+ }
+});

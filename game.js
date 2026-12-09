@@ -1510,10 +1510,10 @@ function settlementRoomDefinitions(){
  return Object.fromEntries(entries);
 }
 const TOWN_ROOMS=Object.freeze({
- townHouseA:{parent:'town',name:'Small Town Residence',kind:'home',door:[8,11]},
- townCenter:{parent:'town',name:'Small Town Critter Center',kind:'center',door:[25,11]},
- townShop:{parent:'town',name:'Small Town Critter Shop',kind:'shop',door:[8,22]},
- townHouseB:{parent:'town',name:'Small Town Guest House',kind:'home',door:[25,22]},
+ townHouseA:{parent:'town',name:'Komorebi Town Residence',kind:'home',door:[8,11]},
+ townCenter:{parent:'town',name:'Komorebi Town Critter Center',kind:'center',door:[25,11]},
+ townShop:{parent:'town',name:'Komorebi Town Critter Shop',kind:'shop',door:[8,22]},
+ townHouseB:{parent:'town',name:'Komorebi Town Guest House',kind:'home',door:[25,22]},
  gardenCenter:{parent:'garden',name:'Garden Town Critter Center',kind:'center',door:[6,8]},
  gardenHouse:{parent:'garden',name:'Garden Residence',kind:'home',door:[7,23]},
  gardenShop:{parent:'garden',name:'Garden Town Critter Shop',kind:'shop',door:[25,23]},
@@ -2155,7 +2155,7 @@ function inspectInterior(o){
 // collision and interaction. One-time finds are recorded in s.discoveries.
 const ROUTE1_SITES=[
  {id:'r1-sign',x:5,y:11,kind:'sign',title:'Countryside Trail Sign',
-  text:['← Starting Village       Small Town →','NORTH: Farmer’s Lookout     SOUTH: Irrigation Paddies']},
+  text:['← Hinode Village       Komorebi Town →','NORTH: Farmer’s Lookout     SOUTH: Irrigation Paddies']},
  {id:'r1-shrine',x:14,y:5,kind:'shrine',title:'Roadside Stone Shrine',
   text:['A tiny countryside shrine is decorated with folded paper streamers.','Someone has left fresh flowers as a wish for safe travels.']},
  {id:'r1-lookout',x:10,y:5,kind:'sign',title:'Farmer’s Lookout',
@@ -3166,7 +3166,7 @@ const SIDE_QUESTS=[
   description:'Find the Garden Memorial and learn its story.',kind:'landmark',landmark:'exp-garden',
   reward:{item:'Water Stone',quantity:1}},
  {id:'lost-companion',hub:'farmer-fieldwork',title:'A Missing Companion',giver:'Rice Farmer',area:'route1',kind:'object',description:'Find the missing companion near the northern lookout. Bring it safely back; do not use the capture beam.',reward:{credits:100,item:'Potion',quantity:2}},
- {id:'farm-delivery',hub:'farmer-fieldwork',requires:'lost-companion',title:'From Farm to Town',giver:'Rice Farmer',area:'route1',kind:'object',description:'Deliver the sealed farm supplies to the desk next to the Small Town Critter Center, then report back.',reward:{credits:140,item:'PP Potion'}},
+ {id:'farm-delivery',hub:'farmer-fieldwork',requires:'lost-companion',title:'From Farm to Komorebi Town',giver:'Rice Farmer',area:'route1',kind:'object',description:'Deliver the sealed farm supplies to the desk next to the Komorebi Town Critter Center, then report back.',reward:{credits:140,item:'PP Potion'}},
  {id:'trail-repair',hub:'bamboo-survey',title:'A Safer Trail',giver:'Town Naturalist',area:'town',kind:'object',description:'Repair the damaged trail marker on the northern bamboo path, then return.',reward:{credits:100,item:'Potion',quantity:2}},
  {id:'grotto-research',hub:'bamboo-survey',requires:'trail-repair',title:'Grotto Field Study',giver:'Town Naturalist',area:'town',kind:'landmark',landmark:'secret-grotto',description:'Discover the Bamboo Grotto and report its location.',reward:{credits:150,item:'Revive'}},
  {id:'ruins-research',hub:'forest-shrine',requires:'forest-shrine',title:'Reading the Ruins',giver:'Forest Guide',area:'forest',kind:'puzzle',description:'Find the Forgotten Ruins and solve its rune puzzle.',reward:{credits:180,item:'PP Potion',quantity:2}},
@@ -3370,7 +3370,7 @@ function build(preview=false){
  break;
  case 'town':
  borders();roads();rect(16,8,2,5,T.path);rect(16,15,2,7,T.path);houses([[4,5,8,5],[21,5,9,5],[4,17,8,4],[21,17,9,4]]);
- npc(9,12,['Welcome to the town between the rice fields and the bamboo woods!']);
+ npc(9,12,['Welcome to Komorebi Town, between the rice fields and the bamboo woods!']);
  npc(22,15,['The Critter Center is just north of here. Go inside for healing and Index maintenance.']);
  npc(14,18,['The supply shop is southwest of here.']);
  npc(16,10,['This town is a good place to rest before Route 2.'],'sidequest','bamboo-survey');
@@ -5267,7 +5267,7 @@ function watchDesignCards(inShop=false){
  return '<div class="indexWatchCards">'+INDEX_WATCH_DESIGNS.filter(d=>!inShop||!d.badge).map(d=>{
   const owned=watchDesignOwned(d.id),equipped=activeWatchDesign()===d.id;
   const label=equipped?'Equipped':owned?'Equip':d.badge?'Earn first badge':inShop?'Purchase — '+d.price:'Visit a Critter Shop';
-  return '<div class="watchToolCard indexWatchCard"><div class="indexWatchPreview" data-design="'+d.id+'" aria-hidden="true">'+watchFaceHTML('10:24 AM','clear','Small Town')+'</div><strong>'+d.name+'</strong><small>'+(owned?'Owned':d.badge?'Badge reward':d.price+' money')+'</small><button type="button" class="btn" '+(inShop&&!owned&&!d.badge?'data-watch-purchase':'data-index-style')+'="'+d.id+'" '+(equipped||(!owned&&(!inShop||!!d.badge||s.money<d.price))?'disabled':'')+'>'+label+'</button></div>';
+  return '<div class="watchToolCard indexWatchCard"><div class="indexWatchPreview" data-design="'+d.id+'" aria-hidden="true">'+watchFaceHTML('10:24 AM','clear','Komorebi Town')+'</div><strong>'+d.name+'</strong><small>'+(owned?'Owned':d.badge?'Badge reward':d.price+' money')+'</small><button type="button" class="btn" '+(inShop&&!owned&&!d.badge?'data-watch-purchase':'data-index-style')+'="'+d.id+'" '+(equipped||(!owned&&(!inShop||!!d.badge||s.money<d.price))?'disabled':'')+'>'+label+'</button></div>';
  }).join('')+'</div>';
 }
 // Normalized watch placement is saved per adventure and scales with the viewport.
@@ -11476,9 +11476,9 @@ function indexMain(){
    Only towns with real Critter Center NPCs are valid travel destinations. */
 const REGION_MAP_PLACES=[
  {id:'homestead',name:'Western Grounds',x:4,y:74,kind:'wild',spawn:[17,13]},
- {id:'village',name:'Starting Village',x:14,y:74,kind:'town'},
+ {id:'village',name:'Hinode Village',x:14,y:74,kind:'town'},
  {id:'route1',name:'Route 1 · Rice Fields',x:30,y:72,kind:'route'},
- {id:'town',name:'Small Town',x:48,y:73,kind:'center',spawn:[23,13]},
+ {id:'town',name:'Komorebi Town',x:48,y:73,kind:'center',spawn:[23,13]},
  {id:'route2',name:'Route 2 · Bamboo Forest',x:49,y:39,kind:'route'},
  {id:'forest',name:'Hidden Forest',x:30,y:36,kind:'wild'},
  {id:'route3',name:'Route 3 · Foothills',x:72,y:34,kind:'route'},
@@ -11504,7 +11504,7 @@ const REGION_MAP_INTERIORS=[
  ...Object.entries(TOWN_ROOMS).map(([id,d])=>({id,name:d.name,parent:d.parent})),
  {id:'home',name:'Family Home',parent:'village'},
  {id:'homesteadHome',name:'Personal Home',parent:'homestead'},
- {id:'neighbor',name:'Village Home',parent:'village'},
+ {id:'neighbor',name:'Hinode Village Home',parent:'village'},
  {id:'lab',name:'Research Laboratory',parent:'village'},
  {id:'gym',name:'Grass Gym',parent:'garden'},
  {id:'grotto',name:'Bamboo Grotto',parent:'route2'},
@@ -12772,8 +12772,8 @@ function startPostgameRival(){
 }
 function postgamePanel(state=s){
  if(!storyFlag('eclipseResolved',state))return '';
- if(!storyFlag('storyResolved',state))return '<div class="watchSectionTitle">Story resolution</div><div class="watchToolCard"><p>Return to the researcher in the Starting Village laboratory for the conclusion.</p></div>';
- return '<div class="watchSectionTitle">Postgame · Main story complete</div><div class="watchToolCard"><strong>Sanctuary restoration surveys</strong>'+POSTGAME_SANCTUARIES.map(q=>'<div class="watchRow"><span>'+q.name+'</span><span>'+(storyFlag(q.flag,state)?'Recorded':'Visit observer')+'</span></div>').join('')+'<p>'+(storyFlag('postgameSurveyReward',state)?'Reward claimed.':storyFlag('postgameSanctuariesComplete',state)?'Return to the researcher for your reward.':'Visit each sanctuary observer.')+'</p></div><div class="watchToolCard"><strong>Veteran rival challenge</strong><p>'+(storyFlag('postgameRivalWon',state)?'Victory recorded.':postgameRivalAvailable(state)?'Challenge your rival in the Starting Village laboratory.':'Become regional Champion to unlock this challenge.')+'</p></div>';
+ if(!storyFlag('storyResolved',state))return '<div class="watchSectionTitle">Story resolution</div><div class="watchToolCard"><p>Return to the researcher in the Hinode Village laboratory for the conclusion.</p></div>';
+ return '<div class="watchSectionTitle">Postgame · Main story complete</div><div class="watchToolCard"><strong>Sanctuary restoration surveys</strong>'+POSTGAME_SANCTUARIES.map(q=>'<div class="watchRow"><span>'+q.name+'</span><span>'+(storyFlag(q.flag,state)?'Recorded':'Visit observer')+'</span></div>').join('')+'<p>'+(storyFlag('postgameSurveyReward',state)?'Reward claimed.':storyFlag('postgameSanctuariesComplete',state)?'Return to the researcher for your reward.':'Visit each sanctuary observer.')+'</p></div><div class="watchToolCard"><strong>Veteran rival challenge</strong><p>'+(storyFlag('postgameRivalWon',state)?'Victory recorded.':postgameRivalAvailable(state)?'Challenge your rival in the Hinode Village laboratory.':'Become regional Champion to unlock this challenge.')+'</p></div>';
 }
 function researcherStoryDialogue(){
  if(!s.starter)return say(['Welcome to the research laboratory!','Your Critter Index is a capture device, inventory and party manager.','Choose a Rock, Water or Electric starter.'],starterMenu);
@@ -13035,7 +13035,7 @@ function startTrainer(id){
 // two active Critters per side; wild, tutorial, rival, and first gym stay 1v1.
 // Snapshot the battlefield's actual overworld context before opening the modal.
 const BATTLE_AREAS=['village','route1','town','route2','forest','route3','cave','garden','gym','lab','home','neighbor'];
-const BATTLE_AREA_LABELS={village:'Starting Village',route1:'Rice Fields',town:'First Town',route2:'Bamboo Trail',forest:'Hidden Forest',route3:'Mountain Foothills',cave:'Mountain Cave',garden:'Garden Town',gym:'Grass Gym',lab:'Research Laboratory',home:'Player Home',neighbor:'Village Home'};
+const BATTLE_AREA_LABELS={village:'Hinode Village',route1:'Rice Fields',town:'Komorebi Town',route2:'Bamboo Trail',forest:'Hidden Forest',route3:'Mountain Foothills',cave:'Mountain Cave',garden:'Garden Town',gym:'Grass Gym',lab:'Research Laboratory',home:'Player Home',neighbor:'Hinode Village Home'};
 function battleEnvironment(){
  if(hoshinoActive()){
   const gym=currentHoshinoGym();if(gym)return {area:gym.room,terrain:'field',phase:worldPhase()};
