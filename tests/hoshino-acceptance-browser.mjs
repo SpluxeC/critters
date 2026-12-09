@@ -534,7 +534,16 @@ try{
    assert.ok(await filledPartySlot.count());
    const spriteSpace=await filledPartySlot.evaluate(el=>{const icon=el.querySelector('.watchTinyIcon');return {width:icon.offsetWidth/el.clientWidth,height:icon.offsetHeight/el.clientHeight};});
    assert.ok(spriteSpace.width>=.96&&spriteSpace.height>=.96,'Party artwork fills the larger slot area');
+   assert.equal(await filledPartySlot.getAttribute('data-critter-type'),'Water');
+   const slotColor=await filledPartySlot.evaluate(el=>getComputedStyle(el).getPropertyValue('--critter-color').trim());
+   assert.ok(slotColor);
+   await assertIndexFits();
+   await page.screenshot({path:out+'/'+device+'-type-colored-party-index.png'});
    await filledPartySlot.tap();
+   const waterBadge=page.locator('.indexPartyDetail .critterTypeBadge[data-type="Water"]');
+   assert.equal(await waterBadge.textContent(),'Water');
+   assert.equal(await waterBadge.evaluate(el=>getComputedStyle(el).getPropertyValue('--critter-color').trim()),slotColor);
+   await page.screenshot({path:out+'/'+device+'-type-colored-critter-details.png'});
    assert.equal(await page.locator('.watchClock').count(),0);
    assert.ok(await page.locator('.indexPartyDetail:visible').count()>0);
    const detailText=await page.locator('.indexPageStage').textContent();
@@ -550,6 +559,13 @@ try{
    const rival=await page.evaluate(()=>window.hoshinoAcceptance.actor('Rival'));
    await walk({x:rival.x,y:rival.y+1});await face('ArrowUp');await use();await dialogue();
    await page.locator('#menuBattle').waitFor({timeout:30000});
+   const battleCards=page.locator('.combatCard');
+   assert.ok(await battleCards.count()>=2);
+   for(const card of await battleCards.all()){
+    assert.ok(await card.locator('.combatCardHead + .critterTypeLabels .critterTypeBadge').count()>=1);
+    assert.doesNotMatch(await card.locator('.combatCardHead strong').textContent(),/^(RK|WA|EL|GR|BE|FL|VE|FI|IC|GH|SH|PS|FG|DR|PR|NO|ST|GD) /);
+   }
+   await page.screenshot({path:out+'/'+device+'-type-colored-battle.png'});
    for(let turn=0,attempt=0;turn<35&&attempt<160&&(await state()).battle;turn++,attempt++){
     const root=page.locator('#menuBattle');
     const release=page.locator('#releaseChargedMove');
