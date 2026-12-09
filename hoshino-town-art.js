@@ -67,19 +67,20 @@
   const s=facadeSocket(im),kx=rect.w/im.naturalWidth,ky=rect.h/im.naturalHeight;
   return {x:rect.x+Math.round(s.x*kx),y:rect.y+Math.round(s.y*ky),w:Math.max(1,Math.round(s.w*kx)),h:Math.max(1,Math.round(s.h*ky))};
  }
+ // Match the authored collision lot: preserve the full-width base and use
+ // the artwork's roof as an overhang above it, rather than shrinking the walls.
  function drawFacade(ctx,load,theme,b,x,y,w,h,door){
-  const im=loadArt(load,facadeAsset(theme,b)),rect=facadeRect(im,x,y,w,h);if(!rect)return false;
+  const im=loadArt(load,facadeAsset(theme,b));if(!im||!im.naturalWidth||!im.naturalHeight||w<=0||h<=0)return false;
+  const rect={x,y,w,h},socket=facadeDoorRect(im,rect);
   if(door){
-   const socket=facadeDoorRect(im,rect),shift=Math.round(door.x+16-socket.x-socket.w/2);
-   // Align the source opening horizontally to the real entrance where the lot permits.
-   rect.x+=Math.max(x-rect.x,Math.min(x+w-rect.x-rect.w,shift));
-   const aligned=facadeDoorRect(im,rect);
-   if(Math.abs(aligned.x+aligned.w/2-(door.x+16))>16)return false;
-   door.artRect=aligned;
+   // Use the procedural facade for incompatible sockets instead of leaving a
+   // visible doorway disconnected from its actual collision exception.
+   if(Math.abs(socket.x+socket.w/2-(door.x+16))>12)return false;
+   door.artRect=socket;
   }
   ctx.save();ctx.imageSmoothingEnabled=false;
-  ctx.fillStyle='rgba(44,48,38,.16)';ctx.fillRect(rect.x+Math.floor(rect.w*.12),rect.y+rect.h-3,Math.max(1,Math.floor(rect.w*.76)),3);
-  ctx.drawImage(im,rect.x,rect.y,rect.w,rect.h);ctx.restore();return true;
+  ctx.fillStyle='rgba(44,48,38,.16)';ctx.fillRect(x,y+h-3,w,3);
+  ctx.drawImage(im,x,y,w,h);ctx.restore();return true;
  }
  function drawDoor(ctx,load,theme,door){
   if(!door)return false;const im=loadArt(load,asset(theme,'doors'));if(!im||im.naturalWidth!==60||im.naturalHeight!==26)return false;
@@ -89,7 +90,7 @@
  }
  function drawTree(ctx,load,theme,x,y){
   const im=loadArt(load,asset(theme,'tree'));if(!im||!(im.naturalWidth>0&&im.naturalHeight>0))return false;
-  const scale=Math.min(48/im.naturalWidth,58/im.naturalHeight),w=Math.max(1,Math.round(im.naturalWidth*scale)),h=Math.max(1,Math.round(im.naturalHeight*scale));
+  const scale=Math.min(88/im.naturalWidth,108/im.naturalHeight),w=Math.max(1,Math.round(im.naturalWidth*scale)),h=Math.max(1,Math.round(im.naturalHeight*scale));
   ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(im,x+16-w/2,y+32-h,w,h);ctx.restore();return true;
  }
  // The old box-shaped facade fully covered its impassable source lot. A
