@@ -29,11 +29,24 @@
   return asset(theme,role);
  }
  function loadArt(load,path){return path&&typeof load==='function'?load(path):null;}
- function drawFacade(ctx,load,theme,b,x,y,w,h){
-  const im=loadArt(load,facadeAsset(theme,b));if(!im||!(im.naturalWidth>0&&im.naturalHeight>0)||w<=0||h<=0)return false;
-  // Keep the world footprint and all interaction coordinates unchanged. Native
-  // logical art dimensions are chosen to match the settlement building scale.
-  ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(im,x,y,w,h);ctx.restore();return true;
+ // Native asset proportions are preserved within the original authored lot.
+ // Bottom anchoring keeps the facade threshold and depth sorting stable.
+ function facadeRect(im,x,y,w,h){
+  if(!im||!(im.naturalWidth>0&&im.naturalHeight>0)||!(w>0&&h>0))return null;
+  const scale=Math.min(w/im.naturalWidth,h/im.naturalHeight);
+  const width=Math.max(1,Math.min(w,Math.round(im.naturalWidth*scale))),height=Math.max(1,Math.min(h,Math.round(im.naturalHeight*scale)));
+  return {x:x+Math.floor((w-width)/2),y:y+h-height,w:width,h:height};
+ }
+ function drawFacade(ctx,load,theme,b,x,y,w,h,door){
+  const im=loadArt(load,facadeAsset(theme,b)),rect=facadeRect(im,x,y,w,h);if(!rect)return false;
+  // A wide authored entrance can be off center. Prefer the original footprint
+  // if fitting the sprite would leave its door floating outside the facade.
+  const threshold=door&&door.x+16;
+  if(door&&(threshold-15<rect.x||threshold+15>rect.x+rect.w||door.y+30<rect.y||door.y+30>rect.y+rect.h+2))return false;
+  ctx.save();ctx.imageSmoothingEnabled=false;
+  // Low contact shadow follows the actual artwork instead of the whole lot.
+  ctx.fillStyle='rgba(44,48,38,.16)';ctx.fillRect(rect.x+Math.floor(rect.w*.12),rect.y+rect.h-3,Math.max(1,Math.floor(rect.w*.76)),3);
+  ctx.drawImage(im,rect.x,rect.y,rect.w,rect.h);ctx.restore();return true;
  }
  function drawDoor(ctx,load,theme,door){
   if(!door)return false;const im=loadArt(load,asset(theme,'doors'));if(!im||im.naturalWidth!==60||im.naturalHeight!==26)return false;
@@ -69,5 +82,5 @@
   for(let py=lot.y;py<lot.y+lot.h;py++){count(lot.x-1,py);count(lot.x+lot.w,py);}
   const material=detail.settlementTheme==='alpine'?'snow':[...counts].sort((a,b)=>b[1]-a[1])[0][0];cached.set(lot.id,material);return material;
  }
- root.CRITTERS_TOWN_ART=Object.freeze({themes,asset,facadeAsset,drawFacade,drawDoor,drawTree,groundMaterial});
+ root.CRITTERS_TOWN_ART=Object.freeze({themes,asset,facadeAsset,facadeRect,drawFacade,drawDoor,drawTree,groundMaterial});
 })(window);
