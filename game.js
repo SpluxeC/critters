@@ -1541,11 +1541,11 @@ const GYM_CHALLENGES=Object.freeze([
  ],leader:{id:'marsh-leader',name:'Marsh Gym Leader',x:15,y:6,award:320,team:[{speciesId:'cr-054-corrofin',level:26},{speciesId:'cr-166-acidillo',level:27},{speciesId:'cr-201-sporefang',level:28}],dialogue:['Patience and adaptability are the strengths of the wetlands.']}},
  {id:'canyonTown',room:'canyonTownGym',town:'canyonTown',number:4,type:'Rock',active:true,badgeName:'Summit Badge',trainerIds:['canyon-g1','canyon-g2','canyon-g3','canyon-g4'],leaderId:'canyon-leader',puzzle:'counterweights',
  trainers:[
- {id:'canyon-g1',name:'Stone Mason',x:7,y:19,award:190,team:[{speciesId:'cr-149-rubblit',level:27},{speciesId:'cr-076-slatetail',level:28}],dialogue:['A sturdy foundation makes a strong team.']},
- {id:'canyon-g2',name:'Canyon Climber',x:23,y:19,award:205,team:[{speciesId:'cr-109-cliffmole',level:28},{speciesId:'cr-183-rockoon',level:29}],dialogue:['Every climb requires patience.']},
+ {id:'canyon-g1',name:'Stone Mason',x:7,y:19,award:190,team:[{speciesId:'cr-023-mastolith',level:27},{speciesId:'cr-076-slatetail',level:28}],dialogue:['A sturdy foundation makes a strong team.']},
+ {id:'canyon-g2',name:'Canyon Climber',x:23,y:19,award:205,team:[{speciesId:'cr-076-slatetail',level:28},{speciesId:'cr-159-brookettle',level:29}],dialogue:['Every climb requires patience.']},
  {id:'canyon-g3',name:'Quarry Keeper',x:7,y:12,award:220,team:[{speciesId:'cr-144-gemhorn',level:29},{speciesId:'cr-197-spectrill',level:30}],dialogue:['Think carefully before striking.']},
- {id:'canyon-g4',name:'Ridge Veteran',x:23,y:12,award:235,team:[{speciesId:'cr-207-comboon',level:30},{speciesId:'cr-076-slatetail',level:31},{speciesId:'cr-149-rubblit',level:31}],dialogue:['The summit is almost within reach.']}
- ],leader:{id:'canyon-leader',name:'Canyon Gym Leader',x:15,y:6,award:400,team:[{speciesId:'cr-109-cliffmole',level:31},{speciesId:'cr-144-gemhorn',level:32},{speciesId:'cr-197-spectrill',level:33},{speciesId:'cr-207-comboon',level:34}],dialogue:['Strength is knowing when to stand firm and when to adapt.']}},
+ {id:'canyon-g4',name:'Ridge Veteran',x:23,y:12,award:235,team:[{speciesId:'cr-207-comboon',level:30},{speciesId:'cr-076-slatetail',level:31},{speciesId:'cr-098-echomind',level:31}],dialogue:['The summit is almost within reach.']}
+ ],leader:{id:'canyon-leader',name:'Canyon Gym Leader',x:15,y:6,award:400,team:[{speciesId:'cr-076-slatetail',level:31},{speciesId:'cr-144-gemhorn',level:32},{speciesId:'cr-197-spectrill',level:33},{speciesId:'cr-207-comboon',level:34}],dialogue:['Strength is knowing when to stand firm and when to adapt.']}},
  {id:'volcanicTown',room:'volcanicTownGym',town:'volcanicTown',number:5,type:'Fire',active:true,badgeName:'Ember Badge',trainerIds:['volcanic-g1','volcanic-g2','volcanic-g3','volcanic-g4'],leaderId:'volcanic-leader',puzzle:'thermal-balance',
  trainers:[
  {id:'volcanic-g1',name:'Furnace Technician',x:7,y:19,award:250,team:[{speciesId:'cr-162-pyrelark',level:33},{speciesId:'cr-178-flarefox',level:34}],dialogue:['Control the heat before it controls you.']},
