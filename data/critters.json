@@ -13739,19 +13739,19 @@
     },
     {
       "speciesId": "cr-146-flurryfin",
-      "name": "Flurryfin",
+      "name": "Bajik",
       "types": [
-        "Ice",
-        "Fire"
+        "Steel",
+        "Fighting"
       ],
-      "role": "defender",
+      "role": "attacker",
       "baseStats": {
-        "hp": 84,
-        "attack": 48,
-        "defense": 79,
-        "specialAttack": 68,
-        "specialDefense": 85,
-        "speed": 44
+        "hp": 62,
+        "attack": 79,
+        "defense": 65,
+        "specialAttack": 28,
+        "specialDefense": 41,
+        "speed": 35
       },
       "habitats": [
         {
@@ -13759,17 +13759,29 @@
           "areaName": "Route 3 — Mountain Foothills",
           "minLevel": 10,
           "maxLevel": 17,
-          "rarity": "uncommon"
+          "rarity": "rare"
         }
       ],
       "levelUp": [
+        {
+          "level": 1,
+          "moveId": "frost-nip"
+        },
         {
           "level": 1,
           "moveId": "opening-flick"
         },
         {
           "level": 1,
-          "moveId": "frost-nip"
+          "moveId": "tin-tap"
+        },
+        {
+          "level": 1,
+          "moveId": "training-jab"
+        },
+        {
+          "level": 8,
+          "moveId": "rivet-jab"
         },
         {
           "level": 12,
@@ -13777,11 +13789,19 @@
         },
         {
           "level": 13,
+          "moveId": "battle-breath"
+        },
+        {
+          "level": 13,
           "moveId": "chillbind"
         },
         {
+          "level": 19,
+          "moveId": "metal-clang"
+        },
+        {
           "level": 22,
-          "moveId": "sleet-slash"
+          "moveId": "magma-whorl"
         },
         {
           "level": 22,
@@ -13789,15 +13809,43 @@
         },
         {
           "level": 22,
-          "moveId": "magma-whorl"
+          "moveId": "sleet-slash"
+        },
+        {
+          "level": 23,
+          "moveId": "breaker-kick"
         },
         {
           "level": 27,
           "moveId": "coalguard"
         },
         {
+          "level": 28,
+          "moveId": "alloy-rush"
+        },
+        {
+          "level": 32,
+          "moveId": "spiral-elbow"
+        },
+        {
+          "level": 36,
+          "moveId": "steel-hammer"
+        },
+        {
           "level": 36,
           "moveId": "whiteout"
+        },
+        {
+          "level": 39,
+          "moveId": "comet-uppercut"
+        },
+        {
+          "level": 42,
+          "moveId": "tempered-edge"
+        },
+        {
+          "level": 45,
+          "moveId": "focused-impact"
         },
         {
           "level": 45,
@@ -13806,17 +13854,34 @@
         {
           "level": 48,
           "moveId": "sunforge-surge"
+        },
+        {
+          "level": 50,
+          "moveId": "foundry-crash"
+        },
+        {
+          "level": 55,
+          "moveId": "titan-pulse"
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/approved-colossar/bajik-front.png",
+        "rearSpritePath": "assets/critters/approved-colossar/bajik-back.png"
       },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
+      "notes": "Kyle-approved original Steel/Fighting pseudo-legendary family, Dec 9, 2026. Previous draft Flurryfin retained by stable ID and legacy display alias. Physical offense and armor, lower special offense and speed.",
       "legacySpeciesId": "cr-093-flurryfin",
       "genderRatio": {
         "malePercent": 50
-      }
+      },
+      "legacyDisplayName": "Flurryfin",
+      "evolvesTo": {
+        "speciesId": "cr-195-veilwhisk",
+        "minLevel": 28
+      },
+      "hoshinoHabitats": [
+        "Route 22 — wild habitat"
+      ]
     },
     {
       "speciesId": "cr-147-clouduck",
@@ -18839,34 +18904,27 @@
     },
     {
       "speciesId": "cr-195-veilwhisk",
-      "name": "Veilwhisk",
+      "name": "Pugnar",
       "types": [
-        "Shadow",
-        "Fire"
+        "Steel",
+        "Fighting"
       ],
-      "role": "defender",
+      "role": "attacker",
       "baseStats": {
-        "hp": 57,
-        "attack": 35,
-        "defense": 45,
-        "specialAttack": 46,
-        "specialDefense": 47,
-        "speed": 30
+        "hp": 84,
+        "attack": 106,
+        "defense": 89,
+        "specialAttack": 35,
+        "specialDefense": 54,
+        "speed": 52
       },
       "habitats": [
         {
-          "areaId": "cave",
-          "areaName": "Mountain Cave",
-          "minLevel": 15,
-          "maxLevel": 24,
-          "rarity": "common"
-        },
-        {
-          "areaId": "ashPass",
-          "areaName": "Route 9 · Ashen Pass",
-          "minLevel": 32,
-          "maxLevel": 39,
-          "rarity": "common"
+          "areaId": "canyonRoute",
+          "areaName": "Route 7 · Canyon Pass",
+          "minLevel": 28,
+          "maxLevel": 31,
+          "rarity": "rare"
         }
       ],
       "levelUp": [
@@ -18879,16 +18937,32 @@
           "moveId": "shade-scratch"
         },
         {
+          "level": 1,
+          "moveId": "tin-tap"
+        },
+        {
+          "level": 1,
+          "moveId": "training-jab"
+        },
+        {
+          "level": 8,
+          "moveId": "rivet-jab"
+        },
+        {
           "level": 12,
           "moveId": "cinder-tap"
+        },
+        {
+          "level": 13,
+          "moveId": "battle-breath"
         },
         {
           "level": 13,
           "moveId": "dread-whisper"
         },
         {
-          "level": 22,
-          "moveId": "eclipse-slice"
+          "level": 19,
+          "moveId": "metal-clang"
         },
         {
           "level": 22,
@@ -18896,15 +18970,43 @@
         },
         {
           "level": 22,
+          "moveId": "eclipse-slice"
+        },
+        {
+          "level": 22,
           "moveId": "magma-whorl"
+        },
+        {
+          "level": 23,
+          "moveId": "breaker-kick"
         },
         {
           "level": 27,
           "moveId": "coalguard"
         },
         {
+          "level": 28,
+          "moveId": "alloy-rush"
+        },
+        {
+          "level": 32,
+          "moveId": "spiral-elbow"
+        },
+        {
           "level": 36,
           "moveId": "long-shadow"
+        },
+        {
+          "level": 36,
+          "moveId": "steel-hammer"
+        },
+        {
+          "level": 39,
+          "moveId": "comet-uppercut"
+        },
+        {
+          "level": 42,
+          "moveId": "tempered-edge"
         },
         {
           "level": 44,
@@ -18912,45 +19014,64 @@
         },
         {
           "level": 45,
+          "moveId": "focused-impact"
+        },
+        {
+          "level": 45,
           "moveId": "midnight-bloom"
+        },
+        {
+          "level": 50,
+          "moveId": "foundry-crash"
+        },
+        {
+          "level": 55,
+          "moveId": "titan-pulse"
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/approved-colossar/pugnar-front.png",
+        "rearSpritePath": "assets/critters/approved-colossar/pugnar-back.png"
       },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
-      "evolvesTo": {
-        "speciesId": "cr-196-darklilt",
-        "minLevel": 23
-      },
+      "notes": "Kyle-approved original Steel/Fighting pseudo-legendary family, Dec 9, 2026. Previous draft Veilwhisk retained by stable ID and legacy display alias. Physical offense and armor, lower special offense and speed.",
       "legacySpeciesId": "cr-123-veilwhisk",
       "genderRatio": {
         "malePercent": 50
-      }
+      },
+      "legacyDisplayName": "Veilwhisk",
+      "evolvesFrom": "cr-146-flurryfin",
+      "evolvesTo": {
+        "speciesId": "cr-196-darklilt",
+        "minLevel": 42
+      },
+      "hoshinoHabitats": [
+        "Route 32 — basalt tunnel chambers"
+      ]
     },
     {
       "speciesId": "cr-196-darklilt",
-      "name": "Darklilt",
+      "name": "Colossar",
       "types": [
-        "Shadow"
+        "Steel",
+        "Fighting"
       ],
-      "role": "support",
+      "role": "attacker",
       "baseStats": {
-        "hp": 104,
-        "attack": 68,
-        "defense": 74,
-        "specialAttack": 62,
+        "hp": 106,
+        "attack": 142,
+        "defense": 120,
+        "specialAttack": 41,
         "specialDefense": 78,
-        "speed": 74
+        "speed": 63
       },
       "habitats": [
         {
-          "areaId": "cave",
-          "areaName": "Mountain Cave",
-          "minLevel": 23,
-          "maxLevel": 25,
-          "rarity": "uncommon"
+          "areaId": "victoryRoad",
+          "areaName": "Ascension Pass",
+          "minLevel": 45,
+          "maxLevel": 52,
+          "rarity": "rare"
         }
       ],
       "levelUp": [
@@ -18960,35 +19081,63 @@
         },
         {
           "level": 1,
+          "moveId": "quickstep"
+        },
+        {
+          "level": 1,
           "moveId": "shade-scratch"
         },
         {
           "level": 1,
-          "moveId": "quickstep"
+          "moveId": "tin-tap"
+        },
+        {
+          "level": 1,
+          "moveId": "training-jab"
+        },
+        {
+          "level": 8,
+          "moveId": "rivet-jab"
         },
         {
           "level": 13,
-          "moveId": "nightmantle"
+          "moveId": "battle-breath"
         },
         {
           "level": 13,
           "moveId": "dread-whisper"
         },
         {
+          "level": 13,
+          "moveId": "nightmantle"
+        },
+        {
           "level": 16,
           "moveId": "gloam-dart"
         },
         {
-          "level": 22,
-          "moveId": "eclipse-slice"
+          "level": 19,
+          "moveId": "metal-clang"
         },
         {
           "level": 22,
           "moveId": "blackglass-beam"
         },
         {
+          "level": 22,
+          "moveId": "eclipse-slice"
+        },
+        {
+          "level": 23,
+          "moveId": "breaker-kick"
+        },
+        {
           "level": 27,
           "moveId": "dusk-thread"
+        },
+        {
+          "level": 28,
+          "moveId": "alloy-rush"
         },
         {
           "level": 30,
@@ -18999,24 +19148,54 @@
           "moveId": "void-lantern"
         },
         {
+          "level": 32,
+          "moveId": "spiral-elbow"
+        },
+        {
           "level": 36,
           "moveId": "cloakstep"
         },
         {
+          "level": 36,
+          "moveId": "steel-hammer"
+        },
+        {
+          "level": 39,
+          "moveId": "comet-uppercut"
+        },
+        {
+          "level": 42,
+          "moveId": "tempered-edge"
+        },
+        {
           "level": 45,
           "moveId": "abyssal-hook"
+        },
+        {
+          "level": 45,
+          "moveId": "focused-impact"
+        },
+        {
+          "level": 50,
+          "moveId": "foundry-crash"
+        },
+        {
+          "level": 55,
+          "moveId": "titan-pulse"
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/approved-colossar/colossar-front.png",
+        "rearSpritePath": "assets/critters/approved-colossar/colossar-back.png"
       },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
-      "evolvesFrom": "cr-195-veilwhisk",
+      "notes": "Kyle-approved original Steel/Fighting pseudo-legendary family, Dec 9, 2026. Previous draft Darklilt retained by stable ID and legacy display alias. Physical offense and armor, lower special offense and speed.",
       "legacySpeciesId": "cr-124-darklilt",
       "genderRatio": {
         "malePercent": 50
-      }
+      },
+      "legacyDisplayName": "Darklilt",
+      "evolvesFrom": "cr-195-veilwhisk"
     },
     {
       "speciesId": "cr-197-spectrill",
