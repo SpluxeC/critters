@@ -3,15 +3,112 @@
 'use strict';
 const CARD=[[0,-1],[1,0],[0,1],[-1,0]], LAND=new Set(['grass','yard','forest','snow','rice','swamp','desert','sand','beach','rock','mountain','volcanic']);
 const HARD=new Set(['path','road','stone','plaza']);
-const PALETTES=Object.freeze({
- grass:['#79a568','#69945a','#91b978'],forest:['#496e48','#385b3d','#658650'],
- path:['#c5ae87','#ad9672','#d8c29a'],road:['#aaa493','#8b8678','#c7beaa'],
- plaza:['#b9b5a4','#99968a','#d1cabb'],sand:['#d7c18c','#c4ab78','#e3d0a2'],
- desert:['#c8a76e','#b79865','#d7b980'],snow:['#dce7e6','#c2d5d6','#f1f5f3'],
- swamp:['#617c69','#506c59','#78937a'],rice:['#8ba76a','#729058','#b1bf84'],
- rock:['#777b75','#676c67','#91958c'],mountain:['#827d75','#6f6b65','#9b9386'],volcanic:['#79564a','#62463f','#967266']
-});
+const PALETTES=Object.freeze(Object.fromEntries(Object.entries({
+ "grass": [
+  "#80ad65",
+  "#699651",
+  "#a1c77c"
+ ],
+ "forest": [
+  "#426d46",
+  "#34563a",
+  "#729653"
+ ],
+ "path": [
+  "#d0b487",
+  "#b49a70",
+  "#e5cca0"
+ ],
+ "road": [
+  "#aaa69a",
+  "#89877d",
+  "#cbc4b4"
+ ],
+ "plaza": [
+  "#beb8a5",
+  "#9d998b",
+  "#ddd2ba"
+ ],
+ "sand": [
+  "#dec68d",
+  "#c7aa70",
+  "#f0d9a4"
+ ],
+ "desert": [
+  "#cba36a",
+  "#a98653",
+  "#e1bd7b"
+ ],
+ "snow": [
+  "#dce9e8",
+  "#b9d2d7",
+  "#f4f8f4"
+ ],
+ "swamp": [
+  "#63866b",
+  "#496c58",
+  "#8ca27b"
+ ],
+ "rice": [
+  "#9bb36b",
+  "#78964d",
+  "#c4ca83"
+ ],
+ "rock": [
+  "#7c8278",
+  "#626c65",
+  "#a2a69a"
+ ],
+ "mountain": [
+  "#847f77",
+  "#6a6864",
+  "#aaa093"
+ ],
+ "volcanic": [
+  "#815548",
+  "#593d37",
+  "#ad795b"
+ ],
+ "water": [
+  "#468fb2",
+  "#347b9d",
+  "#88c0cc"
+ ],
+ "floor": [
+  "#b4a58d",
+  "#968571",
+  "#d6c3a4"
+ ],
+ "wood": [
+  "#b38b60",
+  "#8b6847",
+  "#d2ac7e"
+ ],
+ "wall": [
+  "#9c9280",
+  "#796f60",
+  "#b9ad95"
+ ],
+ "cavefloor": [
+  "#827d70",
+  "#69665c",
+  "#a69b85"
+ ],
+ "cavewall": [
+  "#565650",
+  "#3e4442",
+  "#78786b"
+ ]
+}).map(([k,v])=>[k,Object.freeze(v)])));
 const alias=k=>({yard:'grass',stone:'road',beach:'sand'})[k]||k;
+// Shared material palette: identical base colors at chart and path boundaries.
+function materialPalette(kind){return PALETTES[({bridge:'wood',door:'wood'})[kind]||alias(kind)]||null;}
+const THEME_ACCENTS=Object.freeze({orchard:'#e3a64e','garden-market':'#82a74d',harbor:'#5cbfcd',memorial:'#ac8ebd',wetland:'#9cbe71','wind-garden':'#8ebdd6',woodland:'#8ca95c',quarry:'#b9a0d5',alpine:'#a6dbe7','rice-basin':'#c4c45f',canal:'#70c7bf',thermal:'#eb9b61',championship:'#d6b76c',lakeside:'#e9a1b1'});
+function themeAccent(theme){return THEME_ACCENTS[theme]||'#d6bd83';}
+function lightPalette(phase,inside,dark){
+ const d=Math.max(0,Math.min(.52,Number(dark)||0));
+ return {warm:inside?'rgba(237,174,91,.045)':phase==='Dawn'?'rgba(244,181,116,.075)':phase==='Dusk'?'rgba(220,151,112,.095)':null,shade:d?'rgba(24,43,76,'+(d*(inside?.20:.78)).toFixed(3)+')':null};
+}
 function hash(x,y,s=0){let n=Math.imul(x|0,374761393)^Math.imul(y|0,668265263)^Math.imul(s|0,1597334677);n=Math.imul(n^(n>>>13),1274126177);return (n^(n>>>16))>>>0;}
 const mod=(x,n)=>((x%n)+n)%n;
 function edgeDepth(along,line,hard=false){
@@ -24,7 +121,7 @@ function edgeMarks(kind,x,y,neighbor){
  if(!HARD.has(kind))return [];
  const out=[],hard=kind!=='path';
  for(let side=0;side<4;side++){
-  const [dx,dy]=CARD[side],adj=neighbor(dx,dy),colors=PALETTES[alias(adj)];
+  const [dx,dy]=CARD[side],adj=neighbor(dx,dy),colors=materialPalette(adj);
   if(!LAND.has(adj)||!colors)continue;
   const horiz=side%2===0,line=horiz?(y+(side===2?1:0))*32:(x+(side===1?1:0))*32;
   for(let t=0;t<32;t+=2){
@@ -37,7 +134,7 @@ function edgeMarks(kind,x,y,neighbor){
  // Round inside corners where two connected path cells meet a diagonal land cell.
  // No decoration extends into the central walkable corridor or a non-land material.
  if(!hard)for(const [dx,dy] of [[-1,-1],[1,-1],[1,1],[-1,1]]){
-  const adj=neighbor(dx,dy),colors=PALETTES[alias(adj)];
+  const adj=neighbor(dx,dy),colors=materialPalette(adj);
   if(!LAND.has(adj)||!colors||!HARD.has(neighbor(dx,0))||!HARD.has(neighbor(0,dy)))continue;
   for(let j=0;j<3;j++){const w=6-j*2;out.push([dx<0?0:32-w,dy<0?j*2:30-j*2,w,2,colors[0]]);}
  }
@@ -115,6 +212,6 @@ function ambientMarks(kind,x,y,now,still=false,dark=false){
  return marks;
 }
 function drawAmbient(target,sx,sy,kind,x,y,now,still,dark){for(const [u,v,w,h,c] of ambientMarks(kind,x,y,now,still,dark)){target.fillStyle=c;target.fillRect(sx+u,sy+v,w,h);}}
-const api=Object.freeze({PALETTES,hash,edgeDepth,edgeMarks,drawVerge,treeTheme,forestPlan,drawUnderstory,drawTree,detailPlan,detailMarks,drawDetail,windFrame,ambientMarks,drawAmbient});
+const api=Object.freeze({PALETTES,materialPalette,THEME_ACCENTS,themeAccent,lightPalette,hash,edgeDepth,edgeMarks,drawVerge,treeTheme,forestPlan,drawUnderstory,drawTree,detailPlan,detailMarks,drawDetail,windFrame,ambientMarks,drawAmbient});
 if(typeof module==='object'&&module.exports)module.exports=api;else root.CRITTERS_ENVIRONMENT_ART=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
