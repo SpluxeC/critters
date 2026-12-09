@@ -958,6 +958,42 @@ function create(blueprint,{maxChunks=32}={}){
   }
   return motif;
  }
+ // Phase 11.27.3: connected forest walls frame the authored route network.
+ // Keep the broad protected marker zones, special motifs, and every original
+ // route-facing seam. Only ADD obstacles; never clear an authored boundary.
+ function forestCorridor(c,k,overlays,grass,borders,ledges,motif){
+  if(!['grass','forest'].includes(c.terrain)||borderProtected.has(k)||c.restriction||c.cutter||c.bridge||c.waterRoute||['stairs','cliff'].includes(c.elevationKind))return;
+  if(!c.routeIds.some(id=>['path','wilderness'].includes(routesById.get(id)?.type)))return;
+  // Retain the designed one-way shortcut cells and their full landing areas.
+  if(ledges.some(Boolean))return;
+  const adjacent=(dx,dy)=>routeCells.has(key(c.x+dx,c.y+dy))||protectedCenters.has(key(c.x+dx,c.y+dy));
+  const west=adjacent(-1,0),east=adjacent(1,0),north=adjacent(0,-1),south=adjacent(0,1);
+  // Diagonal authored connections have no cardinal seam in the planner.
+  // Preserve the old access pattern rather than risk severing these routes.
+  if([[-1,-1],[1,-1],[-1,1],[1,1]].some(([dx,dy])=>adjacent(dx,dy)&&!adjacent(dx,0)&&!adjacent(0,dy)))return;
+  const seed=grassHash(c.x+812,c.y-349),clearing=/meadow|clearing|fork|gateway|camp|junction/i.test(motif||'')||seed%7===0;
+  const half=clearing?5:2;
+  const standards=root.CRITTERS_BOUNDARY_STANDARDS;
+  if(standards&&!standards.validWidth(clearing?'clearing':'main',half*2+1))return;
+  const open=new Uint8Array(CHUNK*CHUNK),next=borders.slice();
+  for(let y=0;y<CHUNK;y++)for(let x=0;x<CHUNK;x++){
+   const i=y*CHUNK+x,dx=x-12,dy=y-12;
+   const center=Math.abs(dx)<=half&&Math.abs(dy)<=half;
+   const arm=Math.abs(dy)<=2&&(dx<0?west:east)||Math.abs(dx)<=2&&(dy<0?north:south);
+   // Wilderness uses unpaved corridors. Keep adjacent authored habitat
+   // patches inside clearings and along the route, not behind solid trees.
+   const verge=!!grass[i]&&((Math.abs(dx)<=3&&(dy<0?north:south))||(Math.abs(dy)<=3&&(dx<0?west:east)));
+   open[i]=Number(center||arm||verge||overlays[i]);
+   if(!open[i]&&!next[i]&&(!standards||standards.mayPlace(c,{mainCorridor:false})))next[i]=1;
+  }
+  // Never discard the final encounter patch in an authored land habitat.
+  if(grass.some(Boolean)&&!grass.some((v,i)=>v&&!next[i]&&!overlays[i]))return;
+  const center={x:12,y:12},ends=[[west,0,12],[east,24,12],[north,12,0],[south,12,24]].filter(a=>a[0]).map(a=>({x:a[1],y:a[2]}));
+  if(standards&&standards.reviewMask({width:CHUNK,height:CHUNK,blocked:next,protectedCells:[center,...ends],connections:ends.map(p=>[center,p])}).length)return;
+  // Independently preserve centerline even when tests load terrain standalone.
+  if(next[12*CHUNK+12]||ends.some(p=>next[p.y*CHUNK+p.x]))return;
+  borders.set(next);
+ }
  function chunk(cx,cy){
   if(!cellInside(cx,cy))return null;
   const k=key(cx,cy);if(cache.has(k)){const v=cache.get(k);cache.delete(k);cache.set(k,v);return v}
@@ -972,6 +1008,7 @@ function create(blueprint,{maxChunks=32}={}){
   const landGrass=eligible?grassMask(cx,cy):new Uint8Array(CHUNK*CHUNK);
   const protectedCenter=protectedCenters.has(k),borders=borderMask(c,k,overlays),ledges=ledgeMask(c,k,overlays,borders);
   const routeDesign=openingRouteDetail(c,k,overlays,landGrass,borders,ledges,eligible)??southernRouteDetail(c,k,overlays,landGrass,borders,ledges,eligible)??easternRouteDetail(c,k,overlays,landGrass,borders,ledges,eligible)??mountainRouteDetail(c,k,overlays,landGrass,borders,ledges,eligible)??volcanicRouteDetail(c,k,overlays,landGrass,borders,ledges,eligible)??alpineRouteDetail(c,k,overlays,landGrass,borders,ledges,eligible)??basinRouteDetail(c,k,overlays,landGrass,borders,ledges,eligible)??summitRouteDetail(c,k,overlays,landGrass,borders,ledges,eligible)??sanctuaryRouteDetail(c,k,overlays,landGrass,borders,ledges,eligible);
+  forestCorridor(c,k,overlays,landGrass,borders,ledges,routeDesign);
   for(let y=0;y<CHUNK;y++)for(let x=0;x<CHUNK;x++){
    const i=y*CHUNK+x;
    if(c.terrain==='mountain'&&!alpineTrail(c,x,y)||ledges[i]||borders[i]||overlays[i]||protectedCenter&&Math.abs(x-12)<=6&&Math.abs(y-12)<=6)landGrass[i]=0;
