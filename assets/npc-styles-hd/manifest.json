@@ -1,0 +1,287 @@
+{
+  "version": 1,
+  "frameWidth": 32,
+  "frameHeight": 48,
+  "columns": 5,
+  "rows": 4,
+  "directions": [
+    "down",
+    "left",
+    "right",
+    "up"
+  ],
+  "footAnchor": {
+    "x": 16,
+    "y": 44
+  },
+  "worldScale": 1,
+  "animations": {
+    "idle": [
+      0
+    ],
+    "walk": [
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  "styles": [
+    {
+      "id": "generic-resident-0",
+      "kind": "resident",
+      "seed": 5,
+      "file": "generic-resident-0.png"
+    },
+    {
+      "id": "generic-resident-1",
+      "kind": "resident",
+      "seed": 42,
+      "file": "generic-resident-1.png"
+    },
+    {
+      "id": "generic-resident-2",
+      "kind": "resident",
+      "seed": 79,
+      "file": "generic-resident-2.png"
+    },
+    {
+      "id": "generic-mother-0",
+      "kind": "mother",
+      "seed": 124,
+      "file": "generic-mother-0.png"
+    },
+    {
+      "id": "generic-mother-1",
+      "kind": "mother",
+      "seed": 161,
+      "file": "generic-mother-1.png"
+    },
+    {
+      "id": "generic-mother-2",
+      "kind": "mother",
+      "seed": 198,
+      "file": "generic-mother-2.png"
+    },
+    {
+      "id": "generic-researcher-0",
+      "kind": "researcher",
+      "seed": 243,
+      "file": "generic-researcher-0.png"
+    },
+    {
+      "id": "generic-researcher-1",
+      "kind": "researcher",
+      "seed": 280,
+      "file": "generic-researcher-1.png"
+    },
+    {
+      "id": "generic-researcher-2",
+      "kind": "researcher",
+      "seed": 317,
+      "file": "generic-researcher-2.png"
+    },
+    {
+      "id": "generic-labassistant-0",
+      "kind": "labassistant",
+      "seed": 362,
+      "file": "generic-labassistant-0.png"
+    },
+    {
+      "id": "generic-labassistant-1",
+      "kind": "labassistant",
+      "seed": 399,
+      "file": "generic-labassistant-1.png"
+    },
+    {
+      "id": "generic-labassistant-2",
+      "kind": "labassistant",
+      "seed": 436,
+      "file": "generic-labassistant-2.png"
+    },
+    {
+      "id": "generic-healer-0",
+      "kind": "healer",
+      "seed": 481,
+      "file": "generic-healer-0.png"
+    },
+    {
+      "id": "generic-healer-1",
+      "kind": "healer",
+      "seed": 518,
+      "file": "generic-healer-1.png"
+    },
+    {
+      "id": "generic-healer-2",
+      "kind": "healer",
+      "seed": 555,
+      "file": "generic-healer-2.png"
+    },
+    {
+      "id": "generic-shopkeeper-0",
+      "kind": "shopkeeper",
+      "seed": 600,
+      "file": "generic-shopkeeper-0.png"
+    },
+    {
+      "id": "generic-shopkeeper-1",
+      "kind": "shopkeeper",
+      "seed": 637,
+      "file": "generic-shopkeeper-1.png"
+    },
+    {
+      "id": "generic-shopkeeper-2",
+      "kind": "shopkeeper",
+      "seed": 674,
+      "file": "generic-shopkeeper-2.png"
+    },
+    {
+      "id": "generic-rival-0",
+      "kind": "rival",
+      "seed": 719,
+      "file": "generic-rival-0.png"
+    },
+    {
+      "id": "generic-rival-1",
+      "kind": "rival",
+      "seed": 756,
+      "file": "generic-rival-1.png"
+    },
+    {
+      "id": "generic-rival-2",
+      "kind": "rival",
+      "seed": 793,
+      "file": "generic-rival-2.png"
+    },
+    {
+      "id": "generic-leader-0",
+      "kind": "leader",
+      "seed": 838,
+      "file": "generic-leader-0.png"
+    },
+    {
+      "id": "generic-leader-1",
+      "kind": "leader",
+      "seed": 875,
+      "file": "generic-leader-1.png"
+    },
+    {
+      "id": "generic-leader-2",
+      "kind": "leader",
+      "seed": 912,
+      "file": "generic-leader-2.png"
+    },
+    {
+      "id": "generic-trainer-0",
+      "kind": "trainer",
+      "seed": 957,
+      "file": "generic-trainer-0.png"
+    },
+    {
+      "id": "generic-trainer-1",
+      "kind": "trainer",
+      "seed": 994,
+      "file": "generic-trainer-1.png"
+    },
+    {
+      "id": "generic-trainer-2",
+      "kind": "trainer",
+      "seed": 1031,
+      "file": "generic-trainer-2.png"
+    },
+    {
+      "id": "generic-farmer-0",
+      "kind": "farmer",
+      "seed": 1076,
+      "file": "generic-farmer-0.png"
+    },
+    {
+      "id": "generic-farmer-1",
+      "kind": "farmer",
+      "seed": 1113,
+      "file": "generic-farmer-1.png"
+    },
+    {
+      "id": "generic-farmer-2",
+      "kind": "farmer",
+      "seed": 1150,
+      "file": "generic-farmer-2.png"
+    },
+    {
+      "id": "generic-guard-0",
+      "kind": "guard",
+      "seed": 1195,
+      "file": "generic-guard-0.png"
+    },
+    {
+      "id": "generic-guard-1",
+      "kind": "guard",
+      "seed": 1232,
+      "file": "generic-guard-1.png"
+    },
+    {
+      "id": "generic-guard-2",
+      "kind": "guard",
+      "seed": 1269,
+      "file": "generic-guard-2.png"
+    },
+    {
+      "id": "generic-sailor-0",
+      "kind": "sailor",
+      "seed": 1314,
+      "file": "generic-sailor-0.png"
+    },
+    {
+      "id": "generic-sailor-1",
+      "kind": "sailor",
+      "seed": 1351,
+      "file": "generic-sailor-1.png"
+    },
+    {
+      "id": "generic-sailor-2",
+      "kind": "sailor",
+      "seed": 1388,
+      "file": "generic-sailor-2.png"
+    },
+    {
+      "id": "npc-mother",
+      "named": true,
+      "file": "npc-mother.png"
+    },
+    {
+      "id": "npc-center-nurse",
+      "named": true,
+      "file": "npc-center-nurse.png"
+    },
+    {
+      "id": "npc-rice-farmer",
+      "named": true,
+      "file": "npc-rice-farmer.png"
+    },
+    {
+      "id": "npc-rival",
+      "named": true,
+      "file": "npc-rival.png"
+    },
+    {
+      "id": "npc-gym-leader-grass",
+      "named": true,
+      "file": "npc-gym-leader-grass.png"
+    },
+    {
+      "id": "npc-gym-leader-water",
+      "named": true,
+      "file": "npc-gym-leader-water.png"
+    },
+    {
+      "id": "npc-researcher",
+      "named": true,
+      "file": "npc-researcher.png"
+    },
+    {
+      "id": "npc-lab-assistant",
+      "named": true,
+      "file": "npc-lab-assistant.png"
+    }
+  ]
+}
