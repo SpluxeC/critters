@@ -11702,7 +11702,7 @@ let critterBookType='All',critterBookArea='all',critterBookPage=0,critterBookSel
 function index(){if(trainerApproachLocked()||typeof hoshinoRuntime!=='undefined'&&hoshinoRuntime?.ledgeLanding)return;
  if(screen!=='game'||modal||battle||narratorBlocking())return;
  routeEvolutionNotices();
- indexTab='clock';indexMainSection='clock';mapTravelSelection=null;atlasZoom=hoshinoActive()?0:1;settingsSavedMessage=false;playerIndexSection='bag';fieldBagItem=null;fieldBagTarget=null;fieldBagResult='';indexSelection=0;renderIndex();
+ indexTab='clock';indexMainSection='clock';mapTravelSelection=null;atlasZoom=hoshinoActive()?0:1;settingsSavedMessage=false;playerIndexSection='bag';resetFieldBagSelection();indexSelection=0;renderIndex();
 }
 function indexSlotContent(i){
  if(i<8){
@@ -11849,7 +11849,7 @@ function selectStatusRemedy(name){
  });
  $('cancelSelection').onclick=()=>renderIndex();
 }
-let fieldBagItem=null,fieldBagTarget=null,fieldBagResult='';
+let fieldBagItem=null,fieldBagTarget=null,fieldBagResult='',fieldBagQuantity=1,fieldBagQuantityConfirmed=false;
 function potionHealingAmount(p,version=STAT_FORMULA_VERSION){
  return version===2?Math.max(20,Math.floor((p?.maxHp||0)*.20)):20;
 }
@@ -11875,84 +11875,157 @@ function fieldBagItemUsable(name){
  return false;
 }
 function fieldBagTargets(name){
- return s.party.map((p,i)=>({p,i})).filter(({p})=>{
+ return (s?.party||[]).map((p,i)=>({p,i})).filter(({p})=>{
   if(!p||isEgg(p)||!s.inventory?.[name])return false;
   if(equippableHeldItem(name))return !p.heldItem;
   if(name==='Bloom Berry')return bloomBerryXP(p)>0;
   if(name==='Potion')return p.hp>0&&p.hp<p.maxHp;
   if(name==='Revive')return p.hp===0;
-  if(name==='PP Potion')return p.hp>0&&p.moves.some(id=>(p.movePP?.[id]??getMove(p,id).pp)<getMove(p,id).pp);
+  if(name==='PP Potion')return p.hp>0&&(p.moves||[]).some(id=>(p.movePP?.[id]??getMove(p,id).pp)<getMove(p,id).pp);
   if(statusRemedy(name))return canUseStatusRemedy(p,name);
   if(trainingItemDefinition(name))return trainingItemChange(p,name)!==0;
   return !!EVOLUTION_STONES[name]&&evolutionRule(p,name)?.stone===name&&evolutionReady(p,true,name);
  });
 }
-function useFieldBagItem(name,target,moveId=null){
- if(battle||!s||!Number.isInteger(target)||!s.inventory?.[name])return false;
- const p=s.party[target];
- if(!p||!fieldBagTargets(name).some(candidate=>candidate.i===target))return false;
- if(equippableHeldItem(name)){if(!equipHeldItem(s,target,name))return false;fieldBagItem=null;fieldBagTarget=null;save();indexNotice((p.name||p.type)+' is holding '+name+'.');return true;}
- if(name==='Bloom Berry'){
-  const xp=bloomBerryXP(p),level=p.level,originalName=p.name||p.type;
-  if(!xp)return false;
-  // Normalize malformed legacy XP before granting exactly one level.
-  p.xp=experienceToNextLevel(p)-xp;
-  const events=awardExperience(p,xp);
-  if(p.level!==level+1)return false;
-  s.inventory[name]--;
-  fieldBagItem=null;fieldBagTarget=null;
-  save();
-  indexNotice('Used Bloom Berry on '+originalName+'. Gained '+xp+' XP.');
-  for(const event of events)if(!event.includes(' evolved into '))indexNotice(event);
-  routeEvolutionNotices(); // evolution announcements are queued only once
-  return true;
+function fieldBagRepeated(name){
+ return ['Potion','PP Potion','Bloom Berry'].includes(name)||!!trainingItemDefinition(name);
+}
+function fieldBagTargetUseLimit(name,target,moveId=null){
+ const p=s?.party?.[target];
+ if(!p||!fieldBagTargets(name).some(q=>q.i===target))return 0;
+ if(name==='Potion')return Math.ceil(Math.max(0,p.maxHp-p.hp)/potionHealingAmount(p));
+ if(name==='Bloom Berry')return MAX_CRITTER_LEVEL-p.level;
+ if(name==='PP Potion'){
+  const moves=moveId===null?p.moves:p.moves.filter(id=>id===moveId);
+  return Math.max(0,...moves.map(id=>{
+   const max=getMove(p,id).pp,current=p.movePP?.[id]??max;
+   return Math.ceil(Math.max(0,max-current)/10);
+  }));
  }
- if(name==='Potion')p.hp=Math.min(p.maxHp,p.hp+potionHealingAmount(p));
- else if(name==='Revive')p.hp=Math.max(1,Math.floor(p.maxHp/2));
+ if(equippableHeldItem(name)||name==='Revive'||statusRemedy(name)||EVOLUTION_STONES[name])return 1;
+ const item=trainingItemDefinition(name);
+ if(item){
+  const values=effortValuesFor(p),current=values[item.stat];
+  const useful=item.delta>0?Math.max(0,Math.min(100-current,EFFORT_TOTAL_MAX-effortTotal(values))):Math.max(0,current);
+  return Math.ceil(useful/Math.abs(item.delta));
+ }
+ return 0;
+}
+function fieldBagQuantityMax(name){
+ if(!s||battle)return 0;
+ const owned=Math.max(0,Math.floor(Number(s.inventory?.[name])||0));
+ return Math.min(owned,Math.max(0,...fieldBagTargets(name).map(({i})=>fieldBagTargetUseLimit(name,i))));
+}
+function resetFieldBagSelection(){
+ fieldBagItem=null;fieldBagTarget=null;fieldBagResult='';fieldBagQuantity=1;fieldBagQuantityConfirmed=false;
+}
+function useFieldBagItem(name,target,moveId=null){
+ return useFieldBagItems(name,target,1,moveId)>0;
+}
+function useFieldBagItems(name,target,quantity,moveId=null){
+ if(battle||!s||!Number.isInteger(target)||!Number.isInteger(quantity)||quantity<1||quantity>(s.inventory?.[name]||0))return 0;
+ const p=s.party[target];
+ if(!p)return 0;
+ // Recheck current capacity at commit time. Any selected items that no
+ // longer help this Critter (or its chosen move) remain in the bag.
+ const count=Math.min(quantity,fieldBagTargetUseLimit(name,target,moveId));
+ if(!count)return 0;
+ if(equippableHeldItem(name)){
+  if(!equipHeldItem(s,target,name))return 0;
+  resetFieldBagSelection();save();indexNotice((p.name||p.type)+' is holding '+name+'.');return 1;
+ }
+ if(name==='Bloom Berry'){
+  let used=0,totalXP=0;const events=[],originalName=p.name||p.type,initialLevel=p.level;
+  for(let i=0;i<count;i++){
+   const xp=bloomBerryXP(p),level=p.level;if(!xp)break;
+   // Preserve each level's real learnset, stat change and evolution.
+   p.xp=experienceToNextLevel(p)-xp;
+   const learned=awardExperience(p,xp);
+   if(p.level!==level+1)break;
+   s.inventory[name]--;used++;totalXP+=xp;events.push(...learned);
+  }
+  if(!used)return 0;
+  resetFieldBagSelection();save();
+  indexNotice(used===1?'Used Bloom Berry on '+originalName+'. Gained '+totalXP+' XP.':'Used '+used+' × Bloom Berry on '+originalName+'. Lv '+initialLevel+' → '+p.level+' ('+totalXP+' XP).');
+  for(const event of events)if(!event.includes(' evolved into ')&&(used===1||!event.includes(' reached Lv ')))indexNotice(event);
+  routeEvolutionNotices();return used;
+ }
+ let used=count,notice='';
+ if(name==='Potion'){for(let i=0;i<count;i++)p.hp=Math.min(p.maxHp,p.hp+potionHealingAmount(p));}
+ else if(name==='Revive'){p.hp=Math.max(1,Math.floor(p.maxHp/2));used=1;}
  else if(name==='PP Potion'){
   normalizeMoves(p);
-  if(!moveId||!p.moves.includes(moveId))return false;
+  if(!moveId||!p.moves.includes(moveId))return 0;
   const m=getMove(p,moveId),current=p.movePP[moveId];
-  if(current>=m.pp)return false;
-  p.movePP[moveId]=Math.min(m.pp,current+10);
+  used=Math.min(count,Math.ceil(Math.max(0,m.pp-current)/10));if(!used)return 0;
+  p.movePP[moveId]=Math.min(m.pp,current+used*10);
  }else if(statusRemedy(name)){
-  if(!applyStatusRemedy(p,name).length)return false;
+  if(!applyStatusRemedy(p,name).length)return 0;
+  used=1;
  }else if(trainingItemDefinition(name)){
-  const delta=applyTrainingItem(p,name);if(!delta)return false;
-  s.inventory[name]--;
-  indexNotice((p.name||p.type)+': '+TRAINING_STAT_LABELS[trainingItemDefinition(name).stat]+' EVs '+(delta>0?'+':'')+delta+'.');
-  fieldBagItem=null;fieldBagTarget=null;save();return true;
+  let total=0;used=0;
+  for(let i=0;i<count;i++){const delta=applyTrainingItem(p,name);if(!delta)break;total+=delta;used++;}
+  if(!used)return 0;
+  notice=(p.name||p.type)+': '+TRAINING_STAT_LABELS[trainingItemDefinition(name).stat]+' EVs '+(total>0?'+':'')+total+'.';
  }else if(EVOLUTION_STONES[name]){
+  // evolveCritter owns stone consumption; never decrement it again here.
   const results=tryEvolveChain(p,1,true,name);
-  if(!results.length)return false;
-  routeEvolutionNotices();
-  fieldBagItem=null;fieldBagTarget=null;save();return true;
- }else return false;
- s.inventory[name]--;
- indexNotice('Used '+name+' on '+(p.name||p.type)+'.');
- fieldBagItem=null;fieldBagTarget=null;
- save();return true;
+  if(!results.length)return 0;
+  routeEvolutionNotices();resetFieldBagSelection();save();return 1;
+ }else return 0;
+ s.inventory[name]-=used;
+ indexNotice(notice||'Used '+(used===1?name:used+' × '+name)+' on '+(p.name||p.type)+'.');
+ resetFieldBagSelection();save();return used;
+}
+function fieldBagTargetSummary(name,p,target,quantity){
+ const used=Math.min(quantity,fieldBagTargetUseLimit(name,target));
+ if(name==='Bloom Berry')return 'Lv '+p.level+' → '+(p.level+used);
+ if(name==='Potion')return 'HP '+p.hp+' → '+Math.min(p.maxHp,p.hp+used*potionHealingAmount(p))+'/'+p.maxHp;
+ if(name==='PP Potion')return 'Choose a move · up to '+used+' usable';
+ if(statusRemedy(name))return statusLabel(p);
+ const item=trainingItemDefinition(name);
+ if(item){
+  const values=effortValuesFor(p),current=values[item.stat];
+  const available=item.delta>0?Math.max(0,Math.min(100-current,EFFORT_TOTAL_MAX-effortTotal(values))):current;
+  const change=Math.sign(item.delta)*Math.min(available,Math.abs(item.delta)*used);
+  return TRAINING_STAT_LABELS[item.stat]+' EVs '+current+' → '+(current+change)+' · Total '+(effortTotal(values)+change)+'/'+EFFORT_TOTAL_MAX;
+ }
+ return trainingTargetDescription(p,name);
 }
 function fieldBagUI(){
  if(!fieldBagItem)return '';
- const name=fieldBagItem;
- if(!s.inventory?.[name]){fieldBagItem=null;fieldBagTarget=null;return ''}
- const targets=fieldBagTargets(name);
- const header='<div class="watchSectionTitle">'+(equippableHeldItem(name)?'Equip ':'Use ')+escapeHtml(name)+' on which Critter?</div>'+(name==='Bloom Berry'?'<p class="muted">Grants exactly the XP needed for one level. Cannot be used on eggs or Lv 100 Critters.</p>':trainingItemDefinition(name)?'<p class="muted">'+escapeHtml(trainingItemDescription(name))+' · '+(STAT_FORMULA_VERSION===2?'Permanent training.':'Training saved now; combat effects pending stat overhaul.')+ '</p>':heldEquipment(name)?'<p class="muted">'+escapeHtml(heldEquipment(name).description)+' · One held item per Critter.</p>':'');
- const back='<button type="button" class="btn watchMinor" id="fieldItemCancel">Back to bag</button>';
+ const name=fieldBagItem,owned=Math.max(0,Math.floor(Number(s.inventory?.[name])||0));
+ if(!owned){resetFieldBagSelection();return ''}
+ const targets=fieldBagTargets(name),max=fieldBagQuantityMax(name),repeat=fieldBagRepeated(name);
+ if(!max){resetFieldBagSelection();return '<div class="watchEmpty">No eligible Critters. Reopen the bag to choose another item.</div>'}
+ fieldBagQuantity=Math.min(max,Math.max(1,Math.floor(Number(fieldBagQuantity)||1)));
+ const count=fieldBagQuantity,safeName=escapeHtml(name);
+ const backLabel=Number.isInteger(fieldBagTarget)?'Back to Critters':repeat&&fieldBagQuantityConfirmed?'Change quantity':'Back to bag';
+ const back='<button type="button" class="btn watchMinor" id="fieldItemCancel">'+backLabel+'</button>';
+ if(repeat&&!fieldBagQuantityConfirmed){
+  return '<div class="watchSectionTitle">Use '+safeName+': how many?</div><p class="muted">Owned: '+owned+' · Up to '+max+' useful on one Critter.</p>'
+   +'<div class="fieldQuantityControls"><button type="button" class="btn" id="fieldQuantityMinus" aria-label="Decrease quantity">−</button>'
+   +'<input id="fieldQuantityInput" type="number" inputmode="numeric" min="1" max="'+max+'" step="1" value="'+count+'" aria-label="Quantity">'
+   +'<button type="button" class="btn" id="fieldQuantityPlus" aria-label="Increase quantity">+</button>'
+   +'<button type="button" class="btn" id="fieldQuantityMax">Max</button></div>'
+   +'<div class="fieldQuantityActions"><button type="button" class="btn primary" id="fieldQuantityNext">Choose Critter</button>'+back+'</div>';
+ }
+ const header='<div class="watchSectionTitle">'+(equippableHeldItem(name)?'Equip '+safeName:'Use '+count+' × '+safeName)+' on which Critter?</div>'
+  +(repeat?'<p class="muted">Any extra items that cannot help your chosen Critter will stay in your bag.</p>':'');
  if(name==='PP Potion'&&Number.isInteger(fieldBagTarget)){
   const p=s.party[fieldBagTarget];
   if(!p||!targets.some(x=>x.i===fieldBagTarget)){fieldBagTarget=null;return fieldBagUI()}
   normalizeMoves(p);
   const moves=p.moves.filter(id=>p.movePP[id]<getMove(p,id).pp).map(id=>{
-   const m=getMove(p,id);
-   return '<button type="button" class="btn" data-field-move="'+escapeHtml(id)+'">'+escapeHtml(m.name)+' · '+p.movePP[id]+'/'+m.pp+' PP</button>';
+   const m=getMove(p,id),used=Math.min(count,fieldBagTargetUseLimit(name,fieldBagTarget,id));
+   return '<button type="button" class="btn" data-field-move="'+escapeHtml(id)+'">'+escapeHtml(m.name)+' · '+p.movePP[id]+' → '+Math.min(m.pp,p.movePP[id]+used*10)+'/'+m.pp+' PP · Use '+used+'</button>';
   }).join('');
   return '<div class="watchSectionTitle">Restore PP to '+escapeHtml(p.name||p.type)+'</div><div class="fieldBagTargets">'+moves+'</div>'+back;
  }
- return header+'<div class="fieldBagTargets">'+(targets.length?targets.map(({p,i})=>
-  '<button type="button" class="btn" data-field-target="'+i+'">'+escapeHtml(p.name||p.type)+critterGenderLabel(p)+' · Lv '+p.level+' · '+escapeHtml(name==='Bloom Berry'?'+'+bloomBerryXP(p)+' XP → Lv '+(p.level+1):statusRemedy(name)?statusLabel(p):trainingTargetDescription(p,name))+'</button>').join('')
-  :'<div class="watchEmpty">No eligible Critters.</div>')+'</div>'+back;
+ return header+'<div class="fieldBagTargets">'+(targets.length?targets.map(({p,i})=>{
+  const used=Math.min(count,fieldBagTargetUseLimit(name,i));
+  return '<button type="button" class="btn" data-field-target="'+i+'">'+escapeHtml(p.name||p.type)+critterGenderLabel(p)+' · Lv '+p.level+'<small>'+escapeHtml(fieldBagTargetSummary(name,p,i,count))+(repeat&&name!=='PP Potion'?' · Use '+used:'')+'</small></button>';
+ }).join(''):'<div class="watchEmpty">No eligible Critters.</div>')+'</div>'+back;
 }
 
 function indexItems(){
@@ -11978,6 +12051,7 @@ function indexItems(){
    :'';
 
  if(battleIndexActive())return battleTools;
+ if(fieldBagItem){const picker=fieldBagUI();if(picker)return '<div class="watchSectionTitle">Bag</div>'+picker;}
  const fieldList=items.length?items.map(([name,count])=>{
   const usable=fieldBagItemUsable(name);
   return '<div class="watchRow fieldBagRow"><span>'+escapeHtml(name)+' ×'+count+(name===SADDLE_NAME?' · Reusable swimming equipment':name==='Bloom Berry'?' · Gain one level':heldEquipment(name)?' · '+escapeHtml(heldEquipment(name).description):trainingItemDefinition(name)?' · '+escapeHtml(trainingItemDescription(name)):statusRemedy(name)?' · '+escapeHtml(statusRemedy(name).description):'')+'</span>'
@@ -11986,7 +12060,7 @@ function indexItems(){
  }).join(''):'<div class="watchEmpty">Your bag is empty.</div>';
  return '<div class="watchSectionTitle">Bag</div>'
    +''
-  +(fieldBagItem?fieldBagUI():fieldList)
+  +fieldList
   +'<div class="watchSectionTitle">Available modules</div>'+(owned||'<div class="watchEmpty">No uninstalled modules owned.</div>')
   +'<div class="watchReadOnly">Use healing supplies, status remedies, PP Potions, Revives, Bloom Berries, evolution stones and training items from the bag. Bloom Berries grant one level outside battle. Vitamins add EVs; tonics remove EVs. Training items are field-only. Capture Beam is available during wild battles; modules are installed at Critter Centers.</div>';
 }
@@ -12302,22 +12376,43 @@ function renderIndex(){
  document.querySelectorAll('[data-field-item]').forEach(b=>b.onclick=()=>{
   if(battleViewing||indexTab!=='player'||playerIndexSection!=='bag')return;
   const name=b.dataset.fieldItem;
-  if(!fieldBagItemUsable(name))return;
-  fieldBagItem=name;fieldBagTarget=null;fieldBagResult='';renderIndex();
+  if(!fieldBagItemUsable(name)||!fieldBagQuantityMax(name))return;
+  resetFieldBagSelection();fieldBagItem=name;fieldBagQuantityConfirmed=!fieldBagRepeated(name);renderIndex();
  });
+ const quantityInput=$('fieldQuantityInput'),quantityNext=$('fieldQuantityNext');
+ if(quantityInput&&quantityNext&&!battleViewing){
+  const minus=$('fieldQuantityMinus'),plus=$('fieldQuantityPlus'),maxBtn=$('fieldQuantityMax');
+  const syncQuantity=(value,write=true)=>{
+   const limit=fieldBagQuantityMax(fieldBagItem);
+   if(!limit)return;
+   const n=Number(value);fieldBagQuantity=Math.min(limit,Math.max(1,Number.isFinite(n)?Math.floor(n):1));
+   if(write)quantityInput.value=fieldBagQuantity;
+   quantityInput.max=limit;minus.disabled=fieldBagQuantity<=1;plus.disabled=fieldBagQuantity>=limit;maxBtn.disabled=fieldBagQuantity>=limit;
+  };
+  syncQuantity(fieldBagQuantity);
+  quantityInput.oninput=()=>{if(quantityInput.value!=='')syncQuantity(quantityInput.value,false)};
+  quantityInput.onchange=()=>syncQuantity(quantityInput.value);
+  minus.onclick=()=>syncQuantity(fieldBagQuantity-1);
+  plus.onclick=()=>syncQuantity(fieldBagQuantity+1);
+  maxBtn.onclick=()=>syncQuantity(fieldBagQuantityMax(fieldBagItem));
+  quantityNext.onclick=()=>{syncQuantity(quantityInput.value);if(!fieldBagQuantityMax(fieldBagItem))return;fieldBagQuantityConfirmed=true;fieldBagTarget=null;renderIndex()};
+ }
  document.querySelectorAll('[data-field-target]').forEach(b=>b.onclick=()=>{
-  if(battleViewing||!fieldBagItem)return;
+  if(battleViewing||!fieldBagItem||!fieldBagQuantityConfirmed)return;
   const target=Number(b.dataset.fieldTarget);
   if(!Number.isInteger(target)||!fieldBagTargets(fieldBagItem).some(x=>x.i===target))return;
   if(fieldBagItem==='PP Potion'){fieldBagTarget=target;renderIndex();return;}
-  if(useFieldBagItem(fieldBagItem,target))close();
+  if(useFieldBagItems(fieldBagItem,target,fieldBagQuantity))close();
  });
  document.querySelectorAll('[data-field-move]').forEach(b=>b.onclick=()=>{
-  if(battleViewing||fieldBagItem!=='PP Potion'||!Number.isInteger(fieldBagTarget))return;
-  if(useFieldBagItem('PP Potion',fieldBagTarget,b.dataset.fieldMove))close();
+  if(battleViewing||fieldBagItem!=='PP Potion'||!fieldBagQuantityConfirmed||!Number.isInteger(fieldBagTarget))return;
+  if(useFieldBagItems('PP Potion',fieldBagTarget,fieldBagQuantity,b.dataset.fieldMove))close();
  });
  const fieldCancel=$('fieldItemCancel');if(fieldCancel)fieldCancel.onclick=()=>{
-  fieldBagItem=null;fieldBagTarget=null;fieldBagResult='';renderIndex();
+  if(Number.isInteger(fieldBagTarget))fieldBagTarget=null;
+  else if(fieldBagQuantityConfirmed&&fieldBagRepeated(fieldBagItem))fieldBagQuantityConfirmed=false;
+  else resetFieldBagSelection();
+  renderIndex();
  };
 
  document.querySelectorAll('[data-encyclopedia-section]').forEach(b=>b.onclick=()=>{
