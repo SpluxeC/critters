@@ -422,12 +422,12 @@ try{
    await page.waitForFunction(()=>document.querySelector('#regionMapBoard').dataset.markerDetail==='routes');
    assert.deepEqual(await atlasBoard.locator('[data-map-place]').evaluateAll(nodes=>nodes.map(n=>n.dataset.mapPlace)),discoveredPins,'Zoom must not expose undiscovered pins');
    assert.equal(await atlasBoard.locator('#atlasSelection').count(),0,'Pinch must not select a destination');
-   const before=await atlasScroll.evaluate(el=>({x:el.scrollLeft,y:el.scrollTop}));
+   const beforePan=await atlasScroll.evaluate(el=>({x:el.scrollLeft,y:el.scrollTop}));
    await touch('touchStart',[[cx,cy,1]]);
    await touch('touchMove',[[cx-35,cy-40,1]]);
    await touch('touchEnd',[]);
-   const after=await atlasScroll.evaluate(el=>({x:el.scrollLeft,y:el.scrollTop}));
-   assert.ok(after.x>before.x&&after.y>before.y,'One-finger drag pans both axes');
+   const afterPan=await atlasScroll.evaluate(el=>({x:el.scrollLeft,y:el.scrollTop}));
+   assert.ok(afterPan.x>beforePan.x&&afterPan.y>beforePan.y,'One-finger drag pans both axes');
    assert.equal(await atlasBoard.locator('#atlasSelection').count(),0,'Pan must not select a destination');
    await atlasScroll.scrollIntoViewIfNeeded();
    await pinch(Math.min(95,box.width*.38),8);
