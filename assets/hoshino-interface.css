@@ -1,0 +1,40 @@
+/* Phase 11.26.11 — Hoshino interface visual consistency.
+   Presentation only. No movement, touch targets, watch geometry, or battle layout changes. */
+:root{
+ --hs-ink:#352c22;--hs-paper:#f6e8c9;--hs-paper-edge:#e5c994;
+ --hs-brass:#b68e51;--hs-brass-light:#eed49a;
+ --hs-jade:#35675a;--hs-jade-deep:#203e39;--hs-jade-light:#b6d4ab;
+ --hs-clay:#914b38;--hs-clay-deep:#683b30;
+ --hs-night:#192f35;--hs-panel:#24454a;--hs-text:#f5edda;--hs-muted:#c0d3c9;
+ --hs-focus:#f5d27e;
+}
+#title.show,#selection.show{
+ background:radial-gradient(ellipse at 50% 35%,#547960 0%,#294947 55%,#152930 100%);
+}
+#title .panel,#selection .panel{color:var(--hs-ink);background:radial-gradient(ellipse at center,var(--hs-paper),var(--hs-paper-edge) 88%);}
+#title .panel .muted,#selection .panel .muted{color:#62503b;}
+#selection .selectionLabel,#selection .name label{color:var(--hs-ink);}
+#selection .styleChoice{color:var(--hs-ink);background:linear-gradient(var(--hs-paper),var(--hs-paper-edge));border-color:var(--hs-brass);}
+#selection .styleChoice[aria-pressed=true]{background:linear-gradient(#dce8ca,#aac5a5);border-color:var(--hs-jade);box-shadow:0 0 0 1px var(--hs-jade);}
+#selection .name input{color:var(--hs-ink);background:#fff3d9;border-color:var(--hs-brass);}
+#selection .selectionBack{color:var(--hs-ink);border-color:var(--hs-brass);}
+#game #dialog.dialog{color:var(--hs-ink)!important;background:linear-gradient(110deg,var(--hs-paper),var(--hs-paper-edge))!important;}
+#game #dialogText{color:var(--hs-ink)!important;}
+#game #dialogHint{color:#65482d!important;}
+#shade:not(:has(.watchShell,.combatTop)) .modal{background:var(--hs-night);color:var(--hs-text);border-color:var(--hs-brass);}
+#shade:not(:has(.watchShell,.combatTop)) .modalHead{background:var(--hs-night);}
+#shade:not(:has(.watchShell,.combatTop)) .muted{color:var(--hs-muted);}
+#shade:not(:has(.watchShell,.combatTop)) .btn:not(.primary):not(.special){background:linear-gradient(var(--hs-jade),var(--hs-jade-deep));color:var(--hs-text);border-color:var(--hs-brass);}
+#shade:not(:has(.watchShell,.combatTop)) .btn.primary{background:linear-gradient(var(--hs-clay),var(--hs-clay-deep));color:var(--hs-text);border-color:var(--hs-brass-light);}
+#shade:has(.combatTop):not(:has(.watchShell)) .modal{border-color:#93b69b;}
+#shade .combatCard{border-color:#8cae97;color:var(--hs-text);}
+#shade .combatCard.active{border-color:var(--hs-brass-light);}
+#shade .combatMessage{border-left-color:var(--hs-brass);color:var(--hs-text);}
+#shade .combatTop{color:var(--hs-brass-light);}
+#shade .combatCard .health div{background:#75c78b;}
+#shade .combatCard .health div.low{background:#e5a65e;}
+#shade .watchShell .watchSectionTitle{letter-spacing:.025em;}
+#shade .watchShell :is(.watchRow,.watchMoveRow,.watchPartyCard,.watchToolCard){line-height:1.35;}
+#shade .watchShell :is(button,input,select):focus-visible{outline:2px solid var(--ix-accent);outline-offset:2px;}
+#title button:focus-visible,#selection :is(button,input):focus-visible,#shade:not(:has(.watchShell)) button:focus-visible{outline:2px solid var(--hs-focus);outline-offset:2px;}
+#selection :is(button,input):focus-visible{outline-color:var(--hs-jade-deep);}
