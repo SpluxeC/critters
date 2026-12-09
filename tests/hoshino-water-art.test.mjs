@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+const source=readFileSync(new URL('../game.js',import.meta.url),'utf8');
+const a=source.indexOf('function hoshinoWaterBankPalette('),b=source.indexOf('function drawHoshinoPathVerge(',a);
+const c=vm.createContext({});vm.runInContext(source.slice(a,b),c);
+test('banks distinguish coastal, stone, snow and vegetated terrain',()=>{const palettes=['sand','rock','snow','grass','wood'].map(k=>c.hoshinoWaterBankPalette(k).join(','));assert.equal(new Set(palettes).size,5);});
+test('waterfall frames and orientations stay inside authored water tile',()=>{for(let side=0;side<4;side++)for(let frame=0;frame<8;frame++)for(const still of [true,false]){let n=0;const g={fillRect(x,y,w,h){assert(x>=0&&y>=0&&w>0&&h>0&&x+w<=32&&y+h<=32);n++;}};c.drawHoshinoWaterfall(g,0,0,-20,3,side,frame*120,still);assert(n>0);}});
+test('waterfall rendering requires an explicit authored flag',()=>assert.match(source,/if\(t\.waterfall===true\|\|t\.waterfallDirection\)/));
