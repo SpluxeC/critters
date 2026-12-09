@@ -231,6 +231,7 @@ const NPC_DEDICATED_ROWS=Object.freeze({down:0,up:1,left:2,right:3});
 const npcFrameCache=new WeakMap();
 function uploadedNpcName(p,area){
  if(area==='home'&&(p.editorRef==='npc:14,11'||(p.homeX??p.x)===14&&(p.homeY??p.y)===11))return 'npc-mother';
+ if(/^(mother|mom)$/i.test(p.name||''))return 'npc-mother';
  if(p.kind==='center')return 'npc-center-nurse';
  if(p.id==='farmer-fieldwork')return 'npc-rice-farmer';
  if(p.kind==='rival'||p.id==='rival'||p.id==='champion-rival')return 'npc-rival';
@@ -285,10 +286,10 @@ function drawDedicatedNpc(im,p,x,y,now=performance.now()){
  const metrics=npcSheetMetrics(im),f=metrics?.[row]?.[col]||metrics?.[row]?.[0];
  ctx.save();ctx.imageSmoothingEnabled=false;
  if(f){
-  const scale=1.8;
-  ctx.drawImage(im,f.sx,f.sy,f.sw,f.sh,x-f.anchorX*scale,y-f.sh*scale,f.sw*scale,f.sh*scale);
+  const fit=window.CRITTERS_NPC_STYLES.fit(f.sw,f.sh),scale=fit.scale;
+  ctx.drawImage(im,f.sx,f.sy,f.sw,f.sh,x-f.anchorX*scale,y-fit.h,fit.w,fit.h);
  }else{
-  ctx.drawImage(im,0,row*32,32,32,x-29.5,y-59,59,59);
+  ctx.drawImage(im,0,row*32,32,32,x-16,y-32,32,32);
  }
  ctx.restore();return true;
 }
@@ -307,8 +308,8 @@ function npcActivityKind(task){
 function drawNpcActivity(p,x,y,now=performance.now(),area=s.area){
  if(p.alertUntil>now){
   const bounce=Math.sin(now/90)*2;ctx.save();ctx.fillStyle='#fff4bb';ctx.strokeStyle='#51392b';ctx.lineWidth=2;
-  ctx.beginPath();ctx.arc(x,y-61+bounce,10,0,Math.PI*2);ctx.fill();ctx.stroke();
-  ctx.fillStyle='#b64036';ctx.font='bold 15px monospace';ctx.textAlign='center';ctx.fillText('!',x,y-56+bounce);ctx.restore();return;
+  ctx.beginPath();ctx.arc(x,y-52+bounce,8,0,Math.PI*2);ctx.fill();ctx.stroke();
+  ctx.fillStyle='#b64036';ctx.font='bold 15px monospace';ctx.textAlign='center';ctx.fillText('!',x,y-47+bounce);ctx.restore();return;
  }
  if(p.walking||modal||battle||narratorBlocking()||trainerApproach||now<(p.pauseUntil||0))return;
  const kind=npcActivityKind(p.task);if(!kind||kind==='rest'&&p.task==='Resting'&&!isInterior(area))return;
@@ -334,7 +335,6 @@ function drawNpcActivity(p,x,y,now=performance.now(),area=s.area){
 }
 const legendaryWorldImages=new Map();
 function drawNpc(p,x,y,area=s.area){
- if(p.editorArt){const im=uploadedArt(p.editorArt);if(im&&(drawDedicatedNpc(im,p,x,y)||drawUploadedFit(p.editorArt,x-19,y-42,38,42)))return;}
  if(p.legendarySpeciesId){
   const sp=speciesRegistry.get(p.legendarySpeciesId),path=critterSpritePath({speciesId:p.legendarySpeciesId});
   if(path){let im=legendaryWorldImages.get(path);if(!im){im=new Image();im.src=path;legendaryWorldImages.set(path,im);}if(im.complete&&im.naturalWidth){const k=Math.min(54/im.naturalWidth,54/im.naturalHeight);ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(im,x-im.naturalWidth*k/2,y-im.naturalHeight*k,im.naturalWidth*k,im.naturalHeight*k);ctx.restore();return;}}
@@ -343,19 +343,12 @@ function drawNpc(p,x,y,area=s.area){
   ctx.fillStyle=sp?.types?.includes('Fire')?'#ae7654':sp?.types?.includes('Rock')?'#8d9a88':'#7e7498';
   ctx.strokeStyle='#e0d9c7';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,y-40);ctx.lineTo(x+15,y-21);ctx.lineTo(x,y-8);ctx.lineTo(x-15,y-21);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();return;
  }
+ // Explicit editor overrides and dedicated named sheets keep their original identities.
+ if(p.editorArt){const im=uploadedArt(p.editorArt);if(im&&(drawDedicatedNpc(im,p,x,y)||drawUploadedFit(p.editorArt,x-16,y-40,32,40)))return;}
  const name=uploadedNpcName(p,area);
  const im=name==='npc-researcher'?npcResearcher:name==='npc-lab-assistant'?npcLabAssistant:name?uploadedArt(name):null;
- const active=!p.walking&&!modal&&!battle&&!narratorBlocking()&&!trainerApproach&&performance.now()>=(p.pauseUntil||0)&&['farm','research','work','home'].includes(npcActivityKind(p.task));
- const bob=active?Math.sin(performance.now()/180)*.8:0;
- if(drawDedicatedNpc(im,p,x,y+bob))return;
- const legacy=npcSheet;
- if(legacy.complete&&legacy.naturalWidth){
-  const i=p.sprite??0,row=NPC_ROWS[p.face||'down']??0;
-  ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(legacy,i*32,row*32,32,32,x-19,y-42+bob-(p.walking?Math.abs(Math.sin((performance.now()-p.walkStart)/70))*2:0),38,42);ctx.restore();
- }else{
-  ctx.fillStyle='#544c55';ctx.fillRect(x-9,y-30,18,28);
-  ctx.fillStyle='#e0aa88';ctx.fillRect(x-7,y-28,14,12);
- }
+ if(drawDedicatedNpc(im,p,x,y))return;
+ return window.CRITTERS_NPC_STYLES.draw(ctx,p,x,y,area,performance.now());
 }
 function battleTrainerArt(id){
  if(id==='tutorial'||id==='rival'||id==='champion-rival'||id?.startsWith('rival-'))return 'npc-rival';
@@ -6420,15 +6413,7 @@ function drawHoshinoElevationArt(kind,direction,x,y,joins=[false,false,false,fal
  }
 }
 function drawHoshinoGenericNpc(n,x,y){
- const p=hoshinoPixelBox,seed=n.seed??naturalSeed(n.x,n.y),up=n.face==='up',side=n.face==='left'||n.face==='right';
- const palette=['#638f9a','#9a6c57','#647f53','#7d6890','#b19354','#567b83'],shirt=palette[seed%palette.length];
- const skin=['#e0b28a','#c18b64','#9e7256'][Math.floor(seed/7)%3],hair=['#504239','#7b513b','#4a4b4f','#9b7750'][Math.floor(seed/13)%4];
- const walk=n.walking?Math.floor((performance.now()-(n.walkStart||0))/85)%2:0;
- p(x-8,y-2,16,2,'#455b49');p(x-8,y-15,16,11,'#444952');p(x-7,y-5,6,4+(walk?1:0),'#35393f');p(x+1,y-5-(walk?1:0),6,4,'#35393f');
- p(x-9,y-26,18,14,'#41484a');p(x-7,y-25,14,11,shirt);p(x-11,y-23,4,8,skin);p(x+7,y-23,4,8,skin);
- p(x-9,y-38,18,13,hair);p(x-7,y-40,14,5,hair);
- if(!up){p(x-7,y-34,14,9,skin);p(x-7,y-35,14,2,hair);if(side){p(x+(n.face==='left'?-6:4),y-32,2,2,'#39373a');}else{p(x-5,y-32,2,2,'#39373a');p(x+3,y-32,2,2,'#39373a');}}
- if(n.kind==='routetrainer'||n.type==='gymtrainer'){p(x-9,y-41,18,4,shirt);p(x-10,y-38,20,2,'#45494a');}
+ return window.CRITTERS_NPC_STYLES.draw(ctx,n,x,y,n.sourceMap||'region',performance.now());
 }
 // Interior and settlement furniture shares the same two-pixel motif scale.
 // The name mapping is presentation-only and does not change object IDs.

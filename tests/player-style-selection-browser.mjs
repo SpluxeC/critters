@@ -30,9 +30,12 @@ try{
   // Reload through the production Continue flow for every saved appearance.
   for(const gender of ['male','female'])for(const key of ['a','b','c']){
    const id=gender+'-'+key;
+   await page.goto('about:blank');
+   await page.goto(url);
    await page.evaluate(({gender,id,saved})=>localStorage.setItem('critters-v1',JSON.stringify({...saved,gender,playerStyle:id})),{gender,id,saved});
    await page.reload();await page.locator('#continue').click();await page.locator('#game.show').waitFor({timeout:90000});
-   await page.waitForFunction(id=>JSON.parse(localStorage.getItem('critters-v1')||'null')?.playerStyle===id,id);
+   const restored=await page.evaluate(()=>JSON.parse(localStorage.getItem('critters-v1')||'null'));
+   assert.equal(restored.playerStyle,id,device+' Continue style');assert.equal(restored.gender,gender);
    await page.screenshot({path:'hoshino-acceptance/player-styles/'+device.replaceAll(' ','-')+'-'+id+'-continued.png'});
   }
   await context.close();
