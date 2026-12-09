@@ -5891,16 +5891,60 @@ function hoshinoGrassBlades(x,y,foreground=false){
  }
  return blades;
 }
-function drawHoshinoTallGrass(x,y,sx,sy,foreground=false,cold=false,dry=false){
+// Grass is a visual-only response to the rendered feet, not the logical target
+// tile. Only nearby grass actually drawn by the habitat mask is remembered.
+// The short-lived trail uses projected world coordinates, so outdoor seams do
+// not pop the animation; a teleport/interior or reduced-motion clears it.
+function hoshinoGrassMotion(r,v,now,still){
+ const life=280;
+ let state=r.grassMotion;
+ if(still||v.map.startsWith('interior:')){r.grassMotion=null;return ()=>null;}
+ const travelled=state?Math.hypot(v.x-state.x,v.y-state.y):0,elapsed=state?now-state.last:Infinity;
+ const bothDistances=Number.isFinite(v.distance)&&Number.isFinite(state?.distance);
+ const snapped=bothDistances&&v.distance+1e-6<state.distance;
+ // A slow frame can skip the moving portion of a real step. Press the arrival
+ // cell once when continuous motion distance increased, but do not replay an
+ // old footprint after a paused tab resumes. Expired residue is still cleared.
+ const arrived=state?.map===v.map&&elapsed>=0&&elapsed<=1000&&travelled>1e-6&&travelled<=2&&(!bothDistances||v.distance>state.distance+1e-6);
+ if(!state||state.map!==v.map||elapsed>life||elapsed<0||travelled>2||snapped){
+  state=r.grassMotion={map:v.map,touched:new Map()};
+ }
+ state.x=v.x;state.y=v.y;state.last=now;state.distance=v.distance;
+ for(const [k,e] of state.touched)if(now-e.at>=life)state.touched.delete(k);
+ return (x,y)=>{
+  const k=x+','+y,distance=Math.hypot(v.x-x,v.y-y);
+  if((v.moving||arrived)&&!v.hop&&distance<.9){
+   const e={at:now,strength:Math.min(1,(.9-distance)*2),footX:16+(v.x-x)*S};
+   state.touched.set(k,e);return e;
+  }
+  const previous=state.touched.get(k);if(!previous)return null;
+  const remaining=Math.max(0,1-(now-previous.at)/life);
+  return remaining?{strength:previous.strength*remaining,footX:previous.footX}:null;
+ };
+}
+function drawHoshinoTallGrass(x,y,sx,sy,foreground=false,cold=false,dry=false,effect=null){
  for(const blade of hoshinoGrassBlades(x,y,foreground)){
-  const {x:px,base,height,bend}=blade;
-  const bx=sx+px,by=sy+base;
-  ctx.fillStyle=dry?(foreground?'#70633a':'#8a7945'):cold?(foreground?'#355e60':'#497975'):(foreground?'#345d39':'#4a743d');
-  ctx.fillRect(bx,by-height+4,4,height-4);
-  ctx.fillRect(bx+bend,by-height,2,4);
-  ctx.fillStyle=dry?(foreground?'#ab9a55':'#c2ae62'):cold?(foreground?'#71998c':'#8db7ab'):(foreground?'#68964c':'#79a953');
-  ctx.fillRect(bx,by-height+4,2,height-6);
-  ctx.fillStyle=dry?'#e1ca86':cold?'#d2e7df':'#a0bd68';ctx.fillRect(bx+bend,by-height,2,2);
+  const {x:px,base,bend}=blade;
+  const strength=effect?.strength||0;
+  const pressure=Math.round(strength*6),height=Math.max(6,blade.height-pressure);
+  const direction=px+2<effect?.footX?-1:1;
+  const by=sy+base,bx=sx+px;
+  const shadow=dry?(foreground?'#70633a':'#8a7945'):cold?(foreground?'#355e60':'#497975'):(foreground?'#345d39':'#4a743d');
+  const light=dry?(foreground?'#ab9a55':'#c2ae62'):cold?(foreground?'#71998c':'#8db7ab'):(foreground?'#68964c':'#79a953');
+  const tip=dry?'#e1ca86':cold?'#d2e7df':'#a0bd68';
+  if(!pressure){
+   ctx.fillStyle=shadow;ctx.fillRect(bx,by-blade.height+4,4,blade.height-4);ctx.fillRect(bx+bend,by-blade.height,2,4);
+   ctx.fillStyle=light;ctx.fillRect(bx,by-blade.height+4,2,blade.height-6);
+   ctx.fillStyle=tip;ctx.fillRect(bx+bend,by-blade.height,2,2);continue;
+  }
+  // Keep the bottom stem attached to its original root; step the upper stem
+  // and tip sideways away from the feet. All marks remain on this tile.
+  const mid=sx+Math.max(0,Math.min(28,px+direction*Math.ceil(pressure/2)));
+  const end=sx+Math.max(0,Math.min(30,mid-sx+(direction>0?Math.min(3,pressure):Math.max(-2,-pressure))));
+  const root=Math.ceil(height/3),upper=height-root-2;
+  ctx.fillStyle=shadow;ctx.fillRect(bx,by-root,4,root);ctx.fillRect(mid,by-height+2,4,upper);ctx.fillRect(end,by-height,2,4);
+  ctx.fillStyle=light;ctx.fillRect(mid,by-height+2,2,upper);ctx.fillRect(bx,by-root,2,root);
+  ctx.fillStyle=tip;ctx.fillRect(end,by-height,2,2);
  }
 }
 // Decorative tufts remain visibly shorter than encounter grass and have no backing.
@@ -6801,6 +6845,7 @@ function drawHoshino(){
  const view=hoshinoRenderView(hoshinoRuntime,p,ox,oy,vw,vh);
  drawHoshinoGroundLayer(hoshinoRuntime,hoshinoMotionPoint(hoshinoRuntime,p),ox,oy,vw,vh,colors,gymName);
  const ambientNow=performance.now(),ambientStill=reducedWorldMotion();
+ const grassContact=hoshinoGrassMotion(hoshinoRuntime,v,ambientNow,ambientStill);
  for(let y=Math.floor(oy/S);y<Math.ceil((oy+vh)/S);y++)for(let x=Math.floor(ox/S);x<Math.ceil((ox+vw)/S);x++){
   const sample=view.sample(x,y),t=sample?.tile;if(!t)continue;const kind=typeof t==='string'?t:t.overlay||t.terrain;
   if(kind==='water')drawHoshinoWaterRipples(x,y,x*S-ox,y*S-oy,ambientNow,ambientStill);
@@ -6869,9 +6914,10 @@ function drawHoshino(){
    if(!restriction&&!(typeof t==='object'?t.elevationKind==='cliff':e?.kind==='cliff')&&nav.valid(q,cap,actorTiles.get(x+','+y))){
     const sx=x*S-ox,sy=y*S-oy;
     const cold=t.terrain==='snow'||t.alpineTrail===true,dry=/^ancient/.test(t.routeDesign||'');
-    drawHoshinoTallGrass(x,y,sx,sy,false,cold,dry);
+    const grassEffect=grassContact(x,y);
+    drawHoshinoTallGrass(x,y,sx,sy,false,cold,dry,grassEffect);
     // The foreground sits just after the player/actor depth at this tile.
-    depth.push({y:y+1.01,draw:()=>drawHoshinoTallGrass(x,y,sx,sy,true,cold,dry)});continue;
+    depth.push({y:y+1.01,draw:()=>drawHoshinoTallGrass(x,y,sx,sy,true,cold,dry,grassEffect)});continue;
    }
   }
   if(endpoints.some(e=>Math.abs(e.x-x)+Math.abs(e.y-y)<=1))continue;
