@@ -1791,6 +1791,15 @@ button:focus-visible{outline:2px solid #f6db91;outline-offset:2px}
 .critterColorBadge{display:inline-block;box-sizing:border-box;max-width:100%;padding:1px 5px;border:1px solid #202b384d;border-radius:4px;background:var(--critter-color);color:#111923;font-size:10px;font-weight:800;line-height:1.15;white-space:nowrap;text-shadow:none;letter-spacing:0}
 .critterStatusBadge{border-style:dashed}
 #shade .watchShell .critterTypeLabels{margin:3px 0}
+/* Compact encyclopedia badges replace the former slash-separated text. */
+#shade .watchShell .speciesTile .critterTypeLabels{margin:0;gap:2px}
+#shade .watchShell .speciesTile .critterColorBadge{font-size:9px;padding:0 4px}
+#shade .watchShell .speciesMoveLine .critterColorBadge{justify-self:end;color:#111923;text-align:center}
+#shade .watchShell .evoStage{flex-wrap:wrap;gap:4px}
+#shade .watchShell .evoStage .critterTypeLabels{margin:0}
+#shade .watchShell .watchTypeButton[data-move-type]{background:var(--critter-color);color:#111923;border-color:var(--critter-color);padding:4px 6px}
+#shade .watchShell .watchTypeButton[data-move-type].selected{background:var(--critter-color);color:#111923;border-color:var(--ix-bright);box-shadow:inset 0 0 0 1px #111923,0 0 0 1px var(--ix-bright)}
+
 #shade .watchShell .watchSelectionStats .critterStatusLabels{margin-left:2px}
 #shade:has(.combatTop) .combatCard .critterTypeLabels{margin:2px 0 0;gap:3px}
 #shade:has(.combatTop) .combatCard .critterColorBadge{font-size:clamp(8px,2.2vw,10px);padding:0 4px;line-height:1.25}
@@ -2040,4 +2049,4 @@ document.addEventListener('dblclick',function(event){
 <script src="actor-visuals.js?v=11.26.14" defer></script>
 <script src="hoshino-town-art.js?v=11.26.15" defer></script>
 <script src="hoshino-environment-art.js?v=11.26.13" defer></script>
-<link rel="stylesheet" href="item-icons.css?v=1.1"><script src="item-icons.js?v=1.1" data-pack-ready="true" defer></script><script src="game.js?v=11.27.8-type-palette" defer></script></body></html>
+<link rel="stylesheet" href="item-icons.css?v=1.1"><script src="item-icons.js?v=1.1" data-pack-ready="true" defer></script><script src="game.js?v=11.27.8-encyclopedia-type-labels" defer></script></body></html>
