@@ -11804,7 +11804,7 @@ function indexClock(){
   const slotName=i<8?(party?(isEgg(party)?'Egg':party.name||party.type):'Empty party position'):(module||'Empty module socket');
   clock+='<button type="button" class="watchPosition '+(i>=8?'isModule ':'')+(filled?'filled ':'emptySlot ')+(filled&&indexSelection===i?'selected':'')+'" data-index-slot="'+i+'" '+(filled?'':'disabled ')
     +'style="left:'+x.toFixed(2)+'%;top:'+y.toFixed(2)+'%" aria-pressed="'+(filled&&indexSelection===i)+'" title="'+escapeHtml(slotName)+'" aria-label="'+(i+1)+' o’clock slot: '+escapeHtml(slotName)+'">'
-    +(i>=8?'<span class="watchTime">'+String(i+1).padStart(2,'0')+'</span>':'')+'<span class="watchTinyIcon">'+(i<8?(party?(isEgg(party)?indexMenuIcon('egg'):critterSpriteTag(party,'watchTinySprite'))||indexMenuIcon('paw'):indexMenuIcon('empty')):indexModuleIcon(module))+'</span></button>';
+    +'<span class="watchTinyIcon">'+(i<8?(party?(isEgg(party)?indexMenuIcon('egg'):critterSpriteTag(party,'watchTinySprite'))||indexMenuIcon('paw'):indexMenuIcon('empty')):indexModuleIcon(module))+'</span></button>';
  }
  clock+='</div>';
  if(!indexPartyDetail)return '<div class="indexPartyOverview">'+beamMeterHTML()+'<div class="watchClockLayout indexDialOnly">'+clock+'</div></div>';

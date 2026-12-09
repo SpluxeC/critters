@@ -446,7 +446,12 @@ try{
    assert.equal(await page.locator('.watchClock').count(),1);
    assert.equal(await page.locator('.indexPartyDetail').count(),0);
    await assertIndexFits();
-   assert.equal(await page.locator('.watchPosition:not(.isModule) .watchTime').count(),0);
+   assert.equal(await page.locator('.watchPosition .watchTime').count(),0);
+   const moduleColors=await page.locator('.watchPosition.isModule').evaluateAll(nodes=>nodes.map(el=>{
+    const rgb=getComputedStyle(el).borderTopColor.match(/\d+/g).map(Number);
+    return rgb[0]>rgb[1]+30&&rgb[0]>rgb[2]+30;
+   }));
+   assert.deepEqual(moduleColors,[true,true,true,true],'All module sockets must have red borders');
    const emptySlots=page.locator('.watchPosition.emptySlot');
    assert.ok(await emptySlots.count()>0);
    for(const slot of await emptySlots.all()){
@@ -528,7 +533,7 @@ try{
    const filledPartySlot=page.locator('.watchPosition.filled:not(.isModule)').first();
    assert.ok(await filledPartySlot.count());
    const spriteSpace=await filledPartySlot.evaluate(el=>{const icon=el.querySelector('.watchTinyIcon');return {width:icon.offsetWidth/el.clientWidth,height:icon.offsetHeight/el.clientHeight};});
-   assert.ok(spriteSpace.width>=.85&&spriteSpace.height>=.85,'Party artwork fills the larger slot area');
+   assert.ok(spriteSpace.width>=.96&&spriteSpace.height>=.96,'Party artwork fills the larger slot area');
    await filledPartySlot.tap();
    assert.equal(await page.locator('.watchClock').count(),0);
    assert.ok(await page.locator('.indexPartyDetail:visible').count()>0);
