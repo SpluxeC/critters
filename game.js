@@ -6295,11 +6295,16 @@ function drawHoshinoApprovedSolid(theme,sx,sy){
 }
 
 function drawHoshinoFacade(b,x,y,w,h,door){
+ const theme=hoshinoRuntime?.nav?.mapDetail?.(b.sourceMap)?.settlementTheme;
+ const townArt=typeof window!=='undefined'?window.CRITTERS_TOWN_ART:null;
+ const hasTownArt=!!townArt&&townArt.drawFacade(ctx,uploadedArt,theme,b,x,y,w,h);
+ const doorX=door?door.x:x+w/2-16,doorY=door?door.y:y+h-32;
+ if(!hasTownArt){
  const p=hoshinoPixelBox,style=HOSHINO_GYM_STYLES[b.name],type=b.type;
  const colors={home:['#975e4b','#74483d','#c18468','#e1c49b'],lab:['#507c8a','#36565f','#83aab0','#d9dfcf'],shop:['#577e94','#38566d','#85acb7','#e4d5b4'],center:['#b46c67','#854c4c','#d99a8a','#e8dfc5'],gym:['#647b62','#415748','#8fa389','#d5d2b6'],public:['#88785f','#62543f','#b5a27c','#d8c5a4']};
  let [roof,shadow,light,wall]=colors[type]||colors.public;
  if(style){roof=style[0];wall=style[1];light=style[2];}
- const approved=hoshinoApprovedFacade(b,hoshinoRuntime?.nav?.mapDetail?.(b.sourceMap)?.settlementTheme);
+ const approved=hoshinoApprovedFacade(b,theme);
  const variant=approved?.palette||HOSHINO_OPENING_FACADES[b.facadeStyle];
  if(variant)[roof,shadow,light,wall]=variant;
  const profile=variant?.[5]||'hip';
@@ -6321,7 +6326,6 @@ function drawHoshinoFacade(b,x,y,w,h,door){
  if(profile==='flat'){p(x+inset,y+4,w-inset*2,4,shadow);p(x+inset+2,y+5,w-inset*2-4,2,light);}
  if(profile==='thatch')for(let i=12;i<w-12;i+=12)p(x+i,top-9,3,6,light);
  if(profile==='awning'){for(let i=4;i<w-4;i+=12)p(x+i,top+2,Math.min(8,w-4-i),5,i%24===4?light:'#e2cfad');}
- const doorX=door?door.x:x+w/2-16,doorY=door?door.y:bottom-32;
  const winY=top+Math.max(6,Math.round((h-eave-36)*.28));
  const slots=Math.max(2,Math.floor(w/45));
  for(let i=0;i<slots;i++){
@@ -6347,7 +6351,10 @@ function drawHoshinoFacade(b,x,y,w,h,door){
   else {p(ex-6,ey+1,12,2,roof);p(ex-6,ey+5,12,2,roof);}
  }
  drawHoshinoApprovedArchitecture(b,approved,x,y,w,h,eave,roof,shadow,light);
+ }
  if(!door)return;
+ if(hasTownArt&&townArt.drawDoor(ctx,uploadedArt,theme,door))return;
+ const p=hoshinoPixelBox;
  // Door always shares the actual authored one-tile threshold, regardless of lot shape.
  const frame=door.frame,dx=doorX+3,dy=doorY-18,openWidth=Math.round(frame*26/3);
  p(dx-2,dy-3,30,51,'#544638');p(dx,dy,26,48,'#2c3030');
@@ -6787,7 +6794,9 @@ function drawHoshinoGroundLayer(r,p,ox,oy,vw,vh,colors,gymName){
    const sample=p.map==='outdoor'?r.surface.sample(a,b):null;
    if(!sample)return hoshinoOutdoorTile(r,p,a,b);
    const q=sample.position;
-   return q.map==='region'?sample.tile:hoshinoSettlementRestrictionKind(r.nav.mapDetail(q.map),sample.tile,q.x,q.y);
+   if(q.map==='region')return sample.tile;
+   const detail=r.nav.mapDetail(q.map),townArt=typeof window!=='undefined'?window.CRITTERS_TOWN_ART:null;
+   return townArt?.groundMaterial(detail,q.x,q.y)||hoshinoSettlementRestrictionKind(detail,sample.tile,q.x,q.y);
   }};
   for(let y=layer.top;y<layer.bottom;y++)for(let x=layer.left;x<layer.right;x++){
    const tile=visualNav.tile(x,y),kind=hoshinoVisualKind(tile);if(!kind)continue;
@@ -6985,7 +6994,7 @@ function drawHoshino(){
   }
   if(local?.approvedLayout&&theme&&['rock','mountain','volcanic'].includes(kind)&&h%13===0&&!nav.valid(q,cap)&&!local.elevation?.[k]&&drawHoshinoApprovedSolid(theme,x*S-ox,y*S-oy))continue;
   if(theme&&drawHoshinoSettlementDetail(theme,kind,x*S-ox,y*S-oy,h))continue;
-  if(kind==='forest'&&h%(theme?3:9)===0&&!nav.valid(q,cap))depth.push({y:y+1,draw:()=>theme==='alpine'?drawHoshinoSnowPine(x*S-ox-8,y*S-oy,h):drawHoshinoTree(x*S-ox-8,y*S-oy,h)});
+  if(kind==='forest'&&h%(theme?3:9)===0&&!nav.valid(q,cap))depth.push({y:y+1,draw:()=>{if(local?.approvedLayout&&window.CRITTERS_TOWN_ART?.drawTree(ctx,uploadedArt,theme,x*S-ox,y*S-oy))return;return theme==='alpine'?drawHoshinoSnowPine(x*S-ox-8,y*S-oy,h):drawHoshinoTree(x*S-ox-8,y*S-oy,h);}});
   else if(['rock','mountain','volcanic'].includes(kind)&&(kind==='rock'&&local?.kind==='interior'||h%17===0)&&!nav.valid(q,cap))depth.push({y:y+1,draw:()=>drawHoshinoRock(x*S-ox,y*S-oy,h)});
   else if(['grass','yard','rice','swamp'].includes(kind)&&h%23===0)drawHoshinoGroundTuft(x*S-ox,y*S-oy,h,h%3===0);
  }

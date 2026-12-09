@@ -1,0 +1,903 @@
+{
+  "version": 1,
+  "approval": "prepared for visual review; not owner-approved",
+  "provenance": "Original Critters-specific generated architecture and hand-drawn pixel doors, created Dec 9 2026. No external assets or copied franchise art.",
+  "sources": [
+    {
+      "name": "exec-ff438c15-ab0e-4ad2-9e2e-5e562d673e2c.png",
+      "sha256": "f2acc1b7578af10c258da54d267d8a8eb228e4a6f8d2f25faf58f6989026ee3e",
+      "themes": [
+        "orchard",
+        "garden-market",
+        "woodland",
+        "lakeside"
+      ],
+      "generator": "OpenAI ImageGen; original design; no existing sprites used"
+    },
+    {
+      "name": "exec-35692823-ca99-4915-8e62-b1418779e963.png",
+      "sha256": "64790dbdce50c234b3784c89429795da52d0d5eefba199415a81367010299d8e",
+      "themes": [
+        "harbor",
+        "wetland",
+        "canal",
+        "rice-basin"
+      ],
+      "generator": "OpenAI ImageGen; original design; no existing sprites used"
+    },
+    {
+      "name": "exec-c78c4830-b35a-45cb-90ff-00cbc3baea2f.png",
+      "sha256": "113cb49f42fac15f3b4b53687b6c2c7e836afae97943ce725395bc05268c2063",
+      "themes": [
+        "alpine",
+        "quarry",
+        "thermal",
+        "championship"
+      ],
+      "generator": "OpenAI ImageGen; original design; no existing sprites used"
+    },
+    {
+      "name": "exec-4f290657-6ea4-43b0-8ea8-71ebacea5473.png",
+      "sha256": "c1d1fad48165a96b07493827b2520fd91543ad9e3c48aec5d8eb2094923f0e02",
+      "themes": [
+        "memorial",
+        "wind-garden"
+      ],
+      "generator": "OpenAI ImageGen; original design; no existing sprites used"
+    },
+    {
+      "name": "exec-665e46a3-0911-41f4-9585-b34edcfda43e.png",
+      "sha256": "5c8470c73bb25d8802cba657e6db3380f3acd4e63cf3e06d045977f6a5704c14",
+      "themes": [
+        "harbor",
+        "memorial",
+        "wetland",
+        "wind-garden",
+        "quarry",
+        "alpine",
+        "thermal",
+        "championship"
+      ],
+      "generator": "OpenAI ImageGen; original civic designs"
+    },
+    {
+      "name": "exec-ab2df05b-07f2-4c92-8a60-55dd52b39dce.png",
+      "sha256": "2320947dcc83c240738f753b5bb84effe45e838704d9af74c71882a06a8692cd",
+      "themes": [
+        "harbor",
+        "wetland"
+      ],
+      "generator": "OpenAI ImageGen; original gym-specific correction"
+    }
+  ],
+  "assets": {
+    "assets/hoshino-town-art/v1/alpine/center.png": {
+      "source": "113cb49f42fac15f3b4b53687b6c2c7e836afae97943ce725395bc05268c2063",
+      "dimensions": [
+        128,
+        100
+      ],
+      "sha256": "d9042a2dee7582098620a8a34d52abcee5342cc776ea0021658fee2f369a5396",
+      "origin": "upper-left; facade fits authored lot; tree bottom-center anchor"
+    },
+    "assets/hoshino-town-art/v1/alpine/civic.png": {
+      "source": "5c8470c73bb25d8802cba657e6db3380f3acd4e63cf3e06d045977f6a5704c14",
+      "dimensions": [
+        100,
+        125
+      ],
+      "sha256": "30a4daadc798e5d7db9308499804121fa4597e6cf6dddf070860a948e22092d0",
+      "origin": "upper-left; facade fits authored lot; tree bottom-center anchor"
+    },
+    "assets/hoshino-town-art/v1/alpine/doors.png": {
+      "source": "original procedural 4-frame pixel drawing",
+      "dimensions": [
+        60,
+        26
+      ],
+      "sha256": "fbca223f8bd84455756af20ab8faaab60928371bb93b9304c2d79c00ad26d19a",
+      "anchor": "door.x+1, door.y-21 at 2x; each 15x26; closed/ajar/half-open/open"
+    },
+    "assets/hoshino-town-art/v1/alpine/home.png": {
+      "source": "113cb49f42fac15f3b4b53687b6c2c7e836afae97943ce725395bc05268c2063",
+      "dimensions": [
+        112,
+        100
+      ],
+      "sha256": "7aa7626af12399ec12ccf83c4921f9871861516f57857bd1fe49ff45012726cf",
+      "origin": "upper-left; facade fits authored lot; tree bottom-center anchor"
+    },
+    "assets/hoshino-town-art/v1/alpine/landmark.png": {
+      "source": "113cb49f42fac15f3b4b53687b6c2c7e836afae97943ce725395bc05268c2063",
+      "dimensions": [
+        181,
+        125
+      ],
+      "sha256": "a449d9a2d7d23f0807cdc1062dd0e413bd93f1a53984af3ffccb21f3137189e0",
+      "origin": "upper-left; facade fits authored lot; tree bottom-center anchor"
+    },
+    "assets/hoshino-town-art/v1/alpine/shop.png": {
+      "source": "113cb49f42fac15f3b4b53687b6c2c7e836afae97943ce725395bc05268c2063",
+      "dimensions": [
+        135,
+        100
+      ],
+      "sha256": "e415c1d054af085c20a73cb0150e03d3f05a8290f2e4f67d9f06685e286c8b01",
+      "origin": "upper-left; facade fits authored lot; tree bottom-center anchor"
+    },
+    "assets/hoshino-town-art/v1/alpine/tree.png": {
+      "source": "113cb49f42fac15f3b4b53687b6c2c7e836afae97943ce725395bc05268c2063",
+      "dimensions": [
+        32,
+        34
+      ],
+      "sha256": "2e3d40bdaa6f882fd92c73361f062249543acc987d2dfb1c747eb776e7083273",
+      "origin": "bottom-center foot anchor"
+    },
+    "assets/hoshino-town-art/v1/canal/center.png": {
+      "source": "64790dbdce50c234b3784c89429795da52d0d5eefba199415a81367010299d8e",
+      "dimensions": [
+        135,
+        100
+      ],
+      "sha256": "497ad8916a1a36b8ce7923fe4d5abbdab3fa5a0a93bfee3d7be60956c3ebd365",
+      "origin": "upper-left; facade fits authored lot; tree bottom-center anchor"
+    },
+    "assets/hoshino-town-art/v1/canal/doors.png": {
+      "source": "original procedural 4-frame pixel drawing",
+      "dimensions": [
+        60,
+        26
+      ],
+      "sha256": "0f76123318fc1081ce9665bcf983cff66325db25faa2da659ad5c4f291961296",
+      "anchor": "door.x+1, door.y-21 at 2x; each 15x26; closed/ajar/half-open/open"
+    },
+    "assets/hoshino-town-art/v1/canal/home.png": {
+      "source": "64790dbdce50c234b3784c89429795da52d0d5eefba199415a81367010299d8e",
+      "dimensions": [
+        144,
+        100
+      ],
+      "sha256": "4c303bbf5fa3d75b6ee226042bd36208bff784c06338217396b0df28fdeb7be0",
+      "origin": "upper-left; facade fits authored lot; tree bottom-center anchor"
+    },
+    "assets/hoshino-town-art/v1/canal/landmark.png": {
+      "source": "64790dbdce50c234b3784c89429795da52d0d5eefba199415a81367010299d8e",
+      "dimensions": [
+        197,
+        125
+      ],
+      "sha256": "bf0a0a025f958b1b7daa981b1b587ffc522410c9e827ead7155c08e37e5daf5d",
+      "origin": "upper-left; facade fits authored lot; tree bottom-center anchor"
+    },
+    "assets/hoshino-town-art/v1/canal/shop.png": {
+      "source": "64790dbdce50c234b3784c89429795da52d0d5eefba199415a81367010299d8e",
+      "dimensions": [
+        137,
+        100
+      ],
+      "sha256": "b6036eed91f9147b15d792d66777f56529315f186fe9fb3627f068274daa1f21",
+      "origin": "upper-left; facade fits authored lot; tree bottom-center anchor"
+    },
+    "assets/hoshino-town-art/v1/canal/tree.png": {
+      "source": "64790dbdce50c234b3784c89429795da52d0d5eefba199415a81367010299d8e",
+      "dimensions": [
+        32,
+        31
+      ],
+      "sha256": "b12ff7c0aef07b3c67182b8cb4860a2894ea497c91bbbfdc9b86fca55b9a4cb1",
+      "origin": "bottom-center foot anchor"
+    },
+    "assets/hoshino-town-art/v1/championship/center.png": {
+      "source": "113cb49f42fac15f3b4b53687b6c2c7e836afae97943ce725395bc05268c2063",
+      "dimensions": [
+        138,
+        100
+      ],
+      "sha256": "27668b2d4019fd51f66cc3d6da73d62426c77cf717d540921486799180ef40d7",
+      "origin": "upper-left; facade fits authored lot; tree bottom-center anchor"
+    },
+    "assets/hoshino-town-art/v1/championship/civic.png": {
+      "source": "5c8470c73bb25d8802cba657e6db3380f3acd4e63cf3e06d045977f6a5704c14",
+      "dimensions": [
+        99,
+        125
+      ],
+      "sha256": "2ddcb94f1875cbb839650caf701ec2f95d74684e2470fb567e8c5a80ae463a94",
+      "origin": "upper-left; facade fits authored lot; tree bottom-center anchor"
+    },
+    "assets/hoshino-town-art/v1/championship/doors.png": {
+      "source": "original procedural 4-frame pixel drawing",
+      "dimensions": [
+        60,
+        26
+      ],
+      "sha256": "cda0fa3ee614379087a778654973de37dcede43484d6afd6c787d5b0ffd4a1cb",
+      "anchor": "door.x+1, door.y-21 at 2x; each 15x26; closed/ajar/half-open/open"
+    },
+    "assets/hoshino-town-art/v1/championship/home.png": {
+      "source": "113cb49f42fac15f3b4b53687b6c2c7e836afae97943ce725395bc05268c2063",
+      "dimensions": [
+        118,
+        100
+      ],
+      "sha256": "48714414204fcbe2b8d169c873e6c7cccf49d06631c526cfdb3f1a5e39e42e36",
+      "origin": "upper-left; facade fits authored lot; tree bottom-center anchor"
+    },
+    "assets/hoshino-town-art/v1/championship/landmark.png": {
+      "source": "113cb49f42fac15f3b4b53687b6c2c7e836afae97943ce725395bc05268c2063",
+      "dimensions": [
+        205,
+        125
+      ],
+      "sha256": "a87897b7b43061c0cb326821f66d57e4559b472731f3f52a6cc388e86a963d57",
+      "origin": "upper-left; facade fits authored lot; tree bottom-center anchor"
+    },
+    "assets/hoshino-town-art/v1/championship/shop.png": {
+      "source": "113cb49f42fac15f3b4b53687b6c2c7e836afae97943ce725395bc05268c2063",
+      "dimensions": [
+        143,
+        100
+      ],
+      "sha256": "2a815bd75cf258c62a936b39e852a435bfd8c8574071dd91dd0a6dab4b4eaf48",
+      "origin": "upper-left; facade fits authored lot; tree bottom-center anchor"
+    },
+    "assets/hoshino-town-art/v1/championship/tree.png": {
+      "source": "113cb49f42fac15f3b4b53687b6c2c7e836afae97943ce725395bc05268c2063",
+      "dimensions": [
+        32,
+        26
+      ],
+      "sha256": "1464e7b86a2637465a644e334d5e1dc93b2e9b6b5b071e49bbfe40520f8e0c85",
+      "origin": "bottom-center foot anchor"
+    },
+    "assets/hoshino-town-art/v1/garden-market/center.png": {
+      "source": "f2acc1b7578af10c258da54d267d8a8eb228e4a6f8d2f25faf58f6989026ee3e",
+      "dimensions": [
+        129,
+        100
+      ],
+      "sha256": "6a891fecb984aee33c0b85b3d645329691dd4acadfc31d8218bb8f23c6812653",
+      "origin": "upper-left; facade fits authored lot; tree bottom-center anchor"
+    },
+    "assets/hoshino-town-art/v1/garden-market/doors.png": {
+      "source": "original procedural 4-frame pixel drawing",
+      "dimensions": [
+        60,
+        26
+      ],
+      "sha256": "b209c67224b5f687670d885ffe93dc6656c2af2652736072820e4a1d13d6093c",
+      "anchor": "door.x+1, door.y-21 at 2x; each 15x26; closed/ajar/half-open/open"
+    },
+    "assets/hoshino-town-art/v1/garden-market/home.png": {
+      "source": "f2acc1b7578af10c258da54d267d8a8eb228e4a6f8d2f25faf58f6989026ee3e",
+      "dimensions": [
+        136,
+        100
+      ],
+      "sha256": "f33119f30adc839d50fa3fd46c815e422d271e95b19f2c6a8241c073cdd4b112",
+      "origin": "upper-left; facade fits authored lot; tree bottom-center anchor"
+    },
+    "assets/hoshino-town-art/v1/garden-market/landmark.png": {
+      "source": "f2acc1b7578af10c258da54d267d8a8eb228e4a6f8d2f25faf58f6989026ee3e",
+      "dimensions": [
+        205,
+        117
+      ],
+      "sha256": "a922deefa90841a430c51b8e2a70366c77bc940d55d9a1614b8b75f842d91a6c",
+      "origin": "upper-left; facade fits authored lot; tree bottom-center anchor"
+    },
+    "assets/hoshino-town-art/v1/garden-market/shop.png": {
+      "source": "f2acc1b7578af10c258da54d267d8a8eb228e4a6f8d2f25faf58f6989026ee3e",
+      "dimensions": [
+        135,
+        100
+      ],
+      "sha256": "b5727b3905d7b465581a04763c6b6ce9408ab6d09676a86d9e0c2225b873454b",
+      "origin": "upper-left; facade fits authored lot; tree bottom-center anchor"
+    },
+    "assets/hoshino-town-art/v1/garden-market/tree.png": {
+      "source": "f2acc1b7578af10c258da54d267d8a8eb228e4a6f8d2f25faf58f6989026ee3e",
+      "dimensions": [
+        32,
+        29
+      ],
+      "sha256": "0fdddf6813275e49f8ffb68933e5c203b5ea8edbe22526b6cd5552bf219c1267",
+      "origin": "bottom-center foot anchor"
+    },
+    "assets/hoshino-town-art/v1/harbor/center.png": {
+      "source": "64790dbdce50c234b3784c89429795da52d0d5eefba199415a81367010299d8e",
+      "dimensions": [
+        128,
+        100
+      ],
+      "sha256": "4b5cf0260d53162b629a99054d41cbb5d0bb9bf307334031472d5b8dba68a51b",
+      "origin": "upper-left; facade fits authored lot; tree bottom-center anchor"
+    },
+    "assets/hoshino-town-art/v1/harbor/civic.png": {
+      "source": "5c8470c73bb25d8802cba657e6db3380f3acd4e63cf3e06d045977f6a5704c14",
+      "dimensions": [
+        88,
+        125
+      ],
+      "sha256": "067aefe2aef873c466e9e1251504a004bfff1cb3f630cd55ee5a8f1fa39daf71",
+      "origin": "upper-left; facade fits authored lot; tree bottom-center anchor"
+    },
+    "assets/hoshino-town-art/v1/harbor/doors.png": {
+      "source": "original procedural 4-frame pixel drawing",
+      "dimensions": [
+        60,
+        26
+      ],
+      "sha256": "538628ee5eb436c53c2f86e4d95a618b41176a04f25614188da71e5ccb98efda",
+      "anchor": "door.x+1, door.y-21 at 2x; each 15x26; closed/ajar/half-open/open"
+    },
+    "assets/hoshino-town-art/v1/harbor/home.png": {
+      "source": "64790dbdce50c234b3784c89429795da52d0d5eefba199415a81367010299d8e",
+      "dimensions": [
+        138,
+        100
+      ],
+      "sha256": "171a7442e0e2d9125456ec55e03958a77765cecc61106d6e87092a9b0bfb66e9",
+      "origin": "upper-left; facade fits authored lot; tree bottom-center anchor"
+    },
+    "assets/hoshino-town-art/v1/harbor/landmark.png": {
+      "source": "2320947dcc83c240738f753b5bb84effe45e838704d9af74c71882a06a8692cd",
+      "dimensions": [
+        167,
+        125
+      ],
+      "sha256": "aab7df73bdbc728a83466cfecc21bcd879df599b27f1c403263166a40d97dae0",
+      "origin": "upper-left; facade fits authored lot; tree bottom-center anchor"
+    },
+    "assets/hoshino-town-art/v1/harbor/shop.png": {
+      "source": "64790dbdce50c234b3784c89429795da52d0d5eefba199415a81367010299d8e",
+      "dimensions": [
+        126,
+        100
+      ],
+      "sha256": "07c58e15956b6012b213e5df3ede273758c7e6f7ce4c3678aa5fdf748277030b",
+      "origin": "upper-left; facade fits authored lot; tree bottom-center anchor"
+    },
+    "assets/hoshino-town-art/v1/harbor/tree.png": {
+      "source": "64790dbdce50c234b3784c89429795da52d0d5eefba199415a81367010299d8e",
+      "dimensions": [
+        32,
+        31
+      ],
+      "sha256": "dfe058e6a74d3c81429aa6c34e03c31ba14ce9e0623188b3643dcf3c6a925190",
+      "origin": "bottom-center foot anchor"
+    },
+    "assets/hoshino-town-art/v1/lakeside/center.png": {
+      "source": "f2acc1b7578af10c258da54d267d8a8eb228e4a6f8d2f25faf58f6989026ee3e",
+      "dimensions": [
+        138,
+        100
+      ],
+      "sha256": "417ae5895784efb64a4b44bcd9156cda5b925ae22ccc8fc87a277ed0fac0b802",
+      "origin": "upper-left; facade fits authored lot; tree bottom-center anchor"
+    },
+    "assets/hoshino-town-art/v1/lakeside/doors.png": {
+      "source": "original procedural 4-frame pixel drawing",
+      "dimensions": [
+        60,
+        26
+      ],
+      "sha256": "05350dfcf9dc99b8333044db64a83a0ed67534455f5bb43f1fe1d8b2028b0696",
+      "anchor": "door.x+1, door.y-21 at 2x; each 15x26; closed/ajar/half-open/open"
+    },
+    "assets/hoshino-town-art/v1/lakeside/home.png": {
+      "source": "f2acc1b7578af10c258da54d267d8a8eb228e4a6f8d2f25faf58f6989026ee3e",
+      "dimensions": [
+        132,
+        100
+      ],
+      "sha256": "1229b3874143b82bb1295c9feac5b6df44254a865444847239bc3915ccc0ebfe",
+      "origin": "upper-left; facade fits authored lot; tree bottom-center anchor"
+    },
+    "assets/hoshino-town-art/v1/lakeside/landmark.png": {
+      "source": "f2acc1b7578af10c258da54d267d8a8eb228e4a6f8d2f25faf58f6989026ee3e",
+      "dimensions": [
+        190,
+        125
+      ],
+      "sha256": "dbc3c95d05a2a5d2b8571013b5d6fb88afd704a11d700609da69a9b99da4c46d",
+      "origin": "upper-left; facade fits authored lot; tree bottom-center anchor"
+    },
+    "assets/hoshino-town-art/v1/lakeside/shop.png": {
+      "source": "f2acc1b7578af10c258da54d267d8a8eb228e4a6f8d2f25faf58f6989026ee3e",
+      "dimensions": [
+        143,
+        100
+      ],
+      "sha256": "e84354fabf616b260191250e7eff03c5fbf261be1b2602539e4b6af4704e78ea",
+      "origin": "upper-left; facade fits authored lot; tree bottom-center anchor"
+    },
+    "assets/hoshino-town-art/v1/lakeside/tree.png": {
+      "source": "f2acc1b7578af10c258da54d267d8a8eb228e4a6f8d2f25faf58f6989026ee3e",
+      "dimensions": [
+        32,
+        31
+      ],
+      "sha256": "1c4ee569e74b0b3ba4f4f2e5df9efa12d62bb153a51950744f7dd931c0e9c2df",
+      "origin": "bottom-center foot anchor"
+    },
+    "assets/hoshino-town-art/v1/memorial/center.png": {
+      "source": "c1d1fad48165a96b07493827b2520fd91543ad9e3c48aec5d8eb2094923f0e02",
+      "dimensions": [
+        127,
+        100
+      ],
+      "sha256": "708f17ce1e5cc0af54077af4327b12b1f723a98980415207038ede1e7b5f2cd8",
+      "origin": "upper-left; facade fits authored lot; tree bottom-center anchor"
+    },
+    "assets/hoshino-town-art/v1/memorial/civic.png": {
+      "source": "5c8470c73bb25d8802cba657e6db3380f3acd4e63cf3e06d045977f6a5704c14",
+      "dimensions": [
+        96,
+        125
+      ],
+      "sha256": "1a46650d22595e2e65b5bfecec97521d356ee283367da365dbc09fdbb16a2990",
+      "origin": "upper-left; facade fits authored lot; tree bottom-center anchor"
+    },
+    "assets/hoshino-town-art/v1/memorial/doors.png": {
+      "source": "original procedural 4-frame pixel drawing",
+      "dimensions": [
+        60,
+        26
+      ],
+      "sha256": "9db92e94db016ccbe8b49c3d3af28f7fcbb90dfcbb3d4124414b440d783021ab",
+      "anchor": "door.x+1, door.y-21 at 2x; each 15x26; closed/ajar/half-open/open"
+    },
+    "assets/hoshino-town-art/v1/memorial/home.png": {
+      "source": "c1d1fad48165a96b07493827b2520fd91543ad9e3c48aec5d8eb2094923f0e02",
+      "dimensions": [
+        122,
+        100
+      ],
+      "sha256": "b889b3c18f4ecea5ac540efd88238cc4365622ad84834bb898cf023f0a247fe4",
+      "origin": "upper-left; facade fits authored lot; tree bottom-center anchor"
+    },
+    "assets/hoshino-town-art/v1/memorial/landmark.png": {
+      "source": "c1d1fad48165a96b07493827b2520fd91543ad9e3c48aec5d8eb2094923f0e02",
+      "dimensions": [
+        137,
+        125
+      ],
+      "sha256": "cf8a985ea9580b30baf99692dab8b332fce104966f6bf08593243cd2c1f65c28",
+      "origin": "upper-left; facade fits authored lot; tree bottom-center anchor"
+    },
+    "assets/hoshino-town-art/v1/memorial/shop.png": {
+      "source": "c1d1fad48165a96b07493827b2520fd91543ad9e3c48aec5d8eb2094923f0e02",
+      "dimensions": [
+        137,
+        100
+      ],
+      "sha256": "9aa8a068e3cb9b5eebc7c9106391c543d0495c90c2fcf0717a0d99397b0f4d08",
+      "origin": "upper-left; facade fits authored lot; tree bottom-center anchor"
+    },
+    "assets/hoshino-town-art/v1/memorial/tree.png": {
+      "source": "c1d1fad48165a96b07493827b2520fd91543ad9e3c48aec5d8eb2094923f0e02",
+      "dimensions": [
+        32,
+        30
+      ],
+      "sha256": "cf1f0281d89e58d8cbbe930e862cb30336bd7e3a85d0b5f3a4233367ef70a072",
+      "origin": "bottom-center foot anchor"
+    },
+    "assets/hoshino-town-art/v1/orchard/center.png": {
+      "source": "f2acc1b7578af10c258da54d267d8a8eb228e4a6f8d2f25faf58f6989026ee3e",
+      "dimensions": [
+        126,
+        100
+      ],
+      "sha256": "4d7429384543c2cbf45708e6dd3dd067875a62eabe3b1feea34caaa2bfa7b656",
+      "origin": "upper-left; facade fits authored lot; tree bottom-center anchor"
+    },
+    "assets/hoshino-town-art/v1/orchard/doors.png": {
+      "source": "original procedural 4-frame pixel drawing",
+      "dimensions": [
+        60,
+        26
+      ],
+      "sha256": "cdae1e0849a8cc22e6b54c5f42f9b76089e3c008d65924cbb7f5d360070b9238",
+      "anchor": "door.x+1, door.y-21 at 2x; each 15x26; closed/ajar/half-open/open"
+    },
+    "assets/hoshino-town-art/v1/orchard/home.png": {
+      "source": "f2acc1b7578af10c258da54d267d8a8eb228e4a6f8d2f25faf58f6989026ee3e",
+      "dimensions": [
+        139,
+        100
+      ],
+      "sha256": "36d036f62269b275ddf725afc3f523ed9c628cc1477313b9bb08f6070ca88b3c",
+      "origin": "upper-left; facade fits authored lot; tree bottom-center anchor"
+    },
+    "assets/hoshino-town-art/v1/orchard/landmark.png": {
+      "source": "f2acc1b7578af10c258da54d267d8a8eb228e4a6f8d2f25faf58f6989026ee3e",
+      "dimensions": [
+        179,
+        125
+      ],
+      "sha256": "594d177998ed9c5ad04d0a342c918c1fca1ff8c63486ec68d9b0714c744fe682",
+      "origin": "upper-left; facade fits authored lot; tree bottom-center anchor"
+    },
+    "assets/hoshino-town-art/v1/orchard/shop.png": {
+      "source": "f2acc1b7578af10c258da54d267d8a8eb228e4a6f8d2f25faf58f6989026ee3e",
+      "dimensions": [
+        128,
+        100
+      ],
+      "sha256": "ed4f5183701c2b905973bb902d887b0bff5dbd6e33fc98ec4096341b33d51e41",
+      "origin": "upper-left; facade fits authored lot; tree bottom-center anchor"
+    },
+    "assets/hoshino-town-art/v1/orchard/tree.png": {
+      "source": "f2acc1b7578af10c258da54d267d8a8eb228e4a6f8d2f25faf58f6989026ee3e",
+      "dimensions": [
+        32,
+        27
+      ],
+      "sha256": "c41da352bf441a4e07f7e780491d4a79ae49b4059976afd75e0facbf79120eae",
+      "origin": "bottom-center foot anchor"
+    },
+    "assets/hoshino-town-art/v1/quarry/center.png": {
+      "source": "113cb49f42fac15f3b4b53687b6c2c7e836afae97943ce725395bc05268c2063",
+      "dimensions": [
+        143,
+        100
+      ],
+      "sha256": "d0ca23890a22f91c72d6ded7bfbcfc34e89350df1f44d24bd6f7d58c30850b48",
+      "origin": "upper-left; facade fits authored lot; tree bottom-center anchor"
+    },
+    "assets/hoshino-town-art/v1/quarry/civic.png": {
+      "source": "5c8470c73bb25d8802cba657e6db3380f3acd4e63cf3e06d045977f6a5704c14",
+      "dimensions": [
+        91,
+        125
+      ],
+      "sha256": "46042499037353c4490d8ac8d8e5d5df103a324b55fe2cc76f7bc67690ad9513",
+      "origin": "upper-left; facade fits authored lot; tree bottom-center anchor"
+    },
+    "assets/hoshino-town-art/v1/quarry/doors.png": {
+      "source": "original procedural 4-frame pixel drawing",
+      "dimensions": [
+        60,
+        26
+      ],
+      "sha256": "6ada90b947e1f8d2da6da1aa985293303403d86d2a9ee563f33d537bce37e557",
+      "anchor": "door.x+1, door.y-21 at 2x; each 15x26; closed/ajar/half-open/open"
+    },
+    "assets/hoshino-town-art/v1/quarry/home.png": {
+      "source": "113cb49f42fac15f3b4b53687b6c2c7e836afae97943ce725395bc05268c2063",
+      "dimensions": [
+        131,
+        100
+      ],
+      "sha256": "e58c5475b08de0ceb7f2aeb46d0efc93dd85eacf27bb0c53562a7bf048e8e7c0",
+      "origin": "upper-left; facade fits authored lot; tree bottom-center anchor"
+    },
+    "assets/hoshino-town-art/v1/quarry/landmark.png": {
+      "source": "113cb49f42fac15f3b4b53687b6c2c7e836afae97943ce725395bc05268c2063",
+      "dimensions": [
+        193,
+        125
+      ],
+      "sha256": "3e4440ed9a125c15814ddafce225756f86bc22c34d878afcdae5e6bd36d935e3",
+      "origin": "upper-left; facade fits authored lot; tree bottom-center anchor"
+    },
+    "assets/hoshino-town-art/v1/quarry/shop.png": {
+      "source": "113cb49f42fac15f3b4b53687b6c2c7e836afae97943ce725395bc05268c2063",
+      "dimensions": [
+        144,
+        98
+      ],
+      "sha256": "74bf2c2c66255d659f259377f657ac6885ff858df22e884cf5b254186748d5b9",
+      "origin": "upper-left; facade fits authored lot; tree bottom-center anchor"
+    },
+    "assets/hoshino-town-art/v1/quarry/tree.png": {
+      "source": "113cb49f42fac15f3b4b53687b6c2c7e836afae97943ce725395bc05268c2063",
+      "dimensions": [
+        32,
+        26
+      ],
+      "sha256": "3a950decef8514f4f7d36c870ce8c3b39e5280bbc087c7dfea4c1f51e9b131d3",
+      "origin": "bottom-center foot anchor"
+    },
+    "assets/hoshino-town-art/v1/rice-basin/center.png": {
+      "source": "64790dbdce50c234b3784c89429795da52d0d5eefba199415a81367010299d8e",
+      "dimensions": [
+        131,
+        100
+      ],
+      "sha256": "e6a65fdf3fed21ba21588f891cc65be329229d7ac94d10c21fa38569919f689e",
+      "origin": "upper-left; facade fits authored lot; tree bottom-center anchor"
+    },
+    "assets/hoshino-town-art/v1/rice-basin/doors.png": {
+      "source": "original procedural 4-frame pixel drawing",
+      "dimensions": [
+        60,
+        26
+      ],
+      "sha256": "d2b1cf26a98079ad441801d425c29cb73f15ce3c833d20a86e5ce8c75f3dfc74",
+      "anchor": "door.x+1, door.y-21 at 2x; each 15x26; closed/ajar/half-open/open"
+    },
+    "assets/hoshino-town-art/v1/rice-basin/home.png": {
+      "source": "64790dbdce50c234b3784c89429795da52d0d5eefba199415a81367010299d8e",
+      "dimensions": [
+        129,
+        100
+      ],
+      "sha256": "1922a78d7555e867d2da6900b7282f94e5dd72a717617485962679d458684bf8",
+      "origin": "upper-left; facade fits authored lot; tree bottom-center anchor"
+    },
+    "assets/hoshino-town-art/v1/rice-basin/landmark.png": {
+      "source": "64790dbdce50c234b3784c89429795da52d0d5eefba199415a81367010299d8e",
+      "dimensions": [
+        186,
+        125
+      ],
+      "sha256": "3cc61f2491aefcadf206c2edec7e731ba9c8f3e343237f2b084d13a9e13bcf9b",
+      "origin": "upper-left; facade fits authored lot; tree bottom-center anchor"
+    },
+    "assets/hoshino-town-art/v1/rice-basin/shop.png": {
+      "source": "64790dbdce50c234b3784c89429795da52d0d5eefba199415a81367010299d8e",
+      "dimensions": [
+        143,
+        100
+      ],
+      "sha256": "85448c6a1ee7b7265c42f0330d78436729b3e3f5be05abf39bf20c7fc8654df6",
+      "origin": "upper-left; facade fits authored lot; tree bottom-center anchor"
+    },
+    "assets/hoshino-town-art/v1/rice-basin/tree.png": {
+      "source": "64790dbdce50c234b3784c89429795da52d0d5eefba199415a81367010299d8e",
+      "dimensions": [
+        32,
+        31
+      ],
+      "sha256": "3bb655f3e47778c6c5b7d84f575037ff649e3931b93287389f2f0d99ed1ec57f",
+      "origin": "bottom-center foot anchor"
+    },
+    "assets/hoshino-town-art/v1/thermal/center.png": {
+      "source": "113cb49f42fac15f3b4b53687b6c2c7e836afae97943ce725395bc05268c2063",
+      "dimensions": [
+        138,
+        100
+      ],
+      "sha256": "698bc7e4b16349f46f5765d9b7e1de986a0054921953b31b83a2a82bac8cc725",
+      "origin": "upper-left; facade fits authored lot; tree bottom-center anchor"
+    },
+    "assets/hoshino-town-art/v1/thermal/civic.png": {
+      "source": "5c8470c73bb25d8802cba657e6db3380f3acd4e63cf3e06d045977f6a5704c14",
+      "dimensions": [
+        101,
+        125
+      ],
+      "sha256": "dce6d9ede4879bdab07739f94e7bb37e19cee29eb95e77cd43cb4244f796fc3e",
+      "origin": "upper-left; facade fits authored lot; tree bottom-center anchor"
+    },
+    "assets/hoshino-town-art/v1/thermal/doors.png": {
+      "source": "original procedural 4-frame pixel drawing",
+      "dimensions": [
+        60,
+        26
+      ],
+      "sha256": "e84327f899e06ad89f6bb183960a9b0d4ee13452beedfcfc4475d4e42c1a894d",
+      "anchor": "door.x+1, door.y-21 at 2x; each 15x26; closed/ajar/half-open/open"
+    },
+    "assets/hoshino-town-art/v1/thermal/home.png": {
+      "source": "113cb49f42fac15f3b4b53687b6c2c7e836afae97943ce725395bc05268c2063",
+      "dimensions": [
+        128,
+        100
+      ],
+      "sha256": "36df90f73306ef36d75f6a735e78b848486f98916a12d26454088c8ff6a1f618",
+      "origin": "upper-left; facade fits authored lot; tree bottom-center anchor"
+    },
+    "assets/hoshino-town-art/v1/thermal/landmark.png": {
+      "source": "113cb49f42fac15f3b4b53687b6c2c7e836afae97943ce725395bc05268c2063",
+      "dimensions": [
+        205,
+        119
+      ],
+      "sha256": "2e9c0c35f164c8d88f11627ddad1840f71c996e90db6bbc658ec05e016719ea9",
+      "origin": "upper-left; facade fits authored lot; tree bottom-center anchor"
+    },
+    "assets/hoshino-town-art/v1/thermal/shop.png": {
+      "source": "113cb49f42fac15f3b4b53687b6c2c7e836afae97943ce725395bc05268c2063",
+      "dimensions": [
+        144,
+        89
+      ],
+      "sha256": "06888a0d2b9134957ace74e5c754cbe4fe1faf9a82770279dbc1ee05b2de4315",
+      "origin": "upper-left; facade fits authored lot; tree bottom-center anchor"
+    },
+    "assets/hoshino-town-art/v1/thermal/tree.png": {
+      "source": "113cb49f42fac15f3b4b53687b6c2c7e836afae97943ce725395bc05268c2063",
+      "dimensions": [
+        32,
+        27
+      ],
+      "sha256": "a303e5a10705880b435f102e1fb7ba0293435854cbdd321a9577649df35f50f6",
+      "origin": "bottom-center foot anchor"
+    },
+    "assets/hoshino-town-art/v1/wetland/center.png": {
+      "source": "64790dbdce50c234b3784c89429795da52d0d5eefba199415a81367010299d8e",
+      "dimensions": [
+        122,
+        100
+      ],
+      "sha256": "626471b73c13caef1c5395e4e8fc755f01632545f226ae6790ce2456dfb866c4",
+      "origin": "upper-left; facade fits authored lot; tree bottom-center anchor"
+    },
+    "assets/hoshino-town-art/v1/wetland/civic.png": {
+      "source": "5c8470c73bb25d8802cba657e6db3380f3acd4e63cf3e06d045977f6a5704c14",
+      "dimensions": [
+        90,
+        125
+      ],
+      "sha256": "24c4b08a1faae27e0af855fbf673207d0afa7770f67b445afda511300e624868",
+      "origin": "upper-left; facade fits authored lot; tree bottom-center anchor"
+    },
+    "assets/hoshino-town-art/v1/wetland/doors.png": {
+      "source": "original procedural 4-frame pixel drawing",
+      "dimensions": [
+        60,
+        26
+      ],
+      "sha256": "cfcdd8f79ed28c59cefb450e42fc508ee6eaba9d5d0784ce6ef3bed020bc3cf9",
+      "anchor": "door.x+1, door.y-21 at 2x; each 15x26; closed/ajar/half-open/open"
+    },
+    "assets/hoshino-town-art/v1/wetland/home.png": {
+      "source": "64790dbdce50c234b3784c89429795da52d0d5eefba199415a81367010299d8e",
+      "dimensions": [
+        131,
+        100
+      ],
+      "sha256": "4944a4ad118e6978f0ed35a27a8ded5d0d23ecfa92d7c0548bed79237141fab1",
+      "origin": "upper-left; facade fits authored lot; tree bottom-center anchor"
+    },
+    "assets/hoshino-town-art/v1/wetland/landmark.png": {
+      "source": "2320947dcc83c240738f753b5bb84effe45e838704d9af74c71882a06a8692cd",
+      "dimensions": [
+        156,
+        125
+      ],
+      "sha256": "f23885506051b0843aac67bc8ce4182f1c42ac87fd75b28d8eb687224eed3d1e",
+      "origin": "upper-left; facade fits authored lot; tree bottom-center anchor"
+    },
+    "assets/hoshino-town-art/v1/wetland/shop.png": {
+      "source": "64790dbdce50c234b3784c89429795da52d0d5eefba199415a81367010299d8e",
+      "dimensions": [
+        136,
+        100
+      ],
+      "sha256": "84e76091fc36caede437d28fd0b4415a1a1e7194dac726c587093dd5d8f5b66d",
+      "origin": "upper-left; facade fits authored lot; tree bottom-center anchor"
+    },
+    "assets/hoshino-town-art/v1/wetland/tree.png": {
+      "source": "64790dbdce50c234b3784c89429795da52d0d5eefba199415a81367010299d8e",
+      "dimensions": [
+        32,
+        33
+      ],
+      "sha256": "dc3bbb5897a2deccea121b111b8a85feeca2f1406c7ab56cf39b04780647f85c",
+      "origin": "bottom-center foot anchor"
+    },
+    "assets/hoshino-town-art/v1/wind-garden/center.png": {
+      "source": "c1d1fad48165a96b07493827b2520fd91543ad9e3c48aec5d8eb2094923f0e02",
+      "dimensions": [
+        116,
+        100
+      ],
+      "sha256": "3eab23cc010ea2972b6de04f38e43af54071509b301971b16566c8f34c2694a4",
+      "origin": "upper-left; facade fits authored lot; tree bottom-center anchor"
+    },
+    "assets/hoshino-town-art/v1/wind-garden/civic.png": {
+      "source": "5c8470c73bb25d8802cba657e6db3380f3acd4e63cf3e06d045977f6a5704c14",
+      "dimensions": [
+        88,
+        125
+      ],
+      "sha256": "c2c984da6060f7bcefb52c60ccdc63909bc8f2c73da9f4ca5ce601361d00e268",
+      "origin": "upper-left; facade fits authored lot; tree bottom-center anchor"
+    },
+    "assets/hoshino-town-art/v1/wind-garden/doors.png": {
+      "source": "original procedural 4-frame pixel drawing",
+      "dimensions": [
+        60,
+        26
+      ],
+      "sha256": "45fd2ca8cdc549613facd312f4fba706a373e310f499602f8e2fa81c06fe3460",
+      "anchor": "door.x+1, door.y-21 at 2x; each 15x26; closed/ajar/half-open/open"
+    },
+    "assets/hoshino-town-art/v1/wind-garden/home.png": {
+      "source": "c1d1fad48165a96b07493827b2520fd91543ad9e3c48aec5d8eb2094923f0e02",
+      "dimensions": [
+        113,
+        100
+      ],
+      "sha256": "be0a10a0174c6b6181b762e5736ad3438ddada5df29bdccc4a6c0c634ef319dd",
+      "origin": "upper-left; facade fits authored lot; tree bottom-center anchor"
+    },
+    "assets/hoshino-town-art/v1/wind-garden/landmark.png": {
+      "source": "c1d1fad48165a96b07493827b2520fd91543ad9e3c48aec5d8eb2094923f0e02",
+      "dimensions": [
+        145,
+        125
+      ],
+      "sha256": "9897be5d55f41e5cc34b6c9f52a24b48ef8c79bde88cd22d7791e4e69081c860",
+      "origin": "upper-left; facade fits authored lot; tree bottom-center anchor"
+    },
+    "assets/hoshino-town-art/v1/wind-garden/shop.png": {
+      "source": "c1d1fad48165a96b07493827b2520fd91543ad9e3c48aec5d8eb2094923f0e02",
+      "dimensions": [
+        112,
+        100
+      ],
+      "sha256": "9ace217ecef9a1015c0e66aa3353874af43a6b932bbee60c51fe542892cd6391",
+      "origin": "upper-left; facade fits authored lot; tree bottom-center anchor"
+    },
+    "assets/hoshino-town-art/v1/wind-garden/tree.png": {
+      "source": "c1d1fad48165a96b07493827b2520fd91543ad9e3c48aec5d8eb2094923f0e02",
+      "dimensions": [
+        32,
+        31
+      ],
+      "sha256": "226797176b43683d890243c26aed83d9a1e808ca522ec3e50557272aa03bd54a",
+      "origin": "bottom-center foot anchor"
+    },
+    "assets/hoshino-town-art/v1/woodland/center.png": {
+      "source": "f2acc1b7578af10c258da54d267d8a8eb228e4a6f8d2f25faf58f6989026ee3e",
+      "dimensions": [
+        133,
+        100
+      ],
+      "sha256": "2cf3154db7bf0406046cb467cb7cbc2f6139ce4eac6b0b357d1806a4ea30c04d",
+      "origin": "upper-left; facade fits authored lot; tree bottom-center anchor"
+    },
+    "assets/hoshino-town-art/v1/woodland/doors.png": {
+      "source": "original procedural 4-frame pixel drawing",
+      "dimensions": [
+        60,
+        26
+      ],
+      "sha256": "2099d0f2493a0695b79f80ad175fd7a8ba86d53c1e61d222f9e869fcfa3e5205",
+      "anchor": "door.x+1, door.y-21 at 2x; each 15x26; closed/ajar/half-open/open"
+    },
+    "assets/hoshino-town-art/v1/woodland/home.png": {
+      "source": "f2acc1b7578af10c258da54d267d8a8eb228e4a6f8d2f25faf58f6989026ee3e",
+      "dimensions": [
+        134,
+        100
+      ],
+      "sha256": "866bce43e9a58958b926a532fc370d28a98349a56ce1d764a3999e3bdf9f3b62",
+      "origin": "upper-left; facade fits authored lot; tree bottom-center anchor"
+    },
+    "assets/hoshino-town-art/v1/woodland/landmark.png": {
+      "source": "f2acc1b7578af10c258da54d267d8a8eb228e4a6f8d2f25faf58f6989026ee3e",
+      "dimensions": [
+        205,
+        115
+      ],
+      "sha256": "eed7fa2145aa5a76467d48fb7a311f73852b679780a60347210d2335c31fa501",
+      "origin": "upper-left; facade fits authored lot; tree bottom-center anchor"
+    },
+    "assets/hoshino-town-art/v1/woodland/shop.png": {
+      "source": "f2acc1b7578af10c258da54d267d8a8eb228e4a6f8d2f25faf58f6989026ee3e",
+      "dimensions": [
+        138,
+        100
+      ],
+      "sha256": "3f0c075237a19ba73bc316cbe3933ceea91097de7d7d0a87c9e53aa1e73773c9",
+      "origin": "upper-left; facade fits authored lot; tree bottom-center anchor"
+    },
+    "assets/hoshino-town-art/v1/woodland/tree.png": {
+      "source": "f2acc1b7578af10c258da54d267d8a8eb228e4a6f8d2f25faf58f6989026ee3e",
+      "dimensions": [
+        32,
+        37
+      ],
+      "sha256": "ace65c3d3c8c8ce7795de9016d8fd1f9653a0ce9af2816e2d9102076c58fb8d0",
+      "origin": "bottom-center foot anchor"
+    }
+  }
+}
