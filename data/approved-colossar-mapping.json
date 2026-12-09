@@ -1,0 +1,39 @@
+{
+  "source": "Kyle-approved Dec 9 designs, names, evolution levels and pose B",
+  "readyIds": [
+    "cr-146-flurryfin",
+    "cr-195-veilwhisk",
+    "cr-196-darklilt"
+  ],
+  "stableSlotAliases": {
+    "cr-146-flurryfin": "Flurryfin",
+    "cr-195-veilwhisk": "Veilwhisk",
+    "cr-196-darklilt": "Darklilt"
+  },
+  "evolutions": {
+    "cr-146-flurryfin": "cr-195-veilwhisk",
+    "cr-195-veilwhisk": "cr-196-darklilt"
+  },
+  "families": [
+    {
+      "names": [
+        "Bajik",
+        "Pugnar",
+        "Colossar"
+      ],
+      "types": [
+        "Steel",
+        "Fighting"
+      ],
+      "levels": [
+        28,
+        42
+      ],
+      "ids": [
+        "cr-146-flurryfin",
+        "cr-195-veilwhisk",
+        "cr-196-darklilt"
+      ]
+    }
+  ]
+}
