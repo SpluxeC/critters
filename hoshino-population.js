@@ -65,14 +65,14 @@ function create(blueprint,nav,terrain,legendaryVisible=()=>false){
   const moves=Math.abs(dx)>=Math.abs(dy)?[[Math.sign(dx),0],[0,Math.sign(dy)]]:[[0,Math.sign(dy)],[Math.sign(dx),0]];
   for(const [vx,vy] of moves){
    if(!vx&&!vy||!nav.actorStep(map,a.x,a.y,a.x+vx,a.y+vy,cap,a.id))continue;
-   a.x+=vx;a.y+=vy;a.face=vx>0?'right':vx<0?'left':vy>0?'down':'up';a.walkStart=now;a.walking=true;return true;
+   a.walkDistance=(a.walkDistance||0)+(a.walking?Math.hypot(a.x-a.fromX,a.y-a.fromY):0);a.fromX=a.x;a.fromY=a.y;a.x+=vx;a.y+=vy;a.face=vx>0?'right':vx<0?'left':vy>0?'down':'up';a.walkStart=now;a.walkDuration=220;a.walking=true;return true;
   }
   return false;
  }
  function tick(now,cap,skip){
   const p=nav.position();
   for(const a of list(p.map)){
-   if(a.walking&&now-a.walkStart>180)a.walking=false;
+   if(a.walking&&now-a.walkStart>=a.walkDuration){a.walkDistance=(a.walkDistance||0)+Math.hypot(a.x-a.fromX,a.y-a.fromY);a.walking=false;}
    if(a.id===skip||placements.get(a.id)?.exception?.startsWith('adjacent interaction only')||a.routine==='stationary'||!a.patrol.length||Math.abs(a.x-p.x)+Math.abs(a.y-p.y)>48)continue;
    if(!a.nextAt){a.nextAt=now+300+a.seed%1700;continue;}
    if(now<a.nextAt)continue;
