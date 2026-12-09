@@ -198,7 +198,15 @@ test('reviewed prop art has original native-pixel silhouettes for authored furni
  for(const name of names){
   calls.length=0;assert.ok(c.drawHoshinoProp(name,0,0),name);
   assert.ok(calls.length>0,name);
-  for(const [x,y,w,h] of calls)assert.ok(x>=0&&y>=0&&x+w<=32&&y+h<=32,name);
+  // Phase 11.24.8 enlarges only these furniture silhouettes upward. Verify
+  // their exact new bounds and unchanged ground-foot anchor at y=31, not just
+  // an expanded arbitrary tolerance. All other props must still fit one tile.
+  const kind=c.hoshinoPropKind(name),tallBounds={bed:[2,-13,30,31],shelf:[5,-15,27,31],cabinet:[5,-15,27,31]}[kind];
+  if(tallBounds){
+   const [left,top,right,bottom]=tallBounds;
+   for(const [x,y,w,h] of calls)assert.ok(x>=left&&y>=top&&x+w<=right&&y+h<=bottom,name);
+   assert.deepEqual([Math.min(...calls.map(v=>v[0])),Math.min(...calls.map(v=>v[1])),Math.max(...calls.map(v=>v[0]+v[2])),Math.max(...calls.map(v=>v[1]+v[3]))],tallBounds,name+' retains intended footprint and ground anchor');
+  }else for(const [x,y,w,h] of calls)assert.ok(x>=0&&y>=0&&x+w<=32&&y+h<=32,name);
  }
 });
 test('all original pixel battle scenes are shared with the Index',()=>{
