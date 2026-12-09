@@ -6937,6 +6937,12 @@ function hoshinoSettlementRestrictionKind(detail,tile,x,y){
  if(restriction==='water')return 'water';
  return detail.settlementTheme==='alpine'||detail.settlementTheme==='quarry'||detail.settlementTheme==='championship'||detail.settlementTheme==='memorial'||detail.settlementTheme==='thermal'?'rock':'forest';
 }
+function hoshinoProjectedVisualTile(r,sample){
+ if(!sample?.tile)return null;
+ const q=sample.position;if(!q||q.map==='region')return sample.tile;
+ const detail=r.nav.mapDetail(q.map),townArt=typeof window!=='undefined'?window.CRITTERS_TOWN_ART:null;
+ return townArt?.groundMaterial(detail,q.x,q.y)||hoshinoSettlementRestrictionKind(detail,sample.tile,q.x,q.y);
+}
 function hoshinoOutdoorTile(r,p,x,y){
  return p.map==='outdoor'?r.surface.sample(x,y)?.tile||null:r.nav.tile(x,y);
 }
@@ -6970,10 +6976,7 @@ function drawHoshinoGroundLayer(r,p,ox,oy,vw,vh,colors,gymName){
   const visualNav={tile:(a,b)=>{
    const sample=p.map==='outdoor'?r.surface.sample(a,b):null;
    if(!sample)return hoshinoOutdoorTile(r,p,a,b);
-   const q=sample.position;
-   if(q.map==='region')return sample.tile;
-   const detail=r.nav.mapDetail(q.map),townArt=typeof window!=='undefined'?window.CRITTERS_TOWN_ART:null;
-   return townArt?.groundMaterial(detail,q.x,q.y)||hoshinoSettlementRestrictionKind(detail,sample.tile,q.x,q.y);
+   return hoshinoProjectedVisualTile(r,sample);
   }};
   for(let y=layer.top;y<layer.bottom;y++)for(let x=layer.left;x<layer.right;x++){
    const tile=visualNav.tile(x,y),kind=hoshinoVisualKind(tile);if(!kind)continue;
@@ -7030,7 +7033,7 @@ function drawHoshino(){
  const grassContact=hoshinoGrassMotion(hoshinoRuntime,v,ambientNow,ambientStill);
  for(let y=Math.floor(oy/S);y<Math.ceil((oy+vh)/S);y++)for(let x=Math.floor(ox/S);x<Math.ceil((ox+vw)/S);x++){
   const sample=view.sample(x,y),t=sample?.tile;if(!t)continue;const kind=typeof t==='string'?t:t.overlay||t.terrain;
-  if(hoshinoVisualKind(t)==='water'){
+  if(hoshinoVisualKind(hoshinoProjectedVisualTile(hoshinoRuntime,sample))==='water'){
    drawHoshinoWaterRipples(x,y,x*S-ox,y*S-oy,ambientNow,ambientStill);
    // Only existing explicitly authored waterfall tiles receive cascading art.
    if(t.waterfall===true||t.waterfallDirection){const side=['N','E','S','W'].indexOf(t.waterfallDirection||'N');if(side>=0)drawHoshinoWaterfall(ctx,x*S-ox,y*S-oy,x,y,side,ambientNow,ambientStill);}
@@ -7066,7 +7069,9 @@ function drawHoshino(){
   if(local?.gates.some(g=>g.x===q.x&&g.y===q.y&&!hoshinoRuntime.terrain.meets(g.requirement,cap))){ctx.fillStyle='#6c777d';ctx.fillRect(x*S-ox,y*S-oy+S*.35,S,S*.3);ctx.fillStyle='#d0ac62';ctx.fillRect(x*S-ox+S*.4,y*S-oy+S*.24,S*.2,S*.5);}
   const gym=currentHoshinoGym();if(gym&&!hoshinoGymOpen(gym)&&y===detail.hoshinoGym.sealY&&['floor','yard','plaza','stone','wood'].includes(kind)&&!detail.restrictions[x+','+y]){ctx.fillStyle='#5d6664';ctx.fillRect(x*S-ox,y*S-oy+S*.45,S+1,S*.2);ctx.fillStyle='#c5a56b';ctx.fillRect(x*S-ox+S*.44,y*S-oy+S*.28,S*.12,S*.54);}
  }
- const {endpoints,props,places}=view,depth=[],propTiles=new Set(props.map(o=>o.x+','+o.y)),actorTiles=new Map(view.actors.map(o=>[o.x+','+o.y,o.id]));
+ const {endpoints,props,places}=view,depth=[],propTiles=new Set([...props,...view.furniture].map(o=>o.x+','+o.y)),actorTiles=new Map(view.actors.map(o=>[o.x+','+o.y,o.id]));
+ const entranceBuffer=new Set();for(const e of endpoints){entranceBuffer.add(e.x+','+e.y);for(const [dx,dy] of HOSHINO_CARDINALS)entranceBuffer.add((e.x+dx)+','+(e.y+dy));}
+ const occupiedLots=new Set();for(const b of places)for(let ly=b.y;ly<b.y+b.h;ly++)for(let lx=b.x;lx<b.x+b.w;lx++)occupiedLots.add(lx+','+ly);
  // Stable, sparse biome decoration; tall objects only on obstructed terrain.
  // Render the visible area only and preserve the authored walkable network.
  const seed=window.CRITTERS_HOSHINO_POPULATION.hash(view.outdoor?'outdoor':p.map);
@@ -7089,7 +7094,7 @@ function drawHoshino(){
    const sx=x*S-ox,sy=y*S-oy;
    for(const [dx,dy] of HOSHINO_CARDINALS){
     if(view.sample(x+dx,y+dy)?.tile?.naturalBorder==='pond')continue;
-    const px=sx+(dx<0?3:dx>0?S-4:8+h%16),py=sy+(dy<0?3:dy>0?S-4:8+(h>>>4)%16);
+    const px=sx+(dx<0?3:dx>0?S-4:8+h%16),py=sy+(dy<0?8:dy>0?S-4:8+(h>>>4)%16);
     ctx.fillStyle='#77905b';ctx.fillRect(px-1,py-6,2,7);
     ctx.fillStyle='#a3ad72';ctx.fillRect(px+1,py-4,1,5);
     ctx.fillStyle='#67563b';ctx.fillRect(px-1,py-8,2,3);
@@ -7111,7 +7116,7 @@ function drawHoshino(){
     depth.push({y:y+1.01,draw:()=>drawHoshinoTallGrass(x,y,sx,sy,true,cold,dry,grassEffect,sway)});continue;
    }
   }
-  if(endpoints.some(e=>Math.abs(e.x-x)+Math.abs(e.y-y)<=1))continue;
+  if(entranceBuffer.has(x+','+y))continue;
   if(places.some(b=>(b.interior||b.type==='gym'||b.name==='Player home')&&x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h))continue;
   if(propTiles.has(x+','+y))continue;
   // Original wind-shaped sand ripples; cosmetic only, no added habitat.
@@ -7177,10 +7182,10 @@ function drawHoshino(){
   if(local?.approvedLayout&&theme&&['rock','mountain','volcanic'].includes(kind)&&h%13===0&&!nav.valid(q,cap)&&!local.elevation?.[k]&&drawHoshinoApprovedSolid(theme,x*S-ox,y*S-oy))continue;
   if(theme&&drawHoshinoSettlementDetail(theme,kind,x*S-ox,y*S-oy,h))continue;
   // Low cosmetic details never replace authored encounters, scenery or interaction cells.
-  if(!inside&&!actorTiles.has(x+','+y)&&!places.some(b=>x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h)){
+  if(!inside&&!actorTiles.has(x+','+y)&&!occupiedLots.has(x+','+y)){
    const art=window.CRITTERS_ENVIRONMENT_ART;
    const plan=art.detailPlan(x,y,kind,theme,{
-    reserved:!!local?.gates?.some(g=>g.x===q.x&&g.y===q.y)||view.furniture.some(o=>o.x===x&&o.y===y),
+    reserved:!!local?.gates?.some(g=>g.x===q.x&&g.y===q.y)||propTiles.has(x+','+y),
     encounter:hoshinoTallGrassTile(t,local,q.x,q.y)||!!t.encounter,
     elevation:!!(t.elevationKind||t.level||local?.elevation?.[k]),
     restricted:!!(t.restriction||local?.restrictions?.[k]||t.cutter),
