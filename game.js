@@ -5842,7 +5842,7 @@ function tickHoshinoPopulation(now){
  if(r.approach){
   const a=r.approach.actor;
   if(r.approach.map!==p.map){r.approach=null;return;}
-  if(now<r.approach.next)return;
+  if(now<r.approach.next||a.walking&&now-a.walkStart<a.walkDuration)return;
   if(Math.abs(a.x-p.x)+Math.abs(a.y-p.y)<=1||!r.population.walk(a,p.map,p.x,p.y,cap,now)){
    r.approach=null;r.trainerCooldown=now+3500;hoshinoTrainerDialogue(a);return;
   }
@@ -6003,8 +6003,7 @@ function hoshinoEncounterLocation(){
 // player, not the next logical destination. Teleports and map changes snap deliberately.
 function hoshinoMotionSample(m,now){
  const t=Math.max(0,Math.min(1,(now-m.start)/m.duration));
- return {map:m.map,x:m.fromX+(m.toX-m.fromX)*t,y:m.fromY+(m.toY-m.fromY)*t,
-  distance:m.distance+Math.hypot(m.toX-m.fromX,m.toY-m.fromY)*t,moving:t<1&&(m.fromX!==m.toX||m.fromY!==m.toY),...(m.hop?{lift:Math.sin(Math.PI*t)*18,hop:t<1}:{})};
+ return {map:m.map,...actorVisuals.motionSample(m.fromX,m.fromY,m.toX,m.toY,m.start,m.duration,now,m.distance),...(m.hop?{lift:Math.sin(Math.PI*t)*18,hop:t<1}:{})};
 }
 function hoshinoMotionReset(p,now){
  return {map:p.map,fromX:p.x,fromY:p.y,toX:p.x,toY:p.y,start:now,duration:1,distance:0};
@@ -7260,10 +7259,10 @@ function drawHoshino(){
   else if(o.type==='beacon'){box(x+4,y+4,S-8,S-8,'#668a9a');box(x+9,y+9,S-18,S-18,s.gymProgress?.snowBeacons?.[o.gymAction]?'#c6f5ff':'#456879');}
   }});
  }
- const actors=view.actors.filter(n=>visible(n.x*S-ox,n.y*S-oy,S,S)).sort((a,b)=>a.y-b.y);
+ const actors=view.actors.map(n=>{const m=actorVisuals.npcMotion(n.source||n,ambientNow);return {...n,x:n.x+m.x-n.localX,y:n.y+m.y-n.localY,walking:m.moving,gaitPhase:actorVisuals.gaitPhase(m.distance,m.moving,'walk')};}).filter(n=>visible(n.x*S-ox,n.y*S-oy-48,S,S+48)).sort((a,b)=>a.y-b.y);
  const drawActor=n=>{const x=n.x*S-ox,y=n.y*S-oy;if(n.legendarySpeciesId||n.editorArt||uploadedNpcName(n,n.sourceMap))drawNpc(n,x+16,y+32,n.sourceMap);else drawHoshinoGenericNpc(n,x+16,y+32);if(hoshinoRuntime.approach?.actor===n.source)actorVisuals.marker(ctx,x+16,y+32,'alert');};
  for(const n of actors)depth.push({y:n.y+1,draw:()=>drawActor(n)});
- const gait=v.moving?[0,1,2,3][Math.floor(v.distance/(s.movementMode==='walk'?2:2.5)*4)%4]:0;
+ const gait=actorVisuals.gaitPhase(v.distance,v.moving,s.movementMode);
  depth.push({y:v.y+1,draw:()=>{const x=v.x*S+16-ox,y=v.y*S+32-oy,lift=ambientStill?0:v.lift||0;drawPlayerTravel(x,y-lift,gait,v.moving,!!v.hop,lift);}});
  depth.sort((a,b)=>a.y-b.y);for(const item of depth)item.draw();
  drawHoshinoLight(inside,vw,vh);
