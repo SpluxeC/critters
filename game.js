@@ -6296,7 +6296,7 @@ function drawHoshinoApprovedSolid(theme,sx,sy){
 function drawHoshinoFacade(b,x,y,w,h,door){
  const theme=hoshinoRuntime?.nav?.mapDetail?.(b.sourceMap)?.settlementTheme;
  const townArt=typeof window!=='undefined'?window.CRITTERS_TOWN_ART:null;
- const hasTownArt=!!townArt&&townArt.drawFacade(ctx,uploadedArt,theme,b,x,y,w,h);
+ const hasTownArt=!!townArt&&townArt.drawFacade(ctx,uploadedArt,theme,b,x,y,w,h,door);
  const doorX=door?door.x:x+w/2-16,doorY=door?door.y:y+h-32;
  if(!hasTownArt){
  const p=hoshinoPixelBox,style=HOSHINO_GYM_STYLES[b.name],type=b.type;
