@@ -6657,7 +6657,7 @@ const HOSHINO_SURFACE_COLORS=Object.freeze({
  bridge:['#ae875f','#876747','#c5a17b'],door:['#ae875f','#876747','#c5a17b'],
  sand:['#d7c18c','#c4ab78','#e3d0a2'],beach:['#d7c18c','#c4ab78','#e3d0a2'],desert:['#c8a76e','#b79865','#d7b980'],
  snow:['#dce7e6','#c2d5d6','#f1f5f3'],swamp:['#617c69','#506c59','#78937a'],rice:['#8ba76a','#729058','#b1bf84'],
- water:['#438db5','#3d82a5','#72adc6'],mountain:['#827d75','#6f6b65','#9b9386'],rock:['#777b75','#676c67','#91958c'],
+ water:['#438db5','#367e9f','#83b8ca'],mountain:['#827d75','#6f6b65','#9b9386'],rock:['#777b75','#676c67','#91958c'],
  volcanic:['#79564a','#62463f','#967266'],cavefloor:['#827e70','#706d61','#a39b86'],
  wall:['#8e8778','#756e61','#a39b89'],cavewall:['#55514c','#423f3e','#736b60']
 });
@@ -6700,10 +6700,10 @@ function hoshinoGroundSurface(kind){
    }
   }
  }else{
-  const count=key==='water'?135:key==='grass'?440:key==='forest'?550:key==='path'?380:720;
+  const count=key==='water'?95:key==='grass'?440:key==='forest'?550:key==='path'?380:720;
   for(let i=0;i<count;i++){
    const x=Math.floor(rand()*size),y=Math.floor(rand()*size);
-   const w=key==='water'?4+Math.floor(rand()*10):1+Math.floor(rand()*3);
+   const w=key==='water'?6+Math.floor(rand()*12):1+Math.floor(rand()*3);
    const h=key==='water'?1:1+Math.floor(rand()*2);
    g.globalAlpha=key==='water'?.23:.26+rand()*.22;
    mark(x,y,w,h,colors[i%2+1]);
@@ -6749,6 +6749,20 @@ function hoshinoEdgeBand(target,side,x,y,sx,sy,colors){
   }
  }
 }
+function hoshinoWaterBankPalette(kind){
+ if(['sand','beach','desert'].includes(kind))return ['#e2d1a1','#a8d2c9','#71b7bf','#559ab4'];
+ if(['rock','mountain','volcanic','cavewall'].includes(kind))return ['#748b8b','#9abebc','#579aaf','#3e83a5'];
+ if(['wood','plaza','stone','wall'].includes(kind))return ['#6b858a','#a3c9c7','#67a9b9','#468cab'];
+ if(kind==='snow')return ['#e4eeee','#b3d7d9','#7cb9cc','#539ab8'];
+ return ['#809e79','#a1c8ae','#6daeb2','#4c91b0'];
+}
+function drawHoshinoWaterfall(target,sx,sy,wx,wy,side,now,still=false){
+ const phase=still?0:Math.floor(now/120)%8;
+ const mark=(u,v,w,h,c)=>{target.fillStyle=c;if(side===0)target.fillRect(sx+u,sy+v,w,h);else if(side===2)target.fillRect(sx+u,sy+32-v-h,w,h);else if(side===1)target.fillRect(sx+32-v-h,sy+u,h,w);else target.fillRect(sx+v,sy+u,h,w);};
+ mark(8,0,16,14,'#659fb8');mark(10,0,12,13,'#9fd1d9');
+ for(let u=10;u<22;u+=4){const v=((phase+u+wx+wy)%8+8)%8;mark(u,v,2,6,'#e1efeb');}
+ mark(5,13,22,2,'#8fc5cc');mark(8,15,16,2,'#d2e7e4');mark(12,18,8,1,'#a4d5d9');
+}
 function drawHoshinoPathVerge(nav,x,y,sx,sy,target,kind='path'){
  const art=window.CRITTERS_ENVIRONMENT_ART;
  art.drawVerge(target,kind,x,y,sx,sy,(dx,dy)=>hoshinoVisualKind(nav.tile(x+dx,y+dy)));
@@ -6776,7 +6790,7 @@ function drawHoshinoGround(nav,kind,x,y,sx,sy,colors,gymName='',target=ctx){
  // Shared surface keys never receive internal borders.
  if(kind==='water'){
   const edges=hoshinoGroundEdges(nav,kind,x,y);
-  for(let i=0;i<4;i++)if(edges[i])hoshinoEdgeBand(target,i,x,y,sx,sy,['#91c7c4','#65a9b6','#5598ad','#4c91b0']);
+  for(let i=0;i<4;i++)if(edges[i]){const [dx,dy]=HOSHINO_CARDINALS[i];hoshinoEdgeBand(target,i,x,y,sx,sy,hoshinoWaterBankPalette(hoshinoVisualKind(nav.tile(x+dx,y+dy))));}
  }
  if(['path','road','stone','plaza'].includes(kind))drawHoshinoPathVerge(nav,x,y,sx,sy,target,kind);
  if(kind==='bridge')drawHoshinoBridgeEdges(nav,x,y,sx,sy,target);
@@ -6892,7 +6906,11 @@ function drawHoshino(){
  const grassContact=hoshinoGrassMotion(hoshinoRuntime,v,ambientNow,ambientStill);
  for(let y=Math.floor(oy/S);y<Math.ceil((oy+vh)/S);y++)for(let x=Math.floor(ox/S);x<Math.ceil((ox+vw)/S);x++){
   const sample=view.sample(x,y),t=sample?.tile;if(!t)continue;const kind=typeof t==='string'?t:t.overlay||t.terrain;
-  if(kind==='water')drawHoshinoWaterRipples(x,y,x*S-ox,y*S-oy,ambientNow,ambientStill);
+  if(hoshinoVisualKind(t)==='water'){
+   drawHoshinoWaterRipples(x,y,x*S-ox,y*S-oy,ambientNow,ambientStill);
+   // Only existing explicitly authored waterfall tiles receive cascading art.
+   if(t.waterfall===true||t.waterfallDirection){const side=['N','E','S','W'].indexOf(t.waterfallDirection||'N');if(side>=0)drawHoshinoWaterfall(ctx,x*S-ox,y*S-oy,x,y,side,ambientNow,ambientStill);}
+  }
   const q=sample.position,local=nav.mapDetail(q.map),regional=typeof t==='object',k=q.x+','+q.y,e=regional?t:local?.elevation?.[k],restriction=regional?(t.bridge?null:t.restriction):t==='bridge'?null:local?.restrictions?.[k];
   const elevationKind=hoshinoElevationKind(e);
   if(elevationKind==='stairs'||elevationKind==='cliff'||((e?.level||restriction||t.cutter)&&!t.overlay)){
