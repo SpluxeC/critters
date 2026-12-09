@@ -72,16 +72,30 @@
  function drawFacade(ctx,load,theme,b,x,y,w,h,door){
   const im=loadArt(load,facadeAsset(theme,b));if(!im||!im.naturalWidth||!im.naturalHeight||w<=0||h<=0)return false;
   const rect={x,y,w,h},socket=facadeDoorRect(im,rect);
-  if(door){
-   // Use the procedural facade for incompatible sockets instead of leaving a
-   // visible doorway disconnected from its actual collision exception.
-   if(Math.abs(socket.x+socket.w/2-(door.x+16))>12)return false;
-   door.artRect=socket;
-  }
+  // Keep Kyle's complete facade inside the authored collision lot. For an
+  // off-center entrance, remap the image in three horizontal slices so its
+  // existing socket is centered on the real threshold, without shifting the
+  // lot or substituting a different building.
+  const threshold=door?door.x+16:socket.x+socket.w/2;
+  const left=socket.x-x,right=left+socket.w;
+  const dw=Math.max(1,Math.min(w-2,socket.w));
+  const destLeft=Math.max(1,Math.min(w-dw-1,Math.round(threshold-x-dw/2)));
+  const destRight=destLeft+dw;
+  if(door)door.artRect={x:x+destLeft,y:socket.y,w:dw,h:socket.h};
   ctx.save();ctx.imageSmoothingEnabled=false;
   ctx.fillStyle='rgba(44,48,38,.16)';ctx.fillRect(x,y+h-3,w,3);
-  ctx.drawImage(im,x,y,w,h);ctx.restore();return true;
+  if(door&&w>2&&left>0&&right<w&&Math.abs(destLeft-left)>1){
+   const iw=im.naturalWidth,ih=im.naturalHeight,sl=Math.max(1,Math.min(iw-2,Math.round(left/w*iw))),sr=Math.max(sl+1,Math.min(iw-1,Math.round(right/w*iw)));
+   ctx.drawImage(im,0,0,sl,ih,x,y,destLeft,h);
+   ctx.drawImage(im,sl,0,sr-sl,ih,x+destLeft,y,dw,h);
+   ctx.drawImage(im,sr,0,iw-sr,ih,x+destRight,y,w-destRight,h);
+  }else{
+   if(door)door.artRect=socket;
+   ctx.drawImage(im,x,y,w,h);
+  }
+  ctx.restore();return true;
  }
+
  function drawDoor(ctx,load,theme,door){
   if(!door)return false;const im=loadArt(load,asset(theme,'doors'));if(!im||im.naturalWidth!==60||im.naturalHeight!==26)return false;
   const frame=Math.max(0,Math.min(3,Math.trunc(door.frame)||0)),r=door.artRect||{x:door.x+1,y:door.y-21,w:30,h:52};
