@@ -1079,6 +1079,52 @@ function create(blueprint,{maxChunks=32}={}){
   if(standards&&standards.reviewMask({width:CHUNK,height:CHUNK,blocked,protectedCells:[center,...ends],connections:ends.map(p=>[center,p])}).length)return false;
   borders.set(next);return true;
  }
+ // Phase 11.27.8: irregular shoulders, enclosed side pockets and off-route
+ // boundary masses. Use deterministic world coordinates and preserve the
+ // original authored mask as well as the centerline and every route seam.
+ function explorationShape(c,k,overlays,grass,borders,ledges,original){
+  const kinds={grass:1,forest:1,rice:2,swamp:3,desert:2,beach:2,snow:2,rock:2,mountain:2,volcanic:2,water:4};
+  const kind=kinds[c.terrain];if(!kind||borderProtected.has(k)||c.restriction||c.cutter||c.bridge||['stairs','cliff'].includes(c.elevationKind)||ledges.some(Boolean))return null;
+  const seed=grassHash(c.x+5333,c.y-1667),standards=root.CRITTERS_BOUNDARY_STANDARDS;
+  if(standards&&!standards.mayPlace(c,{}))return null;
+  const adjacent=(dx,dy)=>routeCells.has(key(c.x+dx,c.y+dy))||protectedCenters.has(key(c.x+dx,c.y+dy));
+  // Only close unused, unmarked land bordering a route. Keep existing habitats
+  // and protected landmarks intact. A dense barrier fills the off-route cell;
+  // legacy saves on these tiles must recover to an accessible nearby route.
+  if(!c.routeIds.length){
+   if(c.encounter||c.encounterConfig||!Object.values(DIR).some(([dx,dy])=>adjacent(dx,dy))||['water','rock','mountain','volcanic'].includes(c.terrain))return null;
+   for(let i=0;i<625;i++)if(!overlays[i]&&!borders[i])borders[i]=kind;
+   return 'offRouteMass';
+  }
+  if(!c.routeIds.some(id=>['path','wilderness','water'].includes(routesById.get(id)?.type)))return null;
+  if([[-1,-1],[1,-1],[-1,1],[1,1]].some(([dx,dy])=>adjacent(dx,dy)&&!adjacent(dx,0)&&!adjacent(0,dy)))return null;
+  // Alter only the new corridor geometry, not older authored ledges or cliffs.
+  if(borders.filter(Boolean).length<280)return null;
+  const next=borders.slice(),dirs=[[0,-1],[1,0],[0,1],[-1,0]],arms=dirs.filter(([dx,dy])=>adjacent(dx,dy));
+  const natural=(x,y)=>y*25+x,canOpen=(x,y)=>x>1&&x<23&&y>1&&y<23&&!original[natural(x,y)]&&!overlays[natural(x,y)]&&(c.terrain!=='mountain'||alpineTrail(c,x,y))&&(c.terrain!=='volcanic')&&(c.terrain!=='rock'||c.routeIds.some(id=>routesById.get(id)?.type==='wilderness'));
+  // Offset shoulder recesses on alternating sides, with rounded stepped
+  // ends. The paved core stays untouched; wilderness gains winding edges.
+  for(let a=0;a<arms.length;a++){
+   const [dx,dy]=arms[a],side=((seed>>>(a*3))&1)?1:-1;
+   for(let u=3;u<=9;u++){
+    const spread=u===3||u===9?3:u===4||u===8?4:5;
+    for(let v=3;v<=spread;v++){const x=12+dx*u-dy*v*side,y=12+dy*u+dx*v*side;if(canOpen(x,y))next[natural(x,y)]=0;}
+   }
+  }
+  // A short, three-wide optional branch ends in a bounded 5x5 pocket.
+  // Only add one per selected cell; the route itself remains the obvious exit.
+  let branch=false;
+  if(seed%4===0&&!['water','mountain','volcanic'].includes(c.terrain)){
+   const [dx,dy]=dirs[(seed>>>7)%4],side=(seed&16)?1:-1;
+   const points=[];
+   for(let u=3;u<=7;u++)for(let v=-1;v<=1;v++)points.push([12+dx*u-dy*v,12+dy*u+dx*v]);
+   for(let u=7;u<=11;u++)for(let v=0;v<=4;v++)points.push([12+dx*u-dy*v*side,12+dy*u+dx*v*side]);
+   if(points.every(([x,y])=>canOpen(x,y))){for(const [x,y] of points)next[natural(x,y)]=0;branch=true;}
+  }
+  const center={x:12,y:12},ends=arms.map(([dx,dy])=>({x:12+dx*12,y:12+dy*12}));
+  if(standards&&standards.reviewMask({width:25,height:25,blocked:next,protectedCells:[center,...ends],connections:ends.map(p=>[center,p])}).length)return null;
+  borders.set(next);return branch?'sidePocket':'irregularShoulder';
+ }
  function chunk(cx,cy){
   if(!cellInside(cx,cy))return null;
   const k=key(cx,cy);if(cache.has(k)){const v=cache.get(k);cache.delete(k);cache.set(k,v);return v}
@@ -1093,21 +1139,23 @@ function create(blueprint,{maxChunks=32}={}){
   const landGrass=eligible?grassMask(cx,cy):new Uint8Array(CHUNK*CHUNK);
   const protectedCenter=protectedCenters.has(k),borders=borderMask(c,k,overlays),ledges=ledgeMask(c,k,overlays,borders);
   const routeDesign=openingRouteDetail(c,k,overlays,landGrass,borders,ledges,eligible)??southernRouteDetail(c,k,overlays,landGrass,borders,ledges,eligible)??easternRouteDetail(c,k,overlays,landGrass,borders,ledges,eligible)??mountainRouteDetail(c,k,overlays,landGrass,borders,ledges,eligible)??volcanicRouteDetail(c,k,overlays,landGrass,borders,ledges,eligible)??alpineRouteDetail(c,k,overlays,landGrass,borders,ledges,eligible)??basinRouteDetail(c,k,overlays,landGrass,borders,ledges,eligible)??summitRouteDetail(c,k,overlays,landGrass,borders,ledges,eligible)??sanctuaryRouteDetail(c,k,overlays,landGrass,borders,ledges,eligible);
+  const originalBorders=borders.slice();
   forestCorridor(c,k,overlays,landGrass,borders,ledges,routeDesign);
   const mountainGuided=mountainCorridor(c,k,overlays,landGrass,borders,ledges,routeDesign);
   const coastalGuided=coastalCorridor(c,k,overlays,landGrass,borders,ledges,routeDesign);
   const specialtyGuided=specialtyCorridor(c,k,overlays,landGrass,borders,ledges,routeDesign);
+  const explorationDesign=explorationShape(c,k,overlays,landGrass,borders,ledges,originalBorders);
   for(let y=0;y<CHUNK;y++)for(let x=0;x<CHUNK;x++){
    const i=y*CHUNK+x;
    if(c.terrain==='mountain'&&!alpineTrail(c,x,y)||ledges[i]||borders[i]||overlays[i]||protectedCenter&&Math.abs(x-12)<=6&&Math.abs(y-12)<=6)landGrass[i]=0;
   }
-  const result={cx,cy,originX:cx*SIZE,originY:cy*SIZE,width:CHUNK,height:CHUNK,cell:c,tiles,overlays,landGrass,borders,ledges,routeDesign,mountainGuided,coastalGuided,specialtyGuided};
+  const result={cx,cy,originX:cx*SIZE,originY:cy*SIZE,width:CHUNK,height:CHUNK,cell:c,tiles,overlays,landGrass,borders,ledges,routeDesign,mountainGuided,coastalGuided,specialtyGuided,explorationDesign};
   cache.set(k,result);if(cache.size>maxChunks)cache.delete(cache.keys().next().value);return result;
  }
  function tile(x,y){
   if(!inside(x,y))return null;
   const ch=chunk(Math.floor(x/SIZE),Math.floor(y/SIZE)),c=ch.cell,o=ch.overlays[(y%SIZE)*SIZE+x%SIZE];
-  return {...c,x,y,routeDesign:ch.routeDesign,cellX:c.x,cellY:c.y,alpineTrail:alpineTrail(c,x%SIZE,y%SIZE),bridge:o===2,path:o===1,overlay:o===2?'bridge':o===1?'path':null,landGrass:ch.landGrass[(y%SIZE)*SIZE+x%SIZE]===1,naturalBorder:[null,'forest','cliff','pond','reef'][ch.borders[(y%SIZE)*SIZE+x%SIZE]],ledgeDirection:ledgeDirs[ch.ledges[(y%SIZE)*SIZE+x%SIZE]-1]||null};
+  return {...c,x,y,routeDesign:ch.routeDesign,explorationDesign:ch.explorationDesign,cellX:c.x,cellY:c.y,alpineTrail:alpineTrail(c,x%SIZE,y%SIZE),bridge:o===2,path:o===1,overlay:o===2?'bridge':o===1?'path':null,landGrass:ch.landGrass[(y%SIZE)*SIZE+x%SIZE]===1,naturalBorder:[null,'forest','cliff','pond','reef'][ch.borders[(y%SIZE)*SIZE+x%SIZE]],ledgeDirection:ledgeDirs[ch.ledges[(y%SIZE)*SIZE+x%SIZE]-1]||null};
  }
  function passable(t,cap={}){
   if(!t||t.naturalBorder||t.ledgeDirection||t.restriction==='boundary'||t.restriction==='land'||t.elevationKind==='cliff')return false;
