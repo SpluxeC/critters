@@ -2833,12 +2833,12 @@ function beamMeterHTML(){
 function canFireBeam(){return !!(battle?.kind==='wild'&&battle.enemies[0]?.hp>0&&!hiddenCharge('enemy',0)&&beamStatus().charge>0)}
 function beamBattleButton(id){
  if(battle.kind!=='wild')return '';
- return '<button type="button" class="btn" id="'+id+'" '+(canFireBeam()?'':'disabled')+'>Capture Beam · '+Math.round(captureChance(battle.enemies[0])*100)+'% · '+beamChargeLabel()+'</button>'+(beamStatus().charge===0?'<small>Battery empty. Recharge at a Critter Shop.</small>':'');
+ return '<button type="button" class="btn" id="'+id+'" '+(canFireBeam()?'':'disabled')+'>'+itemIconHTML('capture-beam','system')+'Capture Beam · '+Math.round(captureChance(battle.enemies[0])*100)+'% · '+beamChargeLabel()+'</button>'+(beamStatus().charge===0?'<small>Battery empty. Recharge at a Critter Shop.</small>':'');
 }
 function beamShopHTML(){
  const b=beamStatus(),next=BEAM_BATTERIES[b.tier+1];
- return '<h3>Capture Beam battery</h3><p>'+b.name+' · '+beamChargeLabel()+'</p>'+beamMeterHTML()+'<div class="options"><button class="btn" id="beamRecharge" '+(b.charge===b.capacity||s.money<BEAM_RECHARGE_PRICE?'disabled':'')+'>Recharge fully — '+BEAM_RECHARGE_PRICE+' ◇</button>'
- +(next?'<button class="btn" id="beamUpgrade" '+(s.money<next.price?'disabled':'')+'>Upgrade to '+next.name+' · '+next.capacity+' charges — '+next.price+' ◇</button>':'<p>Maximum battery capacity installed.</p>')+'</div><p class="muted">Every fired capture beam consumes one charge. Upgrades include a full charge.</p>';
+ return '<h3>Capture Beam battery</h3><p>'+itemIconHTML(b.tier,'beam-battery')+b.name+' · '+beamChargeLabel()+'</p>'+beamMeterHTML()+'<div class="options"><button class="btn" id="beamRecharge" '+(b.charge===b.capacity||s.money<BEAM_RECHARGE_PRICE?'disabled':'')+'>Recharge fully — '+BEAM_RECHARGE_PRICE+' ◇</button>'
+ +(next?'<button class="btn" id="beamUpgrade" '+(s.money<next.price?'disabled':'')+'>'+itemIconHTML(b.tier+1,'beam-battery')+'Upgrade to '+next.name+' · '+next.capacity+' charges — '+next.price+' ◇</button>':'<p>Maximum battery capacity installed.</p>')+'</div><p class="muted">Every fired capture beam consumes one charge. Upgrades include a full charge.</p>';
 }
 function migrateBloomBerryInventory(inventory){
  if(Object.hasOwn(inventory,'Growth Capsule')){
@@ -5267,7 +5267,7 @@ function watchDesignCards(inShop=false){
  return '<div class="indexWatchCards">'+INDEX_WATCH_DESIGNS.filter(d=>!inShop||!d.badge).map(d=>{
   const owned=watchDesignOwned(d.id),equipped=activeWatchDesign()===d.id;
   const label=equipped?'Equipped':owned?'Equip':d.badge?'Earn first badge':inShop?'Purchase — '+d.price:'Visit a Critter Shop';
-  return '<div class="watchToolCard indexWatchCard"><div class="indexWatchPreview" data-design="'+d.id+'" aria-hidden="true">'+watchFaceHTML('10:24 AM','clear','Komorebi Town')+'</div><strong>'+d.name+'</strong><small>'+(owned?'Owned':d.badge?'Badge reward':d.price+' money')+'</small><button type="button" class="btn" '+(inShop&&!owned&&!d.badge?'data-watch-purchase':'data-index-style')+'="'+d.id+'" '+(equipped||(!owned&&(!inShop||!!d.badge||s.money<d.price))?'disabled':'')+'>'+label+'</button></div>';
+  return '<div class="watchToolCard indexWatchCard"><div class="indexWatchPreview" data-design="'+d.id+'" aria-hidden="true">'+watchFaceHTML('10:24 AM','clear','Komorebi Town')+'</div><strong>'+itemIconHTML(d.id,'watch-design')+d.name+'</strong><small>'+(owned?'Owned':d.badge?'Badge reward':d.price+' money')+'</small><button type="button" class="btn" '+(inShop&&!owned&&!d.badge?'data-watch-purchase':'data-index-style')+'="'+d.id+'" '+(equipped||(!owned&&(!inShop||!!d.badge||s.money<d.price))?'disabled':'')+'>'+label+'</button></div>';
  }).join('')+'</div>';
 }
 // Normalized watch placement is saved per adventure and scales with the viewport.
@@ -10207,7 +10207,7 @@ function homeDecorations(group='Interior'){
  const c=cosmeticState(),items=HOMESTEAD_COSMETICS.filter(i=>i.group===group);
  const rows=items.map(i=>{
   const owned=c.owned.includes(i.id),selected=c.active[i.slot]===i.id,locked=i.stage>farmStage();
-  return '<div class="centerPartyRow decorRow"><span class="decorSwatch" style="background:'+i.color+'"></span><b>'+i.name+'</b><small>'+ (locked?'Requires '+FARM_STAGES[i.stage].name:selected?'Selected':owned?'Owned · free to switch':i.price.toLocaleString()+' money')+'</small><button class="btn" data-decor="'+i.id+'" '+(locked||selected||(!owned&&s.money<i.price)?'disabled':'')+'>'+(selected?'Equipped':owned?'Apply':'Purchase')+'</button>'+(selected?'<button class="btn" data-decor-reset="'+i.slot+'">Default</button>':'')+'</div>';
+  return '<div class="centerPartyRow decorRow"><span class="decorSwatch" style="background:'+i.color+'"></span><b>'+itemIconHTML(i.id,'homestead-cosmetic')+i.name+'</b><small>'+ (locked?'Requires '+FARM_STAGES[i.stage].name:selected?'Selected':owned?'Owned · free to switch':i.price.toLocaleString()+' money')+'</small><button class="btn" data-decor="'+i.id+'" '+(locked||selected||(!owned&&s.money<i.price)?'disabled':'')+'>'+(selected?'Equipped':owned?'Apply':'Purchase')+'</button>'+(selected?'<button class="btn" data-decor-reset="'+i.slot+'">Default</button>':'')+'</div>';
  }).join('');
  open('Property Customization','<p>Money: '+s.money.toLocaleString()+' · '+c.owned.length+' / '+HOMESTEAD_COSMETICS.length+' unlocked</p><div class="options">'+['Interior','Exterior','Farm'].map(v=>'<button class="btn '+(v===group?'primary':'')+'" data-decor-group="'+v+'">'+v+'</button>').join('')+'</div>'+rows+'<button class="btn" id="estateBack">Back</button>');
  $('estateBack').onclick=homesteadTerminal;
@@ -11795,7 +11795,7 @@ function indexParty(){
    +(battleIndexActive()?'<div class="watchPartyMeta">'+(battle.allySlots.includes(i)?'Currently battling':p.hp>0?'Available to switch':'Fainted')+'</div>'+(p.hp>0&&!battle.allySlots.includes(i)&&!battle.pending.some(q=>q.kind==='switch'&&q.target===i)?'<button type="button" class="btn watchBattleAction" data-index-battle-switch="'+i+'">Switch into battle</button>':''):'')
     +indexCurrentStatsHTML(p,battleIndexActive())+indexBattleStagesHTML(p,i)
    +'<div class="watchPartyMeta">'+(p.moves||[]).map(id=>{const m=getMove(p,id);return escapeHtml(m.name)+' ('+(p.movePP?.[id]??m.pp)+' PP)'}).join(' · ')+'</div>'
-    +abilityHTML(p)+(p.heldItem?'<div class="watchPartyMeta">Held item: '+escapeHtml(p.heldItem)+(!battleIndexActive()?'<button class="btn watchMinor" data-take-held="'+i+'">Take item</button>':'')+'</div>':'')+(battleIndexActive()?'':natureHTML(p)+geneticsHTML(p)+effortValuesHTML(p)+inheritedMoveHTML(p)+partyEvolutionControls(p,i))+'</div>';
+    +abilityHTML(p)+(p.heldItem?'<div class="watchPartyMeta">Held item: '+itemIconHTML(p.heldItem)+escapeHtml(p.heldItem)+(!battleIndexActive()?'<button class="btn watchMinor" data-take-held="'+i+'">Take item</button>':'')+'</div>':'')+(battleIndexActive()?'':natureHTML(p)+geneticsHTML(p)+effortValuesHTML(p)+inheritedMoveHTML(p)+partyEvolutionControls(p,i))+'</div>';
  }).join('');
  return '<div class="watchSectionTitle">Active party <small>'+s.party.length+' / 8</small></div>'
   +'<div class="watchPartyGrid">'+cards+'</div><div class="watchReadOnly">⌁ Party rearranging and home storage retrieval require a Critter Center. Stored at home: '+s.storage.length+'</div>';
@@ -12028,11 +12028,15 @@ function fieldBagUI(){
  }).join(''):'<div class="watchEmpty">No eligible Critters.</div>')+'</div>'+back;
 }
 
+// Shared display-only artwork lookup; no changes to inventory or item effects.
+function itemIconHTML(key,kind='inventory',fallback=''){
+ return globalThis.CRITTERS_ITEM_ICONS?.instance?.html(key,kind,fallback)??escapeHtml(fallback);
+}
 function indexItems(){
  const items=Object.entries(s.inventory||{}).filter(([,v])=>v>0);
- const list=items.length?items.map(([k,v])=>'<div class="watchRow"><span>▣ '+escapeHtml(k)+'</span><strong>×'+v+'</strong></div>').join(''):'<div class="watchEmpty">Your bag is empty.</div>';
+ const list=items.length?items.map(([k,v])=>'<div class="watchRow"><span>'+itemIconHTML(k,'inventory','▣ ')+escapeHtml(k)+'</span><strong>×'+v+'</strong></div>').join(''):'<div class="watchEmpty">Your bag is empty.</div>';
  const modules=['Power Coil','Guard Plate','Weakening Field'];
- const owned=modules.map(m=>{const count=s.modules.filter(x=>x===m).length;return count?'<div class="watchRow"><span>✧ '+escapeHtml(m)+'</span><strong>×'+count+'</strong></div>':''}).join('');
+ const owned=modules.map(m=>{const count=s.modules.filter(x=>x===m).length;return count?'<div class="watchRow"><span>'+itemIconHTML(m,'index-module','✧ ')+escapeHtml(m)+'</span><strong>×'+count+'</strong></div>':''}).join('');
  const current=battleIndexActive()?battle.allySlots[battle.acting]:-1;
  const ppCritter=s.party[current];
  const ppMoves=ppCritter?(ppCritter.moves||[]).map(id=>{
@@ -12041,10 +12045,10 @@ function indexItems(){
    +escapeHtml(m.name)+' · '+remaining+'/'+m.pp+' PP</button>';
  }).join(''):'';
  const battleTools=battleIndexActive()?'<div class="watchSectionTitle">Available battle items</div><div class="battleBagActions">'
-   +'<button type="button" class="btn" id="watchBattlePotion" '+(!itemQty('Potion')||ppCritter?.hp>=ppCritter?.maxHp?'disabled':'')+' >Potion · Heal '+potionHealingAmount(ppCritter)+' HP ('+itemQty('Potion')+')</button>'
-   +'<button type="button" class="btn" id="watchBattleRevive" '+(!itemQty('Revive')||!s.party.some(p=>p.hp===0)?'disabled':'')+'>Revive · Restore fainted Critter ('+itemQty('Revive')+')</button>'
-   +'<button type="button" class="btn" id="watchBattlePP" '+(!itemQty('PP Potion')||!(ppCritter?.moves||[]).some(id=>(ppCritter.movePP?.[id]??getMove(ppCritter,id).pp)<getMove(ppCritter,id).pp)?'disabled':'')+'>PP Potion · Restore 10 PP ('+itemQty('PP Potion')+')</button>'
-   +Object.entries(STATUS_REMEDIES).filter(([name])=>itemQty(name)>0).map(([name,item])=>'<button type="button" class="btn" data-battle-remedy="'+escapeHtml(name)+'" '+(!battleRemedyTargets(name).length?'disabled':'')+'>'+escapeHtml(name)+' · '+escapeHtml(item.description)+' ('+itemQty(name)+')</button>').join('')
+   +'<button type="button" class="btn" id="watchBattlePotion" '+(!itemQty('Potion')||ppCritter?.hp>=ppCritter?.maxHp?'disabled':'')+' >'+itemIconHTML('Potion')+'Potion · Heal '+potionHealingAmount(ppCritter)+' HP ('+itemQty('Potion')+')</button>'
+   +'<button type="button" class="btn" id="watchBattleRevive" '+(!itemQty('Revive')||!s.party.some(p=>p.hp===0)?'disabled':'')+'>'+itemIconHTML('Revive')+'Revive · Restore fainted Critter ('+itemQty('Revive')+')</button>'
+   +'<button type="button" class="btn" id="watchBattlePP" '+(!itemQty('PP Potion')||!(ppCritter?.moves||[]).some(id=>(ppCritter.movePP?.[id]??getMove(ppCritter,id).pp)<getMove(ppCritter,id).pp)?'disabled':'')+'>'+itemIconHTML('PP Potion')+'PP Potion · Restore 10 PP ('+itemQty('PP Potion')+')</button>'
+   +Object.entries(STATUS_REMEDIES).filter(([name])=>itemQty(name)>0).map(([name,item])=>'<button type="button" class="btn" data-battle-remedy="'+escapeHtml(name)+'" '+(!battleRemedyTargets(name).length?'disabled':'')+'>'+itemIconHTML(name)+escapeHtml(name)+' · '+escapeHtml(item.description)+' ('+itemQty(name)+')</button>').join('')
    +beamBattleButton('watchBattleBeam')
    +'</div>'
    +(battle.ppPicker?'<div class="watchSectionTitle">Choose a move to restore PP</div><div class="watchPartyGrid">'+ppMoves+'</div><button type="button" class="btn watchMinor" id="watchPPCancel">Back to bag</button>':'')
@@ -12054,7 +12058,7 @@ function indexItems(){
  if(fieldBagItem){const picker=fieldBagUI();if(picker)return '<div class="watchSectionTitle">Bag</div>'+picker;}
  const fieldList=items.length?items.map(([name,count])=>{
   const usable=fieldBagItemUsable(name);
-  return '<div class="watchRow fieldBagRow"><span>'+escapeHtml(name)+' ×'+count+(name===SADDLE_NAME?' · Reusable swimming equipment':name==='Bloom Berry'?' · Gain one level':heldEquipment(name)?' · '+escapeHtml(heldEquipment(name).description):trainingItemDefinition(name)?' · '+escapeHtml(trainingItemDescription(name)):statusRemedy(name)?' · '+escapeHtml(statusRemedy(name).description):'')+'</span>'
+  return '<div class="watchRow fieldBagRow"><span>'+itemIconHTML(name)+escapeHtml(name)+' ×'+count+(name===SADDLE_NAME?' · Reusable swimming equipment':name==='Bloom Berry'?' · Gain one level':heldEquipment(name)?' · '+escapeHtml(heldEquipment(name).description):trainingItemDefinition(name)?' · '+escapeHtml(trainingItemDescription(name)):statusRemedy(name)?' · '+escapeHtml(statusRemedy(name).description):'')+'</span>'
    +(usable?'<button type="button" class="btn watchMinor" data-field-item="'+escapeHtml(name)+'">'+(equippableHeldItem(name)?'Equip':'Use')+'</button>':
     '<small>'+((name==='Potion'||name==='Revive'||name==='PP Potion'||name==='Bloom Berry'||equippableHeldItem(name)||EVOLUTION_STONES[name]||trainingItemDefinition(name)||statusRemedy(name))?'No eligible Critter':name===SADDLE_NAME?'Automatically used when entering water':'Not usable in the field')+'</small>')+'</div>';
  }).join(''):'<div class="watchEmpty">Your bag is empty.</div>';
@@ -15062,9 +15066,9 @@ function shop(){
  const goods=[...supplies,...remedies,...modules,...stones,...training,...growth,...heldGoods,...battleGear];
  const section=(title,items)=>'<h3>'+title+'</h3><div class="options">'
   +items.map(([name,price])=>'<button class="btn" data-buy="'+escapeHtml(name)+'" '+(s.money<price?'disabled':'')+'>'
-   +escapeHtml(name)+' — '+price+' ◇'+(name==='Bloom Berry'||EVOLUTION_STONES[name]||trainingItemDefinition(name)||statusRemedy(name)||equippableHeldItem(name)?' · Owned '+(s.inventory[name]||0):'')+(trainingItemDefinition(name)?' · '+escapeHtml(trainingItemDescription(name)):statusRemedy(name)?' · '+escapeHtml(statusRemedy(name).description):heldEquipment(name)?' · '+escapeHtml(heldEquipment(name).description):'')+'</button>').join('')+'</div>';
+   +itemIconHTML(name,modules.some(g=>g[0]===name)?'index-module':'inventory')+escapeHtml(name)+' — '+price+' ◇'+(name==='Bloom Berry'||EVOLUTION_STONES[name]||trainingItemDefinition(name)||statusRemedy(name)||equippableHeldItem(name)?' · Owned '+(s.inventory[name]||0):'')+(trainingItemDefinition(name)?' · '+escapeHtml(trainingItemDescription(name)):statusRemedy(name)?' · '+escapeHtml(statusRemedy(name).description):heldEquipment(name)?' · '+escapeHtml(heldEquipment(name).description):'')+'</button>').join('')+'</div>';
  open('Critter Shop','<p>Open 07:00–20:00 · Money: '+s.money+' ◇</p>'
-  +beamShopHTML()+'<h3>Travel equipment</h3><p>Reusable saddle: ride a Water-type Critter from your active party across water.</p><button class="btn" id="buySaddle" '+(ownsSaddle()||s.money<SADDLE_PRICE?'disabled':'')+'>'+(ownsSaddle()?'Saddle · Owned':'Saddle — '+SADDLE_PRICE+' ◇')+'</button><h3>Critter Index watch designs</h3><p>Permanent cosmetic unlocks. Equip owned designs here or in Index Tools.</p>'+watchDesignCards(true)+section('Healing items',supplies)+section('Status remedies',remedies)+section('Index modules',modules)
+  +beamShopHTML()+'<h3>Travel equipment</h3><p>Reusable saddle: ride a Water-type Critter from your active party across water.</p><button class="btn" id="buySaddle" '+(ownsSaddle()||s.money<SADDLE_PRICE?'disabled':'')+'>'+itemIconHTML('Saddle')+(ownsSaddle()?'Saddle · Owned':'Saddle — '+SADDLE_PRICE+' ◇')+'</button><h3>Critter Index watch designs</h3><p>Permanent cosmetic unlocks. Equip owned designs here or in Index Tools.</p>'+watchDesignCards(true)+section('Healing items',supplies)+section('Status remedies',remedies)+section('Index modules',modules)
   +section('Growth items',growth)+section('Breeding held items',heldGoods)+section('Held battle equipment',battleGear)+section('Evolution stones',stones)+section('Training vitamins',training.filter(([name])=>TRAINING_ITEMS[name].delta>0))+section('Training tonics',training.filter(([name])=>TRAINING_ITEMS[name].delta<0))
   +'<p class="muted">Evolution stones are used from the Critter Index Party screen after the required level is reached. Each successful stone evolution consumes one stone. Modules are installed at a Critter Center.</p>');
  const saddle=$('buySaddle');if(saddle)saddle.onclick=()=>{if(shopIsOpen()&&purchaseSaddle()){save();indexNotice('Purchased Saddle. You can now ride a Water-type party Critter across water.');shop()}};

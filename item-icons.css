@@ -1,0 +1,8 @@
+/* Hidden until a real approved sprite loads; text fallback stays intact. */
+.itemIcon{display:inline-flex;vertical-align:middle;align-items:center;flex:none}
+.itemIconFallback:empty{display:none}
+.itemIcon img{display:none;width:32px;height:32px;object-fit:contain;image-rendering:pixelated;flex:none}
+.itemIconLoaded{margin-inline-end:6px}
+.itemIconLoaded img{display:block}
+.itemIconLoaded .itemIconFallback{display:none}
+@media(max-width:420px){.itemIcon img{width:28px;height:28px}}
