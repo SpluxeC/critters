@@ -7120,6 +7120,21 @@ function drawHoshino(){
    }
    continue;
   }
+  if(t.naturalBorder==='reef'){
+   const sx=x*S-ox,sy=y*S-oy,p=hoshinoPixelBox;
+   const neighbors=HOSHINO_CARDINALS.map(([dx,dy])=>view.sample(x+dx,y+dy)?.tile?.naturalBorder==='reef');
+   // Shallow submerged shelves have a continuous silhouette and exposed
+   // pale foam edges. Their solid collision covers the same tile footprint.
+   p(sx,sy,32,32,'#397a86');p(sx+2,sy+2,28,28,'#588e8a');
+   for(let i=0;i<4;i++)if(!neighbors[i]){
+    const [dx,dy]=HOSHINO_CARDINALS[i],horizontal=dy!==0;
+    const px=sx+(dx>0?27:0),py=sy+(dy>0?27:0);
+    p(px,py,horizontal?32:5,horizontal?5:32,'#a6cebc');
+    p(px+(dx<0?1:0),py+(dy<0?1:0),horizontal?32:2,horizontal?2:32,'#d1e1cd');
+   }
+   for(let j=0;j<3;j++){const u=4+((h>>>(j*5))%19),v=5+((h>>>(j*7+3))%19);p(sx+u,sy+v,7,4,'#416e70');p(sx+u+1,sy+v,5,2,'#83aaa0');}
+   continue;
+  }
   if(t.naturalBorder==='cliff'){
    const neighbors=HOSHINO_CARDINALS.map(([dx,dy])=>view.sample(x+dx,y+dy)?.tile?.naturalBorder==='cliff');
    drawHoshinoNaturalCliff(x*S-ox,y*S-oy,neighbors,kind,h,x,y);continue;
