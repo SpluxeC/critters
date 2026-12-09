@@ -2459,7 +2459,9 @@ function canSwim(state=s){return !!(state?.introComplete&&ownsSaddle(state)&&wat
 function swimmableWater(area,t){return t===T.water&&!!(OUTDOOR_GRID[area]||editorLandSlot(area))&&!isVolcanicDistrict(area)&&area!=='ashPass'}
 function playerWaterPassable(area,t,state=s){return swimmableWater(area,t)&&canSwim(state)}
 function swimmingNow(){if(hoshinoActive()){const nav=hoshinoRuntime.nav,p=nav.position(),t=nav.tile(p.x,p.y);return canSwim()&&(t==='water'||t?.terrain==='water'&&!t.overlay);}return !!s&&playerWaterPassable(s.area,tiles?.[s.y]?.[s.x])}
- function drawPlayerTravel(x,y,frame){if(!swimmingNow())return sprite(s.gender,x,y,s.face,frame,1.25);const p=waterMount(),bob=Math.sin(performance.now()/180)*1.7,base=y+bob;ctx.save();ctx.strokeStyle='rgba(212,245,250,.78)';ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(x,base-2,19,5,0,0,Math.PI*2);ctx.stroke();const im=pastureImage(p);if(im){const k=35/Math.max(im.naturalWidth,im.naturalHeight),w=im.naturalWidth*k,h=im.naturalHeight*k;ctx.drawImage(im,x-w/2,base-h+3,w,h)}else{ctx.fillStyle='#387f9b';ctx.beginPath();ctx.ellipse(x,base-7,15,9,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#86c8d7';ctx.beginPath();ctx.ellipse(x,base-9,10,5,0,0,Math.PI*2);ctx.fill()}ctx.fillStyle='#8c6749';ctx.fillRect(x-6,base-15,12,4);ctx.restore();sprite(s.gender,x,base-14,s.face,0,1.05)}
+ let playerInteractionUntil=0;
+ function markPlayerInteraction(){playerInteractionUntil=performance.now()+220;}
+ function drawPlayerTravel(x,y,frame,moving=false,hop=false){const now=performance.now(),water=swimmingNow(),reduced=reducedWorldMotion();const pose=window.CRITTERS_PLAYER_STYLES.animationFor({moving,mode:s.movementMode,phase:frame,water,interacting:now<playerInteractionUntil,hop,reduced,now});if(!water)return sprite(s.gender,x,y,s.face,pose.phase,1.25,pose.animation);const p=waterMount(),bob=reduced?0:Math.sin(now/180)*1.7,base=y+bob;ctx.save();ctx.strokeStyle='rgba(212,245,250,.78)';ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(x,base-2,19,5,0,0,Math.PI*2);ctx.stroke();const im=pastureImage(p);if(im){const k=35/Math.max(im.naturalWidth,im.naturalHeight),w=im.naturalWidth*k,h=im.naturalHeight*k;ctx.drawImage(im,x-w/2,base-h+3,w,h)}else{ctx.fillStyle='#387f9b';ctx.beginPath();ctx.ellipse(x,base-7,15,9,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#86c8d7';ctx.beginPath();ctx.ellipse(x,base-9,10,5,0,0,Math.PI*2);ctx.fill()}ctx.fillStyle='#8c6749';ctx.fillRect(x-6,base-15,12,4);ctx.restore();sprite(s.gender,x,base-14,s.face,pose.phase,1.05,pose.animation)}
 function purchaseSaddle(state=s){if(!state||ownsSaddle(state)||!Number.isFinite(state.money)||state.money<SADDLE_PRICE)return false;state.inventory=state.inventory||{};state.money-=SADDLE_PRICE;state.inventory[SADDLE_NAME]=1;return true}
 function solidAt(x,y,player=false,previewSwim=false){
  if(x<0||y<0||x>=W||y>=H)return true;
@@ -2532,8 +2534,8 @@ function backUpStatSaveBeforeMigration(storage=localStorage){
  }catch(err){console.warn('Could not back up pre-stat save',err);return false;}
 }
 let saveWarningShown=false;
-function save(){if(!s||!speciesDataReady||!moveDataReady)return false;try{if(hoshinoActive())hoshinoRuntime.atlas.record(s);normalizeStoryState(s);s.version=4;s.statSchema=STAT_FORMULA_VERSION;if(playtestSession)return true;localStorage.setItem('critters-v1',JSON.stringify(s));$('continue').hidden=false;saveWarningShown=false;return true}catch(err){console.warn('Save unavailable',err);if(!saveWarningShown&&screen==='game'){saveWarningShown=true;notifyWorld('Save unavailable. Check browser storage before leaving the game.')}return false}}
-function show(page){if(page==='title'&&playtestSession){finishPlaytest();return}finishWatchGesture(false);watchLastStep=-Infinity;watchLayoutKey='';setWatchHUDMoving(false);cancelTrainerApproach();clearWorldNarrator();releaseMovement();if(page==='title'){outdoorChunks.clear();pastureActors.clear();}document.querySelectorAll('.screen').forEach(p=>p.classList.toggle('show',p.id===page));screen=page;if(page==='game'){resetOutdoorCamera();snapVisual();resizeGameCanvas();syncMovementToggle()}}
+function save(){if(!s||!speciesDataReady||!moveDataReady)return false;try{if(hoshinoActive())hoshinoRuntime.atlas.record(s);normalizeStoryState(s);window.CRITTERS_PLAYER_STYLES.normalizeAppearance(s);s.version=4;s.statSchema=STAT_FORMULA_VERSION;if(playtestSession)return true;localStorage.setItem('critters-v1',JSON.stringify(s));$('continue').hidden=false;saveWarningShown=false;return true}catch(err){console.warn('Save unavailable',err);if(!saveWarningShown&&screen==='game'){saveWarningShown=true;notifyWorld('Save unavailable. Check browser storage before leaving the game.')}return false}}
+function show(page){playerInteractionUntil=0;if(page==='title'&&playtestSession){finishPlaytest();return}finishWatchGesture(false);watchLastStep=-Infinity;watchLayoutKey='';setWatchHUDMoving(false);cancelTrainerApproach();clearWorldNarrator();releaseMovement();if(page==='title'){outdoorChunks.clear();pastureActors.clear();}document.querySelectorAll('.screen').forEach(p=>p.classList.toggle('show',p.id===page));screen=page;if(page==='game'){resetOutdoorCamera();snapVisual();resizeGameCanvas();syncMovementToggle()}}
 
 // Editable Critter moves and species: authored in data/moves.json and data/critters.json.
 // Missing/retired IDs fall back to safe basic moves instead of breaking old saves.
@@ -2855,8 +2857,7 @@ function migrateBloomBerryInventory(inventory){
 }
 function migrate(){
  if(!s)return;
- s.gender=s.gender==='female'?'female':'male';
- s.playerStyle=window.CRITTERS_PLAYER_STYLES.resolve(s.gender,s.playerStyle).id;
+ window.CRITTERS_PLAYER_STYLES.normalizeAppearance(s);
  normalizeBeamBattery(s);
  s.movementMode=s.movementMode==='walk'?'walk':'run';
  s.equippedHandItem=equippedHandItem(s);
@@ -3575,18 +3576,18 @@ function spriteMetrics(gender){
  spriteFrames[gender]=result;
  return result;
 }
-function sprite(gender,x,y,d,f,scale=1){
- // Phase 11.24.3: selected appearance is visible immediately; full gait/water integration follows in 11.24.4.
+function sprite(gender,x,y,d,f,scale=1,animation='idle'){
+ // Phase 11.24.4: fixed native atlas rectangles, no per-frame cropping or anchor drift.
  const style=window.CRITTERS_PLAYER_STYLES.resolve(gender,s?.playerStyle);
  const selected=window.CRITTERS_PLAYER_STYLES.imageFor(style.id);
  if(selected?.complete&&selected.naturalWidth===192&&selected.naturalHeight===96){
-  const row={down:0,left:1,right:2,up:3}[d]??0,col=Number.isInteger(f)?Math.max(0,Math.min(3,f)):0;
-  ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(selected,col*16,row*24,16,24,x-16,y-44,32,48);
+  const q=window.CRITTERS_PLAYER_STYLES.frameRect(d,animation,f);
+  ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(selected,q.sx,q.sy,q.sw,q.sh,x-q.anchorX*2,y-q.anchorY*2,q.sw*2,q.sh*2);
   const outfit=trainerOutfitColor();if(outfit){ctx.fillStyle=outfit;ctx.fillRect(x-2,y-18,4,4)}ctx.restore();return;
  }
  const im=sprites[gender];
  if(!im.complete||!im.naturalWidth){ctx.fillStyle='#c9685e';ctx.fillRect(x-10,y-28,20,28);return}
- const girl=gender==='female';let row={down:0,up:1,left:2,right:3}[d],col=f;
+ const girl=gender==='female';f=animation==='walk'||animation==='run'?Math.max(0,Math.min(3,Math.floor(f)||0)):0;let row={down:0,up:1,left:2,right:3}[d],col=f;
  if(girl&&d==='left'){row=2;col=f%2}
  if(girl&&d==='right'){row=2;col=2+f%2}
  const frameData=spriteMetrics(gender)?.[row]?.[col];
@@ -6053,6 +6054,7 @@ function hoshinoInteract(){
  if(hoshinoRuntime.approach||hoshinoRuntime.ledgeLanding)return;
  const nav=hoshinoRuntime.nav,cap=hoshinoCapabilities(),target=hoshinoInteraction();
  if(!target)return;
+ markPlayerInteraction();
  if(target.kind==='npc'){
   const n=target.npc;if(n.requirement&&!hoshinoRuntime.terrain.meets(n.requirement,cap))return notifyWorld('This interaction is not available yet.');
   if(hoshinoStoryNpc(n))return;
@@ -6995,7 +6997,7 @@ function drawHoshino(){
  const drawActor=n=>{const x=n.x*S-ox,y=n.y*S-oy;if(n.legendarySpeciesId||n.editorArt||uploadedNpcName(n,n.sourceMap))drawNpc(n,x+16,y+32,n.sourceMap);else drawHoshinoGenericNpc(n,x+16,y+32);if(hoshinoRuntime.approach?.actor===n.source){ctx.font='bold 18px sans-serif';ctx.textAlign='center';ctx.fillStyle='#ffe177';ctx.fillText('!',x+16,y-14);}};
  for(const n of actors)depth.push({y:n.y+1,draw:()=>drawActor(n)});
  const gait=v.moving?[0,1,2,3][Math.floor(v.distance/(s.movementMode==='walk'?2:2.5)*4)%4]:0;
- depth.push({y:v.y+1,draw:()=>{const x=v.x*S+16-ox,y=v.y*S+32-oy,lift=ambientStill?0:v.lift||0;if(lift>0){ctx.save();ctx.fillStyle='rgba(31,40,29,.28)';ctx.beginPath();ctx.ellipse(x,y-2,9,3,0,0,Math.PI*2);ctx.fill();ctx.restore();}drawPlayerTravel(x,y-lift,v.hop?0:gait);}});
+ depth.push({y:v.y+1,draw:()=>{const x=v.x*S+16-ox,y=v.y*S+32-oy,lift=ambientStill?0:v.lift||0;if(lift>0){ctx.save();ctx.fillStyle='rgba(31,40,29,.28)';ctx.beginPath();ctx.ellipse(x,y-2,9,3,0,0,Math.PI*2);ctx.fill();ctx.restore();}drawPlayerTravel(x,y-lift,gait,v.moving,!!v.hop);}});
  depth.sort((a,b)=>a.y-b.y);for(const item of depth)item.draw();
  drawHoshinoLight(inside,vw,vh);
  const prompt=hoshinoInteraction();
@@ -7040,7 +7042,7 @@ function draw(){
 }
  const isMoving=(stickActive&&!!stickDirection)||Object.values(held).some(Boolean)||Math.abs(visual.x-s.x)+Math.abs(visual.y-s.y)>.015;
  const walkFrame=playerGaitFrame();
- queueWorldActor(visual.y*S+32-oy,()=>drawPlayerTravel(visual.x*S+16-ox,visual.y*S+32-oy-terrainHopHeight(),walkFrame));
+ queueWorldActor(visual.y*S+32-oy,()=>drawPlayerTravel(visual.x*S+16-ox,visual.y*S+32-oy-terrainHopHeight(),walkFrame,Math.abs(visual.x-visual.toX)+Math.abs(visual.y-visual.toY)>.001,terrainHopHeight()>0));
  finishSceneryLayer();
  drawAtmosphereOverlay(ox,oy,viewportWidth,viewportHeight);
  drawWeather(viewportWidth,viewportHeight);
@@ -9468,7 +9470,7 @@ function drawOutdoorWorld(){
  }
  const moving=(stickActive&&!!stickDirection)||Object.values(held).some(Boolean)||Math.abs(visual.x-s.x)+Math.abs(visual.y-s.y)>.015;
  const step=playerGaitFrame();
- queueWorldActor(worldY+32-oy,()=>drawPlayerTravel(worldX+16-ox,worldY+32-oy-terrainHopHeight(),step));
+ queueWorldActor(worldY+32-oy,()=>drawPlayerTravel(worldX+16-ox,worldY+32-oy-terrainHopHeight(),step,Math.abs(visual.x-visual.toX)+Math.abs(visual.y-visual.toY)>.001,terrainHopHeight()>0));
  finishSceneryLayer();
  drawAtmosphereOverlay(ox-position.x*S,oy-position.y*S,vw,vh);
  drawWeather(vw,vh);
@@ -9683,6 +9685,7 @@ function interact(){
  if(hoshinoActive())return hoshinoInteract();
  const v=dirs[s.face];if(!v)return;
  const x=s.x+v[0],y=s.y+v[1],target=worldInteractionAt(x,y);if(!target)return;
+ markPlayerInteraction();
  if(target.kind==='editor-object')return inspectEditorPlaced(target.object);
  const p=target.kind==='npc'?target.p:null;
  const pasture=pastureGateAt(x,y);if(pasture>=0)return greetPasture(pasture);

@@ -11,6 +11,25 @@ function model(){
  let gender='male';const choices={male:'male-a',female:'female-a'};
  return {get gender(){return gender},get style(){return resolve(gender,choices[gender])},choiceFor(g){return resolve(g,choices[genderOf(g)])},chooseGender(g){if(GENDERS.includes(g))gender=g;return this.style},chooseStyle(id){if(stylesFor(gender).some(v=>v.id===id))choices[gender]=id;return this.style},reset(){gender='male';choices.male='male-a';choices.female='female-a';return this.style}};
 }
+// The production atlas uses distance-driven land poses, seated water poses and a short interaction pose.
+const ROWS=Object.freeze({down:0,left:1,right:2,up:3});
+const ANIMATIONS=Object.freeze({idle:[0],walk:[1,2,3,4],run:[5,6,7,8],water:[9,10],interact:[11]});
+function frameRect(direction,animation='idle',phase=0){
+ const seq=ANIMATIONS[animation]||ANIMATIONS.idle;
+ const i=Number.isFinite(phase)?Math.floor(phase):0;
+ const col=seq[((i%seq.length)+seq.length)%seq.length],row=ROWS[direction]??0;
+ return {col,row,sx:col*16,sy:row*24,sw:16,sh:24,anchorX:8,anchorY:animation==='water'?21:22};
+}
+function animationFor({moving=false,mode='run',phase=0,water=false,interacting=false,hop=false,reduced=false,now=0}={}){
+ if(water)return {animation:'water',phase:reduced?0:Math.floor(now/180)%2};
+ if(interacting&&!moving&&!hop)return {animation:'interact',phase:0};
+ if(!moving||hop)return {animation:'idle',phase:0};
+ return {animation:mode==='walk'?'walk':'run',phase};
+}
+function normalizeAppearance(state){
+ if(!state)return state;
+ state.gender=genderOf(state.gender);state.playerStyle=resolve(state.gender,state.playerStyle).id;return state;
+}
 const images=new Map();
 function imageFor(id){
  const style=CATALOG.find(v=>v.id===id);
@@ -55,7 +74,7 @@ function mount(doc){
  sync();
  return {get gender(){return state.gender},get style(){return state.style},reset(){state.reset();sync()}};
 }
-const api=Object.freeze({CATALOG,stylesFor,resolve,model,mount,imageFor});
+const api=Object.freeze({CATALOG,stylesFor,resolve,model,mount,imageFor,frameRect,animationFor,normalizeAppearance});
 if(typeof module==='object'&&module.exports)module.exports=api;
 else root.CRITTERS_PLAYER_STYLES=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

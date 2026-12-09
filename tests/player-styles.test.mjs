@@ -24,6 +24,30 @@ test('production loads style catalog before the game and stores selected ID',()=
  const html=readFileSync(new URL('../index.html',import.meta.url),'utf8'),game=readFileSync(new URL('../game.js',import.meta.url),'utf8');
  assert(html.indexOf('src="player-styles.js?')<html.indexOf('src="game.js?'));
  assert.match(game,/gender:playerStyleSelection\.gender,playerStyle:playerStyleSelection\.style\.id/);
- assert.match(game,/s\.playerStyle=window\.CRITTERS_PLAYER_STYLES\.resolve\(s\.gender,s\.playerStyle\)\.id/);
- assert.match(game,/ctx\.drawImage\(selected,col\*16,row\*24/);
+ assert.match(game,/window\.CRITTERS_PLAYER_STYLES\.normalizeAppearance\(s\)/);
+ assert.match(game,/ctx\.drawImage\(selected,q\.sx,q\.sy,q\.sw,q\.sh/);
+});
+
+test('all 48 frame addresses match the atlas manifest',()=>{
+ for(const [r,d] of manifest.directions.entries())for(const [animation,columns] of Object.entries(manifest.animations))for(const [phase,c] of columns.entries()){
+ const q=api.frameRect(d,animation,phase);assert.equal(q.row,r);assert.equal(q.col,c);assert.equal(q.sx,c*16);assert.equal(q.sy,r*24);assert.equal(q.anchorX,8);assert.equal(q.anchorY,animation==='water'?21:22);
+ }
+ assert.equal(api.frameRect('invalid','invalid',NaN).col,0);
+});
+test('distance gait uses all four walk and run frames, stops on idle, and honors water and hop',()=>{
+ for(const mode of ['walk','run'])for(let phase=0;phase<4;phase++)assert.deepEqual(api.animationFor({moving:true,mode,phase}),{animation:mode,phase});
+ assert.equal(api.animationFor({moving:false}).animation,'idle');
+ assert.equal(api.animationFor({moving:true,hop:true}).animation,'idle');
+ assert.equal(api.animationFor({interacting:true}).animation,'interact');
+ assert.equal(api.animationFor({interacting:true,moving:true}).animation,'run');
+ assert.deepEqual(api.animationFor({water:true,now:200}),{animation:'water',phase:1});
+ assert.deepEqual(api.animationFor({water:true,now:200,reduced:true}),{animation:'water',phase:0});
+});
+test('all six style IDs survive JSON save round trips and legacy migration',()=>{
+ for(const style of api.CATALOG){
+ const saved={gender:style.gender,playerStyle:style.id,name:'QA',inventory:{Potion:4}};
+ const restored=api.normalizeAppearance(JSON.parse(JSON.stringify(saved)));assert.deepEqual(restored,saved);
+ }
+ const legacy={gender:'female',money:250};assert.deepEqual(api.normalizeAppearance(legacy),{gender:'female',money:250,playerStyle:'female-a'});
+ assert.equal(api.normalizeAppearance({gender:'male',playerStyle:'female-c'}).playerStyle,'male-a');
 });

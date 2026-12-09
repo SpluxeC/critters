@@ -27,7 +27,15 @@ try{
   await page.locator('#playerName').fill('Style QA');await page.locator('#begin').click();await page.locator('#game.show').waitFor({timeout:90000});
   await page.waitForFunction(()=>JSON.parse(localStorage.getItem('critters-v1')||'null')?.playerStyle==='female-b',null,{timeout:90000});
   const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('critters-v1')));assert.equal(saved.gender,'female');assert.equal(saved.playerStyle,'female-b');
+  // Reload through the production Continue flow for every saved appearance.
+  for(const gender of ['male','female'])for(const key of ['a','b','c']){
+   const id=gender+'-'+key;
+   await page.evaluate(({gender,id,saved})=>localStorage.setItem('critters-v1',JSON.stringify({...saved,gender,playerStyle:id})),{gender,id,saved});
+   await page.reload();await page.locator('#continue').click();await page.locator('#game.show').waitFor({timeout:90000});
+   await page.waitForFunction(id=>JSON.parse(localStorage.getItem('critters-v1')||'null')?.playerStyle===id,id);
+   await page.screenshot({path:'hoshino-acceptance/player-styles/'+device.replaceAll(' ','-')+'-'+id+'-continued.png'});
+  }
   await context.close();
-  console.log(device+': all six choices, previews, reset, and new adventure save passed');
+  console.log(device+': all six choices, previews, reset, and appearance reload passed');
  }
 }finally{await browser.close();}

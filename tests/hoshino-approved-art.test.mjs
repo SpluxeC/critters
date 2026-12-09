@@ -28,7 +28,7 @@ test('109 authored exterior lots paint four door frames at native thresholds',()
 test('scenery references existing base library and no new gameplay object or route gate',()=>{
  const manifest=read('data/map-editor-assets.js'),assets=new Set();
  for(const theme of Object.keys(art.HOSHINO_APPROVED_ART))for(const kind of ['forest','rock','grass','road','water','wood']){const a=art.hoshinoApprovedSceneryAsset(theme,kind,0);if(a){assert.ok(['forest','rock'].includes(kind));assert.ok(manifest.includes('"'+a+'"'));assets.add(a);}assert.equal(art.hoshinoApprovedSceneryAsset(theme,kind,1),null);}
- assert.equal(assets.size,5);assert.ok(source.includes('drawHoshinoApprovedArchitecture(b,approved'));assert.ok(source.includes('drawHoshinoApprovedGround(theme,kind,q.x,q.y'));assert.ok(read('index.html').includes('11.23.4-approved-art'));
+ assert.equal(assets.size,5);assert.ok(source.includes('drawHoshinoApprovedArchitecture(b,approved'));assert.ok(source.includes('drawHoshinoApprovedGround(theme,kind,q.x,q.y'));assert.match(read('index.html'),/src="game\.js\?v=[^"]+"/);
 });
 
 test('settlement restricted terrain uses natural visual material without mutating collision metadata',()=>{
