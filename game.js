@@ -6664,21 +6664,134 @@ function hoshinoGroundAsset(kind,x,y){
 // deliberately independent of the 32px gameplay grid. Never stamp bordered sprites
 // on individual ground cells. The texture cache is small and independent of map size.
 const HOSHINO_SURFACE_SIZE=240;
+// Fallback mirrors the shared environment palette for isolated render tests.
 const HOSHINO_SURFACE_COLORS=Object.freeze({
- grass:['#79a568','#69945a','#91b978'],yard:['#79a568','#69945a','#91b978'],forest:['#496e48','#385b3d','#658650'],
- path:['#c5ae87','#ad9672','#d8c29a'],road:['#aaa493','#8b8678','#c7beaa'],stone:['#aaa493','#8b8678','#c7beaa'],
- plaza:['#b9b5a4','#99968a','#d1cabb'],floor:['#aca18b','#958b78','#c4b9a1'],wood:['#ae875f','#876747','#c5a17b'],
- bridge:['#ae875f','#876747','#c5a17b'],door:['#ae875f','#876747','#c5a17b'],
- sand:['#d7c18c','#c4ab78','#e3d0a2'],beach:['#d7c18c','#c4ab78','#e3d0a2'],desert:['#c8a76e','#b79865','#d7b980'],
- snow:['#dce7e6','#c2d5d6','#f1f5f3'],swamp:['#617c69','#506c59','#78937a'],rice:['#8ba76a','#729058','#b1bf84'],
- water:['#438db5','#367e9f','#83b8ca'],mountain:['#827d75','#6f6b65','#9b9386'],rock:['#777b75','#676c67','#91958c'],
- volcanic:['#79564a','#62463f','#967266'],cavefloor:['#827e70','#706d61','#a39b86'],
- wall:['#8e8778','#756e61','#a39b89'],cavewall:['#55514c','#423f3e','#736b60']
+ "grass": [
+  "#80ad65",
+  "#699651",
+  "#a1c77c"
+ ],
+ "forest": [
+  "#426d46",
+  "#34563a",
+  "#729653"
+ ],
+ "path": [
+  "#d0b487",
+  "#b49a70",
+  "#e5cca0"
+ ],
+ "road": [
+  "#aaa69a",
+  "#89877d",
+  "#cbc4b4"
+ ],
+ "plaza": [
+  "#beb8a5",
+  "#9d998b",
+  "#ddd2ba"
+ ],
+ "sand": [
+  "#dec68d",
+  "#c7aa70",
+  "#f0d9a4"
+ ],
+ "desert": [
+  "#cba36a",
+  "#a98653",
+  "#e1bd7b"
+ ],
+ "snow": [
+  "#dce9e8",
+  "#b9d2d7",
+  "#f4f8f4"
+ ],
+ "swamp": [
+  "#63866b",
+  "#496c58",
+  "#8ca27b"
+ ],
+ "rice": [
+  "#9bb36b",
+  "#78964d",
+  "#c4ca83"
+ ],
+ "rock": [
+  "#7c8278",
+  "#626c65",
+  "#a2a69a"
+ ],
+ "mountain": [
+  "#847f77",
+  "#6a6864",
+  "#aaa093"
+ ],
+ "volcanic": [
+  "#815548",
+  "#593d37",
+  "#ad795b"
+ ],
+ "water": [
+  "#468fb2",
+  "#347b9d",
+  "#88c0cc"
+ ],
+ "floor": [
+  "#b4a58d",
+  "#968571",
+  "#d6c3a4"
+ ],
+ "wood": [
+  "#b38b60",
+  "#8b6847",
+  "#d2ac7e"
+ ],
+ "wall": [
+  "#9c9280",
+  "#796f60",
+  "#b9ad95"
+ ],
+ "cavefloor": [
+  "#827d70",
+  "#69665c",
+  "#a69b85"
+ ],
+ "cavewall": [
+  "#565650",
+  "#3e4442",
+  "#78786b"
+ ],
+ "yard": [
+  "#80ad65",
+  "#699651",
+  "#a1c77c"
+ ],
+ "stone": [
+  "#aaa69a",
+  "#89877d",
+  "#cbc4b4"
+ ],
+ "beach": [
+  "#dec68d",
+  "#c7aa70",
+  "#f0d9a4"
+ ],
+ "bridge": [
+  "#b38b60",
+  "#8b6847",
+  "#d2ac7e"
+ ],
+ "door": [
+  "#b38b60",
+  "#8b6847",
+  "#d2ac7e"
+ ]
 });
+function hoshinoMaterialPalette(kind){return (typeof window!=='undefined'&&window.CRITTERS_ENVIRONMENT_ART?.materialPalette?.(kind))||HOSHINO_SURFACE_COLORS[hoshinoSurfaceKey(kind)];}
 const hoshinoSurfaceCache=new Map();
 function hoshinoSurfaceKey(kind){return ({yard:'grass',stone:'road',beach:'sand',bridge:'wood',door:'wood'})[kind]||kind;}
 function hoshinoGroundSurface(kind){
- const key=hoshinoSurfaceKey(kind),colors=HOSHINO_SURFACE_COLORS[key];if(!colors)return null;
+ const key=hoshinoSurfaceKey(kind),colors=hoshinoMaterialPalette(key);if(!colors)return null;
  if(hoshinoSurfaceCache.has(key))return hoshinoSurfaceCache.get(key);
  const size=HOSHINO_SURFACE_SIZE,c=document.createElement('canvas');c.width=c.height=size;
  const g=c.getContext('2d');if(!g)return null;
@@ -6793,7 +6906,7 @@ function drawHoshinoBridgeEdges(nav,x,y,sx,sy,target){
 }
 function drawHoshinoGround(nav,kind,x,y,sx,sy,colors,gymName='',target=ctx){
  const gym=HOSHINO_GYM_STYLES[gymName],surface=hoshinoGroundSurface(kind);let pending=false;
- target.fillStyle=HOSHINO_SURFACE_COLORS[hoshinoSurfaceKey(kind)]?.[0]||colors[kind]||'#87977b';target.fillRect(sx,sy,S,S);
+ target.fillStyle=hoshinoMaterialPalette(kind)?.[0]||colors[kind]||'#87977b';target.fillRect(sx,sy,S,S);
  if(surface)drawHoshinoSurface(surface,x,y,sx,sy,target);
  else{
   const asset=hoshinoGroundAsset(kind,x,y),im=asset&&uploadedArt(asset);
@@ -6871,12 +6984,8 @@ function drawHoshinoGroundLayer(r,p,ox,oy,vw,vh,colors,gymName){
  ctx.drawImage(layer.canvas,layer.left*S-ox,layer.top*S-oy);
 }
 function drawHoshinoLight(inside,w,h){
- const phase=worldPhase(),dark=skyDarkness();
- if(inside){ctx.fillStyle='rgba(237,174,91,.055)';ctx.fillRect(0,0,w,h);}
- else if(phase==='Dawn'||phase==='Dusk'){
-  ctx.fillStyle=phase==='Dawn'?'rgba(236,154,91,.10)':'rgba(220,124,77,.14)';ctx.fillRect(0,0,w,h);
- }
- if(dark>0){ctx.fillStyle='rgba(12,26,53,'+(dark*(inside ? .24 : 1)).toFixed(3)+')';ctx.fillRect(0,0,w,h);}
+ const p=window.CRITTERS_ENVIRONMENT_ART.lightPalette(worldPhase(),inside,skyDarkness());
+ for(const color of [p.warm,p.shade])if(color){ctx.fillStyle=color;ctx.fillRect(0,0,w,h);}
 }
 // A planner stair represents a 25x25-tile elevation transition. Only its
 // actual legal height-change edges receive treads; the plateau stays ground.
@@ -6898,7 +7007,7 @@ function drawHoshinoSettlementDetail(theme,kind,sx,sy,h){
   for(const y of [9,23]){p(sx+2,sy+y+4,28,1,'#6d927b');for(const x of [6,16,26]){p(sx+x,sy+y-5,2,8,'#496e3d');p(sx+x-2,sy+y-3,2,5,'#9cb96a');p(sx+x+2,sy+y-2,2,4,'#b9ca77');}}return true;
  }
  if(kind==='yard'&&h%3===0){
-  const flowers=theme==='memorial'?'#d9c3aa':theme==='alpine'?'#e5edf0':theme==='thermal'?'#d18c57':'#e7b8a4';
+  const flowers=window.CRITTERS_ENVIRONMENT_ART.themeAccent(theme);
   for(const [x,y] of [[7,10],[20,22]]){p(sx+x,sy+y,2,6,'#527b42');p(sx+x-2,sy+y+3,5,2,'#789650');p(sx+x-2,sy+y-2,6,4,flowers);p(sx+x,sy+y-1,2,2,'#e4cf88');}return true;
  }
  if(kind==='swamp'&&theme==='wetland'&&h%3===0){for(const [x,y] of [[6,15],[18,25],[25,10]]){p(sx+x,sy+y-7,2,7,'#769359');p(sx+x-2,sy+y-5,2,4,'#a5b16f');p(sx+x,sy+y-9,2,3,'#695640');}return true;}
