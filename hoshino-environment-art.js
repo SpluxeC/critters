@@ -85,19 +85,36 @@ function detailPlan(x,y,kind,theme,flags={}){
  const type=options[(seed>>>8)%options.length],u=5+(seed>>>12)%17,v=12+(seed>>>19)%13;
  return {type,u,v,seed,flower:FLOWERS[theme]||'#e3c88e'};
 }
-function detailMarks(p){
+function detailMarks(p,sway=0){
  if(!p)return [];
  const {u,v,type,seed}=p,m=[],r=(x,y,w,h,c)=>m.push([u+x,v+y,w,h,c]);
- if(type==='flower'){r(0,0,1,5,'#4d7749');r(-2,2,3,1,'#749950');r(-2,-2,5,3,p.flower);r(0,-1,1,1,'#f1d89a');}
+ if(type==='flower'){r(0,0,1,5,'#4d7749');r(-2,2,3,1,'#749950');r(-2+sway,-2,5,3,p.flower);r(sway,-1,1,1,'#f1d89a');}
  else if(type==='leaf'){r(-2,1,6,2,'#52764b');r(-1,-1,4,2,'#9eb77a');r(1,0,1,3,'#708d58');}
- else if(type==='reed'){r(-2,-5,1,8,'#82955b');r(1,-3,1,7,'#a7b477');r(-3,-6,3,2,'#65583f');}
+ else if(type==='reed'){r(-2,-5,1,8,'#82955b');r(1,-3,1,7,'#a7b477');r(-3+sway,-6,3,2,'#65583f');}
  else if(type==='shell'){r(-2,1,6,3,'#b59a75');r(-1,-1,4,3,'#ead6b5');r(0,0,1,2,'#cfad86');}
  else if(type==='snow'){r(-3,1,8,2,'#b9ced0');r(-1,-1,6,2,'#f2f6f3');}
  else if(type==='sand'){r(-3,0,9,1,'#b99a67');r(-1,-2,6,1,'#e1c38a');}
  else {const palette=type==='mineral'?['#666a75','#b8b0c8']:type==='emberstone'?['#674a42','#bd8866']:['#777e71','#b0ad96'];r(-2,1,6,3,palette[0]);r(-1,0,4,2,palette[1]);if(seed%2===0)r(5,4,2,1,palette[0]);}
  return m;
 }
-function drawDetail(target,sx,sy,p){if(!p)return false;for(const [x,y,w,h,c] of detailMarks(p)){target.fillStyle=c;target.fillRect(sx+x,sy+y,w,h);}return true;}
-const api=Object.freeze({PALETTES,hash,edgeDepth,edgeMarks,drawVerge,treeTheme,forestPlan,drawUnderstory,drawTree,detailPlan,detailMarks,drawDetail});
+function drawDetail(target,sx,sy,p,sway=0){if(!p)return false;for(const [x,y,w,h,c] of detailMarks(p,sway)){target.fillStyle=c;target.fillRect(sx+x,sy+y,w,h);}return true;}
+// Phase 11.26.9: integer-pixel ambient motion, stable in projected world space.
+const WIND_STEPS=Object.freeze([0,1,1,0,-1,-1,0,0]);
+function windFrame(x,y,now,still=false){
+ if(still)return 0;
+ return WIND_STEPS[mod(Math.floor(now/180)+Math.floor(x/3)+Math.floor(y/4),8)];
+}
+function ambientMarks(kind,x,y,now,still=false,dark=false){
+ if(still)return [];
+ const seed=hash(x,y,209),frame=mod(Math.floor(now/180)+(seed>>>8)%8,8),marks=[];
+ // Sparse atmospheric accents, not collectable objects or encounter indicators.
+ if(kind==='rice'&&seed%5===0){const u=5+(seed>>>12)%14;marks.push([u+windFrame(x,y,now),10,7,1,'rgba(220,231,168,.28)']);}
+ else if(kind==='snow'&&seed%17===0){const u=5+(seed>>>12)%20,v=3+mod(frame*2+(seed>>>20)%13,24);marks.push([u,v,1,1,'rgba(246,252,251,.65)']);}
+ else if(kind==='volcanic'&&seed%23===0){const u=7+(seed>>>12)%17,v=23-frame*2;marks.push([u,v,1,2,'rgba(222,166,115,.35)']);}
+ else if(dark&&(kind==='grass'||kind==='swamp'||kind==='yard')&&seed%37===0){const u=6+(seed>>>12)%18,v=8+(seed>>>20)%15;if(frame>=2&&frame<=5){marks.push([u+windFrame(x,y,now),v,2,2,'rgba(236,225,150,.65)']);}}
+ return marks;
+}
+function drawAmbient(target,sx,sy,kind,x,y,now,still,dark){for(const [u,v,w,h,c] of ambientMarks(kind,x,y,now,still,dark)){target.fillStyle=c;target.fillRect(sx+u,sy+v,w,h);}}
+const api=Object.freeze({PALETTES,hash,edgeDepth,edgeMarks,drawVerge,treeTheme,forestPlan,drawUnderstory,drawTree,detailPlan,detailMarks,drawDetail,windFrame,ambientMarks,drawAmbient});
 if(typeof module==='object'&&module.exports)module.exports=api;else root.CRITTERS_ENVIRONMENT_ART=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
