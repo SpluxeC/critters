@@ -1,0 +1,50 @@
+name: Approved item icon QA
+on:
+  push:
+    paths:
+      - 'assets/item-icons/**'
+      - 'item-icons.js'
+      - 'item-icons.css'
+      - 'index.html'
+      - 'game.js'
+      - 'tests/item-icons*'
+      - '.github/workflows/item-icons.yml'
+  pull_request:
+    paths:
+      - 'assets/item-icons/**'
+      - 'item-icons.js'
+      - 'item-icons.css'
+      - 'index.html'
+      - 'game.js'
+      - 'tests/item-icons*'
+      - '.github/workflows/item-icons.yml'
+  workflow_dispatch:
+jobs:
+  asset-integrity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/item-icons.test.mjs
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 &
+          node tests/item-icons-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: item-icon-evidence
+          path: item-icon-evidence/
+          if-no-files-found: ignore

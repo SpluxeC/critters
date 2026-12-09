@@ -7,4 +7,4 @@
 - `manifest.json` is the source-of-truth lookup. `item-assignments.csv` is the human-readable index. Runtime keys use existing names and IDs. The alternate is not a separate gameplay item.
 - `coverage-gaps.json` records artwork still needed; future names are assigned within this pack but not yet approved as functional definitions.
 - Preserve Capture Beam; no capture balls. One bicycle. Fishing rods use existing ordinary float/lure art. No Battle Reward Shop.
-- No GitHub or game logic changes. Use the manifest for later shop and bag integration, without changing saved inventory keys or progression.
+- Installed and enabled in the game. The manifest drives shop and bag art without changing saved inventory keys or progression.
