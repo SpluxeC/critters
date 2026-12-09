@@ -5641,6 +5641,7 @@ async function loadHoshino(){
   const connectorResponse=await fetch('data/hoshino-world-connectors.json');
   if(!connectorResponse.ok)throw Error('Hoshino connector data unavailable');
   const layout=window.CRITTERS_HOSHINO_WORLD_LAYOUT.create(blueprint,terrain,settlements),surface=window.CRITTERS_HOSHINO_WORLD_SURFACE.create(terrain,layout,await connectorResponse.json());
+  window.CRITTERS_HOSHINO_SETTLEMENT_DESIGN.refineBoundaries(blueprint,layout.connections());
   return {blueprint,terrain,settlements,overlay,layout,surface};
  })().catch(e=>{hoshinoLoading=null;throw e});
  return hoshinoLoading;
@@ -7227,6 +7228,10 @@ function drawHoshino(){
     verge:HOSHINO_CARDINALS.some(([dx,dy])=>['path','road','stone','plaza'].includes(hoshinoVisualKind(view.sample(x+dx,y+dy)?.tile)))
    });
    if(art.drawDetail(ctx,x*S-ox,y*S-oy,plan,art.windFrame(x,y,ambientNow,ambientStill)))continue;
+  }
+  if(kind==='rock'&&local?.settlementBoundaryCells?.includes(k)){
+   const neighbors=HOSHINO_CARDINALS.map(([dx,dy])=>{const a=view.sample(x+dx,y+dy);return !!a&&hoshinoVisualKind(a.tile)==='rock';});
+   drawHoshinoNaturalCliff(x*S-ox,y*S-oy,neighbors,local.settlementTheme==='alpine'?'snow':local.settlementTheme==='thermal'?'volcanic':'rock',h,x,y);continue;
   }
   if(kind==='forest'&&!actorTiles.has(x+','+y)&&!nav.valid(q,cap)){
    const art=window.CRITTERS_ENVIRONMENT_ART,neighbors=HOSHINO_CARDINALS.map(([dx,dy])=>{const adj=view.sample(x+dx,y+dy);if(!adj?.tile)return false;const ap=adj.position,ad=nav.mapDetail(ap.map);return hoshinoSettlementRestrictionKind(ad,adj.tile,ap.x,ap.y)==='forest';}),biome=typeof t==='object'?t.terrain:theme==='alpine'?'snow':'grass',plan=art.forestPlan(x,y,neighbors,theme,biome);
