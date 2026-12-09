@@ -14,32 +14,72 @@ function frame(style,d,c){
  const put=(x,y,color)=>{assert(x>=0&&x<W&&y>=0&&y<H);p[y][x]=color;};
  const rect=(x,y,w,h,color)=>{for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)put(i,j,color)};
  const side=d==='left'||d==='right',back=d==='up',walk=c>=1&&c<=4,run=c>=5&&c<=8,water=c===9||c===10,step=walk?c-1:run?c-5:0, stride=(walk||run)?[1,0,-1,0][step]:0,bob=run&&stride!==0?1:0,top=3-bob;
- // Feet share the ground line at row 22; running shifts the lifted leg, not the anchor.
- if(!water){rect(4,18,4,4,outline);rect(8,18,4,4,outline);rect(5,18,3,2,pants);rect(8,18,3,2,pants);
- rect(4,20-(stride<0?1:0),4,2,kind==='b'?cream:shoe);rect(8,20-(stride>0?1:0),4,2,kind==='b'?cream:shoe);
- if(side){rect(4+(stride<0?1:0),21,4,1,outline);rect(8-(stride>0?1:0),21,4,1,outline)}}
- // backpack in profile is on the trailing side; rear panel is always explicit.
- if(side){rect(10,12-bob,5,7,outline);rect(11,13-bob,3,5,pack);rect(11,13-bob,3,1,packLight)}
- rect(4,12-bob,8,7,outline);rect(5,13-bob,6,5,coat);rect(5,13-bob,2,4,light);
- rect(2,13-bob+(stride>0?1:0),3,5,outline);rect(3,14-bob+(stride>0?1:0),2,2,coat);put(3,16-bob+(stride>0?1:0),skin);
- if(!side){rect(11,13-bob+(stride<0?1:0),3,5,outline);rect(11,14-bob+(stride<0?1:0),2,2,coat);put(12,16-bob+(stride<0?1:0),skin)}
- if(back){rect(4,12-bob,8,7,outline);rect(5,13-bob,6,5,pack);rect(5,13-bob,6,2,packLight);rect(7,15-bob,2,2,cream)}
- else if(!side){rect(7,13-bob,2,5,accent);rect(4,13-bob,1,4,pack);rect(11,13-bob,1,4,pack)}
- if(c===11){put(2,12,skin);put(3,12,skin)}
- // Broad compact head; hairstyle, headwear and palette differentiate all six.
- rect(4,top,8,1,outline);rect(2,top+1,12,7,outline);rect(3,top+2,10,5,hair);rect(4,top+1,7,2,hairLight);
- if(back){rect(3,top+5,10,3,hair);rect(5,top+8,6,1,outline)}
- else if(side){rect(3,top+4,7,4,skin);rect(3,top+7,6,2,skin);put(4,top+5,outline);put(3,top+8,shade);rect(9,top+3,3,5,hair)}
- else{rect(4,top+4,8,5,skin);rect(5,top+3,2,2,hair);put(8,top+4,hair);put(5,top+6,outline);put(10,top+6,outline);rect(5,top+9,6,1,outline)}
+ // Each pose uses the same canvas and foot anchor. The two legs are painted separately.
+ const ink=outline,foot=kind==='b'?'#d6e4d5':shoe;
+ const stamp=(x,y,rows,pal)=>rows.forEach((row,j)=>[...row].forEach((ch,i)=>{if(ch!=='.')put(x+i,y+j,pal[ch])}));
+ const pal={o:ink,h:hair,l:hairLight,s:skin,d:shade,c:coat,L:light,a:accent,p:pack,P:packLight,k:kind==='b'?'#525970':cream,K:cream,b:kind==='b'?cream:'#287d80',n:pants,f:foot};
+ const pose=(walk||run)?stride:0;
+ if(!water){
+  const leg=(x,raised,near)=>{const y=raised?17:18;stamp(x,y,near?['.oo.','onn.','onfo','offo','oooo']:['.oo.','onn.','onno','offo','oooo'],pal);};
+  if(side){if(pose===0){leg(6,false,true);put(10,21,ink);put(11,21,ink);}
+   else {leg(pose>0?9:4,true,false);leg(pose>0?4:8,false,true);}}
+  else{leg(3,pose<0,true);leg(9,pose>0,true);}
+ }
+ // Backpack appears in all four views: full flap in back, profile bag, and front straps.
+ if(side)stamp(10,12-bob,['.ooo.','oPPpo','oPppo','opppo','opppo','.ooo.'],pal);
+ // Tapered shoulder and waist silhouette rather than a rectangular torso.
+ stamp(3,12-bob,['..oooooo..','.ocLLLLco.','occcccccco','.occcccco.','..occcco..','..onnnno..'],pal);
+ if(back){
+  stamp(4,12-bob,['.oooooo.','oPPPPPpo','oPppPppo','opKKpppo','oppppppo','.oooooo.'],pal);
+ }else if(!side){
+  stamp(4,12-bob,['.pKKKKp.','.pLaaLp.','.pLaacp.','.cLaacc.','.cLaacc.','..anno..'],pal);
+  if(kind==='c'){
+   put(5,15-bob,cream);put(10,15-bob,cream);put(5,16-bob,accent);put(10,16-bob,accent);
+   if(female)stamp(3,17-bob,['.occcccco.','ocKccccKco','.oooooooo.'],pal);
+  }
+ }else{
+  put(6,13-bob,cream);put(7,14-bob,pack);put(7,15-bob,pack);
+  if(kind==='c'){put(5,16-bob,accent);put(5,17-bob,cream);}
+ }
+ // Arms swing separately from legs. The watch remains on the left wrist.
+ const arm=(x,y,watch)=>{stamp(x,y,['.oo','ocO','ocO','osO','.o.'],{...pal,O:ink});if(watch)put(x+1,y+2,'#68c6bf')};
+ if(side){arm(6+(pose>0?1:pose<0?-1:0),13-bob+(pose<0?1:0),d==='left');}
+ else{
+  arm(1,13-bob+(pose>0?1:0),!back);arm(12,13-bob+(pose<0?1:0),back);
+  if(c===11){stamp(0,12,['.oo.','osoo','oLco','.oo.'],pal);}
+ }
+ // Head silhouettes. Face and hair are hand-pixelled; caps and headbands have their own outline.
+ const head=back?['...oooooo...','..ohllllho..','.ohllhhhhho.','ohhhhhhhhhho','ohhhhhhhhhho','ohhhhhhhhhho','.ohhhhhhhho.','..ohhhhhho..','...oooooo...']:
+ side?['...oooooo...','..ohllllho..','.ohllhhhhho.','.osshhhhhho.','.osssshhhho.','ososs shhhho'.replace(' ',''),'.osssshhhho.','..ossshhho..','...oooooo...']:
+ ['...oooooo...','..ohllllho..','.ohllhhhhho.','ohhssshhhhho','ohssssssshho','ohosssosssho','.osssssssso.','..odssssso..','...oooooo...'];
+ stamp(2,top,head,pal);
+ // Eye positions reinforce the facing direction; one-pixel warm cheek shading.
+ if(!back){if(side){put(4,top+5,ink);put(4,top+6,shade);}else{put(5,top+5,ink);put(10,top+5,ink);put(5,top+6,shade);put(10,top+6,shade);}}
  if(kind==='a'||(kind==='b'&&!female)){
- const cap=kind==='a'?cream:'#525970',brim=kind==='a'?'#287d80':cream;
- rect(4,top,8,3,cap);rect(3,top+1,10,3,cap);rect(side?1:3,top+3,side?9:10,1,brim);if(!back&&!side)put(8,top+1,brim);
- }else if(kind==='c'){rect(3,top+3,10,2,cream);put(7,top+3,accent);if(back||side){rect(11,top+5,3,3,accent);put(14,top+7,outline)}}
- if(female&&kind==='a'){rect(back||side?11:2,top+6,3,6,outline);rect(back||side?12:3,top+7,1,4,hairLight);put(back||side?12:3,top+10,accent)}
- if(female&&kind==='b'){rect(10,top,4,5,outline);rect(11,top+1,3,5,hairLight);put(11,top,cream);if(!back){put(5,top+2,cream);put(6,top+3,cream)}}
- if(female&&kind==='c'){rect(2,top+6,2,3,hair);rect(12,top+6,2,3,hair)}
- // water rider is seated with feet tucked and a one-pixel bob between frames.
- if(water){rect(4,18-bob,8,2,outline);rect(5,18-bob,6,1,pants);if(c===10){for(let y=2;y<20;y++)p[y-1]=p[y].slice();p[19]=Array(W).fill(null)}}
+  stamp(2,top-1,['...oooooo...','..okkkkkko..','.okKkkkkkko.','.okkkkkkkko.'],pal);
+  if(back){stamp(3,top+3,['obbbbbbbbo','.ooKKooo..'],pal);}
+  else if(side){stamp(0,top+3,['.obbbbbbbbo...','.ooooooo......'],pal);}
+  else {stamp(2,top+3,['obbbbbbbbbbo','.oooooooooo.'],pal);put(7,top+1,kind==='a'?'#287d80':cream);}
+ }else if(kind==='c'){
+  // Spiky male hair and the female bob use distinct silhouettes.
+  if(!female){put(6,top-1,ink);put(7,top-1,hair);put(10,top-1,ink);put(3,top+1,ink);}
+  else {put(2,top+6,ink);put(3,top+7,hair);put(12,top+7,hair);put(13,top+6,ink);}
+  stamp(2,top+3,['.oKKKKKKKKo.','.oKKKKKKKKo.'],pal);
+  if(!back)put(side?5:7,top+3,accent);
+  if(back||side)stamp(11,top+5,['.oo.','oaao','.oao','..o.'],pal);
+  else if(!female)stamp(1,top+5,['.oo.','oaao','.o..'],pal);
+ }
+ if(female&&kind==='a'){
+  const bx=back||side?12:2;stamp(bx,top+6,['.o.','oho','olo','oho','.ao','.o.'],pal);
+ }
+ if(female&&kind==='b'){
+  stamp(11,top-1,['.oo.','oKKo','ohlo','ohho','.oho','.oho','..o.'],pal);
+  if(!back){put(5,top+2,cream);put(6,top+3,'#68c6bf');}
+ }
+ if(water){
+  stamp(4,18,['.oooooo.','onnnnnno','.oooooo.'],pal);
+  if(c===10){for(let y=1;y<21;y++)p[y-1]=p[y].slice();p[20]=Array(W).fill(null);}
+ }
  return d==='right'?p.map(row=>row.slice().reverse()):p;
 }
 function crc32(b){let c=0xffffffff;for(const v of b){c^=v;for(let i=0;i<8;i++)c=(c>>>1)^((c&1)?0xedb88320:0)}return(c^0xffffffff)>>>0}
