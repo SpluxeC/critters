@@ -11811,7 +11811,7 @@ function critterColorBadge(label,type,kind){
  return '<span class="critterColorBadge '+kind+'" data-type="'+escapeHtml(type)+'" style="--critter-color:'+critterTypeColor(type)+'">'+escapeHtml(label)+'</span>';
 }
 function critterTypeLabels(p){
- return '<div class="critterTypeLabels" aria-label="Critter types">'+defendTypes(p).map(t=>critterColorBadge(t,t,'critterTypeBadge')).join('')+'</div>';
+ return '<span class="critterTypeLabels" aria-label="Critter types">'+defendTypes(p).map(t=>critterColorBadge(t,t,'critterTypeBadge')).join('')+'</span>';
 }
 function critterStatusLabels(p,side){
  const labels=statusLabel(p,side);
@@ -12276,7 +12276,7 @@ function indexRecords(){
 function indexMoves(){
  const types=Object.keys(strengths).concat('Typeless');
  if(!types.includes(moveBookType))moveBookType='Water';
- const buttons=types.map(type=>'<button type="button" class="watchTypeButton '+(moveBookType===type?'selected':'')+'" data-move-type="'+escapeHtml(type)+'">'+escapeHtml(type)+'</button>').join('');
+ const buttons=types.map(type=>'<button type="button" class="watchTypeButton '+(moveBookType===type?'selected':'')+'" data-move-type="'+escapeHtml(type)+'" aria-pressed="'+(moveBookType===type)+'" style="--critter-color:'+critterTypeColor(type)+'">'+escapeHtml(type)+'</button>').join('');
  const list=[...moveRegistry.values()].filter(m=>m.type===moveBookType).sort((a,b)=>(a.requiredLevelGuide||0)-(b.requiredLevelGuide||0));
  const content=list.map(m=>'<div class="watchMoveRow"><div class="watchMoveTop"><strong>'+escapeHtml(m.name)+'</strong><span>'+escapeHtml(damageCategory(m)||m.category)+' · '+(m.pp||0)+' PP</span></div>'
  +'<div class="watchMoveStats">Power '+(m.fixedDamage?'Fixed':m.powerScale?'Variable (max '+m.power+')':m.multiHit?m.power+' / hit':m.power||'—')+' · Accuracy '+(m.accuracy===null?'No check':(m.accuracy??100)+'%')+' · Priority '+((m.priority||0)>0?'+':'')+(m.priority||0)+' · '+escapeHtml(({enemy:'Opponent',self:'User',field:'Battlefield',ally:'Teammate',ally_team:'Active team'})[m.target]||m.target||'Opponent')+'</div>'
@@ -12336,7 +12336,7 @@ function indexCritters(){
    +' · Lv '+h.minLevel+'–'+h.maxLevel+' · '+escapeHtml(h.rarity||'common')+encounterConditionsLabel(selection.encounterConditions)+encounterConditionsLabel(h.encounterConditions)+'</li>').join('');
   const moveRows=registeredLearnset(selection).map(e=>{
    const move=validMove(e.moveId);
-   return '<div class="speciesMoveLine"><span>Lv '+e.level+'</span><strong>'+escapeHtml(move?.name||e.moveId)+'</strong><small>'+escapeHtml(move?.type||'Unknown')+'</small></div>';
+   return '<div class="speciesMoveLine"><span>Lv '+e.level+'</span><strong>'+escapeHtml(move?.name||e.moveId)+'</strong>'+critterColorBadge(move?.type||'Unknown',move?.type||'Typeless','critterTypeBadge')+'</div>';
   }).join('');
   body='<button class="btn speciesBack" type="button" id="critterBack">← Back to all Critters</button>'
    +'<div class="speciesIdentity">'+critterArtwork(selection)+'<div><span class="speciesNumber">#'+String(critterIndexNumber(selection)).padStart(3,'0')+'</span>'
@@ -12354,7 +12354,7 @@ function indexCritters(){
    const first=sp.habitats?.[0];
    return '<button type="button" class="speciesTile" data-critter-id="'+escapeHtml(sp.speciesId)+'">'
     +'<span class="speciesMiniIcon">'+(critterSpriteTag(sp,'speciesMiniSprite')||symbols[sp.types?.[0]]||'◇')+'</span><span><small>#'+String(critterIndexNumber(sp)).padStart(3,'0')+'</small><strong>'+escapeHtml(sp.name)+'</strong>'
-    +'<em>'+sp.types.map(escapeHtml).join(' / ')+'</em><small>'+escapeHtml(first?.areaName||'Undiscovered area')+'</small>'
+    +critterTypeLabels(sp.types)+'<small>'+escapeHtml(first?.areaName||'Undiscovered area')+'</small>'
     +'<small class="collectionStatus '+discoveryStatus(sp.speciesId)+'">'+discoveryStatus(sp.speciesId).toUpperCase()+'</small></span><span class="speciesArrow">›</span></button>';
   }).join('')||'<div class="watchEmpty">No Critters match these filters.</div>';
   body='<div class="speciesResults">Showing '+filtered.length+' of '+all.length+' Critters</div>'+collectionProgressUI()
@@ -14921,8 +14921,8 @@ function evolutionChainInfo(sp){
  if(!sp)return '';
  const family=Array.isArray(sp.evolutionBranches)?sp:speciesRegistry.get(sp.evolvesFrom);
  if(Array.isArray(family?.evolutionBranches)){
-  const heading='<div class="watchSectionTitle">Evolution family</div><div class="evoLine"><div class="evoStage"><strong>'+escapeHtml(family.name)+'</strong><small>'+escapeHtml(family.types.join(' / '))+' · Base form</small></div>';
-  const rows=family.evolutionBranches.map(rule=>{const next=evolutionTarget(rule);return next?'<div class="evoStage"><strong>'+escapeHtml(next.name)+'</strong><small>'+escapeHtml(next.types.join(' / '))+' · '+escapeHtml(evolutionConditionLabel(rule))+'</small></div>':''}).join('');
+  const heading='<div class="watchSectionTitle">Evolution family</div><div class="evoLine"><div class="evoStage"><strong>'+escapeHtml(family.name)+'</strong>'+critterTypeLabels(family.types)+'<small>Base form</small></div>';
+  const rows=family.evolutionBranches.map(rule=>{const next=evolutionTarget(rule);return next?'<div class="evoStage"><strong>'+escapeHtml(next.name)+'</strong>'+critterTypeLabels(next.types)+'<small>'+escapeHtml(evolutionConditionLabel(rule))+'</small></div>':''}).join('');
   return heading+rows+'</div><div class="watchReadOnly">'+(sp.speciesId===family.speciesId?(family.speciesId==='cr-123-updrift'?'Evolve during daytime or nighttime from Lv 25, or after 15 lifetime faints. Ghost takes precedence.':'Choose one evolution using its matching stone in Party or Bag. Crownmane is a deliberate Party evolution after eight badges at Lv 45.'):'Final form; no further evolution.')+'</div>';
  }
  const seen=new Set(),backward=[];let cursor=sp;
@@ -14940,7 +14940,7 @@ function evolutionChainInfo(sp){
  for(let i=0;i<chain.length;i++){
   const stage=chain[i],rule=i<chain.length-1?chain[i].evolvesTo:null;
   rows.push('<div class="evoStage"><strong>#'+String(critterIndexNumber(stage)).padStart(3,'0')+' '+escapeHtml(stage.name)+'</strong>'
-   +'<small>'+escapeHtml((stage.types||[]).join(' / '))+'</small></div>');
+   +critterTypeLabels(stage.types||[])+'</div>');
   if(rule&&i<chain.length-1)rows.push('<div class="evoArrow">↓ '+escapeHtml(evolutionConditionLabel(rule))+'</div>');
  }
  return '<div class="watchSectionTitle">Evolution family</div><div class="evoLine">'+(rows.join('')||'<div>No evolutions</div>')+'</div>'
