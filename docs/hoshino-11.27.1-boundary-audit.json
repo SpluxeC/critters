@@ -1,0 +1,943 @@
+{
+  "scope": "authored planner static screening, not runtime reachability",
+  "routeCount": 66,
+  "offRoutePotentialLandCells": 15429,
+  "offRoutePotentialWaterCells": 2635,
+  "offRouteLandBiomes": {
+    "beach": 1218,
+    "grass": 4869,
+    "desert": 955,
+    "forest": 5604,
+    "snow": 1067,
+    "rice": 1281,
+    "swamp": 435
+  },
+  "routes": [
+    {
+      "route": "Route 1",
+      "type": "path",
+      "cells": 3,
+      "biomes": {
+        "grass": 3
+      },
+      "restrictions": 0,
+      "openSides": 8,
+      "sideCount": 8,
+      "requirement": "Starter received and rival battle completed"
+    },
+    {
+      "route": "Route 2",
+      "type": "wilderness",
+      "cells": 40,
+      "biomes": {
+        "grass": 40
+      },
+      "restrictions": 0,
+      "openSides": 82,
+      "sideCount": 82,
+      "requirement": ""
+    },
+    {
+      "route": "Route 3",
+      "type": "path",
+      "cells": 40,
+      "biomes": {
+        "grass": 39,
+        "forest": 1
+      },
+      "restrictions": 0,
+      "openSides": 82,
+      "sideCount": 82,
+      "requirement": ""
+    },
+    {
+      "route": "Route 4",
+      "type": "tunnel",
+      "cells": 12,
+      "biomes": {
+        "grass": 12
+      },
+      "restrictions": 0,
+      "openSides": 24,
+      "sideCount": 24,
+      "requirement": "Vegetation cutter learned"
+    },
+    {
+      "route": "Route 5",
+      "type": "wilderness",
+      "cells": 7,
+      "biomes": {
+        "forest": 7
+      },
+      "restrictions": 0,
+      "openSides": 16,
+      "sideCount": 16,
+      "requirement": ""
+    },
+    {
+      "route": "Route 6",
+      "type": "path",
+      "cells": 45,
+      "biomes": {
+        "grass": 34,
+        "forest": 11
+      },
+      "restrictions": 0,
+      "openSides": 92,
+      "sideCount": 92,
+      "requirement": "Badge 1"
+    },
+    {
+      "route": "Route 7",
+      "type": "wilderness",
+      "cells": 41,
+      "biomes": {
+        "forest": 41
+      },
+      "restrictions": 0,
+      "openSides": 76,
+      "sideCount": 82,
+      "requirement": ""
+    },
+    {
+      "route": "Route 8",
+      "type": "water",
+      "cells": 3,
+      "biomes": {
+        "water": 3
+      },
+      "restrictions": 0,
+      "openSides": 4,
+      "sideCount": 8,
+      "requirement": "Water Critter + saddle"
+    },
+    {
+      "route": "Route 9",
+      "type": "wilderness",
+      "cells": 20,
+      "biomes": {
+        "forest": 20
+      },
+      "restrictions": 0,
+      "openSides": 37,
+      "sideCount": 40,
+      "requirement": ""
+    },
+    {
+      "route": "Route 10",
+      "type": "path",
+      "cells": 10,
+      "biomes": {
+        "forest": 10
+      },
+      "restrictions": 0,
+      "openSides": 22,
+      "sideCount": 22,
+      "requirement": ""
+    },
+    {
+      "route": "Route 11",
+      "type": "path",
+      "cells": 14,
+      "biomes": {
+        "forest": 1,
+        "grass": 13
+      },
+      "restrictions": 0,
+      "openSides": 30,
+      "sideCount": 30,
+      "requirement": ""
+    },
+    {
+      "route": "Route 12",
+      "type": "bridge",
+      "cells": 3,
+      "biomes": {
+        "grass": 2,
+        "water": 1
+      },
+      "restrictions": 0,
+      "openSides": 4,
+      "sideCount": 8,
+      "requirement": ""
+    },
+    {
+      "route": "Route 13",
+      "type": "path",
+      "cells": 29,
+      "biomes": {
+        "grass": 21,
+        "forest": 8
+      },
+      "restrictions": 0,
+      "openSides": 60,
+      "sideCount": 60,
+      "requirement": ""
+    },
+    {
+      "route": "Route 14",
+      "type": "bridge",
+      "cells": 3,
+      "biomes": {
+        "grass": 2,
+        "water": 1
+      },
+      "restrictions": 0,
+      "openSides": 4,
+      "sideCount": 8,
+      "requirement": ""
+    },
+    {
+      "route": "Route 15",
+      "type": "path",
+      "cells": 13,
+      "biomes": {
+        "grass": 1,
+        "beach": 12
+      },
+      "restrictions": 0,
+      "openSides": 26,
+      "sideCount": 26,
+      "requirement": ""
+    },
+    {
+      "route": "Route 16",
+      "type": "bridge",
+      "cells": 3,
+      "biomes": {
+        "beach": 2,
+        "water": 1
+      },
+      "restrictions": 0,
+      "openSides": 4,
+      "sideCount": 8,
+      "requirement": ""
+    },
+    {
+      "route": "Route 17",
+      "type": "bridge",
+      "cells": 4,
+      "biomes": {
+        "beach": 3,
+        "water": 1
+      },
+      "restrictions": 0,
+      "openSides": 7,
+      "sideCount": 10,
+      "requirement": ""
+    },
+    {
+      "route": "Route 18",
+      "type": "path",
+      "cells": 19,
+      "biomes": {
+        "beach": 5,
+        "grass": 1,
+        "forest": 13
+      },
+      "restrictions": 0,
+      "openSides": 40,
+      "sideCount": 40,
+      "requirement": ""
+    },
+    {
+      "route": "Route 19",
+      "type": "path",
+      "cells": 19,
+      "biomes": {
+        "grass": 11,
+        "beach": 8
+      },
+      "restrictions": 0,
+      "openSides": 38,
+      "sideCount": 40,
+      "requirement": ""
+    },
+    {
+      "route": "Route 20",
+      "type": "water",
+      "cells": 46,
+      "biomes": {
+        "water": 46
+      },
+      "restrictions": 0,
+      "openSides": 3,
+      "sideCount": 94,
+      "requirement": "Water Critter + saddle"
+    },
+    {
+      "route": "Route 21",
+      "type": "path",
+      "cells": 28,
+      "biomes": {
+        "grass": 28
+      },
+      "restrictions": 0,
+      "openSides": 55,
+      "sideCount": 56,
+      "requirement": ""
+    },
+    {
+      "route": "Route 22",
+      "type": "wilderness",
+      "cells": 28,
+      "biomes": {
+        "grass": 11,
+        "forest": 17
+      },
+      "restrictions": 0,
+      "openSides": 55,
+      "sideCount": 56,
+      "requirement": ""
+    },
+    {
+      "route": "Route 23",
+      "type": "path",
+      "cells": 33,
+      "biomes": {
+        "grass": 15,
+        "swamp": 18
+      },
+      "restrictions": 0,
+      "openSides": 68,
+      "sideCount": 68,
+      "requirement": ""
+    },
+    {
+      "route": "Route 24",
+      "type": "path",
+      "cells": 23,
+      "biomes": {
+        "swamp": 23
+      },
+      "restrictions": 0,
+      "openSides": 46,
+      "sideCount": 46,
+      "requirement": ""
+    },
+    {
+      "route": "Route 25",
+      "type": "wilderness",
+      "cells": 8,
+      "biomes": {
+        "forest": 8
+      },
+      "restrictions": 0,
+      "openSides": 18,
+      "sideCount": 18,
+      "requirement": "Badge 3"
+    },
+    {
+      "route": "Route 26",
+      "type": "path",
+      "cells": 42,
+      "biomes": {
+        "forest": 28,
+        "rock": 14
+      },
+      "restrictions": 0,
+      "openSides": 56,
+      "sideCount": 86,
+      "requirement": ""
+    },
+    {
+      "route": "Route 27",
+      "type": "path",
+      "cells": 22,
+      "biomes": {
+        "rock": 22
+      },
+      "restrictions": 0,
+      "openSides": 0,
+      "sideCount": 44,
+      "requirement": ""
+    },
+    {
+      "route": "Route 28",
+      "type": "path",
+      "cells": 41,
+      "biomes": {
+        "rock": 41
+      },
+      "restrictions": 0,
+      "openSides": 0,
+      "sideCount": 84,
+      "requirement": "Badge 4"
+    },
+    {
+      "route": "Route 29",
+      "type": "path",
+      "cells": 5,
+      "biomes": {
+        "rock": 5
+      },
+      "restrictions": 0,
+      "openSides": 0,
+      "sideCount": 12,
+      "requirement": ""
+    },
+    {
+      "route": "Route 30",
+      "type": "tunnel",
+      "cells": 34,
+      "biomes": {
+        "rock": 34
+      },
+      "restrictions": 0,
+      "openSides": 0,
+      "sideCount": 66,
+      "requirement": ""
+    },
+    {
+      "route": "Route 31",
+      "type": "path",
+      "cells": 5,
+      "biomes": {
+        "rock": 5
+      },
+      "restrictions": 0,
+      "openSides": 0,
+      "sideCount": 12,
+      "requirement": ""
+    },
+    {
+      "route": "Route 32",
+      "type": "tunnel",
+      "cells": 52,
+      "biomes": {
+        "rock": 1,
+        "mountain": 51
+      },
+      "restrictions": 0,
+      "openSides": 0,
+      "sideCount": 106,
+      "requirement": ""
+    },
+    {
+      "route": "Route 33",
+      "type": "path",
+      "cells": 26,
+      "biomes": {
+        "mountain": 26
+      },
+      "restrictions": 0,
+      "openSides": 0,
+      "sideCount": 54,
+      "requirement": ""
+    },
+    {
+      "route": "Route 34",
+      "type": "path",
+      "cells": 32,
+      "biomes": {
+        "mountain": 10,
+        "volcanic": 22
+      },
+      "restrictions": 0,
+      "openSides": 0,
+      "sideCount": 66,
+      "requirement": ""
+    },
+    {
+      "route": "Route 35",
+      "type": "path",
+      "cells": 30,
+      "biomes": {
+        "mountain": 30
+      },
+      "restrictions": 0,
+      "openSides": 0,
+      "sideCount": 62,
+      "requirement": "Badge 5"
+    },
+    {
+      "route": "Route 36",
+      "type": "tunnel",
+      "cells": 48,
+      "biomes": {
+        "mountain": 44,
+        "rock": 4
+      },
+      "restrictions": 0,
+      "openSides": 0,
+      "sideCount": 96,
+      "requirement": ""
+    },
+    {
+      "route": "Route 37",
+      "type": "path",
+      "cells": 43,
+      "biomes": {
+        "rock": 43
+      },
+      "restrictions": 0,
+      "openSides": 0,
+      "sideCount": 88,
+      "requirement": ""
+    },
+    {
+      "route": "Route 38",
+      "type": "water",
+      "cells": 63,
+      "biomes": {
+        "water": 63
+      },
+      "restrictions": 0,
+      "openSides": 5,
+      "sideCount": 126,
+      "requirement": "Water Critter + saddle"
+    },
+    {
+      "route": "Route 39",
+      "type": "path",
+      "cells": 34,
+      "biomes": {
+        "forest": 34
+      },
+      "restrictions": 0,
+      "openSides": 63,
+      "sideCount": 68,
+      "requirement": ""
+    },
+    {
+      "route": "Route 40",
+      "type": "wilderness",
+      "cells": 55,
+      "biomes": {
+        "forest": 50,
+        "grass": 5
+      },
+      "restrictions": 0,
+      "openSides": 111,
+      "sideCount": 112,
+      "requirement": ""
+    },
+    {
+      "route": "Route 41",
+      "type": "tunnel",
+      "cells": 33,
+      "biomes": {
+        "rock": 22,
+        "mountain": 11
+      },
+      "restrictions": 0,
+      "openSides": 2,
+      "sideCount": 68,
+      "requirement": ""
+    },
+    {
+      "route": "Route 42",
+      "type": "wilderness",
+      "cells": 28,
+      "biomes": {
+        "mountain": 15,
+        "snow": 13
+      },
+      "restrictions": 0,
+      "openSides": 26,
+      "sideCount": 58,
+      "requirement": ""
+    },
+    {
+      "route": "Route 43",
+      "type": "path",
+      "cells": 37,
+      "biomes": {
+        "snow": 37
+      },
+      "restrictions": 0,
+      "openSides": 74,
+      "sideCount": 74,
+      "requirement": ""
+    },
+    {
+      "route": "Route 44",
+      "type": "path",
+      "cells": 50,
+      "biomes": {
+        "snow": 50
+      },
+      "restrictions": 0,
+      "openSides": 102,
+      "sideCount": 102,
+      "requirement": ""
+    },
+    {
+      "route": "Route 45",
+      "type": "path",
+      "cells": 65,
+      "biomes": {
+        "snow": 13,
+        "mountain": 6,
+        "rock": 11,
+        "grass": 19,
+        "rice": 16
+      },
+      "restrictions": 0,
+      "openSides": 99,
+      "sideCount": 132,
+      "requirement": "Badge 6"
+    },
+    {
+      "route": "Route 46",
+      "type": "path",
+      "cells": 75,
+      "biomes": {
+        "rice": 47,
+        "grass": 28
+      },
+      "restrictions": 0,
+      "openSides": 150,
+      "sideCount": 152,
+      "requirement": ""
+    },
+    {
+      "route": "Route 47",
+      "type": "water",
+      "cells": 12,
+      "biomes": {
+        "water": 12
+      },
+      "restrictions": 0,
+      "openSides": 3,
+      "sideCount": 26,
+      "requirement": "Badge 6"
+    },
+    {
+      "route": "Route 48",
+      "type": "water",
+      "cells": 21,
+      "biomes": {
+        "water": 21
+      },
+      "restrictions": 0,
+      "openSides": 0,
+      "sideCount": 44,
+      "requirement": "Badge 6"
+    },
+    {
+      "route": "Route 49",
+      "type": "path",
+      "cells": 49,
+      "biomes": {
+        "grass": 25,
+        "rice": 24
+      },
+      "restrictions": 0,
+      "openSides": 98,
+      "sideCount": 100,
+      "requirement": ""
+    },
+    {
+      "route": "Route 50",
+      "type": "path",
+      "cells": 36,
+      "biomes": {
+        "grass": 14,
+        "rice": 22
+      },
+      "restrictions": 0,
+      "openSides": 72,
+      "sideCount": 72,
+      "requirement": ""
+    },
+    {
+      "route": "Route 51",
+      "type": "water",
+      "cells": 57,
+      "biomes": {
+        "water": 57
+      },
+      "restrictions": 0,
+      "openSides": 4,
+      "sideCount": 116,
+      "requirement": "Badge 6"
+    },
+    {
+      "route": "Route 52",
+      "type": "wilderness",
+      "cells": 4,
+      "biomes": {
+        "grass": 4
+      },
+      "restrictions": 0,
+      "openSides": 4,
+      "sideCount": 10,
+      "requirement": ""
+    },
+    {
+      "route": "Route 53",
+      "type": "tunnel",
+      "cells": 8,
+      "biomes": {
+        "grass": 8
+      },
+      "restrictions": 0,
+      "openSides": 18,
+      "sideCount": 18,
+      "requirement": ""
+    },
+    {
+      "route": "Route 54",
+      "type": "wilderness",
+      "cells": 12,
+      "biomes": {
+        "rock": 8,
+        "desert": 4
+      },
+      "restrictions": 0,
+      "openSides": 9,
+      "sideCount": 26,
+      "requirement": "Badge 7"
+    },
+    {
+      "route": "Route 55",
+      "type": "path",
+      "cells": 44,
+      "biomes": {
+        "desert": 44
+      },
+      "restrictions": 0,
+      "openSides": 88,
+      "sideCount": 88,
+      "requirement": ""
+    },
+    {
+      "route": "Ascension Pass",
+      "type": "path",
+      "cells": 64,
+      "biomes": {
+        "desert": 31,
+        "grass": 33
+      },
+      "restrictions": 0,
+      "openSides": 130,
+      "sideCount": 130,
+      "requirement": "Badge 8"
+    },
+    {
+      "route": "Route 57",
+      "type": "wilderness",
+      "cells": 11,
+      "biomes": {
+        "grass": 11
+      },
+      "restrictions": 0,
+      "openSides": 23,
+      "sideCount": 24,
+      "requirement": ""
+    },
+    {
+      "route": "Route 58",
+      "type": "water",
+      "cells": 61,
+      "biomes": {
+        "water": 61
+      },
+      "restrictions": 0,
+      "openSides": 1,
+      "sideCount": 124,
+      "requirement": "Water Critter + saddle"
+    },
+    {
+      "route": "Route 59",
+      "type": "wilderness",
+      "cells": 4,
+      "biomes": {
+        "rock": 4
+      },
+      "restrictions": 0,
+      "openSides": 0,
+      "sideCount": 10,
+      "requirement": ""
+    },
+    {
+      "route": "Route 60",
+      "type": "wilderness",
+      "cells": 56,
+      "biomes": {
+        "grass": 13,
+        "water": 2,
+        "forest": 26,
+        "swamp": 15
+      },
+      "restrictions": 0,
+      "openSides": 107,
+      "sideCount": 114,
+      "requirement": ""
+    },
+    {
+      "route": "Route 61",
+      "type": "path",
+      "cells": 43,
+      "biomes": {
+        "mountain": 43
+      },
+      "restrictions": 0,
+      "openSides": 0,
+      "sideCount": 88,
+      "requirement": ""
+    },
+    {
+      "route": "Route 62",
+      "type": "wilderness",
+      "cells": 14,
+      "biomes": {
+        "desert": 14
+      },
+      "restrictions": 0,
+      "openSides": 28,
+      "sideCount": 30,
+      "requirement": ""
+    },
+    {
+      "route": "Route 63",
+      "type": "water",
+      "cells": 28,
+      "biomes": {
+        "water": 28
+      },
+      "restrictions": 0,
+      "openSides": 3,
+      "sideCount": 58,
+      "requirement": "Water Critter + saddle"
+    },
+    {
+      "route": "Route 64",
+      "type": "wilderness",
+      "cells": 6,
+      "biomes": {
+        "beach": 6
+      },
+      "restrictions": 0,
+      "openSides": 11,
+      "sideCount": 14,
+      "requirement": ""
+    },
+    {
+      "route": "Route 65",
+      "type": "tunnel",
+      "cells": 43,
+      "biomes": {
+        "grass": 43
+      },
+      "restrictions": 0,
+      "openSides": 88,
+      "sideCount": 88,
+      "requirement": "Badge 8"
+    },
+    {
+      "route": "Route 60 channel bridge",
+      "type": "bridge",
+      "cells": 4,
+      "biomes": {
+        "grass": 2,
+        "water": 2
+      },
+      "restrictions": 0,
+      "openSides": 6,
+      "sideCount": 10,
+      "requirement": "Badge 6"
+    }
+  ],
+  "settlements": [
+    {
+      "name": "Village",
+      "w": 46,
+      "h": 34,
+      "edge": 156,
+      "open": 7
+    },
+    {
+      "name": "Town",
+      "w": 58,
+      "h": 42,
+      "edge": 196,
+      "open": 8
+    },
+    {
+      "name": "Mizuhama City",
+      "w": 76,
+      "h": 54,
+      "edge": 256,
+      "open": 6
+    },
+    {
+      "name": "Kagehara Town",
+      "w": 64,
+      "h": 48,
+      "edge": 220,
+      "open": 2
+    },
+    {
+      "name": "Kirisawa Town",
+      "w": 60,
+      "h": 46,
+      "edge": 208,
+      "open": 8
+    },
+    {
+      "name": "Kazehara Village",
+      "w": 62,
+      "h": 46,
+      "edge": 212,
+      "open": 2
+    },
+    {
+      "name": "Reedbank Village",
+      "w": 42,
+      "h": 32,
+      "edge": 144,
+      "open": 8
+    },
+    {
+      "name": "Ishimine City",
+      "w": 72,
+      "h": 52,
+      "edge": 244,
+      "open": 3
+    },
+    {
+      "name": "Yukimine City",
+      "w": 74,
+      "h": 56,
+      "edge": 256,
+      "open": 2
+    },
+    {
+      "name": "Inaho Village",
+      "w": 44,
+      "h": 34,
+      "edge": 152,
+      "open": 2
+    },
+    {
+      "name": "Kawanami Village",
+      "w": 42,
+      "h": 32,
+      "edge": 144,
+      "open": 2
+    },
+    {
+      "name": "Akebana City",
+      "w": 70,
+      "h": 52,
+      "edge": 240,
+      "open": 2
+    },
+    {
+      "name": "Takamine City",
+      "w": 78,
+      "h": 54,
+      "edge": 260,
+      "open": 2
+    },
+    {
+      "name": "Aonagi Town",
+      "w": 56,
+      "h": 42,
+      "edge": 192,
+      "open": 2
+    }
+  ]
+}
