@@ -7957,10 +7957,10 @@
     },
     {
       "speciesId": "cr-093-prismew",
-      "name": "Prismew",
+      "name": "Pebblin",
       "types": [
-        "Psychic",
-        "Ice"
+        "Ground",
+        "Psychic"
       ],
       "role": "balanced",
       "baseStats": {
@@ -7990,12 +7990,20 @@
           "moveId": "mind-tap"
         },
         {
+          "level": 1,
+          "moveId": "dust-kick"
+        },
+        {
           "level": 8,
           "moveId": "thought-needle"
         },
         {
           "level": 12,
           "moveId": "frost-nip"
+        },
+        {
+          "level": 12,
+          "moveId": "burrow-jab"
         },
         {
           "level": 13,
@@ -8006,12 +8014,20 @@
           "moveId": "snowmelt-ray"
         },
         {
+          "level": 20,
+          "moveId": "clay-shot"
+        },
+        {
           "level": 27,
           "moveId": "permafrost-skin"
         },
         {
           "level": 28,
           "moveId": "astral-line"
+        },
+        {
+          "level": 30,
+          "moveId": "dust-cloud"
         },
         {
           "level": 36,
@@ -8022,48 +8038,50 @@
           "moveId": "glacier-lance"
         },
         {
+          "level": 42,
+          "moveId": "silt-wave"
+        },
+        {
           "level": 45,
           "moveId": "infinite-focus"
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/approved-dec9/pebblin-front.png",
+        "rearSpritePath": "assets/critters/approved-dec9/pebblin-back.png"
       },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
-      "evolvesTo": {
-        "speciesId": "cr-094-lucibun",
-        "minLevel": 23
-      },
+      "notes": "Kyle-approved original creature art and name, December 8–9, 2026. Stable draft slot Prismew retained; prior learned moves and base stats preserved. Evolution levels provisional except Kyle-confirmed choices; pre-existing night condition retained.",
       "legacySpeciesId": "cr-171-prismew",
       "genderRatio": {
         "malePercent": 50
-      }
+      },
+      "legacyDisplayName": "Prismew",
+      "evolvesTo": {
+        "speciesId": "cr-169-mesmeric",
+        "minLevel": 18
+      },
+      "hoshinoHabitats": [
+        "Route 7 — wild habitat"
+      ]
     },
     {
       "speciesId": "cr-094-lucibun",
-      "name": "Lucibun",
+      "name": "Pangoracle",
       "types": [
-        "Psychic",
-        "Normal"
+        "Ground",
+        "Psychic"
       ],
       "role": "attacker",
       "baseStats": {
-        "hp": 83,
-        "attack": 95,
-        "defense": 63,
-        "specialAttack": 70,
-        "specialDefense": 73,
+        "hp": 84,
+        "attack": 96,
+        "defense": 64,
+        "specialAttack": 76,
+        "specialDefense": 74,
         "speed": 76
       },
       "habitats": [
-        {
-          "areaId": "cave",
-          "areaName": "Mountain Cave",
-          "minLevel": 23,
-          "maxLevel": 25,
-          "rarity": "uncommon"
-        },
         {
           "areaId": "ancientRoute",
           "areaName": "Route 11 · Ancient Trail",
@@ -8086,6 +8104,10 @@
           "moveId": "quickstep"
         },
         {
+          "level": 1,
+          "moveId": "dust-kick"
+        },
+        {
           "level": 4,
           "moveId": "quick-nudge"
         },
@@ -8098,12 +8120,20 @@
           "moveId": "neuron-prism"
         },
         {
+          "level": 12,
+          "moveId": "burrow-jab"
+        },
+        {
           "level": 13,
           "moveId": "calm-posture"
         },
         {
           "level": 13,
           "moveId": "confound"
+        },
+        {
+          "level": 20,
+          "moveId": "clay-shot"
         },
         {
           "level": 27,
@@ -8114,8 +8144,16 @@
           "moveId": "mindscythe"
         },
         {
+          "level": 30,
+          "moveId": "dust-cloud"
+        },
+        {
           "level": 36,
           "moveId": "clairvoyant-beat"
+        },
+        {
+          "level": 42,
+          "moveId": "silt-wave"
         },
         {
           "level": 45,
@@ -8127,15 +8165,17 @@
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/approved-dec9/pangoracle-front.png",
+        "rearSpritePath": "assets/critters/approved-dec9/pangoracle-back.png"
       },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves. v36: Normal typing and matching moves (editable).",
-      "evolvesFrom": "cr-093-prismew",
+      "notes": "Kyle-approved original creature art and name, December 8–9, 2026. Stable draft slot Lucibun retained; prior learned moves and base stats minimally adjusted for approved evolution-stage budgets. Evolution levels provisional except Kyle-confirmed choices; pre-existing night condition retained.",
       "legacySpeciesId": "cr-172-lucibun",
       "genderRatio": {
         "malePercent": 50
-      }
+      },
+      "legacyDisplayName": "Lucibun",
+      "evolvesFrom": "cr-169-mesmeric"
     },
     {
       "speciesId": "cr-095-leaflume",
@@ -9813,15 +9853,16 @@
     },
     {
       "speciesId": "cr-112-chargill",
-      "name": "Chargill",
+      "name": "Pestrel",
       "types": [
-        "Electric"
+        "Venom",
+        "Fighting"
       ],
       "role": "balanced",
       "baseStats": {
         "hp": 60,
         "attack": 46,
-        "defense": 52,
+        "defense": 54,
         "specialAttack": 72,
         "specialDefense": 53,
         "speed": 65
@@ -9830,7 +9871,7 @@
         {
           "areaId": "route3",
           "areaName": "Route 3 — Mountain Foothills",
-          "minLevel": 10,
+          "minLevel": 16,
           "maxLevel": 17,
           "rarity": "common"
         }
@@ -9845,8 +9886,20 @@
           "moveId": "spark-nudge"
         },
         {
+          "level": 1,
+          "moveId": "mire-spray"
+        },
+        {
+          "level": 1,
+          "moveId": "training-jab"
+        },
+        {
           "level": 8,
           "moveId": "circuit-flicker"
+        },
+        {
+          "level": 8,
+          "moveId": "toxin-pin"
         },
         {
           "level": 13,
@@ -9857,12 +9910,32 @@
           "moveId": "static-blur"
         },
         {
+          "level": 13,
+          "moveId": "battle-breath"
+        },
+        {
+          "level": 20,
+          "moveId": "fang-drip"
+        },
+        {
+          "level": 20,
+          "moveId": "breaker-kick"
+        },
+        {
           "level": 22,
           "moveId": "ion-rush"
         },
         {
           "level": 27,
           "moveId": "plasma-needle"
+        },
+        {
+          "level": 30,
+          "moveId": "corrode-claw"
+        },
+        {
+          "level": 30,
+          "moveId": "spiral-elbow"
         },
         {
           "level": 36,
@@ -9873,18 +9946,33 @@
           "moveId": "skywire-flash"
         },
         {
+          "level": 42,
+          "moveId": "viper-rend"
+        },
+        {
+          "level": 42,
+          "moveId": "comet-uppercut"
+        },
+        {
           "level": 45,
           "moveId": "tempest-conduit"
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/approved-dec9/pestrel-front.png",
+        "rearSpritePath": "assets/critters/approved-dec9/pestrel-back.png"
       },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
+      "notes": "Kyle-approved original creature art and name, December 8–9, 2026. Stable draft slot Chargill retained; prior learned moves and base stats minimally adjusted for approved evolution-stage budgets. Evolution levels provisional except Kyle-confirmed choices; pre-existing night condition retained.",
       "legacySpeciesId": "cr-081-chargill",
       "genderRatio": {
         "malePercent": 50
+      },
+      "legacyDisplayName": "Chargill",
+      "evolvesFrom": "cr-202-vialisk",
+      "evolvesTo": {
+        "speciesId": "cr-203-noxmink",
+        "minLevel": 30
       }
     },
     {
@@ -10825,10 +10913,10 @@
     },
     {
       "speciesId": "cr-121-chillume",
-      "name": "Chillume",
+      "name": "Snowsnip",
       "types": [
         "Ice",
-        "Grass"
+        "Steel"
       ],
       "role": "balanced",
       "baseStats": {
@@ -10844,21 +10932,7 @@
           "areaId": "route3",
           "areaName": "Route 3 — Mountain Foothills",
           "minLevel": 10,
-          "maxLevel": 17,
-          "rarity": "common"
-        },
-        {
-          "areaId": "marshRoute",
-          "areaName": "Route 6 · Wetlands",
-          "minLevel": 20,
-          "maxLevel": 27,
-          "rarity": "common"
-        },
-        {
-          "areaId": "snowRoute",
-          "areaName": "Route 10 · Snowfields",
-          "minLevel": 36,
-          "maxLevel": 43,
+          "maxLevel": 15,
           "rarity": "common"
         }
       ],
@@ -10872,8 +10946,16 @@
           "moveId": "frost-nip"
         },
         {
+          "level": 1,
+          "moveId": "tin-tap"
+        },
+        {
           "level": 8,
           "moveId": "snowmelt-ray"
+        },
+        {
+          "level": 8,
+          "moveId": "rivet-jab"
         },
         {
           "level": 12,
@@ -10888,12 +10970,20 @@
           "moveId": "pollen-stitch"
         },
         {
+          "level": 20,
+          "moveId": "metal-clang"
+        },
+        {
           "level": 27,
           "moveId": "frond-screen"
         },
         {
           "level": 30,
           "moveId": "icicle-rend"
+        },
+        {
+          "level": 30,
+          "moveId": "alloy-rush"
         },
         {
           "level": 36,
@@ -10904,52 +10994,54 @@
           "moveId": "canopy-ray"
         },
         {
+          "level": 42,
+          "moveId": "steel-hammer"
+        },
+        {
           "level": 45,
           "moveId": "polar-crown"
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/approved-dec9/snowsnip-front.png",
+        "rearSpritePath": "assets/critters/approved-dec9/snowsnip-back.png"
       },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
-      "evolvesTo": {
-        "speciesId": "cr-122-crystip",
-        "minLevel": 23
-      },
+      "notes": "Kyle-approved original creature art and name, December 8–9, 2026. Stable draft slot Chillume retained; prior learned moves and base stats preserved. Evolution levels provisional except Kyle-confirmed choices; pre-existing night condition retained.",
       "legacySpeciesId": "cr-091-chillume",
       "genderRatio": {
         "malePercent": 50
-      }
+      },
+      "legacyDisplayName": "Chillume",
+      "evolvesTo": {
+        "speciesId": "cr-190-hailhorn",
+        "minLevel": 16
+      },
+      "hoshinoHabitats": [
+        "Route 4 cave habitat"
+      ]
     },
     {
       "speciesId": "cr-122-crystip",
-      "name": "Crystip",
+      "name": "Glacrust",
       "types": [
         "Ice",
         "Steel"
       ],
       "role": "attacker",
       "baseStats": {
-        "hp": 86,
-        "attack": 109,
-        "defense": 64,
-        "specialAttack": 52,
-        "specialDefense": 67,
-        "speed": 69
+        "hp": 89,
+        "attack": 112,
+        "defense": 71,
+        "specialAttack": 55,
+        "specialDefense": 72,
+        "speed": 71
       },
       "habitats": [
         {
-          "areaId": "forest",
-          "areaName": "Hidden Forest",
-          "minLevel": 23,
-          "maxLevel": 25,
-          "rarity": "uncommon"
-        },
-        {
           "areaId": "canyonRoute",
           "areaName": "Route 7 · Canyon Pass",
-          "minLevel": 25,
+          "minLevel": 30,
           "maxLevel": 31,
           "rarity": "uncommon"
         },
@@ -11034,15 +11126,17 @@
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/approved-dec9/glacrust-front.png",
+        "rearSpritePath": "assets/critters/approved-dec9/glacrust-back.png"
       },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves. v36: Steel typing and matching moves (editable).",
-      "evolvesFrom": "cr-121-chillume",
+      "notes": "Kyle-approved original creature art and name, December 8–9, 2026. Stable draft slot Crystip retained; prior learned moves and base stats minimally adjusted for approved evolution-stage budgets. Evolution levels provisional except Kyle-confirmed choices; pre-existing night condition retained.",
       "legacySpeciesId": "cr-092-crystip",
       "genderRatio": {
         "malePercent": 50
-      }
+      },
+      "legacyDisplayName": "Crystip",
+      "evolvesFrom": "cr-190-hailhorn"
     },
     {
       "speciesId": "cr-123-updrift",
@@ -11123,10 +11217,11 @@
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/approved-dec9/pipruff-front.png",
+        "rearSpritePath": "assets/critters/approved-dec9/pipruff-back.png"
       },
-      "notes": "Provisional name and unillustrated base; adult branches visually approved by Kyle. Base art still awaiting approval.",
+      "notes": "Kyle-approved original creature art and name, December 8–9, 2026. Stable draft slot Updrift retained; prior learned moves and base stats preserved. Original day/night/faint branches preserved unchanged.",
       "legacySpeciesId": "cr-105-updrift",
       "genderRatio": {
         "malePercent": 50
@@ -11635,10 +11730,10 @@
     },
     {
       "speciesId": "cr-128-wispkin",
-      "name": "Wispkin",
+      "name": "Stitchip",
       "types": [
         "Ghost",
-        "Psychic"
+        "Fighting"
       ],
       "role": "support",
       "baseStats": {
@@ -11654,7 +11749,7 @@
           "areaId": "route3",
           "areaName": "Route 3 — Mountain Foothills",
           "minLevel": 10,
-          "maxLevel": 17,
+          "maxLevel": 11,
           "rarity": "common"
         }
       ],
@@ -11668,12 +11763,24 @@
           "moveId": "specter-tap"
         },
         {
+          "level": 1,
+          "moveId": "training-jab"
+        },
+        {
           "level": 12,
           "moveId": "mind-tap"
         },
         {
           "level": 13,
           "moveId": "fading-curtain"
+        },
+        {
+          "level": 13,
+          "moveId": "battle-breath"
+        },
+        {
+          "level": 20,
+          "moveId": "breaker-kick"
         },
         {
           "level": 27,
@@ -11692,8 +11799,16 @@
           "moveId": "mindscythe"
         },
         {
+          "level": 30,
+          "moveId": "spiral-elbow"
+        },
+        {
           "level": 36,
           "moveId": "graveglass-ward"
+        },
+        {
+          "level": 42,
+          "moveId": "comet-uppercut"
         },
         {
           "level": 45,
@@ -11705,22 +11820,27 @@
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/approved-dec9/stitchip-front.png",
+        "rearSpritePath": "assets/critters/approved-dec9/stitchip-back.png"
       },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
+      "notes": "Kyle-approved original creature art and name, December 8–9, 2026. Stable draft slot Wispkin retained; prior learned moves and base stats preserved. Evolution levels provisional except Kyle-confirmed choices; pre-existing night condition retained.",
+      "legacySpeciesId": "cr-134-wispkin",
+      "genderRatio": {
+        "malePercent": 50
+      },
+      "legacyDisplayName": "Wispkin",
       "evolvesTo": {
         "speciesId": "cr-129-phantip",
         "minLevel": 12
       },
-      "legacySpeciesId": "cr-134-wispkin",
-      "genderRatio": {
-        "malePercent": 50
-      }
+      "hoshinoHabitats": [
+        "Hidden Forest"
+      ]
     },
     {
       "speciesId": "cr-129-phantip",
-      "name": "Phantip",
+      "name": "Scarrow",
       "types": [
         "Ghost",
         "Fighting"
@@ -11740,13 +11860,6 @@
           "areaName": "Mountain Cave",
           "minLevel": 15,
           "maxLevel": 24,
-          "rarity": "uncommon"
-        },
-        {
-          "areaId": "ancientRoute",
-          "areaName": "Route 11 · Ancient Trail",
-          "minLevel": 41,
-          "maxLevel": 47,
           "rarity": "uncommon"
         }
       ],
@@ -11801,10 +11914,16 @@
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/approved-dec9/scarrow-front.png",
+        "rearSpritePath": "assets/critters/approved-dec9/scarrow-back.png"
       },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
+      "notes": "Kyle-approved original creature art and name, December 8–9, 2026. Stable draft slot Phantip retained; prior learned moves and base stats preserved. Evolution levels provisional except Kyle-confirmed choices; pre-existing night condition retained.",
+      "legacySpeciesId": "cr-135-phantip",
+      "genderRatio": {
+        "malePercent": 50
+      },
+      "legacyDisplayName": "Phantip",
       "evolvesFrom": "cr-128-wispkin",
       "evolvesTo": {
         "speciesId": "cr-130-hauntlet",
@@ -11812,17 +11931,14 @@
         "condition": {
           "kind": "night"
         }
-      },
-      "legacySpeciesId": "cr-135-phantip",
-      "genderRatio": {
-        "malePercent": 50
       }
     },
     {
       "speciesId": "cr-130-hauntlet",
-      "name": "Hauntlet",
+      "name": "Wickerath",
       "types": [
-        "Ghost"
+        "Ghost",
+        "Fighting"
       ],
       "role": "balanced",
       "baseStats": {
@@ -11867,6 +11983,10 @@
           "moveId": "brace-up"
         },
         {
+          "level": 1,
+          "moveId": "training-jab"
+        },
+        {
           "level": 8,
           "moveId": "wisp-murmur"
         },
@@ -11879,12 +11999,24 @@
           "moveId": "haunt-mark"
         },
         {
+          "level": 13,
+          "moveId": "battle-breath"
+        },
+        {
+          "level": 20,
+          "moveId": "breaker-kick"
+        },
+        {
           "level": 22,
           "moveId": "veil-ripper"
         },
         {
           "level": 27,
           "moveId": "moonlit-echo"
+        },
+        {
+          "level": 30,
+          "moveId": "spiral-elbow"
         },
         {
           "level": 31,
@@ -11895,25 +12027,32 @@
           "moveId": "afterimage-waltz"
         },
         {
+          "level": 42,
+          "moveId": "comet-uppercut"
+        },
+        {
           "level": 45,
           "moveId": "grim-reprise"
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/approved-dec9/wickerath-front.png",
+        "rearSpritePath": "assets/critters/approved-dec9/wickerath-back.png"
       },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
-      "evolvesFrom": "cr-129-phantip",
+      "notes": "Kyle-approved original creature art and name, December 8–9, 2026. Stable draft slot Hauntlet retained; prior learned moves and base stats preserved. Evolution levels provisional except Kyle-confirmed choices; pre-existing night condition retained.",
       "legacySpeciesId": "cr-136-hauntlet",
       "genderRatio": {
         "malePercent": 50
-      }
+      },
+      "legacyDisplayName": "Hauntlet",
+      "evolvesFrom": "cr-129-phantip"
     },
     {
       "speciesId": "cr-131-booquill",
-      "name": "Booquill",
+      "name": "Moolet",
       "types": [
+        "Water",
         "Ghost"
       ],
       "role": "attacker",
@@ -11930,14 +12069,7 @@
           "areaId": "route3",
           "areaName": "Route 3 — Mountain Foothills",
           "minLevel": 10,
-          "maxLevel": 17,
-          "rarity": "common"
-        },
-        {
-          "areaId": "ancientRoute",
-          "areaName": "Route 11 · Ancient Trail",
-          "minLevel": 40,
-          "maxLevel": 47,
+          "maxLevel": 15,
           "rarity": "common"
         }
       ],
@@ -11949,6 +12081,14 @@
         {
           "level": 1,
           "moveId": "specter-tap"
+        },
+        {
+          "level": 1,
+          "moveId": "ripple-jab"
+        },
+        {
+          "level": 8,
+          "moveId": "brook-dart"
         },
         {
           "level": 9,
@@ -11963,6 +12103,10 @@
           "moveId": "haunted-ground"
         },
         {
+          "level": 20,
+          "moveId": "current-lash"
+        },
+        {
           "level": 28,
           "moveId": "moonlit-echo"
         },
@@ -11975,8 +12119,16 @@
           "moveId": "hollow-star"
         },
         {
+          "level": 30,
+          "moveId": "undertow-grip"
+        },
+        {
           "level": 36,
           "moveId": "spirit-focus"
+        },
+        {
+          "level": 42,
+          "moveId": "breaker-fang"
         },
         {
           "level": 45,
@@ -11984,24 +12136,30 @@
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/approved-dec9/moolet-front.png",
+        "rearSpritePath": "assets/critters/approved-dec9/moolet-back.png"
       },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
-      "evolvesTo": {
-        "speciesId": "cr-132-echomoth",
-        "minLevel": 18,
-        "stone": "Ghost Stone"
-      },
+      "notes": "Kyle-approved original creature art and name, December 8–9, 2026. Stable draft slot Booquill retained; prior learned moves and base stats preserved. Evolution levels provisional except Kyle-confirmed choices; pre-existing night condition retained. Existing Ghost Stone evolution at level 18 preserved for save compatibility.",
       "legacySpeciesId": "cr-137-booquill",
       "genderRatio": {
         "malePercent": 50
-      }
+      },
+      "legacyDisplayName": "Booquill",
+      "evolvesTo": {
+        "speciesId": "cr-163-thundrill",
+        "minLevel": 18,
+        "stone": "Ghost Stone"
+      },
+      "hoshinoHabitats": [
+        "Route 8 — water habitat"
+      ]
     },
     {
       "speciesId": "cr-132-echomoth",
-      "name": "Echomoth",
+      "name": "Revenaut",
       "types": [
+        "Water",
         "Ghost"
       ],
       "role": "defender",
@@ -12011,17 +12169,9 @@
         "defense": 92,
         "specialAttack": 70,
         "specialDefense": 93,
-        "speed": 50
+        "speed": 60
       },
-      "habitats": [
-        {
-          "areaId": "cave",
-          "areaName": "Mountain Cave",
-          "minLevel": 18,
-          "maxLevel": 24,
-          "rarity": "uncommon"
-        }
-      ],
+      "habitats": [],
       "levelUp": [
         {
           "level": 1,
@@ -12034,6 +12184,14 @@
         {
           "level": 1,
           "moveId": "opening-flick"
+        },
+        {
+          "level": 1,
+          "moveId": "ripple-jab"
+        },
+        {
+          "level": 8,
+          "moveId": "brook-dart"
         },
         {
           "level": 9,
@@ -12056,12 +12214,20 @@
           "moveId": "haunt-mark"
         },
         {
+          "level": 20,
+          "moveId": "current-lash"
+        },
+        {
           "level": 22,
           "moveId": "veil-ripper"
         },
         {
           "level": 22,
           "moveId": "moonlit-echo"
+        },
+        {
+          "level": 30,
+          "moveId": "undertow-grip"
         },
         {
           "level": 36,
@@ -12076,20 +12242,26 @@
           "moveId": "grim-reprise"
         },
         {
+          "level": 42,
+          "moveId": "breaker-fang"
+        },
+        {
           "level": 44,
           "moveId": "beyondlight"
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/approved-dec9/revenaut-front.png",
+        "rearSpritePath": "assets/critters/approved-dec9/revenaut-back.png"
       },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
-      "evolvesFrom": "cr-131-booquill",
+      "notes": "Kyle-approved original creature art and name, December 8–9, 2026. Stable draft slot Echomoth retained; prior learned moves and base stats minimally adjusted for approved evolution-stage budgets. Evolution levels provisional except Kyle-confirmed choices; pre-existing night condition retained.",
       "legacySpeciesId": "cr-138-echomoth",
       "genderRatio": {
         "malePercent": 50
-      }
+      },
+      "legacyDisplayName": "Echomoth",
+      "evolvesFrom": "cr-163-thundrill"
     },
     {
       "speciesId": "cr-133-fogwisp",
@@ -12176,10 +12348,10 @@
     },
     {
       "speciesId": "cr-134-lanternik",
-      "name": "Lanternik",
+      "name": "Hallowhusk",
       "types": [
         "Ghost",
-        "Shadow"
+        "Steel"
       ],
       "role": "defender",
       "baseStats": {
@@ -12216,12 +12388,24 @@
           "moveId": "specter-tap"
         },
         {
+          "level": 1,
+          "moveId": "tin-tap"
+        },
+        {
+          "level": 8,
+          "moveId": "rivet-jab"
+        },
+        {
           "level": 12,
           "moveId": "shade-scratch"
         },
         {
           "level": 13,
           "moveId": "haunted-ground"
+        },
+        {
+          "level": 20,
+          "moveId": "metal-clang"
         },
         {
           "level": 22,
@@ -12240,6 +12424,10 @@
           "moveId": "cloakstep"
         },
         {
+          "level": 30,
+          "moveId": "alloy-rush"
+        },
+        {
           "level": 36,
           "moveId": "spirit-focus"
         },
@@ -12248,19 +12436,28 @@
           "moveId": "void-lantern"
         },
         {
+          "level": 42,
+          "moveId": "steel-hammer"
+        },
+        {
           "level": 45,
           "moveId": "beyondlight"
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/approved-dec9/hallowhusk-front.png",
+        "rearSpritePath": "assets/critters/approved-dec9/hallowhusk-back.png"
       },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
+      "notes": "Kyle-approved original creature art and name, December 8–9, 2026. Stable draft slot Lanternik retained; prior learned moves and base stats preserved.",
       "legacySpeciesId": "cr-143-lanternik",
       "genderRatio": {
         "malePercent": 50
-      }
+      },
+      "legacyDisplayName": "Lanternik",
+      "hoshinoHabitats": [
+        "Route 55 — memorial outskirts"
+      ]
     },
     {
       "speciesId": "cr-135-shroudbun",
@@ -15097,17 +15294,17 @@
     },
     {
       "speciesId": "cr-163-thundrill",
-      "name": "Thundrill",
+      "name": "Mournatee",
       "types": [
-        "Electric",
-        "Water"
+        "Water",
+        "Ghost"
       ],
       "role": "balanced",
       "baseStats": {
         "hp": 64,
         "attack": 57,
         "defense": 47,
-        "specialAttack": 61,
+        "specialAttack": 70,
         "specialDefense": 59,
         "speed": 60
       },
@@ -15115,14 +15312,14 @@
         {
           "areaId": "garden",
           "areaName": "Garden Town Outskirts",
-          "minLevel": 12,
+          "minLevel": 18,
           "maxLevel": 19,
           "rarity": "common"
         },
         {
           "areaId": "coastRoute",
           "areaName": "Route 5 · Coastal Trail",
-          "minLevel": 17,
+          "minLevel": 18,
           "maxLevel": 23,
           "rarity": "common"
         },
@@ -15144,6 +15341,10 @@
           "moveId": "spark-nudge"
         },
         {
+          "level": 1,
+          "moveId": "specter-tap"
+        },
+        {
           "level": 8,
           "moveId": "circuit-flicker"
         },
@@ -15154,6 +15355,14 @@
         {
           "level": 13,
           "moveId": "grounding-field"
+        },
+        {
+          "level": 13,
+          "moveId": "haunt-mark"
+        },
+        {
+          "level": 20,
+          "moveId": "phantom-clasp"
         },
         {
           "level": 27,
@@ -15168,8 +15377,16 @@
           "moveId": "breaker-fang"
         },
         {
+          "level": 30,
+          "moveId": "veil-ripper"
+        },
+        {
           "level": 36,
           "moveId": "surge-cycle"
+        },
+        {
+          "level": 42,
+          "moveId": "soulhook"
         },
         {
           "level": 45,
@@ -15181,13 +15398,20 @@
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/approved-dec9/mournatee-front.png",
+        "rearSpritePath": "assets/critters/approved-dec9/mournatee-back.png"
       },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
+      "notes": "Kyle-approved original creature art and name, December 8–9, 2026. Stable draft slot Thundrill retained; prior learned moves and base stats minimally adjusted for approved evolution-stage budgets. Evolution levels provisional except Kyle-confirmed choices; pre-existing night condition retained.",
       "legacySpeciesId": "cr-076-thundrill",
       "genderRatio": {
         "malePercent": 50
+      },
+      "legacyDisplayName": "Thundrill",
+      "evolvesFrom": "cr-131-booquill",
+      "evolvesTo": {
+        "speciesId": "cr-132-echomoth",
+        "minLevel": 30
       }
     },
     {
@@ -15785,8 +16009,9 @@
     },
     {
       "speciesId": "cr-169-mesmeric",
-      "name": "Mesmeric",
+      "name": "Scalmind",
       "types": [
+        "Ground",
         "Psychic"
       ],
       "role": "balanced",
@@ -15802,15 +16027,8 @@
         {
           "areaId": "garden",
           "areaName": "Garden Town Outskirts",
-          "minLevel": 12,
+          "minLevel": 18,
           "maxLevel": 19,
-          "rarity": "common"
-        },
-        {
-          "areaId": "ancientRoute",
-          "areaName": "Route 11 · Ancient Trail",
-          "minLevel": 40,
-          "maxLevel": 47,
           "rarity": "common"
         }
       ],
@@ -15824,12 +16042,24 @@
           "moveId": "mind-tap"
         },
         {
+          "level": 1,
+          "moveId": "dust-kick"
+        },
+        {
           "level": 8,
           "moveId": "thought-needle"
         },
         {
+          "level": 12,
+          "moveId": "burrow-jab"
+        },
+        {
           "level": 13,
           "moveId": "calm-center"
+        },
+        {
+          "level": 20,
+          "moveId": "clay-shot"
         },
         {
           "level": 22,
@@ -15848,6 +16078,10 @@
           "moveId": "astral-line"
         },
         {
+          "level": 30,
+          "moveId": "dust-cloud"
+        },
+        {
           "level": 36,
           "moveId": "confound"
         },
@@ -15856,18 +16090,29 @@
           "moveId": "starlit-idea"
         },
         {
+          "level": 42,
+          "moveId": "silt-wave"
+        },
+        {
           "level": 45,
           "moveId": "infinite-focus"
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/approved-dec9/scalmind-front.png",
+        "rearSpritePath": "assets/critters/approved-dec9/scalmind-back.png"
       },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
+      "notes": "Kyle-approved original creature art and name, December 8–9, 2026. Stable draft slot Mesmeric retained; prior learned moves and base stats preserved. Evolution levels provisional except Kyle-confirmed choices; pre-existing night condition retained.",
       "legacySpeciesId": "cr-181-mesmeric",
       "genderRatio": {
         "malePercent": 50
+      },
+      "legacyDisplayName": "Mesmeric",
+      "evolvesFrom": "cr-093-prismew",
+      "evolvesTo": {
+        "speciesId": "cr-094-lucibun",
+        "minLevel": 32
       }
     },
     {
@@ -18078,7 +18323,7 @@
     },
     {
       "speciesId": "cr-190-hailhorn",
-      "name": "Hailhorn",
+      "name": "Crystclaw",
       "types": [
         "Ice",
         "Steel"
@@ -18088,15 +18333,15 @@
         "hp": 82,
         "attack": 52,
         "defense": 68,
-        "specialAttack": 41,
+        "specialAttack": 52,
         "specialDefense": 69,
-        "speed": 35
+        "speed": 41
       },
       "habitats": [
         {
           "areaId": "cave",
           "areaName": "Mountain Cave",
-          "minLevel": 15,
+          "minLevel": 16,
           "maxLevel": 24,
           "rarity": "common"
         },
@@ -18104,14 +18349,7 @@
           "areaId": "canyonRoute",
           "areaName": "Route 7 · Canyon Pass",
           "minLevel": 24,
-          "maxLevel": 31,
-          "rarity": "common"
-        },
-        {
-          "areaId": "snowRoute",
-          "areaName": "Route 10 · Snowfields",
-          "minLevel": 36,
-          "maxLevel": 43,
+          "maxLevel": 29,
           "rarity": "common"
         }
       ],
@@ -18162,13 +18400,20 @@
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/approved-dec9/crystclaw-front.png",
+        "rearSpritePath": "assets/critters/approved-dec9/crystclaw-back.png"
       },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves. v36: Steel typing and matching moves (editable).",
+      "notes": "Kyle-approved original creature art and name, December 8–9, 2026. Stable draft slot Hailhorn retained; prior learned moves and base stats minimally adjusted for approved evolution-stage budgets. Evolution levels provisional except Kyle-confirmed choices; pre-existing night condition retained.",
       "legacySpeciesId": "cr-098-hailhorn",
       "genderRatio": {
         "malePercent": 50
+      },
+      "legacyDisplayName": "Hailhorn",
+      "evolvesFrom": "cr-121-chillume",
+      "evolvesTo": {
+        "speciesId": "cr-122-crystip",
+        "minLevel": 30
       }
     },
     {
@@ -19418,9 +19663,10 @@
     },
     {
       "speciesId": "cr-202-vialisk",
-      "name": "Vialisk",
+      "name": "Poyzi",
       "types": [
-        "Venom"
+        "Venom",
+        "Fighting"
       ],
       "role": "defender",
       "baseStats": {
@@ -19436,7 +19682,7 @@
           "areaId": "cave",
           "areaName": "Mountain Cave",
           "minLevel": 15,
-          "maxLevel": 24,
+          "maxLevel": 15,
           "rarity": "common"
         }
       ],
@@ -19450,6 +19696,10 @@
           "moveId": "toxin-pin"
         },
         {
+          "level": 1,
+          "moveId": "training-jab"
+        },
+        {
           "level": 13,
           "moveId": "septic-sting"
         },
@@ -19458,12 +19708,24 @@
           "moveId": "noxious-screen"
         },
         {
+          "level": 13,
+          "moveId": "battle-breath"
+        },
+        {
+          "level": 20,
+          "moveId": "breaker-kick"
+        },
+        {
           "level": 22,
           "moveId": "corrode-claw"
         },
         {
           "level": 22,
           "moveId": "sporegas"
+        },
+        {
+          "level": 30,
+          "moveId": "spiral-elbow"
         },
         {
           "level": 34,
@@ -19478,48 +19740,50 @@
           "moveId": "acidfall"
         },
         {
+          "level": 42,
+          "moveId": "comet-uppercut"
+        },
+        {
           "level": 44,
           "moveId": "plague-bloom"
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/approved-dec9/poyzi-front.png",
+        "rearSpritePath": "assets/critters/approved-dec9/poyzi-back.png"
       },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
-      "evolvesTo": {
-        "speciesId": "cr-203-noxmink",
-        "minLevel": 18
-      },
+      "notes": "Kyle-approved original creature art and name, December 8–9, 2026. Stable draft slot Vialisk retained; prior learned moves and base stats preserved. Evolution levels provisional except Kyle-confirmed choices; pre-existing night condition retained.",
       "legacySpeciesId": "cr-153-vialisk",
       "genderRatio": {
         "malePercent": 50
-      }
+      },
+      "legacyDisplayName": "Vialisk",
+      "evolvesTo": {
+        "speciesId": "cr-112-chargill",
+        "minLevel": 16
+      },
+      "hoshinoHabitats": [
+        "Route 4 cave habitat"
+      ]
     },
     {
       "speciesId": "cr-203-noxmink",
-      "name": "Noxmink",
+      "name": "Miastrut",
       "types": [
-        "Venom"
+        "Venom",
+        "Fighting"
       ],
       "role": "support",
       "baseStats": {
         "hp": 91,
-        "attack": 65,
+        "attack": 66,
         "defense": 80,
-        "specialAttack": 65,
+        "specialAttack": 72,
         "specialDefense": 96,
-        "speed": 64
+        "speed": 65
       },
-      "habitats": [
-        {
-          "areaId": "garden",
-          "areaName": "Garden Town Outskirts",
-          "minLevel": 18,
-          "maxLevel": 20,
-          "rarity": "uncommon"
-        }
-      ],
+      "habitats": [],
       "levelUp": [
         {
           "level": 1,
@@ -19532,6 +19796,10 @@
         {
           "level": 1,
           "moveId": "opening-flick"
+        },
+        {
+          "level": 1,
+          "moveId": "training-jab"
         },
         {
           "level": 13,
@@ -19554,6 +19822,14 @@
           "moveId": "noxious-screen"
         },
         {
+          "level": 13,
+          "moveId": "battle-breath"
+        },
+        {
+          "level": 20,
+          "moveId": "breaker-kick"
+        },
+        {
           "level": 27,
           "moveId": "mire-spray"
         },
@@ -19566,8 +19842,16 @@
           "moveId": "miasma-lance"
         },
         {
+          "level": 30,
+          "moveId": "spiral-elbow"
+        },
+        {
           "level": 36,
           "moveId": "viral-surge"
+        },
+        {
+          "level": 42,
+          "moveId": "comet-uppercut"
         },
         {
           "level": 45,
@@ -19575,15 +19859,17 @@
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/approved-dec9/miastrut-front.png",
+        "rearSpritePath": "assets/critters/approved-dec9/miastrut-back.png"
       },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
-      "evolvesFrom": "cr-202-vialisk",
+      "notes": "Kyle-approved original creature art and name, December 8–9, 2026. Stable draft slot Noxmink retained; prior learned moves and base stats minimally adjusted for approved evolution-stage budgets. Evolution levels provisional except Kyle-confirmed choices; pre-existing night condition retained.",
       "legacySpeciesId": "cr-154-noxmink",
       "genderRatio": {
         "malePercent": 50
-      }
+      },
+      "legacyDisplayName": "Noxmink",
+      "evolvesFrom": "cr-112-chargill"
     },
     {
       "speciesId": "cr-204-shiverkin",
