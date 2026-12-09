@@ -43,7 +43,7 @@ function frame(style,d,c){
  }
  // Arms swing separately from legs. The watch remains on the left wrist.
  const arm=(x,y,watch)=>{stamp(x,y,['.oo','ocO','ocO','osO','.o.'],{...pal,O:ink});if(watch)put(x+1,y+2,'#68c6bf')};
- if(side){arm(6+(pose>0?1:pose<0?-1:0),13-bob+(pose<0?1:0),d==='left');}
+ if(side){if(c===11)stamp(1,13,['.ooo.','oscco','.ooo.'],pal);else arm(6+(pose>0?1:pose<0?-1:0),13-bob+(pose<0?1:0),d==='left');}
  else{
   arm(1,13-bob+(pose>0?1:0),!back);arm(12,13-bob+(pose<0?1:0),back);
   if(c===11){stamp(0,12,['.oo.','osoo','oLco','.oo.'],pal);}
