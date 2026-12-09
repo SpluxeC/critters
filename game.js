@@ -2,6 +2,7 @@
 'use strict';
 const $=id=>document.getElementById(id),C=$('world'),ctx=C.getContext('2d');ctx.imageSmoothingEnabled=false;
 const S=32;let W=34,H=26;
+const actorVisuals=window.CRITTERS_ACTOR_VISUALS;
 let mapEditor=null,playtestSession=null; // temporary development mode; map-editor.js owns its UI and patches
 const T={grass:0,path:1,tree:2,roof:3,wall:4,door:5,rice:6,flower:7,wood:8,desk:9,mat:10,tall:11,rock:12,water:13,hedge:14,gate:15,stone:16,stairsNorth:17,stairsEast:18,stairsSouth:19,stairsWest:20,cliffNorth:21,cliffEast:22,cliffSouth:23,cliffWest:24,ledgeNorth:25,ledgeEast:26,ledgeSouth:27,ledgeWest:28,void:29,fence:30,raisedGrass:31};
 const palette=['#75a65e','#c6ae82','#38683d','#88684f','#baa78a','#403127','#b7bd6a','#88a961','#b38c6d','#856348','#d9c595','#507e41','#867c6b','#5a9aa5','#397b3e','#7b5c39','#b6b1a0','#b5ab8c','#b5ab8c','#b5ab8c','#b5ab8c','#777265','#777265','#777265','#777265','#a19172','#a19172','#a19172','#a19172','#23342f','#8e6845','#91b477'];
@@ -177,7 +178,7 @@ function drawSolarShadows(){
 }
 function sceneryLayer(id,x,y,w,h,base,draw){
  if(!sceneryForeground||!sceneryPlayer){draw();return}
- const p=sceneryPlayer,overlap=p.x+9>x&&p.x-9<x+w&&p.y>y&&p.y-36<y+h&&p.y<=base;
+ const p=sceneryPlayer,overlap=p.x+9>x&&p.x-9<x+w&&p.y>y&&p.y-actorVisuals.HEIGHT<y+h&&p.y<=base;
  const old=sceneryOpacity.get(id)||{alpha:1,at:p.now};
  const dt=Math.min(100,Math.max(0,p.now-old.at)),target=overlap?.38:1;
  const alpha=target+(old.alpha-target)*Math.exp(-dt/150);
@@ -307,13 +308,11 @@ function npcActivityKind(task){
 }
 function drawNpcActivity(p,x,y,now=performance.now(),area=s.area){
  if(p.alertUntil>now){
-  const bounce=Math.sin(now/90)*2;ctx.save();ctx.fillStyle='#fff4bb';ctx.strokeStyle='#51392b';ctx.lineWidth=2;
-  ctx.beginPath();ctx.arc(x,y-52+bounce,8,0,Math.PI*2);ctx.fill();ctx.stroke();
-  ctx.fillStyle='#b64036';ctx.font='bold 15px monospace';ctx.textAlign='center';ctx.fillText('!',x,y-47+bounce);ctx.restore();return;
+  actorVisuals.marker(ctx,x,y,'alert',reducedWorldMotion()?0:Math.round(Math.sin(now/90)*2));return;
  }
  if(p.walking||modal||battle||narratorBlocking()||trainerApproach||now<(p.pauseUntil||0))return;
  const kind=npcActivityKind(p.task);if(!kind||kind==='rest'&&p.task==='Resting'&&!isInterior(area))return;
- const phase=(now/1000+(p.homeX*13+p.homeY*7)*.13)%3;
+ const phase=(now/1000+((p.homeX??p.home?.x??p.x??0)*13+(p.homeY??p.home?.y??p.y??0)*7)*.13)%3;
  if(phase>1.25)return;
  const t=phase/1.25,side=p.face==='left'?-1:1,fx=x+side*13,fy=y-24;
  ctx.save();ctx.globalAlpha=Math.min(1,(1-t)*2);
@@ -343,6 +342,7 @@ function drawNpc(p,x,y,area=s.area){
   ctx.fillStyle=sp?.types?.includes('Fire')?'#ae7654':sp?.types?.includes('Rock')?'#8d9a88':'#7e7498';
   ctx.strokeStyle='#e0d9c7';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,y-40);ctx.lineTo(x+15,y-21);ctx.lineTo(x,y-8);ctx.lineTo(x-15,y-21);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();return;
  }
+ actorVisuals.shadow(ctx,x,y);
  // Explicit editor overrides and dedicated named sheets keep their original identities.
  if(p.editorArt){const im=uploadedArt(p.editorArt);if(im&&(drawDedicatedNpc(im,p,x,y)||drawUploadedFit(p.editorArt,x-16,y-40,32,40)))return;}
  const name=uploadedNpcName(p,area);
@@ -2454,7 +2454,7 @@ function playerWaterPassable(area,t,state=s){return swimmableWater(area,t)&&canS
 function swimmingNow(){if(hoshinoActive()){const nav=hoshinoRuntime.nav,p=nav.position(),t=nav.tile(p.x,p.y);return canSwim()&&(t==='water'||t?.terrain==='water'&&!t.overlay);}return !!s&&playerWaterPassable(s.area,tiles?.[s.y]?.[s.x])}
  let playerInteractionUntil=0;
  function markPlayerInteraction(){playerInteractionUntil=performance.now()+220;}
- function drawPlayerTravel(x,y,frame,moving=false,hop=false){const now=performance.now(),water=swimmingNow(),reduced=reducedWorldMotion();const pose=window.CRITTERS_PLAYER_STYLES.animationFor({moving,mode:s.movementMode,phase:frame,water,interacting:now<playerInteractionUntil,hop,reduced,now});if(!water)return sprite(s.gender,x,y,s.face,pose.phase,1.25,pose.animation);const p=waterMount(),bob=reduced?0:Math.sin(now/180)*1.7,base=y+bob;ctx.save();ctx.strokeStyle='rgba(212,245,250,.78)';ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(x,base-2,19,5,0,0,Math.PI*2);ctx.stroke();const im=pastureImage(p);if(im){const k=35/Math.max(im.naturalWidth,im.naturalHeight),w=im.naturalWidth*k,h=im.naturalHeight*k;ctx.drawImage(im,x-w/2,base-h+3,w,h)}else{ctx.fillStyle='#387f9b';ctx.beginPath();ctx.ellipse(x,base-7,15,9,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#86c8d7';ctx.beginPath();ctx.ellipse(x,base-9,10,5,0,0,Math.PI*2);ctx.fill()}ctx.fillStyle='#8c6749';ctx.fillRect(x-6,base-15,12,4);ctx.restore();sprite(s.gender,x,base-14,s.face,pose.phase,1.05,pose.animation)}
+ function drawPlayerTravel(x,y,frame,moving=false,hop=false,lift=0){const now=performance.now(),water=swimmingNow(),reduced=reducedWorldMotion();const pose=window.CRITTERS_PLAYER_STYLES.animationFor({moving,mode:s.movementMode,phase:frame,water,interacting:now<playerInteractionUntil,hop,reduced,now});if(!water){actorVisuals.shadow(ctx,x,y+lift,lift);return sprite(s.gender,x,y,s.face,pose.phase,1.25,pose.animation);}const p=waterMount(),bob=reduced?0:Math.sin(now/180)*1.7,base=y+bob;ctx.save();ctx.strokeStyle='rgba(212,245,250,.78)';ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(x,base-2,19,5,0,0,Math.PI*2);ctx.stroke();const im=pastureImage(p);if(im){const k=35/Math.max(im.naturalWidth,im.naturalHeight),w=im.naturalWidth*k,h=im.naturalHeight*k;ctx.drawImage(im,x-w/2,base-h+3,w,h)}else{ctx.fillStyle='#387f9b';ctx.beginPath();ctx.ellipse(x,base-7,15,9,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#86c8d7';ctx.beginPath();ctx.ellipse(x,base-9,10,5,0,0,Math.PI*2);ctx.fill()}ctx.fillStyle='#8c6749';ctx.fillRect(x-6,base-15,12,4);ctx.restore();sprite(s.gender,x,base-14,s.face,pose.phase,1.05,pose.animation)}
 function purchaseSaddle(state=s){if(!state||ownsSaddle(state)||!Number.isFinite(state.money)||state.money<SADDLE_PRICE)return false;state.inventory=state.inventory||{};state.money-=SADDLE_PRICE;state.inventory[SADDLE_NAME]=1;return true}
 function solidAt(x,y,player=false,previewSwim=false){
  if(x<0||y<0||x>=W||y>=H)return true;
@@ -6415,6 +6415,7 @@ function drawHoshinoElevationArt(kind,direction,x,y,joins=[false,false,false,fal
  }
 }
 function drawHoshinoGenericNpc(n,x,y){
+ actorVisuals.shadow(ctx,x,y);
  return window.CRITTERS_NPC_STYLES.draw(ctx,n,x,y,n.sourceMap||'region',performance.now());
 }
 // Interior and settlement furniture shares the same two-pixel motif scale.
@@ -6981,14 +6982,14 @@ function drawHoshino(){
   }});
  }
  const actors=view.actors.filter(n=>visible(n.x*S-ox,n.y*S-oy,S,S)).sort((a,b)=>a.y-b.y);
- const drawActor=n=>{const x=n.x*S-ox,y=n.y*S-oy;if(n.legendarySpeciesId||n.editorArt||uploadedNpcName(n,n.sourceMap))drawNpc(n,x+16,y+32,n.sourceMap);else drawHoshinoGenericNpc(n,x+16,y+32);if(hoshinoRuntime.approach?.actor===n.source){ctx.font='bold 18px sans-serif';ctx.textAlign='center';ctx.fillStyle='#ffe177';ctx.fillText('!',x+16,y-14);}};
+ const drawActor=n=>{const x=n.x*S-ox,y=n.y*S-oy;if(n.legendarySpeciesId||n.editorArt||uploadedNpcName(n,n.sourceMap))drawNpc(n,x+16,y+32,n.sourceMap);else drawHoshinoGenericNpc(n,x+16,y+32);if(hoshinoRuntime.approach?.actor===n.source)actorVisuals.marker(ctx,x+16,y+32,'alert');};
  for(const n of actors)depth.push({y:n.y+1,draw:()=>drawActor(n)});
  const gait=v.moving?[0,1,2,3][Math.floor(v.distance/(s.movementMode==='walk'?2:2.5)*4)%4]:0;
- depth.push({y:v.y+1,draw:()=>{const x=v.x*S+16-ox,y=v.y*S+32-oy,lift=ambientStill?0:v.lift||0;if(lift>0){ctx.save();ctx.fillStyle='rgba(31,40,29,.28)';ctx.beginPath();ctx.ellipse(x,y-2,9,3,0,0,Math.PI*2);ctx.fill();ctx.restore();}drawPlayerTravel(x,y-lift,gait,v.moving,!!v.hop);}});
+ depth.push({y:v.y+1,draw:()=>{const x=v.x*S+16-ox,y=v.y*S+32-oy,lift=ambientStill?0:v.lift||0;drawPlayerTravel(x,y-lift,gait,v.moving,!!v.hop,lift);}});
  depth.sort((a,b)=>a.y-b.y);for(const item of depth)item.draw();
  drawHoshinoLight(inside,vw,vh);
  const prompt=hoshinoInteraction();
- if(prompt){ctx.font='bold 18px sans-serif';ctx.textAlign='center';ctx.fillStyle='#ffe177';ctx.fillText('!',v.x*S+16-ox,v.y*S-oy-8);}
+ if(prompt&&worldInteractionAllowed()&&!v.moving&&!v.hop&&!hoshinoRuntime.approach)actorVisuals.marker(ctx,v.x*S+16-ox,v.y*S+32-oy);
  worldInteractionHits=[];
  drawAtmosphereHUD();
 }
@@ -7026,7 +7027,7 @@ function draw(){
 }
  const isMoving=(stickActive&&!!stickDirection)||Object.values(held).some(Boolean)||Math.abs(visual.x-s.x)+Math.abs(visual.y-s.y)>.015;
  const walkFrame=playerGaitFrame();
- queueWorldActor(visual.y*S+32-oy,()=>drawPlayerTravel(visual.x*S+16-ox,visual.y*S+32-oy-terrainHopHeight(),walkFrame,Math.abs(visual.x-visual.toX)+Math.abs(visual.y-visual.toY)>.001,terrainHopHeight()>0));
+ queueWorldActor(visual.y*S+32-oy,()=>drawPlayerTravel(visual.x*S+16-ox,visual.y*S+32-oy-terrainHopHeight(),walkFrame,Math.abs(visual.x-visual.toX)+Math.abs(visual.y-visual.toY)>.001,terrainHopHeight()>0,terrainHopHeight()));
  finishSceneryLayer();
  drawAtmosphereOverlay(ox,oy,viewportWidth,viewportHeight);
  drawWeather(viewportWidth,viewportHeight);
@@ -9453,7 +9454,7 @@ function drawOutdoorWorld(){
  }
  const moving=(stickActive&&!!stickDirection)||Object.values(held).some(Boolean)||Math.abs(visual.x-s.x)+Math.abs(visual.y-s.y)>.015;
  const step=playerGaitFrame();
- queueWorldActor(worldY+32-oy,()=>drawPlayerTravel(worldX+16-ox,worldY+32-oy-terrainHopHeight(),step,Math.abs(visual.x-visual.toX)+Math.abs(visual.y-visual.toY)>.001,terrainHopHeight()>0));
+ queueWorldActor(worldY+32-oy,()=>drawPlayerTravel(worldX+16-ox,worldY+32-oy-terrainHopHeight(),step,Math.abs(visual.x-visual.toX)+Math.abs(visual.y-visual.toY)>.001,terrainHopHeight()>0,terrainHopHeight()));
  finishSceneryLayer();
  drawAtmosphereOverlay(ox-position.x*S,oy-position.y*S,vw,vh);
  drawWeather(vw,vh);
@@ -9597,7 +9598,7 @@ let worldInteractionHits=[];
 function interactionVisualBounds(target){
  if(target.kind==='npc'){
   const p=npcVisualPosition(target.p);
-  return {x:p.x*S-5,y:(p.y+1)*S-59,w:S+10,h:59};
+  return actorVisuals.bounds(p.x*S+16,(p.y+1)*S);
  }
  if(target.kind==='interior'){
   const v=interiorVisualBounds(target.object);
@@ -9612,13 +9613,11 @@ function drawWorldInteractions(ox,oy,zoom){
  for(const [face,d] of Object.entries(dirs)){
   const target=worldInteractionAt(s.x+d[0],s.y+d[1]);if(!target)continue;
   const b=interactionVisualBounds(target);
-  const mx=b.x+b.w/2-ox,my=b.y-oy-7;
+  const mx=b.x+b.w/2-ox,my=b.y-oy-8;
   const hit={area:s.area,face,target,left:(b.x-ox-4)*zoom,top:(b.y-oy-4)*zoom,right:(b.x+b.w-ox+4)*zoom,bottom:(b.y+b.h-oy+4)*zoom,mx:mx*zoom,my:my*zoom};
   worldInteractionHits.push(hit);
   if(face!==s.face)continue;
-  ctx.save();ctx.translate(mx,my);ctx.fillStyle='#ffdf50';ctx.strokeStyle='#382c1d';ctx.lineWidth=1.5;
-  ctx.strokeRect(-1.5,-6,3,7);ctx.fillRect(-1.5,-6,3,7);
-  ctx.strokeRect(-1.5,3,3,3);ctx.fillRect(-1.5,3,3,3);ctx.restore();
+  actorVisuals.marker(ctx,mx,b.y-oy+actorVisuals.HEIGHT);
  }
 }
 function worldInteractionHitAt(hits,x,y,face){

@@ -1,0 +1,5 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {createRequire} from 'node:module';import {readFileSync} from 'node:fs';
+const a=createRequire(import.meta.url)('../actor-visuals.js');
+test('actor bounds and marker share compact foot anchor',()=>{assert.deepEqual(a.bounds(100,200),{x:84,y:160,w:32,h:40});let calls=[];const c={save(){},restore(){},fillRect(...v){calls.push(v)}};a.marker(c,100,200);assert(calls.every(([x,y,w,h])=>x>=95&&x+w<=105&&y+h<=160));});
+test('jump shadow remains on ground and contracts with lift',()=>{let calls=[];const c={save(){},restore(){},beginPath(){},fill(){},ellipse(...v){calls.push(v)}};a.shadow(c,100,200,0);a.shadow(c,100,200,18);assert.equal(calls[0][1],198);assert.equal(calls[1][1],198);assert(calls[1][2]<calls[0][2]);});
+test('production shares visual helpers across both renderers',()=>{const g=readFileSync(new URL('../game.js',import.meta.url),'utf8');assert.match(g,/actorVisuals\.shadow\(ctx,x,y\+lift,lift\)/);assert.match(g,/actorVisuals\.bounds\(p\.x\*S\+16/);assert.match(g,/actorVisuals\.marker\(ctx,v\.x\*S/);});
