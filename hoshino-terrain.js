@@ -1026,6 +1026,31 @@ function create(blueprint,{maxChunks=32}={}){
   if(standards&&standards.reviewMask({width:CHUNK,height:CHUNK,blocked,protectedCells:[center,...ends],connections:ends.map(p=>[center,p])}).length)return false;
   borders.set(next);return true;
  }
+ // Phase 11.27.5: navigable coastal passages and visible reef barriers.
+ // Preserve all protected landfalls, bridge decks, gates and authored water habitat.
+ function coastalCorridor(c,k,overlays,grass,borders,ledges,motif){
+  const water=c.terrain==='water'&&c.waterRoute,beach=c.terrain==='beach'&&c.routeIds.some(id=>['path','wilderness'].includes(routesById.get(id)?.type));
+  if(!water&&!beach||borderProtected.has(k)||c.restriction||c.cutter||c.bridge||['stairs','cliff'].includes(c.elevationKind)||ledges.some(Boolean))return false;
+  const adjacent=(dx,dy)=>routeCells.has(key(c.x+dx,c.y+dy))||protectedCenters.has(key(c.x+dx,c.y+dy));
+  if([[-1,-1],[1,-1],[-1,1],[1,1]].some(([dx,dy])=>adjacent(dx,dy)&&!adjacent(dx,0)&&!adjacent(0,dy)))return false;
+  const west=adjacent(-1,0),east=adjacent(1,0),north=adjacent(0,-1),south=adjacent(0,1);
+  const seed=grassHash(c.x+2813,c.y-927),wide=/landing|basin|pocket|meadow|clearing/i.test(motif||'')||seed%7===0;
+  const half=wide?5:water?3:2,armHalf=water?3:2,standards=root.CRITTERS_BOUNDARY_STANDARDS;
+  const next=borders.slice();
+  for(let y=0;y<CHUNK;y++)for(let x=0;x<CHUNK;x++){
+   const i=y*CHUNK+x,dx=x-12,dy=y-12;
+   const center=Math.abs(dx)<=half&&Math.abs(dy)<=half;
+   const arm=Math.abs(dy)<=armHalf&&(dx<0?west:east)||Math.abs(dx)<=armHalf&&(dy<0?north:south);
+   const habitat=grass[i]&&(Math.abs(dx)<=3&&(dy<0?north:south)||Math.abs(dy)<=3&&(dx<0?west:east));
+   if(center||arm||habitat||overlays[i]||next[i])continue;
+   if(!standards||standards.mayPlace(c,{}))next[i]=water?4:2;
+  }
+  if(grass.some(Boolean)&&!grass.some((v,i)=>v&&!next[i]&&!overlays[i]))return false;
+  const center={x:12,y:12},ends=[[west,0,12],[east,24,12],[north,12,0],[south,12,24]].filter(a=>a[0]).map(a=>({x:a[1],y:a[2]}));
+  if(next[312]||ends.some(p=>next[p.y*CHUNK+p.x]))return false;
+  if(standards&&standards.reviewMask({width:CHUNK,height:CHUNK,blocked:next,protectedCells:[center,...ends],connections:ends.map(p=>[center,p])}).length)return false;
+  borders.set(next);return true;
+ }
  function chunk(cx,cy){
   if(!cellInside(cx,cy))return null;
   const k=key(cx,cy);if(cache.has(k)){const v=cache.get(k);cache.delete(k);cache.set(k,v);return v}
@@ -1042,17 +1067,18 @@ function create(blueprint,{maxChunks=32}={}){
   const routeDesign=openingRouteDetail(c,k,overlays,landGrass,borders,ledges,eligible)??southernRouteDetail(c,k,overlays,landGrass,borders,ledges,eligible)??easternRouteDetail(c,k,overlays,landGrass,borders,ledges,eligible)??mountainRouteDetail(c,k,overlays,landGrass,borders,ledges,eligible)??volcanicRouteDetail(c,k,overlays,landGrass,borders,ledges,eligible)??alpineRouteDetail(c,k,overlays,landGrass,borders,ledges,eligible)??basinRouteDetail(c,k,overlays,landGrass,borders,ledges,eligible)??summitRouteDetail(c,k,overlays,landGrass,borders,ledges,eligible)??sanctuaryRouteDetail(c,k,overlays,landGrass,borders,ledges,eligible);
   forestCorridor(c,k,overlays,landGrass,borders,ledges,routeDesign);
   const mountainGuided=mountainCorridor(c,k,overlays,landGrass,borders,ledges,routeDesign);
+  const coastalGuided=coastalCorridor(c,k,overlays,landGrass,borders,ledges,routeDesign);
   for(let y=0;y<CHUNK;y++)for(let x=0;x<CHUNK;x++){
    const i=y*CHUNK+x;
    if(c.terrain==='mountain'&&!alpineTrail(c,x,y)||ledges[i]||borders[i]||overlays[i]||protectedCenter&&Math.abs(x-12)<=6&&Math.abs(y-12)<=6)landGrass[i]=0;
   }
-  const result={cx,cy,originX:cx*SIZE,originY:cy*SIZE,width:CHUNK,height:CHUNK,cell:c,tiles,overlays,landGrass,borders,ledges,routeDesign,mountainGuided};
+  const result={cx,cy,originX:cx*SIZE,originY:cy*SIZE,width:CHUNK,height:CHUNK,cell:c,tiles,overlays,landGrass,borders,ledges,routeDesign,mountainGuided,coastalGuided};
   cache.set(k,result);if(cache.size>maxChunks)cache.delete(cache.keys().next().value);return result;
  }
  function tile(x,y){
   if(!inside(x,y))return null;
   const ch=chunk(Math.floor(x/SIZE),Math.floor(y/SIZE)),c=ch.cell,o=ch.overlays[(y%SIZE)*SIZE+x%SIZE];
-  return {...c,x,y,routeDesign:ch.routeDesign,cellX:c.x,cellY:c.y,alpineTrail:alpineTrail(c,x%SIZE,y%SIZE),bridge:o===2,path:o===1,overlay:o===2?'bridge':o===1?'path':null,landGrass:ch.landGrass[(y%SIZE)*SIZE+x%SIZE]===1,naturalBorder:[null,'forest','cliff','pond'][ch.borders[(y%SIZE)*SIZE+x%SIZE]],ledgeDirection:ledgeDirs[ch.ledges[(y%SIZE)*SIZE+x%SIZE]-1]||null};
+  return {...c,x,y,routeDesign:ch.routeDesign,cellX:c.x,cellY:c.y,alpineTrail:alpineTrail(c,x%SIZE,y%SIZE),bridge:o===2,path:o===1,overlay:o===2?'bridge':o===1?'path':null,landGrass:ch.landGrass[(y%SIZE)*SIZE+x%SIZE]===1,naturalBorder:[null,'forest','cliff','pond','reef'][ch.borders[(y%SIZE)*SIZE+x%SIZE]],ledgeDirection:ledgeDirs[ch.ledges[(y%SIZE)*SIZE+x%SIZE]-1]||null};
  }
  function passable(t,cap={}){
   if(!t||t.naturalBorder||t.ledgeDirection||t.restriction==='boundary'||t.restriction==='land'||t.elevationKind==='cliff')return false;
