@@ -1,0 +1,42 @@
+{
+  "existing_homestead_cosmetics_without_exact_icon": [
+    "Crimson bedding",
+    "Ivory furniture",
+    "Floral rug",
+    "Jade lanterns",
+    "Stone fireplace",
+    "Kitchen display",
+    "Trophy display",
+    "Terracotta roof",
+    "Slate roof",
+    "Cream siding",
+    "Sage siding",
+    "Timber porch",
+    "Flagstone paths",
+    "Brick paths",
+    "Flower garden",
+    "Sunflower garden",
+    "Garden pond",
+    "Stone fountain",
+    "Path lanterns",
+    "Ornamental shrubs",
+    "Red barn",
+    "Blue barn",
+    "White fences",
+    "Dark timber fences",
+    "Covered hay rack",
+    "Stone troughs",
+    "Nesting shelters",
+    "Decorative windmill",
+    "Decorative flower field"
+  ],
+  "unfinalized_future_items": [
+    "Remaining berry varieties",
+    "Additional held gear and type bands",
+    "Additional medicine and enhancement tiers",
+    "Individual technique modules and field techniques",
+    "Additional furniture and decorations",
+    "Quest-specific items not represented by the approved source sheet"
+  ],
+  "note": "No invented replacement artwork or mislabeled placeholder assets. This pack covers the approved sheet, not the final future item catalog."
+}

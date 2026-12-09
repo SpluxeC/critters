@@ -1,0 +1,5116 @@
+{
+  "schema_version": 1,
+  "source": "approved-source.jpg",
+  "source_sha256": "606eeb6c12a69de30994d804bbbee923ed66b248402a80ca2dad0649edd9b8f4",
+  "canvas": [
+    128,
+    128
+  ],
+  "coverage": {
+    "icons": 172,
+    "canonical_assignments": 171,
+    "alternate_art": 1,
+    "existing_assignments": 69,
+    "planned_assignments": 102,
+    "icons_with_edge_changes": 172,
+    "transparent_pixels_removed": 2074,
+    "note": "Existing assignments include inventory, modules, battery tiers, Capture Beam system, watch designs and selected homestead cosmetics. Planned assignments are artwork names only, not implemented item definitions."
+  },
+  "icons": [
+    {
+      "icon_id": "medicine-r01-c01",
+      "item_id": "potion",
+      "name": "Potion",
+      "category": "medicine",
+      "asset": "medicine/potion.png",
+      "status": "existing",
+      "canonical": true,
+      "runtime": {
+        "kind": "inventory",
+        "key": "Potion"
+      },
+      "source_crop": [
+        21,
+        80,
+        87,
+        168
+      ],
+      "source_object_size": [
+        66,
+        88
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 3,
+      "edge_pixels_changed": 1901,
+      "sha256": "eadcf29a83cb597fa8b9cfed688c2691d98549e6223f4ce6c9c29d09aaf686ae"
+    },
+    {
+      "icon_id": "medicine-r01-c02",
+      "item_id": "super-potion",
+      "name": "Super Potion",
+      "category": "medicine",
+      "asset": "medicine/super-potion.png",
+      "status": "planned",
+      "canonical": true,
+      "runtime": null,
+      "source_crop": [
+        95,
+        80,
+        157,
+        168
+      ],
+      "source_object_size": [
+        62,
+        88
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 3,
+      "edge_pixels_changed": 1595,
+      "sha256": "3abf61d35ccb576e47e0b7ca4eea2b4567acbe332c4da07ba9a9ee3ef6bf52c3"
+    },
+    {
+      "icon_id": "medicine-r01-c03",
+      "item_id": "hyper-potion",
+      "name": "Hyper Potion",
+      "category": "medicine",
+      "asset": "medicine/hyper-potion.png",
+      "status": "planned",
+      "canonical": true,
+      "runtime": null,
+      "source_crop": [
+        166,
+        80,
+        227,
+        167
+      ],
+      "source_object_size": [
+        61,
+        87
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 0,
+      "edge_pixels_changed": 1665,
+      "sha256": "3bff44e485b92876e99186f03659657dba8f1bf8863584e9557fb24cd0df1ef3"
+    },
+    {
+      "icon_id": "medicine-r01-c04",
+      "item_id": "max-potion",
+      "name": "Max Potion",
+      "category": "medicine",
+      "asset": "medicine/max-potion.png",
+      "status": "planned",
+      "canonical": true,
+      "runtime": null,
+      "source_crop": [
+        235,
+        79,
+        298,
+        162
+      ],
+      "source_object_size": [
+        63,
+        83
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 2,
+      "edge_pixels_changed": 1236,
+      "sha256": "acc090ecba7671e467dbdf4f536156027d08ff1790a972384c5c833b283c4b00"
+    },
+    {
+      "icon_id": "medicine-r01-c05",
+      "item_id": "full-restore",
+      "name": "Full Restore",
+      "category": "medicine",
+      "asset": "medicine/full-restore.png",
+      "status": "planned",
+      "canonical": true,
+      "runtime": null,
+      "source_crop": [
+        309,
+        80,
+        369,
+        163
+      ],
+      "source_object_size": [
+        60,
+        83
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 3,
+      "edge_pixels_changed": 1098,
+      "sha256": "5614b412f97fcdae778e99d5f3d0d84f9f05dffdddc214e3adac08aed1726b9f"
+    },
+    {
+      "icon_id": "medicine-r02-c01",
+      "item_id": "revive",
+      "name": "Revive",
+      "category": "medicine",
+      "asset": "medicine/revive.png",
+      "status": "existing",
+      "canonical": true,
+      "runtime": {
+        "kind": "inventory",
+        "key": "Revive"
+      },
+      "source_crop": [
+        29,
+        180,
+        81,
+        260
+      ],
+      "source_object_size": [
+        52,
+        80
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 8,
+      "edge_pixels_changed": 1734,
+      "sha256": "3e4925691aabb10f1eeaade6775a27f7c5845d4dd127ae96c081002b14c5d48a"
+    },
+    {
+      "icon_id": "medicine-r02-c02",
+      "item_id": "max-revive",
+      "name": "Max Revive",
+      "category": "medicine",
+      "asset": "medicine/max-revive.png",
+      "status": "planned",
+      "canonical": true,
+      "runtime": null,
+      "source_crop": [
+        95,
+        183,
+        158,
+        257
+      ],
+      "source_object_size": [
+        63,
+        74
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 1,
+      "edge_pixels_changed": 2021,
+      "sha256": "68cb175f6529edc1fbc15566f9cfbe884da1265a5c4aebc662698db4a032e314"
+    },
+    {
+      "icon_id": "medicine-r02-c03",
+      "item_id": "pp-potion",
+      "name": "PP Potion",
+      "category": "medicine",
+      "asset": "medicine/pp-potion.png",
+      "status": "existing",
+      "canonical": true,
+      "runtime": {
+        "kind": "inventory",
+        "key": "PP Potion"
+      },
+      "source_crop": [
+        170,
+        177,
+        224,
+        261
+      ],
+      "source_object_size": [
+        54,
+        84
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 1,
+      "edge_pixels_changed": 1055,
+      "sha256": "c5848b6bda078a0e7bec4fb78ebb11f5df3fc8bfc6355aa1daba78b19d362254"
+    },
+    {
+      "icon_id": "medicine-r02-c04",
+      "item_id": "max-pp-potion",
+      "name": "Max PP Potion",
+      "category": "medicine",
+      "asset": "medicine/max-pp-potion.png",
+      "status": "planned",
+      "canonical": true,
+      "runtime": null,
+      "source_crop": [
+        238,
+        176,
+        298,
+        262
+      ],
+      "source_object_size": [
+        60,
+        86
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 2,
+      "edge_pixels_changed": 1218,
+      "sha256": "745ea26e8be21689a1661402a98b5de75eb7b6de1c2a669c114d7ffc022d1bbb"
+    },
+    {
+      "icon_id": "medicine-r02-c05",
+      "item_id": "pp-elixir",
+      "name": "PP Elixir",
+      "category": "medicine",
+      "asset": "medicine/pp-elixir.png",
+      "status": "planned",
+      "canonical": true,
+      "runtime": null,
+      "source_crop": [
+        312,
+        176,
+        367,
+        262
+      ],
+      "source_object_size": [
+        55,
+        86
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 11,
+      "edge_pixels_changed": 1003,
+      "sha256": "07f128d3304ae5f16e4421ead4eddfb155aebc983e09928bc03999edbd9fce3c"
+    },
+    {
+      "icon_id": "medicine-r03-c01",
+      "item_id": "burn-salve",
+      "name": "Burn Salve",
+      "category": "medicine",
+      "asset": "medicine/burn-salve.png",
+      "status": "existing",
+      "canonical": true,
+      "runtime": {
+        "kind": "inventory",
+        "key": "Burn Salve"
+      },
+      "source_crop": [
+        25,
+        275,
+        83,
+        362
+      ],
+      "source_object_size": [
+        58,
+        87
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 0,
+      "edge_pixels_changed": 778,
+      "sha256": "941b5e028607361825776d48204da7fca1f776b00e5e92034c2c0b1d7602112a"
+    },
+    {
+      "icon_id": "medicine-r03-c02",
+      "item_id": "thaw-drops",
+      "name": "Thaw Drops",
+      "category": "medicine",
+      "asset": "medicine/thaw-drops.png",
+      "status": "existing",
+      "canonical": true,
+      "runtime": {
+        "kind": "inventory",
+        "key": "Thaw Drops"
+      },
+      "source_crop": [
+        98,
+        275,
+        155,
+        363
+      ],
+      "source_object_size": [
+        57,
+        88
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 0,
+      "edge_pixels_changed": 877,
+      "sha256": "4e6c8755d892bc276f550c82debe38c4b626cd8e394da19505cf20968ee648b0"
+    },
+    {
+      "icon_id": "medicine-r03-c03",
+      "item_id": "nerve-tonic",
+      "name": "Nerve Tonic",
+      "category": "medicine",
+      "asset": "medicine/nerve-tonic.png",
+      "status": "existing",
+      "canonical": true,
+      "runtime": {
+        "kind": "inventory",
+        "key": "Nerve Tonic"
+      },
+      "source_crop": [
+        169,
+        275,
+        225,
+        363
+      ],
+      "source_object_size": [
+        56,
+        88
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 0,
+      "edge_pixels_changed": 917,
+      "sha256": "ba11b2d299aa1b2291765eb5bd60505b0000a22ff658f9bb1ffb598d6626268b"
+    },
+    {
+      "icon_id": "medicine-r03-c04",
+      "item_id": "antidote",
+      "name": "Antidote",
+      "category": "medicine",
+      "asset": "medicine/antidote.png",
+      "status": "existing",
+      "canonical": true,
+      "runtime": {
+        "kind": "inventory",
+        "key": "Antidote"
+      },
+      "source_crop": [
+        239,
+        275,
+        297,
+        363
+      ],
+      "source_object_size": [
+        58,
+        88
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 2,
+      "edge_pixels_changed": 872,
+      "sha256": "44a0b96ba2b9c88be01c7262b9efab17cf17fc933b273b7d7dfe74cca21f59f2"
+    },
+    {
+      "icon_id": "medicine-r03-c05",
+      "item_id": "wake-drops",
+      "name": "Wake Drops",
+      "category": "medicine",
+      "asset": "medicine/wake-drops.png",
+      "status": "existing",
+      "canonical": true,
+      "runtime": {
+        "kind": "inventory",
+        "key": "Wake Drops"
+      },
+      "source_crop": [
+        311,
+        275,
+        367,
+        363
+      ],
+      "source_object_size": [
+        56,
+        88
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 1,
+      "edge_pixels_changed": 807,
+      "sha256": "d8558113ed686b5dd0b2d031a2bde7d3ef42a55f16651aee0df79210cb280299"
+    },
+    {
+      "icon_id": "medicine-r04-c01",
+      "item_id": "full-cleanse",
+      "name": "Full Cleanse",
+      "category": "medicine",
+      "asset": "medicine/full-cleanse.png",
+      "status": "existing",
+      "canonical": true,
+      "runtime": {
+        "kind": "inventory",
+        "key": "Full Cleanse"
+      },
+      "source_crop": [
+        23,
+        375,
+        83,
+        456
+      ],
+      "source_object_size": [
+        60,
+        81
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 2,
+      "edge_pixels_changed": 845,
+      "sha256": "09da5164043f9768ff9949166ba983f1f78ab03f9a7afb8c8c2cb1561a838840"
+    },
+    {
+      "icon_id": "medicine-r04-c02",
+      "item_id": "herbal-pellet",
+      "name": "Herbal Pellet",
+      "category": "medicine",
+      "asset": "medicine/herbal-pellet.png",
+      "status": "planned",
+      "canonical": true,
+      "runtime": null,
+      "source_crop": [
+        93,
+        385,
+        157,
+        453
+      ],
+      "source_object_size": [
+        64,
+        68
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 3,
+      "edge_pixels_changed": 1062,
+      "sha256": "cbb95ea95d8580a3ff5dc503f626f09ac6204c8b6de8e5da024c2174cb68adfa"
+    },
+    {
+      "icon_id": "medicine-r04-c03",
+      "item_id": "herbal-powder",
+      "name": "Herbal Powder",
+      "category": "medicine",
+      "asset": "medicine/herbal-powder.png",
+      "status": "planned",
+      "canonical": true,
+      "runtime": null,
+      "source_crop": [
+        162,
+        379,
+        226,
+        458
+      ],
+      "source_object_size": [
+        64,
+        79
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 58,
+      "edge_pixels_changed": 1359,
+      "sha256": "62545ae760f3e9f53e9d539786e07fbfc793ce989ce9afadf8b2067c0f6dc464"
+    },
+    {
+      "icon_id": "medicine-r04-c04",
+      "item_id": "medicinal-root",
+      "name": "Medicinal Root",
+      "category": "medicine",
+      "asset": "medicine/medicinal-root.png",
+      "status": "planned",
+      "canonical": true,
+      "runtime": null,
+      "source_crop": [
+        232,
+        380,
+        304,
+        456
+      ],
+      "source_object_size": [
+        72,
+        76
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 14,
+      "edge_pixels_changed": 2596,
+      "sha256": "06d013e423c9d3490a9294bd9046fa8f61066df362ab101a3eccc4d6d22019e6"
+    },
+    {
+      "icon_id": "medicine-r04-c05",
+      "item_id": "revival-herb",
+      "name": "Revival Herb",
+      "category": "medicine",
+      "asset": "medicine/revival-herb.png",
+      "status": "planned",
+      "canonical": true,
+      "runtime": null,
+      "source_crop": [
+        309,
+        379,
+        371,
+        453
+      ],
+      "source_object_size": [
+        62,
+        74
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 5,
+      "edge_pixels_changed": 1221,
+      "sha256": "2748763daa66ca60ba161583dc2a39a56e361f4d4bd7c493216beddd7edc8220"
+    },
+    {
+      "icon_id": "training-r01-c01",
+      "item_id": "vitality-vitamin",
+      "name": "Vitality Vitamin",
+      "category": "training",
+      "asset": "training/vitality-vitamin.png",
+      "status": "existing",
+      "canonical": true,
+      "runtime": {
+        "kind": "inventory",
+        "key": "Vitality Vitamin"
+      },
+      "source_crop": [
+        406,
+        79,
+        467,
+        167
+      ],
+      "source_object_size": [
+        61,
+        88
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 0,
+      "edge_pixels_changed": 873,
+      "sha256": "a509744634ed3ecef82810af4dc2197d32a4cc4d013914b9fc613dd729de1f1b"
+    },
+    {
+      "icon_id": "training-r01-c02",
+      "item_id": "power-vitamin",
+      "name": "Power Vitamin",
+      "category": "training",
+      "asset": "training/power-vitamin.png",
+      "status": "existing",
+      "canonical": true,
+      "runtime": {
+        "kind": "inventory",
+        "key": "Power Vitamin"
+      },
+      "source_crop": [
+        478,
+        79,
+        537,
+        167
+      ],
+      "source_object_size": [
+        59,
+        88
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 2,
+      "edge_pixels_changed": 799,
+      "sha256": "3da47b4761105ce0fa04d0c3569a2f9c15024191c379d96d781e5788773bc6d8"
+    },
+    {
+      "icon_id": "training-r01-c03",
+      "item_id": "guard-vitamin",
+      "name": "Guard Vitamin",
+      "category": "training",
+      "asset": "training/guard-vitamin.png",
+      "status": "existing",
+      "canonical": true,
+      "runtime": {
+        "kind": "inventory",
+        "key": "Guard Vitamin"
+      },
+      "source_crop": [
+        548,
+        79,
+        608,
+        167
+      ],
+      "source_object_size": [
+        60,
+        88
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 2,
+      "edge_pixels_changed": 841,
+      "sha256": "1c44096bbb9178d6766d9ec537a5c99125e294df4deef36f427d2722e17959d7"
+    },
+    {
+      "icon_id": "training-r01-c04",
+      "item_id": "focus-vitamin",
+      "name": "Focus Vitamin",
+      "category": "training",
+      "asset": "training/focus-vitamin.png",
+      "status": "existing",
+      "canonical": true,
+      "runtime": {
+        "kind": "inventory",
+        "key": "Focus Vitamin"
+      },
+      "source_crop": [
+        619,
+        79,
+        679,
+        167
+      ],
+      "source_object_size": [
+        60,
+        88
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 1,
+      "edge_pixels_changed": 875,
+      "sha256": "c81cb330a996cd7cb721ded868064f1f55e3937d23a064897168d4e909057021"
+    },
+    {
+      "icon_id": "training-r01-c05",
+      "item_id": "spirit-vitamin",
+      "name": "Spirit Vitamin",
+      "category": "training",
+      "asset": "training/spirit-vitamin.png",
+      "status": "existing",
+      "canonical": true,
+      "runtime": {
+        "kind": "inventory",
+        "key": "Spirit Vitamin"
+      },
+      "source_crop": [
+        690,
+        79,
+        751,
+        167
+      ],
+      "source_object_size": [
+        61,
+        88
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 1,
+      "edge_pixels_changed": 864,
+      "sha256": "81208b8bd0e216c6fe711d5b5cac6f5e50f5696f1ac5f21501b0a27df7d7f69e"
+    },
+    {
+      "icon_id": "training-r02-c01",
+      "item_id": "swift-vitamin",
+      "name": "Swift Vitamin",
+      "category": "training",
+      "asset": "training/swift-vitamin.png",
+      "status": "existing",
+      "canonical": true,
+      "runtime": {
+        "kind": "inventory",
+        "key": "Swift Vitamin"
+      },
+      "source_crop": [
+        401,
+        191,
+        470,
+        256
+      ],
+      "source_object_size": [
+        69,
+        65
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 0,
+      "edge_pixels_changed": 1477,
+      "sha256": "dca44cbab03a14d41c7eb338fef94de6425f452591627c59e815303eb2abbaa5"
+    },
+    {
+      "icon_id": "training-r02-c02",
+      "item_id": "hp-tonic",
+      "name": "HP Tonic",
+      "category": "training",
+      "asset": "training/hp-tonic.png",
+      "status": "existing",
+      "canonical": true,
+      "runtime": {
+        "kind": "inventory",
+        "key": "HP Tonic"
+      },
+      "source_crop": [
+        476,
+        178,
+        539,
+        262
+      ],
+      "source_object_size": [
+        63,
+        84
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 1,
+      "edge_pixels_changed": 1724,
+      "sha256": "5a15311346b497f2a5a19842a91eb11c91ece3bb89a0d755ca5add2cef993050"
+    },
+    {
+      "icon_id": "training-r02-c03",
+      "item_id": "attack-tonic",
+      "name": "Attack Tonic",
+      "category": "training",
+      "asset": "training/attack-tonic.png",
+      "status": "existing",
+      "canonical": true,
+      "runtime": {
+        "kind": "inventory",
+        "key": "Attack Tonic"
+      },
+      "source_crop": [
+        547,
+        178,
+        610,
+        262
+      ],
+      "source_object_size": [
+        63,
+        84
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 2,
+      "edge_pixels_changed": 1708,
+      "sha256": "98f413f4fd3dcaaa2f552b6b948318a90f1490b675d25eeeae6a9a0a1393b6ef"
+    },
+    {
+      "icon_id": "training-r02-c04",
+      "item_id": "defense-tonic",
+      "name": "Defense Tonic",
+      "category": "training",
+      "asset": "training/defense-tonic.png",
+      "status": "existing",
+      "canonical": true,
+      "runtime": {
+        "kind": "inventory",
+        "key": "Defense Tonic"
+      },
+      "source_crop": [
+        619,
+        178,
+        681,
+        262
+      ],
+      "source_object_size": [
+        62,
+        84
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 1,
+      "edge_pixels_changed": 1653,
+      "sha256": "c54337278be6192cf4132a71761f9ce24942fda0e4799097d984737ee167c8d1"
+    },
+    {
+      "icon_id": "training-r02-c05",
+      "item_id": "sp-atk-tonic",
+      "name": "Sp. Atk Tonic",
+      "category": "training",
+      "asset": "training/sp-atk-tonic.png",
+      "status": "existing",
+      "canonical": true,
+      "runtime": {
+        "kind": "inventory",
+        "key": "Sp. Atk Tonic"
+      },
+      "source_crop": [
+        690,
+        178,
+        752,
+        262
+      ],
+      "source_object_size": [
+        62,
+        84
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 1,
+      "edge_pixels_changed": 1652,
+      "sha256": "b919ab54c95e84ebbf9c4790bf823efe860099a73283f475f433dfe1f6fe9e8c"
+    },
+    {
+      "icon_id": "training-r03-c01",
+      "item_id": "sp-def-tonic",
+      "name": "Sp. Def Tonic",
+      "category": "training",
+      "asset": "training/sp-def-tonic.png",
+      "status": "existing",
+      "canonical": true,
+      "runtime": {
+        "kind": "inventory",
+        "key": "Sp. Def Tonic"
+      },
+      "source_crop": [
+        404,
+        275,
+        467,
+        360
+      ],
+      "source_object_size": [
+        63,
+        85
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 2,
+      "edge_pixels_changed": 1756,
+      "sha256": "7d958017d0851c2781161f5e2c8d700bd8e1ba3d3bc8fa31119504e0a71c93ad"
+    },
+    {
+      "icon_id": "training-r03-c02",
+      "item_id": "speed-tonic",
+      "name": "Speed Tonic",
+      "category": "training",
+      "asset": "training/speed-tonic.png",
+      "status": "existing",
+      "canonical": true,
+      "runtime": {
+        "kind": "inventory",
+        "key": "Speed Tonic"
+      },
+      "source_crop": [
+        476,
+        275,
+        539,
+        361
+      ],
+      "source_object_size": [
+        63,
+        86
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 1,
+      "edge_pixels_changed": 1826,
+      "sha256": "a2036f512bda538a7e89408506f5e48cee444ceea248b768874a1e0e24659dc7"
+    },
+    {
+      "icon_id": "training-r03-c03",
+      "item_id": "pp-booster",
+      "name": "PP Booster",
+      "category": "training",
+      "asset": "training/pp-booster.png",
+      "status": "planned",
+      "canonical": true,
+      "runtime": null,
+      "source_crop": [
+        550,
+        275,
+        609,
+        360
+      ],
+      "source_object_size": [
+        59,
+        85
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 0,
+      "edge_pixels_changed": 957,
+      "sha256": "81ee984ea0ee873597e57e4b4dfb8cf63b0f94b33cd550ba3eaf587d34c5295e"
+    },
+    {
+      "icon_id": "training-r03-c04",
+      "item_id": "max-pp-booster",
+      "name": "Max PP Booster",
+      "category": "training",
+      "asset": "training/max-pp-booster.png",
+      "status": "planned",
+      "canonical": true,
+      "runtime": null,
+      "source_crop": [
+        621,
+        275,
+        680,
+        360
+      ],
+      "source_object_size": [
+        59,
+        85
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 2,
+      "edge_pixels_changed": 998,
+      "sha256": "37a966ac9badf812514c731f800758508b0e99b8c76b1a7243f484369d2bb45d"
+    },
+    {
+      "icon_id": "training-r03-c05",
+      "item_id": "clarity-tonic",
+      "name": "Clarity Tonic",
+      "category": "training",
+      "asset": "training/clarity-tonic.png",
+      "status": "existing",
+      "canonical": true,
+      "runtime": {
+        "kind": "inventory",
+        "key": "Clarity Tonic"
+      },
+      "source_crop": [
+        691,
+        275,
+        751,
+        360
+      ],
+      "source_object_size": [
+        60,
+        85
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 0,
+      "edge_pixels_changed": 968,
+      "sha256": "056d1b96007a499e0e37b3c040f030a5ae6086ce41e946f7447a6ec637b458b0"
+    },
+    {
+      "icon_id": "training-r04-c01",
+      "item_id": "attack-boost",
+      "name": "Attack Boost",
+      "category": "training",
+      "asset": "training/attack-boost.png",
+      "status": "planned",
+      "canonical": true,
+      "runtime": null,
+      "source_crop": [
+        408,
+        378,
+        466,
+        456
+      ],
+      "source_object_size": [
+        58,
+        78
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 1,
+      "edge_pixels_changed": 831,
+      "sha256": "2efe224f7b5a3d86c0ea72f3f038406d893a0fe59049336ab3a10da74f8bb611"
+    },
+    {
+      "icon_id": "training-r04-c02",
+      "item_id": "defense-boost",
+      "name": "Defense Boost",
+      "category": "training",
+      "asset": "training/defense-boost.png",
+      "status": "planned",
+      "canonical": true,
+      "runtime": null,
+      "source_crop": [
+        479,
+        378,
+        537,
+        457
+      ],
+      "source_object_size": [
+        58,
+        79
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 1,
+      "edge_pixels_changed": 848,
+      "sha256": "f3be0775880f432ab91cd30840f0657adfe7634f47f2f44970b4df9d362d328f"
+    },
+    {
+      "icon_id": "training-r04-c03",
+      "item_id": "accuracy-boost",
+      "name": "Accuracy Boost",
+      "category": "training",
+      "asset": "training/accuracy-boost.png",
+      "status": "planned",
+      "canonical": true,
+      "runtime": null,
+      "source_crop": [
+        550,
+        378,
+        608,
+        457
+      ],
+      "source_object_size": [
+        58,
+        79
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 2,
+      "edge_pixels_changed": 829,
+      "sha256": "37e620e4c3e44e105b8bf91b2e7d17358aa39157353bbe17d36d4e937ac3ef7f"
+    },
+    {
+      "icon_id": "training-r04-c04",
+      "item_id": "speed-boost",
+      "name": "Speed Boost",
+      "category": "training",
+      "asset": "training/speed-boost.png",
+      "status": "planned",
+      "canonical": true,
+      "runtime": null,
+      "source_crop": [
+        620,
+        378,
+        678,
+        457
+      ],
+      "source_object_size": [
+        58,
+        79
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 1,
+      "edge_pixels_changed": 827,
+      "sha256": "8da68313e8a7e02a0be0709f9d5003211d6181db9fd9baeebc894a11c8ff9572"
+    },
+    {
+      "icon_id": "training-r04-c05",
+      "item_id": "bloom-berry",
+      "name": "Bloom Berry",
+      "category": "training",
+      "asset": "training/bloom-berry-alternate.png",
+      "status": "alternate",
+      "canonical": false,
+      "runtime": null,
+      "source_crop": [
+        685,
+        381,
+        758,
+        458
+      ],
+      "source_object_size": [
+        73,
+        77
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 4,
+      "edge_pixels_changed": 1959,
+      "sha256": "0bcc5623db0eca8eba97d565bf480254623d594576188b923beb9131bb2a7078"
+    },
+    {
+      "icon_id": "evolution-r01-c01",
+      "item_id": "grass-stone",
+      "name": "Grass Stone",
+      "category": "evolution",
+      "asset": "evolution/grass-stone.png",
+      "status": "existing",
+      "canonical": true,
+      "runtime": {
+        "kind": "inventory",
+        "key": "Grass Stone"
+      },
+      "source_crop": [
+        784,
+        86,
+        854,
+        160
+      ],
+      "source_object_size": [
+        70,
+        74
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 0,
+      "edge_pixels_changed": 1407,
+      "sha256": "6605bb0060d301f93c0d449357915f258984ebcc1f85ee63834a082bc8befc60"
+    },
+    {
+      "icon_id": "evolution-r01-c02",
+      "item_id": "water-stone",
+      "name": "Water Stone",
+      "category": "evolution",
+      "asset": "evolution/water-stone.png",
+      "status": "existing",
+      "canonical": true,
+      "runtime": {
+        "kind": "inventory",
+        "key": "Water Stone"
+      },
+      "source_crop": [
+        856,
+        86,
+        923,
+        162
+      ],
+      "source_object_size": [
+        67,
+        76
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 0,
+      "edge_pixels_changed": 1543,
+      "sha256": "a5d626c08116e6839c296d0a97bdea1df029c1bc65545068edb86a173e32d12e"
+    },
+    {
+      "icon_id": "evolution-r01-c03",
+      "item_id": "fire-stone",
+      "name": "Fire Stone",
+      "category": "evolution",
+      "asset": "evolution/fire-stone.png",
+      "status": "existing",
+      "canonical": true,
+      "runtime": {
+        "kind": "inventory",
+        "key": "Fire Stone"
+      },
+      "source_crop": [
+        926,
+        86,
+        995,
+        162
+      ],
+      "source_object_size": [
+        69,
+        76
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 123,
+      "edge_pixels_changed": 1608,
+      "sha256": "299783433272a978f1075c1bbbaf48e05724d2373f2a6f35b1788020c0185596"
+    },
+    {
+      "icon_id": "evolution-r01-c04",
+      "item_id": "rock-stone",
+      "name": "Rock Stone",
+      "category": "evolution",
+      "asset": "evolution/rock-stone.png",
+      "status": "existing",
+      "canonical": true,
+      "runtime": {
+        "kind": "inventory",
+        "key": "Rock Stone"
+      },
+      "source_crop": [
+        993,
+        86,
+        1066,
+        160
+      ],
+      "source_object_size": [
+        73,
+        74
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 110,
+      "edge_pixels_changed": 1610,
+      "sha256": "4708f2ac93e0809b7a9cc3f25cf2c85ae252f78e741403eb6eb1da079524e562"
+    },
+    {
+      "icon_id": "evolution-r01-c05",
+      "item_id": "electric-stone",
+      "name": "Electric Stone",
+      "category": "evolution",
+      "asset": "evolution/electric-stone.png",
+      "status": "existing",
+      "canonical": true,
+      "runtime": {
+        "kind": "inventory",
+        "key": "Electric Stone"
+      },
+      "source_crop": [
+        1069,
+        84,
+        1138,
+        161
+      ],
+      "source_object_size": [
+        69,
+        77
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 29,
+      "edge_pixels_changed": 1469,
+      "sha256": "d0d0ac5c110dbd6738de4a5c952eaee2ff63ca362587a760d52875ceba187bcd"
+    },
+    {
+      "icon_id": "evolution-r02-c01",
+      "item_id": "ice-stone",
+      "name": "Ice Stone",
+      "category": "evolution",
+      "asset": "evolution/ice-stone.png",
+      "status": "existing",
+      "canonical": true,
+      "runtime": {
+        "kind": "inventory",
+        "key": "Ice Stone"
+      },
+      "source_crop": [
+        784,
+        182,
+        853,
+        257
+      ],
+      "source_object_size": [
+        69,
+        75
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 0,
+      "edge_pixels_changed": 1575,
+      "sha256": "009611e595685abb66d5a0b814e6ac7b62aaa3236407fea85b10c9c0a0af21d9"
+    },
+    {
+      "icon_id": "evolution-r02-c02",
+      "item_id": "flying-stone",
+      "name": "Flying Stone",
+      "category": "evolution",
+      "asset": "evolution/flying-stone.png",
+      "status": "existing",
+      "canonical": true,
+      "runtime": {
+        "kind": "inventory",
+        "key": "Flying Stone"
+      },
+      "source_crop": [
+        857,
+        183,
+        924,
+        258
+      ],
+      "source_object_size": [
+        67,
+        75
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 1,
+      "edge_pixels_changed": 1730,
+      "sha256": "a1ec2b139c39082241dc545c5b07120f8ee51a0d4447e84dd2492ee28d1faa76"
+    },
+    {
+      "icon_id": "evolution-r02-c03",
+      "item_id": "shadow-stone",
+      "name": "Shadow Stone",
+      "category": "evolution",
+      "asset": "evolution/shadow-stone.png",
+      "status": "existing",
+      "canonical": true,
+      "runtime": {
+        "kind": "inventory",
+        "key": "Shadow Stone"
+      },
+      "source_crop": [
+        925,
+        183,
+        995,
+        259
+      ],
+      "source_object_size": [
+        70,
+        76
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 1,
+      "edge_pixels_changed": 1536,
+      "sha256": "8c46fc4eaf06789f25c5c92333b787ebd09a9cb0427e0b03906470b41c6f9558"
+    },
+    {
+      "icon_id": "evolution-r02-c04",
+      "item_id": "ghost-stone",
+      "name": "Ghost Stone",
+      "category": "evolution",
+      "asset": "evolution/ghost-stone.png",
+      "status": "existing",
+      "canonical": true,
+      "runtime": {
+        "kind": "inventory",
+        "key": "Ghost Stone"
+      },
+      "source_crop": [
+        997,
+        182,
+        1067,
+        258
+      ],
+      "source_object_size": [
+        70,
+        76
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 1,
+      "edge_pixels_changed": 1474,
+      "sha256": "dfb33ce460ab63fd4de6fc3251938d5d9c4eb8bdd24d5af17adfd8eb5153628f"
+    },
+    {
+      "icon_id": "evolution-r02-c05",
+      "item_id": "venom-stone",
+      "name": "Venom Stone",
+      "category": "evolution",
+      "asset": "evolution/venom-stone.png",
+      "status": "existing",
+      "canonical": true,
+      "runtime": {
+        "kind": "inventory",
+        "key": "Venom Stone"
+      },
+      "source_crop": [
+        1069,
+        182,
+        1139,
+        259
+      ],
+      "source_object_size": [
+        70,
+        77
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 0,
+      "edge_pixels_changed": 1515,
+      "sha256": "94e29bfba33b63ed12d1baa2144e95584c8a3d2c599a1cb846c45740d76b011b"
+    },
+    {
+      "icon_id": "evolution-r03-c01",
+      "item_id": "psychic-stone",
+      "name": "Psychic Stone",
+      "category": "evolution",
+      "asset": "evolution/psychic-stone.png",
+      "status": "existing",
+      "canonical": true,
+      "runtime": {
+        "kind": "inventory",
+        "key": "Psychic Stone"
+      },
+      "source_crop": [
+        783,
+        283,
+        854,
+        358
+      ],
+      "source_object_size": [
+        71,
+        75
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 11,
+      "edge_pixels_changed": 1504,
+      "sha256": "2d360bddb3a3b1f8b0ee9be7a997485adb92244202f1d40af5d596618b061935"
+    },
+    {
+      "icon_id": "evolution-r03-c02",
+      "item_id": "fighting-stone",
+      "name": "Fighting Stone",
+      "category": "evolution",
+      "asset": "evolution/fighting-stone.png",
+      "status": "existing",
+      "canonical": true,
+      "runtime": {
+        "kind": "inventory",
+        "key": "Fighting Stone"
+      },
+      "source_crop": [
+        852,
+        281,
+        925,
+        356
+      ],
+      "source_object_size": [
+        73,
+        75
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 78,
+      "edge_pixels_changed": 1738,
+      "sha256": "dbf5f2f72c51c8a993c505defcbea1d4ff1434e9a1e2a4bebcd47e153a58c7f5"
+    },
+    {
+      "icon_id": "evolution-r03-c03",
+      "item_id": "normal-stone",
+      "name": "Normal Stone",
+      "category": "evolution",
+      "asset": "evolution/normal-stone.png",
+      "status": "existing",
+      "canonical": true,
+      "runtime": {
+        "kind": "inventory",
+        "key": "Normal Stone"
+      },
+      "source_crop": [
+        923,
+        282,
+        995,
+        356
+      ],
+      "source_object_size": [
+        72,
+        74
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 9,
+      "edge_pixels_changed": 1584,
+      "sha256": "3daac6457504831b192b4a56f87e24f2684c51b4dd739fde80006419e0bbbf6b"
+    },
+    {
+      "icon_id": "evolution-r03-c04",
+      "item_id": "steel-stone",
+      "name": "Steel Stone",
+      "category": "evolution",
+      "asset": "evolution/steel-stone.png",
+      "status": "existing",
+      "canonical": true,
+      "runtime": {
+        "kind": "inventory",
+        "key": "Steel Stone"
+      },
+      "source_crop": [
+        997,
+        281,
+        1067,
+        356
+      ],
+      "source_object_size": [
+        70,
+        75
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 1,
+      "edge_pixels_changed": 1520,
+      "sha256": "1471a7594646de592ef6275c76255993d16c05053522cb62ce26439bcd62d688"
+    },
+    {
+      "icon_id": "evolution-r03-c05",
+      "item_id": "ground-stone",
+      "name": "Ground Stone",
+      "category": "evolution",
+      "asset": "evolution/ground-stone.png",
+      "status": "existing",
+      "canonical": true,
+      "runtime": {
+        "kind": "inventory",
+        "key": "Ground Stone"
+      },
+      "source_crop": [
+        1068,
+        281,
+        1141,
+        358
+      ],
+      "source_object_size": [
+        73,
+        77
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 1,
+      "edge_pixels_changed": 1578,
+      "sha256": "1c786137511be0c3fb9d0657dd55b91d2fa916ddf28cb5719b9a2debc2937424"
+    },
+    {
+      "icon_id": "evolution-r04-c01",
+      "item_id": "nature-stone",
+      "name": "Nature Stone",
+      "category": "evolution",
+      "asset": "evolution/nature-stone.png",
+      "status": "existing",
+      "canonical": true,
+      "runtime": {
+        "kind": "inventory",
+        "key": "Nature Stone"
+      },
+      "source_crop": [
+        785,
+        378,
+        851,
+        458
+      ],
+      "source_object_size": [
+        66,
+        80
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 0,
+      "edge_pixels_changed": 2071,
+      "sha256": "c3e65fc82066c7eac81e1da277646f9070db64da98921b16ef748aae701bc1b7"
+    },
+    {
+      "icon_id": "evolution-r04-c02",
+      "item_id": "stasis-stone",
+      "name": "Stasis Stone",
+      "category": "evolution",
+      "asset": "evolution/stasis-stone.png",
+      "status": "planned",
+      "canonical": true,
+      "runtime": null,
+      "source_crop": [
+        857,
+        378,
+        924,
+        455
+      ],
+      "source_object_size": [
+        67,
+        77
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 3,
+      "edge_pixels_changed": 1932,
+      "sha256": "fc9f74e45d5963a30d483b99c219624bbab2ecc2a5955e2f3bf1e2427de698e2"
+    },
+    {
+      "icon_id": "evolution-r04-c03",
+      "item_id": "pearl-catalyst",
+      "name": "Pearl Catalyst",
+      "category": "evolution",
+      "asset": "evolution/pearl-catalyst.png",
+      "status": "planned",
+      "canonical": true,
+      "runtime": null,
+      "source_crop": [
+        925,
+        380,
+        995,
+        454
+      ],
+      "source_object_size": [
+        70,
+        74
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 1,
+      "edge_pixels_changed": 1433,
+      "sha256": "b52eb1fbd583b7bb129e1c864328578a27e52b1647aa748a002202151fd1e30c"
+    },
+    {
+      "icon_id": "evolution-r04-c04",
+      "item_id": "metal-catalyst",
+      "name": "Metal Catalyst",
+      "category": "evolution",
+      "asset": "evolution/metal-catalyst.png",
+      "status": "planned",
+      "canonical": true,
+      "runtime": null,
+      "source_crop": [
+        999,
+        381,
+        1066,
+        450
+      ],
+      "source_object_size": [
+        67,
+        69
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 2,
+      "edge_pixels_changed": 1340,
+      "sha256": "6ea9ddb9e4cbe74b19c3913d29b2dc478e09b1511cdde157c1a1d6ef74df91d3"
+    },
+    {
+      "icon_id": "evolution-r04-c05",
+      "item_id": "link-catalyst",
+      "name": "Link Catalyst",
+      "category": "evolution",
+      "asset": "evolution/link-catalyst.png",
+      "status": "planned",
+      "canonical": true,
+      "runtime": null,
+      "source_crop": [
+        1066,
+        381,
+        1138,
+        453
+      ],
+      "source_object_size": [
+        72,
+        72
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 1,
+      "edge_pixels_changed": 1865,
+      "sha256": "d8b432b76f658150c60a13e7f32e70c2c59ded40e90ba505f6aec34f675d2933"
+    },
+    {
+      "icon_id": "held-equipment-r01-c01",
+      "item_id": "force-lattice",
+      "name": "Force Lattice",
+      "category": "held-equipment",
+      "asset": "held-equipment/force-lattice.png",
+      "status": "existing",
+      "canonical": true,
+      "runtime": {
+        "kind": "inventory",
+        "key": "Force Lattice"
+      },
+      "source_crop": [
+        1166,
+        94,
+        1231,
+        155
+      ],
+      "source_object_size": [
+        65,
+        61
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 76,
+      "edge_pixels_changed": 1099,
+      "sha256": "3b5bbccda543533cdd9b750784be3f99ddf54baecf4737a909d57f2832e2a4f2"
+    },
+    {
+      "icon_id": "held-equipment-r01-c02",
+      "item_id": "ward-lattice",
+      "name": "Ward Lattice",
+      "category": "held-equipment",
+      "asset": "held-equipment/ward-lattice.png",
+      "status": "existing",
+      "canonical": true,
+      "runtime": {
+        "kind": "inventory",
+        "key": "Ward Lattice"
+      },
+      "source_crop": [
+        1239,
+        94,
+        1303,
+        155
+      ],
+      "source_object_size": [
+        64,
+        61
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 56,
+      "edge_pixels_changed": 1086,
+      "sha256": "ab33d2f4bb93d80490858e2b74847d49f4c5a263f701f8ba69d813565ce6fd17"
+    },
+    {
+      "icon_id": "held-equipment-r01-c03",
+      "item_id": "tempo-clasp",
+      "name": "Tempo Clasp",
+      "category": "held-equipment",
+      "asset": "held-equipment/tempo-clasp.png",
+      "status": "existing",
+      "canonical": true,
+      "runtime": {
+        "kind": "inventory",
+        "key": "Tempo Clasp"
+      },
+      "source_crop": [
+        1309,
+        90,
+        1369,
+        161
+      ],
+      "source_object_size": [
+        60,
+        71
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 0,
+      "edge_pixels_changed": 1229,
+      "sha256": "17d82f8dd63f9e1878881f6091d379f5daa05b884157656ca5b5c486bc446126"
+    },
+    {
+      "icon_id": "held-equipment-r01-c04",
+      "item_id": "renewal-loop",
+      "name": "Renewal Loop",
+      "category": "held-equipment",
+      "asset": "held-equipment/renewal-loop.png",
+      "status": "existing",
+      "canonical": true,
+      "runtime": {
+        "kind": "inventory",
+        "key": "Renewal Loop"
+      },
+      "source_crop": [
+        1377,
+        94,
+        1451,
+        155
+      ],
+      "source_object_size": [
+        74,
+        61
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 90,
+      "edge_pixels_changed": 1275,
+      "sha256": "cebed9f0dcf2ebd92597611f940bd5c45d29b713af2c28cec7af9e7997ace12c"
+    },
+    {
+      "icon_id": "held-equipment-r01-c05",
+      "item_id": "mend-pellet",
+      "name": "Mend Pellet",
+      "category": "held-equipment",
+      "asset": "held-equipment/mend-pellet.png",
+      "status": "existing",
+      "canonical": true,
+      "runtime": {
+        "kind": "inventory",
+        "key": "Mend Pellet"
+      },
+      "source_crop": [
+        1458,
+        100,
+        1522,
+        150
+      ],
+      "source_object_size": [
+        64,
+        50
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 0,
+      "edge_pixels_changed": 741,
+      "sha256": "1f53a3f89d3becfc283f6e1fce88caf77985548eadc7796a77a7d67608ec4845"
+    },
+    {
+      "icon_id": "held-equipment-r02-c01",
+      "item_id": "clearseed",
+      "name": "Clearseed",
+      "category": "held-equipment",
+      "asset": "held-equipment/clearseed.png",
+      "status": "existing",
+      "canonical": true,
+      "runtime": {
+        "kind": "inventory",
+        "key": "Clearseed"
+      },
+      "source_crop": [
+        1169,
+        191,
+        1234,
+        257
+      ],
+      "source_object_size": [
+        65,
+        66
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 1,
+      "edge_pixels_changed": 1563,
+      "sha256": "9e66ed0d902f6ca30d8e395a435353031914656797bf05b5861ff199196a9915"
+    },
+    {
+      "icon_id": "held-equipment-r02-c02",
+      "item_id": "pulse-cell",
+      "name": "Pulse Cell",
+      "category": "held-equipment",
+      "asset": "held-equipment/pulse-cell.png",
+      "status": "existing",
+      "canonical": true,
+      "runtime": {
+        "kind": "inventory",
+        "key": "Pulse Cell"
+      },
+      "source_crop": [
+        1239,
+        186,
+        1304,
+        259
+      ],
+      "source_object_size": [
+        65,
+        73
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 0,
+      "edge_pixels_changed": 1991,
+      "sha256": "2286273d54cd47a4e9b6ec12590f7b526804bedb122e7fe464ac2fcc24941b70"
+    },
+    {
+      "icon_id": "held-equipment-r02-c03",
+      "item_id": "swift-talisman",
+      "name": "Swift Talisman",
+      "category": "held-equipment",
+      "asset": "held-equipment/swift-talisman.png",
+      "status": "planned",
+      "canonical": true,
+      "runtime": null,
+      "source_crop": [
+        1306,
+        181,
+        1377,
+        267
+      ],
+      "source_object_size": [
+        71,
+        86
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 5,
+      "edge_pixels_changed": 2892,
+      "sha256": "1e061edf55a76dcf19112005f6b6d20344b38f2ca5f24ebff3192f58444d9469"
+    },
+    {
+      "icon_id": "held-equipment-r02-c04",
+      "item_id": "precision-lens",
+      "name": "Precision Lens",
+      "category": "held-equipment",
+      "asset": "held-equipment/precision-lens.png",
+      "status": "planned",
+      "canonical": true,
+      "runtime": null,
+      "source_crop": [
+        1378,
+        186,
+        1448,
+        263
+      ],
+      "source_object_size": [
+        70,
+        77
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 1,
+      "edge_pixels_changed": 2058,
+      "sha256": "49dc55d01f561d922bc84b52a7235cd13599034a8aefb3e6bff22bd9b1867ef1"
+    },
+    {
+      "icon_id": "held-equipment-r02-c05",
+      "item_id": "power-band",
+      "name": "Power Band",
+      "category": "held-equipment",
+      "asset": "held-equipment/power-band.png",
+      "status": "planned",
+      "canonical": true,
+      "runtime": null,
+      "source_crop": [
+        1454,
+        191,
+        1524,
+        256
+      ],
+      "source_object_size": [
+        70,
+        65
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 95,
+      "edge_pixels_changed": 1278,
+      "sha256": "6919f5694c4f308bc790115cfc278a752b2b6e8dce0bb9e87d7100082c7c3bb2"
+    },
+    {
+      "icon_id": "held-equipment-r03-c01",
+      "item_id": "sovereign-crest",
+      "name": "Sovereign Crest",
+      "category": "held-equipment",
+      "asset": "held-equipment/sovereign-crest.png",
+      "status": "planned",
+      "canonical": true,
+      "runtime": null,
+      "source_crop": [
+        1166,
+        289,
+        1238,
+        352
+      ],
+      "source_object_size": [
+        72,
+        63
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 8,
+      "edge_pixels_changed": 1586,
+      "sha256": "073d2e4dcc55c397aaef4d083ea22ade48039ab38c2050e4670b996052f7002c"
+    },
+    {
+      "icon_id": "held-equipment-r03-c02",
+      "item_id": "experience-link",
+      "name": "Experience Link",
+      "category": "held-equipment",
+      "asset": "held-equipment/experience-link.png",
+      "status": "planned",
+      "canonical": true,
+      "runtime": null,
+      "source_crop": [
+        1241,
+        286,
+        1310,
+        358
+      ],
+      "source_object_size": [
+        69,
+        72
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 0,
+      "edge_pixels_changed": 1577,
+      "sha256": "9e799c5644a5fdb04dcb54efa8b902518b84d350c87dc46e147685388a3f20b2"
+    },
+    {
+      "icon_id": "held-equipment-r03-c03",
+      "item_id": "harmony-bell",
+      "name": "Harmony Bell",
+      "category": "held-equipment",
+      "asset": "held-equipment/harmony-bell.png",
+      "status": "planned",
+      "canonical": true,
+      "runtime": null,
+      "source_crop": [
+        1306,
+        282,
+        1378,
+        362
+      ],
+      "source_object_size": [
+        72,
+        80
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 42,
+      "edge_pixels_changed": 2186,
+      "sha256": "e125403f603b62abb42806dce4dee78a0a65fc023adde69460778a8513c20062"
+    },
+    {
+      "icon_id": "held-equipment-r03-c04",
+      "item_id": "fortune-charm",
+      "name": "Fortune Charm",
+      "category": "held-equipment",
+      "asset": "held-equipment/fortune-charm.png",
+      "status": "planned",
+      "canonical": true,
+      "runtime": null,
+      "source_crop": [
+        1383,
+        279,
+        1446,
+        363
+      ],
+      "source_object_size": [
+        63,
+        84
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 14,
+      "edge_pixels_changed": 1910,
+      "sha256": "cf9b76e733d04f97f9736b666d52a6fd0db8bfdc9c1051e715ae5f1acee7de4f"
+    },
+    {
+      "icon_id": "held-equipment-r03-c05",
+      "item_id": "nature-charm",
+      "name": "Nature Charm",
+      "category": "held-equipment",
+      "asset": "held-equipment/nature-charm.png",
+      "status": "planned",
+      "canonical": true,
+      "runtime": null,
+      "source_crop": [
+        1452,
+        295,
+        1525,
+        356
+      ],
+      "source_object_size": [
+        73,
+        61
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 4,
+      "edge_pixels_changed": 1650,
+      "sha256": "7d1451ad025ec5c3f954a272af4cf2c311cff5d1972e09ccf17ac6e62fcdaa24"
+    },
+    {
+      "icon_id": "held-equipment-r04-c01",
+      "item_id": "grass-band",
+      "name": "Grass Band",
+      "category": "held-equipment",
+      "asset": "held-equipment/grass-band.png",
+      "status": "planned",
+      "canonical": true,
+      "runtime": null,
+      "source_crop": [
+        1166,
+        387,
+        1235,
+        448
+      ],
+      "source_object_size": [
+        69,
+        61
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 0,
+      "edge_pixels_changed": 1133,
+      "sha256": "214fd21b4733ca7c62a172dd3d308e7dc894c1c5d20b526c6687207719814398"
+    },
+    {
+      "icon_id": "held-equipment-r04-c02",
+      "item_id": "water-band",
+      "name": "Water Band",
+      "category": "held-equipment",
+      "asset": "held-equipment/water-band.png",
+      "status": "planned",
+      "canonical": true,
+      "runtime": null,
+      "source_crop": [
+        1241,
+        387,
+        1308,
+        448
+      ],
+      "source_object_size": [
+        67,
+        61
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 34,
+      "edge_pixels_changed": 1160,
+      "sha256": "932e3683bcbabd50379af863ec970190cac0f26dcf6c3ffcc17617d0f6851480"
+    },
+    {
+      "icon_id": "held-equipment-r04-c03",
+      "item_id": "fire-band",
+      "name": "Fire Band",
+      "category": "held-equipment",
+      "asset": "held-equipment/fire-band.png",
+      "status": "planned",
+      "canonical": true,
+      "runtime": null,
+      "source_crop": [
+        1312,
+        387,
+        1376,
+        448
+      ],
+      "source_object_size": [
+        64,
+        61
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 28,
+      "edge_pixels_changed": 1071,
+      "sha256": "48235dce2a3eacc0f5098d987d11ccca1fa58c5d9a4fdea0f76952f9fcfa6f6a"
+    },
+    {
+      "icon_id": "held-equipment-r04-c04",
+      "item_id": "electric-band",
+      "name": "Electric Band",
+      "category": "held-equipment",
+      "asset": "held-equipment/electric-band.png",
+      "status": "planned",
+      "canonical": true,
+      "runtime": null,
+      "source_crop": [
+        1374,
+        387,
+        1449,
+        448
+      ],
+      "source_object_size": [
+        75,
+        61
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 213,
+      "edge_pixels_changed": 1686,
+      "sha256": "f2bc4f36529ab5c40155f4aeaa25d09046f949d8bea525de181fc9a2581ce425"
+    },
+    {
+      "icon_id": "held-equipment-r04-c05",
+      "item_id": "psychic-band",
+      "name": "Psychic Band",
+      "category": "held-equipment",
+      "asset": "held-equipment/psychic-band.png",
+      "status": "planned",
+      "canonical": true,
+      "runtime": null,
+      "source_crop": [
+        1457,
+        389,
+        1522,
+        446
+      ],
+      "source_object_size": [
+        65,
+        57
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 14,
+      "edge_pixels_changed": 985,
+      "sha256": "c800d9c30670509756b081876dc20cb36eef01932d7f511e4810b439c74db8f6"
+    },
+    {
+      "icon_id": "travel-technology-r01-c01",
+      "item_id": "bicycle",
+      "name": "Bicycle",
+      "category": "travel-technology",
+      "asset": "travel-technology/bicycle.png",
+      "status": "planned",
+      "canonical": true,
+      "runtime": null,
+      "source_crop": [
+        11,
+        564,
+        105,
+        638
+      ],
+      "source_object_size": [
+        94,
+        74
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 6,
+      "edge_pixels_changed": 2397,
+      "sha256": "bdeb81da96b993e56cd29b10483f0340411bc4eb743f6f266f123af6dd5cecae"
+    },
+    {
+      "icon_id": "travel-technology-r01-c02",
+      "item_id": "saddle",
+      "name": "Saddle",
+      "category": "travel-technology",
+      "asset": "travel-technology/saddle.png",
+      "status": "existing",
+      "canonical": true,
+      "runtime": {
+        "kind": "inventory",
+        "key": "Saddle"
+      },
+      "source_crop": [
+        107,
+        573,
+        167,
+        616
+      ],
+      "source_object_size": [
+        60,
+        43
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 0,
+      "edge_pixels_changed": 1048,
+      "sha256": "15e3041e9f01c9b4471c253735415687b0029c1dae40f0822002a4a008cde5cb"
+    },
+    {
+      "icon_id": "travel-technology-r01-c03",
+      "item_id": "basic-fishing-rod",
+      "name": "Basic Fishing Rod",
+      "category": "travel-technology",
+      "asset": "travel-technology/basic-fishing-rod.png",
+      "status": "planned",
+      "canonical": true,
+      "runtime": null,
+      "source_crop": [
+        158,
+        548,
+        229,
+        643
+      ],
+      "source_object_size": [
+        71,
+        95
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 72,
+      "edge_pixels_changed": 4748,
+      "sha256": "ad07add03c643c967674bcd93c9829a7d286b16b640e6c0b92e5e1dfe80916a2"
+    },
+    {
+      "icon_id": "travel-technology-r01-c04",
+      "item_id": "advanced-fishing-rod",
+      "name": "Advanced Fishing Rod",
+      "category": "travel-technology",
+      "asset": "travel-technology/advanced-fishing-rod.png",
+      "status": "planned",
+      "canonical": true,
+      "runtime": null,
+      "source_crop": [
+        231,
+        552,
+        301,
+        645
+      ],
+      "source_object_size": [
+        70,
+        93
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 88,
+      "edge_pixels_changed": 4520,
+      "sha256": "c793c64e4732650ebbd95f5fa0287983d2d3e4183001e391eb8de67eb7928f3b"
+    },
+    {
+      "icon_id": "travel-technology-r01-c05",
+      "item_id": "capture-beam",
+      "name": "Capture Beam",
+      "category": "travel-technology",
+      "asset": "travel-technology/capture-beam.png",
+      "status": "existing",
+      "canonical": true,
+      "runtime": {
+        "kind": "system",
+        "key": "capture-beam"
+      },
+      "source_crop": [
+        306,
+        563,
+        377,
+        634
+      ],
+      "source_object_size": [
+        71,
+        71
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 3,
+      "edge_pixels_changed": 2148,
+      "sha256": "ba4d390a1d7825fc43f123f0d5efa352eab59c1f25d3bf908b5a44850708a475"
+    },
+    {
+      "icon_id": "travel-technology-r02-c01",
+      "item_id": "standard-battery",
+      "name": "Standard Battery",
+      "category": "travel-technology",
+      "asset": "travel-technology/standard-battery.png",
+      "status": "existing",
+      "canonical": true,
+      "runtime": {
+        "kind": "beam-battery",
+        "key": 0
+      },
+      "source_crop": [
+        24,
+        659,
+        75,
+        743
+      ],
+      "source_object_size": [
+        51,
+        84
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 0,
+      "edge_pixels_changed": 631,
+      "sha256": "55f49bd705eed8d78fdaa0b945af7ca6a9ef5bc53b00394fd06a652b637d08af"
+    },
+    {
+      "icon_id": "travel-technology-r02-c02",
+      "item_id": "extended-battery",
+      "name": "Extended Battery",
+      "category": "travel-technology",
+      "asset": "travel-technology/extended-battery.png",
+      "status": "existing",
+      "canonical": true,
+      "runtime": {
+        "kind": "beam-battery",
+        "key": 1
+      },
+      "source_crop": [
+        95,
+        659,
+        149,
+        743
+      ],
+      "source_object_size": [
+        54,
+        84
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 8,
+      "edge_pixels_changed": 827,
+      "sha256": "347f0bf94b02726970c9b55802f2a04ff4156d535cd5787990b0410d258c81f3"
+    },
+    {
+      "icon_id": "travel-technology-r02-c03",
+      "item_id": "high-capacity-battery",
+      "name": "High-Capacity Battery",
+      "category": "travel-technology",
+      "asset": "travel-technology/high-capacity-battery.png",
+      "status": "existing",
+      "canonical": true,
+      "runtime": {
+        "kind": "beam-battery",
+        "key": 2
+      },
+      "source_crop": [
+        168,
+        659,
+        220,
+        743
+      ],
+      "source_object_size": [
+        52,
+        84
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 1,
+      "edge_pixels_changed": 650,
+      "sha256": "87b575e32c9473c6f986fe506d5a9f021201aeeca77ea261eece9ffe746c17df"
+    },
+    {
+      "icon_id": "travel-technology-r02-c04",
+      "item_id": "ultra-battery",
+      "name": "Ultra Battery",
+      "category": "travel-technology",
+      "asset": "travel-technology/ultra-battery.png",
+      "status": "existing",
+      "canonical": true,
+      "runtime": {
+        "kind": "beam-battery",
+        "key": 3
+      },
+      "source_crop": [
+        238,
+        659,
+        290,
+        743
+      ],
+      "source_object_size": [
+        52,
+        84
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 0,
+      "edge_pixels_changed": 702,
+      "sha256": "ea56cbf15cd89bc6b034e79dc51c655f98b177c521ca578995bad5a925e7f845"
+    },
+    {
+      "icon_id": "travel-technology-r02-c05",
+      "item_id": "power-coil",
+      "name": "Power Coil",
+      "category": "travel-technology",
+      "asset": "travel-technology/power-coil.png",
+      "status": "existing",
+      "canonical": true,
+      "runtime": {
+        "kind": "index-module",
+        "key": "Power Coil"
+      },
+      "source_crop": [
+        303,
+        663,
+        372,
+        741
+      ],
+      "source_object_size": [
+        69,
+        78
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 5,
+      "edge_pixels_changed": 1163,
+      "sha256": "eb9147758daa615a54365901b04d781f8377e54027cbe7d89498cf757ceda879"
+    },
+    {
+      "icon_id": "travel-technology-r03-c01",
+      "item_id": "guard-plate",
+      "name": "Guard Plate",
+      "category": "travel-technology",
+      "asset": "travel-technology/guard-plate.png",
+      "status": "existing",
+      "canonical": true,
+      "runtime": {
+        "kind": "index-module",
+        "key": "Guard Plate"
+      },
+      "source_crop": [
+        15,
+        771,
+        78,
+        843
+      ],
+      "source_object_size": [
+        63,
+        72
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 0,
+      "edge_pixels_changed": 1305,
+      "sha256": "0ab273b4d4be50bd87c801291dc94402c295e6efc141fcaea96c88c3f68fcc77"
+    },
+    {
+      "icon_id": "travel-technology-r03-c02",
+      "item_id": "weakening-field",
+      "name": "Weakening Field",
+      "category": "travel-technology",
+      "asset": "travel-technology/weakening-field.png",
+      "status": "existing",
+      "canonical": true,
+      "runtime": {
+        "kind": "index-module",
+        "key": "Weakening Field"
+      },
+      "source_crop": [
+        83,
+        771,
+        139,
+        843
+      ],
+      "source_object_size": [
+        56,
+        72
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 1,
+      "edge_pixels_changed": 1167,
+      "sha256": "7ad8056e64fae3fbf22010cf27c37996a9d3d315a0bbeeb40373fe8dc6a2baeb"
+    },
+    {
+      "icon_id": "travel-technology-r03-c03",
+      "item_id": "technique-module",
+      "name": "Technique Module",
+      "category": "travel-technology",
+      "asset": "travel-technology/technique-module.png",
+      "status": "planned",
+      "canonical": true,
+      "runtime": null,
+      "source_crop": [
+        138,
+        774,
+        211,
+        835
+      ],
+      "source_object_size": [
+        73,
+        61
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 0,
+      "edge_pixels_changed": 1462,
+      "sha256": "7e58d5c11d26c2160f436e841a015e97fc35324d58334dda9739ad6c972a79c2"
+    },
+    {
+      "icon_id": "travel-technology-r03-c04",
+      "item_id": "field-technique-module",
+      "name": "Field Technique Module",
+      "category": "travel-technology",
+      "asset": "travel-technology/field-technique-module.png",
+      "status": "planned",
+      "canonical": true,
+      "runtime": null,
+      "source_crop": [
+        199,
+        774,
+        269,
+        835
+      ],
+      "source_object_size": [
+        70,
+        61
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 0,
+      "edge_pixels_changed": 1337,
+      "sha256": "aa08b915d9f3bfe87e29bf46a5721272429fa433122d91f0710e6dbafdcd4e7e"
+    },
+    {
+      "icon_id": "travel-technology-r03-c05",
+      "item_id": "repellent",
+      "name": "Repellent",
+      "category": "travel-technology",
+      "asset": "travel-technology/repellent.png",
+      "status": "planned",
+      "canonical": true,
+      "runtime": null,
+      "source_crop": [
+        272,
+        761,
+        317,
+        848
+      ],
+      "source_object_size": [
+        45,
+        87
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 3,
+      "edge_pixels_changed": 864,
+      "sha256": "650b96f1e5ef59819e1aa2e5c8d2f3477b8b6311d2404cb585197504001d4af8"
+    },
+    {
+      "icon_id": "travel-technology-r03-c06",
+      "item_id": "strong-repellent",
+      "name": "Strong Repellent",
+      "category": "travel-technology",
+      "asset": "travel-technology/strong-repellent.png",
+      "status": "planned",
+      "canonical": true,
+      "runtime": null,
+      "source_crop": [
+        325,
+        761,
+        370,
+        848
+      ],
+      "source_object_size": [
+        45,
+        87
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 4,
+      "edge_pixels_changed": 810,
+      "sha256": "c95b5bf76741a6f6c019d82a5be6d6581457dc994ebc10e96036078245ba66c0"
+    },
+    {
+      "icon_id": "travel-technology-r04-c01",
+      "item_id": "escape-rope",
+      "name": "Escape Rope",
+      "category": "travel-technology",
+      "asset": "travel-technology/escape-rope.png",
+      "status": "planned",
+      "canonical": true,
+      "runtime": null,
+      "source_crop": [
+        12,
+        882,
+        76,
+        952
+      ],
+      "source_object_size": [
+        64,
+        70
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 5,
+      "edge_pixels_changed": 1245,
+      "sha256": "0f2560c9d6787e1bedefe2ea07eb9090092c2a65f597847c098e7f6bea284112"
+    },
+    {
+      "icon_id": "travel-technology-r04-c02",
+      "item_id": "watering-can",
+      "name": "Watering Can",
+      "category": "travel-technology",
+      "asset": "travel-technology/watering-can.png",
+      "status": "planned",
+      "canonical": true,
+      "runtime": null,
+      "source_crop": [
+        76,
+        875,
+        154,
+        945
+      ],
+      "source_object_size": [
+        78,
+        70
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 12,
+      "edge_pixels_changed": 2149,
+      "sha256": "009daa5b69a2fbee188cdebaa273ceb6d2b0ef8fe7810a4cf52d00d71cebd688"
+    },
+    {
+      "icon_id": "travel-technology-r04-c03",
+      "item_id": "garden-trowel",
+      "name": "Garden Trowel",
+      "category": "travel-technology",
+      "asset": "travel-technology/garden-trowel.png",
+      "status": "planned",
+      "canonical": true,
+      "runtime": null,
+      "source_crop": [
+        147,
+        873,
+        202,
+        954
+      ],
+      "source_object_size": [
+        55,
+        81
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 4,
+      "edge_pixels_changed": 2418,
+      "sha256": "b4e0729d955d03f0c5e4576511820c1c0786b95c0b976119620679f39b53db60"
+    },
+    {
+      "icon_id": "travel-technology-r04-c04",
+      "item_id": "binoculars",
+      "name": "Binoculars",
+      "category": "travel-technology",
+      "asset": "travel-technology/binoculars.png",
+      "status": "planned",
+      "canonical": true,
+      "runtime": null,
+      "source_crop": [
+        194,
+        881,
+        252,
+        939
+      ],
+      "source_object_size": [
+        58,
+        58
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 1,
+      "edge_pixels_changed": 989,
+      "sha256": "ab9d6676aebad63c8a5f459b0296b6e234fb3bd5e26f2ba2cbc7d239dc844287"
+    },
+    {
+      "icon_id": "travel-technology-r04-c05",
+      "item_id": "goggles",
+      "name": "Goggles",
+      "category": "travel-technology",
+      "asset": "travel-technology/goggles.png",
+      "status": "planned",
+      "canonical": true,
+      "runtime": null,
+      "source_crop": [
+        253,
+        883,
+        319,
+        930
+      ],
+      "source_object_size": [
+        66,
+        47
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 0,
+      "edge_pixels_changed": 809,
+      "sha256": "f969a25d57742c4df5afdc573defb802459a7b2ba574659e949bb4c561fa6778"
+    },
+    {
+      "icon_id": "travel-technology-r04-c06",
+      "item_id": "item-finder",
+      "name": "Item Finder",
+      "category": "travel-technology",
+      "asset": "travel-technology/item-finder.png",
+      "status": "planned",
+      "canonical": true,
+      "runtime": null,
+      "source_crop": [
+        319,
+        861,
+        371,
+        953
+      ],
+      "source_object_size": [
+        52,
+        92
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 2,
+      "edge_pixels_changed": 1735,
+      "sha256": "8efda73f3a85eb59a9938dfe48c85f7f78bb21d719b04dc0df9de885a41eb357"
+    },
+    {
+      "icon_id": "gardening-food-r01-c01",
+      "item_id": "bloom-berry",
+      "name": "Bloom Berry",
+      "category": "gardening-food",
+      "asset": "gardening-food/bloom-berry.png",
+      "status": "existing",
+      "canonical": true,
+      "runtime": {
+        "kind": "inventory",
+        "key": "Bloom Berry"
+      },
+      "source_crop": [
+        403,
+        552,
+        472,
+        622
+      ],
+      "source_object_size": [
+        69,
+        70
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 10,
+      "edge_pixels_changed": 1546,
+      "sha256": "ca82b6914faaf086813f6b6c8c43946ee6d3e44e8195553b781f6d2692e9f9d4"
+    },
+    {
+      "icon_id": "gardening-food-r01-c02",
+      "item_id": "amberberry",
+      "name": "Amberberry",
+      "category": "gardening-food",
+      "asset": "gardening-food/amberberry.png",
+      "status": "planned",
+      "canonical": true,
+      "runtime": null,
+      "source_crop": [
+        477,
+        552,
+        550,
+        623
+      ],
+      "source_object_size": [
+        73,
+        71
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 146,
+      "edge_pixels_changed": 2360,
+      "sha256": "7a521480a929496d8bf6d3d2132f7a1a5c6ec87f6d3a0ddd4993928b5b8e4e3d"
+    },
+    {
+      "icon_id": "gardening-food-r01-c03",
+      "item_id": "sunberry",
+      "name": "Sunberry",
+      "category": "gardening-food",
+      "asset": "gardening-food/sunberry.png",
+      "status": "planned",
+      "canonical": true,
+      "runtime": null,
+      "source_crop": [
+        548,
+        554,
+        609,
+        623
+      ],
+      "source_object_size": [
+        61,
+        69
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 81,
+      "edge_pixels_changed": 1497,
+      "sha256": "8dc71f54e36ba1220e9b9c5ccee130868c2f7ec3831bacd881bf28a29339e0f0"
+    },
+    {
+      "icon_id": "gardening-food-r01-c04",
+      "item_id": "azureberry",
+      "name": "Azureberry",
+      "category": "gardening-food",
+      "asset": "gardening-food/azureberry.png",
+      "status": "planned",
+      "canonical": true,
+      "runtime": null,
+      "source_crop": [
+        619,
+        552,
+        684,
+        622
+      ],
+      "source_object_size": [
+        65,
+        70
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 1,
+      "edge_pixels_changed": 1711,
+      "sha256": "10f1455c8bb0fe0e6b4f795690ae25ce4b8e7377fd78324e72d26a70a292e8e4"
+    },
+    {
+      "icon_id": "gardening-food-r01-c05",
+      "item_id": "duskberry",
+      "name": "Duskberry",
+      "category": "gardening-food",
+      "asset": "gardening-food/duskberry.png",
+      "status": "planned",
+      "canonical": true,
+      "runtime": null,
+      "source_crop": [
+        692,
+        549,
+        754,
+        623
+      ],
+      "source_object_size": [
+        62,
+        74
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 4,
+      "edge_pixels_changed": 1534,
+      "sha256": "e899aeea45541863f58c69e547fafa1b26cadeab348bb5fb06c9464d1c9af714"
+    },
+    {
+      "icon_id": "gardening-food-r02-c01",
+      "item_id": "crimsonberry",
+      "name": "Crimsonberry",
+      "category": "gardening-food",
+      "asset": "gardening-food/crimsonberry.png",
+      "status": "planned",
+      "canonical": true,
+      "runtime": null,
+      "source_crop": [
+        406,
+        636,
+        472,
+        703
+      ],
+      "source_object_size": [
+        66,
+        67
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 9,
+      "edge_pixels_changed": 1444,
+      "sha256": "d19d888c082d193053da66d4222c751638b553bf071c1ceafecab7be323da395"
+    },
+    {
+      "icon_id": "gardening-food-r02-c02",
+      "item_id": "riverberry",
+      "name": "Riverberry",
+      "category": "gardening-food",
+      "asset": "gardening-food/riverberry.png",
+      "status": "planned",
+      "canonical": true,
+      "runtime": null,
+      "source_crop": [
+        479,
+        637,
+        543,
+        701
+      ],
+      "source_object_size": [
+        64,
+        64
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 3,
+      "edge_pixels_changed": 1389,
+      "sha256": "333efb4d579dac57a341762622329c0e64e1f3f9ec23e6790c3f04a9c57c89d9"
+    },
+    {
+      "icon_id": "gardening-food-r02-c03",
+      "item_id": "peachberry",
+      "name": "Peachberry",
+      "category": "gardening-food",
+      "asset": "gardening-food/peachberry.png",
+      "status": "planned",
+      "canonical": true,
+      "runtime": null,
+      "source_crop": [
+        549,
+        636,
+        610,
+        701
+      ],
+      "source_object_size": [
+        61,
+        65
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 1,
+      "edge_pixels_changed": 1193,
+      "sha256": "c764f7c2e5870b5897e42172548435d0c70c36da2193fc66dc93609506073719"
+    },
+    {
+      "icon_id": "gardening-food-r02-c04",
+      "item_id": "limeberry",
+      "name": "Limeberry",
+      "category": "gardening-food",
+      "asset": "gardening-food/limeberry.png",
+      "status": "planned",
+      "canonical": true,
+      "runtime": null,
+      "source_crop": [
+        620,
+        635,
+        685,
+        700
+      ],
+      "source_object_size": [
+        65,
+        65
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 1,
+      "edge_pixels_changed": 1430,
+      "sha256": "33985a5dfd5da8a1476bcf3de0905ea59b4c167f4fbf06784f7753a016de49de"
+    },
+    {
+      "icon_id": "gardening-food-r02-c05",
+      "item_id": "emberberry",
+      "name": "Emberberry",
+      "category": "gardening-food",
+      "asset": "gardening-food/emberberry.png",
+      "status": "planned",
+      "canonical": true,
+      "runtime": null,
+      "source_crop": [
+        692,
+        635,
+        752,
+        701
+      ],
+      "source_object_size": [
+        60,
+        66
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 3,
+      "edge_pixels_changed": 1234,
+      "sha256": "f951493fcac766262369d46c85d2b5d7c676aeeef25815d32c138004504ecd67"
+    },
+    {
+      "icon_id": "gardening-food-r03-c01",
+      "item_id": "critter-treat",
+      "name": "Critter Treat",
+      "category": "gardening-food",
+      "asset": "gardening-food/critter-treat.png",
+      "status": "planned",
+      "canonical": true,
+      "runtime": null,
+      "source_crop": [
+        404,
+        719,
+        472,
+        783
+      ],
+      "source_object_size": [
+        68,
+        64
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 0,
+      "edge_pixels_changed": 1381,
+      "sha256": "ee6c075280b7237c1ed3307a2263666365032c76da08825467a6b037182d7fea"
+    },
+    {
+      "icon_id": "gardening-food-r03-c02",
+      "item_id": "berry-seeds",
+      "name": "Berry Seeds",
+      "category": "gardening-food",
+      "asset": "gardening-food/berry-seeds.png",
+      "status": "planned",
+      "canonical": true,
+      "runtime": null,
+      "source_crop": [
+        476,
+        718,
+        544,
+        783
+      ],
+      "source_object_size": [
+        68,
+        65
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 0,
+      "edge_pixels_changed": 1155,
+      "sha256": "a2b37340662802cd25c97ad08eb03ac6769aa90dc8b024ad8c1870bc18519e97"
+    },
+    {
+      "icon_id": "gardening-food-r03-c03",
+      "item_id": "grain-seeds",
+      "name": "Grain Seeds",
+      "category": "gardening-food",
+      "asset": "gardening-food/grain-seeds.png",
+      "status": "planned",
+      "canonical": true,
+      "runtime": null,
+      "source_crop": [
+        546,
+        718,
+        612,
+        782
+      ],
+      "source_object_size": [
+        66,
+        64
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 0,
+      "edge_pixels_changed": 1013,
+      "sha256": "96c91eea452aed58565b210eb11ac08f7b755f0d040ccfe84d995364d8683f17"
+    },
+    {
+      "icon_id": "gardening-food-r03-c04",
+      "item_id": "medicinal-herb",
+      "name": "Medicinal Herb",
+      "category": "gardening-food",
+      "asset": "gardening-food/medicinal-herb.png",
+      "status": "planned",
+      "canonical": true,
+      "runtime": null,
+      "source_crop": [
+        619,
+        717,
+        680,
+        787
+      ],
+      "source_object_size": [
+        61,
+        70
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 11,
+      "edge_pixels_changed": 1732,
+      "sha256": "0395e4b737f503827627d586ecaee6c52a040a4dd5584f60ba81bfc5842d4bf4"
+    },
+    {
+      "icon_id": "gardening-food-r03-c05",
+      "item_id": "lavender",
+      "name": "Lavender",
+      "category": "gardening-food",
+      "asset": "gardening-food/lavender.png",
+      "status": "planned",
+      "canonical": true,
+      "runtime": null,
+      "source_crop": [
+        687,
+        714,
+        754,
+        787
+      ],
+      "source_object_size": [
+        67,
+        73
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 20,
+      "edge_pixels_changed": 1997,
+      "sha256": "d3008f6faf64ee31e1de970c59387ec1d5437778682139adcc75a9cc1b32d534"
+    },
+    {
+      "icon_id": "gardening-food-r04-c01",
+      "item_id": "water",
+      "name": "Water",
+      "category": "gardening-food",
+      "asset": "gardening-food/water.png",
+      "status": "planned",
+      "canonical": true,
+      "runtime": null,
+      "source_crop": [
+        413,
+        797,
+        463,
+        876
+      ],
+      "source_object_size": [
+        50,
+        79
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 0,
+      "edge_pixels_changed": 808,
+      "sha256": "6f16659ca0218c71a34aaaa510cb058062b18bd59a1ee401c4653c2bcf8013e5"
+    },
+    {
+      "icon_id": "gardening-food-r04-c02",
+      "item_id": "milk",
+      "name": "Milk",
+      "category": "gardening-food",
+      "asset": "gardening-food/milk.png",
+      "status": "planned",
+      "canonical": true,
+      "runtime": null,
+      "source_crop": [
+        481,
+        796,
+        537,
+        876
+      ],
+      "source_object_size": [
+        56,
+        80
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 0,
+      "edge_pixels_changed": 880,
+      "sha256": "d4d5bc45c09f1c72984c2827f0755d2c7875c26239be2fd2578bda3198da07ed"
+    },
+    {
+      "icon_id": "gardening-food-r04-c03",
+      "item_id": "lemonade",
+      "name": "Lemonade",
+      "category": "gardening-food",
+      "asset": "gardening-food/lemonade.png",
+      "status": "planned",
+      "canonical": true,
+      "runtime": null,
+      "source_crop": [
+        552,
+        797,
+        608,
+        876
+      ],
+      "source_object_size": [
+        56,
+        79
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 0,
+      "edge_pixels_changed": 809,
+      "sha256": "3ca4cf7b80e7aa41da1134d2030b61f330fe8b6a2594152a112b2d7a3da59494"
+    },
+    {
+      "icon_id": "gardening-food-r04-c04",
+      "item_id": "rice",
+      "name": "Rice",
+      "category": "gardening-food",
+      "asset": "gardening-food/rice.png",
+      "status": "planned",
+      "canonical": true,
+      "runtime": null,
+      "source_crop": [
+        615,
+        808,
+        686,
+        874
+      ],
+      "source_object_size": [
+        71,
+        66
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 0,
+      "edge_pixels_changed": 1468,
+      "sha256": "a71fc1e86b9ac7bb57f05232858e554514560350341216d875ac1222690f4554"
+    },
+    {
+      "icon_id": "gardening-food-r04-c05",
+      "item_id": "green-tea",
+      "name": "Green Tea",
+      "category": "gardening-food",
+      "asset": "gardening-food/green-tea.png",
+      "status": "planned",
+      "canonical": true,
+      "runtime": null,
+      "source_crop": [
+        690,
+        809,
+        751,
+        871
+      ],
+      "source_object_size": [
+        61,
+        62
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 0,
+      "edge_pixels_changed": 862,
+      "sha256": "c3a15b8b31904b5b39e7f6c92c1b7156887e72b5c796032948e0a582ca415e7e"
+    },
+    {
+      "icon_id": "gardening-food-r05-c01",
+      "item_id": "apple",
+      "name": "Apple",
+      "category": "gardening-food",
+      "asset": "gardening-food/apple.png",
+      "status": "planned",
+      "canonical": true,
+      "runtime": null,
+      "source_crop": [
+        403,
+        891,
+        466,
+        960
+      ],
+      "source_object_size": [
+        63,
+        69
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 31,
+      "edge_pixels_changed": 1373,
+      "sha256": "25989c55d57a69581032154066329f6aa60cef3c97f794749f0e493faaaa1179"
+    },
+    {
+      "icon_id": "gardening-food-r05-c02",
+      "item_id": "corn",
+      "name": "Corn",
+      "category": "gardening-food",
+      "asset": "gardening-food/corn.png",
+      "status": "planned",
+      "canonical": true,
+      "runtime": null,
+      "source_crop": [
+        474,
+        889,
+        538,
+        962
+      ],
+      "source_object_size": [
+        64,
+        73
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 43,
+      "edge_pixels_changed": 1876,
+      "sha256": "10820b04a5163249ce4440593025787562fa2fec41d53eecce8614dc71981f4e"
+    },
+    {
+      "icon_id": "gardening-food-r05-c03",
+      "item_id": "carrot",
+      "name": "Carrot",
+      "category": "gardening-food",
+      "asset": "gardening-food/carrot.png",
+      "status": "planned",
+      "canonical": true,
+      "runtime": null,
+      "source_crop": [
+        537,
+        888,
+        603,
+        962
+      ],
+      "source_object_size": [
+        66,
+        74
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 142,
+      "edge_pixels_changed": 2479,
+      "sha256": "8136dd177832671919b4933e96893d3d8b0275a3217fe920332accd622f69243"
+    },
+    {
+      "icon_id": "gardening-food-r05-c04",
+      "item_id": "leafy-greens",
+      "name": "Leafy Greens",
+      "category": "gardening-food",
+      "asset": "gardening-food/leafy-greens.png",
+      "status": "planned",
+      "canonical": true,
+      "runtime": null,
+      "source_crop": [
+        609,
+        890,
+        676,
+        961
+      ],
+      "source_object_size": [
+        67,
+        71
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 5,
+      "edge_pixels_changed": 1613,
+      "sha256": "329fffbb0ee55022ac5361a392648759dde3819cf2c56567e19c509b94c21dcd"
+    },
+    {
+      "icon_id": "gardening-food-r05-c05",
+      "item_id": "travel-meal",
+      "name": "Travel Meal",
+      "category": "gardening-food",
+      "asset": "gardening-food/travel-meal.png",
+      "status": "planned",
+      "canonical": true,
+      "runtime": null,
+      "source_crop": [
+        679,
+        897,
+        759,
+        956
+      ],
+      "source_object_size": [
+        80,
+        59
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 0,
+      "edge_pixels_changed": 1344,
+      "sha256": "b977b311cd59360aef08b2008425d462dce4076b80a547cde8e273f3a9d8d797"
+    },
+    {
+      "icon_id": "materials-treasures-r01-c01",
+      "item_id": "timber",
+      "name": "Timber",
+      "category": "materials-treasures",
+      "asset": "materials-treasures/timber.png",
+      "status": "planned",
+      "canonical": true,
+      "runtime": null,
+      "source_crop": [
+        780,
+        558,
+        856,
+        621
+      ],
+      "source_object_size": [
+        76,
+        63
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 1,
+      "edge_pixels_changed": 1719,
+      "sha256": "f63d3e3b97dd5356967893ef9fc724053f6712f05b42dd00c58fb4faf8e44080"
+    },
+    {
+      "icon_id": "materials-treasures-r01-c02",
+      "item_id": "stone-ore",
+      "name": "Stone Ore",
+      "category": "materials-treasures",
+      "asset": "materials-treasures/stone-ore.png",
+      "status": "planned",
+      "canonical": true,
+      "runtime": null,
+      "source_crop": [
+        859,
+        557,
+        924,
+        616
+      ],
+      "source_object_size": [
+        65,
+        59
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 0,
+      "edge_pixels_changed": 1222,
+      "sha256": "4c685f3b1cd6e158845ee39437cde2d7942ba7c41777fd9d4c793ca80440363a"
+    },
+    {
+      "icon_id": "materials-treasures-r01-c03",
+      "item_id": "copper-ore",
+      "name": "Copper Ore",
+      "category": "materials-treasures",
+      "asset": "materials-treasures/copper-ore.png",
+      "status": "planned",
+      "canonical": true,
+      "runtime": null,
+      "source_crop": [
+        929,
+        555,
+        994,
+        617
+      ],
+      "source_object_size": [
+        65,
+        62
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 0,
+      "edge_pixels_changed": 1367,
+      "sha256": "f06cc3dad25bbdd99b4e1a14a182f0f76144a8652fb2ee23c437c37fadc7c01f"
+    },
+    {
+      "icon_id": "materials-treasures-r01-c04",
+      "item_id": "silver-ore",
+      "name": "Silver Ore",
+      "category": "materials-treasures",
+      "asset": "materials-treasures/silver-ore.png",
+      "status": "planned",
+      "canonical": true,
+      "runtime": null,
+      "source_crop": [
+        1000,
+        558,
+        1063,
+        617
+      ],
+      "source_object_size": [
+        63,
+        59
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 0,
+      "edge_pixels_changed": 1151,
+      "sha256": "e0473c210076cccaa7bd55a40ada841759dec9f1d1edd75e869dc6f2a0f5bbc4"
+    },
+    {
+      "icon_id": "materials-treasures-r01-c05",
+      "item_id": "volcanic-ash",
+      "name": "Volcanic Ash",
+      "category": "materials-treasures",
+      "asset": "materials-treasures/volcanic-ash.png",
+      "status": "planned",
+      "canonical": true,
+      "runtime": null,
+      "source_crop": [
+        1069,
+        565,
+        1138,
+        613
+      ],
+      "source_object_size": [
+        69,
+        48
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 2,
+      "edge_pixels_changed": 1308,
+      "sha256": "c6a9da398752afc4eb4fd2c80277d317d0045f2b53f3eb3e8ba9bca6e9f0521c"
+    },
+    {
+      "icon_id": "materials-treasures-r02-c01",
+      "item_id": "shell-fossil",
+      "name": "Shell Fossil",
+      "category": "materials-treasures",
+      "asset": "materials-treasures/shell-fossil.png",
+      "status": "planned",
+      "canonical": true,
+      "runtime": null,
+      "source_crop": [
+        786,
+        639,
+        852,
+        703
+      ],
+      "source_object_size": [
+        66,
+        64
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 0,
+      "edge_pixels_changed": 1059,
+      "sha256": "58f92e199a24178050b237252d9bf92e785a2d903c27b5e2de3b759a6c244bec"
+    },
+    {
+      "icon_id": "materials-treasures-r02-c02",
+      "item_id": "salt",
+      "name": "Salt",
+      "category": "materials-treasures",
+      "asset": "materials-treasures/salt.png",
+      "status": "planned",
+      "canonical": true,
+      "runtime": null,
+      "source_crop": [
+        858,
+        647,
+        928,
+        702
+      ],
+      "source_object_size": [
+        70,
+        55
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 1,
+      "edge_pixels_changed": 1271,
+      "sha256": "40f3dfe2605ed239f37a3261a845cbab0c5387883a70e508e66ff062f4f28cd9"
+    },
+    {
+      "icon_id": "materials-treasures-r02-c03",
+      "item_id": "spiral-fossil",
+      "name": "Spiral Fossil",
+      "category": "materials-treasures",
+      "asset": "materials-treasures/spiral-fossil.png",
+      "status": "planned",
+      "canonical": true,
+      "runtime": null,
+      "source_crop": [
+        931,
+        637,
+        998,
+        703
+      ],
+      "source_object_size": [
+        67,
+        66
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 0,
+      "edge_pixels_changed": 1120,
+      "sha256": "de6c9734d9c8f5b4eb6f97aa9d60217f79ff483419658dc89254a60fe73b616a"
+    },
+    {
+      "icon_id": "materials-treasures-r02-c04",
+      "item_id": "pearl",
+      "name": "Pearl",
+      "category": "materials-treasures",
+      "asset": "materials-treasures/pearl.png",
+      "status": "planned",
+      "canonical": true,
+      "runtime": null,
+      "source_crop": [
+        1003,
+        641,
+        1066,
+        703
+      ],
+      "source_object_size": [
+        63,
+        62
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 0,
+      "edge_pixels_changed": 1202,
+      "sha256": "313073e1ca4fd42d489127f483fe0987e00ffc720826fb7dc60c0ccf7959e7fc"
+    },
+    {
+      "icon_id": "materials-treasures-r02-c05",
+      "item_id": "gold-nugget",
+      "name": "Gold Nugget",
+      "category": "materials-treasures",
+      "asset": "materials-treasures/gold-nugget.png",
+      "status": "planned",
+      "canonical": true,
+      "runtime": null,
+      "source_crop": [
+        1071,
+        644,
+        1137,
+        701
+      ],
+      "source_object_size": [
+        66,
+        57
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 29,
+      "edge_pixels_changed": 1160,
+      "sha256": "dd75194da759c182054b99ba4f12cd2264fb1b3ecc92fc7afb42c89c0b1486d4"
+    },
+    {
+      "icon_id": "materials-treasures-r03-c01",
+      "item_id": "red-mushroom",
+      "name": "Red Mushroom",
+      "category": "materials-treasures",
+      "asset": "materials-treasures/red-mushroom.png",
+      "status": "planned",
+      "canonical": true,
+      "runtime": null,
+      "source_crop": [
+        784,
+        717,
+        853,
+        785
+      ],
+      "source_object_size": [
+        69,
+        68
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 6,
+      "edge_pixels_changed": 1540,
+      "sha256": "abaa5c79d9fe16650ff05994c708c6f7b99c201cac00d65d24b7e91fdcbfd607"
+    },
+    {
+      "icon_id": "materials-treasures-r03-c02",
+      "item_id": "brown-mushroom",
+      "name": "Brown Mushroom",
+      "category": "materials-treasures",
+      "asset": "materials-treasures/brown-mushroom.png",
+      "status": "planned",
+      "canonical": true,
+      "runtime": null,
+      "source_crop": [
+        860,
+        718,
+        921,
+        785
+      ],
+      "source_object_size": [
+        61,
+        67
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 2,
+      "edge_pixels_changed": 1365,
+      "sha256": "f8f054b7e7b10cbbb2f510ec6b84969024c06f0fa5a2892513c4f1bad142d259"
+    },
+    {
+      "icon_id": "materials-treasures-r03-c03",
+      "item_id": "blue-crystal",
+      "name": "Blue Crystal",
+      "category": "materials-treasures",
+      "asset": "materials-treasures/blue-crystal.png",
+      "status": "planned",
+      "canonical": true,
+      "runtime": null,
+      "source_crop": [
+        931,
+        715,
+        991,
+        786
+      ],
+      "source_object_size": [
+        60,
+        71
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 8,
+      "edge_pixels_changed": 1633,
+      "sha256": "6ceff49ab598c63a1bc11c60522b8afca375881a8ea9204ed2d02a2e30d9dfff"
+    },
+    {
+      "icon_id": "materials-treasures-r03-c04",
+      "item_id": "purple-gem",
+      "name": "Purple Gem",
+      "category": "materials-treasures",
+      "asset": "materials-treasures/purple-gem.png",
+      "status": "planned",
+      "canonical": true,
+      "runtime": null,
+      "source_crop": [
+        1002,
+        716,
+        1061,
+        784
+      ],
+      "source_object_size": [
+        59,
+        68
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 0,
+      "edge_pixels_changed": 1334,
+      "sha256": "01f7576aeb37a1363c082dc6d9aacd881be9636283930c3b35f6d55db4e5baa9"
+    },
+    {
+      "icon_id": "materials-treasures-r03-c05",
+      "item_id": "green-gem",
+      "name": "Green Gem",
+      "category": "materials-treasures",
+      "asset": "materials-treasures/green-gem.png",
+      "status": "planned",
+      "canonical": true,
+      "runtime": null,
+      "source_crop": [
+        1072,
+        715,
+        1132,
+        785
+      ],
+      "source_object_size": [
+        60,
+        70
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 0,
+      "edge_pixels_changed": 1334,
+      "sha256": "5c6701c91585536f8c6b9a0dc1244abe4f8eb6d6a644a57e195c6c67bc4edb61"
+    },
+    {
+      "icon_id": "materials-treasures-r04-c01",
+      "item_id": "glass-flute",
+      "name": "Glass Flute",
+      "category": "materials-treasures",
+      "asset": "materials-treasures/glass-flute.png",
+      "status": "planned",
+      "canonical": true,
+      "runtime": null,
+      "source_crop": [
+        782,
+        800,
+        854,
+        874
+      ],
+      "source_object_size": [
+        72,
+        74
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 0,
+      "edge_pixels_changed": 3182,
+      "sha256": "a452a806c82447a7f8f552fa72319f1fb9f78a0f5fd34d49ceaa19d89b89d710"
+    },
+    {
+      "icon_id": "materials-treasures-r04-c02",
+      "item_id": "awakening-flute",
+      "name": "Awakening Flute",
+      "category": "materials-treasures",
+      "asset": "materials-treasures/awakening-flute.png",
+      "status": "planned",
+      "canonical": true,
+      "runtime": null,
+      "source_crop": [
+        845,
+        801,
+        921,
+        875
+      ],
+      "source_object_size": [
+        76,
+        74
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 0,
+      "edge_pixels_changed": 3661,
+      "sha256": "9881a8947b00accc5edd01b80990626cf863f6667014ff3a21c83bf05069997b"
+    },
+    {
+      "icon_id": "materials-treasures-r04-c03",
+      "item_id": "ancient-tablet",
+      "name": "Ancient Tablet",
+      "category": "materials-treasures",
+      "asset": "materials-treasures/ancient-tablet.png",
+      "status": "planned",
+      "canonical": true,
+      "runtime": null,
+      "source_crop": [
+        925,
+        805,
+        990,
+        872
+      ],
+      "source_object_size": [
+        65,
+        67
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 0,
+      "edge_pixels_changed": 1152,
+      "sha256": "b9cf9c456e98085e0a390ce51635b48da2bc48c6943a8a8183038faa58386ccd"
+    },
+    {
+      "icon_id": "materials-treasures-r04-c04",
+      "item_id": "key",
+      "name": "Key",
+      "category": "materials-treasures",
+      "asset": "materials-treasures/key.png",
+      "status": "planned",
+      "canonical": true,
+      "runtime": null,
+      "source_crop": [
+        995,
+        804,
+        1060,
+        871
+      ],
+      "source_object_size": [
+        65,
+        67
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 2,
+      "edge_pixels_changed": 2407,
+      "sha256": "731c7b4080f8e6bdb5819243226bd5108c9d2a6de9ed11b198c772f3eda047f5"
+    },
+    {
+      "icon_id": "materials-treasures-r04-c05",
+      "item_id": "travel-ticket",
+      "name": "Travel Ticket",
+      "category": "materials-treasures",
+      "asset": "materials-treasures/travel-ticket.png",
+      "status": "planned",
+      "canonical": true,
+      "runtime": null,
+      "source_crop": [
+        1065,
+        803,
+        1138,
+        869
+      ],
+      "source_object_size": [
+        73,
+        66
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 0,
+      "edge_pixels_changed": 2167,
+      "sha256": "de65cee7f63aa52c5e1d08f11c7a1adb06f3f140d169680fe0d5617c75b27167"
+    },
+    {
+      "icon_id": "materials-treasures-r05-c01",
+      "item_id": "letter",
+      "name": "Letter",
+      "category": "materials-treasures",
+      "asset": "materials-treasures/letter.png",
+      "status": "planned",
+      "canonical": true,
+      "runtime": null,
+      "source_crop": [
+        782,
+        903,
+        851,
+        954
+      ],
+      "source_object_size": [
+        69,
+        51
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 0,
+      "edge_pixels_changed": 342,
+      "sha256": "73982f2730b04b25339f0444a45e468f8fa8f7488f7dc25c267ba4dec65d3816"
+    },
+    {
+      "icon_id": "materials-treasures-r05-c02",
+      "item_id": "scroll",
+      "name": "Scroll",
+      "category": "materials-treasures",
+      "asset": "materials-treasures/scroll.png",
+      "status": "planned",
+      "canonical": true,
+      "runtime": null,
+      "source_crop": [
+        856,
+        888,
+        926,
+        962
+      ],
+      "source_object_size": [
+        70,
+        74
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 4,
+      "edge_pixels_changed": 2615,
+      "sha256": "45cbe346b1260627d480e45bf679d0a3f5d84c330537d698e4583af5e6da5fcf"
+    },
+    {
+      "icon_id": "materials-treasures-r05-c03",
+      "item_id": "carved-stone",
+      "name": "Carved Stone",
+      "category": "materials-treasures",
+      "asset": "materials-treasures/carved-stone.png",
+      "status": "planned",
+      "canonical": true,
+      "runtime": null,
+      "source_crop": [
+        932,
+        892,
+        992,
+        960
+      ],
+      "source_object_size": [
+        60,
+        68
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 0,
+      "edge_pixels_changed": 708,
+      "sha256": "b4cb06822974473a9b89ef5e4566949e9d98ee6f007f882582529383cfd4e66e"
+    },
+    {
+      "icon_id": "materials-treasures-r05-c04",
+      "item_id": "relic-pendant",
+      "name": "Relic Pendant",
+      "category": "materials-treasures",
+      "asset": "materials-treasures/relic-pendant.png",
+      "status": "planned",
+      "canonical": true,
+      "runtime": null,
+      "source_crop": [
+        1000,
+        881,
+        1064,
+        967
+      ],
+      "source_object_size": [
+        64,
+        86
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 1,
+      "edge_pixels_changed": 2149,
+      "sha256": "8cd825556723718298be9e259ea09dd43a1a21ecf919ebe6e6bd8b11c64a56ce"
+    },
+    {
+      "icon_id": "materials-treasures-r05-c05",
+      "item_id": "lantern",
+      "name": "Lantern",
+      "category": "materials-treasures",
+      "asset": "materials-treasures/lantern.png",
+      "status": "planned",
+      "canonical": true,
+      "runtime": null,
+      "source_crop": [
+        1075,
+        881,
+        1130,
+        961
+      ],
+      "source_object_size": [
+        55,
+        80
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 1,
+      "edge_pixels_changed": 1032,
+      "sha256": "7430669c534363aad32c8fff195df1ff128fbace8ff5041afc45ddedbebf5069"
+    },
+    {
+      "icon_id": "home-cosmetics-r01-c01",
+      "item_id": "floral-chair",
+      "name": "Floral Chair",
+      "category": "home-cosmetics",
+      "asset": "home-cosmetics/floral-chair.png",
+      "status": "planned",
+      "canonical": true,
+      "runtime": null,
+      "source_crop": [
+        1163,
+        555,
+        1232,
+        642
+      ],
+      "source_object_size": [
+        69,
+        87
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 1,
+      "edge_pixels_changed": 1805,
+      "sha256": "045a31dfae155adf037f4a5b7f840cb6fd7b08c29b2fdd7e941cf180299b3ef8"
+    },
+    {
+      "icon_id": "home-cosmetics-r01-c02",
+      "item_id": "walnut-furniture",
+      "name": "Walnut furniture",
+      "category": "home-cosmetics",
+      "asset": "home-cosmetics/walnut-furniture.png",
+      "status": "existing",
+      "canonical": true,
+      "runtime": {
+        "kind": "homestead-cosmetic",
+        "key": "style-7"
+      },
+      "source_crop": [
+        1235,
+        568,
+        1308,
+        635
+      ],
+      "source_object_size": [
+        73,
+        67
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 4,
+      "edge_pixels_changed": 1858,
+      "sha256": "fab379aa43fa4d0c379e1a11aa4c72496e276570ba2d73ccd9611907b55a42fb"
+    },
+    {
+      "icon_id": "home-cosmetics-r01-c03",
+      "item_id": "blue-bedding",
+      "name": "Blue bedding",
+      "category": "home-cosmetics",
+      "asset": "home-cosmetics/blue-bedding.png",
+      "status": "existing",
+      "canonical": true,
+      "runtime": {
+        "kind": "homestead-cosmetic",
+        "key": "style-5"
+      },
+      "source_crop": [
+        1307,
+        555,
+        1384,
+        640
+      ],
+      "source_object_size": [
+        77,
+        85
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 2,
+      "edge_pixels_changed": 2310,
+      "sha256": "114b6a9657e6c185ed80d2da46f0efd3a99afd6319017a6d0c34dd80fe7df1e0"
+    },
+    {
+      "icon_id": "home-cosmetics-r01-c04",
+      "item_id": "woven-blue-rug",
+      "name": "Woven blue rug",
+      "category": "home-cosmetics",
+      "asset": "home-cosmetics/woven-blue-rug.png",
+      "status": "existing",
+      "canonical": true,
+      "runtime": {
+        "kind": "homestead-cosmetic",
+        "key": "style-9"
+      },
+      "source_crop": [
+        1379,
+        567,
+        1465,
+        631
+      ],
+      "source_object_size": [
+        86,
+        64
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 0,
+      "edge_pixels_changed": 1420,
+      "sha256": "5cda1c0b9dbd3ac21106a5d531ce63fe3e12e7f2fd20e13dff0c07dcafb18d0e"
+    },
+    {
+      "icon_id": "home-cosmetics-r01-c05",
+      "item_id": "amber-lamps",
+      "name": "Amber lamps",
+      "category": "home-cosmetics",
+      "asset": "home-cosmetics/amber-lamps.png",
+      "status": "existing",
+      "canonical": true,
+      "runtime": {
+        "kind": "homestead-cosmetic",
+        "key": "style-11"
+      },
+      "source_crop": [
+        1470,
+        553,
+        1525,
+        641
+      ],
+      "source_object_size": [
+        55,
+        88
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 4,
+      "edge_pixels_changed": 2241,
+      "sha256": "90b5bd5c33908122377fb9c6f5e7fd46cc972ffad127e0f0fcf8a2348c16f212"
+    },
+    {
+      "icon_id": "home-cosmetics-r02-c01",
+      "item_id": "potted-greenery",
+      "name": "Potted greenery",
+      "category": "home-cosmetics",
+      "asset": "home-cosmetics/potted-greenery.png",
+      "status": "existing",
+      "canonical": true,
+      "runtime": {
+        "kind": "homestead-cosmetic",
+        "key": "style-13"
+      },
+      "source_crop": [
+        1166,
+        654,
+        1234,
+        745
+      ],
+      "source_object_size": [
+        68,
+        91
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 10,
+      "edge_pixels_changed": 2256,
+      "sha256": "cfeb48990632492c3cf01b7740560defb5b46526f20ffaa1caffdd8dce23b4c9"
+    },
+    {
+      "icon_id": "home-cosmetics-r02-c02",
+      "item_id": "flower-vase",
+      "name": "Flower Vase",
+      "category": "home-cosmetics",
+      "asset": "home-cosmetics/flower-vase.png",
+      "status": "planned",
+      "canonical": true,
+      "runtime": null,
+      "source_crop": [
+        1242,
+        650,
+        1301,
+        751
+      ],
+      "source_object_size": [
+        59,
+        101
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 23,
+      "edge_pixels_changed": 1932,
+      "sha256": "f9f49592f275a47c0ca93c688b4acc887c6d14b943e2532d26b96fde73ff2b7b"
+    },
+    {
+      "icon_id": "home-cosmetics-r02-c03",
+      "item_id": "wind-chime",
+      "name": "Wind Chime",
+      "category": "home-cosmetics",
+      "asset": "home-cosmetics/wind-chime.png",
+      "status": "planned",
+      "canonical": true,
+      "runtime": null,
+      "source_crop": [
+        1315,
+        650,
+        1360,
+        745
+      ],
+      "source_object_size": [
+        45,
+        95
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 4,
+      "edge_pixels_changed": 1951,
+      "sha256": "aaf9d616347af403e535547a487ebb52c735981f3421b8a83ebabd941ae19c0c"
+    },
+    {
+      "icon_id": "home-cosmetics-r02-c04",
+      "item_id": "landscape-painting",
+      "name": "Landscape Painting",
+      "category": "home-cosmetics",
+      "asset": "home-cosmetics/landscape-painting.png",
+      "status": "planned",
+      "canonical": true,
+      "runtime": null,
+      "source_crop": [
+        1375,
+        651,
+        1439,
+        742
+      ],
+      "source_object_size": [
+        64,
+        91
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 0,
+      "edge_pixels_changed": 545,
+      "sha256": "03856b5e991ed09ca910e5c7312fa54600a328eecefc5a83b69bd85b0b15c8aa"
+    },
+    {
+      "icon_id": "home-cosmetics-r02-c05",
+      "item_id": "critter-doll",
+      "name": "Critter Doll",
+      "category": "home-cosmetics",
+      "asset": "home-cosmetics/critter-doll.png",
+      "status": "planned",
+      "canonical": true,
+      "runtime": null,
+      "source_crop": [
+        1446,
+        658,
+        1524,
+        748
+      ],
+      "source_object_size": [
+        78,
+        90
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 2,
+      "edge_pixels_changed": 2015,
+      "sha256": "e96e876febd2adddb612c67f2bf7db467bc0f3f96d924ce9c524bd33b29be791"
+    },
+    {
+      "icon_id": "home-cosmetics-r03-c01",
+      "item_id": "cedar-flooring",
+      "name": "Cedar flooring",
+      "category": "home-cosmetics",
+      "asset": "home-cosmetics/cedar-flooring.png",
+      "status": "existing",
+      "canonical": true,
+      "runtime": {
+        "kind": "homestead-cosmetic",
+        "key": "style-1"
+      },
+      "source_crop": [
+        1165,
+        772,
+        1234,
+        841
+      ],
+      "source_object_size": [
+        69,
+        69
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 32,
+      "edge_pixels_changed": 557,
+      "sha256": "97d957115b558b597e2c5fbbd7d94f9d0eae1af9764582b5f0250e6cc9343ade"
+    },
+    {
+      "icon_id": "home-cosmetics-r03-c02",
+      "item_id": "dark-oak-flooring",
+      "name": "Dark oak flooring",
+      "category": "home-cosmetics",
+      "asset": "home-cosmetics/dark-oak-flooring.png",
+      "status": "existing",
+      "canonical": true,
+      "runtime": {
+        "kind": "homestead-cosmetic",
+        "key": "style-2"
+      },
+      "source_crop": [
+        1238,
+        772,
+        1303,
+        841
+      ],
+      "source_object_size": [
+        65,
+        69
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 0,
+      "edge_pixels_changed": 347,
+      "sha256": "81393a83e70a3e5ec00abff0e7ab0c55a0c2a1f305e0bf32aa0041f7b8679b56"
+    },
+    {
+      "icon_id": "home-cosmetics-r03-c03",
+      "item_id": "sage-wallpaper",
+      "name": "Sage wallpaper",
+      "category": "home-cosmetics",
+      "asset": "home-cosmetics/sage-wallpaper.png",
+      "status": "existing",
+      "canonical": true,
+      "runtime": {
+        "kind": "homestead-cosmetic",
+        "key": "style-3"
+      },
+      "source_crop": [
+        1309,
+        767,
+        1375,
+        848
+      ],
+      "source_object_size": [
+        66,
+        81
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 0,
+      "edge_pixels_changed": 579,
+      "sha256": "a77d2847057a8736c4815ff7b393ed4cb8f62e133aa077134c34ce6b41aba8ad"
+    },
+    {
+      "icon_id": "home-cosmetics-r03-c04",
+      "item_id": "cream-wallpaper",
+      "name": "Cream wallpaper",
+      "category": "home-cosmetics",
+      "asset": "home-cosmetics/cream-wallpaper.png",
+      "status": "existing",
+      "canonical": true,
+      "runtime": {
+        "kind": "homestead-cosmetic",
+        "key": "style-4"
+      },
+      "source_crop": [
+        1382,
+        767,
+        1448,
+        848
+      ],
+      "source_object_size": [
+        66,
+        81
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 0,
+      "edge_pixels_changed": 638,
+      "sha256": "098aaaf636192e4abcbc3e4597238b0fe52f84ac438e62a31d627812714399dd"
+    },
+    {
+      "icon_id": "home-cosmetics-r03-c05",
+      "item_id": "blue-robe",
+      "name": "Blue Robe",
+      "category": "home-cosmetics",
+      "asset": "home-cosmetics/blue-robe.png",
+      "status": "planned",
+      "canonical": true,
+      "runtime": null,
+      "source_crop": [
+        1452,
+        766,
+        1528,
+        848
+      ],
+      "source_object_size": [
+        76,
+        82
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 4,
+      "edge_pixels_changed": 1898,
+      "sha256": "85bff8c0816b689a6ed5760e35d8705a8bab41a5bd162f3300d7c7a73ceac3cb"
+    },
+    {
+      "icon_id": "home-cosmetics-r04-c01",
+      "item_id": "standard-watch",
+      "name": "Standard Watch",
+      "category": "home-cosmetics",
+      "asset": "home-cosmetics/standard-watch.png",
+      "status": "existing",
+      "canonical": true,
+      "runtime": {
+        "kind": "watch-design",
+        "key": "classic"
+      },
+      "source_crop": [
+        1165,
+        870,
+        1233,
+        961
+      ],
+      "source_object_size": [
+        68,
+        91
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 1,
+      "edge_pixels_changed": 1842,
+      "sha256": "be4ba08276913246187371696b751a9359f13638e8f0a071bcd5fbf03ceee520"
+    },
+    {
+      "icon_id": "home-cosmetics-r04-c02",
+      "item_id": "industrial-watch",
+      "name": "Industrial Watch",
+      "category": "home-cosmetics",
+      "asset": "home-cosmetics/industrial-watch.png",
+      "status": "existing",
+      "canonical": true,
+      "runtime": {
+        "kind": "watch-design",
+        "key": "industrial"
+      },
+      "source_crop": [
+        1240,
+        870,
+        1306,
+        962
+      ],
+      "source_object_size": [
+        66,
+        92
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 2,
+      "edge_pixels_changed": 1741,
+      "sha256": "cff727f1d5d6cda479a884f14723c4066bf59468ef10422ce29d256a5d66b02d"
+    },
+    {
+      "icon_id": "home-cosmetics-r04-c03",
+      "item_id": "explorer-watch",
+      "name": "Explorer Watch",
+      "category": "home-cosmetics",
+      "asset": "home-cosmetics/explorer-watch.png",
+      "status": "existing",
+      "canonical": true,
+      "runtime": {
+        "kind": "watch-design",
+        "key": "explorer"
+      },
+      "source_crop": [
+        1313,
+        870,
+        1379,
+        962
+      ],
+      "source_object_size": [
+        66,
+        92
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 2,
+      "edge_pixels_changed": 1712,
+      "sha256": "a2a208b19d7b37e8901b0114699628576e85f464d7cf9522df7e237047bd10b7"
+    },
+    {
+      "icon_id": "home-cosmetics-r04-c04",
+      "item_id": "jade-watch",
+      "name": "Jade Watch",
+      "category": "home-cosmetics",
+      "asset": "home-cosmetics/jade-watch.png",
+      "status": "existing",
+      "canonical": true,
+      "runtime": {
+        "kind": "watch-design",
+        "key": "jade"
+      },
+      "source_crop": [
+        1384,
+        871,
+        1448,
+        962
+      ],
+      "source_object_size": [
+        64,
+        91
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 2,
+      "edge_pixels_changed": 1671,
+      "sha256": "ef3c9fe457d76cdfbf95681a3b5e2d1770e54a7474316a3cdf071de0b292e107"
+    },
+    {
+      "icon_id": "home-cosmetics-r04-c05",
+      "item_id": "slate-watch",
+      "name": "Slate Watch",
+      "category": "home-cosmetics",
+      "asset": "home-cosmetics/slate-watch.png",
+      "status": "existing",
+      "canonical": true,
+      "runtime": {
+        "kind": "watch-design",
+        "key": "slate"
+      },
+      "source_crop": [
+        1454,
+        871,
+        1519,
+        962
+      ],
+      "source_object_size": [
+        65,
+        91
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "edge_pixels_removed": 1,
+      "edge_pixels_changed": 1681,
+      "sha256": "65a9e2a1289479d616095f55452566d9d1692e24c14877dda1cc786a4db7680f"
+    }
+  ],
+  "by_name": {
+    "Potion": "medicine/potion.png",
+    "Super Potion": "medicine/super-potion.png",
+    "Hyper Potion": "medicine/hyper-potion.png",
+    "Max Potion": "medicine/max-potion.png",
+    "Full Restore": "medicine/full-restore.png",
+    "Revive": "medicine/revive.png",
+    "Max Revive": "medicine/max-revive.png",
+    "PP Potion": "medicine/pp-potion.png",
+    "Max PP Potion": "medicine/max-pp-potion.png",
+    "PP Elixir": "medicine/pp-elixir.png",
+    "Burn Salve": "medicine/burn-salve.png",
+    "Thaw Drops": "medicine/thaw-drops.png",
+    "Nerve Tonic": "medicine/nerve-tonic.png",
+    "Antidote": "medicine/antidote.png",
+    "Wake Drops": "medicine/wake-drops.png",
+    "Full Cleanse": "medicine/full-cleanse.png",
+    "Herbal Pellet": "medicine/herbal-pellet.png",
+    "Herbal Powder": "medicine/herbal-powder.png",
+    "Medicinal Root": "medicine/medicinal-root.png",
+    "Revival Herb": "medicine/revival-herb.png",
+    "Vitality Vitamin": "training/vitality-vitamin.png",
+    "Power Vitamin": "training/power-vitamin.png",
+    "Guard Vitamin": "training/guard-vitamin.png",
+    "Focus Vitamin": "training/focus-vitamin.png",
+    "Spirit Vitamin": "training/spirit-vitamin.png",
+    "Swift Vitamin": "training/swift-vitamin.png",
+    "HP Tonic": "training/hp-tonic.png",
+    "Attack Tonic": "training/attack-tonic.png",
+    "Defense Tonic": "training/defense-tonic.png",
+    "Sp. Atk Tonic": "training/sp-atk-tonic.png",
+    "Sp. Def Tonic": "training/sp-def-tonic.png",
+    "Speed Tonic": "training/speed-tonic.png",
+    "PP Booster": "training/pp-booster.png",
+    "Max PP Booster": "training/max-pp-booster.png",
+    "Clarity Tonic": "training/clarity-tonic.png",
+    "Attack Boost": "training/attack-boost.png",
+    "Defense Boost": "training/defense-boost.png",
+    "Accuracy Boost": "training/accuracy-boost.png",
+    "Speed Boost": "training/speed-boost.png",
+    "Grass Stone": "evolution/grass-stone.png",
+    "Water Stone": "evolution/water-stone.png",
+    "Fire Stone": "evolution/fire-stone.png",
+    "Rock Stone": "evolution/rock-stone.png",
+    "Electric Stone": "evolution/electric-stone.png",
+    "Ice Stone": "evolution/ice-stone.png",
+    "Flying Stone": "evolution/flying-stone.png",
+    "Shadow Stone": "evolution/shadow-stone.png",
+    "Ghost Stone": "evolution/ghost-stone.png",
+    "Venom Stone": "evolution/venom-stone.png",
+    "Psychic Stone": "evolution/psychic-stone.png",
+    "Fighting Stone": "evolution/fighting-stone.png",
+    "Normal Stone": "evolution/normal-stone.png",
+    "Steel Stone": "evolution/steel-stone.png",
+    "Ground Stone": "evolution/ground-stone.png",
+    "Nature Stone": "evolution/nature-stone.png",
+    "Stasis Stone": "evolution/stasis-stone.png",
+    "Pearl Catalyst": "evolution/pearl-catalyst.png",
+    "Metal Catalyst": "evolution/metal-catalyst.png",
+    "Link Catalyst": "evolution/link-catalyst.png",
+    "Force Lattice": "held-equipment/force-lattice.png",
+    "Ward Lattice": "held-equipment/ward-lattice.png",
+    "Tempo Clasp": "held-equipment/tempo-clasp.png",
+    "Renewal Loop": "held-equipment/renewal-loop.png",
+    "Mend Pellet": "held-equipment/mend-pellet.png",
+    "Clearseed": "held-equipment/clearseed.png",
+    "Pulse Cell": "held-equipment/pulse-cell.png",
+    "Swift Talisman": "held-equipment/swift-talisman.png",
+    "Precision Lens": "held-equipment/precision-lens.png",
+    "Power Band": "held-equipment/power-band.png",
+    "Sovereign Crest": "held-equipment/sovereign-crest.png",
+    "Experience Link": "held-equipment/experience-link.png",
+    "Harmony Bell": "held-equipment/harmony-bell.png",
+    "Fortune Charm": "held-equipment/fortune-charm.png",
+    "Nature Charm": "held-equipment/nature-charm.png",
+    "Grass Band": "held-equipment/grass-band.png",
+    "Water Band": "held-equipment/water-band.png",
+    "Fire Band": "held-equipment/fire-band.png",
+    "Electric Band": "held-equipment/electric-band.png",
+    "Psychic Band": "held-equipment/psychic-band.png",
+    "Bicycle": "travel-technology/bicycle.png",
+    "Saddle": "travel-technology/saddle.png",
+    "Basic Fishing Rod": "travel-technology/basic-fishing-rod.png",
+    "Advanced Fishing Rod": "travel-technology/advanced-fishing-rod.png",
+    "Capture Beam": "travel-technology/capture-beam.png",
+    "Standard Battery": "travel-technology/standard-battery.png",
+    "Extended Battery": "travel-technology/extended-battery.png",
+    "High-Capacity Battery": "travel-technology/high-capacity-battery.png",
+    "Ultra Battery": "travel-technology/ultra-battery.png",
+    "Power Coil": "travel-technology/power-coil.png",
+    "Guard Plate": "travel-technology/guard-plate.png",
+    "Weakening Field": "travel-technology/weakening-field.png",
+    "Technique Module": "travel-technology/technique-module.png",
+    "Field Technique Module": "travel-technology/field-technique-module.png",
+    "Repellent": "travel-technology/repellent.png",
+    "Strong Repellent": "travel-technology/strong-repellent.png",
+    "Escape Rope": "travel-technology/escape-rope.png",
+    "Watering Can": "travel-technology/watering-can.png",
+    "Garden Trowel": "travel-technology/garden-trowel.png",
+    "Binoculars": "travel-technology/binoculars.png",
+    "Goggles": "travel-technology/goggles.png",
+    "Item Finder": "travel-technology/item-finder.png",
+    "Bloom Berry": "gardening-food/bloom-berry.png",
+    "Amberberry": "gardening-food/amberberry.png",
+    "Sunberry": "gardening-food/sunberry.png",
+    "Azureberry": "gardening-food/azureberry.png",
+    "Duskberry": "gardening-food/duskberry.png",
+    "Crimsonberry": "gardening-food/crimsonberry.png",
+    "Riverberry": "gardening-food/riverberry.png",
+    "Peachberry": "gardening-food/peachberry.png",
+    "Limeberry": "gardening-food/limeberry.png",
+    "Emberberry": "gardening-food/emberberry.png",
+    "Critter Treat": "gardening-food/critter-treat.png",
+    "Berry Seeds": "gardening-food/berry-seeds.png",
+    "Grain Seeds": "gardening-food/grain-seeds.png",
+    "Medicinal Herb": "gardening-food/medicinal-herb.png",
+    "Lavender": "gardening-food/lavender.png",
+    "Water": "gardening-food/water.png",
+    "Milk": "gardening-food/milk.png",
+    "Lemonade": "gardening-food/lemonade.png",
+    "Rice": "gardening-food/rice.png",
+    "Green Tea": "gardening-food/green-tea.png",
+    "Apple": "gardening-food/apple.png",
+    "Corn": "gardening-food/corn.png",
+    "Carrot": "gardening-food/carrot.png",
+    "Leafy Greens": "gardening-food/leafy-greens.png",
+    "Travel Meal": "gardening-food/travel-meal.png",
+    "Timber": "materials-treasures/timber.png",
+    "Stone Ore": "materials-treasures/stone-ore.png",
+    "Copper Ore": "materials-treasures/copper-ore.png",
+    "Silver Ore": "materials-treasures/silver-ore.png",
+    "Volcanic Ash": "materials-treasures/volcanic-ash.png",
+    "Shell Fossil": "materials-treasures/shell-fossil.png",
+    "Salt": "materials-treasures/salt.png",
+    "Spiral Fossil": "materials-treasures/spiral-fossil.png",
+    "Pearl": "materials-treasures/pearl.png",
+    "Gold Nugget": "materials-treasures/gold-nugget.png",
+    "Red Mushroom": "materials-treasures/red-mushroom.png",
+    "Brown Mushroom": "materials-treasures/brown-mushroom.png",
+    "Blue Crystal": "materials-treasures/blue-crystal.png",
+    "Purple Gem": "materials-treasures/purple-gem.png",
+    "Green Gem": "materials-treasures/green-gem.png",
+    "Glass Flute": "materials-treasures/glass-flute.png",
+    "Awakening Flute": "materials-treasures/awakening-flute.png",
+    "Ancient Tablet": "materials-treasures/ancient-tablet.png",
+    "Key": "materials-treasures/key.png",
+    "Travel Ticket": "materials-treasures/travel-ticket.png",
+    "Letter": "materials-treasures/letter.png",
+    "Scroll": "materials-treasures/scroll.png",
+    "Carved Stone": "materials-treasures/carved-stone.png",
+    "Relic Pendant": "materials-treasures/relic-pendant.png",
+    "Lantern": "materials-treasures/lantern.png",
+    "Floral Chair": "home-cosmetics/floral-chair.png",
+    "Walnut furniture": "home-cosmetics/walnut-furniture.png",
+    "Blue bedding": "home-cosmetics/blue-bedding.png",
+    "Woven blue rug": "home-cosmetics/woven-blue-rug.png",
+    "Amber lamps": "home-cosmetics/amber-lamps.png",
+    "Potted greenery": "home-cosmetics/potted-greenery.png",
+    "Flower Vase": "home-cosmetics/flower-vase.png",
+    "Wind Chime": "home-cosmetics/wind-chime.png",
+    "Landscape Painting": "home-cosmetics/landscape-painting.png",
+    "Critter Doll": "home-cosmetics/critter-doll.png",
+    "Cedar flooring": "home-cosmetics/cedar-flooring.png",
+    "Dark oak flooring": "home-cosmetics/dark-oak-flooring.png",
+    "Sage wallpaper": "home-cosmetics/sage-wallpaper.png",
+    "Cream wallpaper": "home-cosmetics/cream-wallpaper.png",
+    "Blue Robe": "home-cosmetics/blue-robe.png",
+    "Standard Watch": "home-cosmetics/standard-watch.png",
+    "Industrial Watch": "home-cosmetics/industrial-watch.png",
+    "Explorer Watch": "home-cosmetics/explorer-watch.png",
+    "Jade Watch": "home-cosmetics/jade-watch.png",
+    "Slate Watch": "home-cosmetics/slate-watch.png"
+  },
+  "by_runtime_key": {
+    "inventory:Potion": "medicine/potion.png",
+    "inventory:Revive": "medicine/revive.png",
+    "inventory:PP Potion": "medicine/pp-potion.png",
+    "inventory:Burn Salve": "medicine/burn-salve.png",
+    "inventory:Thaw Drops": "medicine/thaw-drops.png",
+    "inventory:Nerve Tonic": "medicine/nerve-tonic.png",
+    "inventory:Antidote": "medicine/antidote.png",
+    "inventory:Wake Drops": "medicine/wake-drops.png",
+    "inventory:Full Cleanse": "medicine/full-cleanse.png",
+    "inventory:Vitality Vitamin": "training/vitality-vitamin.png",
+    "inventory:Power Vitamin": "training/power-vitamin.png",
+    "inventory:Guard Vitamin": "training/guard-vitamin.png",
+    "inventory:Focus Vitamin": "training/focus-vitamin.png",
+    "inventory:Spirit Vitamin": "training/spirit-vitamin.png",
+    "inventory:Swift Vitamin": "training/swift-vitamin.png",
+    "inventory:HP Tonic": "training/hp-tonic.png",
+    "inventory:Attack Tonic": "training/attack-tonic.png",
+    "inventory:Defense Tonic": "training/defense-tonic.png",
+    "inventory:Sp. Atk Tonic": "training/sp-atk-tonic.png",
+    "inventory:Sp. Def Tonic": "training/sp-def-tonic.png",
+    "inventory:Speed Tonic": "training/speed-tonic.png",
+    "inventory:Clarity Tonic": "training/clarity-tonic.png",
+    "inventory:Grass Stone": "evolution/grass-stone.png",
+    "inventory:Water Stone": "evolution/water-stone.png",
+    "inventory:Fire Stone": "evolution/fire-stone.png",
+    "inventory:Rock Stone": "evolution/rock-stone.png",
+    "inventory:Electric Stone": "evolution/electric-stone.png",
+    "inventory:Ice Stone": "evolution/ice-stone.png",
+    "inventory:Flying Stone": "evolution/flying-stone.png",
+    "inventory:Shadow Stone": "evolution/shadow-stone.png",
+    "inventory:Ghost Stone": "evolution/ghost-stone.png",
+    "inventory:Venom Stone": "evolution/venom-stone.png",
+    "inventory:Psychic Stone": "evolution/psychic-stone.png",
+    "inventory:Fighting Stone": "evolution/fighting-stone.png",
+    "inventory:Normal Stone": "evolution/normal-stone.png",
+    "inventory:Steel Stone": "evolution/steel-stone.png",
+    "inventory:Ground Stone": "evolution/ground-stone.png",
+    "inventory:Nature Stone": "evolution/nature-stone.png",
+    "inventory:Force Lattice": "held-equipment/force-lattice.png",
+    "inventory:Ward Lattice": "held-equipment/ward-lattice.png",
+    "inventory:Tempo Clasp": "held-equipment/tempo-clasp.png",
+    "inventory:Renewal Loop": "held-equipment/renewal-loop.png",
+    "inventory:Mend Pellet": "held-equipment/mend-pellet.png",
+    "inventory:Clearseed": "held-equipment/clearseed.png",
+    "inventory:Pulse Cell": "held-equipment/pulse-cell.png",
+    "inventory:Saddle": "travel-technology/saddle.png",
+    "system:capture-beam": "travel-technology/capture-beam.png",
+    "beam-battery:0": "travel-technology/standard-battery.png",
+    "beam-battery:1": "travel-technology/extended-battery.png",
+    "beam-battery:2": "travel-technology/high-capacity-battery.png",
+    "beam-battery:3": "travel-technology/ultra-battery.png",
+    "index-module:Power Coil": "travel-technology/power-coil.png",
+    "index-module:Guard Plate": "travel-technology/guard-plate.png",
+    "index-module:Weakening Field": "travel-technology/weakening-field.png",
+    "inventory:Bloom Berry": "gardening-food/bloom-berry.png",
+    "homestead-cosmetic:style-7": "home-cosmetics/walnut-furniture.png",
+    "homestead-cosmetic:style-5": "home-cosmetics/blue-bedding.png",
+    "homestead-cosmetic:style-9": "home-cosmetics/woven-blue-rug.png",
+    "homestead-cosmetic:style-11": "home-cosmetics/amber-lamps.png",
+    "homestead-cosmetic:style-13": "home-cosmetics/potted-greenery.png",
+    "homestead-cosmetic:style-1": "home-cosmetics/cedar-flooring.png",
+    "homestead-cosmetic:style-2": "home-cosmetics/dark-oak-flooring.png",
+    "homestead-cosmetic:style-3": "home-cosmetics/sage-wallpaper.png",
+    "homestead-cosmetic:style-4": "home-cosmetics/cream-wallpaper.png",
+    "watch-design:classic": "home-cosmetics/standard-watch.png",
+    "watch-design:industrial": "home-cosmetics/industrial-watch.png",
+    "watch-design:explorer": "home-cosmetics/explorer-watch.png",
+    "watch-design:jade": "home-cosmetics/jade-watch.png",
+    "watch-design:slate": "home-cosmetics/slate-watch.png"
+  }
+}

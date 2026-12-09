@@ -1,0 +1,173 @@
+item_id,name,category,asset,status,canonical,runtime_kind,runtime_key,source_icon_id
+potion,Potion,medicine,medicine/potion.png,existing,True,inventory,Potion,medicine-r01-c01
+super-potion,Super Potion,medicine,medicine/super-potion.png,planned,True,,,medicine-r01-c02
+hyper-potion,Hyper Potion,medicine,medicine/hyper-potion.png,planned,True,,,medicine-r01-c03
+max-potion,Max Potion,medicine,medicine/max-potion.png,planned,True,,,medicine-r01-c04
+full-restore,Full Restore,medicine,medicine/full-restore.png,planned,True,,,medicine-r01-c05
+revive,Revive,medicine,medicine/revive.png,existing,True,inventory,Revive,medicine-r02-c01
+max-revive,Max Revive,medicine,medicine/max-revive.png,planned,True,,,medicine-r02-c02
+pp-potion,PP Potion,medicine,medicine/pp-potion.png,existing,True,inventory,PP Potion,medicine-r02-c03
+max-pp-potion,Max PP Potion,medicine,medicine/max-pp-potion.png,planned,True,,,medicine-r02-c04
+pp-elixir,PP Elixir,medicine,medicine/pp-elixir.png,planned,True,,,medicine-r02-c05
+burn-salve,Burn Salve,medicine,medicine/burn-salve.png,existing,True,inventory,Burn Salve,medicine-r03-c01
+thaw-drops,Thaw Drops,medicine,medicine/thaw-drops.png,existing,True,inventory,Thaw Drops,medicine-r03-c02
+nerve-tonic,Nerve Tonic,medicine,medicine/nerve-tonic.png,existing,True,inventory,Nerve Tonic,medicine-r03-c03
+antidote,Antidote,medicine,medicine/antidote.png,existing,True,inventory,Antidote,medicine-r03-c04
+wake-drops,Wake Drops,medicine,medicine/wake-drops.png,existing,True,inventory,Wake Drops,medicine-r03-c05
+full-cleanse,Full Cleanse,medicine,medicine/full-cleanse.png,existing,True,inventory,Full Cleanse,medicine-r04-c01
+herbal-pellet,Herbal Pellet,medicine,medicine/herbal-pellet.png,planned,True,,,medicine-r04-c02
+herbal-powder,Herbal Powder,medicine,medicine/herbal-powder.png,planned,True,,,medicine-r04-c03
+medicinal-root,Medicinal Root,medicine,medicine/medicinal-root.png,planned,True,,,medicine-r04-c04
+revival-herb,Revival Herb,medicine,medicine/revival-herb.png,planned,True,,,medicine-r04-c05
+vitality-vitamin,Vitality Vitamin,training,training/vitality-vitamin.png,existing,True,inventory,Vitality Vitamin,training-r01-c01
+power-vitamin,Power Vitamin,training,training/power-vitamin.png,existing,True,inventory,Power Vitamin,training-r01-c02
+guard-vitamin,Guard Vitamin,training,training/guard-vitamin.png,existing,True,inventory,Guard Vitamin,training-r01-c03
+focus-vitamin,Focus Vitamin,training,training/focus-vitamin.png,existing,True,inventory,Focus Vitamin,training-r01-c04
+spirit-vitamin,Spirit Vitamin,training,training/spirit-vitamin.png,existing,True,inventory,Spirit Vitamin,training-r01-c05
+swift-vitamin,Swift Vitamin,training,training/swift-vitamin.png,existing,True,inventory,Swift Vitamin,training-r02-c01
+hp-tonic,HP Tonic,training,training/hp-tonic.png,existing,True,inventory,HP Tonic,training-r02-c02
+attack-tonic,Attack Tonic,training,training/attack-tonic.png,existing,True,inventory,Attack Tonic,training-r02-c03
+defense-tonic,Defense Tonic,training,training/defense-tonic.png,existing,True,inventory,Defense Tonic,training-r02-c04
+sp-atk-tonic,Sp. Atk Tonic,training,training/sp-atk-tonic.png,existing,True,inventory,Sp. Atk Tonic,training-r02-c05
+sp-def-tonic,Sp. Def Tonic,training,training/sp-def-tonic.png,existing,True,inventory,Sp. Def Tonic,training-r03-c01
+speed-tonic,Speed Tonic,training,training/speed-tonic.png,existing,True,inventory,Speed Tonic,training-r03-c02
+pp-booster,PP Booster,training,training/pp-booster.png,planned,True,,,training-r03-c03
+max-pp-booster,Max PP Booster,training,training/max-pp-booster.png,planned,True,,,training-r03-c04
+clarity-tonic,Clarity Tonic,training,training/clarity-tonic.png,existing,True,inventory,Clarity Tonic,training-r03-c05
+attack-boost,Attack Boost,training,training/attack-boost.png,planned,True,,,training-r04-c01
+defense-boost,Defense Boost,training,training/defense-boost.png,planned,True,,,training-r04-c02
+accuracy-boost,Accuracy Boost,training,training/accuracy-boost.png,planned,True,,,training-r04-c03
+speed-boost,Speed Boost,training,training/speed-boost.png,planned,True,,,training-r04-c04
+bloom-berry,Bloom Berry,training,training/bloom-berry-alternate.png,alternate,False,,,training-r04-c05
+grass-stone,Grass Stone,evolution,evolution/grass-stone.png,existing,True,inventory,Grass Stone,evolution-r01-c01
+water-stone,Water Stone,evolution,evolution/water-stone.png,existing,True,inventory,Water Stone,evolution-r01-c02
+fire-stone,Fire Stone,evolution,evolution/fire-stone.png,existing,True,inventory,Fire Stone,evolution-r01-c03
+rock-stone,Rock Stone,evolution,evolution/rock-stone.png,existing,True,inventory,Rock Stone,evolution-r01-c04
+electric-stone,Electric Stone,evolution,evolution/electric-stone.png,existing,True,inventory,Electric Stone,evolution-r01-c05
+ice-stone,Ice Stone,evolution,evolution/ice-stone.png,existing,True,inventory,Ice Stone,evolution-r02-c01
+flying-stone,Flying Stone,evolution,evolution/flying-stone.png,existing,True,inventory,Flying Stone,evolution-r02-c02
+shadow-stone,Shadow Stone,evolution,evolution/shadow-stone.png,existing,True,inventory,Shadow Stone,evolution-r02-c03
+ghost-stone,Ghost Stone,evolution,evolution/ghost-stone.png,existing,True,inventory,Ghost Stone,evolution-r02-c04
+venom-stone,Venom Stone,evolution,evolution/venom-stone.png,existing,True,inventory,Venom Stone,evolution-r02-c05
+psychic-stone,Psychic Stone,evolution,evolution/psychic-stone.png,existing,True,inventory,Psychic Stone,evolution-r03-c01
+fighting-stone,Fighting Stone,evolution,evolution/fighting-stone.png,existing,True,inventory,Fighting Stone,evolution-r03-c02
+normal-stone,Normal Stone,evolution,evolution/normal-stone.png,existing,True,inventory,Normal Stone,evolution-r03-c03
+steel-stone,Steel Stone,evolution,evolution/steel-stone.png,existing,True,inventory,Steel Stone,evolution-r03-c04
+ground-stone,Ground Stone,evolution,evolution/ground-stone.png,existing,True,inventory,Ground Stone,evolution-r03-c05
+nature-stone,Nature Stone,evolution,evolution/nature-stone.png,existing,True,inventory,Nature Stone,evolution-r04-c01
+stasis-stone,Stasis Stone,evolution,evolution/stasis-stone.png,planned,True,,,evolution-r04-c02
+pearl-catalyst,Pearl Catalyst,evolution,evolution/pearl-catalyst.png,planned,True,,,evolution-r04-c03
+metal-catalyst,Metal Catalyst,evolution,evolution/metal-catalyst.png,planned,True,,,evolution-r04-c04
+link-catalyst,Link Catalyst,evolution,evolution/link-catalyst.png,planned,True,,,evolution-r04-c05
+force-lattice,Force Lattice,held-equipment,held-equipment/force-lattice.png,existing,True,inventory,Force Lattice,held-equipment-r01-c01
+ward-lattice,Ward Lattice,held-equipment,held-equipment/ward-lattice.png,existing,True,inventory,Ward Lattice,held-equipment-r01-c02
+tempo-clasp,Tempo Clasp,held-equipment,held-equipment/tempo-clasp.png,existing,True,inventory,Tempo Clasp,held-equipment-r01-c03
+renewal-loop,Renewal Loop,held-equipment,held-equipment/renewal-loop.png,existing,True,inventory,Renewal Loop,held-equipment-r01-c04
+mend-pellet,Mend Pellet,held-equipment,held-equipment/mend-pellet.png,existing,True,inventory,Mend Pellet,held-equipment-r01-c05
+clearseed,Clearseed,held-equipment,held-equipment/clearseed.png,existing,True,inventory,Clearseed,held-equipment-r02-c01
+pulse-cell,Pulse Cell,held-equipment,held-equipment/pulse-cell.png,existing,True,inventory,Pulse Cell,held-equipment-r02-c02
+swift-talisman,Swift Talisman,held-equipment,held-equipment/swift-talisman.png,planned,True,,,held-equipment-r02-c03
+precision-lens,Precision Lens,held-equipment,held-equipment/precision-lens.png,planned,True,,,held-equipment-r02-c04
+power-band,Power Band,held-equipment,held-equipment/power-band.png,planned,True,,,held-equipment-r02-c05
+sovereign-crest,Sovereign Crest,held-equipment,held-equipment/sovereign-crest.png,planned,True,,,held-equipment-r03-c01
+experience-link,Experience Link,held-equipment,held-equipment/experience-link.png,planned,True,,,held-equipment-r03-c02
+harmony-bell,Harmony Bell,held-equipment,held-equipment/harmony-bell.png,planned,True,,,held-equipment-r03-c03
+fortune-charm,Fortune Charm,held-equipment,held-equipment/fortune-charm.png,planned,True,,,held-equipment-r03-c04
+nature-charm,Nature Charm,held-equipment,held-equipment/nature-charm.png,planned,True,,,held-equipment-r03-c05
+grass-band,Grass Band,held-equipment,held-equipment/grass-band.png,planned,True,,,held-equipment-r04-c01
+water-band,Water Band,held-equipment,held-equipment/water-band.png,planned,True,,,held-equipment-r04-c02
+fire-band,Fire Band,held-equipment,held-equipment/fire-band.png,planned,True,,,held-equipment-r04-c03
+electric-band,Electric Band,held-equipment,held-equipment/electric-band.png,planned,True,,,held-equipment-r04-c04
+psychic-band,Psychic Band,held-equipment,held-equipment/psychic-band.png,planned,True,,,held-equipment-r04-c05
+bicycle,Bicycle,travel-technology,travel-technology/bicycle.png,planned,True,,,travel-technology-r01-c01
+saddle,Saddle,travel-technology,travel-technology/saddle.png,existing,True,inventory,Saddle,travel-technology-r01-c02
+basic-fishing-rod,Basic Fishing Rod,travel-technology,travel-technology/basic-fishing-rod.png,planned,True,,,travel-technology-r01-c03
+advanced-fishing-rod,Advanced Fishing Rod,travel-technology,travel-technology/advanced-fishing-rod.png,planned,True,,,travel-technology-r01-c04
+capture-beam,Capture Beam,travel-technology,travel-technology/capture-beam.png,existing,True,system,capture-beam,travel-technology-r01-c05
+standard-battery,Standard Battery,travel-technology,travel-technology/standard-battery.png,existing,True,beam-battery,0,travel-technology-r02-c01
+extended-battery,Extended Battery,travel-technology,travel-technology/extended-battery.png,existing,True,beam-battery,1,travel-technology-r02-c02
+high-capacity-battery,High-Capacity Battery,travel-technology,travel-technology/high-capacity-battery.png,existing,True,beam-battery,2,travel-technology-r02-c03
+ultra-battery,Ultra Battery,travel-technology,travel-technology/ultra-battery.png,existing,True,beam-battery,3,travel-technology-r02-c04
+power-coil,Power Coil,travel-technology,travel-technology/power-coil.png,existing,True,index-module,Power Coil,travel-technology-r02-c05
+guard-plate,Guard Plate,travel-technology,travel-technology/guard-plate.png,existing,True,index-module,Guard Plate,travel-technology-r03-c01
+weakening-field,Weakening Field,travel-technology,travel-technology/weakening-field.png,existing,True,index-module,Weakening Field,travel-technology-r03-c02
+technique-module,Technique Module,travel-technology,travel-technology/technique-module.png,planned,True,,,travel-technology-r03-c03
+field-technique-module,Field Technique Module,travel-technology,travel-technology/field-technique-module.png,planned,True,,,travel-technology-r03-c04
+repellent,Repellent,travel-technology,travel-technology/repellent.png,planned,True,,,travel-technology-r03-c05
+strong-repellent,Strong Repellent,travel-technology,travel-technology/strong-repellent.png,planned,True,,,travel-technology-r03-c06
+escape-rope,Escape Rope,travel-technology,travel-technology/escape-rope.png,planned,True,,,travel-technology-r04-c01
+watering-can,Watering Can,travel-technology,travel-technology/watering-can.png,planned,True,,,travel-technology-r04-c02
+garden-trowel,Garden Trowel,travel-technology,travel-technology/garden-trowel.png,planned,True,,,travel-technology-r04-c03
+binoculars,Binoculars,travel-technology,travel-technology/binoculars.png,planned,True,,,travel-technology-r04-c04
+goggles,Goggles,travel-technology,travel-technology/goggles.png,planned,True,,,travel-technology-r04-c05
+item-finder,Item Finder,travel-technology,travel-technology/item-finder.png,planned,True,,,travel-technology-r04-c06
+bloom-berry,Bloom Berry,gardening-food,gardening-food/bloom-berry.png,existing,True,inventory,Bloom Berry,gardening-food-r01-c01
+amberberry,Amberberry,gardening-food,gardening-food/amberberry.png,planned,True,,,gardening-food-r01-c02
+sunberry,Sunberry,gardening-food,gardening-food/sunberry.png,planned,True,,,gardening-food-r01-c03
+azureberry,Azureberry,gardening-food,gardening-food/azureberry.png,planned,True,,,gardening-food-r01-c04
+duskberry,Duskberry,gardening-food,gardening-food/duskberry.png,planned,True,,,gardening-food-r01-c05
+crimsonberry,Crimsonberry,gardening-food,gardening-food/crimsonberry.png,planned,True,,,gardening-food-r02-c01
+riverberry,Riverberry,gardening-food,gardening-food/riverberry.png,planned,True,,,gardening-food-r02-c02
+peachberry,Peachberry,gardening-food,gardening-food/peachberry.png,planned,True,,,gardening-food-r02-c03
+limeberry,Limeberry,gardening-food,gardening-food/limeberry.png,planned,True,,,gardening-food-r02-c04
+emberberry,Emberberry,gardening-food,gardening-food/emberberry.png,planned,True,,,gardening-food-r02-c05
+critter-treat,Critter Treat,gardening-food,gardening-food/critter-treat.png,planned,True,,,gardening-food-r03-c01
+berry-seeds,Berry Seeds,gardening-food,gardening-food/berry-seeds.png,planned,True,,,gardening-food-r03-c02
+grain-seeds,Grain Seeds,gardening-food,gardening-food/grain-seeds.png,planned,True,,,gardening-food-r03-c03
+medicinal-herb,Medicinal Herb,gardening-food,gardening-food/medicinal-herb.png,planned,True,,,gardening-food-r03-c04
+lavender,Lavender,gardening-food,gardening-food/lavender.png,planned,True,,,gardening-food-r03-c05
+water,Water,gardening-food,gardening-food/water.png,planned,True,,,gardening-food-r04-c01
+milk,Milk,gardening-food,gardening-food/milk.png,planned,True,,,gardening-food-r04-c02
+lemonade,Lemonade,gardening-food,gardening-food/lemonade.png,planned,True,,,gardening-food-r04-c03
+rice,Rice,gardening-food,gardening-food/rice.png,planned,True,,,gardening-food-r04-c04
+green-tea,Green Tea,gardening-food,gardening-food/green-tea.png,planned,True,,,gardening-food-r04-c05
+apple,Apple,gardening-food,gardening-food/apple.png,planned,True,,,gardening-food-r05-c01
+corn,Corn,gardening-food,gardening-food/corn.png,planned,True,,,gardening-food-r05-c02
+carrot,Carrot,gardening-food,gardening-food/carrot.png,planned,True,,,gardening-food-r05-c03
+leafy-greens,Leafy Greens,gardening-food,gardening-food/leafy-greens.png,planned,True,,,gardening-food-r05-c04
+travel-meal,Travel Meal,gardening-food,gardening-food/travel-meal.png,planned,True,,,gardening-food-r05-c05
+timber,Timber,materials-treasures,materials-treasures/timber.png,planned,True,,,materials-treasures-r01-c01
+stone-ore,Stone Ore,materials-treasures,materials-treasures/stone-ore.png,planned,True,,,materials-treasures-r01-c02
+copper-ore,Copper Ore,materials-treasures,materials-treasures/copper-ore.png,planned,True,,,materials-treasures-r01-c03
+silver-ore,Silver Ore,materials-treasures,materials-treasures/silver-ore.png,planned,True,,,materials-treasures-r01-c04
+volcanic-ash,Volcanic Ash,materials-treasures,materials-treasures/volcanic-ash.png,planned,True,,,materials-treasures-r01-c05
+shell-fossil,Shell Fossil,materials-treasures,materials-treasures/shell-fossil.png,planned,True,,,materials-treasures-r02-c01
+salt,Salt,materials-treasures,materials-treasures/salt.png,planned,True,,,materials-treasures-r02-c02
+spiral-fossil,Spiral Fossil,materials-treasures,materials-treasures/spiral-fossil.png,planned,True,,,materials-treasures-r02-c03
+pearl,Pearl,materials-treasures,materials-treasures/pearl.png,planned,True,,,materials-treasures-r02-c04
+gold-nugget,Gold Nugget,materials-treasures,materials-treasures/gold-nugget.png,planned,True,,,materials-treasures-r02-c05
+red-mushroom,Red Mushroom,materials-treasures,materials-treasures/red-mushroom.png,planned,True,,,materials-treasures-r03-c01
+brown-mushroom,Brown Mushroom,materials-treasures,materials-treasures/brown-mushroom.png,planned,True,,,materials-treasures-r03-c02
+blue-crystal,Blue Crystal,materials-treasures,materials-treasures/blue-crystal.png,planned,True,,,materials-treasures-r03-c03
+purple-gem,Purple Gem,materials-treasures,materials-treasures/purple-gem.png,planned,True,,,materials-treasures-r03-c04
+green-gem,Green Gem,materials-treasures,materials-treasures/green-gem.png,planned,True,,,materials-treasures-r03-c05
+glass-flute,Glass Flute,materials-treasures,materials-treasures/glass-flute.png,planned,True,,,materials-treasures-r04-c01
+awakening-flute,Awakening Flute,materials-treasures,materials-treasures/awakening-flute.png,planned,True,,,materials-treasures-r04-c02
+ancient-tablet,Ancient Tablet,materials-treasures,materials-treasures/ancient-tablet.png,planned,True,,,materials-treasures-r04-c03
+key,Key,materials-treasures,materials-treasures/key.png,planned,True,,,materials-treasures-r04-c04
+travel-ticket,Travel Ticket,materials-treasures,materials-treasures/travel-ticket.png,planned,True,,,materials-treasures-r04-c05
+letter,Letter,materials-treasures,materials-treasures/letter.png,planned,True,,,materials-treasures-r05-c01
+scroll,Scroll,materials-treasures,materials-treasures/scroll.png,planned,True,,,materials-treasures-r05-c02
+carved-stone,Carved Stone,materials-treasures,materials-treasures/carved-stone.png,planned,True,,,materials-treasures-r05-c03
+relic-pendant,Relic Pendant,materials-treasures,materials-treasures/relic-pendant.png,planned,True,,,materials-treasures-r05-c04
+lantern,Lantern,materials-treasures,materials-treasures/lantern.png,planned,True,,,materials-treasures-r05-c05
+floral-chair,Floral Chair,home-cosmetics,home-cosmetics/floral-chair.png,planned,True,,,home-cosmetics-r01-c01
+walnut-furniture,Walnut furniture,home-cosmetics,home-cosmetics/walnut-furniture.png,existing,True,homestead-cosmetic,style-7,home-cosmetics-r01-c02
+blue-bedding,Blue bedding,home-cosmetics,home-cosmetics/blue-bedding.png,existing,True,homestead-cosmetic,style-5,home-cosmetics-r01-c03
+woven-blue-rug,Woven blue rug,home-cosmetics,home-cosmetics/woven-blue-rug.png,existing,True,homestead-cosmetic,style-9,home-cosmetics-r01-c04
+amber-lamps,Amber lamps,home-cosmetics,home-cosmetics/amber-lamps.png,existing,True,homestead-cosmetic,style-11,home-cosmetics-r01-c05
+potted-greenery,Potted greenery,home-cosmetics,home-cosmetics/potted-greenery.png,existing,True,homestead-cosmetic,style-13,home-cosmetics-r02-c01
+flower-vase,Flower Vase,home-cosmetics,home-cosmetics/flower-vase.png,planned,True,,,home-cosmetics-r02-c02
+wind-chime,Wind Chime,home-cosmetics,home-cosmetics/wind-chime.png,planned,True,,,home-cosmetics-r02-c03
+landscape-painting,Landscape Painting,home-cosmetics,home-cosmetics/landscape-painting.png,planned,True,,,home-cosmetics-r02-c04
+critter-doll,Critter Doll,home-cosmetics,home-cosmetics/critter-doll.png,planned,True,,,home-cosmetics-r02-c05
+cedar-flooring,Cedar flooring,home-cosmetics,home-cosmetics/cedar-flooring.png,existing,True,homestead-cosmetic,style-1,home-cosmetics-r03-c01
+dark-oak-flooring,Dark oak flooring,home-cosmetics,home-cosmetics/dark-oak-flooring.png,existing,True,homestead-cosmetic,style-2,home-cosmetics-r03-c02
+sage-wallpaper,Sage wallpaper,home-cosmetics,home-cosmetics/sage-wallpaper.png,existing,True,homestead-cosmetic,style-3,home-cosmetics-r03-c03
+cream-wallpaper,Cream wallpaper,home-cosmetics,home-cosmetics/cream-wallpaper.png,existing,True,homestead-cosmetic,style-4,home-cosmetics-r03-c04
+blue-robe,Blue Robe,home-cosmetics,home-cosmetics/blue-robe.png,planned,True,,,home-cosmetics-r03-c05
+standard-watch,Standard Watch,home-cosmetics,home-cosmetics/standard-watch.png,existing,True,watch-design,classic,home-cosmetics-r04-c01
+industrial-watch,Industrial Watch,home-cosmetics,home-cosmetics/industrial-watch.png,existing,True,watch-design,industrial,home-cosmetics-r04-c02
+explorer-watch,Explorer Watch,home-cosmetics,home-cosmetics/explorer-watch.png,existing,True,watch-design,explorer,home-cosmetics-r04-c03
+jade-watch,Jade Watch,home-cosmetics,home-cosmetics/jade-watch.png,existing,True,watch-design,jade,home-cosmetics-r04-c04
+slate-watch,Slate Watch,home-cosmetics,home-cosmetics/slate-watch.png,existing,True,watch-design,slate,home-cosmetics-r04-c05
