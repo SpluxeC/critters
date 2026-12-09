@@ -1776,6 +1776,30 @@ button:focus-visible{outline:2px solid #f6db91;outline-offset:2px}
 #shade .watchShell .watchPosition.isModule .indexMenuIcon{color:#ffd0c8}
 #shade .watchShell .watchPosition.isModule.emptySlot:disabled{background:linear-gradient(#702b32,#39171c);border-color:#ba6267;opacity:.85}
 #shade .watchShell .watchPosition.isModule.selected{background:linear-gradient(#d24f52,#751d29);border-color:#ffb8a8;box-shadow:inset 0 0 0 1px #ffe3df,0 0 9px #f76b6b}
+/* Occupied party sockets and all type/status badges share the elemental palette. */
+#shade .watchShell .watchPosition.filled:not(.isModule)[data-critter-type]{
+ border-color:var(--critter-color);background:var(--critter-color);
+ background:linear-gradient(145deg,var(--critter-color),color-mix(in srgb,var(--critter-color) 48%,#14232d));
+ box-shadow:inset 0 0 0 1px #ffffff48,0 2px 4px #0008;
+}
+#shade .watchShell .watchPosition.filled:not(.isModule)[data-critter-type].selected{
+ box-shadow:inset 0 0 0 2px #fff9,0 0 9px var(--critter-color);
+}
+.critterTypeLabels,.critterStatusLabels{display:flex;flex-wrap:wrap;align-items:center;gap:3px;min-width:0}
+.critterTypeLabels{margin:3px 0}
+.critterStatusLabels{display:inline-flex;vertical-align:middle}
+.critterColorBadge{display:inline-block;box-sizing:border-box;max-width:100%;padding:1px 5px;border:1px solid #202b384d;border-radius:4px;background:var(--critter-color);color:#111923;font-size:10px;font-weight:800;line-height:1.15;white-space:nowrap;text-shadow:none;letter-spacing:0}
+.critterStatusBadge{border-style:dashed}
+#shade .watchShell .critterTypeLabels{margin:3px 0}
+#shade .watchShell .watchSelectionStats .critterStatusLabels{margin-left:2px}
+#shade:has(.combatTop) .combatCard .critterTypeLabels{margin:2px 0 0;gap:3px}
+#shade:has(.combatTop) .combatCard .critterColorBadge{font-size:clamp(8px,2.2vw,10px);padding:0 4px;line-height:1.25}
+#shade:has(.combatTop) .combatCard .combatCardFoot{display:flex;flex-wrap:wrap;align-items:center;gap:3px}
+#shade:has(.combatTop) .combatCard .health{margin-top:3px}
+@media(max-height:430px) and (orientation:landscape){
+ #shade:has(.combatTop) .combatCard .critterColorBadge{font-size:8px;line-height:1.1;padding:0 3px}
+ #shade:has(.combatTop) .combatCard .critterTypeLabels{margin-top:1px}
+}
 #shade .watchShell .indexDeviceFoot{padding-top:6px;border-top:1px solid var(--ix-dim)}
 
 /* A closed modal must stay hidden even if stale battle markup exists. */
@@ -2016,4 +2040,4 @@ document.addEventListener('dblclick',function(event){
 <script src="actor-visuals.js?v=11.26.14" defer></script>
 <script src="hoshino-town-art.js?v=11.26.15" defer></script>
 <script src="hoshino-environment-art.js?v=11.26.13" defer></script>
-<link rel="stylesheet" href="item-icons.css?v=1.1"><script src="item-icons.js?v=1.1" data-pack-ready="true" defer></script><script src="game.js?v=11.27.8-index-hidden-training" defer></script></body></html>
+<link rel="stylesheet" href="item-icons.css?v=1.1"><script src="item-icons.js?v=1.1" data-pack-ready="true" defer></script><script src="game.js?v=11.27.8-type-palette" defer></script></body></html>
