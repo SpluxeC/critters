@@ -5899,14 +5899,21 @@ function hoshinoGrassMotion(r,v,now,still){
  const life=280;
  let state=r.grassMotion;
  if(still||v.map.startsWith('interior:')){r.grassMotion=null;return ()=>null;}
- if(!state||state.map!==v.map||now-state.last>life||now<state.last||Math.hypot(v.x-state.x,v.y-state.y)>2){
+ const travelled=state?Math.hypot(v.x-state.x,v.y-state.y):0,elapsed=state?now-state.last:Infinity;
+ const bothDistances=Number.isFinite(v.distance)&&Number.isFinite(state?.distance);
+ const snapped=bothDistances&&v.distance+1e-6<state.distance;
+ // A slow frame can skip the moving portion of a real step. Press the arrival
+ // cell once when continuous motion distance increased, but do not replay an
+ // old footprint after a paused tab resumes. Expired residue is still cleared.
+ const arrived=state?.map===v.map&&elapsed>=0&&elapsed<=1000&&travelled>1e-6&&travelled<=2&&(!bothDistances||v.distance>state.distance+1e-6);
+ if(!state||state.map!==v.map||elapsed>life||elapsed<0||travelled>2||snapped){
   state=r.grassMotion={map:v.map,touched:new Map()};
  }
- state.x=v.x;state.y=v.y;state.last=now;
+ state.x=v.x;state.y=v.y;state.last=now;state.distance=v.distance;
  for(const [k,e] of state.touched)if(now-e.at>=life)state.touched.delete(k);
  return (x,y)=>{
   const k=x+','+y,distance=Math.hypot(v.x-x,v.y-y);
-  if(v.moving&&!v.hop&&distance<.9){
+  if((v.moving||arrived)&&!v.hop&&distance<.9){
    const e={at:now,strength:Math.min(1,(.9-distance)*2),footX:16+(v.x-x)*S};
    state.touched.set(k,e);return e;
   }

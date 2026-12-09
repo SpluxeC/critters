@@ -24,6 +24,13 @@ test('grass bends only close to interpolated moving feet and springs back after 
  at=c.hoshinoGrassMotion(r,v(3.2,3,false),600,false);
  assert.equal(at(2,3),null);assert.equal(at(3,3),null);
 });
+test('a completed footstep presses its destination even when intermediate animation frames are skipped',()=>{
+ const r={};let at=c.hoshinoGrassMotion(r,{...v(2,3,false),distance:0},100,false);assert.equal(at(2,3),null);
+ at=c.hoshinoGrassMotion(r,{...v(3,3,false),distance:1},260,false);assert.equal(at(3,3).strength,1);
+ at=c.hoshinoGrassMotion(r,{...v(3,3,false),distance:1},350,false);assert.ok(at(3,3).strength<1);
+ at=c.hoshinoGrassMotion(r,{...v(4,3,false),distance:2},750,false);assert.equal(at(4,3).strength,1);assert.equal(at(3,3),null); // an arrival still presses after a slow frame, without old residue
+ at=c.hoshinoGrassMotion(r,{...v(5,3,false),distance:0},760,false);assert.equal(at(5,3),null); // same-map snap, not a walk
+});
 test('grass reaction stays transient, respects reduced motion and clears on interior transition, teleport and frame gap',()=>{
  const r={};let at=c.hoshinoGrassMotion(r,v(2,3),100,false);assert.ok(at(2,3));
  at=c.hoshinoGrassMotion(r,v(2,3),120,true);assert.equal(at(2,3),null);
