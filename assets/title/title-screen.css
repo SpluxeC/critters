@@ -1,0 +1,115 @@
+/* Owner-approved Hoshino sunrise screen. All selectors are title-only;
+   selection, gameplay, save handling, and button IDs are unchanged. */
+#title.show {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  overflow: hidden;
+  background: #173d34;
+}
+#title.show::before {
+  content: "";
+  position: absolute;
+  inset: -28px;
+  z-index: -1;
+  background: url("hoshino-sunrise-portrait.webp") center / cover no-repeat;
+  filter: blur(22px) brightness(.65);
+}
+#title .title-stage {
+  position: relative;
+  width: min(100%, 60dvh);
+  height: 100%;
+  overflow: hidden;
+  background: #2d662e;
+  box-shadow: 0 0 48px #10272d77;
+}
+#title .title-art, #title .title-art img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+#title .title-art img {
+  object-fit: cover;
+  object-position: 50% 28%;
+}
+#title .title-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+#title .title-menu {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  bottom: max(5.5%, calc(env(safe-area-inset-bottom) + 12px));
+  transform: translateX(-50%);
+  display: grid;
+  gap: clamp(8px, 1.4dvh, 14px);
+  width: min(75%, 340px);
+  margin: 0;
+}
+#title .title-menu .btn {
+  position: relative;
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: clamp(48px, 7.2dvh, 64px);
+  padding: 6px 12px;
+  border: 3px solid #ffeab0;
+  border-radius: 11px;
+  background: linear-gradient(#ffe8b3 0%, #f6d18b 65%, #eac47a 100%);
+  box-shadow: 0 0 0 2px #513819, inset 0 0 0 2px #9e6b35,
+    0 5px 0 #242a24b3, 0 7px 13px #0005;
+  color: #2e1f19;
+  font: 900 clamp(14px, 4vw, 22px)/1.15 ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  letter-spacing: -.045em;
+  text-shadow: 0 1px #fff2d3;
+  text-align: center;
+  touch-action: manipulation;
+}
+#title .title-menu #continue {
+  background: linear-gradient(#365383, #263d70);
+  box-shadow: 0 0 0 2px #1b293a, inset 0 0 0 2px #ad8749,
+    0 5px 0 #182c30b3, 0 7px 13px #0005;
+  color: #ffe9b1;
+  text-shadow: 0 1px #17284d;
+}
+#title .title-menu .btn[hidden] { display: none !important; }
+#title .title-menu .btn:hover { filter: brightness(1.07); }
+#title .title-menu .btn:active { filter: brightness(.95); transform: translateY(2px); }
+#title .title-menu .btn:focus-visible { outline: 3px solid #fff; outline-offset: 5px; }
+@media (orientation: landscape) {
+  #title.show::before {
+    background-image: url("hoshino-sunrise-landscape.webp");
+  }
+  #title .title-stage {
+    width: min(100%, 220dvh);
+  }
+  #title .title-art img { object-position: 50% 35%; }
+  #title .title-menu {
+    left: auto;
+    right: max(5.5%, calc(env(safe-area-inset-right) + 10px));
+    bottom: 19%;
+    transform: none;
+    width: min(32%, 350px);
+  }
+  #title .title-menu .btn {
+    min-height: clamp(44px, 9dvh, 64px);
+    font-size: clamp(13px, 2.5dvh, 22px);
+  }
+}
+@media (max-height: 420px) and (orientation: landscape) {
+  #title .title-menu { gap: 9px; bottom: 16%; }
+}
