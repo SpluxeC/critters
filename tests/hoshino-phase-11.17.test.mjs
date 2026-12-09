@@ -184,7 +184,8 @@ test('native facade frames stay on their authored doorway and animate all eight 
  c.drawHoshinoFacade(house,0,0,224,160,door);
  const closed=calls.slice();calls.length=0;c.drawHoshinoFacade(house,0,0,224,160,{...door,frame:3});
  assert.ok(closed.some(v=>v[0]==='#b68e62'));assert.ok(!calls.some(v=>v[0]==='#b68e62'));
- assert.ok(calls.some(v=>v[0]==='#2c3030'&&v[1]===99&&v[2]===126));
+ // Phase 11.24.8: taller 48px artwork retains the same authored floor threshold.
+ assert.ok(calls.some(v=>v[0]==='#2c3030'&&v[1]===99&&v[2]===door.y-18&&v[3]===26&&v[4]===48));
  for(const v of calls)assert.ok(v.slice(1).every(Number.isInteger));
 });
 test('reviewed prop art has original native-pixel silhouettes for authored furniture',()=>{
