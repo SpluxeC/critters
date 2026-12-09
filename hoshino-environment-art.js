@@ -153,7 +153,7 @@ function forestPlan(x,y,neighbors,theme,biome){
  const seed=hash(x,y,92),edge=neighbors.some(n=>!n),dense=neighbors.filter(Boolean).length;
  // All edge cells receive a canopy; internal cells use varied staggered spacing.
  const tree=edge||dense<4||seed%5!==0;
- return {tree,theme:treeTheme(theme,biome,seed),width:edge?44+seed%5:48+seed%7,height:edge?52+((seed>>>5)%7):58+((seed>>>5)%7),dx:((seed>>>12)%5)-2,understory:edge||seed%3===0,seed};
+ return {tree,theme:treeTheme(theme,biome,seed),width:edge?76+seed%9:86+seed%11,height:edge?94+((seed>>>5)%11):106+((seed>>>5)%13),dx:((seed>>>12)%5)-2,understory:edge||seed%3===0,seed};
 }
 function drawUnderstory(target,sx,sy,p,biome){
  const colors=biome==='snow'?['#a4bec0','#dce7e6','#769797']:['#385b3d','#527b49','#82a464'];
