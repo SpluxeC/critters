@@ -1,0 +1,39 @@
+{
+  "source": "Kyle approved all three designs, thin steel tail cap, names and 18/32 evolution on Dec 9",
+  "readyIds": [
+    "cr-109-cliffmole",
+    "cr-149-rubblit",
+    "cr-183-rockoon"
+  ],
+  "stableSlotAliases": {
+    "cr-109-cliffmole": "Cliffmole",
+    "cr-149-rubblit": "Rubblit",
+    "cr-183-rockoon": "Rockoon"
+  },
+  "evolutions": {
+    "cr-109-cliffmole": "cr-149-rubblit",
+    "cr-149-rubblit": "cr-183-rockoon"
+  },
+  "families": [
+    {
+      "names": [
+        "Rivvo",
+        "Chisarn",
+        "Tecturion"
+      ],
+      "types": [
+        "Steel",
+        "Ground"
+      ],
+      "levels": [
+        18,
+        32
+      ],
+      "ids": [
+        "cr-109-cliffmole",
+        "cr-149-rubblit",
+        "cr-183-rockoon"
+      ]
+    }
+  ]
+}

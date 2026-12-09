@@ -9531,62 +9531,49 @@
     },
     {
       "speciesId": "cr-109-cliffmole",
-      "name": "Cliffmole",
+      "name": "Rivvo",
       "types": [
-        "Ground",
-        "Rock"
+        "Steel",
+        "Ground"
       ],
       "role": "defender",
       "baseStats": {
-        "hp": 83,
-        "attack": 60,
-        "defense": 82,
+        "hp": 65,
+        "attack": 58,
+        "defense": 80,
         "specialAttack": 30,
-        "specialDefense": 68,
-        "speed": 27
+        "specialDefense": 42,
+        "speed": 25
       },
       "habitats": [
         {
           "areaId": "route3",
-          "areaName": "Route 3 — Mountain Foothills",
+          "areaName": "Route 3 \u2014 Mountain Foothills",
           "minLevel": 10,
           "maxLevel": 17,
-          "rarity": "common"
-        },
-        {
-          "areaId": "canyonRoute",
-          "areaName": "Route 7 · Canyon Pass",
-          "minLevel": 24,
-          "maxLevel": 31,
-          "rarity": "common"
-        },
-        {
-          "areaId": "volcanicRoute",
-          "areaName": "Route 8 · Volcanic Trail",
-          "minLevel": 28,
-          "maxLevel": 35,
-          "rarity": "common"
-        },
-        {
-          "areaId": "victoryRoad",
-          "areaName": "Ascension Pass",
-          "minLevel": 44,
-          "maxLevel": 52,
           "rarity": "common"
         }
       ],
       "levelUp": [
         {
           "level": 1,
+          "moveId": "dust-kick"
+        },
+        {
+          "level": 1,
           "moveId": "quickstep"
         },
         {
           "level": 1,
-          "moveId": "dust-kick"
+          "moveId": "tin-tap"
         },
         {
           "level": 4,
           "moveId": "burrow-jab"
+        },
+        {
+          "level": 6,
+          "moveId": "rivet-jab"
         },
         {
           "level": 12,
@@ -9597,39 +9584,92 @@
           "moveId": "clay-shot"
         },
         {
+          "level": 14,
+          "moveId": "steel-iron-guard"
+        },
+        {
+          "level": 18,
+          "moveId": "quake-stomp"
+        },
+        {
           "level": 22,
           "moveId": "geode-burst"
+        },
+        {
+          "level": 23,
+          "moveId": "metal-clang"
         },
         {
           "level": 27,
           "moveId": "dust-cloud"
         },
         {
+          "level": 28,
+          "moveId": "alloy-rush"
+        },
+        {
+          "level": 32,
+          "moveId": "earthen-armor"
+        },
+        {
           "level": 36,
           "moveId": "seismic-ridge"
+        },
+        {
+          "level": 36,
+          "moveId": "steel-hammer"
         },
         {
           "level": 38,
           "moveId": "boulderfall"
         },
         {
+          "level": 40,
+          "moveId": "rift-strike"
+        },
+        {
           "level": 42,
           "moveId": "silt-wave"
         },
         {
+          "level": 44,
+          "moveId": "tempered-edge"
+        },
+        {
           "level": 45,
           "moveId": "continental-split"
+        },
+        {
+          "level": 48,
+          "moveId": "terra-ward"
+        },
+        {
+          "level": 52,
+          "moveId": "unbreakable-wall"
+        },
+        {
+          "level": 56,
+          "moveId": "seismic-burst"
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/approved-tecturion/rivvo-front.png",
+        "rearSpritePath": "assets/critters/approved-tecturion/rivvo-back.png"
       },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves. v36: Ground typing and matching moves (editable).",
+      "notes": "Kyle-approved original Steel/Ground family, Dec 9, 2026. Cliffmole retains stable ID and legacy display alias. Defense and physical power progress; low special attack and speed reflect heavy armor.",
       "legacySpeciesId": "cr-063-cliffmole",
       "genderRatio": {
         "malePercent": 50
-      }
+      },
+      "legacyDisplayName": "Cliffmole",
+      "evolvesTo": {
+        "speciesId": "cr-149-rubblit",
+        "minLevel": 18
+      },
+      "hoshinoHabitats": [
+        "Route 6 \u2014 wild habitat"
+      ]
     },
     {
       "speciesId": "cr-110-stonewisp",
@@ -14064,65 +14104,56 @@
     },
     {
       "speciesId": "cr-149-rubblit",
-      "name": "Rubblit",
+      "name": "Chisarn",
       "types": [
-        "Ground",
-        "Rock"
+        "Steel",
+        "Ground"
       ],
-      "role": "support",
+      "role": "defender",
       "baseStats": {
-        "hp": 110,
-        "attack": 88,
-        "defense": 101,
-        "specialAttack": 40,
-        "specialDefense": 86,
-        "speed": 58
+        "hp": 84,
+        "attack": 82,
+        "defense": 110,
+        "specialAttack": 37,
+        "specialDefense": 62,
+        "speed": 35
       },
       "habitats": [
         {
-          "areaId": "route3",
-          "areaName": "Route 3 — Mountain Foothills",
-          "minLevel": 10,
-          "maxLevel": 17,
-          "rarity": "rare"
-        },
-        {
           "areaId": "canyonRoute",
-          "areaName": "Route 7 · Canyon Pass",
+          "areaName": "Route 7 \u00b7 Canyon Pass",
           "minLevel": 26,
           "maxLevel": 31,
           "rarity": "rare"
         },
         {
           "areaId": "volcanicRoute",
-          "areaName": "Route 8 · Volcanic Trail",
+          "areaName": "Route 8 \u00b7 Volcanic Trail",
           "minLevel": 30,
-          "maxLevel": 35,
-          "rarity": "rare"
-        },
-        {
-          "areaId": "ancientRoute",
-          "areaName": "Route 11 · Ancient Trail",
-          "minLevel": 42,
-          "maxLevel": 47,
-          "rarity": "rare"
-        },
-        {
-          "areaId": "victoryRoad",
-          "areaName": "Ascension Pass",
-          "minLevel": 46,
-          "maxLevel": 52,
+          "maxLevel": 31,
           "rarity": "rare"
         }
       ],
       "levelUp": [
         {
           "level": 1,
+          "moveId": "dust-kick"
+        },
+        {
+          "level": 1,
           "moveId": "measured-blow"
         },
         {
           "level": 1,
-          "moveId": "dust-kick"
+          "moveId": "tin-tap"
+        },
+        {
+          "level": 6,
+          "moveId": "rivet-jab"
+        },
+        {
+          "level": 10,
+          "moveId": "burrow-jab"
         },
         {
           "level": 12,
@@ -14133,20 +14164,48 @@
           "moveId": "sand-veil"
         },
         {
+          "level": 14,
+          "moveId": "steel-iron-guard"
+        },
+        {
+          "level": 18,
+          "moveId": "quake-stomp"
+        },
+        {
           "level": 22,
           "moveId": "bedrock-brace"
+        },
+        {
+          "level": 23,
+          "moveId": "metal-clang"
         },
         {
           "level": 27,
           "moveId": "dune-spear"
         },
         {
+          "level": 28,
+          "moveId": "alloy-rush"
+        },
+        {
           "level": 30,
           "moveId": "crystal-fault"
         },
         {
+          "level": 32,
+          "moveId": "earthen-armor"
+        },
+        {
           "level": 36,
           "moveId": "mountain-stance"
+        },
+        {
+          "level": 36,
+          "moveId": "steel-hammer"
+        },
+        {
+          "level": 40,
+          "moveId": "rift-strike"
         },
         {
           "level": 42,
@@ -14157,19 +14216,41 @@
           "moveId": "terra-ward"
         },
         {
+          "level": 44,
+          "moveId": "tempered-edge"
+        },
+        {
           "level": 45,
           "moveId": "boulderfall"
+        },
+        {
+          "level": 52,
+          "moveId": "unbreakable-wall"
+        },
+        {
+          "level": 56,
+          "moveId": "seismic-burst"
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/approved-tecturion/chisarn-front.png",
+        "rearSpritePath": "assets/critters/approved-tecturion/chisarn-back.png"
       },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves. v36: Ground typing and matching moves (editable).",
+      "notes": "Kyle-approved original Steel/Ground family, Dec 9, 2026. Rubblit retains stable ID and legacy display alias. Defense and physical power progress; low special attack and speed reflect heavy armor.",
       "legacySpeciesId": "cr-064-rubblit",
       "genderRatio": {
         "malePercent": 50
-      }
+      },
+      "legacyDisplayName": "Rubblit",
+      "evolvesFrom": "cr-109-cliffmole",
+      "evolvesTo": {
+        "speciesId": "cr-183-rockoon",
+        "minLevel": 32
+      },
+      "hoshinoHabitats": [
+        "Route 26 \u2014 mountain foothills"
+      ]
     },
     {
       "speciesId": "cr-150-buzzmink",
@@ -17577,38 +17658,24 @@
     },
     {
       "speciesId": "cr-183-rockoon",
-      "name": "Rockoon",
+      "name": "Tecturion",
       "types": [
-        "Ground",
-        "Rock"
+        "Steel",
+        "Ground"
       ],
-      "role": "balanced",
+      "role": "defender",
       "baseStats": {
-        "hp": 90,
-        "attack": 72,
-        "defense": 69,
-        "specialAttack": 38,
-        "specialDefense": 50,
-        "speed": 44
+        "hp": 106,
+        "attack": 113,
+        "defense": 145,
+        "specialAttack": 39,
+        "specialDefense": 82,
+        "speed": 35
       },
       "habitats": [
         {
-          "areaId": "cave",
-          "areaName": "Mountain Cave",
-          "minLevel": 15,
-          "maxLevel": 24,
-          "rarity": "common"
-        },
-        {
-          "areaId": "canyonRoute",
-          "areaName": "Route 7 · Canyon Pass",
-          "minLevel": 24,
-          "maxLevel": 31,
-          "rarity": "common"
-        },
-        {
           "areaId": "ancientRoute",
-          "areaName": "Route 11 · Ancient Trail",
+          "areaName": "Route 11 \u00b7 Ancient Trail",
           "minLevel": 40,
           "maxLevel": 47,
           "rarity": "common"
@@ -17631,16 +17698,40 @@
           "moveId": "dust-kick"
         },
         {
+          "level": 1,
+          "moveId": "tin-tap"
+        },
+        {
+          "level": 6,
+          "moveId": "rivet-jab"
+        },
+        {
           "level": 8,
           "moveId": "quartz-ray"
+        },
+        {
+          "level": 10,
+          "moveId": "burrow-jab"
         },
         {
           "level": 13,
           "moveId": "sand-veil"
         },
         {
+          "level": 14,
+          "moveId": "steel-iron-guard"
+        },
+        {
+          "level": 18,
+          "moveId": "quake-stomp"
+        },
+        {
           "level": 20,
           "moveId": "shade-scratch"
+        },
+        {
+          "level": 23,
+          "moveId": "metal-clang"
         },
         {
           "level": 27,
@@ -17648,7 +17739,15 @@
         },
         {
           "level": 28,
+          "moveId": "alloy-rush"
+        },
+        {
+          "level": 28,
           "moveId": "geode-burst"
+        },
+        {
+          "level": 32,
+          "moveId": "earthen-armor"
         },
         {
           "level": 33,
@@ -17659,23 +17758,46 @@
           "moveId": "grit-cloud"
         },
         {
+          "level": 36,
+          "moveId": "steel-hammer"
+        },
+        {
           "level": 42,
           "moveId": "silt-wave"
         },
         {
+          "level": 44,
+          "moveId": "tempered-edge"
+        },
+        {
           "level": 45,
           "moveId": "boulderfall"
+        },
+        {
+          "level": 48,
+          "moveId": "terra-ward"
+        },
+        {
+          "level": 52,
+          "moveId": "unbreakable-wall"
+        },
+        {
+          "level": 56,
+          "moveId": "seismic-burst"
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/approved-tecturion/tecturion-front.png",
+        "rearSpritePath": "assets/critters/approved-tecturion/tecturion-back.png"
       },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves. v36: Ground typing and matching moves (editable).",
+      "notes": "Kyle-approved original Steel/Ground family, Dec 9, 2026. Rockoon retains stable ID and legacy display alias. Defense and physical power progress; low special attack and speed reflect heavy armor.",
       "legacySpeciesId": "cr-066-rockoon",
       "genderRatio": {
         "malePercent": 50
-      }
+      },
+      "legacyDisplayName": "Rockoon",
+      "evolvesFrom": "cr-149-rubblit"
     },
     {
       "speciesId": "cr-184-zappet",

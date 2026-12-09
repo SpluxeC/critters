@@ -1,0 +1,5 @@
+# Rivvo → Chisarn → Tecturion
+
+Kyle approved all three original designs, the thin silver steel cap on Chisarn's tail tip, all six battle sprites, names, Steel/Ground typing, and level 18/32 evolution. Stable slots replace Cliffmole, Rubblit and Rockoon without increasing the 211-species roster. Old names remain display aliases; saved species IDs, existing move IDs and genders are retained. Defense is the standout stat, physical attack is strong, special attack and speed are low, with tier-compliant 300/410/520 base stat totals.
+
+Rivvo is available uncommonly on Hoshino Route 6; Chisarn on Route 26; existing late Rockoon encounters resolve to Tecturion. Earlier legacy habitat ranges are clipped to match evolution levels. Five authored Rock Gym assignments previously using these now Steel/Ground placeholders are replaced by existing Rock-type species with closely comparable roles and strength (Mastolith, Slatetail, Ferradon, Steelmaw). Gym levels, team sizes, badge progression, all other trainer teams, maps and item UI changes remain unchanged.
