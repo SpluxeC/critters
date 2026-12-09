@@ -20,7 +20,7 @@ function frame(style,d,c){
  const pal={o:ink,h:hair,l:hairLight,s:skin,d:shade,c:coat,L:light,a:accent,p:pack,P:packLight,k:kind==='b'?'#525970':cream,K:cream,b:kind==='b'?cream:'#287d80',n:pants,f:foot};
  const pose=(walk||run)?stride:0;
  if(!water){
-  const leg=(x,raised,near)=>{const y=raised?17:18;stamp(x,y,near?['.oo.','onn.','onfo','offo','oooo']:['.oo.','onn.','onno','offo','oooo'],pal);};
+  const leg=(x,raised,near)=>{const y=raised?16:17;stamp(x,y,near?['.oo.','onn.','onfo','offo','oooo']:['.oo.','onn.','onno','offo','oooo'],pal);};
   if(side){if(pose===0){leg(6,false,true);put(10,21,ink);put(11,21,ink);}
    else {leg(pose>0?9:4,true,false);leg(pose>0?4:8,false,true);}}
   else{leg(3,pose<0,true);leg(9,pose>0,true);}
@@ -41,6 +41,7 @@ function frame(style,d,c){
   put(6,13-bob,cream);put(7,14-bob,pack);put(7,15-bob,pack);
   if(kind==='c'){put(5,16-bob,accent);put(5,17-bob,cream);}
  }
+ if(female&&kind==='c'&&(back||side)){stamp(side?4:3,17-bob,side?['.occcco.','.oKccKo.','..oooo..']:['.occcccco.','ocKccccKco','.oooooooo.'],pal);}
  // Arms swing separately from legs. The watch remains on the left wrist.
  const arm=(x,y,watch)=>{stamp(x,y,['.oo','ocO','ocO','osO','.o.'],{...pal,O:ink});if(watch)put(x+1,y+2,'#68c6bf')};
  if(side){if(c===11)stamp(1,13,['.ooo.','oscco','.ooo.'],pal);else arm(6+(pose>0?1:pose<0?-1:0),13-bob+(pose<0?1:0),d==='left');}
@@ -50,7 +51,7 @@ function frame(style,d,c){
  }
  // Head silhouettes. Face and hair are hand-pixelled; caps and headbands have their own outline.
  const head=back?['...oooooo...','..ohllllho..','.ohllhhhhho.','ohhhhhhhhhho','ohhhhhhhhhho','ohhhhhhhhhho','.ohhhhhhhho.','..ohhhhhho..','...oooooo...']:
- side?['...oooooo...','..ohllllho..','.ohllhhhhho.','.osshhhhhho.','.osssshhhho.','ososs shhhho'.replace(' ',''),'.osssshhhho.','..ossshhho..','...oooooo...']:
+ side?['...oooooo...','..ohllllho..','.ohllhhhhho.','.osshhhhhho.','.osssshhhho.','osossossshho','.osssshhhho.','..ossshhho..','...oooooo...']:
  ['...oooooo...','..ohllllho..','.ohllhhhhho.','ohhssshhhhho','ohssssssshho','ohosssosssho','.osssssssso.','..odssssso..','...oooooo...'];
  stamp(2,top,head,pal);
  // Eye positions reinforce the facing direction; one-pixel warm cheek shading.
@@ -63,7 +64,7 @@ function frame(style,d,c){
  }else if(kind==='c'){
   // Spiky male hair and the female bob use distinct silhouettes.
   if(!female){put(6,top-1,ink);put(7,top-1,hair);put(10,top-1,ink);put(3,top+1,ink);}
-  else {put(2,top+6,ink);put(3,top+7,hair);put(12,top+7,hair);put(13,top+6,ink);}
+  else if(!side){stamp(1,top+5,['.oo.','ohho','.ohh','..oo'],pal);stamp(11,top+5,['.oo.','ohho','hho.','oo..'],pal);}else{stamp(10,top+5,['.ooo.','ohhho','ohho.','.oo..'],pal);}
   stamp(2,top+3,['.oKKKKKKKKo.','.oKKKKKKKKo.'],pal);
   if(!back)put(side?5:7,top+3,accent);
   if(back||side)stamp(11,top+5,['.oo.','oaao','.oao','..o.'],pal);
@@ -85,7 +86,51 @@ function frame(style,d,c){
 function crc32(b){let c=0xffffffff;for(const v of b){c^=v;for(let i=0;i<8;i++)c=(c>>>1)^((c&1)?0xedb88320:0)}return(c^0xffffffff)>>>0}
 function chunk(type,data){const t=Buffer.from(type),n=Buffer.alloc(4),crc=Buffer.alloc(4);n.writeUInt32BE(data.length);crc.writeUInt32BE(crc32(Buffer.concat([t,data])));return Buffer.concat([n,t,data,crc])}
 function png(pixels,w,h){const head=Buffer.alloc(13);head.writeUInt32BE(w);head.writeUInt32BE(h,4);head[8]=8;head[9]=6;const raw=Buffer.alloc(h*(w*4+1));for(let y=0;y<h;y++)for(let x=0;x<w;x++){const col=pixels[y][x];if(col){const n=parseInt(col.slice(1),16),i=y*(w*4+1)+1+x*4;raw[i]=n>>16;raw[i+1]=n>>8;raw[i+2]=n;raw[i+3]=255}}return Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),chunk('IHDR',head),chunk('IDAT',zlib.deflateSync(raw)),chunk('IEND',Buffer.alloc(0))])}
-const out=path.resolve(__dirname,'../assets/player-styles');fs.mkdirSync(out,{recursive:true});
+const out=path.resolve(__dirname,'../assets/player-styles');
+const checking=process.argv.includes('--check');
+if(!checking)fs.mkdirSync(out,{recursive:true});
 const manifest={version:1,frameWidth:W,frameHeight:H,columns:C,rows:R,directions:dir,footAnchor:{x:8,y:22},worldScale:2,animations:{idle:[0],walk:[1,2,3,4],run:[5,6,7,8],water:[9,10],interact:[11]},styles:[]};
-for(const style of styles){const sheet=Array.from({length:H*R},()=>Array(W*C).fill(null));for(let r=0;r<R;r++)for(let c=0;c<C;c++){const p=frame(style,dir[r],c);assert(p.flat().some(Boolean));for(let y=0;y<H;y++)for(let x=0;x<W;x++)sheet[r*H+y][c*W+x]=p[y][x]}fs.writeFileSync(path.join(out,style[0]+'.png'),png(sheet,W*C,H*R));manifest.styles.push({id:style[0],gender:style[0].split('-')[0],name:style[1],file:style[0]+'.png'})}
-fs.writeFileSync(path.join(out,'manifest.json'),JSON.stringify(manifest,null,2)+'\n');console.log('Generated six 192x96 RGBA sheets, 288 frames.');
+function validateFrame(p,style,d,c){
+ assert.equal(p.length,H);
+ assert(p.every(row=>row.length===W&&row.every(v=>v===null||/^#[0-9a-f]{6}$/i.test(v))));
+ const occupied=p.map((row,y)=>row.some(Boolean)?y:-1).filter(y=>y>=0);
+ assert(occupied.length>0,style+': empty '+d+':'+c);
+ if(c!==9&&c!==10)assert.equal(occupied.at(-1),21,style+': incorrect standing foot baseline '+d+':'+c);
+ if(c===0)assert(occupied.at(-1)-occupied[0]+1<=20,style+': standing sprite too tall');
+}
+function decodePng(buf){
+ assert.deepEqual([...buf.subarray(0,8)],[137,80,78,71,13,10,26,10]);
+ let off=8,w,h,parts=[],ended=false;
+ while(off<buf.length){
+  assert(off+12<=buf.length);const n=buf.readUInt32BE(off),end=off+12+n;
+  assert(end<=buf.length);const type=buf.toString('ascii',off+4,off+8),data=buf.subarray(off+8,end-4);
+  assert.equal(buf.readUInt32BE(end-4),crc32(buf.subarray(off+4,end-4)));
+  if(type==='IHDR'){w=data.readUInt32BE(0);h=data.readUInt32BE(4);assert.deepEqual([...data.subarray(8)],[8,6,0,0,0]);}
+  if(type==='IDAT')parts.push(data);
+  if(type==='IEND'){ended=true;assert.equal(end,buf.length);}
+  off=end;
+ }
+ assert(ended);assert.equal(w,W*C);assert.equal(h,H*R);
+ const raw=zlib.inflateSync(Buffer.concat(parts));assert.equal(raw.length,h*(w*4+1));
+ for(let y=0;y<h;y++)assert.equal(raw[y*(w*4+1)],0);
+ return raw;
+}
+for(const style of styles){
+ const sheet=Array.from({length:H*R},()=>Array(W*C).fill(null));
+ for(let r=0;r<R;r++){
+  const poses=Array.from({length:C},(_,c)=>frame(style,dir[r],c));
+  for(const [a,b] of [[1,3],[5,7],[9,10],[0,11]])assert.notDeepEqual(poses[a],poses[b],style[0]+': repeated '+dir[r]+' pose '+a+'/'+b);
+  for(let c=0;c<C;c++){
+   const p=poses[c];validateFrame(p,style[0],dir[r],c);
+   for(let y=0;y<H;y++)for(let x=0;x<W;x++)sheet[r*H+y][c*W+x]=p[y][x];
+  }
+ }
+ const name=style[0]+'.png',target=path.join(out,name),expected=png(sheet,W*C,H*R);
+ if(checking)assert.deepEqual(decodePng(fs.readFileSync(target)),decodePng(expected),name+': pixels differ from generator');
+ else fs.writeFileSync(target,expected);
+ manifest.styles.push({id:style[0],gender:style[0].split('-')[0],name:style[1],file:name});
+}
+const manifestText=JSON.stringify(manifest,null,2)+'\n',manifestPath=path.join(out,'manifest.json');
+if(checking)assert.equal(fs.readFileSync(manifestPath,'utf8'),manifestText);
+else fs.writeFileSync(manifestPath,manifestText);
+console.log((checking?'Verified':'Generated')+' six 192x96 RGBA sheets, 288 frames.');

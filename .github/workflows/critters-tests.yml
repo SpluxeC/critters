@@ -11,5 +11,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Validate production player sprite sheets
+        run: node tools/generate-player-styles.cjs --check
       - name: Validate game and progression systems
         run: node --test tests/*.test.mjs

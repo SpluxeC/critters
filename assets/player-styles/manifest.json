@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "frameWidth": 16,
+  "frameHeight": 24,
+  "columns": 12,
+  "rows": 4,
+  "directions": [
+    "down",
+    "left",
+    "right",
+    "up"
+  ],
+  "footAnchor": {
+    "x": 8,
+    "y": 22
+  },
+  "worldScale": 2,
+  "animations": {
+    "idle": [
+      0
+    ],
+    "walk": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "run": [
+      5,
+      6,
+      7,
+      8
+    ],
+    "water": [
+      9,
+      10
+    ],
+    "interact": [
+      11
+    ]
+  },
+  "styles": [
+    {
+      "id": "male-a",
+      "gender": "male",
+      "name": "Classic Adventurer",
+      "file": "male-a.png"
+    },
+    {
+      "id": "male-b",
+      "gender": "male",
+      "name": "Modern Explorer",
+      "file": "male-b.png"
+    },
+    {
+      "id": "male-c",
+      "gender": "male",
+      "name": "Hoshino Traveler",
+      "file": "male-c.png"
+    },
+    {
+      "id": "female-a",
+      "gender": "female",
+      "name": "Classic Adventurer",
+      "file": "female-a.png"
+    },
+    {
+      "id": "female-b",
+      "gender": "female",
+      "name": "Modern Explorer",
+      "file": "female-b.png"
+    },
+    {
+      "id": "female-c",
+      "gender": "female",
+      "name": "Hoshino Traveler",
+      "file": "female-c.png"
+    }
+  ]
+}
