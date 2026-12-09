@@ -1,0 +1,3 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import vm from 'node:vm';
+const source=readFileSync(new URL('../game.js',import.meta.url),'utf8');
+test('interior furniture fits the authored cell and is bottom anchored',()=>{const calls=[],im={width:64,height:96},c=vm.createContext({uploadedArt:()=>im,cleanSceneryArt:a=>a,artWidth:a=>a.width,artHeight:a=>a.height,hoshinoPropKind:()=> 'shelf',ctx:{fillRect(){},drawImage(...a){calls.push(a);}}});vm.runInContext(source.slice(source.indexOf('function drawHoshinoInteriorFurniture('),source.indexOf('function hoshinoVisualKind(')),c);assert(c.drawHoshinoInteriorFurniture('shelf','shelf',0,0));const [,x,y,w,h]=calls[0];assert(x>=0&&x+w<=32&&h<=48);assert.equal(y+h,30);});
