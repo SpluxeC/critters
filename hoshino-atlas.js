@@ -81,13 +81,14 @@ function create(blueprint,terrain,nav,settlements){
   const result=[];
   for(const p of overviewPlaces()){
    const discovered=own(a.places,p.id);
-   // Do not reveal explicitly hidden or story-sensitive destinations early.
-   if(!discovered&&(p.type==='secret'||/sanctuary|survey facility/i.test(p.name)))continue;
+   // Never expose undiscovered pins, even at maximum zoom.
+   if(!discovered||p.type==='water'||p.type==='bridge')continue;
    result.push({...p,discovered,markerKind:p.type,tier:major.has(p.type)?0:1});
   }
   for(const route of routes.values()){
    const discovered=own(a.routes,route.id);
-   if(!discovered&&(route.type==='tunnel'||/hidden|secret|legendary|sanctuary/i.test(route.notes||'')))continue;
+   // Water and bridge traversal remains recorded, but never gets a pin.
+   if(!discovered||route.type==='water'||route.type==='bridge')continue;
    const point=routePoint(route);if(!point)continue;
    result.push({id:route.id,name:route.name.trim(),type:'route',markerKind:route.type,routeType:route.type,discovered,tier:2,...point});
   }

@@ -384,7 +384,7 @@ try{
    await page.locator('[data-index-section="map"][aria-pressed="true"]').waitFor();
    assert.deepEqual(await page.locator('[data-index-section]').evaluateAll(nodes=>nodes.map(n=>n.dataset.indexSection)),['map','clock','tools']);
    const atlasBoard=page.locator('#regionMapBoard'),atlasScroll=page.locator('#regionMapScroll');
-   assert.equal(await page.locator('#atlasScale').innerText(),'100%');
+   assert.equal(await page.locator('#atlasScale,#atlasLocate,.atlasControls,.regionMapLegend,.atlasHint').count(),0);
    assert.equal(await page.locator('#atlasOverview,#atlasZoomIn,#atlasZoomOut').count(),0);
    const overview=await atlasScroll.evaluate(el=>({w:el.clientWidth,h:el.clientHeight,sw:el.scrollWidth,sh:el.scrollHeight}));
    assert.ok(overview.sw<=overview.w+2&&overview.sh<=overview.h+2,'Full Hoshino overview must fit');
@@ -401,13 +401,15 @@ try{
     await touch('touchEnd',[]);
    };
    assert.equal(await page.locator('.regionMapLocationList').count(),0);
-   assert.ok(await atlasBoard.locator('.atlasMarkerTier2').count()>30);
+   assert.equal(await atlasBoard.locator('.regionMapPin.fogged,[data-atlas-kind="water"],[data-atlas-kind="bridge"]').count(),0);
+   assert.ok(await atlasBoard.locator('.regionMapPin.discovered').count()>0);
+   const discoveredPins=await atlasBoard.locator('[data-map-place]').evaluateAll(nodes=>nodes.map(n=>n.dataset.mapPlace));
    assert.equal(await atlasBoard.getAttribute('data-marker-detail'),'overview');
    const fitWidth=await atlasBoard.evaluate(el=>el.offsetWidth);
    await pinch(18,Math.min(95,box.width*.38));
    await page.waitForFunction(w=>document.querySelector('#regionMapBoard').offsetWidth>w*2,fitWidth);
    await page.waitForFunction(()=>document.querySelector('#regionMapBoard').dataset.markerDetail==='routes');
-   assert.ok(await atlasBoard.locator('.atlasMarkerTier2:visible').count()>30);
+   assert.deepEqual(await atlasBoard.locator('[data-map-place]').evaluateAll(nodes=>nodes.map(n=>n.dataset.mapPlace)),discoveredPins,'Zoom must not expose undiscovered pins');
    assert.equal(await page.locator('.regionMapTravel').count(),0,'Pinch must not select a destination');
    const before=await atlasScroll.evaluate(el=>({x:el.scrollLeft,y:el.scrollTop}));
    await touch('touchStart',[[cx,cy,1]]);
@@ -416,10 +418,9 @@ try{
    const after=await atlasScroll.evaluate(el=>({x:el.scrollLeft,y:el.scrollTop}));
    assert.ok(after.x>before.x&&after.y>before.y,'One-finger drag pans both axes');
    assert.equal(await page.locator('.regionMapTravel').count(),0,'Pan must not select a destination');
-   await page.locator('#atlasLocate').tap();
    await atlasScroll.scrollIntoViewIfNeeded();
    await pinch(Math.min(95,box.width*.38),8);
-   await page.waitForFunction(()=>document.querySelector('#atlasScale').textContent==='100%');
+   await page.waitForFunction(w=>document.querySelector('#regionMapBoard').offsetWidth<=w+2,fitWidth);
    await cdp.detach();
    assert.ok(await atlasBoard.evaluate(el=>el.offsetWidth)<=fitWidth+2,'Pinch inward restores full overview');
    await page.locator('#watchClose').tap();await waitReady();row.steps.push('Index atlas overview, zoom and two-axis scrolling');

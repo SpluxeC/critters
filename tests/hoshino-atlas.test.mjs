@@ -83,22 +83,27 @@ test('approved settlement names preserve planner keys and saved map IDs',()=>{
  }
 });
 
-test('expanded atlas markers use authored places and on-route midpoints without granting discovery',()=>{
+test('atlas markers require discovery and exclude water and bridges',()=>{
  const {atlas}=fixture(),state={};
  const initial=atlas.markers(state),routes=blueprint.region.routes,places=blueprint.region.places;
- assert.ok(initial.length>60);
- assert.ok(initial.some(p=>p.markerKind==='cave'&&p.tier===1));
- assert.ok(initial.some(p=>p.markerKind==='water'&&p.tier===2));
- assert.ok(initial.some(p=>p.markerKind==='bridge'));
- assert.ok(initial.some(p=>p.name==='Hinode Village'&&p.tier===0));
- assert.ok(!initial.some(p=>p.type==='secret'));
+ assert.deepEqual(initial,[]);
  assert.equal(atlas.seenPlaces(state).length,0);
  assert.equal(atlas.seenRoutes(state).length,0);
- for(const p of initial)assert.equal(atlas.destination(state,p.id),null);
+ const home=places.find(p=>p.type==='start');
+ const path=routes.find(p=>p.type==='path');
+ const water=routes.find(p=>p.type==='water'),bridge=routes.find(p=>p.type==='bridge');
+ assert.ok(home&&path&&water&&bridge);
+ atlas.record(state);
+ assert.deepEqual(atlas.markers(state).map(p=>p.id),[home.id]);
+ state.hoshinoAtlas.routes={[path.id]:true,[water.id]:true,[bridge.id]:true};
+ assert.deepEqual(atlas.markers(state).map(p=>p.id),[home.id,path.id]);
+ assert.deepEqual(atlas.markers(JSON.parse(JSON.stringify(state))),atlas.markers(state));
+ assert.equal(atlas.seenRoutes(state).length,3,'Water and bridge discovery is still recorded');
  state.hoshinoAtlas.places=Object.fromEntries(places.map(p=>[p.id,true]));
  state.hoshinoAtlas.routes=Object.fromEntries(routes.map(p=>[p.id,true]));
  const all=atlas.markers(state);
- assert.equal(all.length,places.length+routes.length);
+ assert.equal(all.length,[...places,...routes].filter(p=>!['water','bridge'].includes(p.type)).length);
+ assert.ok(all.every(p=>!['water','bridge'].includes(p.markerKind)));
  assert.equal(new Set(all.map(p=>p.id)).size,all.length);
  for(const p of all){
   assert.ok(p.discovered);assert.ok(p.x>=0&&p.x<200&&p.y>=0&&p.y<200);
@@ -118,5 +123,6 @@ test('map renders the expanded marker collection without a discovered-location l
  assert.match(game,/markers\.map\(pin\)/);
  assert.match(game,/atlas\.markers\(s\)\.some/);
  assert.doesNotMatch(game,/Discovered locations<\/div>/);
+ assert.doesNotMatch(game,/atlasLocate|atlasScale|atlasControls|regionMapLegend|atlasHint/);
  assert.match(index,/data-marker-detail="routes"/);
 });
