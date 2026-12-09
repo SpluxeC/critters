@@ -10237,7 +10237,7 @@ function confirmFarmUpgrade(next){
  open('Confirm Expansion','<h3>'+p.name+'</h3><p>Cost: '+p.price.toLocaleString()+' money</p><p>Available: '+s.money.toLocaleString()+'</p><p>'+p.pairs+' pairs · '+p.incubators+' incubators</p><button class="btn primary" id="estateConfirm" '+(canUpgradeFarm(next)?'':'disabled')+'>Purchase Expansion</button> <button class="btn" id="estateBack">Back</button>');
  $('estateBack').onclick=homesteadTerminal;$('estateConfirm').onclick=()=>{if(!purchaseFarmUpgrade(next))return;close();indexNotice(p.name+' expansion complete!')};
 }
-function farmParentName(p){return p?escapeHtml(p.name||p.type)+critterGenderLabel(p)+' · Lv '+p.level+natureHTML(p)+geneticsHTML(p)+effortValuesHTML(p)+inheritedMoveHTML(p):'Empty'}
+function farmParentName(p){return p?escapeHtml(p.name||p.type)+critterGenderLabel(p)+' · Lv '+p.level+natureHTML(p)+inheritedMoveHTML(p):'Empty'}
 function farmManagement(kind){
  if(!farmAccess()||!['pairs','incubators'].includes(kind))return;
  const count=farmCapacity()[kind],slots=farmSlots()[kind];
@@ -10285,7 +10285,7 @@ function farmChooseReplacement(i){
 function homesteadStorage(){
  if(!s.homestead?.owned)return;
  // Shared storage is viewable at home; party maintenance still requires a Center.
- open('Home Storage','<p>Stored Critters: '+s.storage.length+'</p>'+s.storage.map(p=>'<div class="centerPartyRow">'+escapeHtml(p.name||p.type)+' · Lv '+p.level+natureHTML(p)+geneticsHTML(p)+effortValuesHTML(p)+inheritedMoveHTML(p)+'</div>').join('')+'<p>Visit a Critter Center to change your active party.</p><button class="btn" id="estateBack">Back</button>');
+ open('Home Storage','<p>Stored Critters: '+s.storage.length+'</p>'+s.storage.map(p=>'<div class="centerPartyRow">'+escapeHtml(p.name||p.type)+' · Lv '+p.level+natureHTML(p)+inheritedMoveHTML(p)+'</div>').join('')+'<p>Visit a Critter Center to change your active party.</p><button class="btn" id="estateBack">Back</button>');
  $('estateBack').onclick=homesteadTerminal;
 }
 function rematchMenu(id){open('Trainer Rematch','<p>Challenge this trainer again? Their Critters may be stronger.</p><button class="btn primary" id="yesRematch">Battle</button> <button class="btn" id="noRematch">Not now</button>');$('yesRematch').onclick=()=>{close();startTrainer(id)};$('noRematch').onclick=close}
@@ -10703,14 +10703,13 @@ function applyTrainingItem(p,name){
  return delta;
 }
 function trainingItemDescription(name){
- const item=trainingItemDefinition(name);return item?(item.delta>0?'Add up to 10 (vitamin limit 100) ':'Remove up to 10 ')+TRAINING_STAT_LABELS[item.stat]+' EVs':'';
+ const item=trainingItemDefinition(name);return item?(item.delta>0?'Supports ':'Reduces ')+TRAINING_STAT_LABELS[item.stat]+' training':'';
 }
 function trainingTargetDescription(p,name){
  if(equippableHeldItem(name))return 'Equip held item';
  const item=trainingItemDefinition(name),change=trainingItemChange(p,name);
  if(!item)return 'HP '+p.hp+'/'+p.maxHp;
- const values=effortValuesFor(p),current=values[item.stat];
- return TRAINING_STAT_LABELS[item.stat]+' EVs '+current+' → '+(current+change)+' · Total '+(effortTotal(values)+change)+'/'+EFFORT_TOTAL_MAX;
+ return change?(change>0?'Train ':'Reduce training in ')+TRAINING_STAT_LABELS[item.stat]:'No further training change available';
 }
 function effortValuesHTML(p){
  if(!p||isEgg(p))return '';
@@ -11777,7 +11776,7 @@ function indexSlotContent(i){
 function indexCurrentStatsHTML(p,compact=false){
  const info=indexStatSnapshot(p);if(!info)return '';
  const heading='Current stats · Lv '+info.level;
- const note=info.personalEffectsActive?'Before temporary battle modifiers.':'Current battle values; Nature, IV and EV effects activate with the stat overhaul.';
+ const note='Before temporary battle modifiers.';
  if(compact)return '<div class="watchSelectionStats"><strong>'+heading+'</strong> · '+info.rows.map(r=>r.label+' '+r.value).join(' · ')+'</div>';
  return '<div class="geneticsStats"><strong>'+heading+'</strong><div>'+info.rows.map(r=>'<span>'+r.label+' <b>'+r.value+'</b></span>').join('')+'</div><small>'+note+'</small></div>';
 }
@@ -11817,7 +11816,7 @@ function indexClock(){
    +'<div class="watchMeter"><div style="width:'+pct+'%"></div></div><div class="watchSelectionStats">HP '+p.hp+' / '+p.maxHp+' · '+indexProgressLabel(p)+'</div>'
    +'<div class="watchSelectionStats">Status: '+escapeHtml(statusLabel(p,battleIndexActive()?'ally':undefined)||'Healthy')+'</div>'
    +indexCurrentStatsHTML(p,battleIndexActive())+indexBattleStagesHTML(p,i)+abilityHTML(p)
-   +(!battleIndexActive()?natureHTML(p)+geneticsHTML(p)+effortValuesHTML(p)+inheritedMoveHTML(p)+(Array.isArray(speciesFor(p)?.evolutionBranches)?partyEvolutionControls(p,i):''):'');
+   +(!battleIndexActive()?natureHTML(p)+inheritedMoveHTML(p)+(Array.isArray(speciesFor(p)?.evolutionBranches)?partyEvolutionControls(p,i):''):'');
  }else if(i<8){
   detail='<div class="watchSelectionHeading">Empty party position</div><p>Capture a wild Critter to fill this slot.</p>';
  }else{
@@ -11858,7 +11857,7 @@ function indexParty(){
    +(battleIndexActive()?'<div class="watchPartyMeta">'+(battle.allySlots.includes(i)?'Currently battling':p.hp>0?'Available to switch':'Fainted')+'</div>'+(p.hp>0&&!battle.allySlots.includes(i)&&!battle.pending.some(q=>q.kind==='switch'&&q.target===i)?'<button type="button" class="btn watchBattleAction" data-index-battle-switch="'+i+'">Switch into battle</button>':''):'')
     +indexCurrentStatsHTML(p,battleIndexActive())+indexBattleStagesHTML(p,i)
    +'<div class="watchPartyMeta">'+(p.moves||[]).map(id=>{const m=getMove(p,id);return escapeHtml(m.name)+' ('+(p.movePP?.[id]??m.pp)+' PP)'}).join(' · ')+'</div>'
-    +abilityHTML(p)+(p.heldItem?'<div class="watchPartyMeta">Held item: '+itemIconHTML(p.heldItem)+escapeHtml(p.heldItem)+(!battleIndexActive()?'<button class="btn watchMinor" data-take-held="'+i+'">Take item</button>':'')+'</div>':'')+(battleIndexActive()?'':natureHTML(p)+geneticsHTML(p)+effortValuesHTML(p)+inheritedMoveHTML(p)+partyEvolutionControls(p,i))+'</div>';
+    +abilityHTML(p)+(p.heldItem?'<div class="watchPartyMeta">Held item: '+itemIconHTML(p.heldItem)+escapeHtml(p.heldItem)+(!battleIndexActive()?'<button class="btn watchMinor" data-take-held="'+i+'">Take item</button>':'')+'</div>':'')+(battleIndexActive()?'':natureHTML(p)+inheritedMoveHTML(p)+partyEvolutionControls(p,i))+'</div>';
  }).join('');
  return '<div class="watchSectionTitle">Active party <small>'+s.party.length+' / 8</small></div>'
   +'<div class="watchPartyGrid">'+cards+'</div><div class="watchReadOnly">⌁ Party rearranging and home storage retrieval require a Critter Center. Stored at home: '+s.storage.length+'</div>';
@@ -12029,7 +12028,7 @@ function useFieldBagItems(name,target,quantity,moveId=null){
   let total=0;used=0;
   for(let i=0;i<count;i++){const delta=applyTrainingItem(p,name);if(!delta)break;total+=delta;used++;}
   if(!used)return 0;
-  notice=(p.name||p.type)+': '+TRAINING_STAT_LABELS[trainingItemDefinition(name).stat]+' EVs '+(total>0?'+':'')+total+'.';
+  notice=(p.name||p.type)+': '+TRAINING_STAT_LABELS[trainingItemDefinition(name).stat]+' training '+(total>0?'increased':'reduced')+'.';
  }else if(EVOLUTION_STONES[name]){
   // evolveCritter owns stone consumption; never decrement it again here.
   const results=tryEvolveChain(p,1,true,name);
@@ -12048,10 +12047,7 @@ function fieldBagTargetSummary(name,p,target,quantity){
  if(statusRemedy(name))return statusLabel(p);
  const item=trainingItemDefinition(name);
  if(item){
-  const values=effortValuesFor(p),current=values[item.stat];
-  const available=item.delta>0?Math.max(0,Math.min(100-current,EFFORT_TOTAL_MAX-effortTotal(values))):current;
-  const change=Math.sign(item.delta)*Math.min(available,Math.abs(item.delta)*used);
-  return TRAINING_STAT_LABELS[item.stat]+' EVs '+current+' → '+(current+change)+' · Total '+(effortTotal(values)+change)+'/'+EFFORT_TOTAL_MAX;
+  return (item.delta>0?'Train ':'Reduce training in ')+TRAINING_STAT_LABELS[item.stat];
  }
  return trainingTargetDescription(p,name);
 }
@@ -12129,7 +12125,7 @@ function indexItems(){
    +''
   +fieldList
   +'<div class="watchSectionTitle">Available modules</div>'+(owned||'<div class="watchEmpty">No uninstalled modules owned.</div>')
-  +'<div class="watchReadOnly">Use healing supplies, status remedies, PP Potions, Revives, Bloom Berries, evolution stones and training items from the bag. Bloom Berries grant one level outside battle. Vitamins add EVs; tonics remove EVs. Training items are field-only. Capture Beam is available during wild battles; modules are installed at Critter Centers.</div>';
+  +'<div class="watchReadOnly">Use healing supplies, status remedies, PP Potions, Revives, Bloom Berries, evolution stones and training items from the bag. Bloom Berries grant one level outside battle. Vitamins support stat training; tonics reduce it. Training items are field-only. Capture Beam is available during wild battles; modules are installed at Critter Centers.</div>';
 }
 
 // Collection phase: species IDs are the permanent keys, not editable names.
@@ -12321,7 +12317,6 @@ function indexCritters(){
    +'<small>'+escapeHtml(selection.role||'balanced')+' · '+(completeCritterArt(selection.art)?'Art uploaded':'Awaiting front and rear art')+'</small>'
    +'<div class="collectionStatus '+discoveryStatus(selection.speciesId)+'">'+discoveryStatus(selection.speciesId).toUpperCase()+'</div></div></div>'
     +abilityHTML(selection)+'<div class="watchSectionTitle">Species base stats</div>'+critterStatTable(selection)
-   +'<div class="watchPartyMeta">Training reward: '+escapeHtml(effortYieldHTML(selection)||'None')+' EV per eligible participant</div>'
    +collectionSpeciesHistory(selection.speciesId)
    +'<div class="watchSectionTitle">Where to find it</div><ul class="speciesHabitats">'+locations+'</ul>'
    +evolutionChainInfo(selection)

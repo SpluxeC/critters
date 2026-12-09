@@ -537,6 +537,9 @@ try{
    await filledPartySlot.tap();
    assert.equal(await page.locator('.watchClock').count(),0);
    assert.ok(await page.locator('.indexPartyDetail:visible').count()>0);
+   const detailText=await page.locator('.indexPageStage').textContent();
+   assert.doesNotMatch(detailText,/Individual Values|Training EVs|legacy genetics|\bIVs?\b|\bEVs?\b/i);
+   assert.match(detailText,/Current stats/);
    await assertIndexFits();await page.locator('#indexPartyBack').tap();
    assert.equal(await page.locator('.watchClock').count(),1);
    await page.locator('#watchClose').tap();await waitReady();
