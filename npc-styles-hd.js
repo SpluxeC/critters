@@ -102,7 +102,7 @@ function namedImage(id){
  if(!named[id]||typeof root.Image!=='function')return null;
  if(!imageCache.has(id)){const im=new root.Image();imageCache.set(id,im);im.src='assets/npc-styles-hd/'+id+'.png?v=11.25.3';}return imageCache.get(id);
 }
-function phaseFor(n,now){return n.walking?1+Math.floor(Math.max(0,now-(n.walkStart||0))/85)%4:0;}
+function phaseFor(n,now){if(Number.isInteger(n.gaitPhase))return n.walking?1+n.gaitPhase:0;return n.walking?1+Math.floor(Math.max(0,now-(n.walkStart||0))/85)%4:0;}
 function frameRect(d,phase){const row=Math.max(0,directions.indexOf(d)),col=Math.max(0,Math.min(4,Math.floor(phase)||0));return {sx:col*W,sy:row*H,sw:W,sh:H};}
 function canvasFor(p,d,phase){
  const key=JSON.stringify([p.role,p.shirt,p.skin,p.hair,p.long,p.hat,p.pack,p.apron,p.glasses,d,phase]);
