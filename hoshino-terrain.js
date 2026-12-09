@@ -994,6 +994,38 @@ function create(blueprint,{maxChunks=32}={}){
   if(next[12*CHUNK+12]||ends.some(p=>next[p.y*CHUNK+p.x]))return;
   borders.set(next);
  }
+ // Phase 11.27.4: continuous cliff masses around rocky routes and alpine trails.
+ // Do not alter elevation levels, stair directions, route overlays or cave mouths.
+ function mountainCorridor(c,k,overlays,grass,borders,ledges,motif){
+  const rocky=['mountain','rock'].includes(c.terrain),alpine=c.terrain==='snow'&&c.routeIds.some(id=>routesById.get(id)?.name==='Route 42');
+  if(!rocky&&!alpine||borderProtected.has(k)||c.restriction||c.cutter||c.bridge||c.waterRoute||['stairs','cliff'].includes(c.elevationKind)||ledges.some(Boolean))return false;
+  if(!c.routeIds.some(id=>['path','wilderness'].includes(routesById.get(id)?.type)))return false;
+  const adjacent=(dx,dy)=>routeCells.has(key(c.x+dx,c.y+dy))||protectedCenters.has(key(c.x+dx,c.y+dy));
+  if([[-1,-1],[1,-1],[-1,1],[1,1]].some(([dx,dy])=>adjacent(dx,dy)&&!adjacent(dx,0)&&!adjacent(0,dy)))return false;
+  const west=adjacent(-1,0),east=adjacent(1,0),north=adjacent(0,-1),south=adjacent(0,1);
+  const seed=grassHash(c.x+1901,c.y-731),clearing=/view|pocket|clearing|fork/i.test(motif||'')||seed%9===0,half=clearing?4:2;
+  const standards=root.CRITTERS_BOUNDARY_STANDARDS;
+  if(standards&&!standards.validWidth(clearing?'clearing':'main',2*half+1))return false;
+  const next=borders.slice();
+  for(let y=0;y<CHUNK;y++)for(let x=0;x<CHUNK;x++){
+   const i=y*CHUNK+x,dx=x-12,dy=y-12;
+   // The five-tile core joins every existing cardinal route seam. Wider
+   // shoulders are deliberate viewpoints, never new passability on rock.
+   const center=Math.abs(dx)<=half&&Math.abs(dy)<=half;
+   const arm=Math.abs(dy)<=2&&(dx<0?west:east)||Math.abs(dx)<=2&&(dy<0?north:south);
+   const habitat=grass[i]&&(Math.abs(dx)<=3&&(dy<0?north:south)||Math.abs(dy)<=3&&(dx<0?west:east));
+   if(center||arm||habitat||overlays[i]||next[i])continue;
+   if(!standards||standards.mayPlace(c,{}))next[i]=2;
+  }
+  if(grass.some(Boolean)&&!grass.some((v,i)=>v&&!next[i]&&!overlays[i]))return false;
+  const center={x:12,y:12},ends=[[west,0,12],[east,24,12],[north,12,0],[south,12,24]].filter(a=>a[0]).map(a=>({x:a[1],y:a[2]}));
+  // Validate the candidate against actual mountain movement rules, not just
+  // the visual mask. Preserve previous layouts when a path has no legal core.
+  const blocked=next.map((v,i)=>Number(!!v||!overlays[i]&&c.terrain==='mountain'&&!alpineTrail(c,i%CHUNK,Math.floor(i/CHUNK))||!overlays[i]&&c.terrain==='rock'&&!c.routeIds.some(id=>routesById.get(id)?.type==='wilderness')));
+  if(blocked[312]||ends.some(p=>blocked[p.y*CHUNK+p.x]))return false;
+  if(standards&&standards.reviewMask({width:CHUNK,height:CHUNK,blocked,protectedCells:[center,...ends],connections:ends.map(p=>[center,p])}).length)return false;
+  borders.set(next);return true;
+ }
  function chunk(cx,cy){
   if(!cellInside(cx,cy))return null;
   const k=key(cx,cy);if(cache.has(k)){const v=cache.get(k);cache.delete(k);cache.set(k,v);return v}
@@ -1009,11 +1041,12 @@ function create(blueprint,{maxChunks=32}={}){
   const protectedCenter=protectedCenters.has(k),borders=borderMask(c,k,overlays),ledges=ledgeMask(c,k,overlays,borders);
   const routeDesign=openingRouteDetail(c,k,overlays,landGrass,borders,ledges,eligible)??southernRouteDetail(c,k,overlays,landGrass,borders,ledges,eligible)??easternRouteDetail(c,k,overlays,landGrass,borders,ledges,eligible)??mountainRouteDetail(c,k,overlays,landGrass,borders,ledges,eligible)??volcanicRouteDetail(c,k,overlays,landGrass,borders,ledges,eligible)??alpineRouteDetail(c,k,overlays,landGrass,borders,ledges,eligible)??basinRouteDetail(c,k,overlays,landGrass,borders,ledges,eligible)??summitRouteDetail(c,k,overlays,landGrass,borders,ledges,eligible)??sanctuaryRouteDetail(c,k,overlays,landGrass,borders,ledges,eligible);
   forestCorridor(c,k,overlays,landGrass,borders,ledges,routeDesign);
+  const mountainGuided=mountainCorridor(c,k,overlays,landGrass,borders,ledges,routeDesign);
   for(let y=0;y<CHUNK;y++)for(let x=0;x<CHUNK;x++){
    const i=y*CHUNK+x;
    if(c.terrain==='mountain'&&!alpineTrail(c,x,y)||ledges[i]||borders[i]||overlays[i]||protectedCenter&&Math.abs(x-12)<=6&&Math.abs(y-12)<=6)landGrass[i]=0;
   }
-  const result={cx,cy,originX:cx*SIZE,originY:cy*SIZE,width:CHUNK,height:CHUNK,cell:c,tiles,overlays,landGrass,borders,ledges,routeDesign};
+  const result={cx,cy,originX:cx*SIZE,originY:cy*SIZE,width:CHUNK,height:CHUNK,cell:c,tiles,overlays,landGrass,borders,ledges,routeDesign,mountainGuided};
   cache.set(k,result);if(cache.size>maxChunks)cache.delete(cache.keys().next().value);return result;
  }
  function tile(x,y){
