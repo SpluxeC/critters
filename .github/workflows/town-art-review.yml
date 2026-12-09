@@ -1,0 +1,45 @@
+name: Hoshino town artwork browser review
+on:
+  pull_request:
+    paths:
+      - 'hoshino-town-art.js'
+      - 'assets/hoshino-town-art/**'
+      - 'tests/hoshino-town-art-browser.mjs'
+      - '.github/workflows/town-art-review.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'hoshino-town-art.js'
+      - 'assets/hoshino-town-art/**'
+      - 'tests/hoshino-town-art-browser.mjs'
+      - '.github/workflows/town-art-review.yml'
+jobs:
+  town-art:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Original art and native doorway geometry
+        run: node --test tests/hoshino-town-art.test.mjs tests/hoshino-approved-art.test.mjs tests/hoshino-approved-layouts.test.mjs
+      - name: Install Chromium mobile emulator
+        run: |
+          npm install --no-save --no-package-lock playwright
+          npx playwright install --with-deps chromium
+      - name: Serve exact checkout
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/town-art-server.log 2>&1 &
+          for i in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:8765/ >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          exit 1
+      - name: Verify themed art is actually drawn and capture all towns
+        run: node tests/hoshino-town-art-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hoshino-town-art-evidence
+          path: town-art-evidence/
