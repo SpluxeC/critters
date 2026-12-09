@@ -1,0 +1,68 @@
+import { chromium, devices } from 'playwright';
+import assert from 'node:assert/strict';
+import { readFile, mkdir } from 'node:fs/promises';
+const url=process.env.CRITTERS_URL||'http://127.0.0.1:8765/';
+assert.equal(new URL(url).hostname,'127.0.0.1');
+const out='type-palette-screenshots';
+await mkdir(out,{recursive:true});
+const source=await readFile(new URL('../game.js',import.meta.url),'utf8');
+// Screenshot-only fixture, no production debug controls or save changes.
+const hook=`
+window.paletteQA={
+ ready:()=>speciesDataReady&&moveDataReady,
+ setup:()=>{
+  clearWorldNarrator();
+  s.introComplete=true;s.starter='Water';s.beamBattery={tier:0,charge:10};
+  const dual=[...speciesRegistry.values()].find(sp=>sp.types?.length===2);
+  s.party=['cr-001-starter-water-1','cr-004-starter-rock-1','cr-007-starter-electric-1',dual.speciesId].map(id=>critter(id,20));
+  s.party[0].status='burn';s.party[3].status='paralysis';
+  indexTab='clock';indexMainSection='clock';indexSelection=0;indexPartyDetail=false;renderIndex();
+ },
+ battle:()=>{
+  close();
+  const dual=s.party[3];s.party=[dual,...s.party.slice(0,3)];
+  const foe=critter('cr-004-starter-rock-1',20);foe.status='poison';
+  startBattle({kind:'wild',name:'QA encounter',enemies:[foe],award:0},'QA encounter');
+ },
+ palette:()=>({types:Object.keys(TYPE_DAMAGE_CATEGORY),colors:CRITTER_TYPE_COLORS,statuses:CRITTER_STATUS_TYPES})
+};
+`;
+const instrumented=source.replace(/\}\)\(\);\s*$/,hook+'})();');
+assert.notEqual(instrumented,source);
+const browser=await chromium.launch({headless:true});
+try{
+ for(const [name,profile] of [['iphone',devices['iPhone 13']],['android',devices['Pixel 5']]]){
+  const ctx=await browser.newContext(profile),page=await ctx.newPage();
+  await page.route('**/game.js?*',r=>r.fulfill({contentType:'application/javascript',body:instrumented}));
+  await page.goto(url,{waitUntil:'domcontentloaded'});
+  await page.waitForFunction(()=>window.paletteQA?.ready());
+  await page.locator('#new').tap();await page.locator('#playerName').fill('Palette QA');await page.locator('#begin').tap();
+  await page.locator('#game.show').waitFor();
+  await page.evaluate(()=>window.paletteQA.setup());
+  const p=await page.evaluate(()=>window.paletteQA.palette());
+  assert.deepEqual(Object.keys(p.colors).sort(),p.types.sort());
+  assert.equal(new Set(Object.values(p.colors)).size,p.types.length);
+  const occupied=page.locator('.watchPosition[data-critter-type]');
+  assert.equal(await occupied.count(),4);
+  const slots=await occupied.evaluateAll(nodes=>nodes.map(el=>[el.dataset.critterType,getComputedStyle(el).getPropertyValue('--critter-color').trim()]));
+  for(const [type,color] of slots)assert.equal(color,p.colors[type]);
+  assert.equal(await page.locator('.watchPosition.isModule[data-critter-type]').count(),0);
+  assert.equal(await page.locator('.watchPosition.emptySlot[data-critter-type]').count(),0);
+  await page.locator('.watchClock').waitFor();
+  await page.evaluate(()=>Promise.all([...document.images].map(i=>i.decode().catch(()=>{}))));
+  await page.screenshot({path:out+'/'+name+'-party-index.png'});
+  await occupied.first().tap();
+  assert.equal(await page.locator('.indexPartyDetail .critterStatusBadge').textContent(),'Burn');
+  assert.equal(await page.locator('.indexPartyDetail .critterStatusBadge').getAttribute('data-type'),'Fire');
+  await page.screenshot({path:out+'/'+name+'-critter-details.png'});
+  await page.locator('#indexPartyBack').tap();
+  await page.evaluate(()=>window.paletteQA.battle());
+  await page.locator('#menuBattle').waitFor({state:'visible'});
+  assert.equal(await page.locator('.combatAllyStatus .critterTypeBadge').count(),2);
+  assert.equal(await page.locator('.combatAllyStatus .critterStatusBadge').getAttribute('data-type'),'Electric');
+  assert.equal(await page.locator('.combatRoster .critterStatusBadge').getAttribute('data-type'),'Venom');
+  await page.evaluate(()=>Promise.all([...document.images].map(i=>i.decode().catch(()=>{}))));
+  await page.screenshot({path:out+'/'+name+'-battle.png'});
+  await ctx.close();
+ }
+}finally{await browser.close()}
