@@ -24,5 +24,5 @@ test('dedicated and custom art scales within NPC bounds without distortion',()=>
 });
 test('production NPC routes use native renderer and retain legendary path',()=>{
  const g=readFileSync(new URL('../game.js',import.meta.url),'utf8'),h=readFileSync(new URL('../index.html',import.meta.url),'utf8');
- assert(h.indexOf('src="npc-styles.js?')<h.indexOf('src="game.js?'));assert.match(g,/CRITTERS_NPC_STYLES\.draw\(ctx,p,x,y/);assert.match(g,/CRITTERS_NPC_STYLES\.draw\(ctx,n,x,y/);assert.match(g,/if\(p\.legendarySpeciesId\)/);
+ assert(h.indexOf('src="npc-styles.js?')<h.indexOf('src="game.js?'));assert.match(g,/CRITTERS_NPC_STYLES_HD\.draw\(ctx,p,x,y/);assert.match(g,/CRITTERS_NPC_STYLES_HD\.draw\(ctx,n,x,y/);assert.match(g,/if\(p\.legendarySpeciesId\)/);
 });

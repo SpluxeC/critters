@@ -1,0 +1,3 @@
+# Phase 11.25.4 — HD character integration
+
+All six player style IDs now load the HD 384×192 sheets at 1× world scale. Character selection previews use native 32×48 frames. Original 192×96 sheets remain as loading/error fallback; their 2× scale has identical world anchors. NPCs use named HD sheets and native 32×48 cached seeded generic frames (rather than reducing every actor to three variants), with 384-frame cache limit. Custom editor art and legendary/battle artwork remain intact. No terrain, map, camera or gameplay changes. Static checks validate equal physical bounds, animation addressing and script order. Browser visual and performance review remains phase 11.25.5.

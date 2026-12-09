@@ -238,8 +238,8 @@ function uploadedNpcName(p,area){
  if(p.kind==='rival'||p.id==='rival'||p.id==='champion-rival')return 'npc-rival';
  if(p.kind==='leader'&&area==='gym')return 'npc-gym-leader-grass';
  if(p.kind==='leader'&&p.id==='water-leader')return 'npc-gym-leader-water';
- if(p.kind==='researcher')return 'npc-researcher';
- if(p.kind==='labassistant')return 'npc-lab-assistant';
+ if(p.kind==='researcher'||/^researcher$/i.test(p.name||''))return 'npc-researcher';
+ if(p.kind==='labassistant'||/^lab assistant$/i.test(p.name||''))return 'npc-lab-assistant';
  return null;
 }
 function npcSheetMetrics(im){
@@ -343,12 +343,10 @@ function drawNpc(p,x,y,area=s.area){
   ctx.strokeStyle='#e0d9c7';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,y-40);ctx.lineTo(x+15,y-21);ctx.lineTo(x,y-8);ctx.lineTo(x-15,y-21);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();return;
  }
  actorVisuals.shadow(ctx,x,y);
- // Explicit editor overrides and dedicated named sheets keep their original identities.
- if(p.editorArt){const im=uploadedArt(p.editorArt);if(im&&(drawDedicatedNpc(im,p,x,y)||drawUploadedFit(p.editorArt,x-16,y-40,32,40)))return;}
- const name=uploadedNpcName(p,area);
- const im=name==='npc-researcher'?npcResearcher:name==='npc-lab-assistant'?npcLabAssistant:name?uploadedArt(name):null;
- if(drawDedicatedNpc(im,p,x,y))return;
- return window.CRITTERS_NPC_STYLES.draw(ctx,p,x,y,area,performance.now());
+ // Preserve explicit custom editor art; published named HD sheets replace standard named art.
+ if(p.editorArt&&!window.CRITTERS_NPC_STYLES_HD.namedProfile(p.editorArt)){const im=uploadedArt(p.editorArt);if(im&&(drawDedicatedNpc(im,p,x,y)||drawUploadedFit(p.editorArt,x-16,y-40,32,40)))return;}
+ const name=p.editorArt||uploadedNpcName(p,area);
+ return window.CRITTERS_NPC_STYLES_HD.draw(ctx,p,x,y,area,performance.now(),name);
 }
 function battleTrainerArt(id){
  if(id==='tutorial'||id==='rival'||id==='champion-rival'||id?.startsWith('rival-'))return 'npc-rival';
@@ -3572,10 +3570,11 @@ function spriteMetrics(gender){
 function sprite(gender,x,y,d,f,scale=1,animation='idle'){
  // Phase 11.24.4: fixed native atlas rectangles, no per-frame cropping or anchor drift.
  const style=window.CRITTERS_PLAYER_STYLES.resolve(gender,s?.playerStyle);
- const selected=window.CRITTERS_PLAYER_STYLES.imageFor(style.id);
- if(selected?.complete&&selected.naturalWidth===192&&selected.naturalHeight===96){
-  const q=window.CRITTERS_PLAYER_STYLES.frameRect(d,animation,f);
-  ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(selected,q.sx,q.sy,q.sw,q.sh,x-q.anchorX*2,y-q.anchorY*2,q.sw*2,q.sh*2);
+ const primary=window.CRITTERS_PLAYER_STYLES.imageFor(style.id),hd=primary?.complete&&primary.naturalWidth===384&&primary.naturalHeight===192;
+ const selected=hd?primary:window.CRITTERS_PLAYER_STYLES.imageFor(style.id,false);
+ if(hd||(selected?.complete&&selected.naturalWidth===192&&selected.naturalHeight===96)){
+  const q=window.CRITTERS_PLAYER_STYLES.frameRect(d,animation,f,hd);
+  ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(selected,q.sx,q.sy,q.sw,q.sh,x-q.anchorX*q.scale,y-q.anchorY*q.scale,q.sw*q.scale,q.sh*q.scale);
   const outfit=trainerOutfitColor();if(outfit){ctx.fillStyle=outfit;ctx.fillRect(x-2,y-18,4,4)}ctx.restore();return;
  }
  const im=sprites[gender];
@@ -6467,7 +6466,7 @@ function drawHoshinoElevationArt(kind,direction,x,y,joins=[false,false,false,fal
 }
 function drawHoshinoGenericNpc(n,x,y){
  actorVisuals.shadow(ctx,x,y);
- return window.CRITTERS_NPC_STYLES.draw(ctx,n,x,y,n.sourceMap||'region',performance.now());
+ return window.CRITTERS_NPC_STYLES_HD.draw(ctx,n,x,y,n.sourceMap||'region',performance.now());
 }
 // Interior and settlement furniture shares the same two-pixel motif scale.
 // The name mapping is presentation-only and does not change object IDs.

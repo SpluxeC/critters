@@ -96,6 +96,28 @@ function pixels(p,d='down',phase=0){
 const roles=['resident','mother','researcher','labassistant','healer','shopkeeper','rival','leader','trainer','farmer','guard','sailor'];
 const catalog=[...roles.flatMap((kind,i)=>[0,1,2].map(v=>({id:'generic-'+kind+'-'+v,kind,seed:i*119+v*37+5}))),...Object.keys(named).map(id=>({id,named:true}))];
 function sheet(entry){const p=entry.named?namedProfile(entry.id):profile(entry),out=Array.from({length:192},()=>Array(160).fill(null));for(let row=0;row<4;row++)for(let c=0;c<5;c++){const q=pixels(p,directions[row],c);for(let y=0;y<H;y++)for(let x=0;x<W;x++)out[row*H+y][c*W+x]=q[y][x];}return out;}
-const api=Object.freeze({profile,namedProfile,pixels,sheet,catalog,directions,W,H,ANCHOR,SCALE});
+// Named assets use published sheets; generic actors retain their deterministic individual palettes.
+const imageCache=new Map(),frameCache=new Map(),LIMIT=384;
+function namedImage(id){
+ if(!named[id]||typeof root.Image!=='function')return null;
+ if(!imageCache.has(id)){const im=new root.Image();imageCache.set(id,im);im.src='assets/npc-styles-hd/'+id+'.png?v=11.25.3';}return imageCache.get(id);
+}
+function phaseFor(n,now){return n.walking?1+Math.floor(Math.max(0,now-(n.walkStart||0))/85)%4:0;}
+function frameRect(d,phase){const row=Math.max(0,directions.indexOf(d)),col=Math.max(0,Math.min(4,Math.floor(phase)||0));return {sx:col*W,sy:row*H,sw:W,sh:H};}
+function canvasFor(p,d,phase){
+ const key=JSON.stringify([p.role,p.shirt,p.skin,p.hair,p.long,p.hat,p.pack,p.apron,p.glasses,d,phase]);
+ if(frameCache.has(key)){const a=frameCache.get(key);frameCache.delete(key);frameCache.set(key,a);return a;}
+ const canvas=root.document.createElement('canvas');canvas.width=W;canvas.height=H;const c=canvas.getContext('2d');c.imageSmoothingEnabled=false;
+ const q=pixels(p,d,phase);for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(q[y][x]){c.fillStyle=q[y][x];c.fillRect(x,y,1,1);}
+ frameCache.set(key,canvas);if(frameCache.size>LIMIT)frameCache.delete(frameCache.keys().next().value);return canvas;
+}
+function draw(ctx,n,x,y,area='',now=0,id=null){
+ const d=directions.includes(n.face)?n.face:'down',phase=phaseFor(n,now),im=id?namedImage(id):null;
+ ctx.save();ctx.imageSmoothingEnabled=false;
+ if(im?.complete&&im.naturalWidth===160&&im.naturalHeight===192){const q=frameRect(d,phase);ctx.drawImage(im,q.sx,q.sy,q.sw,q.sh,x-16,y-44,32,48);}
+ else {const p=(id&&namedProfile(id))||profile(n,area);ctx.drawImage(canvasFor(p,d,phase),x-16,y-44,32,48);}
+ ctx.restore();return true;
+}
+const api=Object.freeze({profile,namedProfile,pixels,sheet,catalog,directions,W,H,ANCHOR,SCALE,draw,phaseFor,frameRect});
 if(typeof module==='object'&&module.exports)module.exports=api;else root.CRITTERS_NPC_STYLES_HD=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

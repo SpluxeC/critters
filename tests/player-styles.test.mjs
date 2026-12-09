@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
 const require=createRequire(import.meta.url),api=require('../player-styles.js');
-const manifest=JSON.parse(readFileSync(new URL('../assets/player-styles/manifest.json',import.meta.url),'utf8'));
+const manifest=JSON.parse(readFileSync(new URL('../assets/player-styles-hd/manifest.json',import.meta.url),'utf8'));
 test('six catalog styles match production manifest and source assets',()=>{
  assert.deepEqual(api.CATALOG.map(s=>s.id),manifest.styles.map(s=>s.id));
- for(const s of api.CATALOG){const b=readFileSync(new URL('../assets/player-styles/'+s.id+'.png',import.meta.url));assert.equal(b.readUInt32BE(16),192);assert.equal(b.readUInt32BE(20),96);}
+ for(const s of api.CATALOG){const b=readFileSync(new URL('../assets/player-styles-hd/'+s.id+'.png',import.meta.url));assert.equal(b.readUInt32BE(16),384);assert.equal(b.readUInt32BE(20),192);}
 });
 test('gender filters the three styles and remembers each choice independently',()=>{
  const m=api.model();assert.equal(m.style.id,'male-a');m.chooseStyle('male-c');
@@ -30,7 +30,7 @@ test('production loads style catalog before the game and stores selected ID',()=
 
 test('all 48 frame addresses match the atlas manifest',()=>{
  for(const [r,d] of manifest.directions.entries())for(const [animation,columns] of Object.entries(manifest.animations))for(const [phase,c] of columns.entries()){
- const q=api.frameRect(d,animation,phase);assert.equal(q.row,r);assert.equal(q.col,c);assert.equal(q.sx,c*16);assert.equal(q.sy,r*24);assert.equal(q.anchorX,8);assert.equal(q.anchorY,animation==='water'?21:22);
+ const q=api.frameRect(d,animation,phase);assert.equal(q.row,r);assert.equal(q.col,c);assert.equal(q.sx,c*32);assert.equal(q.sy,r*48);assert.equal(q.anchorX,16);assert.equal(q.anchorY,animation==='water'?42:44);
  }
  assert.equal(api.frameRect('invalid','invalid',NaN).col,0);
 });
