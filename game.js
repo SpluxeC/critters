@@ -6354,6 +6354,10 @@ function drawHoshinoFacade(b,x,y,w,h,door){
  if(!door)return;
  if(hasTownArt&&townArt.drawDoor(ctx,uploadedArt,theme,door))return;
  const p=hoshinoPixelBox;
+ if(hasTownArt&&door.artRect){
+  const r=door.artRect,leaf=Math.round(r.w*(3-door.frame)/3);
+  p(r.x,r.y,r.w,r.h,'#302c29');if(leaf>0){p(r.x,r.y,leaf,r.h,'#987653');if(leaf>4&&r.h>4)p(r.x+2,r.y+2,leaf-4,r.h-4,'#b68e62');}return;
+ }
  // Door always shares the actual authored one-tile threshold, regardless of lot shape.
  const frame=door.frame,dx=doorX+3,dy=doorY-18,openWidth=Math.round(frame*26/3);
  p(dx-2,dy-3,30,51,'#544638');p(dx,dy,26,48,'#2c3030');
@@ -6641,6 +6645,15 @@ function hoshinoFurnitureAsset(name,inside){
  for(const [pattern,asset] of rules)if(pattern.test(n))return asset;
  return null;
 }
+// Interior assets are bottom anchored to their authored interaction cell.
+function drawHoshinoInteriorFurniture(asset,name,x,y){
+ const kind=hoshinoPropKind(name),tall=['shelf','cabinet','bed'].includes(kind),height=tall?48:32;
+ const im=uploadedArt(asset);if(!im)return false;
+ const art=cleanSceneryArt(im,asset),aw=artWidth(art),ah=artHeight(art);if(!(aw>0&&ah>0))return false;
+ const scale=Math.min(30/aw,height/ah),w=Math.max(1,Math.round(aw*scale)),h=Math.max(1,Math.round(ah*scale));
+ ctx.fillStyle='rgba(49,42,34,.16)';ctx.fillRect(x+4,y+29,24,2);
+ ctx.drawImage(art,x+Math.round((32-w)/2),y+30-h,w,h);return true;
+}
 function hoshinoVisualKind(tile){return typeof tile==='string'?tile:tile?.overlay||(tile?.naturalBorder==='forest'?(tile.terrain==='snow'?'snow':'forest'):tile?.naturalBorder==='cliff'?(['volcanic','snow','rice','desert'].includes(tile.terrain)?tile.terrain:'rock'):tile?.naturalBorder==='pond'?'water':tile?.terrain)||null;}
 function hoshinoGroundAsset(kind,x,y){
  const options=HOSHINO_GROUND_ART[kind];if(!options)return null;
@@ -6786,6 +6799,7 @@ function drawHoshinoGround(nav,kind,x,y,sx,sy,colors,gymName='',target=ctx){
   if(im)target.drawImage(im,sx,sy,S,S);else if(asset&&!failedUploadedArt.has(asset))pending=true;
  }
  if(gym&&kind==='floor'){target.fillStyle=gym[0]+'18';target.fillRect(sx,sy,S,S);}
+ if(gymName&&['floor','wood','plaza','stone'].includes(kind))for(const [dx,dy] of [[0,-1],[1,0],[0,1],[-1,0]]){const adjacent=hoshinoVisualKind(nav.tile(x+dx,y+dy));if(adjacent!=='wall')continue;target.fillStyle='rgba(65,53,43,.16)';target.fillRect(sx+(dx===1?29:0),sy+(dy===1?29:0),dx?3:32,dy?3:32);}
  if(gym&&kind==='wall'){target.fillStyle=gym[0];target.fillRect(sx,sy,S,S*.16);target.fillStyle=gym[2];target.fillRect(sx,sy+S*.16,S,2);}
  // Shared surface keys never receive internal borders.
  if(kind==='water'){
@@ -7071,7 +7085,7 @@ function drawHoshino(){
  for(const o of view.furniture){
   if(o.type!=='furniture')continue;const x=o.x*S-ox,y=o.y*S-oy;if(!visible(x,y-24,S,S+24))continue;
   const asset=hoshinoFurnitureAsset(o.name,inside);
-  depth.push({y:o.y+1,draw:()=>{if(!drawHoshinoProp(o.name,x,y,hoshinoLanternFrame(o.x,o.y,ambientNow,ambientStill))&&(!asset||!drawUploadedFit(asset,x,y,S,S))){box(x+3,y+4,S-6,S-6,'#816a51');box(x+5,y+6,S-10,5,'#c0a17b');}}});
+  depth.push({y:o.y+1,draw:()=>{if(!(inside&&asset&&drawHoshinoInteriorFurniture(asset,o.name,x,y))&&!drawHoshinoProp(o.name,x,y,hoshinoLanternFrame(o.x,o.y,ambientNow,ambientStill))&&(!asset||!drawUploadedFit(asset,x,y,S,S))){box(x+3,y+4,S-6,S-6,'#816a51');box(x+5,y+6,S-10,5,'#c0a17b');}}});
  }
  for(const q of endpoints){
   if(q.kind==='settlement')continue;
@@ -7081,7 +7095,7 @@ function drawHoshino(){
   if(facade)continue;
   depth.push({y:q.y+1,draw:()=>{
    if(q.kind==='cave'&&q.sourceMap==='region')drawHoshinoCaveMouth(x,y);
-   else if(inside){box(x+4,y+S*.7,S-8,S*.24,'#8c7557');box(x+4,y+S*.7,S-8,2,'#c6ae82');}
+   else if(inside){box(x+3,y+21,26,10,'#655846');box(x+5,y+22,22,7,'#a48c69');box(x+5,y+22,22,2,'#e1c99d');box(x+8,y+26,16,2,'#c3a982');}
    else{box(x+5,y+2,S-10,S-4,'#534334');box(x+S-10,y+S/2,3,3,'#edce88');}
   }});
  }
