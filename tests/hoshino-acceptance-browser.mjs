@@ -446,12 +446,17 @@ try{
    assert.equal(await page.locator('.watchClock').count(),1);
    assert.equal(await page.locator('.indexPartyDetail').count(),0);
    await assertIndexFits();
-   await page.locator('[data-index-slot="0"]').tap();
-   assert.equal(await page.locator('.watchClock').count(),0);
-   assert.ok(await page.locator('.indexPartyDetail:visible').count()>0);
+   assert.equal(await page.locator('.watchPosition:not(.isModule) .watchTime').count(),0);
+   const emptySlots=page.locator('.watchPosition.emptySlot');
+   assert.ok(await emptySlots.count()>0);
+   for(const slot of await emptySlots.all()){
+    assert.ok(await slot.isDisabled());
+    const rect=await slot.boundingBox();assert.ok(rect);
+    await page.touchscreen.tap(rect.x+rect.width/2,rect.y+rect.height/2);
+    assert.equal(await page.locator('.watchClock').count(),1);
+    assert.equal(await page.locator('.indexPartyDetail').count(),0);
+   }
    await assertIndexFits();
-   await page.locator('#indexPartyBack').tap();
-   assert.equal(await page.locator('.watchClock').count(),1);
    await page.locator('[data-index-section="tools"]').tap();
    assert.deepEqual(await page.locator('[data-index-tool]').evaluateAll(nodes=>nodes.map(n=>n.dataset.indexTool)),['beam','field','modules','designs']);
    for(const category of ['beam','field','modules','designs']){
@@ -518,6 +523,19 @@ try{
    await walk({x:researcher.x,y:researcher.y+2});await face('ArrowUp');await use();await dialogue();
    await page.locator('[data-starter="Water"]').tap();await dialogue();assert.equal((await stored()).starter,'Water');
    row.steps.push('starter selected through researcher UI');
+   await waitReady();await page.locator('#index2').tap();
+   await page.locator('[data-index-section="clock"]').tap();
+   const filledPartySlot=page.locator('.watchPosition.filled:not(.isModule)').first();
+   assert.ok(await filledPartySlot.count());
+   const spriteSpace=await filledPartySlot.evaluate(el=>{const icon=el.querySelector('.watchTinyIcon');return {width:icon.offsetWidth/el.clientWidth,height:icon.offsetHeight/el.clientHeight};});
+   assert.ok(spriteSpace.width>=.85&&spriteSpace.height>=.85,'Party artwork fills the larger slot area');
+   await filledPartySlot.tap();
+   assert.equal(await page.locator('.watchClock').count(),0);
+   assert.ok(await page.locator('.indexPartyDetail:visible').count()>0);
+   await assertIndexFits();await page.locator('#indexPartyBack').tap();
+   assert.equal(await page.locator('.watchClock').count(),1);
+   await page.locator('#watchClose').tap();await waitReady();
+   row.steps.push('Unnumbered larger party artwork and occupied-only slot selection');
    await transition(lab.b,lab.a);
    await assertTutorialGate();await dialogue();
    row.steps.push('post-starter gate blocked');

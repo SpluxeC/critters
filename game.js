@@ -11791,18 +11791,20 @@ function indexBattleStagesHTML(p,index){
 function indexProgressLabel(p){
  return p.level>=MAX_CRITTER_LEVEL?'MAX LEVEL · Lv 100':'XP '+Math.max(0,Math.floor(p.xp||0))+' / '+experienceToNextLevel(p);
 }
+function indexSlotOccupied(i){return Number.isInteger(i)&&i>=0&&i<12&&!!(i<8?s.party[i]:s.installed[i-8]);}
 function indexClock(){
+ if(indexPartyDetail&&!indexSlotOccupied(indexSelection))indexPartyDetail=false;
  let clock='<div class="watchClock" role="group" aria-label="Critter Index 12 clock slots">'
   +'<div class="watchDialInner">'+indexMenuIcon('paw')+'<span class="watchDialText">CRITTER INDEX</span><strong>'+s.party.length+' / 8</strong><small>ACTIVE PARTY</small>'
   +'<span class="watchDialDivider"></span><span class="watchDialModules">MODULES '+s.installed.filter(Boolean).length+' / 4</span></div>';
  for(let i=0;i<12;i++){
   const angle=(i+1)*Math.PI/6-Math.PI/2;
   const x=50+39*Math.cos(angle),y=50+39*Math.sin(angle);
-  const party=s.party[i],module=s.installed[i-8],filled=i<8?!!party:!!module;
+  const party=s.party[i],module=s.installed[i-8],filled=indexSlotOccupied(i);
   const slotName=i<8?(party?(isEgg(party)?'Egg':party.name||party.type):'Empty party position'):(module||'Empty module socket');
-  clock+='<button type="button" class="watchPosition '+(i>=8?'isModule ':'')+(filled?'filled ':'emptySlot ')+(indexSelection===i?'selected':'')+'" data-index-slot="'+i+'" '
-    +'style="left:'+x.toFixed(2)+'%;top:'+y.toFixed(2)+'%" aria-pressed="'+(indexSelection===i)+'" title="'+escapeHtml(slotName)+'" aria-label="'+(i+1)+' o’clock slot: '+escapeHtml(slotName)+'">'
-    +'<span class="watchTime">'+String(i+1).padStart(2,'0')+'</span><span class="watchTinyIcon">'+(i<8?(party?(isEgg(party)?indexMenuIcon('egg'):critterSpriteTag(party,'watchTinySprite'))||indexMenuIcon('paw'):indexMenuIcon('empty')):indexModuleIcon(module))+'</span></button>';
+  clock+='<button type="button" class="watchPosition '+(i>=8?'isModule ':'')+(filled?'filled ':'emptySlot ')+(filled&&indexSelection===i?'selected':'')+'" data-index-slot="'+i+'" '+(filled?'':'disabled ')
+    +'style="left:'+x.toFixed(2)+'%;top:'+y.toFixed(2)+'%" aria-pressed="'+(filled&&indexSelection===i)+'" title="'+escapeHtml(slotName)+'" aria-label="'+(i+1)+' o’clock slot: '+escapeHtml(slotName)+'">'
+    +(i>=8?'<span class="watchTime">'+String(i+1).padStart(2,'0')+'</span>':'')+'<span class="watchTinyIcon">'+(i<8?(party?(isEgg(party)?indexMenuIcon('egg'):critterSpriteTag(party,'watchTinySprite'))||indexMenuIcon('paw'):indexMenuIcon('empty')):indexModuleIcon(module))+'</span></button>';
  }
  clock+='</div>';
  if(!indexPartyDetail)return '<div class="indexPartyOverview">'+beamMeterHTML()+'<div class="watchClockLayout indexDialOnly">'+clock+'</div></div>';
@@ -12564,7 +12566,7 @@ function renderIndex(){
  document.querySelectorAll('[data-collection-claim]').forEach(b=>b.onclick=()=>{if(claimCollectionMilestone(Number(b.dataset.collectionClaim))){indexNotice('Collection milestone reward received.');close()}});
  const back=$('critterBack');if(back)back.onclick=()=>{critterBookSelected=null;renderIndex()};
  document.querySelectorAll('[data-index-slot]').forEach(b=>b.onclick=()=>{
-  const n=Number(b.dataset.indexSlot);if(!Number.isInteger(n)||n<0||n>=12)return;
+  const n=Number(b.dataset.indexSlot);if(!indexSlotOccupied(n))return;
   indexSelection=n;indexPartyDetail=true;indexPageMemory.delete(indexPageKey(battleViewing));renderIndex();
  });
  const view=$('watchViewTab');

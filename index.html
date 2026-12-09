@@ -1765,6 +1765,10 @@ button:focus-visible{outline:2px solid #f6db91;outline-offset:2px}
 #shade .watchShell.index-finish-jade .indexDeviceFoot .indexMenuIcon{background:var(--ix-deep);border:1px solid var(--ix-metal-light);border-radius:5px;padding:3px}
 #shade .watchShell .watchPosition{border-radius:21%}
 #shade .watchShell .watchTinyIcon .indexMenuIcon{max-width:100%;max-height:100%}
+/* Party slots use the space previously occupied by clock numbers for artwork. */
+#shade .watchShell .watchPosition:not(.isModule) .watchTinyIcon{width:92%;height:92%;min-width:0;min-height:0}
+#shade .watchShell .watchPosition:not(.isModule) .watchTinySprite{width:100%;height:100%;object-fit:contain}
+#shade .watchShell .watchPosition.emptySlot:disabled{cursor:default;opacity:.66}
 #shade .watchShell .indexDeviceFoot{padding-top:6px;border-top:1px solid var(--ix-dim)}
 
 /* A closed modal must stay hidden even if stale battle markup exists. */
@@ -2005,4 +2009,4 @@ document.addEventListener('dblclick',function(event){
 <script src="actor-visuals.js?v=11.26.14" defer></script>
 <script src="hoshino-town-art.js?v=11.26.15" defer></script>
 <script src="hoshino-environment-art.js?v=11.26.13" defer></script>
-<link rel="stylesheet" href="item-icons.css?v=1.1"><script src="item-icons.js?v=1.1" data-pack-ready="true" defer></script><script src="game.js?v=11.27.8-index-pages" defer></script></body></html>
+<link rel="stylesheet" href="item-icons.css?v=1.1"><script src="item-icons.js?v=1.1" data-pack-ready="true" defer></script><script src="game.js?v=11.27.8-index-party-sprites" defer></script></body></html>
