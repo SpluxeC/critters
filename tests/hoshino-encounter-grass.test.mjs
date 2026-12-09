@@ -28,7 +28,7 @@ test('existing tall-grass variants and foreground layering are wired to native r
  for(let i=1;i<=3;i++)assert.ok(manifest.includes('assets/tall-grass-0'+i+'.png'));
  const body=game.slice(game.indexOf('function drawHoshino(){'),game.indexOf('\nfunction draw(){',game.indexOf('function drawHoshino(){')));
  assert.match(body,/hoshinoTallGrassTile\(t,local,q\.x,q\.y\)/);
- assert.match(body,/drawHoshinoTallGrass\(x,y,sx,sy,false(?:,cold(?:,dry)?)?\)/);
- assert.match(body,/drawHoshinoTallGrass\(x,y,sx,sy,true(?:,cold(?:,dry)?)?\)/);
+ assert.match(body,/drawHoshinoTallGrass\(x,y,sx,sy,false(?:,cold(?:,dry(?:,grassEffect)?)?)?\)/);
+ assert.match(body,/drawHoshinoTallGrass\(x,y,sx,sy,true(?:,cold(?:,dry(?:,grassEffect)?)?)?\)/);
  assert.match(body,/nav\.valid\(q,cap\)/);
 });
