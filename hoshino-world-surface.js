@@ -37,6 +37,10 @@ function create(terrain,layout,baked){
  function regionalTile(x,y){
   let t=terrain.tile(x,y);if(!t)return null;
   if(t.ledgeDirection&&ledgeProtected.has(key(t.cellX,t.cellY)))t={...t,ledgeDirection:null};
+  // Preserve the exposed Ascension Pass seam beside Takamine's chart.
+  // The chart covers the centerline, so the surviving northern shoulder
+  // must remain open on both sides of this existing authored route edge.
+  if(t.cellY===18&&(t.cellX===130||t.cellX===131)&&x>=3273&&x<=3276&&y>=450&&y<=459&&t.naturalBorder&&!t.restriction&&!t.cutter&&!t.ledgeDirection)t={...t,naturalBorder:null};
   const links=regional.get(key(x,y));if(!links)return t;
   const bridge=links.some(p=>p.regionalOverlay==='bridge')&&(t.terrain==='water'||t.bridge);
   const path=!bridge&&(t.path||links.some(p=>p.regionalOverlay==='path'||p.regionalOverlay==='bridge'));
