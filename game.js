@@ -12264,7 +12264,6 @@ function indexMoves(){
 // The 200-species library is a view of the live registry, not a hard-coded
 // duplicate. Names, artwork, habitat and learnsets update from critters.json.
 const CRITTER_AREA_LABELS={...Object.fromEntries(Object.entries(REGIONAL_EXPANSION).map(([id,d])=>[id,d.name])),all:'All areas',route1:'Route 1 · Rice Fields',route2:'Route 2 · Bamboo Forest',forest:'Hidden Forest',route3:'Route 3 · Foothills',cave:'Mountain Cave',garden:'Garden Town Outskirts'};
-const LIBRARY_PAGE_SIZE=16; // Legacy page size; responsive Index pages now measure available screen space.
 function critterArtwork(sp){
  const artwork=critterSpriteTag(sp,'speciesPortrait');
  return artwork||'<div class="speciesSilhouette" role="img" aria-label="Artwork pending"><span>◇</span><small>ART PENDING</small></div>';
@@ -12416,8 +12415,10 @@ function mountIndexPages(battleViewing){
  function add(el){
   page.append(el);if(fits())return;
   el.remove();
-  if(page.childElementCount){makePage();page.append(el);if(fits())return;el.remove();}
-  if(!splitAllowed(el)){page.append(el);fitSingle(el);return;}
+  if(!splitAllowed(el)){
+   if(page.childElementCount)makePage();
+   page.append(el);if(!fits())fitSingle(el);return;
+  }
   // Preserve grids/list semantics in each chunk and never duplicate element IDs.
   const children=[...el.children];let chunk=el.cloneNode(false);page.append(chunk);
   const columns=getComputedStyle(chunk).display==='grid'?Math.max(1,getComputedStyle(chunk).gridTemplateColumns.trim().split(/\s+/).length):1;
@@ -12425,7 +12426,10 @@ function mountIndexPages(battleViewing){
    const group=children.slice(i,i+columns);chunk.append(...group);
    if(fits())continue;
    for(const n of group)n.remove();
-   if(chunk.childElementCount){makePage();chunk=el.cloneNode(false);page.append(chunk);}
+   if(chunk.childElementCount||page.childElementCount>1){
+    if(!chunk.childElementCount)chunk.remove();
+    makePage();chunk=el.cloneNode(false);page.append(chunk);
+   }
    chunk.append(...group);
    if(!fits())fitSingle(chunk);
   }
@@ -12435,7 +12439,7 @@ function mountIndexPages(battleViewing){
  let current=Math.max(0,Math.min(pages.length-1,catalog?critterBookPage:(indexPageMemory.get(key)||0)));
  const [prev,label,next]=pager.children;
  function showPage(n){current=Math.max(0,Math.min(pages.length-1,n));pages.forEach((p,i)=>p.hidden=i!==current);prev.disabled=current===0;next.disabled=current===pages.length-1;label.textContent=(current+1)+' / '+pages.length;if(catalog)critterBookPage=current;else indexPageMemory.set(key,current);}
- pager.classList.toggle('indexPagerSingle',pages.length===1);
+ pager.hidden=pages.length===1;
  prev.onclick=()=>showPage(current-1);next.onclick=()=>showPage(current+1);showPage(current);
 }
 function renderIndex(){
@@ -12544,7 +12548,7 @@ function renderIndex(){
  });
  document.querySelectorAll('[data-critter-id]').forEach(b=>b.onclick=()=>{
   if(!speciesRegistry.has(b.dataset.critterId))return;
-  critterBookSelected=b.dataset.critterId;renderIndex();
+  critterBookSelected=b.dataset.critterId;indexPageMemory.delete(indexPageKey(battleViewing));renderIndex();
  });
  const discoveryFilter=$('critterDiscoveryFilter');
  if(discoveryFilter)discoveryFilter.onchange=()=>{if(!COLLECTION_STATUS.includes(discoveryFilter.value))return;critterBookDiscovery=discoveryFilter.value;critterBookPage=0;critterBookSelected=null;renderIndex()};

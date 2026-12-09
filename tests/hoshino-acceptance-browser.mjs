@@ -434,7 +434,44 @@ try{
    await page.waitForFunction(w=>document.querySelector('#regionMapBoard').offsetWidth<=w+2,fitWidth);
    await cdp.detach();
    assert.ok(await atlasBoard.evaluate(el=>el.offsetWidth)<=fitWidth+2,'Pinch inward restores full overview');
-   await page.locator('#watchClose').tap();await waitReady();row.steps.push('Index atlas overview, zoom and two-axis scrolling');
+   const assertIndexFits=async()=>{
+    const fit=await page.evaluate(()=>{
+     const shell=document.querySelector('#shade .watchShell'),modal=shell.closest('.modal'),screen=shell.querySelector('.watchScreen'),stage=screen.querySelector('.indexPageStage'),active=stage?.querySelector('.indexContentPage:not([hidden])'),r=shell.getBoundingClientRect();
+     return {shell:r.top>=-1&&r.left>=-1&&r.bottom<=innerHeight+1&&r.right<=innerWidth+1,modal:modal.scrollHeight<=modal.clientHeight+2,screen:screen.scrollHeight<=screen.clientHeight+2,active:!active||active.scrollHeight<=stage.clientHeight+2};
+    });
+    assert.deepEqual(fit,{shell:true,modal:true,screen:true,active:true},'Index screen must fit without vertical scrolling');
+   };
+   await assertIndexFits();
+   await page.locator('[data-index-section="clock"]').tap();
+   assert.equal(await page.locator('.watchClock').count(),1);
+   assert.equal(await page.locator('.indexPartyDetail').count(),0);
+   await assertIndexFits();
+   await page.locator('[data-index-slot="0"]').tap();
+   assert.equal(await page.locator('.watchClock').count(),0);
+   assert.ok(await page.locator('.indexPartyDetail:visible').count()>0);
+   await assertIndexFits();
+   await page.locator('#indexPartyBack').tap();
+   assert.equal(await page.locator('.watchClock').count(),1);
+   await page.locator('[data-index-section="tools"]').tap();
+   assert.deepEqual(await page.locator('[data-index-tool]').evaluateAll(nodes=>nodes.map(n=>n.dataset.indexTool)),['beam','field','modules','designs']);
+   for(const category of ['beam','field','modules','designs']){
+    await page.locator('[data-index-tool="'+category+'"]').tap();
+    await assertIndexFits();
+    const next=page.locator('.indexPageControls button').last();
+    for(let i=0;i<30&&await next.isVisible()&&await next.isEnabled();i++){await next.tap();await assertIndexFits();}
+   }
+   await page.locator('[data-watch-tab="player"]').tap();await assertIndexFits();
+   await page.locator('[data-watch-tab="settings"]').tap();await assertIndexFits();
+   await page.locator('[data-watch-tab="encyclopedia"]').tap();await assertIndexFits();
+   assert.equal(await page.locator('.speciesIdentity').count(),0);
+   const nextCatalog=page.locator('#critterNext');
+   for(let i=0;i<8&&!await page.locator('.speciesTile:visible').count()&&await nextCatalog.isEnabled();i++)await nextCatalog.tap();
+   const tile=page.locator('.speciesTile:visible').first();await tile.tap();
+   assert.equal(await page.locator('.speciesGrid').count(),0);
+   assert.equal(await page.locator('#critterSearch').count(),0);
+   await assertIndexFits();await page.locator('#critterBack').tap();
+   assert.ok(await page.locator('.speciesTile:visible').count()>0,'Catalog page is restored');
+   await page.locator('#watchClose').tap();await waitReady();row.steps.push('Index atlas and fixed viewport, separate Critter details, paginated screens and categorized tools');
    const g=await page.evaluate(()=>window.hoshinoAcceptance.geometry());
    assert.deepEqual(g.regional,blueprint.region.terrain);
    assert.deepEqual(g.bounds,{w:200,h:200});assert.equal(g.maps.length,136);
