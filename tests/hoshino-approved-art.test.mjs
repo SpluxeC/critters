@@ -19,10 +19,10 @@ test('all 14 selected layouts have an original art profile and ground motifs',()
  assert.ok(n>0,p.name);total+=n;}
  assert.equal(total,1770);
 });
-test('109 authored exterior lots paint four door frames at native thresholds',()=>{
+test('109 authored exterior lots paint four taller door frames at unchanged native thresholds',()=>{
  let count=0;for(const p of settlements){const m=b.details[p.id];for(const q of m.places.filter(q=>q.interior||q.type==='gym'||q.name==='Player home')){
  const ds=m.interactive.filter(o=>o.type==='door'&&o.x>=q.x&&o.x<q.x+q.w&&o.y>=q.y&&o.y<=q.y+q.h),d=ds.find(o=>o.destination?.toLowerCase().startsWith(q.name.toLowerCase()))||(ds.length===1?ds[0]:null);assert.ok(d,q.name);
- for(let frame=0;frame<4;frame++){calls=[];const x=(d.x-q.x)*32,y=(d.y-q.y)*32;art.drawHoshinoFacade({...q,sourceMap:p.id},0,0,q.w*32,q.h*32,{x,y,frame});assert.ok(calls.length>0&&finite(),q.name);assert.ok(calls.some(a=>a[0]==='#2c3030'&&a[1]===x+3&&a[2]===y-2&&a[3]===26&&a[4]===32),q.name);count++;}
+ for(let frame=0;frame<4;frame++){calls=[];const x=(d.x-q.x)*32,y=(d.y-q.y)*32;art.drawHoshinoFacade({...q,sourceMap:p.id},0,0,q.w*32,q.h*32,{x,y,frame});assert.ok(calls.length>0&&finite(),q.name);assert.ok(calls.some(a=>a[0]==='#2c3030'&&a[1]===x+3&&a[2]===y-18&&a[3]===26&&a[4]===48),q.name);count++;}
  }}assert.equal(count,436);
 });
 test('scenery references existing base library and no new gameplay object or route gate',()=>{

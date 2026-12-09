@@ -6305,11 +6305,11 @@ function drawHoshinoFacade(b,x,y,w,h,door){
  drawHoshinoApprovedArchitecture(b,approved,x,y,w,h,eave,roof,shadow,light);
  if(!door)return;
  // Door always shares the actual authored one-tile threshold, regardless of lot shape.
- const frame=door.frame,dx=doorX+3,dy=doorY-2,openWidth=Math.round(frame*26/3);
- p(dx-2,dy-3,30,35,'#544638');p(dx,dy,26,32,'#2c3030');
+ const frame=door.frame,dx=doorX+3,dy=doorY-18,openWidth=Math.round(frame*26/3);
+ p(dx-2,dy-3,30,51,'#544638');p(dx,dy,26,48,'#2c3030');
  const leaf=26-openWidth;
- if(leaf>0){p(dx,dy,leaf,30,'#987653');p(dx+2,dy+2,Math.max(0,leaf-4),25,'#b68e62');if(leaf>8)p(dx+leaf-5,dy+15,2,3,'#f0d392');}
- p(dx-2,dy+30,30,3,'#8a7860');p(dx,dy+30,26,1,'#d8c7a3');
+ if(leaf>0){p(dx,dy,leaf,46,'#987653');p(dx+2,dy+2,Math.max(0,leaf-4),41,'#b68e62');if(leaf>8)p(dx+leaf-5,dy+27,2,3,'#f0d392');}
+ p(dx-2,dy+46,30,3,'#8a7860');p(dx,dy+46,26,1,'#d8c7a3');
 }
 function drawHoshinoTree(x,y,seed){
  const p=hoshinoPixelBox,base=y+32,wide=seed%2===0;
@@ -6374,9 +6374,9 @@ function drawHoshinoChest(x,y,frame){
 }
 function drawHoshinoCaveMouth(x,y){
  const p=hoshinoPixelBox;
- p(x+2,y+15,28,17,'#595b54');p(x+6,y+8,20,7,'#595b54');p(x+10,y+4,12,4,'#777970');
- p(x+7,y+13,18,19,'#363b3c');p(x+10,y+10,12,6,'#363b3c');p(x+10,y+19,12,13,'#242a2c');
- p(x+3,y+17,3,8,'#969387');p(x+24,y+11,3,4,'#969387');p(x+5,y+28,3,4,'#7c8077');p(x+24,y+26,4,6,'#777970');
+ p(x-4,y-9,40,41,'#595b54');p(x+1,y-19,30,10,'#595b54');p(x+7,y-24,18,5,'#777970');
+ p(x+3,y-8,26,40,'#363b3c');p(x+7,y-15,18,10,'#363b3c');p(x+6,y+2,20,30,'#242a2c');
+ p(x-2,y-5,3,20,'#969387');p(x+29,y-11,3,8,'#969387');p(x+1,y+28,3,4,'#7c8077');p(x+29,y+26,4,6,'#777970');
 }
 // Neighbor-aware native elevation art. The authored stair direction is uphill.
 function hoshinoElevationKind(e){return e?.elevationKind||e?.kind||null;}
@@ -6446,16 +6446,16 @@ function drawHoshinoProp(name,x,y,lightFrame=0){
  if(!kind)return false;
  if(kind==='sign'){drawHoshinoSign(x,y);return true;}
  if(kind==='bed'){
-  p(5,3,22,28,dark);p(7,5,18,23,'#dbcfad');p(9,6,14,7,'#f2e9cf');p(7,14,18,13,'#69928c');p(7,14,18,2,'#a5c2b0');p(7,28,18,2,wood);
+  p(2,-13,28,44,dark);p(4,-11,24,39,'#dbcfad');p(7,-9,18,10,'#f2e9cf');p(4,3,24,24,'#69928c');p(4,3,24,2,'#a5c2b0');p(4,28,24,2,wood);
  }else if(kind==='sofa'||kind==='bench'){
   p(3,9,26,20,dark);p(5,10,22,7,kind==='sofa'?'#7f9b88':light);p(5,19,22,7,kind==='sofa'?'#a9bda0':wood);p(3,17,4,11,wood);p(25,17,4,11,wood);p(5,29,3,2,dark);p(24,29,3,2,dark);
  }else if(kind==='table'||kind==='counter'){
   p(4,10,24,15,dark);p(5,9,22,11,light);p(6,11,20,2,'#ead1a0');p(7,24,3,6,dark);p(22,24,3,6,dark);
   if(kind==='counter'){p(5,20,22,8,wood);p(8,21,6,5,light);p(17,21,7,5,light);}
  }else if(kind==='shelf'||kind==='cabinet'){
-  p(5,2,22,29,dark);p(7,4,18,25,wood);
-  if(kind==='shelf')for(let row=0;row<3;row++){p(8,5+row*8,16,6,'#514a40');for(let col=0;col<4;col++)p(9+col*4,6+row*8,3,5,['#b48a65','#789b87','#d7c391','#7f8297'][(row+col)%4]);}
-  else{p(8,5,7,22,light);p(17,5,7,22,light);p(13,15,2,3,dark);p(17,15,2,3,dark);}
+  p(5,-15,22,46,dark);p(7,-13,18,42,wood);
+  if(kind==='shelf')for(let row=0;row<4;row++){p(8,-11+row*10,16,8,'#514a40');for(let col=0;col<4;col++)p(9+col*4,-10+row*10,3,7,['#b48a65','#789b87','#d7c391','#7f8297'][(row+col)%4]);}
+  else{p(8,-12,7,39,light);p(17,-12,7,39,light);p(13,10,2,3,dark);p(17,10,2,3,dark);}
  }else if(kind==='console'||kind==='starter'||kind==='display'){
   p(4,9,24,21,'#53666a');p(6,10,20,18,'#a3b8ac');p(8,5,16,14,'#43565e');p(10,7,12,10,'#91bdba');p(11,8,6,2,'#cce2ca');p(9,22,14,4,'#667b7c');
   p(10,23,2,2,'#e3c36e');p(14,23,2,2,'#7eae91');if(kind==='starter'){p(10,11,12,3,'#d4bc70');}
@@ -6947,19 +6947,19 @@ function drawHoshino(){
  const visible=(x,y,w,h)=>x+w>=0&&y+h>=0&&x<=vw&&y<=vh;
  for(const b of places){
   if(!(b.interior||b.type==='gym'||b.name==='Player home'))continue;
-  const x=b.x*S-ox,y=b.y*S-oy,w=b.w*S,h=b.h*S;if(!visible(x,y,w,h))continue;
+  const x=b.x*S-ox,y=b.y*S-oy,w=b.w*S,h=b.h*S;if(!visible(x,y-24,w,h+56))continue;
   const entrance=endpoints.find(q=>q.kind==='building'&&q.name===b.name&&q.x>=b.x&&q.x<b.x+b.w&&q.y>=b.y&&q.y<=b.y+b.h);
   const door=entrance?{x:entrance.x*S-ox,y:entrance.y*S-oy,frame:hoshinoFacadeDoorFrame(entrance.sourceMap,entrance.localX,entrance.localY)}:null;
   depth.push({y:Math.max(b.y+b.h,entrance?entrance.y+1:0),draw:()=>drawHoshinoFacade(b,x,y,w,h,door)});
  }
  for(const o of view.furniture){
-  if(o.type!=='furniture')continue;const x=o.x*S-ox,y=o.y*S-oy;if(!visible(x,y,S,S))continue;
+  if(o.type!=='furniture')continue;const x=o.x*S-ox,y=o.y*S-oy;if(!visible(x,y-24,S,S+24))continue;
   const asset=hoshinoFurnitureAsset(o.name,inside);
   depth.push({y:o.y+1,draw:()=>{if(!drawHoshinoProp(o.name,x,y,hoshinoLanternFrame(o.x,o.y,ambientNow,ambientStill))&&(!asset||!drawUploadedFit(asset,x,y,S,S))){box(x+3,y+4,S-6,S-6,'#816a51');box(x+5,y+6,S-10,5,'#c0a17b');}}});
  }
  for(const q of endpoints){
   if(q.kind==='settlement')continue;
-  const x=q.x*S-ox,y=q.y*S-oy;if(!visible(x,y,S,S))continue;
+  const x=q.x*S-ox,y=q.y*S-oy;if(!visible(x-4,y-24,S+8,S+24))continue;
   // Exterior door is part of the facade, not a second detached sprite.
   const facade=places.some(b=>q.kind==='building'&&q.name===b.name&&q.x>=b.x&&q.x<b.x+b.w&&q.y>=b.y&&q.y<=b.y+b.h);
   if(facade)continue;
@@ -6971,7 +6971,7 @@ function drawHoshino(){
  }
  for(const o of props){
   if(o.type==='furniture'||o.type==='hidden')continue;
-  const x=o.x*S-ox,y=o.y*S-oy;if(!visible(x,y,S,S))continue;
+  const x=o.x*S-ox,y=o.y*S-oy;if(!visible(x,y-24,S,S+24))continue;
   depth.push({y:o.y+1,draw:()=>{
   if(o.type==='sign')drawHoshinoSign(x,y);
   else if(o.type==='container')drawHoshinoChest(x,y,hoshinoChestFrame(o));

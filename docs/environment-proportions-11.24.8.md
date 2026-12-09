@@ -1,0 +1,2 @@
+# Phase 11.24.8
+Visual-only scale audit: 48-pixel exterior door opening replaces 32-pixel opening without moving the threshold; 56-pixel cave facade, 44-pixel bed and 46-pixel cabinet/shelf retain their ground anchors. Signs, chest, low seating and tables remain compact; trees and terrain remain unchanged. Expanded visual culling for tall art. No authored footprint, collision, story or camera changes. Tests cover four door frames for 109 authored lots and prop geometry. Actual screenshots still require review.
