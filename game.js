@@ -2528,7 +2528,7 @@ function backUpStatSaveBeforeMigration(storage=localStorage){
 }
 let saveWarningShown=false;
 function save(){if(!s||!speciesDataReady||!moveDataReady)return false;try{if(hoshinoActive())hoshinoRuntime.atlas.record(s);normalizeStoryState(s);window.CRITTERS_PLAYER_STYLES.normalizeAppearance(s);s.version=4;s.statSchema=STAT_FORMULA_VERSION;if(playtestSession)return true;localStorage.setItem('critters-v1',JSON.stringify(s));$('continue').hidden=false;saveWarningShown=false;return true}catch(err){console.warn('Save unavailable',err);if(!saveWarningShown&&screen==='game'){saveWarningShown=true;notifyWorld('Save unavailable. Check browser storage before leaving the game.')}return false}}
-function show(page){playerInteractionUntil=0;if(page==='title'&&playtestSession){finishPlaytest();return}finishWatchGesture(false);watchLastStep=-Infinity;watchLayoutKey='';setWatchHUDMoving(false);cancelTrainerApproach();clearWorldNarrator();releaseMovement();if(page==='title'){outdoorChunks.clear();pastureActors.clear();}document.querySelectorAll('.screen').forEach(p=>p.classList.toggle('show',p.id===page));screen=page;if(page==='game'){resetOutdoorCamera();snapVisual();resizeGameCanvas();syncMovementToggle()}}
+function show(page){lastHoshinoCamera=null;playerInteractionUntil=0;if(page==='title'&&playtestSession){finishPlaytest();return}finishWatchGesture(false);watchLastStep=-Infinity;watchLayoutKey='';setWatchHUDMoving(false);cancelTrainerApproach();clearWorldNarrator();releaseMovement();if(page==='title'){outdoorChunks.clear();pastureActors.clear();}document.querySelectorAll('.screen').forEach(p=>p.classList.toggle('show',p.id===page));screen=page;if(page==='game'){resetOutdoorCamera();snapVisual();resizeGameCanvas();syncMovementToggle()}}
 
 // Editable Critter moves and species: authored in data/moves.json and data/critters.json.
 // Missing/retired IDs fall back to safe basic moves instead of breaking old saves.
@@ -5405,8 +5405,10 @@ function drawAtmosphereHUD(){
  button.setAttribute('aria-label','Open Critter Index. '+clock+', '+weatherName+', '+location);
 }
 
-let canvasSizeDirty=true;
+let canvasSizeDirty=true,lastHoshinoCamera=null;
+const worldCamera=window.CRITTERS_WORLD_CAMERA;
 function resizeGameCanvas(){
+ lastHoshinoCamera=null;
  const width=Math.max(1,Math.round(C.clientWidth||C.getBoundingClientRect().width));
  const height=Math.max(1,Math.round(C.clientHeight||C.getBoundingClientRect().height));
  if(C.width!==width||C.height!==height){C.width=width;C.height=height;ctx.imageSmoothingEnabled=false}canvasSizeDirty=false;syncWatchHUDPosition(true);
@@ -6789,10 +6791,10 @@ function drawHoshinoSettlementDetail(theme,kind,sx,sy,h){
 function drawHoshino(){
  const {nav,blueprint,terrain}=hoshinoRuntime,p=nav.position(),detail=nav.detail(),cap=hoshinoCapabilities();
  const inside=detail?.kind==='interior'||p.map.startsWith('interior:'),gymName=inside?nav.mapName():'';
- const zoom=Math.max(.85,Math.min(2.25,Math.min(C.width/600,C.height/440))),vw=C.width/zoom,vh=C.height/zoom;
  const v=hoshinoVisualPosition(hoshinoRuntime,p);
- // Snap the camera only to physical canvas pixels, never to game tiles.
- const ox=Math.round((v.x*S+S/2-vw/2)*zoom)/zoom,oy=Math.round((v.y*S+S/2-vh/2)*zoom)/zoom;
+ // Use the same rendered transform for input hit testing; retain fractional world movement.
+ const camera=worldCamera.centered(C.width,C.height,v.x,v.y),{zoom,vw,vh,ox,oy}=camera;
+ lastHoshinoCamera={...camera,owner:hoshinoRuntime,map:p.map};
  const colors={grass:'#78a568',forest:'#375d43',water:'#438db5',beach:'#d7c18c',mountain:'#827d75',rock:'#777b75',volcanic:'#79564a',desert:'#c8a76e',snow:'#e1eaf0',rice:'#8ba76a',swamp:'#617c69',path:'#bdab83',bridge:'#a88b61',wall:'#555b59',cavewall:'#474b50',floor:'#89857a',stone:'#96978c',wood:'#ae875f',road:'#c7b69a',yard:'#85a96b',plaza:'#c4c4af',sand:'#d7c18c',cavefloor:'#827e70',counter:'#795d43',door:'#b69565'};
  ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#263d3c';ctx.fillRect(0,0,C.width,C.height);ctx.setTransform(zoom,0,0,zoom,0,0);ctx.imageSmoothingEnabled=false;
  const view=hoshinoRenderView(hoshinoRuntime,p,ox,oy,vw,vh);
@@ -7000,10 +7002,7 @@ function draw(){
  updateInteractVisibility();
  if(OUTDOOR_GRID[s.area])return drawOutdoorWorld();
  resetTerrainFrame();
- const zoom=Math.max(0.85,Math.min(2.25,Math.min(C.width/600,C.height/440)));
- const viewportWidth=C.width/zoom,viewportHeight=C.height/zoom;
- const ox=visual.x*S+S/2-viewportWidth/2;
- const oy=visual.y*S+S/2-viewportHeight/2;
+ const {zoom,vw:viewportWidth,vh:viewportHeight,ox,oy}=worldCamera.centered(C.width,C.height,visual.x,visual.y);
  ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#6b9e60';ctx.fillRect(0,0,C.width,C.height);ctx.setTransform(zoom,0,0,zoom,0,0);
  if(!isInterior(s.area))for(let y=Math.max(0,Math.floor(oy/S));y<Math.min(H,Math.ceil((oy+viewportHeight)/S));y++)for(let x=Math.max(0,Math.floor(ox/S));x<Math.min(W,Math.ceil((ox+viewportWidth)/S));x++)drawTile(tiles[y][x],x*S-ox,y*S-oy,x,y);
  startSceneryLayer(visual.x*S+16-ox,visual.y*S+32-oy);
@@ -9402,15 +9401,14 @@ function drawAmbientWildlife(ox,oy,w,h,now){
 }
 function drawOutdoorWorld(){
  resetTerrainFrame();
- const zoom=Math.max(.85,Math.min(2.25,Math.min(C.width/600,C.height/440)));
- const vw=C.width/zoom,vh=C.height/zoom;
+ const {zoom,vw,vh}=worldCamera.viewport(C.width,C.height);
  const position=outdoorOrigin(s.area),worldX=(position.x+visual.x)*S,worldY=(position.y+visual.y)*S;
  const bounds=outdoorWorldBounds();
  const minX=0,maxX=bounds.width*S,minY=0,maxY=bounds.height*S;
  const targetX=worldX+S/2-vw/2;
  const targetY=worldY+S/2-vh/2;
  const camera=followOutdoorCamera(targetX,targetY);
- const ox=camera.x,oy=camera.y;
+ const ox=Math.round(camera.x*zoom)/zoom,oy=Math.round(camera.y*zoom)/zoom;
  ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#5f8e5f';ctx.fillRect(0,0,C.width,C.height);
  ctx.setTransform(zoom,0,0,zoom,0,0);
  startSceneryLayer(worldX+16-ox,worldY+32-oy);
@@ -9634,9 +9632,11 @@ function worldTapTarget(clientX,clientY){
 }
 function tapWorldInteraction(clientX,clientY){
  if(hoshinoActive()&&worldInteractionAllowed()&&!hoshinoRuntime.approach){
-  const p=hoshinoRuntime.nav.position(),rect=C.getBoundingClientRect(),zoom=Math.max(.85,Math.min(2.25,Math.min(C.width/600,C.height/440)));
-  const x=Math.floor((clientX-rect.left)*C.width/rect.width/zoom/S+p.x+.5-C.width/zoom/S/2),y=Math.floor((clientY-rect.top)*C.height/rect.height/zoom/S+p.y+.5-C.height/zoom/S/2);
-  const face=Object.keys(dirs).find(d=>p.x+dirs[d][0]===x&&p.y+dirs[d][1]===y);
+  const p=hoshinoRuntime.nav.position(),rect=C.getBoundingClientRect(),camera=lastHoshinoCamera;
+  if(!camera||camera.owner!==hoshinoRuntime||camera.map!==p.map||camera.width!==C.width||camera.height!==C.height)return false;
+  const hit=worldCamera.tileAt(camera,rect,clientX,clientY);if(!hit)return false;
+  const q=hoshinoMotionPoint(hoshinoRuntime,p);
+  const face=Object.keys(dirs).find(d=>q.x+dirs[d][0]===hit.x&&q.y+dirs[d][1]===hit.y);
   if(face){const before=s.face;s.face=face;if(hoshinoInteraction()){releaseMovement();hoshinoInteract();return true;}s.face=before;}
   return false;
  }

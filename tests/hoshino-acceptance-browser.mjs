@@ -67,12 +67,11 @@ window.hoshinoAcceptance={
   return {regional:Array.from({length:r.w*r.h},(_,i)=>terrain.cell(i%r.w,Math.floor(i/r.w)).terrain),maps:Object.entries(hoshinoRuntime.blueprint.details).flatMap(([id,m])=>[id,...m.places.filter(p=>p.interior).map(p=>'interior:'+p.id)]).map(id=>{const m=nav.mapDetail(id);return {id,w:m.w,h:m.h,terrain:m.terrain,footprints:nav.footprints(id)}}),bounds:atlas.bounds()};
  },
  atlasImage:()=>{const {atlas,blueprint}=hoshinoRuntime,canvas=document.createElement('canvas'),cells={};for(let i=0;i<blueprint.region.w*blueprint.region.h;i++)cells[i]=true;atlas.draw(canvas,{hoshinoAtlas:{cells}});return canvas.toDataURL()},
- viewport:()=>({w:C.width,h:C.height,tile:S,position:hoshinoRuntime.nav.position()}),
+ viewport:()=>({w:C.width,h:C.height,tile:S,position:hoshinoRuntime.nav.position(),camera:worldCamera.viewport(C.width,C.height)}),
  projectedReference:()=>{
   const {nav,surface}=hoshinoRuntime,p=nav.position(),world=surface.project(p);
   if(!world)return null;
-  const zoom=Math.max(.85,Math.min(2.25,Math.min(C.width/600,C.height/440))),w=C.width/zoom,h=C.height/zoom;
-  const ox=Math.round((world.x*S+S/2-w/2)*zoom)/zoom,oy=Math.round((world.y*S+S/2-h/2)*zoom)/zoom,cells=[];
+  const {zoom,vw:w,vh:h,ox,oy}=worldCamera.centered(C.width,C.height,world.x,world.y),cells=[];
   for(let y=Math.floor(oy/S);y<Math.ceil((oy+h)/S);y++)for(let x=Math.floor(ox/S);x<Math.ceil((ox+w)/S);x++){
    const sample=surface.sample(x,y);if(!sample?.tile)continue;
    const q=sample.position,t=sample.tile,e=typeof t==='object'?t:nav.mapDetail(q.map)?.elevation?.[q.x+','+q.y];
@@ -236,6 +235,7 @@ try{
    const shot=async name=>{
     await page.waitForTimeout(700);
     const vp=await page.evaluate(()=>window.hoshinoAcceptance.viewport()),map=sourceMap(vp.position.map);
+    assert(Math.abs(vp.camera.vw/vp.tile-15)<1e-6,'portrait camera shows fifteen horizontal tiles');
     const filename=out+'/'+device+'-'+name;
     await page.screenshot({path:filename+'-game.png'});
     const projected=await page.evaluate(()=>window.hoshinoAcceptance.projectedReference());
@@ -263,7 +263,7 @@ try{
      try{
       await ref.setContent('<body style="margin:0;background:#263d3c"><canvas id="ref"></canvas></body>');
       await ref.evaluate(({map,vp,colors})=>{
-       const c=document.querySelector('canvas');c.width=vp.w;c.height=vp.h;c.style.width='100vw';c.style.height='auto';const g=c.getContext('2d'),S=vp.tile,zoom=Math.max(.85,Math.min(2.25,Math.min(vp.w/600,vp.h/440))),w=vp.w/zoom,h=vp.h/zoom,ox=vp.position.x*S+S/2-w/2,oy=vp.position.y*S+S/2-h/2;
+       const c=document.querySelector('canvas');c.width=vp.w;c.height=vp.h;c.style.width='100vw';c.style.height='auto';const g=c.getContext('2d'),S=vp.tile,zoom=vp.camera.zoom,w=vp.camera.vw,h=vp.camera.vh,ox=Math.round((vp.position.x*S+S/2-w/2)*zoom)/zoom,oy=Math.round((vp.position.y*S+S/2-h/2)*zoom)/zoom;
        g.fillStyle='#263d3c';g.fillRect(0,0,c.width,c.height);g.scale(zoom,zoom);
        for(let y=Math.max(0,Math.floor(oy/S));y<Math.min(map.h,Math.ceil((oy+h)/S));y++)for(let x=Math.max(0,Math.floor(ox/S));x<Math.min(map.w,Math.ceil((ox+w)/S));x++){g.fillStyle=colors[map.terrain[y*map.w+x]]||'#87977b';g.fillRect(x*S-ox,y*S-oy,S,S);}
        g.strokeStyle='#fff';g.lineWidth=1.5;for(const p of map.places)g.strokeRect(p.x*S-ox,p.y*S-oy,p.w*S,p.h*S);
