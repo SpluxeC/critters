@@ -2855,6 +2855,8 @@ function migrateBloomBerryInventory(inventory){
 }
 function migrate(){
  if(!s)return;
+ s.gender=s.gender==='female'?'female':'male';
+ s.playerStyle=window.CRITTERS_PLAYER_STYLES.resolve(s.gender,s.playerStyle).id;
  normalizeBeamBattery(s);
  s.movementMode=s.movementMode==='walk'?'walk':'run';
  s.equippedHandItem=equippedHandItem(s);
@@ -3574,6 +3576,14 @@ function spriteMetrics(gender){
  return result;
 }
 function sprite(gender,x,y,d,f,scale=1){
+ // Phase 11.24.3: selected appearance is visible immediately; full gait/water integration follows in 11.24.4.
+ const style=window.CRITTERS_PLAYER_STYLES.resolve(gender,s?.playerStyle);
+ const selected=window.CRITTERS_PLAYER_STYLES.imageFor(style.id);
+ if(selected?.complete&&selected.naturalWidth===192&&selected.naturalHeight===96){
+  const row={down:0,left:1,right:2,up:3}[d]??0,col=Number.isInteger(f)?Math.max(0,Math.min(3,f)):0;
+  ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(selected,col*16,row*24,16,24,x-16,y-44,32,48);
+  const outfit=trainerOutfitColor();if(outfit){ctx.fillStyle=outfit;ctx.fillRect(x-2,y-18,4,4)}ctx.restore();return;
+ }
  const im=sprites[gender];
  if(!im.complete||!im.naturalWidth){ctx.fillStyle='#c9685e';ctx.fillRect(x-10,y-28,20,28);return}
  const girl=gender==='female';let row={down:0,up:1,left:2,right:3}[d],col=f;
@@ -14691,9 +14701,9 @@ function shop(){
   save();indexNotice('Purchased '+name+' for '+entry[1]+' money.');shop();
  });
 }
-function preview(id,g){const im=sprites[g],c=$(id),p=c.getContext('2d');p.imageSmoothingEnabled=false;function draw(){if(!im.naturalWidth)return;const m=spriteMetrics(g)?.[0]?.[0];if(!m)return;p.clearRect(0,0,c.width,c.height);const k=Math.min(c.width/(m.sw+10),c.height/(m.sh+8));p.drawImage(im,m.sx,m.sy,m.sw,m.sh,(c.width-m.sw*k)/2,c.height-m.sh*k-4,m.sw*k,m.sh*k)}im.addEventListener('load',draw);draw()}
-preview('malePreview','male');preview('femalePreview','female');
-$('new').onclick=()=>show('selection');
+const playerStyleSelection=window.CRITTERS_PLAYER_STYLES.mount(document);
+$('new').onclick=()=>{playerStyleSelection.reset();$('playerName').value='';$('error').textContent='';show('selection')};
+$('selectionBack').onclick=()=>{if(!openingSave)show('title')};
 async function ensureStatCatalogReady(){
  if(await catalogLoadPromise)return true;
  catalogLoadPromise=loadCritterMoveData();
@@ -14714,9 +14724,9 @@ $('continue').onclick=async()=>{
  }finally{openingSave=false;}
 };
 $('begin').onclick=async()=>{if(openingSave)return;openingSave=true;try{if(!await ensureStatCatalogReady())return;const name=$('playerName').value.trim().replace(/\s+/g,' ');if(!name){$('error').textContent='Please enter a name.';return}
- s={name,gender:document.querySelector('.character.selected').dataset.gender,area:'home',x:17,y:16,face:'down',steps:0,starter:null,party:[],storage:[],inventory:{Potion:4,Revive:1},modules:[],installed:[],badges:0,defeated:{},puzzles:{},money:250,version:4,statSchema:STAT_FORMULA_VERSION,movementMode:'run',equippedHandItem:null,beamBattery:{tier:0,charge:BEAM_BATTERIES[0].capacity}};
+ s={name,gender:playerStyleSelection.gender,playerStyle:playerStyleSelection.style.id,area:'home',x:17,y:16,face:'down',steps:0,starter:null,party:[],storage:[],inventory:{Potion:4,Revive:1},modules:[],installed:[],badges:0,defeated:{},puzzles:{},money:250,version:4,statSchema:STAT_FORMULA_VERSION,movementMode:'run',equippedHandItem:null,beamBattery:{tier:0,charge:BEAM_BATTERIES[0].capacity}};
  build();if(!await enterHoshino(false,true)){s=null;alert('Hoshino could not load. No new save was created. Try again.');return;}show('game');say(['Welcome to Hoshino, '+name+'!','Touch and slide anywhere in the world to move. Double-tap the world to interact with the target ahead or use your equipped hand item. Tap nearby people and objects to interact. A yellow exclamation point appears when you face something usable.','Leave your home and visit the northeast laboratory to receive your starter and Critter Index.'])}finally{openingSave=false;}};
-document.querySelectorAll('.character').forEach(b=>b.onclick=()=>{document.querySelectorAll('.character').forEach(c=>c.classList.remove('selected'));b.classList.add('selected')});
+
 // Blocking dialogue owns the full overworld tap surface, not just the narrator.
 function dialogueTapAllowed(screenName,isModal,inBattle,blocking){
  return screenName==='game'&&!isModal&&!inBattle&&blocking;

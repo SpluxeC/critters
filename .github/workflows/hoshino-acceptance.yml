@@ -26,6 +26,8 @@ jobs:
           exit 1
       - name: Full regression suite
         run: node --test tests/*.test.mjs
+      - name: Player style selection mobile browser QA
+        run: node tests/player-style-selection-browser.mjs
       - name: Native opening and visual reference acceptance
         run: node tests/hoshino-acceptance-browser.mjs
       - uses: actions/upload-artifact@v4

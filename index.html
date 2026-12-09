@@ -1863,6 +1863,26 @@ html:has(#crittersMapEditor),body:has(#crittersMapEditor){touch-action:auto!impo
 @media(max-height:430px) and (orientation:landscape){
  #shade:has(.combatTop) #modalBody{--battle-command-row:clamp(27px,8dvh,37px);--battle-command-gap:3px}
 }
+
+/* Phase 11.24.3: compact portrait-friendly character style selection. */
+#selection .choose{width:min(100%,600px);padding:clamp(14px,4vw,24px)}
+#selection .selectionIntro{margin:0 0 10px;font-size:14px}
+#selection .selectionLabel,#selection .name label{font-weight:800;font-size:14px;color:#51391f}
+#selection .characters{gap:10px;margin:6px 0 12px}
+#selection .character{padding:5px 8px;gap:2px;min-height:64px;display:flex;justify-content:center;align-items:center}
+#selection .character .portrait{width:48px;height:48px;flex:none;image-rendering:pixelated}
+#selection .playerStyles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:6px 0}
+#selection .styleChoice{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;min-width:0;min-height:118px;border:2px solid #a77d41;border-radius:10px;padding:5px 3px 8px;gap:3px;background:linear-gradient(#f3dfb3,#e5c48c);color:#392414;touch-action:manipulation}
+#selection .styleChoice[aria-pressed=true]{background:linear-gradient(#d6e4cb,#a7c0a8);border-color:#32665e;box-shadow:0 0 0 1px #32665e}
+#selection .styleChoice canvas{width:64px;height:72px;image-rendering:pixelated;max-width:100%;object-fit:contain}
+#selection .styleChoice b{font-size:clamp(10px,3.2vw,13px);line-height:1.15;text-align:center;overflow-wrap:anywhere}
+#selection .styleChoice small{font-size:10px;font-weight:700;line-height:1}
+#selection #styleSummary{font-size:12px;margin:6px 0 12px;min-height:1.2em}
+#selection .name{gap:6px;max-width:none}
+#selection .name input{min-width:0;width:100%;font-size:16px}
+#selection #error:empty{display:none}
+#selection .selectionBack{min-height:44px;font-size:13px;background:transparent;color:#51391f;border-color:#a77d41}
+@media(max-width:360px){#selection .styleChoice canvas{width:48px;height:54px}#selection .styleChoice{min-height:96px}}
 </style><script>
 // Suppress double-tap zoom on the game UI while preserving single-tap actions.
 document.addEventListener('dblclick',function(event){
@@ -1872,7 +1892,7 @@ document.addEventListener('dblclick',function(event){
 </script>
 <link rel="stylesheet" href="assets/hoshino-pixel-scenes.css?v=11.20.1"></head><body><main class="app">
 <section id="title" class="screen show"><div class="panel intro"><span class="menuCrest" aria-hidden="true"></span><h1>CRITTERS</h1><div class="menuSubtitle">THE BEGINNING</div><p>Explore the Hoshino region, meet Critters, and begin your adventure with the Critter Index.</p><div class="menuActions"><button class="btn primary" id="new">New Adventure</button><button class="btn" id="continue" hidden>Continue</button></div><p class="muted" style="font-size:12px">v2.36 · Animated assets</p></div></section>
-<section id="selection" class="screen"><div class="panel choose"><h2>Choose Your Adventurer</h2><p class="muted">Pick a character, then give them a name.</p><div class="characters"><button class="character selected" data-gender="male"><canvas class="portrait" width="110" height="136" id="malePreview"></canvas><b>Boy</b></button><button class="character" data-gender="female"><canvas class="portrait" width="110" height="136" id="femalePreview"></canvas><b>Girl</b></button></div><div class="name"><label for="playerName">Your name</label><input id="playerName" maxlength="16" placeholder="Enter a name" autocomplete="off"><div id="error" style="color:#f8bdaa"></div><button class="btn primary" id="begin">Begin Adventure</button></div></div></section>
+<section id="selection" class="screen"><div class="panel choose"><h2>Choose Your Adventurer</h2><p class="muted selectionIntro">Choose your character and travel style.</p><div class="selectionLabel" id="genderLabel">1. Choose your character</div><div class="characters" role="group" aria-labelledby="genderLabel"><button type="button" class="character selected" data-gender="male" aria-pressed="true"><canvas class="portrait" width="48" height="48" id="malePreview" aria-hidden="true"></canvas><b>Boy</b></button><button type="button" class="character" data-gender="female" aria-pressed="false"><canvas class="portrait" width="48" height="48" id="femalePreview" aria-hidden="true"></canvas><b>Girl</b></button></div><div class="selectionLabel" id="styleLabel">2. Choose your style</div><div id="playerStyles" class="playerStyles" role="group" aria-labelledby="styleLabel"></div><p id="styleSummary" class="muted" aria-live="polite"></p><div class="name"><label for="playerName">3. Your name</label><input id="playerName" maxlength="16" placeholder="Enter a name" autocomplete="off"><div id="error" role="alert"></div><button class="btn primary" id="begin" type="button">Begin Adventure</button><button class="btn selectionBack" id="selectionBack" type="button">Back to title</button></div></div></section>
 <section id="game" class="screen" aria-label="Critters game">
   <div class="frame" id="gameFrame">
     <canvas id="world" width="640" height="480" aria-label="Game world"></canvas>
@@ -1887,4 +1907,5 @@ document.addEventListener('dblclick',function(event){
 </section>
 <div id="shade" class="shade"><div id="indexScene" class="indexScene combatArena" aria-hidden="true"><div class="battleScenery" aria-hidden="true"><span class="sceneryCloud cloudA"></span><span class="sceneryCloud cloudB"></span><span class="sceneryTree treeA"></span><span class="sceneryTree treeB"></span><span class="sceneryTree treeC"></span><span class="sceneDetail detailA"></span><span class="sceneDetail detailB"></span><span class="sceneStructure"></span></div></div><div class="panel modal"><div class="modalHead"><h2 id="modalTitle"></h2><button class="btn" id="close">Close</button></div><div id="modalBody"></div></div></div>
 <div id="worldFade" aria-hidden="true"></div></main><script src="data/map-editor-assets.js?v=2.39-all-water-features" defer></script><script src="world-map-data.js?v=2.63-gate-rules" defer></script><script src="data/published-world.js?v=2.62-settlement-wilderness" defer></script><script src="map-editor.js?v=2.64-gates" defer></script><script src="hoshino-terrain.js?v=11.22.14" defer></script><script src="hoshino-settlements.js?v=11.3" defer></script><script src="hoshino-settlement-design.js?v=11.23.1" defer></script><script src="hoshino-opening-design.js?v=11.23.5" defer></script><script src="hoshino-world-layout.js?v=11.19" defer></script><script src="hoshino-world-surface.js?v=11.22.4" defer></script><script src="hoshino-navigation.js?v=11.22.14" defer></script><script src="hoshino-population.js?v=11.19" defer></script><script src="hoshino-atlas.js?v=11.14-overview" defer></script><link rel="stylesheet" href="evolution-cinematic.css?v=1.0"><script src="evolution-cinematic.js?v=1.0" defer></script>
-<script src="game.js?v=11.23.4-approved-art-11.23.7" defer></script></body></html>
+<script src="player-styles.js?v=11.24.3" defer></script>
+<script src="game.js?v=11.24.3" defer></script></body></html>
