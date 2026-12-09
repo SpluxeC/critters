@@ -7,6 +7,9 @@ function create(blueprint,terrain,nav,settlements){
  const links=nav.links(),buildings=nav.buildingLinks(),home= r.places.find(p=>p.name==='Route 57 homestead');
  const destinations=new Map(buildings.filter(l=>l.buildingType==='center'&&places.has(l.a.map)).map(l=>[l.a.map,l]));
  const house=buildings.find(l=>l.a.map===home?.id&&l.name==='Personal Home');
+ const startingHome=r.places.find(p=>p.type==='start');
+ const hinode=r.places.find(p=>p.type==='village'&&root.CRITTERS_HOSHINO_NAVIGATION.placeName(p)==='Hinode Village');
+ const hinodePortals=settlements.portals().filter(l=>l.placeId===hinode?.id);
  const own=(obj,k)=>Object.prototype.hasOwnProperty.call(obj,k)&&obj[k]===true;
  function progress(state){
   let a=state.hoshinoAtlas;
@@ -16,6 +19,8 @@ function create(blueprint,terrain,nav,settlements){
   const previous=state.hoshinoLastCenter;
   const center=[...destinations].find(([,l])=>l.b.map===previous?.map);
   if(center){a.centers[center[0]]=true;a.places[center[0]]=true;a.maps[previous.map]=true;}
+  // Older saves may have recorded only the starting home interior.
+  if(hinode&&startingHome&&own(a.places,startingHome.id))a.places[hinode.id]=true;
   return a;
  }
  function localPlace(map,a){
@@ -82,7 +87,7 @@ function create(blueprint,terrain,nav,settlements){
   for(const p of overviewPlaces()){
    const discovered=own(a.places,p.id);
    // Never expose undiscovered pins, even at maximum zoom.
-   if(!discovered||p.type==='water'||p.type==='bridge')continue;
+   if(!discovered||p.type==='start'||p.type==='water'||p.type==='bridge')continue;
    result.push({...p,discovered,markerKind:p.type,tier:major.has(p.type)?0:1});
   }
   for(const route of routes.values()){
@@ -95,7 +100,11 @@ function create(blueprint,terrain,nav,settlements){
   return result;
  }
  function seenMaps(state){const a=progress(state);return buildings.filter(l=>own(a.maps,l.b.map)).map(l=>({id:l.b.map,name:l.name,parent:places.has(l.a.map)?displayPlace(places.get(l.a.map)).name:'Hoshino'}));}
- function destination(state,id){const a=progress(state);return id===home?.id&&state.homestead?.owned?house:own(a.centers,id)?destinations.get(id):null;}
+ function destination(state,id){
+  const a=progress(state);
+  if(id===hinode?.id&&own(a.places,id)&&hinodePortals.length)return {b:{map:id,...hinodePortals[0].local},requirement:''};
+  return id===home?.id&&state.homestead?.owned?house:own(a.centers,id)?destinations.get(id):null;
+ }
  function travelTarget(state,id,cap){
   if(!cap.starterReceived||!cap.rivalBattleCompleted||!cap.introComplete)return null;
   const link=destination(state,id),p=places.get(id);if(!link||!p||nav.position().map===link.b.map)return null;
@@ -103,12 +112,15 @@ function create(blueprint,terrain,nav,settlements){
   if((terrain.cell(p.x,p.y)?.zone||0)>cap.badges)return null;
   if(id===home?.id){if(!cap.homesteadOwned||cap.badges<4)return null;}
   else if(!settlements.portals().some(l=>l.placeId===id&&settlements.leave(id,l.id,cap)))return null;
-  const exit=link.b,detail=nav.mapDetail(exit.map);
+  // Hinode arrives outdoors from an accessible authored village entrance, not the home interior.
+  const portal=id===hinode?.id?hinodePortals.find(l=>settlements.leave(id,l.id,cap)):null;
+  if(id===hinode?.id&&!portal)return null;
+  const exit=portal?{map:id,...portal.local}:link.b,detail=nav.mapDetail(exit.map);if(!detail)return null;
   // Choose a dry, collision-checked tile reachable by a short cardinal path from the authored return door.
-  const q=[{...exit,d:0}],seen=new Set([exit.x+','+exit.y]);
+  const q=[{...exit,d:0}],seen=new Set([exit.x+','+exit.y]),doors=nav.endpoints(exit.map);
   for(let i=0;i<q.length;i++){
    const n=q[i],tile=detail.terrain[n.y*detail.w+n.x];
-   if(n.d>=2&&['floor','wood','stone','plaza','yard','road','path'].includes(tile)&&nav.valid(n,cap))return {map:n.map,x:n.x,y:n.y};
+   if(n.d>=2&&['floor','wood','stone','plaza','yard','road','path'].includes(tile)&&nav.valid(n,cap)&&!doors.some(p=>p.x===n.x&&p.y===n.y))return {map:n.map,x:n.x,y:n.y};
    if(n.d>=4)continue;
    for(const [dx,dy] of [[0,-1],[-1,0],[1,0],[0,1]]){
     const next={map:exit.map,x:n.x+dx,y:n.y+dy,d:n.d+1},key=next.x+','+next.y;

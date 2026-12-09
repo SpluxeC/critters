@@ -94,16 +94,17 @@ test('atlas markers require discovery and exclude water and bridges',()=>{
  const water=routes.find(p=>p.type==='water'),bridge=routes.find(p=>p.type==='bridge');
  assert.ok(home&&path&&water&&bridge);
  atlas.record(state);
- assert.deepEqual(atlas.markers(state).map(p=>p.id),[home.id]);
+ const hinode=places.find(p=>p.name==='Village');assert.ok(hinode);
+ assert.deepEqual(atlas.markers(state).map(p=>p.id),[hinode.id]);
  state.hoshinoAtlas.routes={[path.id]:true,[water.id]:true,[bridge.id]:true};
- assert.deepEqual(atlas.markers(state).map(p=>p.id),[home.id,path.id]);
+ assert.deepEqual(atlas.markers(state).map(p=>p.id),[hinode.id,path.id]);
  assert.deepEqual(atlas.markers(JSON.parse(JSON.stringify(state))),atlas.markers(state));
  assert.equal(atlas.seenRoutes(state).length,3,'Water and bridge discovery is still recorded');
  state.hoshinoAtlas.places=Object.fromEntries(places.map(p=>[p.id,true]));
  state.hoshinoAtlas.routes=Object.fromEntries(routes.map(p=>[p.id,true]));
  const all=atlas.markers(state);
- assert.equal(all.length,[...places,...routes].filter(p=>!['water','bridge'].includes(p.type)).length);
- assert.ok(all.every(p=>!['water','bridge'].includes(p.markerKind)));
+ assert.equal(all.length,[...places,...routes].filter(p=>!['start','water','bridge'].includes(p.type)).length);
+ assert.ok(all.every(p=>!['start','water','bridge'].includes(p.markerKind)));
  assert.equal(new Set(all.map(p=>p.id)).size,all.length);
  for(const p of all){
   assert.ok(p.discovered);assert.ok(p.x>=0&&p.x<200&&p.y>=0&&p.y<200);
@@ -118,6 +119,19 @@ test('atlas markers require discovery and exclude water and bridges',()=>{
   }
  }
 });
+test('Hinode fast travel uses a discovered village and safe outdoor arrival, not starting home',()=>{
+ const {atlas,nav}=fixture(),state={},home=blueprint.region.places.find(p=>p.type==='start'),village=blueprint.region.places.find(p=>p.name==='Village');
+ assert.equal(atlas.destination(state,village.id),null);
+ atlas.record(state);
+ assert.ok(atlas.destination(state,village.id));
+ assert.ok(!atlas.markers(state).some(p=>p.id===home.id));
+ assert.equal(atlas.travelTarget(state,village.id,{...cap,rivalBattleCompleted:false}),null);
+ const target=atlas.travelTarget(state,village.id,cap);
+ assert.ok(target);assert.equal(target.map,village.id);assert.ok(nav.valid(target,cap));
+ assert.ok(!nav.endpoints(village.id).some(p=>p.x===target.x&&p.y===target.y));
+ assert.equal(atlas.destination(state,home.id),null);
+ assert.ok(nav.restore(target,cap));assert.equal(atlas.travelTarget(state,village.id,cap),null);
+});
 test('map renders the expanded marker collection without a discovered-location list',()=>{
  const game=readFileSync(new URL('../game.js',import.meta.url),'utf8'),index=readFileSync(new URL('../index.html',import.meta.url),'utf8');
  assert.match(game,/markers\.map\(pin\)/);
@@ -125,4 +139,7 @@ test('map renders the expanded marker collection without a discovered-location l
  assert.doesNotMatch(game,/Discovered locations<\/div>/);
  assert.doesNotMatch(game,/atlasLocate|atlasScale|atlasControls|regionMapLegend|atlasHint/);
  assert.match(index,/data-marker-detail="routes"/);
+ assert.doesNotMatch(game,/regionMapTravel|regionMapCancel/);
+ assert.match(game,/atlasSelectionMarkup/);
+ assert.match(game,/mapTravelSelection=null;renderIndex\(\)/);
 });
