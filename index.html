@@ -1890,7 +1890,7 @@ document.addEventListener('dblclick',function(event){
  event.preventDefault();
 },{passive:false});
 </script>
-<link rel="stylesheet" href="assets/hoshino-pixel-scenes.css?v=11.20.1"></head><body><main class="app">
+<link rel="stylesheet" href="assets/hoshino-pixel-scenes.css?v=11.20.1"><link rel="stylesheet" href="assets/hoshino-interface.css?v=11.26.11"></head><body><main class="app">
 <section id="title" class="screen show"><div class="panel intro"><span class="menuCrest" aria-hidden="true"></span><h1>CRITTERS</h1><div class="menuSubtitle">THE BEGINNING</div><p>Explore the Hoshino region, meet Critters, and begin your adventure with the Critter Index.</p><div class="menuActions"><button class="btn primary" id="new">New Adventure</button><button class="btn" id="continue" hidden>Continue</button></div><p class="muted" style="font-size:12px">v2.36 · Animated assets</p></div></section>
 <section id="selection" class="screen"><div class="panel choose"><h2>Choose Your Adventurer</h2><p class="muted selectionIntro">Choose your character and travel style.</p><div class="selectionLabel" id="genderLabel">1. Choose your character</div><div class="characters" role="group" aria-labelledby="genderLabel"><button type="button" class="character selected" data-gender="male" aria-pressed="true"><canvas class="portrait" width="48" height="48" id="malePreview" aria-hidden="true"></canvas><b>Boy</b></button><button type="button" class="character" data-gender="female" aria-pressed="false"><canvas class="portrait" width="48" height="48" id="femalePreview" aria-hidden="true"></canvas><b>Girl</b></button></div><div class="selectionLabel" id="styleLabel">2. Choose your style</div><div id="playerStyles" class="playerStyles" role="group" aria-labelledby="styleLabel"></div><p id="styleSummary" class="muted" aria-live="polite"></p><div class="name"><label for="playerName">3. Your name</label><input id="playerName" maxlength="16" placeholder="Enter a name" autocomplete="off"><div id="error" role="alert"></div><button class="btn primary" id="begin" type="button">Begin Adventure</button><button class="btn selectionBack" id="selectionBack" type="button">Back to title</button></div></div></section>
 <section id="game" class="screen" aria-label="Critters game">
@@ -1914,4 +1914,4 @@ document.addEventListener('dblclick',function(event){
 <script src="actor-visuals.js?v=11.24.7" defer></script>
 <script src="hoshino-town-art.js?v=11.26.7" defer></script>
 <script src="hoshino-environment-art.js?v=11.26.10" defer></script>
-<script src="game.js?v=11.26.10" defer></script></body></html>
+<script src="game.js?v=11.26.11" defer></script></body></html>
