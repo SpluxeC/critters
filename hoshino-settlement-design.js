@@ -40,5 +40,28 @@ function apply(b){
   m.terrain=next;m.settlementTheme=plan[0];result.push({id:p.id,name:p.name,theme:plan[0],changed});
  }return result;
 }
-root.CRITTERS_HOSHINO_SETTLEMENT_DESIGN={apply,material,protectedTiles,plans:()=>JSON.parse(JSON.stringify(PLANS))};
+// Phase 11.27.7: dress non-connector chart edges with real solid terrain.
+ // Only the outermost row/column changes; approved streets and lots remain.
+ function refineBoundaries(b,connections){
+  const results=[],byMap=new Map();
+  for(const c of connections){if(!byMap.has(c.placeId))byMap.set(c.placeId,[]);byMap.get(c.placeId).push(c);}
+  for(const p of b.region.places){
+   const m=b.details[p.id],links=byMap.get(p.id);if(!m?.approvedLayout||!links?.length)continue;
+   const reserved=protectedTiles(m),key=(x,y)=>x+','+y;
+   for(const c of links)for(const q of c.inside)for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)reserved.add(key(q.x+dx,q.y+dy));
+   const rocky=['alpine','quarry','memorial','thermal','championship'].includes(m.settlementTheme),material=rocky?'rock':'forest';
+   const before=m.terrain.slice(),changes=[];
+   for(let y=0;y<m.h;y++)for(let x=0;x<m.w;x++){
+    if(x&&y&&x<m.w-1&&y<m.h-1)continue;
+    const k=key(x,y),i=y*m.w+x,t=before[i];
+    if(reserved.has(k)||m.elevation?.[k]||m.encounters?.[k]||m.encounterConfig?.[k]||['water','wall','cavewall','forest','rock','counter','bridge'].includes(t))continue;
+    if(m.restrictions?.[k]==='water')continue;
+    m.terrain[i]=material;changes.push(k);
+   }
+   m.settlementBoundaryCells=changes;
+   results.push({id:p.id,name:p.name,material,changed:changes.length,connectors:links.length});
+  }
+  return results;
+ }
+root.CRITTERS_HOSHINO_SETTLEMENT_DESIGN={apply,material,protectedTiles,refineBoundaries,plans:()=>JSON.parse(JSON.stringify(PLANS))};
 })(typeof window==='undefined'?globalThis:window);
