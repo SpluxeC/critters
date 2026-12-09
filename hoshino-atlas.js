@@ -62,6 +62,37 @@ function create(blueprint,terrain,nav,settlements){
  function overviewPlaces(){return r.places.map(displayPlace);}
  function seenPlaces(state){const a=progress(state);return r.places.filter(p=>own(a.places,p.id)).map(displayPlace);}
  function seenRoutes(state){const a=progress(state);return r.routes.filter(p=>own(a.routes,p.id));}
+ // Route pins sit halfway along the authored polyline, not the bounding box.
+ function routePoint(route){
+  const points=route.points||[];if(!points.length)return null;
+  const lengths=points.slice(1).map((p,i)=>Math.hypot(p.x-points[i].x,p.y-points[i].y));
+  let remaining=lengths.reduce((a,b)=>a+b,0)/2;
+  for(let i=0;i<lengths.length;i++){
+   if(lengths[i]>0&&remaining<=lengths[i]){
+    const a=points[i],b=points[i+1],t=remaining/lengths[i];
+    return {x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t};
+   }
+   remaining-=lengths[i];
+  }
+  return {x:points[0].x,y:points[0].y};
+ }
+ function markers(state){
+  const a=progress(state),major=new Set(['village','town','city','gym','league']);
+  const result=[];
+  for(const p of overviewPlaces()){
+   const discovered=own(a.places,p.id);
+   // Do not reveal explicitly hidden or story-sensitive destinations early.
+   if(!discovered&&(p.type==='secret'||/sanctuary|survey facility/i.test(p.name)))continue;
+   result.push({...p,discovered,markerKind:p.type,tier:major.has(p.type)?0:1});
+  }
+  for(const route of routes.values()){
+   const discovered=own(a.routes,route.id);
+   if(!discovered&&(route.type==='tunnel'||/hidden|secret|legendary|sanctuary/i.test(route.notes||'')))continue;
+   const point=routePoint(route);if(!point)continue;
+   result.push({id:route.id,name:route.name.trim(),type:'route',markerKind:route.type,routeType:route.type,discovered,tier:2,...point});
+  }
+  return result;
+ }
  function seenMaps(state){const a=progress(state);return buildings.filter(l=>own(a.maps,l.b.map)).map(l=>({id:l.b.map,name:l.name,parent:places.has(l.a.map)?displayPlace(places.get(l.a.map)).name:'Hoshino'}));}
  function destination(state,id){const a=progress(state);return id===home?.id&&state.homestead?.owned?house:own(a.centers,id)?destinations.get(id):null;}
  function travelTarget(state,id,cap){
@@ -97,7 +128,7 @@ function create(blueprint,terrain,nav,settlements){
    if(!own(a.cells,n)){c.fillStyle='rgba(22,43,47,.38)';c.fillRect(x*3,y*3,3,3);}
   }
  }
- return {bounds:()=>({w:r.w,h:r.h}),point,record,unlockCenter,overviewPlaces,seenPlaces,seenRoutes,seenMaps,destination,travelTarget,draw,place:id=>places.has(id)?displayPlace(places.get(id)):undefined,route:id=>routes.get(id),hasCenter:id=>destinations.has(id),isHome:id=>id===home?.id};
+ return {bounds:()=>({w:r.w,h:r.h}),point,record,unlockCenter,overviewPlaces,seenPlaces,seenRoutes,seenMaps,markers,destination,travelTarget,draw,place:id=>places.has(id)?displayPlace(places.get(id)):undefined,route:id=>routes.get(id),hasCenter:id=>destinations.has(id),isHome:id=>id===home?.id};
 }
 root.CRITTERS_HOSHINO_ATLAS={create};
 })(typeof window==='undefined'?globalThis:window);

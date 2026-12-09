@@ -82,3 +82,41 @@ test('approved settlement names preserve planner keys and saved map IDs',()=>{
   assert.equal(state.hoshinoAtlas.places[p.id],true);
  }
 });
+
+test('expanded atlas markers use authored places and on-route midpoints without granting discovery',()=>{
+ const {atlas}=fixture(),state={};
+ const initial=atlas.markers(state),routes=blueprint.region.routes,places=blueprint.region.places;
+ assert.ok(initial.length>60);
+ assert.ok(initial.some(p=>p.markerKind==='cave'&&p.tier===1));
+ assert.ok(initial.some(p=>p.markerKind==='water'&&p.tier===2));
+ assert.ok(initial.some(p=>p.markerKind==='bridge'));
+ assert.ok(initial.some(p=>p.name==='Hinode Village'&&p.tier===0));
+ assert.ok(!initial.some(p=>p.type==='secret'));
+ assert.equal(atlas.seenPlaces(state).length,0);
+ assert.equal(atlas.seenRoutes(state).length,0);
+ for(const p of initial)assert.equal(atlas.destination(state,p.id),null);
+ state.hoshinoAtlas.places=Object.fromEntries(places.map(p=>[p.id,true]));
+ state.hoshinoAtlas.routes=Object.fromEntries(routes.map(p=>[p.id,true]));
+ const all=atlas.markers(state);
+ assert.equal(all.length,places.length+routes.length);
+ assert.equal(new Set(all.map(p=>p.id)).size,all.length);
+ for(const p of all){
+  assert.ok(p.discovered);assert.ok(p.x>=0&&p.x<200&&p.y>=0&&p.y<200);
+  if(p.type==='route'){
+   const q=routes.find(q=>q.id===p.id);
+   assert.equal(p.routeType,q.type);
+   const onLine=q.points.some((a,i)=>{
+    if(!i)return false;const b=q.points[i-1],dx=a.x-b.x,dy=a.y-b.y;
+    return Math.abs((p.x-b.x)*dy-(p.y-b.y)*dx)<1e-6&&p.x>=Math.min(a.x,b.x)-1e-6&&p.x<=Math.max(a.x,b.x)+1e-6&&p.y>=Math.min(a.y,b.y)-1e-6&&p.y<=Math.max(a.y,b.y)+1e-6;
+   });
+   assert.ok(onLine,q.name);assert.equal(atlas.destination(state,p.id),null);
+  }
+ }
+});
+test('map renders the expanded marker collection without a discovered-location list',()=>{
+ const game=readFileSync(new URL('../game.js',import.meta.url),'utf8'),index=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+ assert.match(game,/markers\.map\(pin\)/);
+ assert.match(game,/atlas\.markers\(s\)\.some/);
+ assert.doesNotMatch(game,/Discovered locations<\/div>/);
+ assert.match(index,/data-marker-detail="routes"/);
+});

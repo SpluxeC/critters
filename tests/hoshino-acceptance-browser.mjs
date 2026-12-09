@@ -400,9 +400,14 @@ try{
     for(let i=1;i<=8;i++){const d=from+(to-from)*i/8;await touch('touchMove',[[cx-d,cy,1],[cx+d,cy,2]]);}
     await touch('touchEnd',[]);
    };
+   assert.equal(await page.locator('.regionMapLocationList').count(),0);
+   assert.ok(await atlasBoard.locator('.atlasMarkerTier2').count()>30);
+   assert.equal(await atlasBoard.getAttribute('data-marker-detail'),'overview');
    const fitWidth=await atlasBoard.evaluate(el=>el.offsetWidth);
    await pinch(18,Math.min(95,box.width*.38));
    await page.waitForFunction(w=>document.querySelector('#regionMapBoard').offsetWidth>w*2,fitWidth);
+   await page.waitForFunction(()=>document.querySelector('#regionMapBoard').dataset.markerDetail==='routes');
+   assert.ok(await atlasBoard.locator('.atlasMarkerTier2:visible').count()>30);
    assert.equal(await page.locator('.regionMapTravel').count(),0,'Pinch must not select a destination');
    const before=await atlasScroll.evaluate(el=>({x:el.scrollLeft,y:el.scrollTop}));
    await touch('touchStart',[[cx,cy,1]]);
