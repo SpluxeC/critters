@@ -130,15 +130,17 @@ function create(blueprint,terrain,settlements,initial,{surface=null}={}){
   const original=regionalTile(candidate.x,candidate.y);
   if(!(original?.naturalBorder||original?.ledgeDirection)||!terrain.passable({...original,naturalBorder:null,ledgeDirection:null},cap))return false;
   const ox=original.cellX*terrain.cellSize,oy=original.cellY*terrain.cellSize,size=terrain.cellSize;
+  const extended=original.explorationDesign==='offRouteMass',margin=extended?size:0;
   const queue=[candidate],seen=new Set([candidate.x+','+candidate.y]);
   for(let i=0;i<queue.length;i++){
    const p=queue[i];
    if(valid(p,cap)){pos={map:'region',x:p.x,y:p.y};return true;}
    for(const [dx,dy] of [[0,-1],[-1,0],[1,0],[0,1]]){
     const x=p.x+dx,y=p.y+dy,k=x+','+y;
-    if(seen.has(k)||x<ox||x>=ox+size||y<oy||y>=oy+size||surface&&surface.locate(x,y)?.map!=='region')continue;
+    if(seen.has(k)||x<ox-margin||x>=ox+size+margin||y<oy-margin||y>=oy+size+margin||surface&&surface.locate(x,y)?.map!=='region')continue;
     const t=regionalTile(x,y);
     if(!t||t.level!==original.level||!terrain.passable({...t,naturalBorder:null,ledgeDirection:null},cap)||surface&&!t.naturalBorder&&!t.ledgeDirection&&!surface.regionalPassable(x,y,cap))continue;
+    if(extended&&(t.zone!==original.zone||t.cutter!==original.cutter||t.restriction!==original.restriction))continue;
     seen.add(k);queue.push({map:'region',x,y});
    }
   }
