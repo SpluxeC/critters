@@ -1,0 +1,184 @@
+{
+  "source": "Kyle-approved original Critters art and names, December 8–9 2026",
+  "readyIds": [
+    "cr-093-prismew",
+    "cr-169-mesmeric",
+    "cr-094-lucibun",
+    "cr-131-booquill",
+    "cr-163-thundrill",
+    "cr-132-echomoth",
+    "cr-128-wispkin",
+    "cr-129-phantip",
+    "cr-130-hauntlet",
+    "cr-121-chillume",
+    "cr-190-hailhorn",
+    "cr-122-crystip",
+    "cr-202-vialisk",
+    "cr-112-chargill",
+    "cr-203-noxmink",
+    "cr-134-lanternik",
+    "cr-123-updrift"
+  ],
+  "stableSlotAliases": {
+    "cr-093-prismew": "Prismew",
+    "cr-169-mesmeric": "Mesmeric",
+    "cr-094-lucibun": "Lucibun",
+    "cr-131-booquill": "Booquill",
+    "cr-163-thundrill": "Thundrill",
+    "cr-132-echomoth": "Echomoth",
+    "cr-128-wispkin": "Wispkin",
+    "cr-129-phantip": "Phantip",
+    "cr-130-hauntlet": "Hauntlet",
+    "cr-121-chillume": "Chillume",
+    "cr-190-hailhorn": "Hailhorn",
+    "cr-122-crystip": "Crystip",
+    "cr-202-vialisk": "Vialisk",
+    "cr-112-chargill": "Chargill",
+    "cr-203-noxmink": "Noxmink",
+    "cr-134-lanternik": "Lanternik",
+    "cr-123-updrift": "Updrift"
+  },
+  "evolutions": {
+    "cr-093-prismew": "cr-169-mesmeric",
+    "cr-169-mesmeric": "cr-094-lucibun",
+    "cr-131-booquill": "cr-163-thundrill",
+    "cr-163-thundrill": "cr-132-echomoth",
+    "cr-128-wispkin": "cr-129-phantip",
+    "cr-129-phantip": "cr-130-hauntlet",
+    "cr-121-chillume": "cr-190-hailhorn",
+    "cr-190-hailhorn": "cr-122-crystip",
+    "cr-202-vialisk": "cr-112-chargill",
+    "cr-112-chargill": "cr-203-noxmink"
+  },
+  "families": [
+    {
+      "names": [
+        "Pebblin",
+        "Scalmind",
+        "Pangoracle"
+      ],
+      "types": [
+        "Ground",
+        "Psychic"
+      ],
+      "levels": [
+        18,
+        32
+      ],
+      "ids": [
+        "cr-093-prismew",
+        "cr-169-mesmeric",
+        "cr-094-lucibun"
+      ]
+    },
+    {
+      "names": [
+        "Moolet",
+        "Mournatee",
+        "Revenaut"
+      ],
+      "types": [
+        "Water",
+        "Ghost"
+      ],
+      "levels": [
+        18,
+        30
+      ],
+      "ids": [
+        "cr-131-booquill",
+        "cr-163-thundrill",
+        "cr-132-echomoth"
+      ],
+      "stone": "Ghost Stone"
+    },
+    {
+      "names": [
+        "Stitchip",
+        "Scarrow",
+        "Wickerath"
+      ],
+      "types": [
+        "Ghost",
+        "Fighting"
+      ],
+      "levels": [
+        12,
+        28
+      ],
+      "ids": [
+        "cr-128-wispkin",
+        "cr-129-phantip",
+        "cr-130-hauntlet"
+      ],
+      "condition": {
+        "kind": "night"
+      }
+    },
+    {
+      "names": [
+        "Snowsnip",
+        "Crystclaw",
+        "Glacrust"
+      ],
+      "types": [
+        "Ice",
+        "Steel"
+      ],
+      "levels": [
+        16,
+        30
+      ],
+      "ids": [
+        "cr-121-chillume",
+        "cr-190-hailhorn",
+        "cr-122-crystip"
+      ]
+    },
+    {
+      "names": [
+        "Poyzi",
+        "Pestrel",
+        "Miastrut"
+      ],
+      "types": [
+        "Venom",
+        "Fighting"
+      ],
+      "levels": [
+        16,
+        30
+      ],
+      "ids": [
+        "cr-202-vialisk",
+        "cr-112-chargill",
+        "cr-203-noxmink"
+      ]
+    },
+    {
+      "names": [
+        "Hallowhusk"
+      ],
+      "types": [
+        "Ghost",
+        "Steel"
+      ],
+      "levels": [],
+      "ids": [
+        "cr-134-lanternik"
+      ]
+    },
+    {
+      "names": [
+        "Pipruff"
+      ],
+      "types": [
+        "Flying"
+      ],
+      "levels": [],
+      "ids": [
+        "cr-123-updrift"
+      ]
+    }
+  ]
+}

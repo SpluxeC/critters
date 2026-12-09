@@ -18,7 +18,7 @@ test('37 newly approved front and rear PNG pairs keep 211 stable species slots',
   }
   if(p.evolvesFrom){const q=registry.get(p.evolvesFrom);assert.ok(q.evolvesTo?.speciesId===id||q.evolutionBranches?.some(r=>r.speciesId===id));}
  }
- assert.equal(find('Pipruff').art.status,'awaiting-upload');
+ assert.equal(find('Pipruff').art.status,'ready','Dec 9 approved Pipruff artwork');
  assert.equal(find('Sabrefin').types.join('/'),'Water/Shadow');
  assert.equal(find('Waddlin').evolvesTo.minLevel,24);
  assert.equal(find('Rumblit').evolvesTo.minLevel,14);assert.equal(find('Terrarhorn').evolvesTo.minLevel,26);
