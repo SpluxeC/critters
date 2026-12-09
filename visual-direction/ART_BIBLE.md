@@ -15,3 +15,6 @@ Original Japanese-inspired creature RPG with the visual cohesion, readability, d
 ## Reference and acceptance
 See [reference catalog](reference-images/README.md). Reference images are analysis only, never trace, extract, redistribute or ship their assets. Use original or appropriately licensed art and record provenance.
 Build the [benchmark area](BENCHMARK_PLAN.md) before broad aesthetic replacement; only owner-approved screenshots and assets become gold standards. Functional tests are necessary but insufficient.
+
+## Production environment baseline (11.26.1)
+Kyle's original fourteen themed settlement kits in `assets/hoshino-town-art/v1/` are the environmental style reference, including native tree silhouettes, facades and animated doors. Retain their original pixel detail and muted palette; do not substitute unapproved swipe variants. Use world-aligned seamless materials, restrained two-pixel clusters, broken organic path shoulders, anchored layered canopies and low blocked-cell understory. Preserve 32-unit logical tiles, camera framing, HD actor size, and all gameplay geometry. See `docs/environment-refinement-11.26.1-3.md`. Owner visual acceptance remains separate.
