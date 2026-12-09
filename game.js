@@ -11409,7 +11409,9 @@ let indexTab='clock',indexSelection=0;
 let playerIndexSection='bag',encyclopediaSection='critters';
 const INDEX_TABS=[['clock','Index'],['player','Player'],['encyclopedia','Encyclopedia'],['settings','Settings']];
 const INDEX_SECTIONS=[['map','Map'],['clock','Critters'],['tools','Tools']];
-let indexMainSection='map',settingsSavedMessage=false;
+let indexMainSection='map',settingsSavedMessage=false,indexPartyDetail=false,indexToolSection='beam';
+const INDEX_TOOL_SECTIONS=[['beam','Beam'],['field','Field tools'],['modules','Modules'],['designs','Designs']];
+let indexPageMemory=new Map();
 const PLAYER_INDEX_SECTIONS=[['bag','Bag'],['records','Records'],['trainer','Trainer'],['wardrobe','Wardrobe']];
 const TRAINER_OUTFITS=[{id:'original',name:'Original',color:null},{id:'explorer',name:'Forest Explorer',color:'#54865b'},{id:'researcher',name:'Field Researcher',color:'#577fa8'},{id:'challenger',name:'Gym Challenger',color:'#ad594b'},{id:'veteran',name:'Veteran Traveler',color:'#8a729c'},{id:'caretaker',name:'Community Helper',color:'#c4a05d'},{id:'champion',name:'Champion Attire',color:'#d5b15b'}];
 const TRAINER_ACHIEVEMENTS=[
@@ -11760,7 +11762,7 @@ let critterBookType='All',critterBookArea='all',critterBookPage=0,critterBookSel
 function index(){if(trainerApproachLocked()||typeof hoshinoRuntime!=='undefined'&&hoshinoRuntime?.ledgeLanding)return;
  if(screen!=='game'||modal||battle||narratorBlocking())return;
  routeEvolutionNotices();
- indexTab='clock';indexMainSection='map';mapTravelSelection=null;atlasZoom=hoshinoActive()?0:3;settingsSavedMessage=false;playerIndexSection='bag';resetFieldBagSelection();indexSelection=0;renderIndex();
+ indexTab='clock';indexMainSection='map';mapTravelSelection=null;atlasZoom=hoshinoActive()?0:3;settingsSavedMessage=false;playerIndexSection='bag';resetFieldBagSelection();indexSelection=0;indexPartyDetail=false;indexToolSection='beam';indexPageMemory.clear();renderIndex();
 }
 function indexSlotContent(i){
  if(i<8){
@@ -11803,6 +11805,7 @@ function indexClock(){
     +'<span class="watchTime">'+String(i+1).padStart(2,'0')+'</span><span class="watchTinyIcon">'+(i<8?(party?(isEgg(party)?indexMenuIcon('egg'):critterSpriteTag(party,'watchTinySprite'))||indexMenuIcon('paw'):indexMenuIcon('empty')):indexModuleIcon(module))+'</span></button>';
  }
  clock+='</div>';
+ if(!indexPartyDetail)return '<div class="indexPartyOverview">'+beamMeterHTML()+'<div class="watchClockLayout indexDialOnly">'+clock+'</div></div>';
  const i=indexSelection,p=s.party[i],mod=s.installed[i-8];
  let detail;
  if(i<8&&isEgg(p))detail='<div class="watchSelectionHeading">Egg</div><p>'+eggProgress(p.egg,true)+'</p>'+(!battleIndexActive()&&eggReady(p.egg)?'<button class="btn" data-hatch-party="'+i+'">Hatch Egg</button>':'');
@@ -11819,7 +11822,7 @@ function indexClock(){
   detail='<div class="watchSelectionHeading">Module socket '+(i+1)+'</div><p>'+(mod?escapeHtml(mod):'No module installed')+'</p>'
    +'<small>Module changes are available only at a Critter Center.</small>';
  }
- return beamMeterHTML()+'<div class="watchClockLayout">'+clock+'<div class="watchSelection">'
+ return '<button type="button" class="btn indexScreenBack" id="indexPartyBack">← Back to Critters</button><div class="watchSelection indexPartyDetail">'
   +'<span class="watchEyebrow">'+(i+1)+' O’CLOCK '+(i<8?'· PARTY':'· MODULE')+'</span>'+detail
   +(battleIndexActive()&&i<8&&p&&!isEgg(p)
      ?(battle.allySlots.includes(i)?'<div class="watchSelectionStats">Currently battling</div>'
@@ -11827,12 +11830,12 @@ function indexClock(){
        :battle.pending.some(q=>q.kind==='switch'&&q.target===i)?'<div class="watchSelectionStats">Already selected to switch</div>'
        :'<button type="button" class="btn watchBattleAction" data-index-battle-switch="'+i+'">Switch into battle</button>')
      :(!battleIndexActive()&&i>=8?'<button type="button" class="btn watchMinor" id="watchViewTab">View modules</button>':''))
-  +'</div></div>';
+  +'</div>';
 }
 function battleIndexActive(){return !!(battle&&battle.phase==='choose'&&battle.indexOpen)}
 function openBattleIndex(tab='party'){
  if(!battle||battle.phase!=='choose')return;
- battle.indexOpen=true;indexTab=tab==='items'?'items':'clock';indexSelection=battle.allySlots?.[battle.acting]??0;battle.ppPicker=false;renderIndex();
+ battle.indexOpen=true;indexTab=tab==='items'?'items':'clock';indexSelection=battle.allySlots?.[battle.acting]??0;indexPartyDetail=false;indexPageMemory.clear();battle.ppPicker=false;renderIndex();
 }
 function returnFromBattleIndex(){
  if(!battle||!battle.indexOpen)return;
@@ -12261,7 +12264,7 @@ function indexMoves(){
 // The 200-species library is a view of the live registry, not a hard-coded
 // duplicate. Names, artwork, habitat and learnsets update from critters.json.
 const CRITTER_AREA_LABELS={...Object.fromEntries(Object.entries(REGIONAL_EXPANSION).map(([id,d])=>[id,d.name])),all:'All areas',route1:'Route 1 · Rice Fields',route2:'Route 2 · Bamboo Forest',forest:'Hidden Forest',route3:'Route 3 · Foothills',cave:'Mountain Cave',garden:'Garden Town Outskirts'};
-const LIBRARY_PAGE_SIZE=16;
+const LIBRARY_PAGE_SIZE=16; // Legacy page size; responsive Index pages now measure available screen space.
 function critterArtwork(sp){
  const artwork=critterSpriteTag(sp,'speciesPortrait');
  return artwork||'<div class="speciesSilhouette" role="img" aria-label="Artwork pending"><span>◇</span><small>ART PENDING</small></div>';
@@ -12324,10 +12327,7 @@ function indexCritters(){
    +'<div class="watchSectionTitle">Level-up learnset</div><div class="speciesLearnset">'+moveRows+'</div>'
    +'<div class="watchReadOnly">Draft species. Cody and Kyle can revise its name, types, stats, habitat and learnset in the species registry.</div>';
  }else{
-  const maxPage=Math.max(0,Math.ceil(filtered.length/LIBRARY_PAGE_SIZE)-1);
-  critterBookPage=Math.min(Math.max(0,critterBookPage),maxPage);
-  const slice=filtered.slice(critterBookPage*LIBRARY_PAGE_SIZE,(critterBookPage+1)*LIBRARY_PAGE_SIZE);
-  const list=slice.map(sp=>{
+  const list=filtered.map(sp=>{
    const first=sp.habitats?.[0];
    return '<button type="button" class="speciesTile" data-critter-id="'+escapeHtml(sp.speciesId)+'">'
     +'<span class="speciesMiniIcon">'+(critterSpriteTag(sp,'speciesMiniSprite')||symbols[sp.types?.[0]]||'◇')+'</span><span><small>#'+String(critterIndexNumber(sp)).padStart(3,'0')+'</small><strong>'+escapeHtml(sp.name)+'</strong>'
@@ -12335,24 +12335,21 @@ function indexCritters(){
     +'<small class="collectionStatus '+discoveryStatus(sp.speciesId)+'">'+discoveryStatus(sp.speciesId).toUpperCase()+'</small></span><span class="speciesArrow">›</span></button>';
   }).join('')||'<div class="watchEmpty">No Critters match these filters.</div>';
   body='<div class="speciesResults">Showing '+filtered.length+' of '+all.length+' Critters</div>'+collectionProgressUI()
-   +'<div class="speciesGrid">'+list+'</div>'
-   +'<div class="speciesPager"><button type="button" class="btn" id="critterPrev" '+(!critterBookPage?'disabled':'')+'>Previous</button>'
-   +'<span>Page '+(critterBookPage+1)+' / '+(maxPage+1)+'</span>'
-   +'<button type="button" class="btn" id="critterNext" '+(critterBookPage>=maxPage?'disabled':'')+'>Next</button></div>';
+   +'<div class="speciesGrid">'+list+'</div>';
  }
- return '<div class="watchSectionTitle">Master Critter Index <small>'+all.length+' species</small></div><p class="muted">Species IDs #001–#009 are the three starter families. All other IDs follow likely discovery order, keeping evolution forms together. Starter names and artwork are reserved for your designs.</p>'+search+body;
+ return selection?body:'<div class="watchSectionTitle">Master Critter Index <small>'+all.length+' species</small></div>'+search+body;
 }
 
 function indexTools(){
  const cutter=!!s.cut,level=s.badges>=5?'Rare':s.badges>=2?'Advanced':'Basic';
  let modules=Array.from({length:4},(_,i)=>'<div class="watchModuleRow"><span>'+(i+9)+' O’CLOCK</span><strong>'+escapeHtml(s.installed[i]||'Empty module socket')+'</strong></div>').join('');
- return '<div class="watchSectionTitle">Critter Index maintenance</div>'
-  +'<div class="watchToolCard"><strong>✧ Capture Beam</strong><span>'+(beamStatus().charge?'ONLINE':'EMPTY')+'</span><p>'+beamStatus().name+' · '+beamChargeLabel()+'. Recharge and upgrade at Critter Shops.</p>'+beamMeterHTML()+'</div>'
-  +'<div class="watchToolCard"><strong>Equipped hand item</strong><p>'+escapeHtml(equippedHandItem()||'No item equipped')+'</p><small>Double-tap the overworld when no interaction target is ahead to use your equipped item.</small></div>'
-  +'<div class="watchToolCard"><strong>Vegetation Cutter</strong><span>'+(cutter?'UNLOCKED':'LOCKED')+'</span><p>'+(cutter?'First-badge cutting function is active.':'Earn the first Grass Gym badge to unlock vegetation cutting.')+'</p></div>'
-  +'<div class="watchToolCard"><strong>◇ Module Access</strong><span>'+level.toUpperCase()+'</span><p>Basic at 0 badges · Advanced at 2 · Rare at 5.</p></div>'
-  +'<div class="watchSectionTitle">Watch designs</div><p>Purchase new designs at Critter Shops. Switch owned designs for free. Jade and Slate remain badge rewards. All designs are cosmetic.</p>'+watchDesignCards()+'<div class="watchSectionTitle">Module sockets</div>'+modules
-  +'<div class="watchReadOnly">Your watch is read-only away from a Critter Center. Modules are automatic after installation.</div>';
+ const nav=indexSectionNav(INDEX_TOOL_SECTIONS,indexToolSection,'data-index-tool','Tool categories');
+ const beam='<div class="watchToolCard"><strong>✧ Capture Beam</strong><span>'+(beamStatus().charge?'ONLINE':'EMPTY')+'</span><p>'+beamStatus().name+' · '+beamChargeLabel()+'. Recharge and upgrade at Critter Shops.</p>'+beamMeterHTML()+'</div>';
+ const field='<div class="watchToolCard"><strong>Equipped hand item</strong><p>'+escapeHtml(equippedHandItem()||'No item equipped')+'</p><small>Double-tap the overworld when no interaction target is ahead to use your equipped item.</small></div>'
+  +'<div class="watchToolCard"><strong>Vegetation Cutter</strong><span>'+(cutter?'UNLOCKED':'LOCKED')+'</span><p>'+(cutter?'First-badge cutting function is active.':'Earn the first Grass Gym badge to unlock vegetation cutting.')+'</p></div>';
+ const sockets='<div class="watchToolCard"><strong>◇ Module Access</strong><span>'+level.toUpperCase()+'</span><p>Basic at 0 badges · Advanced at 2 · Rare at 5.</p></div><div class="watchSectionTitle">Module sockets</div>'+modules+'<div class="watchReadOnly">Modules are automatic after installation at a Critter Center.</div>';
+ const designs='<div class="watchSectionTitle">Watch designs</div><p>Purchase designs at Critter Shops. Switch owned designs for free. Jade and Slate are badge rewards. All designs are cosmetic.</p>'+watchDesignCards();
+ return nav+({beam,field,modules:sockets,designs}[indexToolSection]||beam);
 }
 // The same creature-free background classes used by battles are used behind the Index.
 function indexBackdropEnvironment(env,area,rooms,regional){
@@ -12391,6 +12388,56 @@ function indexDeviceHeader(battleViewing){
  const clock=watchClockLabel(s.worldMinutes),weather=watchWeatherKey(regionalWeather(),s.worldMinutes),location=watchLocationLabel(),b=beamStatus();
  return '<header class="indexDeviceHeader"><div class="indexDeviceStatus"><span class="indexDeviceTime">'+escapeHtml(clock)+'</span><span class="indexDeviceWeather" aria-label="'+escapeHtml(weather)+'">'+watchWeatherSVG(weather)+'</span><span class="indexDeviceLocation">'+indexMenuIcon('pin')+'<span>'+escapeHtml(location)+'</span></span><span class="indexDeviceBattery" aria-label="Capture Beam '+b.charge+' of '+b.capacity+' charges"><span class="indexBatteryCell"><i style="width:'+Math.round(100*b.charge/b.capacity)+'%"></i></span><small>'+b.charge+'/'+b.capacity+'</small></span></div><div class="indexDeviceTitle">'+indexMenuIcon('paw')+'<strong>Critter Index</strong>'+(battleViewing?'':'<button type="button" class="indexDeviceClose" id="watchClose" aria-label="Close Critter Index">×</button>')+'</div></header>';
 }
+// Measure actual rendered cards against the available watch viewport. Long
+// lists are split at element boundaries; original controls are moved, not copied.
+function indexPageKey(battleViewing){
+ return JSON.stringify([battleViewing,indexTab,indexMainSection,indexPartyDetail?indexSelection:null,indexToolSection,playerIndexSection,fieldBagItem,fieldBagQuantityConfirmed,fieldBagTarget,encyclopediaSection,critterBookSelected,critterBookType,critterBookArea,critterBookDiscovery,critterBookSearch,moveBookType,battleViewing?!!battle.ppPicker:false]);
+}
+function mountIndexPages(battleViewing){
+ const screen=document.querySelector('#shade .watchScreen');if(!screen)return;
+ const isMap=!battleViewing&&indexTab==='clock'&&indexMainSection==='map';
+ if(isMap){screen.classList.add('indexMapScreen');return;}
+ const catalog=!battleViewing&&indexTab==='encyclopedia'&&encyclopediaSection==='critters'&&!critterBookSelected;
+ const key=indexPageKey(battleViewing),fixed=[...screen.children].filter(el=>el.matches('.watchInnerTabs,.indexScreenBack,.speciesBack'));
+ const content=[...screen.children].filter(el=>!fixed.includes(el));
+ const stage=document.createElement('div');stage.className='indexPageStage';
+ const pager=document.createElement('nav');pager.className='indexPageControls';pager.setAttribute('aria-label','Index pages');
+ pager.innerHTML='<button type="button" class="btn" '+(catalog?'id="critterPrev"':'')+' aria-label="Previous page">‹ Previous</button><span aria-live="polite"></span><button type="button" class="btn" '+(catalog?'id="critterNext"':'')+' aria-label="Next page">Next ›</button>';
+ screen.append(stage,pager);
+ const pages=[];let page;
+ const makePage=()=>{if(page)page.hidden=true;page=document.createElement('div');page.className='indexContentPage';stage.append(page);pages.push(page);};
+ makePage();
+ const fits=()=>page.scrollHeight<=stage.clientHeight+1;
+ const splitAllowed=el=>el.childElementCount>1&&!el.matches('button,input,select,label,nav,.watchClock,.indexPartyOverview,.watchMeter,.fieldQuantityControls,.fieldQuantityActions,.speciesIdentity,.geneticsStats,.speciesStatGrid,.watchMetrics,.collectionProgress,.watchToolCard,.watchMoveRow,.watchRow,.collectionHistory')&&!el.id&&[...el.childNodes].every(n=>n.nodeType===1||!n.textContent.trim());
+ function fitSingle(el){
+  const ratio=Math.min(1,stage.clientHeight/Math.max(1,page.scrollHeight));
+  if(ratio<1)el.style.zoom=ratio;
+ }
+ function add(el){
+  page.append(el);if(fits())return;
+  el.remove();
+  if(page.childElementCount){makePage();page.append(el);if(fits())return;el.remove();}
+  if(!splitAllowed(el)){page.append(el);fitSingle(el);return;}
+  // Preserve grids/list semantics in each chunk and never duplicate element IDs.
+  const children=[...el.children];let chunk=el.cloneNode(false);page.append(chunk);
+  const columns=getComputedStyle(chunk).display==='grid'?Math.max(1,getComputedStyle(chunk).gridTemplateColumns.trim().split(/\s+/).length):1;
+  for(let i=0;i<children.length;i+=columns){
+   const group=children.slice(i,i+columns);chunk.append(...group);
+   if(fits())continue;
+   for(const n of group)n.remove();
+   if(chunk.childElementCount){makePage();chunk=el.cloneNode(false);page.append(chunk);}
+   chunk.append(...group);
+   if(!fits())fitSingle(chunk);
+  }
+ }
+ for(const el of content)add(el);
+ // Empty content is still a valid screen.
+ let current=Math.max(0,Math.min(pages.length-1,catalog?critterBookPage:(indexPageMemory.get(key)||0)));
+ const [prev,label,next]=pager.children;
+ function showPage(n){current=Math.max(0,Math.min(pages.length-1,n));pages.forEach((p,i)=>p.hidden=i!==current);prev.disabled=current===0;next.disabled=current===pages.length-1;label.textContent=(current+1)+' / '+pages.length;if(catalog)critterBookPage=current;else indexPageMemory.set(key,current);}
+ pager.classList.toggle('indexPagerSingle',pages.length===1);
+ prev.onclick=()=>showPage(current-1);next.onclick=()=>showPage(current+1);showPage(current);
+}
 function renderIndex(){
  if(!s||screen!=='game'||(battle&&!battleIndexActive()))return;
  const priorAtlas=$('regionMapScroll'),atlasScroll=priorAtlas?{x:priorAtlas.scrollLeft,y:priorAtlas.scrollTop}:null;
@@ -12412,6 +12459,7 @@ function renderIndex(){
   +'<div class="watchScreen" role="region" aria-label="Critter Index '+escapeHtml(indexTab)+' screen">'+content+'</div>'
   +(battleViewing?'<div class="watchFooter"><button type="button" class="btn primary" id="watchReturnBattle">Return to Battle</button></div>':'')+'<div class="indexDeviceFoot" aria-hidden="true"><span></span>'+indexMenuIcon('paw')+'<span></span></div></div>');
  updateIndexBackdrop(battleViewing);
+ mountIndexPages(battleViewing);
  if(!battleViewing&&indexTab==='clock'&&indexMainSection==='map')atlasMount(atlasScroll);
  const watchClose=$('watchClose');if(watchClose)watchClose.onclick=close;
  document.querySelectorAll('[data-watch-tab]').forEach(b=>b.onclick=()=>{
@@ -12420,8 +12468,10 @@ function renderIndex(){
  });
  document.querySelectorAll('[data-index-section]').forEach(b=>b.onclick=()=>{
   if(battleViewing||indexTab!=='clock'||!INDEX_SECTIONS.some(([key])=>key===b.dataset.indexSection))return;
-  indexMainSection=b.dataset.indexSection;if(indexMainSection!=='map')mapTravelSelection=null;renderIndex();
+  indexMainSection=b.dataset.indexSection;indexPartyDetail=false;if(indexMainSection!=='map')mapTravelSelection=null;renderIndex();
  });
+ document.querySelectorAll('[data-index-tool]').forEach(b=>b.onclick=()=>{if(battleViewing||!INDEX_TOOL_SECTIONS.some(([id])=>id===b.dataset.indexTool))return;indexToolSection=b.dataset.indexTool;renderIndex();});
+ const partyBack=$('indexPartyBack');if(partyBack)partyBack.onclick=()=>{indexPartyDetail=false;renderIndex()};
  document.querySelectorAll('[data-map-place]').forEach(b=>b.onclick=()=>{
   if(battleViewing||indexTab!=='clock'||indexMainSection!=='map')return;
   if(hoshinoActive()?!hoshinoRuntime.atlas.markers(s).some(p=>p.id===b.dataset.mapPlace):!REGION_MAP_PLACES.some(p=>p.id===b.dataset.mapPlace&&s.discoveredAreas[p.id]))return;
@@ -12509,14 +12559,12 @@ function renderIndex(){
  if(resetBtn)resetBtn.onclick=()=>{critterBookSearch='';critterBookArea='all';critterBookType='All';critterBookDiscovery='all';critterBookPage=0;critterBookSelected=null;renderIndex()};
  document.querySelectorAll('[data-collection-claim]').forEach(b=>b.onclick=()=>{if(claimCollectionMilestone(Number(b.dataset.collectionClaim))){indexNotice('Collection milestone reward received.');close()}});
  const back=$('critterBack');if(back)back.onclick=()=>{critterBookSelected=null;renderIndex()};
- const prev=$('critterPrev');if(prev)prev.onclick=()=>{critterBookPage=Math.max(0,critterBookPage-1);renderIndex()};
- const next=$('critterNext');if(next)next.onclick=()=>{critterBookPage++;renderIndex()};
  document.querySelectorAll('[data-index-slot]').forEach(b=>b.onclick=()=>{
   const n=Number(b.dataset.indexSlot);if(!Number.isInteger(n)||n<0||n>=12)return;
-  indexSelection=n;renderIndex();
+  indexSelection=n;indexPartyDetail=true;indexPageMemory.delete(indexPageKey(battleViewing));renderIndex();
  });
  const view=$('watchViewTab');
- if(view)view.onclick=()=>{if(battleViewing)return;indexTab='clock';indexMainSection='tools';renderIndex()};
+ if(view)view.onclick=()=>{if(battleViewing)return;indexTab='clock';indexMainSection='tools';indexToolSection='modules';indexPartyDetail=false;renderIndex()};
  if(battleViewing){
   $('watchReturnBattle').onclick=returnFromBattleIndex;
   document.querySelectorAll('[data-index-battle-switch]').forEach(el=>el.onclick=()=>{
@@ -12558,6 +12606,9 @@ function renderIndex(){
   if(titleButton)titleButton.onclick=()=>{if(playtestSession)return finishPlaytest();if(save()){close();show('title')}else{close();notifyWorld('Game could not be saved. You are still in your adventure.')}};
  }
 }
+// Rotation reflows the current page without losing selection or map zoom.
+let indexResizeFrame=0;
+window.addEventListener('resize',()=>{if(!document.querySelector('#shade.show .watchShell')||document.activeElement?.matches('input,select,textarea'))return;cancelAnimationFrame(indexResizeFrame);indexResizeFrame=requestAnimationFrame(()=>{if(document.querySelector('#shade.show .watchShell'))renderIndex()});});
 function inventoryText(){return Object.entries(s.inventory).filter(([,v])=>v>0).map(([k,v])=>k+' ×'+v).join(', ')||'Empty'}
 function escapeHtml(str){return String(str).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 
