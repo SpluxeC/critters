@@ -7,7 +7,7 @@ const slice=(a,b)=>{const x=game.indexOf(a),y=game.indexOf(b,x);assert.ok(x>=0&&
 function harness(){
  const pixels=new Map(),calls=[],ctx={fillRect(x,y,w,h){calls.push([x,y,w,h,ctx.fillStyle]);for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)pixels.set(i+','+j,ctx.fillStyle);}};
  const c=vm.createContext({ctx,S:32,hoshinoPixelBox:(x,y,w,h,color)=>{ctx.fillStyle=color;ctx.fillRect(x,y,w,h);}});
- vm.runInContext(slice('function hoshinoElevationKind(','function drawHoshinoGenericNpc('),c);
+ vm.runInContext(slice('function hoshinoElevationPalette(','function drawHoshinoGenericNpc('),c);
  vm.runInContext(slice('function hoshinoVisualKind(','function hoshinoGroundAsset('),c);
  vm.runInContext(slice('function hoshinoSurfaceKey(','function hoshinoGroundSurface('),c);
  vm.runInContext(slice('const HOSHINO_CARDINALS=','function drawHoshinoGround('),c);
@@ -45,7 +45,7 @@ test('shoreline profiles are integer-pixel, continuous across tile boundaries, a
 });
 test('native elevation art is not hidden by a path overlay',()=>{
  const body=slice('function drawHoshino(){','\nfunction draw(){');
- assert.match(body,/if\(elevationKind==='stairs'\|\|elevationKind==='cliff'\|\|/);assert.match(body,/artNeighbors,x,y\)/);
+ assert.match(body,/if\(elevationKind==='stairs'\|\|elevationKind==='cliff'\|\|/);assert.match(body,/artNeighbors,x,y,typeof t/);
 });
 
 test('actual Hoshino chart seams and four pier cells render from authoritative projected neighbors',async()=>{

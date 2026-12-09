@@ -6381,23 +6381,34 @@ function drawHoshinoSnowPine(x,y,seed){
  p(x+14+(seed%3),top+30,8,2,'#eff5f0');
 }
 // Solid rock masses share their ground material; only exposed faces are drawn.
-function drawHoshinoNaturalCliff(x,y,neighbors,biome,seed){
- const p=hoshinoPixelBox,volcanic=biome==='volcanic',snow=biome==='snow',rice=biome==='rice',desert=biome==='desert';
- const shadow=volcanic?'#523932':snow?'#687d87':rice?'#615d3c':desert?'#896444':'#505851',mid=volcanic?'#855b49':snow?'#9aaeb5':rice?'#9b8b54':desert?'#b98d5c':'#7c8175',light=volcanic?'#b68a69':snow?'#e1edec':rice?'#b6ba71':desert?'#e0bc84':'#b3b5a0';
- for(let i=0;i<4;i++){
-  if(neighbors[i])continue;
-  if(i===0){p(x,y,32,5,shadow);p(x,y+5,32,3,light);}
-  if(i===1){p(x+24,y,8,32,shadow);p(x+24,y,2,32,light);p(x+26,y,3,32,mid);}
-  if(i===2){p(x,y+18,32,14,shadow);p(x,y+17,32,3,light);p(x,y+21,32,7,mid);for(let k=0;k<32;k+=8)p(x+k+((seed+k)%3),y+23,2,9,shadow);}
-  if(i===3){p(x,y,8,32,shadow);p(x+6,y,2,32,light);p(x+2,y,3,32,mid);}
+function drawHoshinoNaturalCliff(x,y,neighbors,biome,seed,wx=0,wy=0){
+ const p=hoshinoPixelBox,[base,mid,light,shadow,rim]=hoshinoElevationPalette(biome);
+ // Exposed faces only. Continuous world-space strata and irregular upper lips.
+ for(let side=0;side<4;side++){
+  if(neighbors[side])continue;
+  const horizontal=side%2===0,line=horizontal?(wy+(side===2?1:0))*32:(wx+(side===1?1:0))*32;
+  for(let u=0;u<32;u+=2){
+   const along=(horizontal?wx:wy)*32+u,depth=hoshinoRockProfile(along,line)+(side===2?10:3);
+   const mark=(v,w,c)=>{if(side===0)p(x+u,y+v,2,w,c);else if(side===2)p(x+u,y+32-v-w,2,w,c);else if(side===1)p(x+32-v-w,y+u,w,2,c);else p(x+v,y+u,w,2,c);};
+   mark(0,depth,base);mark(0,2,side===2||side===1?shadow:mid);
+   mark(depth-2,2,light);if(depth>6)mark(depth-5,2,mid);
+   if(side===2&&hoshinoElevationHash(Math.floor(along/6),line)%4===0)mark(2,depth-5,shadow);
+   if(side!==2&&hoshinoElevationHash(along,line)%7===0)mark(depth-1,1,rim);
+  }
  }
 }
-// Low one-way drop: highlight the upper rim and shade the downhill face.
-function drawHoshinoLedge(x,y,direction,seed){
+// Low one-way drop, direction is downhill; rock face never extends beyond its authored tile.
+function drawHoshinoLedge(x,y,direction,seed,wx=0,wy=0,biome='grass'){
  const p=hoshinoPixelBox,vertical=direction==='N'||direction==='S',reverse=direction==='N'||direction==='W';
+ const [base,mid,light,shadow,rim]=hoshinoElevationPalette(biome);
  const mark=(u,v,w,h,color)=>vertical?p(x+u,y+(reverse?32-v-h:v),w,h,color):p(x+(reverse?32-v-h:v),y+u,h,w,color);
- mark(0,8,32,4,'#829259');mark(0,12,32,3,'#c8b889');mark(0,15,32,10,'#8a704e');mark(0,25,32,3,'#5f5940');
- for(let k=0;k<32;k+=8){mark(k,16,6,3,'#aa8f65');mark(k+((seed+k)%3),20,2,5,'#6e5c45');}
+ const line=vertical?wy:wx;
+ for(let u=0;u<32;u+=2){
+  const along=(vertical?wx:wy)*32+u,top=7+hoshinoRockProfile(along,line);
+  mark(u,top-2,2,3,rim);mark(u,top+1,2,2,light);mark(u,top+3,2,10,base);
+  mark(u,top+4,2,3,mid);mark(u,top+13,2,2,shadow);
+  if(hoshinoElevationHash(Math.floor(along/5),line)%4===0)mark(u,top+8,2,5,shadow);
+ }
 }
 function drawHoshinoRock(x,y,seed){
  const p=hoshinoPixelBox,a=seed%2;
@@ -6429,41 +6440,71 @@ function drawHoshinoCaveMouth(x,y){
  p(x-2,y-5,3,20,'#969387');p(x+29,y-11,3,8,'#969387');p(x+1,y+28,3,4,'#7c8077');p(x+29,y+26,4,6,'#777970');
 }
 // Neighbor-aware native elevation art. The authored stair direction is uphill.
+function hoshinoElevationPalette(biome){
+ const palettes={
+  grass:['#6d795c','#8c9873','#b7bc91','#535e4a','#a2ad80'],
+  forest:['#5b7056','#7e8c67','#a4b080','#405640','#93a875'],
+  snow:['#7e959d','#a8bec4','#e0e9e6','#5b747e','#c6d9d8'],
+  volcanic:['#795246','#a66c55','#ce9973','#513c38','#bc8764'],
+  desert:['#a68258','#c39c6b','#e4c38c','#795b41','#d5b27a'],
+  rice:['#827a50','#a49b63','#c6c18a','#5e6040','#acb778'],
+  swamp:['#657867','#87977a','#b3bd94','#435b50','#9ba77c'],
+  rock:['#777b75','#94998b','#b8b9a6','#555d57','#a2a694'],
+  mountain:['#777b75','#94998b','#b8b9a6','#555d57','#a2a694'],
+  default:['#817664','#a49780','#c7b89a','#625b50','#b4a68d']
+ };return palettes[biome]||palettes.default;
+}
+function hoshinoElevationHash(x,y){let v=Math.imul(x|0,374761393)^Math.imul(y|0,668265263);v=Math.imul(v^(v>>>13),1274126177);return (v^(v>>>16))>>>0;}
+function hoshinoRockProfile(along,line){
+ const k=Math.floor(along/8),a=hoshinoElevationHash(k,line)%4,b=hoshinoElevationHash(k+1,line)%4;
+ return 2+Math.round(a+(b-a)*(((along%8)+8)%8)/8);
+}
 function hoshinoElevationKind(e){return e?.elevationKind||e?.kind||null;}
 function hoshinoElevationJoins(e,neighbors=[]){
  const kind=hoshinoElevationKind(e);
  return [0,1,2,3].map(i=>{const n=neighbors[i];return hoshinoElevationKind(n)===kind&&(kind==='cliff'||(n.direction||'N')===(e.direction||'N')&&(n.level||0)===(e.level||0));});
 }
-function drawHoshinoElevationArt(kind,direction,x,y,joins=[false,false,false,false],wx=0,wy=0){
+function drawHoshinoElevationArt(kind,direction,x,y,joins=[false,false,false,false],wx=0,wy=0,biome='default'){
  const p=hoshinoPixelBox,d=direction||'N',vertical=d==='N'||d==='S';
+ const [base,mid,light,shadow,rim]=hoshinoElevationPalette(biome);
  if(kind==='stairs'){
-  // Side-by-side stair cells form one wide stair, never a row of narrow ladders.
-  const lo=vertical?joins[3]:joins[0],hi=vertical?joins[1]:joins[2];
-  const a=lo?0:3,b=hi?32:29;
-  if(!lo)vertical?p(x,y,3,32,'#665e55'):p(x,y,32,3,'#665e55');
-  if(!hi)vertical?p(x+29,y,3,32,'#665e55'):p(x,y+29,32,3,'#665e55');
+  // Full-width joined treads: the lip is identical across a shared lateral edge.
+  const lo=vertical?joins[3]:joins[0],hi=vertical?joins[1]:joins[2],a=lo?0:3,b=hi?32:29;
+  const mark=(u,v,w,h,c)=>vertical?p(x+u,y+v,w,h,c):p(x+v,y+u,h,w,c);
+  if(!lo)mark(0,0,3,32,shadow);if(!hi)mark(29,0,3,32,shadow);
   for(let i=0;i<4;i++){
-   const t=i*8,up=d==='N'||d==='W'?i:3-i,color=['#b4a68e','#a99b86','#9b8c78','#8e806d'][up],lip=d==='N'||d==='W'?0:6;
-   if(vertical){p(x+a,y+t,b-a,8,color);p(x+a,y+t+lip,b-a,2,'#d3c6a8');}
-   else{p(x+t,y+a,8,b-a,color);p(x+t+lip,y+a,2,b-a,'#d3c6a8');}
+   const t=i*8,up=d==='N'||d==='W'?i:3-i,lip=d==='N'||d==='W'?0:6;
+   mark(a,t,b-a,8,[light,rim,mid,base][up]);mark(a,t+lip,b-a,2,light);
+   mark(a,t+(lip===0?7:0),b-a,1,shadow);
+   // Stone grain stays away from joined edges, so adjacent treads align exactly.
+   for(let u=a+5;u+3<b-3;u+=9){const salt=hoshinoElevationHash((vertical?wx:wy)*32+u,(vertical?wy:wx)*32+t);if(salt%3===0)mark(u,t+3,3,1,mid);}
   }
+  if(!lo)mark(1,0,1,32,mid);if(!hi)mark(30,0,1,32,base);
  }else{
-  // A blocked cliff cell reads as solid rock, with no false grassy walkable gap.
-  // Courses use world-pixel phase and shared edges have no outline.
-  p(x,y,32,32,'#857766');
-  for(let j=0;j<32;j+=8){
-   const row=Math.floor((wy*32+j)/8),off=((row%2+2)%2)*8;
-   p(x,y+j,32,1,'#716453');
-   for(let i=-off;i<32;i+=16){
-    const l=Math.max(0,i),rr=Math.min(32,i+16);if(rr<=l)continue;
-    p(x+l,y+j+1,rr-l,1,'#a3947e');
-    if(i>=0)p(x+i,y+j+1,1,7,'#716453');
+  // Natural solid stone: uninterrupted base, staggered strata rather than masonry boxes.
+  p(x,y,32,32,base);
+  for(let j=0;j<32;j+=2){
+   const row=wy*32+j;
+   for(let i=0;i<32;i+=4){
+    const col=wx*32+i,phase=((row+hoshinoRockProfile(col,Math.floor(row/8)))%10+10)%10;
+    if(phase<2)p(x+i,y+j,4,2,shadow);
+    else if(phase<4)p(x+i,y+j,4,2,light);
+    else if(phase<7)p(x+i,y+j,4,2,mid);
    }
   }
-  const edge=[[0,0,32,3],[29,0,3,32],[0,29,32,3],[0,0,3,32]];
-  for(let i=0;i<4;i++)if(!joins[i])p(x+edge[i][0],y+edge[i][1],edge[i][2],edge[i][3],i===0||i===3?'#b1a18a':'#615b51');
+  // Only exposed edges get highlights or downhill shadow; shared faces merge.
+  for(let side=0;side<4;side++){
+   if(joins[side])continue;
+   const horizontal=side%2===0,line=horizontal?(wy+(side===2?1:0))*32:(wx+(side===1?1:0))*32;
+   for(let u=0;u<32;u+=2){
+    const depth=hoshinoRockProfile((horizontal?wx:wy)*32+u,line);
+    const mark=(v,w,c)=>{if(side===0)p(x+u,y+v,2,w,c);else if(side===2)p(x+u,y+32-v-w,2,w,c);else if(side===1)p(x+32-v-w,y+u,w,2,c);else p(x+v,y+u,w,2,c);};
+    mark(0,depth,side===0||side===3?light:shadow);mark(depth,1,side===0||side===3?rim:mid);
+   }
+  }
  }
 }
+
 function drawHoshinoGenericNpc(n,x,y){
  actorVisuals.shadow(ctx,x,y);
  return window.CRITTERS_NPC_STYLES_HD.draw(ctx,n,x,y,n.sourceMap||'region',performance.now());
@@ -6546,10 +6587,10 @@ function drawHoshinoWaterRipples(x,y,sx,sy,now,still=false,target=ctx){
 function hoshinoLanternFrame(x,y,now,still=false){
  return still?0:Math.floor((now+(((x*83+y*47)%800)+800)%800)/200)%4;
 }
-function drawHoshinoElevation(e,restriction,blockedCutter,x,y,neighbors=[],wx=0,wy=0){
+function drawHoshinoElevation(e,restriction,blockedCutter,x,y,neighbors=[],wx=0,wy=0,biome='default'){
  const kind=e?.elevationKind||e?.kind,level=e?.level||0;
  if(level&&kind==='high'){ctx.fillStyle='rgba(240,226,184,'+Math.min(.18,level*.025)+')';ctx.fillRect(x,y,S,S);}
- if(kind==='cliff'||kind==='stairs')drawHoshinoElevationArt(kind,e.direction,x,y,hoshinoElevationJoins(e,neighbors),wx,wy);
+ if(kind==='cliff'||kind==='stairs')drawHoshinoElevationArt(kind,e.direction,x,y,hoshinoElevationJoins(e,neighbors),wx,wy,biome);
  if(restriction==='water'||restriction==='land'||restriction==='boundary'||blockedCutter){
   ctx.fillStyle=blockedCutter?'#375d43':restriction==='water'?'#264d62':'#4a5249';ctx.fillRect(x,y+S*.78,S,S*.22);
  }
@@ -6867,7 +6908,7 @@ function drawHoshino(){
     return hoshinoRegionalStairArt(n,around,terrain,cap);
    }):neighbors;
    const naturalRestriction=local?.approvedLayout&&['land','water','boundary'].includes(restriction)&&!['stairs','cliff'].includes(elevationKind);
-   drawHoshinoElevation(art,naturalRestriction||t.overlay&&elevationKind!=='cliff'?null:restriction,!!t.cutter&&!t.overlay&&!terrain.meets('Vegetation cutter learned',cap),x*S-ox,y*S-oy,artNeighbors,x,y);
+   drawHoshinoElevation(art,naturalRestriction||t.overlay&&elevationKind!=='cliff'?null:restriction,!!t.cutter&&!t.overlay&&!terrain.meets('Vegetation cutter learned',cap),x*S-ox,y*S-oy,artNeighbors,x,y,typeof t==='object'?t.terrain:local?.settlementTheme==='alpine'?'snow':local?.settlementTheme==='thermal'?'volcanic':local?.settlementTheme==='quarry'?'rock':kind);
    // Restricted water keeps a visible boundary only along the exposed edge,
    // never across the interior of a contiguous blocked canal or pool.
    if(naturalRestriction&&hoshinoSettlementRestrictionKind(local,t,q.x,q.y)==='water'){
@@ -6891,7 +6932,7 @@ function drawHoshino(){
   const sample=view.sample(x,y),t=sample?.tile;if(!t||typeof t==='object'&&t.overlay)continue;
   const q=sample.position,local=nav.mapDetail(q.map),k=q.x+','+q.y;
   const kind=local?.approvedLayout?hoshinoSettlementRestrictionKind(local,t,q.x,q.y):typeof t==='string'?t:t.terrain,h=decoration(x,y);
-  if(t.ledgeDirection){drawHoshinoLedge(x*S-ox,y*S-oy,t.ledgeDirection,h);continue;}
+  if(t.ledgeDirection){drawHoshinoLedge(x*S-ox,y*S-oy,t.ledgeDirection,h,x,y,kind);continue;}
   if(t.naturalBorder==='forest'){
    if(!nav.valid(q,cap)&&!propTiles.has(x+','+y)&&!actorTiles.has(x+','+y)&&!endpoints.some(e=>e.x===x&&e.y===y)){
     const art=window.CRITTERS_ENVIRONMENT_ART,neighbors=HOSHINO_CARDINALS.map(([dx,dy])=>view.sample(x+dx,y+dy)?.tile?.naturalBorder==='forest'),plan=art.forestPlan(x,y,neighbors,local?.settlementTheme,t.terrain);
@@ -6914,7 +6955,7 @@ function drawHoshino(){
   }
   if(t.naturalBorder==='cliff'){
    const neighbors=HOSHINO_CARDINALS.map(([dx,dy])=>view.sample(x+dx,y+dy)?.tile?.naturalBorder==='cliff');
-   drawHoshinoNaturalCliff(x*S-ox,y*S-oy,neighbors,kind,h);continue;
+   drawHoshinoNaturalCliff(x*S-ox,y*S-oy,neighbors,kind,h,x,y);continue;
   }
   if(hoshinoTallGrassTile(t,local,q.x,q.y)&&!endpoints.some(e=>e.x===x&&e.y===y)&&!propTiles.has(x+','+y)&&!places.some(b=>x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h)){
    const restriction=typeof t==='object'?t.restriction:local?.restrictions?.[k],e=typeof t==='object'?t:local?.elevation?.[k];
