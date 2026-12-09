@@ -69,6 +69,35 @@ function drawTree(target,load,p,sx,sy,townArt){
  const scale=Math.min(p.width/im.naturalWidth,p.height/im.naturalHeight),w=Math.max(1,Math.round(im.naturalWidth*scale)),h=Math.max(1,Math.round(im.naturalHeight*scale));
  target.save();target.imageSmoothingEnabled=false;target.drawImage(im,sx+16+p.dx-Math.floor(w/2),sy+32-h,w,h);target.restore();return true;
 }
-const api=Object.freeze({PALETTES,hash,edgeDepth,edgeMarks,drawVerge,treeTheme,forestPlan,drawUnderstory,drawTree});
+// Phase 11.26.8: deterministic, low-profile scenery accents. No gameplay objects.
+const DECOR=Object.freeze({
+ grass:['flower','leaf','pebble'],yard:['flower','flower','leaf'],snow:['snow','pebble'],
+ swamp:['reed','leaf'],rice:['leaf'],sand:['shell','pebble'],beach:['shell','shell','pebble'],
+ desert:['pebble','sand'],rock:['pebble','mineral'],mountain:['pebble','mineral'],volcanic:['emberstone','pebble']
+});
+const FLOWERS={orchard:'#e6bb78','garden-market':'#dca2b6',memorial:'#e7ded0',alpine:'#e5eef0',thermal:'#dc9a62',lakeside:'#dba3bc','wind-garden':'#a6c8dc',woodland:'#e0c78e'};
+function detailPlan(x,y,kind,theme,flags={}){
+ if(flags.inside||flags.reserved||flags.encounter||flags.elevation||flags.restricted||flags.overlay)return null;
+ const options=DECOR[kind];if(!options)return null;
+ const seed=hash(x,y,168),near=!!flags.verge;
+ const density=kind==='yard'?9:near?14:31;
+ if(seed%density!==0)return null;
+ const type=options[(seed>>>8)%options.length],u=5+(seed>>>12)%17,v=12+(seed>>>19)%13;
+ return {type,u,v,seed,flower:FLOWERS[theme]||'#e3c88e'};
+}
+function detailMarks(p){
+ if(!p)return [];
+ const {u,v,type,seed}=p,m=[],r=(x,y,w,h,c)=>m.push([u+x,v+y,w,h,c]);
+ if(type==='flower'){r(0,0,1,5,'#4d7749');r(-2,2,3,1,'#749950');r(-2,-2,5,3,p.flower);r(0,-1,1,1,'#f1d89a');}
+ else if(type==='leaf'){r(-2,1,6,2,'#52764b');r(-1,-1,4,2,'#9eb77a');r(1,0,1,3,'#708d58');}
+ else if(type==='reed'){r(-2,-5,1,8,'#82955b');r(1,-3,1,7,'#a7b477');r(-3,-6,3,2,'#65583f');}
+ else if(type==='shell'){r(-2,1,6,3,'#b59a75');r(-1,-1,4,3,'#ead6b5');r(0,0,1,2,'#cfad86');}
+ else if(type==='snow'){r(-3,1,8,2,'#b9ced0');r(-1,-1,6,2,'#f2f6f3');}
+ else if(type==='sand'){r(-3,0,9,1,'#b99a67');r(-1,-2,6,1,'#e1c38a');}
+ else {const palette=type==='mineral'?['#666a75','#b8b0c8']:type==='emberstone'?['#674a42','#bd8866']:['#777e71','#b0ad96'];r(-2,1,6,3,palette[0]);r(-1,0,4,2,palette[1]);if(seed%2===0)r(5,4,2,1,palette[0]);}
+ return m;
+}
+function drawDetail(target,sx,sy,p){if(!p)return false;for(const [x,y,w,h,c] of detailMarks(p)){target.fillStyle=c;target.fillRect(sx+x,sy+y,w,h);}return true;}
+const api=Object.freeze({PALETTES,hash,edgeDepth,edgeMarks,drawVerge,treeTheme,forestPlan,drawUnderstory,drawTree,detailPlan,detailMarks,drawDetail});
 if(typeof module==='object'&&module.exports)module.exports=api;else root.CRITTERS_ENVIRONMENT_ART=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
