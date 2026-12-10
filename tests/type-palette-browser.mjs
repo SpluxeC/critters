@@ -79,6 +79,11 @@ try{
   assert.equal(await page.locator('.watchPosition.isModule[data-critter-type]').count(),0);
   assert.equal(await page.locator('.watchPosition.emptySlot[data-critter-type]').count(),0);
   await page.locator('.watchClock').waitFor();
+  assert.equal(await page.locator('[data-index-section="clock"]').textContent(),'Party');
+  const navIcons=page.locator('.watchTabs .indexNavIcon');
+  assert.deepEqual(await navIcons.evaluateAll(nodes=>nodes.map(n=>n.dataset.navIcon)),['clock','player','encyclopedia','settings']);
+  assert.equal(await navIcons.evaluateAll(nodes=>new Set(nodes.map(n=>n.innerHTML)).size),4);
+  assert.ok(await navIcons.evaluateAll(nodes=>nodes.every(n=>n.getBoundingClientRect().width>=21)));
   await page.evaluate(()=>Promise.all([...document.images].map(i=>i.decode().catch(()=>{}))));
   await page.screenshot({path:out+'/'+name+'-party-index.png'});
   await occupied.first().tap();
@@ -153,6 +158,9 @@ try{
   await page.locator('#indexCatalogFiltersBack').tap();
   const tile=page.locator('.speciesTile:visible').first();
   await tile.waitFor();
+  const artSize=await tile.locator('.speciesMiniIcon').evaluate(el=>({w:el.clientWidth,h:el.clientHeight}));
+  assert.ok(artSize.w>=46&&artSize.h>=52,'Larger encyclopedia sprite area on mobile');
+  assert.ok(await page.locator('.indexContentPage:visible').evaluate(el=>el.scrollHeight<=el.parentElement.clientHeight+2));
   assert.equal(await tile.locator('em').count(),0);
   const types=await tile.locator('.critterTypeBadge').evaluateAll(nodes=>nodes.map(el=>[el.textContent,getComputedStyle(el).getPropertyValue('--critter-color').trim()]));
   assert.ok(types.length>=1);
