@@ -158,6 +158,11 @@ test('map renders the expanded marker collection without a discovered-location l
  assert.doesNotMatch(game,/Discovered locations<\/div>/);
  assert.doesNotMatch(game,/atlasLocate|atlasScale|atlasControls|regionMapLegend|atlasHint/);
  assert.match(index,/data-marker-detail="routes"/);
+ assert.match(game,/hoshinoMapCompass/);
+ assert.match(game,/hoshinoMapKey/);
+ assert.match(game,/Regional atlas · Pinch to zoom · Drag to pan/);
+ assert.match(index,/hoshino-atlas\.js\?v=11\.14-reference-relief/);
+
  assert.doesNotMatch(game,/regionMapTravel|regionMapCancel/);
  assert.match(game,/atlasSelectionMarkup/);
  assert.match(game,/mapTravelSelection=null;renderIndex\(\)/);
