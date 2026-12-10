@@ -1991,6 +1991,40 @@ html:has(#crittersMapEditor),body:has(#crittersMapEditor){touch-action:auto!impo
 #shade .watchShell .watchSectionTitle{padding:4px 0;margin:0}
 #shade .watchShell .watchToolCard{margin:3px 0;padding:7px}
 #shade .watchShell .watchToolCard p{margin:4px 0 0;line-height:1.3}
+/* Compact player screens: summary first, detail categories on demand. */
+#shade .watchShell .indexCompactPlayer .watchMetrics{gap:4px;margin:3px 0;grid-template-columns:repeat(3,minmax(0,1fr))}
+#shade .watchShell .indexCompactPlayer .watchMetrics>div{padding:5px 3px;gap:1px;min-width:0}
+#shade .watchShell .indexCompactPlayer .watchMetrics strong{font-size:clamp(14px,4vw,19px);line-height:1.15}
+#shade .watchShell .indexCompactPlayer .watchMetrics span{font-size:9px;line-height:1.1}
+#shade .watchShell .indexDetailMenu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin:5px 0 0}
+#shade .watchShell .indexDetailMenu .btn{min-width:0;min-height:34px;margin:0;padding:4px 6px;font-size:11px;line-height:1.15;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:3px;white-space:normal}
+#shade .watchShell .indexCompactPlayer .watchRow{padding:5px 6px;margin-bottom:3px;gap:5px;font-size:11px;line-height:1.2}
+#shade .watchShell .indexCompactPlayer .watchRow small{font-size:10px}
+#shade .watchShell .indexCompactPlayer :is(.watchEmpty,.watchReadOnly){padding:6px;margin:4px 0;font-size:11px;line-height:1.25}
+#shade .watchShell .indexCompactPlayer .watchToolCard{padding:5px 6px;margin:3px 0}
+#shade .watchShell .indexCompactPlayer .watchToolCard p{font-size:11px;line-height:1.25;margin:2px 0}
+#shade .watchShell .indexCompactPlayer .indexCompactNote{font-size:10px;margin:1px 0 4px}
+#shade .watchShell .indexOutfitRow{display:grid;grid-template-columns:22px minmax(0,1fr) auto;align-items:center;gap:6px;min-height:34px}
+#shade .watchShell .indexOutfitRow>div{display:grid;gap:1px;min-width:0}
+#shade .watchShell .indexOutfitRow .indexOutfitSwatch{float:none;display:block;width:19px;height:19px;border:1px solid #ffffff70;border-radius:4px}
+#shade .watchShell .indexOutfitRow strong,#shade .watchShell .indexAchievement strong{font-size:11px}
+#shade .watchShell .indexOutfitRow small{font-size:9px;color:var(--ix-muted)}
+#shade .watchShell .indexOutfitRow .btn,#shade .watchShell .indexAchievement .btn{min-height:29px;min-width:54px;margin:0;padding:3px 5px;font-size:10px;line-height:1.15}
+#shade .watchShell .indexAchievement{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#shade .watchShell .indexAchievement>div{min-width:0;flex:1}
+#shade .watchShell .indexAchievement .btn{flex:none}
+#shade .watchShell .indexCompactSettings .watchSettingsCard{margin:3px 0;padding:6px}
+#shade .watchShell .indexCompactSettings .watchSettingsCard p{font-size:11px;margin:3px 0 4px;line-height:1.2}
+#shade .watchShell .indexCompactSettings .watchSettingsCard .btn,#shade .watchShell .indexSettingsAction{min-height:32px;padding:4px 8px;margin:0;font-size:11px;max-width:none;width:100%}
+#shade .watchShell .indexCompactSettings .watchSettingsCard label{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:11px}
+#shade .watchShell .indexControlsGuide p{margin:0 0 6px;font-size:12px;line-height:1.35}
+#shade .watchShell .indexControlsGuide p:last-child{margin-bottom:0}
+@media(max-height:500px) and (orientation:landscape){
+ #shade .watchShell .indexDetailMenu{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #shade .watchShell .indexDetailMenu .btn{min-height:27px}
+ #shade .watchShell .indexCompactPlayer .watchMetrics{grid-template-columns:repeat(6,minmax(0,1fr))}
+}
+
 /* Compact inventory rows and actions, without changing battle or target-selection buttons. */
 #shade .watchShell .watchPlayerMoney{margin:0 0 3px;padding:4px 8px;min-height:0}
 #shade .watchShell .watchPlayerMoney strong{font-size:14px}
@@ -2078,4 +2112,4 @@ document.addEventListener('dblclick',function(event){
 <script src="actor-visuals.js?v=11.26.14" defer></script>
 <script src="hoshino-town-art.js?v=11.26.15" defer></script>
 <script src="hoshino-environment-art.js?v=11.26.13" defer></script>
-<link rel="stylesheet" href="item-icons.css?v=1.1"><script src="item-icons.js?v=1.1" data-pack-ready="true" defer></script><script src="game.js?v=11.27.8-compact-bag" defer></script></body></html>
+<link rel="stylesheet" href="item-icons.css?v=1.1"><script src="item-icons.js?v=1.1" data-pack-ready="true" defer></script><script src="game.js?v=11.27.8-compact-player-settings" defer></script></body></html>
