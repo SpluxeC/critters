@@ -46,17 +46,19 @@ try{
   await page.waitForFunction(()=>window.paletteQA?.ready());
   const weatherArt=await page.evaluate(async()=>{
    const img=new Image();img.src='assets/weather/watch-weather.webp?v=1';await img.decode();
-   return {width:img.naturalWidth,height:img.naturalHeight,icons:window.paletteQA.weatherArtChecks().map(({key,html})=>{
+   const extra=new Image();extra.src='assets/weather/watch-night-sheltered.webp?v=1';await extra.decode();
+   return {extraWidth:extra.naturalWidth,extraHeight:extra.naturalHeight,width:img.naturalWidth,height:img.naturalHeight,icons:window.paletteQA.weatherArtChecks().map(({key,html})=>{
     const el=new DOMParser().parseFromString(html,'image/svg+xml').documentElement,image=el.querySelector('image');
     return {key,viewBox:el.getAttribute('viewBox'),x:image?.getAttribute('x')??null,y:image?.getAttribute('y')??null};
    })};
   });
   assert.equal(weatherArt.width,120);assert.equal(weatherArt.height,60);
+  assert.equal(weatherArt.extraWidth,60);assert.equal(weatherArt.extraHeight,30);
   assert.equal(weatherArt.icons.length,10);
   for(const [i,icon] of weatherArt.icons.entries()){
    assert.equal(icon.viewBox,'0 0 30 30');
    if(i<8){assert.equal(Number(icon.x),-(i%4)*30||0);assert.equal(Number(icon.y),-Math.floor(i/4)*30||0);}
-   else assert.equal(icon.x,null);
+   else {assert.equal(Number(icon.x),i===8?0:-30);assert.equal(Number(icon.y),0);assert.notEqual(icon.x,null);}
   }
   await page.locator('#new').tap();await page.locator('#playerName').fill('Palette QA');await page.locator('#begin').tap();
   await page.locator('#game.show').waitFor();
