@@ -5284,6 +5284,10 @@ function watchWeatherKey(weather,minutes){
 // Keep the existing SVG viewport, so watch face and header dimensions do not change.
 const WATCH_WEATHER_ART=Object.freeze({clear:0,'partly-cloudy':1,cloudy:2,rain:3,storm:4,snow:5,fog:6,windy:7});
 function watchWeatherSVG(key){
+ if(key==='night'||key==='sheltered'){
+  const x=key==='night'?0:-30;
+  return '<svg viewBox="0 0 30 30" aria-hidden="true" focusable="false" data-weather-art="'+key+'" style="overflow:hidden"><image href="assets/weather/watch-night-sheltered.webp?v=1" x="'+x+'" y="0" width="60" height="30" preserveAspectRatio="none"/></svg>';
+ }
  if(Object.hasOwn(WATCH_WEATHER_ART,key)){
   const i=WATCH_WEATHER_ART[key],x=-(i%4)*30,y=-Math.floor(i/4)*30;
   return '<svg viewBox="0 0 30 30" aria-hidden="true" focusable="false" data-weather-art="'+key+'" style="overflow:hidden"><image href="assets/weather/watch-weather.webp?v=1" x="'+x+'" y="'+y+'" width="120" height="60" preserveAspectRatio="none"/></svg>';
