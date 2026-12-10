@@ -11467,8 +11467,7 @@ function indexSectionNav(sections,selected,attribute,label){
   +'</nav>';
 }
 function indexPlayer(){
- return '<div class="watchPlayerMoney"><span>Money</span><strong>◇ '+s.money+'</strong></div>'
-  +indexSectionNav(PLAYER_INDEX_SECTIONS,playerIndexSection,'data-player-section','Player sections')
+ return indexSectionNav(PLAYER_INDEX_SECTIONS,playerIndexSection,'data-player-section','Player sections')
   +(playerIndexSection==='records'?indexRecords():playerIndexSection==='trainer'?trainerProfile():playerIndexSection==='wardrobe'?trainerWardrobe():indexItems());
 }
 function indexEncyclopedia(){
@@ -12155,11 +12154,9 @@ function indexItems(){
    +(usable?'<button type="button" class="btn watchMinor" data-field-item="'+escapeHtml(name)+'">'+(equippableHeldItem(name)?'Equip':'Use')+'</button>':
     '<small>'+((name==='Potion'||name==='Revive'||name==='PP Potion'||name==='Bloom Berry'||equippableHeldItem(name)||EVOLUTION_STONES[name]||trainingItemDefinition(name)||statusRemedy(name))?'No eligible Critter':name===SADDLE_NAME?'Automatically used when entering water':'Not usable in the field')+'</small>')+'</div>';
  }).join(''):'<div class="watchEmpty">Your bag is empty.</div>';
- return '<div class="watchSectionTitle">Bag</div>'
-   +''
+ return '<div class="watchPlayerMoney"><span>Money</span><strong>◇ '+s.money+'</strong></div><div class="watchSectionTitle">Bag</div>'
   +fieldList
-  +'<div class="watchSectionTitle">Available modules</div>'+(owned||'<div class="watchEmpty">No uninstalled modules owned.</div>')
-  +'<div class="watchReadOnly">Use healing supplies, status remedies, PP Potions, Revives, Bloom Berries, evolution stones and training items from the bag. Bloom Berries grant one level outside battle. Vitamins support stat training; tonics reduce it. Training items are field-only. Capture Beam is available during wild battles; modules are installed at Critter Centers.</div>';
+  +'<div class="watchSectionTitle">Available modules</div>'+(owned||'<div class="watchEmpty">No uninstalled modules owned.</div>');
 }
 
 // Collection phase: species IDs are the permanent keys, not editable names.
@@ -12438,7 +12435,7 @@ function mountIndexPages(battleViewing){
  const makePage=()=>{if(page)page.hidden=true;page=document.createElement('div');page.className='indexContentPage';stage.append(page);pages.push(page);};
  makePage();
  const fits=()=>page.scrollHeight<=stage.clientHeight+1;
- const splitAllowed=el=>el.childElementCount>1&&!el.matches('button,input,select,label,nav,.watchClock,.indexPartyOverview,.indexDesignPanel,.watchMeter,.fieldQuantityControls,.fieldQuantityActions,.speciesIdentity,.geneticsStats,.speciesStatGrid,.watchMetrics,.collectionProgress,.watchToolCard,.watchMoveRow,.watchRow,.collectionHistory')&&!el.id&&[...el.childNodes].every(n=>n.nodeType===1||!n.textContent.trim());
+ const splitAllowed=el=>el.childElementCount>1&&!el.matches('button,input,select,label,nav,.watchClock,.indexPartyOverview,.indexDesignPanel,.watchMeter,.fieldQuantityControls,.fieldQuantityActions,.speciesIdentity,.geneticsStats,.speciesStatGrid,.watchMetrics,.collectionProgress,.watchToolCard,.watchMoveRow,.watchRow,.watchPlayerMoney,.collectionHistory')&&!el.id&&[...el.childNodes].every(n=>n.nodeType===1||!n.textContent.trim());
  function fitSingle(el){
   const ratio=Math.min(1,stage.clientHeight/Math.max(1,page.scrollHeight));
   if(ratio<1)el.style.zoom=ratio;
