@@ -12348,7 +12348,7 @@ function indexCritters(){
   +'<label>Habitat<select id="critterAreaFilter" aria-label="Filter habitat">'+areaFilters+'</select></label></div>'
   +'<div class="speciesSearch"><input id="critterSearch" aria-label="Search Critters" placeholder="Search name or number" value="'+escapeHtml(critterBookSearch)+'">'
   +'<button type="button" class="btn" id="critterSearchGo">Find</button><button type="button" class="btn" id="critterReset">Reset</button></div>';
- if(!selection&&indexCatalogFiltersOpen)return '<button type="button" class="btn indexScreenBack" id="indexCatalogFiltersBack">← Back to Critters</button><div class="watchSectionTitle">Search & filter Critters</div><div class="indexCatalogFilterPanel">'+search+collectionProgressUI()+'</div>';
+ if(!selection&&indexCatalogFiltersOpen)return '<button type="button" class="btn indexScreenBack" id="indexCatalogFiltersBack">← Show Critters</button><div class="watchSectionTitle">Search & filter Critters</div><div class="indexCatalogFilterPanel">'+search+collectionProgressUI()+'</div>';
  let body='';
  if(selection){
   const locations=(selection.habitats||[]).map(h=>'<li>'+escapeHtml(h.areaName||CRITTER_AREA_LABELS[h.areaId]||h.areaId)
@@ -12580,11 +12580,11 @@ function renderIndex(){
 
  document.querySelectorAll('[data-encyclopedia-section]').forEach(b=>b.onclick=()=>{
   if(battleViewing||!ENCYCLOPEDIA_SECTIONS.some(([key])=>key===b.dataset.encyclopediaSection))return;
-  encyclopediaSection=b.dataset.encyclopediaSection;renderIndex();
+  encyclopediaSection=b.dataset.encyclopediaSection;indexCatalogFiltersOpen=false;renderIndex();
  });
  document.querySelectorAll('[data-move-type]').forEach(b=>b.onclick=()=>{
   if(!Object.keys(strengths).concat('Typeless').includes(b.dataset.moveType))return;
-  moveBookType=b.dataset.moveType;renderIndex();
+  moveBookType=b.dataset.moveType;indexCatalogFiltersOpen=false;indexPageMemory.delete(indexPageKey(battleViewing));renderIndex();
  });
  document.querySelectorAll('[data-take-held]').forEach(el=>el.onclick=()=>{if(battleViewing)return;if(!takeHeldItem(s,Number(el.dataset.takeHeld)))return;save();renderIndex()});
  document.querySelectorAll('[data-hatch-party]').forEach(el=>el.onclick=()=>{if(!battleViewing)hatchEggUI('party',Number(el.dataset.hatchParty))});
@@ -12598,17 +12598,19 @@ function renderIndex(){
   if(!speciesRegistry.has(b.dataset.critterId))return;
   critterBookSelected=b.dataset.critterId;indexPageMemory.delete(indexPageKey(battleViewing));renderIndex();
  });
+ const catalogFilters=$('indexCatalogFilters');if(catalogFilters)catalogFilters.onclick=()=>{indexCatalogFiltersOpen=true;renderIndex()};
+ const catalogBack=$('indexCatalogFiltersBack');if(catalogBack)catalogBack.onclick=()=>{indexCatalogFiltersOpen=false;renderIndex()};
  const discoveryFilter=$('critterDiscoveryFilter');
  if(discoveryFilter)discoveryFilter.onchange=()=>{if(!COLLECTION_STATUS.includes(discoveryFilter.value))return;critterBookDiscovery=discoveryFilter.value;critterBookPage=0;critterBookSelected=null;renderIndex()};
  const crType=$('critterTypeFilter'),crArea=$('critterAreaFilter');
  if(crType)crType.onchange=()=>{critterBookType=crType.value;critterBookPage=0;critterBookSelected=null;renderIndex()};
  if(crArea)crArea.onchange=()=>{critterBookArea=crArea.value;critterBookPage=0;critterBookSelected=null;renderIndex()};
  const searchInput=$('critterSearch');
- const doSearch=()=>{critterBookSearch=searchInput?.value||'';critterBookPage=0;critterBookSelected=null;renderIndex()};
+ const doSearch=()=>{critterBookSearch=searchInput?.value||'';critterBookPage=0;critterBookSelected=null;indexCatalogFiltersOpen=false;renderIndex()};
  const searchBtn=$('critterSearchGo'),resetBtn=$('critterReset');
  if(searchBtn)searchBtn.onclick=doSearch;
  if(searchInput)searchInput.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();doSearch()}};
- if(resetBtn)resetBtn.onclick=()=>{critterBookSearch='';critterBookArea='all';critterBookType='All';critterBookDiscovery='all';critterBookPage=0;critterBookSelected=null;renderIndex()};
+ if(resetBtn)resetBtn.onclick=()=>{critterBookSearch='';critterBookArea='all';critterBookType='All';critterBookDiscovery='all';critterBookPage=0;critterBookSelected=null;indexCatalogFiltersOpen=false;renderIndex()};
  document.querySelectorAll('[data-collection-claim]').forEach(b=>b.onclick=()=>{if(claimCollectionMilestone(Number(b.dataset.collectionClaim))){indexNotice('Collection milestone reward received.');close()}});
  const back=$('critterBack');if(back)back.onclick=()=>{critterBookSelected=null;renderIndex()};
  document.querySelectorAll('[data-index-slot]').forEach(b=>b.onclick=()=>{
