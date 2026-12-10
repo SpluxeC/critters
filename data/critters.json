@@ -9548,7 +9548,7 @@
       "habitats": [
         {
           "areaId": "route3",
-          "areaName": "Route 3 \u2014 Mountain Foothills",
+          "areaName": "Route 3 — Mountain Foothills",
           "minLevel": 10,
           "maxLevel": 17,
           "rarity": "common"
@@ -9668,7 +9668,7 @@
         "minLevel": 18
       },
       "hoshinoHabitats": [
-        "Route 6 \u2014 wild habitat"
+        "Route 6 — wild habitat"
       ]
     },
     {
@@ -14121,14 +14121,14 @@
       "habitats": [
         {
           "areaId": "canyonRoute",
-          "areaName": "Route 7 \u00b7 Canyon Pass",
+          "areaName": "Route 7 · Canyon Pass",
           "minLevel": 26,
           "maxLevel": 31,
           "rarity": "rare"
         },
         {
           "areaId": "volcanicRoute",
-          "areaName": "Route 8 \u00b7 Volcanic Trail",
+          "areaName": "Route 8 · Volcanic Trail",
           "minLevel": 30,
           "maxLevel": 31,
           "rarity": "rare"
@@ -14249,7 +14249,7 @@
         "minLevel": 32
       },
       "hoshinoHabitats": [
-        "Route 26 \u2014 mountain foothills"
+        "Route 26 — mountain foothills"
       ]
     },
     {
@@ -17675,7 +17675,7 @@
       "habitats": [
         {
           "areaId": "ancientRoute",
-          "areaName": "Route 11 \u00b7 Ancient Trail",
+          "areaName": "Route 11 · Ancient Trail",
           "minLevel": 40,
           "maxLevel": 47,
           "rarity": "common"
@@ -17801,26 +17801,26 @@
     },
     {
       "speciesId": "cr-184-zappet",
-      "name": "Zappet",
+      "name": "Kapsul",
       "types": [
-        "Electric",
-        "Flying"
+        "Steel",
+        "Electric"
       ],
-      "role": "support",
+      "role": "defender",
       "baseStats": {
-        "hp": 46,
-        "attack": 31,
-        "defense": 41,
-        "specialAttack": 42,
-        "specialDefense": 43,
-        "speed": 53
+        "hp": 55,
+        "attack": 42,
+        "defense": 60,
+        "specialAttack": 44,
+        "specialDefense": 49,
+        "speed": 50
       },
       "habitats": [
         {
           "areaId": "cave",
           "areaName": "Mountain Cave",
           "minLevel": 15,
-          "maxLevel": 24,
+          "maxLevel": 19,
           "rarity": "common"
         }
       ],
@@ -17834,6 +17834,18 @@
           "moveId": "spark-nudge"
         },
         {
+          "level": 1,
+          "moveId": "tin-tap"
+        },
+        {
+          "level": 4,
+          "moveId": "circuit-flicker"
+        },
+        {
+          "level": 6,
+          "moveId": "rivet-jab"
+        },
+        {
           "level": 12,
           "moveId": "feather-jab"
         },
@@ -17842,12 +17854,24 @@
           "moveId": "nerve-jolt"
         },
         {
+          "level": 14,
+          "moveId": "steel-iron-guard"
+        },
+        {
+          "level": 23,
+          "moveId": "metal-clang"
+        },
+        {
           "level": 27,
           "moveId": "tailwind-shroud"
         },
         {
+          "level": 28,
+          "moveId": "alloy-rush"
+        },
+        {
           "level": 30,
-          "moveId": "thunderhook"
+          "moveId": "cyclone-sweep"
         },
         {
           "level": 30,
@@ -17855,7 +17879,11 @@
         },
         {
           "level": 30,
-          "moveId": "cyclone-sweep"
+          "moveId": "thunderhook"
+        },
+        {
+          "level": 36,
+          "moveId": "steel-hammer"
         },
         {
           "level": 36,
@@ -17866,45 +17894,58 @@
           "moveId": "stormtalon"
         },
         {
+          "level": 44,
+          "moveId": "tempered-edge"
+        },
+        {
           "level": 45,
           "moveId": "tempest-conduit"
+        },
+        {
+          "level": 48,
+          "moveId": "foundry-crash"
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/approved-fulgaris/kapsul-front.png",
+        "rearSpritePath": "assets/critters/approved-fulgaris/kapsul-back.png"
       },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
+      "notes": "Kyle-approved Steel/Electric cocoon-to-sprinter family, Dec 9, 2026. Stable Zappet ID and old display alias retained; inherited legacy learnset preserved. Armored cocoon invests in defense.",
       "evolvesTo": {
         "speciesId": "cr-185-sparkleap",
-        "minLevel": 12
+        "minLevel": 20
       },
       "legacySpeciesId": "cr-069-zappet",
       "genderRatio": {
         "malePercent": 50
-      }
+      },
+      "legacyDisplayName": "Zappet",
+      "hoshinoHabitats": [
+        "Route 13 — wild habitat"
+      ]
     },
     {
       "speciesId": "cr-185-sparkleap",
-      "name": "Sparkleap",
+      "name": "Zirrun",
       "types": [
-        "Electric",
-        "Normal"
+        "Steel",
+        "Electric"
       ],
       "role": "swift",
       "baseStats": {
-        "hp": 59,
-        "attack": 66,
-        "defense": 41,
-        "specialAttack": 64,
-        "specialDefense": 50,
-        "speed": 101
+        "hp": 62,
+        "attack": 71,
+        "defense": 60,
+        "specialAttack": 56,
+        "specialDefense": 52,
+        "speed": 109
       },
       "habitats": [
         {
           "areaId": "cave",
           "areaName": "Mountain Cave",
-          "minLevel": 15,
+          "minLevel": 20,
           "maxLevel": 24,
           "rarity": "uncommon"
         },
@@ -17914,6 +17955,13 @@
           "minLevel": 45,
           "maxLevel": 52,
           "rarity": "uncommon"
+        },
+        {
+          "areaId": "garden",
+          "areaName": "Garden Town Outskirts",
+          "minLevel": 28,
+          "maxLevel": 32,
+          "rarity": "rare"
         }
       ],
       "levelUp": [
@@ -17923,27 +17971,55 @@
         },
         {
           "level": 1,
+          "moveId": "opening-flick"
+        },
+        {
+          "level": 1,
           "moveId": "spark-nudge"
         },
         {
           "level": 1,
-          "moveId": "opening-flick"
+          "moveId": "tin-tap"
+        },
+        {
+          "level": 4,
+          "moveId": "circuit-flicker"
         },
         {
           "level": 4,
           "moveId": "quick-nudge"
         },
         {
+          "level": 6,
+          "moveId": "rivet-jab"
+        },
+        {
           "level": 13,
           "moveId": "calm-posture"
+        },
+        {
+          "level": 14,
+          "moveId": "steel-iron-guard"
         },
         {
           "level": 22,
           "moveId": "voltstream"
         },
         {
+          "level": 23,
+          "moveId": "metal-clang"
+        },
+        {
           "level": 27,
           "moveId": "wide-swipe"
+        },
+        {
+          "level": 28,
+          "moveId": "alloy-rush"
+        },
+        {
+          "level": 36,
+          "moveId": "steel-hammer"
         },
         {
           "level": 36,
@@ -17955,6 +18031,10 @@
         },
         {
           "level": 44,
+          "moveId": "tempered-edge"
+        },
+        {
+          "level": 44,
           "moveId": "tempest-conduit"
         },
         {
@@ -17963,50 +18043,50 @@
         },
         {
           "level": 48,
+          "moveId": "foundry-crash"
+        },
+        {
+          "level": 48,
           "moveId": "wild-momentum"
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/approved-fulgaris/zirrun-front.png",
+        "rearSpritePath": "assets/critters/approved-fulgaris/zirrun-back.png"
       },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves. v36: Normal typing and matching moves (editable).",
+      "notes": "Kyle-approved Steel/Electric cocoon-to-sprinter family, Dec 9, 2026. Stable Sparkleap ID and old display alias retained; inherited legacy learnset preserved. Mobile evolution has proportionately lighter armor while focusing stronger attack and Speed.",
       "evolvesFrom": "cr-184-zappet",
       "evolvesTo": {
         "speciesId": "cr-186-voltrit",
-        "minLevel": 28,
-        "condition": {
-          "kind": "night"
-        }
+        "minLevel": 38
       },
       "legacySpeciesId": "cr-070-sparkleap",
       "genderRatio": {
         "malePercent": 50
-      }
+      },
+      "legacyDisplayName": "Sparkleap",
+      "hoshinoHabitats": [
+        "Route 30 — quarry chambers"
+      ]
     },
     {
       "speciesId": "cr-186-voltrit",
-      "name": "Voltrit",
+      "name": "Fulgaris",
       "types": [
+        "Steel",
         "Electric"
       ],
-      "role": "balanced",
+      "role": "swift",
       "baseStats": {
-        "hp": 92,
-        "attack": 81,
-        "defense": 69,
-        "specialAttack": 112,
-        "specialDefense": 81,
-        "speed": 101
+        "hp": 74,
+        "attack": 113,
+        "defense": 60,
+        "specialAttack": 70,
+        "specialDefense": 66,
+        "speed": 167
       },
       "habitats": [
-        {
-          "areaId": "garden",
-          "areaName": "Garden Town Outskirts",
-          "minLevel": 28,
-          "maxLevel": 32,
-          "rarity": "rare"
-        },
         {
           "areaId": "victoryRoad",
           "areaName": "Ascension Pass",
@@ -18018,6 +18098,14 @@
       "levelUp": [
         {
           "level": 1,
+          "moveId": "brace-up"
+        },
+        {
+          "level": 1,
+          "moveId": "opening-flick"
+        },
+        {
+          "level": 1,
           "moveId": "quickstep"
         },
         {
@@ -18026,11 +18114,11 @@
         },
         {
           "level": 1,
-          "moveId": "brace-up"
+          "moveId": "tin-tap"
         },
         {
-          "level": 1,
-          "moveId": "opening-flick"
+          "level": 6,
+          "moveId": "rivet-jab"
         },
         {
           "level": 8,
@@ -18039,6 +18127,10 @@
         {
           "level": 13,
           "moveId": "storm-net"
+        },
+        {
+          "level": 14,
+          "moveId": "steel-iron-guard"
         },
         {
           "level": 19,
@@ -18053,32 +18145,57 @@
           "moveId": "voltstream"
         },
         {
+          "level": 23,
+          "moveId": "metal-clang"
+        },
+        {
           "level": 27,
           "moveId": "plasma-needle"
+        },
+        {
+          "level": 28,
+          "moveId": "alloy-rush"
         },
         {
           "level": 36,
           "moveId": "coil-charge"
         },
         {
+          "level": 36,
+          "moveId": "steel-hammer"
+        },
+        {
           "level": 44,
           "moveId": "stormbolt"
         },
         {
+          "level": 44,
+          "moveId": "tempered-edge"
+        },
+        {
           "level": 45,
           "moveId": "tempest-conduit"
+        },
+        {
+          "level": 48,
+          "moveId": "foundry-crash"
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/approved-fulgaris/fulgaris-front.png",
+        "rearSpritePath": "assets/critters/approved-fulgaris/fulgaris-back.png"
       },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
+      "notes": "Kyle-approved Steel/Electric cocoon-to-sprinter family, Dec 9, 2026. Stable Voltrit ID and old display alias retained; inherited legacy learnset preserved. 167 actual base Speed (highest in registry), physical offense and lighter bulk; original option B integrated lightning crest.",
       "evolvesFrom": "cr-185-sparkleap",
       "legacySpeciesId": "cr-071-voltrit",
       "genderRatio": {
         "malePercent": 50
-      }
+      },
+      "legacyDisplayName": "Voltrit",
+      "hoshinoHabitats": [
+        "Ascension Pass — summit wilderness"
+      ]
     },
     {
       "speciesId": "cr-187-coilfin",
