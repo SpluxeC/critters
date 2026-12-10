@@ -16,6 +16,8 @@ window.paletteQA={
   const dual=[...speciesRegistry.values()].find(sp=>sp.types?.length===2);
   s.party=['cr-001-starter-water-1','cr-004-starter-rock-1','cr-007-starter-electric-1',dual.speciesId].map(id=>critter(id,20));
   s.party[0].status='burn';s.party[3].status='paralysis';
+  for(const name of ['Potion','Revive','PP Potion','Bloom Berry',...Object.keys(STATUS_REMEDIES),...Object.keys(TRAINING_ITEMS),...Object.keys(EVOLUTION_STONES)])s.inventory[name]=3;
+  s.party[0].hp=Math.max(1,s.party[0].maxHp-5);
   indexTab='clock';indexMainSection='clock';indexSelection=0;indexPartyDetail=false;renderIndex();
  },
  battle:()=>{
@@ -71,6 +73,25 @@ try{
   assert.equal(await page.locator('.indexPageControls').isVisible(),false);
   assert.ok(await page.locator('.indexContentPage:visible').evaluate(el=>el.scrollHeight<=el.parentElement.clientHeight+2));
   await page.screenshot({path:out+'/'+name+'-compact-watch-designs.png'});
+  await page.locator('[data-watch-tab="player"]').tap();
+  await page.locator('[data-player-section="bag"]').tap();
+  const money=page.locator('.watchPlayerMoney');
+  assert.equal(await money.count(),1);
+  assert.equal(await money.isVisible(),true);
+  assert.equal(await money.locator('span').textContent(),'Money');
+  assert.ok(await money.locator('strong').textContent());
+  assert.equal(await page.locator('.indexPageStage .watchReadOnly').count(),0,'Bag closing note removed');
+  const firstRow=page.locator('.fieldBagRow:visible').first();
+  assert.equal(await firstRow.evaluate(el=>getComputedStyle(el).paddingTop),'4px');
+  const use=page.locator('.fieldBagRow .btn:visible').first();
+  if(await use.count())assert.equal(await use.evaluate(el=>getComputedStyle(el).minHeight),'30px');
+  await page.screenshot({path:out+'/'+name+'-compact-bag.png'});
+  const nextBag=page.locator('.indexPageControls button').last();
+  assert.ok(await nextBag.isVisible()&&await nextBag.isEnabled(),'Fixture must have multiple bag pages');
+  await nextBag.tap();
+  assert.equal(await money.isVisible(),false,'Balance only appears on first bag page');
+  await page.locator('[data-player-section="records"]').tap();
+  assert.equal(await money.count(),0,'No money banner in Records');
   await page.locator('[data-watch-tab="encyclopedia"]').tap();
   await page.locator('[data-encyclopedia-section="critters"]').tap();
   const tile=page.locator('.speciesTile:visible').first();
