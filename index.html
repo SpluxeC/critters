@@ -1,6 +1,12 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><title>Critters</title>
 <style>
+@font-face{font-family:'Pixelify Sans';src:url('assets/fonts/PixelifySans.ttf') format('truetype');font-weight:400 700;font-style:normal;font-display:swap}
+@font-face{font-family:'Chakra Petch';src:url('assets/fonts/ChakraPetch-Regular.ttf') format('truetype');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:'Chakra Petch';src:url('assets/fonts/ChakraPetch-Medium.ttf') format('truetype');font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:'Chakra Petch';src:url('assets/fonts/ChakraPetch-SemiBold.ttf') format('truetype');font-weight:600;font-style:normal;font-display:swap}
+@font-face{font-family:'Chakra Petch';src:url('assets/fonts/ChakraPetch-Bold.ttf') format('truetype');font-weight:700 900;font-style:normal;font-display:swap}
+:root{--game-ui-font:'Chakra Petch',system-ui,sans-serif;--game-narrator-font:'Pixelify Sans',system-ui,sans-serif}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(#31534b,#101f27);color:#f8efd6;font:16px system-ui;min-height:100dvh;display:grid;place-items:center}button,input{font:inherit}button{cursor:pointer}.app{width:min(100%,900px);padding:12px}.panel{background:#1b3439;border:3px solid #c3a172;border-radius:15px;padding:20px;box-shadow:0 12px 30px #0006}h1{text-align:center;font-size:clamp(36px,9vw,65px);letter-spacing:4px;margin:8px 0}h2{margin:0 0 12px}.muted{color:#b9c8c2}.btn{border:2px solid #d6b87c;border-radius:10px;padding:11px 18px;background:#3b6c61;color:#fff;font-weight:700}.btn:hover{background:#538779}.primary{background:#ab654d}.primary:hover{background:#c07858}.btn:disabled{opacity:.5}.screen{display:none}.screen.show{display:block}.intro{text-align:center;max-width:620px;margin:auto}.intro p{line-height:1.6;margin:20px auto}.choose{max-width:680px;margin:auto}.characters{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0}.character{border:3px solid #587d77;border-radius:12px;background:#26444a;display:grid;justify-items:center;gap:8px;padding:12px;color:white}.character.selected{border-color:#f2cc79;background:#345b55}.portrait{width:110px;height:136px;image-rendering:pixelated}.name{display:grid;gap:10px;max-width:420px;margin:auto}.name input{padding:12px;background:#f6e8cb;border:2px solid #c9a776;border-radius:8px;color:#192d2c}.hud{display:flex;justify-content:space-between;gap:9px;align-items:center;padding:0 0 8px}.frame{position:relative;border:4px solid #b79562;border-radius:12px;overflow:hidden;background:#1a342d}#world{display:block;width:100%;aspect-ratio:4/3;image-rendering:pixelated}.dialog{display:none;position:absolute;bottom:10px;left:10px;right:10px;background:#10282ff2;border:3px solid #d2b678;border-radius:10px;padding:13px;min-height:78px;line-height:1.45}.dialog.show{display:block}.dialog small{display:block;text-align:right;color:#dac587}.mobile{display:none;justify-content:space-between;gap:8px;margin-top:8px;touch-action:none}.pad{display:grid;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(3,44px);gap:3px}.pad button{background:#416a65;border:2px solid #c8b489;color:white;border-radius:8px;font-size:20px;touch-action:none}.pad [data-dir=up]{grid-area:1/2}.pad [data-dir=down]{grid-area:3/2}.pad [data-dir=left]{grid-area:2/1}.pad [data-dir=right]{grid-area:2/3}.actions{display:grid;gap:8px;align-content:center}.actions button{min-height:58px}.below{display:flex;align-items:center;justify-content:space-between;margin-top:8px;gap:6px}.shade{display:none;position:fixed;inset:0;background:#08171bc9;place-items:center;padding:14px;z-index:10}.shade.show{display:grid}.modal{width:min(100%,560px);max-height:90dvh;overflow:auto}.modalHead{display:flex;justify-content:space-between;align-items:center;gap:8px}.options{display:grid;gap:9px;margin-top:16px}.slots{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:15px 0}.slot{padding:9px 4px;text-align:center;background:#365057;border:1px solid #819d91;border-radius:8px;font-size:11px;min-height:66px}.slot.module{background:#5b4839}.health{background:#3c4440;height:12px;border-radius:6px;overflow:hidden}.health div{height:100%;background:#5cc281}.battleNames{display:grid;grid-template-columns:1fr 1fr;gap:15px}.battleScene{background:linear-gradient(#81adb1 70%,#82a46c 70%);height:138px;display:flex;justify-content:space-around;align-items:center;font-size:45px;border-radius:8px;margin:15px 0;color:#17302c}@media(max-width:680px){body{display:block}.app{padding:5px}.panel{padding:13px}.mobile{display:flex}.below .muted{display:none}.portrait{width:88px;height:112px}.character{padding:8px}.hud{font-size:13px}.btn{padding:9px 12px}}
 
 /* Mobile game input: prevent long-press selection, overscroll and accidental zoom. */
@@ -2089,6 +2095,18 @@ html:has(#crittersMapEditor),body:has(#crittersMapEditor){touch-action:auto!impo
  #shade .indexPageControls .btn{min-height:26px;padding:2px 5px}
  #shade .watchShell .indexScreenBack,#shade .watchShell .speciesBack{min-height:25px;padding:3px 6px}
 }
+/* Shared game typography; keep native inputs and the map editor accessible. */
+body{font-family:var(--game-ui-font)}
+#shade .watchShell,#shade .watchShell :is(button,input,select,textarea),#shade .watchShell :is(.watchTab,.watchInnerTab,.watchTypeButton,.watchEyebrow,.watchTime,.regionMapPinName,.regionMapLegend,.regionMapIntro strong,.atlasSelectionName,.atlasTravelButton,#atlasScale),#index2.indexWatch,.indexWatchPreview,#shade:has(.combatTop) :is(.combatTop,.combatCard,.classicMainMenu,.battleMovesAround,.btn){font-family:var(--game-ui-font)}
+#shade .watchShell{font-weight:500}
+#shade .watchShell :is(.watchSectionTitle,.critterColorBadge,.watchTab,.watchInnerTab){font-weight:700}
+#game #dialog,#game #dialog #dialogText,#game #dialog #dialogHint,#shade:has(.combatTop) .combatMessage{font-family:var(--game-narrator-font);font-weight:500;letter-spacing:0}
+#game #dialog #dialogText{font-size:clamp(14px,3.1vw,18px);line-height:1.3}
+#shade:has(.combatTop) .combatMessage{font-size:clamp(13px,3vw,17px)!important;line-height:1.28}
+@media(max-height:500px) and (orientation:landscape){
+ #game #dialog #dialogText{font-size:13px}
+ #shade:has(.combatTop) .combatMessage{font-size:12px!important}
+}
 </style><script>
 // Suppress double-tap zoom on the game UI while preserving single-tap actions.
 document.addEventListener('dblclick',function(event){
@@ -2132,4 +2150,4 @@ document.addEventListener('dblclick',function(event){
 <script src="actor-visuals.js?v=11.26.14" defer></script>
 <script src="hoshino-town-art.js?v=11.26.15" defer></script>
 <script src="hoshino-environment-art.js?v=11.26.13" defer></script>
-<link rel="stylesheet" href="item-icons.css?v=1.1"><script src="item-icons.js?v=1.1" data-pack-ready="true" defer></script><script src="game.js?v=11.27.8-records-catalog-pages" defer></script></body></html>
+<link rel="stylesheet" href="item-icons.css?v=1.1"><script src="item-icons.js?v=1.1" data-pack-ready="true" defer></script><script src="game.js?v=11.27.8-game-typography" defer></script></body></html>
