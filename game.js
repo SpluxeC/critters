@@ -5386,7 +5386,14 @@ function bindWatchHUD(){
 }
 
 let lastWatchHUDKey='';
-function watchLocationLabel(){if(hoshinoActive())return hoshinoRuntime.nav.mapName();return TOWN_ROOMS[s.area]?.name||SECRET_AREAS[s.area]?.name||(s.area==='homestead'&&s.homestead?.owned?'Personal Home':REGION_MAP_PLACES.find(p=>p.id===s.area)?.name)
+function hoshinoWatchLocation(nav,blueprint){
+ const p=nav.position();
+ if(p.map!=='region')return nav.mapName();
+ const tile=nav.tile(p.x,p.y),ids=tile?.routeIds||[];
+ const route=blueprint.region.routes.find(q=>ids.includes(q.id)&&q.name?.trim());
+ return route?route.name.trim():nav.mapName();
+}
+function watchLocationLabel(){if(hoshinoActive())return hoshinoWatchLocation(hoshinoRuntime.nav,hoshinoRuntime.blueprint);return TOWN_ROOMS[s.area]?.name||SECRET_AREAS[s.area]?.name||(s.area==='homestead'&&s.homestead?.owned?'Personal Home':REGION_MAP_PLACES.find(p=>p.id===s.area)?.name)
   ||REGION_MAP_INTERIORS.find(p=>p.id===s.area)?.name||'The Valley'}
 function drawAtmosphereHUD(){
  const button=$('index2');if(!button||!s||!button.classList.contains('indexWatch'))return;
@@ -11409,7 +11416,7 @@ let playerIndexSection='bag',encyclopediaSection='critters';
 const INDEX_TABS=[['clock','Index'],['player','Player'],['encyclopedia','Encyclopedia'],['settings','Settings']];
 const INDEX_SECTIONS=[['map','Map'],['clock','Critters'],['tools','Tools']];
 let indexMainSection='map',settingsSavedMessage=false,indexPartyDetail=false,indexToolSection='beam';
-const INDEX_TOOL_SECTIONS=[['beam','Beam'],['field','Field tools'],['modules','Modules'],['designs','Designs']];
+const INDEX_TOOL_SECTIONS=[['beam','Beam & Field'],['modules','Modules'],['designs','Designs']];
 let indexPageMemory=new Map();
 const PLAYER_INDEX_SECTIONS=[['bag','Bag'],['records','Records'],['trainer','Trainer'],['wardrobe','Wardrobe']];
 const TRAINER_OUTFITS=[{id:'original',name:'Original',color:null},{id:'explorer',name:'Forest Explorer',color:'#54865b'},{id:'researcher',name:'Field Researcher',color:'#577fa8'},{id:'challenger',name:'Gym Challenger',color:'#ad594b'},{id:'veteran',name:'Veteran Traveler',color:'#8a729c'},{id:'caretaker',name:'Community Helper',color:'#c4a05d'},{id:'champion',name:'Champion Attire',color:'#d5b15b'}];
@@ -12371,8 +12378,8 @@ function indexTools(){
  const field='<div class="watchToolCard"><strong>Equipped hand item</strong><p>'+escapeHtml(equippedHandItem()||'No item equipped')+'</p><small>Double-tap the overworld when no interaction target is ahead to use your equipped item.</small></div>'
   +'<div class="watchToolCard"><strong>Vegetation Cutter</strong><span>'+(cutter?'UNLOCKED':'LOCKED')+'</span><p>'+(cutter?'First-badge cutting function is active.':'Earn the first Grass Gym badge to unlock vegetation cutting.')+'</p></div>';
  const sockets='<div class="watchToolCard"><strong>◇ Module Access</strong><span>'+level.toUpperCase()+'</span><p>Basic at 0 badges · Advanced at 2 · Rare at 5.</p></div><div class="watchSectionTitle">Module sockets</div>'+modules+'<div class="watchReadOnly">Modules are automatic after installation at a Critter Center.</div>';
- const designs='<div class="watchSectionTitle">Watch designs</div><p>Purchase designs at Critter Shops. Switch owned designs for free. Jade and Slate are badge rewards. All designs are cosmetic.</p>'+watchDesignCards();
- return nav+({beam,field,modules:sockets,designs}[indexToolSection]||beam);
+ const designs='<div class="indexDesignPanel"><div class="watchSectionTitle">Watch designs</div><p>Shop for designs or earn badge rewards. Equip owned designs for free.</p>'+watchDesignCards()+'</div>';
+ return nav+({beam:beam+field,field:beam+field,modules:sockets,designs}[indexToolSection]||beam+field);
 }
 // The same creature-free background classes used by battles are used behind the Index.
 function indexBackdropEnvironment(env,area,rooms,regional){
@@ -12431,7 +12438,7 @@ function mountIndexPages(battleViewing){
  const makePage=()=>{if(page)page.hidden=true;page=document.createElement('div');page.className='indexContentPage';stage.append(page);pages.push(page);};
  makePage();
  const fits=()=>page.scrollHeight<=stage.clientHeight+1;
- const splitAllowed=el=>el.childElementCount>1&&!el.matches('button,input,select,label,nav,.watchClock,.indexPartyOverview,.watchMeter,.fieldQuantityControls,.fieldQuantityActions,.speciesIdentity,.geneticsStats,.speciesStatGrid,.watchMetrics,.collectionProgress,.watchToolCard,.watchMoveRow,.watchRow,.collectionHistory')&&!el.id&&[...el.childNodes].every(n=>n.nodeType===1||!n.textContent.trim());
+ const splitAllowed=el=>el.childElementCount>1&&!el.matches('button,input,select,label,nav,.watchClock,.indexPartyOverview,.indexDesignPanel,.watchMeter,.fieldQuantityControls,.fieldQuantityActions,.speciesIdentity,.geneticsStats,.speciesStatGrid,.watchMetrics,.collectionProgress,.watchToolCard,.watchMoveRow,.watchRow,.collectionHistory')&&!el.id&&[...el.childNodes].every(n=>n.nodeType===1||!n.textContent.trim());
  function fitSingle(el){
   const ratio=Math.min(1,stage.clientHeight/Math.max(1,page.scrollHeight));
   if(ratio<1)el.style.zoom=ratio;
