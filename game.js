@@ -11412,13 +11412,13 @@ function activeModifier(side){let value=0;for(const m of s.installed){if(!m)cont
 // Phase 4 — Index is a read-only wrist device outside a Critter Center.
 // Party swapping and module configuration remain Center-exclusive.
 let indexTab='clock',indexSelection=0;
-let playerIndexSection='bag',encyclopediaSection='critters',indexPlayerDetail='',indexControlsOpen=false;
+let playerIndexSection='bag',encyclopediaSection='critters',indexPlayerDetail='',indexControlsOpen=false,indexCatalogFiltersOpen=false;
 const INDEX_TABS=[['clock','Index'],['player','Player'],['encyclopedia','Encyclopedia'],['settings','Settings']];
 const INDEX_SECTIONS=[['map','Map'],['clock','Critters'],['tools','Tools']];
 let indexMainSection='map',settingsSavedMessage=false,indexPartyDetail=false,indexToolSection='beam';
 const INDEX_TOOL_SECTIONS=[['beam','Beam & Field'],['modules','Modules'],['designs','Designs']];
 let indexPageMemory=new Map();
-const PLAYER_INDEX_SECTIONS=[['bag','Bag'],['records','Records'],['trainer','Trainer'],['wardrobe','Wardrobe']];
+const PLAYER_INDEX_SECTIONS=[['bag','Bag'],['records','Records']];
 const TRAINER_OUTFITS=[{id:'original',name:'Original',color:null},{id:'explorer',name:'Forest Explorer',color:'#54865b'},{id:'researcher',name:'Field Researcher',color:'#577fa8'},{id:'challenger',name:'Gym Challenger',color:'#ad594b'},{id:'veteran',name:'Veteran Traveler',color:'#8a729c'},{id:'caretaker',name:'Community Helper',color:'#c4a05d'},{id:'champion',name:'Champion Attire',color:'#d5b15b'}];
 const TRAINER_ACHIEVEMENTS=[
  {id:'first-catch',name:'First Capture',goal:1,metric:'captures',credits:50},
@@ -11448,9 +11448,9 @@ function indexDetailMenu(entries){
 function indexDetailBack(label){return '<button type="button" class="btn indexScreenBack" id="indexPlayerDetailBack">← Back to '+label+'</button>'}
 function trainerProfile(){
  const m=trainerMetrics(),p=s.trainerProgress;
- if(indexPlayerDetail==='achievements')return indexDetailBack('Trainer')+'<div class="watchSectionTitle">Achievements</div>'+TRAINER_ACHIEVEMENTS.map(a=>'<div class="watchToolCard indexAchievement"><div><strong>'+a.name+'</strong><p>'+Math.min(a.goal,m[a.metric])+' / '+a.goal+' · '+a.metric+' · Reward '+a.credits+' money'+(a.outfit?' + outfit':a.decor?' + home decoration':'')+'</p></div>'+(p.claimed.includes(a.id)?'<span>Claimed</span>':'<button class="btn" data-achievement="'+a.id+'" '+(m[a.metric]<a.goal?'disabled':'')+'>Claim</button>')+'</div>').join('');
- if(indexPlayerDetail==='gyms')return indexDetailBack('Trainer')+gymProgressPanel()+paragonProgressPanel();
- if(indexPlayerDetail==='hall')return indexDetailBack('Trainer')+hallOfFamePanel();
+ if(indexPlayerDetail==='achievements')return indexDetailBack('Records')+'<div class="watchSectionTitle">Achievements</div>'+TRAINER_ACHIEVEMENTS.map(a=>'<div class="watchToolCard indexAchievement"><div><strong>'+a.name+'</strong><p>'+Math.min(a.goal,m[a.metric])+' / '+a.goal+' · '+a.metric+' · Reward '+a.credits+' money'+(a.outfit?' + outfit':a.decor?' + home decoration':'')+'</p></div>'+(p.claimed.includes(a.id)?'<span>Claimed</span>':'<button class="btn" data-achievement="'+a.id+'" '+(m[a.metric]<a.goal?'disabled':'')+'>Claim</button>')+'</div>').join('');
+ if(indexPlayerDetail==='gyms')return indexDetailBack('Records')+gymProgressPanel()+paragonProgressPanel();
+ if(indexPlayerDetail==='hall')return indexDetailBack('Records')+hallOfFamePanel();
  return '<div class="watchSectionTitle">Trainer profile · '+escapeHtml(s.name)+'</div><div class="watchMetrics">'+[['Steps',m.steps],['Trainer wins',m.wins],['Battle losses',p.losses],['Quests',m.quests],['Badges',m.badges],['Discoveries',m.finds]].map(([k,v])=>'<div><strong>'+v.toLocaleString()+'</strong><span>'+k+'</span></div>').join('')+'</div>'+indexDetailMenu([['gyms','Gyms & Championship'],['achievements','Achievements'],['hall','Hall of Fame']]);
 }
 function claimTrainerAchievement(id){
@@ -11475,7 +11475,7 @@ function indexSectionNav(sections,selected,attribute,label){
 }
 function indexPlayer(){
  return indexSectionNav(PLAYER_INDEX_SECTIONS,playerIndexSection,'data-player-section','Player sections')
-  +(playerIndexSection==='records'?indexRecords():playerIndexSection==='trainer'?trainerProfile():playerIndexSection==='wardrobe'?trainerWardrobe():indexItems());
+  +(playerIndexSection==='records'?indexRecords():indexItems());
 }
 function indexEncyclopedia(){
  return indexSectionNav(ENCYCLOPEDIA_SECTIONS,encyclopediaSection,'data-encyclopedia-section','Encyclopedia sections')
@@ -11775,7 +11775,7 @@ let critterBookType='All',critterBookArea='all',critterBookPage=0,critterBookSel
 function index(){if(trainerApproachLocked()||typeof hoshinoRuntime!=='undefined'&&hoshinoRuntime?.ledgeLanding)return;
  if(screen!=='game'||modal||battle||narratorBlocking())return;
  routeEvolutionNotices();
- indexTab='clock';indexMainSection='map';mapTravelSelection=null;atlasZoom=hoshinoActive()?0:3;settingsSavedMessage=false;indexControlsOpen=false;indexPlayerDetail='';playerIndexSection='bag';resetFieldBagSelection();indexSelection=0;indexPartyDetail=false;indexToolSection='beam';indexPageMemory.clear();renderIndex();
+ indexTab='clock';indexMainSection='map';mapTravelSelection=null;atlasZoom=hoshinoActive()?0:3;settingsSavedMessage=false;indexControlsOpen=false;indexCatalogFiltersOpen=false;indexPlayerDetail='';playerIndexSection='bag';resetFieldBagSelection();indexSelection=0;indexPartyDetail=false;indexToolSection='beam';indexPageMemory.clear();renderIndex();
 }
 function indexSlotContent(i){
  if(i<8){
@@ -12271,7 +12271,8 @@ function collectionMilestonesUI(){
 
 function allExplorationFinds(){return [...EXPLORATION_SITES,...ROUTE1_SITES.filter(o=>o.reward),...EXPLORATION_OBJECTS.filter(o=>o.reward||o.credits),...Object.entries(SECRET_AREAS).map(([id,d])=>({id:'secret-'+id,title:d.name}))]}
 function indexRecords(){
- const log=(s.captureLog||[]).slice(-12).reverse(),finds=allExplorationFinds();
+ const log=(s.captureLog||[]).slice(-12).reverse(),finds=allExplorationFinds(),m=trainerMetrics(),p=s.trainerProgress;
+ if(['achievements','gyms'].includes(indexPlayerDetail))return trainerProfile();
  const back=()=>indexDetailBack('Records');
  if(indexPlayerDetail==='captures'){
   const history=log.length?log.map(q=>'<div class="watchRow"><span>'+escapeHtml(q.name||q.type)+' <small>Lv '+Number(q.level||1)+'</small></span><span class="watchRecordLocation">'+escapeHtml(q.area||'Unknown')+' · '+escapeHtml(q.storage||'Party')+'</span></div>').join(''):'<div class="watchEmpty">New captures will appear here. Older saves retain their capture totals.</div>';
@@ -12287,20 +12288,20 @@ function indexRecords(){
   +'<div><strong>'+s.captureCount+'</strong><span>Total captures</span></div>'
   +'<div><strong>'+s.storage.length+'</strong><span>Home storage</span></div>'
   +'<div><strong>'+s.badges+'</strong><span>Badges</span></div>'
-  +'<div><strong>'+finds.filter(o=>s.discoveries?.[o.id]).length+'/'+finds.length+'</strong><span>Exploration finds</span></div>'
-  +'</div>'+indexDetailMenu([['captures','Recent captures'],['landmarks','Landmarks'],['journey','Journey history'],['story','Story & legends'],['quests','Side quests'],['collection','Collection milestones'],['hall','Hall of Fame']]);
+  +'<div><strong>'+m.finds+'/'+finds.length+'</strong><span>Exploration finds</span></div>'
+  +[['Steps',m.steps],['Trainer wins',m.wins],['Battle losses',p.losses],['Quests',m.quests]].map(([k,v])=>'<div><strong>'+v.toLocaleString()+'</strong><span>'+k+'</span></div>').join('')
+  +'</div>'+indexDetailMenu([['captures','Recent captures'],['landmarks','Landmarks'],['journey','Journey history'],['story','Story & legends'],['quests','Side quests'],['collection','Collection milestones'],['gyms','Gyms & Championship'],['achievements','Achievements'],['hall','Hall of Fame']]);
 }
 function indexMoves(){
  const types=Object.keys(strengths).concat('Typeless');
  if(!types.includes(moveBookType))moveBookType='Water';
  const buttons=types.map(type=>'<button type="button" class="watchTypeButton '+(moveBookType===type?'selected':'')+'" data-move-type="'+escapeHtml(type)+'" aria-pressed="'+(moveBookType===type)+'" style="--critter-color:'+critterTypeColor(type)+'">'+escapeHtml(type)+'</button>').join('');
  const list=[...moveRegistry.values()].filter(m=>m.type===moveBookType).sort((a,b)=>(a.requiredLevelGuide||0)-(b.requiredLevelGuide||0));
+ if(indexCatalogFiltersOpen)return '<button type="button" class="btn indexScreenBack" id="indexCatalogFiltersBack">← Back to Moves</button><div class="watchSectionTitle">Move type</div><div class="indexCatalogFilterPanel"><div class="watchTypeButtons">'+buttons+'</div></div>';
  const content=list.map(m=>'<div class="watchMoveRow"><div class="watchMoveTop"><strong>'+escapeHtml(m.name)+'</strong><span>'+escapeHtml(damageCategory(m)||m.category)+' · '+(m.pp||0)+' PP</span></div>'
  +'<div class="watchMoveStats">Power '+(m.fixedDamage?'Fixed':m.powerScale?'Variable (max '+m.power+')':m.multiHit?m.power+' / hit':m.power||'—')+' · Accuracy '+(m.accuracy===null?'No check':(m.accuracy??100)+'%')+' · Priority '+((m.priority||0)>0?'+':'')+(m.priority||0)+' · '+escapeHtml(({enemy:'Opponent',self:'User',field:'Battlefield',ally:'Teammate',ally_team:'Active team'})[m.target]||m.target||'Opponent')+'</div>'
  +'<p>'+escapeHtml(m.description||'No description')+'</p></div>').join('');
- return '<div class="watchSectionTitle">Move library <small>'+moveRegistry.size+' registered</small></div>'
-  +'<div class="watchTypeButtons">'+buttons+'</div><p class="muted">'+escapeHtml(TYPE_DAMAGE_CATEGORY[moveBookType]||'')+' damage type · status moves remain separate.</p>'+content
-  +'<div class="watchReadOnly">This is a reference catalog. Each species learns its own curated moves at specific levels. Move editing happens in the repository.</div>';
+ return '<div class="indexCatalogBar"><span>'+critterColorBadge(moveBookType,moveBookType,'critterTypeBadge')+' <small>'+list.length+' moves</small></span><button type="button" class="btn" id="indexCatalogFilters">Type</button></div>'+(content||'<div class="watchEmpty">No moves of this type.</div>');
 }
 
 // The 200-species library is a view of the live registry, not a hard-coded
@@ -12347,6 +12348,7 @@ function indexCritters(){
   +'<label>Habitat<select id="critterAreaFilter" aria-label="Filter habitat">'+areaFilters+'</select></label></div>'
   +'<div class="speciesSearch"><input id="critterSearch" aria-label="Search Critters" placeholder="Search name or number" value="'+escapeHtml(critterBookSearch)+'">'
   +'<button type="button" class="btn" id="critterSearchGo">Find</button><button type="button" class="btn" id="critterReset">Reset</button></div>';
+ if(!selection&&indexCatalogFiltersOpen)return '<button type="button" class="btn indexScreenBack" id="indexCatalogFiltersBack">← Back to Critters</button><div class="watchSectionTitle">Search & filter Critters</div><div class="indexCatalogFilterPanel">'+search+collectionProgressUI()+'</div>';
  let body='';
  if(selection){
   const locations=(selection.habitats||[]).map(h=>'<li>'+escapeHtml(h.areaName||CRITTER_AREA_LABELS[h.areaId]||h.areaId)
@@ -12374,10 +12376,10 @@ function indexCritters(){
     +critterTypeLabels(sp.types)+'<small>'+escapeHtml(first?.areaName||'Undiscovered area')+'</small>'
     +'<small class="collectionStatus '+discoveryStatus(sp.speciesId)+'">'+discoveryStatus(sp.speciesId).toUpperCase()+'</small></span><span class="speciesArrow">›</span></button>';
   }).join('')||'<div class="watchEmpty">No Critters match these filters.</div>';
-  body='<div class="speciesResults">Showing '+filtered.length+' of '+all.length+' Critters</div>'+collectionProgressUI()
+  body='<div class="indexCatalogBar"><span>Showing '+filtered.length+' / '+all.length+' Critters <small>· '+collectionCounts().captured+' caught</small></span><button type="button" class="btn" id="indexCatalogFilters">Search & Filter</button></div>'
    +'<div class="speciesGrid">'+list+'</div>';
  }
- return selection?body:'<div class="watchSectionTitle">Master Critter Index <small>'+all.length+' species</small></div>'+search+body;
+ return body;
 }
 
 function indexTools(){
@@ -12431,7 +12433,7 @@ function indexDeviceHeader(battleViewing){
 // Measure actual rendered cards against the available watch viewport. Long
 // lists are split at element boundaries; original controls are moved, not copied.
 function indexPageKey(battleViewing){
- return JSON.stringify([battleViewing,indexTab,indexMainSection,indexPartyDetail?indexSelection:null,indexToolSection,playerIndexSection,indexPlayerDetail,indexControlsOpen,fieldBagItem,fieldBagQuantityConfirmed,fieldBagTarget,encyclopediaSection,critterBookSelected,critterBookType,critterBookArea,critterBookDiscovery,critterBookSearch,moveBookType,battleViewing?!!battle.ppPicker:false]);
+ return JSON.stringify([battleViewing,indexTab,indexMainSection,indexPartyDetail?indexSelection:null,indexToolSection,playerIndexSection,indexPlayerDetail,indexControlsOpen,indexCatalogFiltersOpen,fieldBagItem,fieldBagQuantityConfirmed,fieldBagTarget,encyclopediaSection,critterBookSelected,critterBookType,critterBookArea,critterBookDiscovery,critterBookSearch,moveBookType,battleViewing?!!battle.ppPicker:false]);
 }
 function mountIndexPages(battleViewing){
  const screen=document.querySelector('#shade .watchScreen');if(!screen)return;
@@ -12439,18 +12441,21 @@ function mountIndexPages(battleViewing){
  if(isMap){screen.classList.add('indexMapScreen');return;}
  if(!battleViewing&&indexTab==='player'&&playerIndexSection!=='bag')screen.classList.add('indexCompactPlayer');
  if(!battleViewing&&indexTab==='settings')screen.classList.add('indexCompactSettings');
- const catalog=!battleViewing&&indexTab==='encyclopedia'&&encyclopediaSection==='critters'&&!critterBookSelected;
- const key=indexPageKey(battleViewing),fixed=[...screen.children].filter(el=>el.matches('.watchInnerTabs,.indexScreenBack,.speciesBack'));
+ const catalog=!battleViewing&&indexTab==='encyclopedia'&&encyclopediaSection==='critters'&&!critterBookSelected&&!indexCatalogFiltersOpen;
+ if(!battleViewing&&indexTab==='encyclopedia')screen.classList.add('indexCompactCatalog');
+ const key=indexPageKey(battleViewing),fixed=[...screen.children].filter(el=>el.matches('.watchInnerTabs,.indexScreenBack,.speciesBack,.indexCatalogBar'));
  const content=[...screen.children].filter(el=>!fixed.includes(el));
  const stage=document.createElement('div');stage.className='indexPageStage';
  const pager=document.createElement('nav');pager.className='indexPageControls';pager.setAttribute('aria-label','Index pages');
  pager.innerHTML='<button type="button" class="btn" '+(catalog?'id="critterPrev"':'')+' aria-label="Previous page">‹ Previous</button><span aria-live="polite"></span><button type="button" class="btn" '+(catalog?'id="critterNext"':'')+' aria-label="Next page">Next ›</button>';
+ // Remove unpaginated siblings before measuring the flex stage; otherwise they shrink its height and create blank early pages.
+ for(const el of content)el.remove();
  screen.append(stage,pager);
  const pages=[];let page;
  const makePage=()=>{if(page)page.hidden=true;page=document.createElement('div');page.className='indexContentPage';stage.append(page);pages.push(page);};
  makePage();
  const fits=()=>page.scrollHeight<=stage.clientHeight+1;
- const splitAllowed=el=>el.childElementCount>1&&!el.matches('button,input,select,label,nav,.watchClock,.indexPartyOverview,.indexDesignPanel,.indexDetailMenu,.watchMeter,.fieldQuantityControls,.fieldQuantityActions,.speciesIdentity,.geneticsStats,.speciesStatGrid,.watchMetrics,.collectionProgress,.watchToolCard,.watchMoveRow,.watchRow,.watchPlayerMoney,.collectionHistory')&&!el.id&&[...el.childNodes].every(n=>n.nodeType===1||!n.textContent.trim());
+ const splitAllowed=el=>el.childElementCount>1&&!el.matches('button,input,select,label,nav,.watchClock,.indexPartyOverview,.indexDesignPanel,.indexDetailMenu,.indexCatalogFilterPanel,.watchMeter,.fieldQuantityControls,.fieldQuantityActions,.speciesIdentity,.geneticsStats,.speciesStatGrid,.watchMetrics,.collectionProgress,.watchToolCard,.watchMoveRow,.watchRow,.watchPlayerMoney,.collectionHistory')&&!el.id&&[...el.childNodes].every(n=>n.nodeType===1||!n.textContent.trim());
  function fitSingle(el){
   const ratio=Math.min(1,stage.clientHeight/Math.max(1,page.scrollHeight));
   if(ratio<1)el.style.zoom=ratio;
@@ -12511,7 +12516,7 @@ function renderIndex(){
  const watchClose=$('watchClose');if(watchClose)watchClose.onclick=close;
  document.querySelectorAll('[data-watch-tab]').forEach(b=>b.onclick=()=>{
   if(battleViewing||!INDEX_TABS.some(([key])=>key===b.dataset.watchTab))return;
-  indexTab=b.dataset.watchTab;indexPlayerDetail='';indexControlsOpen=false;renderIndex();
+  indexTab=b.dataset.watchTab;indexPlayerDetail='';indexControlsOpen=false;indexCatalogFiltersOpen=false;renderIndex();
  });
  document.querySelectorAll('[data-index-section]').forEach(b=>b.onclick=()=>{
   if(battleViewing||indexTab!=='clock'||!INDEX_SECTIONS.some(([key])=>key===b.dataset.indexSection))return;
