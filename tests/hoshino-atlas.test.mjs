@@ -52,12 +52,31 @@ test('11.14 production Index and save paths use native atlas',()=>{
 });
 
 test('atlas shows authored geography before exploration without unlocking destinations',()=>{
- const {atlas}=fixture(),state={},fills=[];
- const context={fillStyle:'',fillRect(x,y,w,h){fills.push({x,y,w,h,color:this.fillStyle});}};
+ const {atlas}=fixture(),state={};
+ let image;
+ const context={createImageData(w,h){return {width:w,height:h,data:new Uint8ClampedArray(w*h*4)};},putImageData(value){image=value;}};
  const canvas={getContext:()=>context};
  atlas.draw(canvas,state);
  assert.equal(canvas.width,600);assert.equal(canvas.height,600);
- assert.equal(fills.length,80001,'background plus terrain and dim overlay for all 40000 cells');
+ assert.equal(image.data.length,600*600*4);
+ const hidden=image.data.slice();
+ assert.ok(hidden.every((v,i)=>i%4!==3||v===255),'Atlas is fully opaque');
+ atlas.draw(canvas,state);
+ assert.deepEqual(image.data,hidden,'Repeated drawing is deterministic');
+ const seen={hoshinoAtlas:{cells:Object.fromEntries(Array.from({length:40000},(_,i)=>[i,true]))}};
+ atlas.draw(canvas,seen);
+ assert.ok(image.data.some((v,i)=>i%4!==3&&v!==hidden[i]),'Discovery lifts subdued shading');
+ assert.equal(atlas.markers(seen).length,0,'Revealing terrain does not reveal location pins');
+ const revealed=image.data.slice();
+ atlas.draw(canvas,state);
+ assert.deepEqual(image.data,hidden,'Cached art must not retain another save’s discovery');
+ // Unlike the previous 3x3 cell fills, neighboring pixels within a tile vary.
+ let varied=false;
+ for(let y=0;y<600&&!varied;y+=3)for(let x=0;x<597;x+=3){
+  const i=(y*600+x)*4;
+  if(revealed[i]!==revealed[i+4]||revealed[i+1]!==revealed[i+5]){varied=true;break;}
+ }
+ assert.ok(varied,'Terrain must no longer be flat square tiles');
  assert.equal(atlas.overviewPlaces().length,40);
  assert.equal(atlas.seenPlaces(state).length,0);
  for(const p of atlas.overviewPlaces())assert.equal(atlas.destination(state,p.id),null);
