@@ -2011,10 +2011,16 @@ html:has(#crittersMapEditor),body:has(#crittersMapEditor){touch-action:auto!impo
 #shade .hoshinoMapKey{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:3px 9px;padding:7px 10px;background:#183a45;border:1px solid #577b80;border-radius:8px;color:#e6efe5;font-size:clamp(10px,2.6vw,12px);line-height:1.25}
 #shade .hoshinoMapKey strong{grid-column:1/-1;color:#a3c3c7;font-size:10px;letter-spacing:.06em}
 #shade .hoshinoMapKey span{display:flex;align-items:center;gap:5px}
-#shade .hoshinoMapKey i{width:8px;height:8px;border-radius:50%;background:#f3e3a4;flex:none}
-#shade .hoshinoMapKey span:nth-of-type(2) i{width:12px;height:3px;border-radius:2px;background:#f3d99c}
-#shade .hoshinoMapKey span:nth-of-type(3) i{background:#acdbe7}
-#shade .hoshinoMapKey span:nth-of-type(4) i{background:#42d2e9}
+#shade .hoshinoMapKey i{display:inline-grid;place-items:center;box-sizing:border-box;flex:0 0 18px;height:12px;font-style:normal}
+#shade .hoshinoMapKey :is(.mapKeySettlement,.mapKeyPlayer,.mapKeyTravel)::before{content:"";width:10px;height:10px;box-sizing:border-box;border-radius:50%}
+#shade .hoshinoMapKey .mapKeySettlement::before{border:2px solid #f4e5a9;background:#273e39}
+#shade .hoshinoMapKey .mapKeyPlayer::before{border:2px solid #e9ffff;background:#42d2e9;box-shadow:0 0 0 1px #167d9e}
+#shade .hoshinoMapKey .mapKeyTravel{position:relative;font-size:8px;line-height:1;color:#174c39;font-weight:900;isolation:isolate}
+#shade .hoshinoMapKey .mapKeyTravel::before{position:absolute;z-index:-1;inset:1px auto auto 3px;width:12px;height:12px;background:#e8f2cd;border:1px solid #456b65}
+#shade .hoshinoMapKey .mapKeyLand::before{content:"";width:18px;border-top:2px solid #f4e0a4}
+#shade .hoshinoMapKey .mapKeyWater::before{content:"";width:18px;border-top:2px dashed #abe0eb}
+#shade .hoshinoMapKey .mapKeyTunnel::before{content:"";width:18px;border-top:2px dashed #eedcaa}
+#shade .hoshinoAtlasScroll .atlasMarkerTier0.unlocked:not(.picked) .regionMapPinSymbol{width:12px;height:12px;font-size:8px;line-height:1;border-width:1px;background:#e8f2cd;border-color:#456b65;color:#174c39}
 @media(max-height:560px){#shade .indexMapScreen .hoshinoAtlasIntro{padding:4px 8px}#shade .hoshinoMapKey{padding:4px 8px;gap:1px 7px}}
 
 #shade .watchShell .watchSectionTitle{padding:4px 0;margin:0}
@@ -2185,4 +2191,4 @@ document.addEventListener('dblclick',function(event){
 <script src="actor-visuals.js?v=11.26.14" defer></script>
 <script src="hoshino-town-art.js?v=11.26.15" defer></script>
 <script src="hoshino-environment-art.js?v=11.26.13" defer></script>
-<link rel="stylesheet" href="item-icons.css?v=1.1"><script src="item-icons.js?v=1.1" data-pack-ready="true" defer></script><script src="game.js?v=11.27.8-atlas-reference" defer></script></body></html>
+<link rel="stylesheet" href="item-icons.css?v=1.1"><script src="item-icons.js?v=1.1" data-pack-ready="true" defer></script><script src="game.js?v=11.27.8-atlas-key" defer></script></body></html>
