@@ -2060,7 +2060,19 @@ html:has(#crittersMapEditor),body:has(#crittersMapEditor){touch-action:auto!impo
  #shade .watchShell .indexDesignPanel .indexWatchCards{grid-template-columns:repeat(5,minmax(0,1fr))}
 }
 
-#shade .watchShell .speciesTile{min-height:48px;padding:5px;gap:4px}
+#shade .watchShell .speciesTile{min-height:66px;padding:4px;gap:5px}
+#shade .watchShell .speciesTile .speciesMiniIcon{width:clamp(48px,13vw,64px);height:clamp(54px,14vw,70px);flex:0 0 clamp(48px,13vw,64px);overflow:hidden;border-radius:6px}
+#shade .watchShell .speciesTile .speciesMiniSprite{width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
+#shade .watchShell .speciesTile>span:nth-child(2){gap:1px}
+#shade .watchShell .watchTabs .watchTab .indexNavIcon{width:25px;height:25px;color:var(--ix-accent)}
+#shade .watchShell .watchTabs .watchTab.selected .indexNavIcon{color:var(--ix-bright);filter:drop-shadow(0 0 2px var(--ix-accent))}
+@media(max-height:500px) and (orientation:landscape){
+ #shade .watchShell .watchTabs .watchTab .indexNavIcon{width:21px;height:21px}
+}
+@media(max-width:360px){
+ #shade .watchShell .speciesTile .speciesMiniIcon{width:48px;height:54px;flex-basis:48px}
+}
+
 #shade .watchShell .speciesTile small,#shade .watchShell .speciesTile em{font-size:9px}
 #shade .watchShell .speciesGrid{gap:5px}
 #shade .watchShell .speciesFilters,#shade .watchShell .speciesSearch{margin:4px 0}
@@ -2150,4 +2162,4 @@ document.addEventListener('dblclick',function(event){
 <script src="actor-visuals.js?v=11.26.14" defer></script>
 <script src="hoshino-town-art.js?v=11.26.15" defer></script>
 <script src="hoshino-environment-art.js?v=11.26.13" defer></script>
-<link rel="stylesheet" href="item-icons.css?v=1.1"><script src="item-icons.js?v=1.1" data-pack-ready="true" defer></script><script src="game.js?v=11.27.8-game-typography" defer></script></body></html>
+<link rel="stylesheet" href="item-icons.css?v=1.1"><script src="item-icons.js?v=1.1" data-pack-ready="true" defer></script><script src="game.js?v=11.27.8-party-navigation-art" defer></script></body></html>
