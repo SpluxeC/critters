@@ -11447,7 +11447,7 @@ function activeModifier(side){let value=0;for(const m of s.installed){if(!m)cont
 let indexTab='clock',indexSelection=0;
 let playerIndexSection='bag',encyclopediaSection='critters',indexPlayerDetail='',indexControlsOpen=false,indexCatalogFiltersOpen=false;
 const INDEX_TABS=[['clock','Index'],['player','Player'],['encyclopedia','Encyclopedia'],['settings','Settings']];
-const INDEX_SECTIONS=[['map','Map'],['clock','Critters'],['tools','Tools']];
+const INDEX_SECTIONS=[['map','Map'],['clock','Party'],['tools','Tools']];
 let indexMainSection='map',settingsSavedMessage=false,indexPartyDetail=false,indexToolSection='beam';
 const INDEX_TOOL_SECTIONS=[['beam','Beam & Field'],['modules','Modules'],['designs','Designs']];
 let indexPageMemory=new Map();
@@ -12442,6 +12442,17 @@ function updateIndexBackdrop(battleViewing){
  const env=battleViewing&&battle?.environment?battle.environment:indexBackdropEnvironment(battleEnvironment(),s.area,TOWN_ROOMS,REGIONAL_EXPANSION);
  node.className='indexScene combatArena '+battleEnvironmentClass(env);
 }
+// Original device-navigation artwork. Shared palette adapts to every watch finish.
+function indexNavigationIcon(name){
+ const frame='<path d="M7 2h18l5 5v18l-5 5H7l-5-5V7z" fill="var(--ix-deep,#203b43)" stroke="var(--ix-metal,#83a59a)" stroke-width="1.5"/><path d="M8 3.5h16l4.5 4.5" stroke="var(--ix-metal-light,#c0d8d0)" opacity=".65"/>';
+ const art={
+  clock:'<path d="M12 4h8v5h-8zM12 23h8v5h-8z" fill="var(--ix-metal,#83a59a)" stroke="none"/><rect x="7" y="8" width="18" height="16" rx="5" fill="var(--ix-panel,#385d59)" stroke="currentColor"/><rect x="10" y="11" width="12" height="10" rx="2" fill="var(--ix-deep,#203b43)" stroke="currentColor" stroke-width="1"/><path d="M16 12.5v3.5h3M12 19h8" stroke-width="1.5"/><circle cx="16" cy="16" r="1" fill="currentColor" stroke="none"/><path d="M26 13v5" stroke-width="2"/>',
+  player:'<rect x="6" y="8" width="20" height="17" rx="2" fill="var(--ix-panel,#385d59)" stroke="currentColor"/><path d="M12 8V5h8v3" stroke-width="1.5"/><circle cx="13" cy="14" r="3" fill="currentColor" stroke="none"/><path d="M8.5 22v-1a4.5 4.5 0 0 1 9 0v1z" fill="currentColor" stroke="none"/><path d="M20 13h3m-3 4h3m-3 4h3" stroke-width="1.5"/>',
+  encyclopedia:'<path d="M7 7h14l4 3v15H11l-4-3z" fill="var(--ix-panel,#385d59)" stroke="currentColor"/><path d="M11 7v18M22 11h3M22 14h3M22 17h3" stroke-width="1.25"/><path d="M13 19c0-2 3-4 4-4s4 2 4 4-2 3-4 2c-2 1-4 0-4-2z" fill="currentColor" stroke="none"/><ellipse cx="13.8" cy="14" rx="1.2" ry="1.7" fill="currentColor" stroke="none"/><ellipse cx="17" cy="12.7" rx="1.2" ry="1.7" fill="currentColor" stroke="none"/><ellipse cx="20.2" cy="14" rx="1.2" ry="1.7" fill="currentColor" stroke="none"/><path d="M13 23h7" stroke-width="1"/>',
+  settings:'<path d="M9 7v18M16 7v18M23 7v18" stroke="var(--ix-metal-light,#c0d8d0)" stroke-width="1.5"/><rect x="6" y="10" width="6" height="5" rx="1" fill="var(--ix-panel,#385d59)" stroke="currentColor"/><rect x="13" y="18" width="6" height="5" rx="1" fill="var(--ix-panel,#385d59)" stroke="currentColor"/><rect x="20" y="12" width="6" height="5" rx="1" fill="var(--ix-panel,#385d59)" stroke="currentColor"/><path d="M7.5 12.5h3m4 8h3m4-6h3" stroke-width="1"/>'
+ };
+ return '<svg class="indexMenuIcon indexNavIcon" data-nav-icon="'+name+'" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+frame+art[name]+'</svg>';
+}
 function indexMenuIcon(name){
  const shapes={
   clock:'<path d="M3 5h7l2 2 2-2h7v14h-7l-2 2-2-2H3z"/><path d="M12 7v14M6 9h3m-3 4h3m6-4h3m-3 4h3"/>',
@@ -12535,7 +12546,7 @@ function renderIndex(){
   if(indexTab==='moves'||indexTab==='critters'){encyclopediaSection=indexTab;indexTab='encyclopedia';}
   if(indexTab==='tools'){indexTab='clock';indexMainSection='tools';}
  }
- const tabs=battleViewing?'':INDEX_TABS.map(([key,label])=>'<button type="button" class="watchTab '+(indexTab===key?'selected':'')+'" data-watch-tab="'+key+'" aria-pressed="'+(indexTab===key)+'">' +indexMenuIcon(key)+'<span>'+(key==='player'?escapeHtml(s.name):label)+'</span></button>').join('');
+ const tabs=battleViewing?'':INDEX_TABS.map(([key,label])=>'<button type="button" class="watchTab '+(indexTab===key?'selected':'')+'" data-watch-tab="'+key+'" aria-pressed="'+(indexTab===key)+'">' +indexNavigationIcon(key)+'<span>'+(key==='player'?escapeHtml(s.name):label)+'</span></button>').join('');
  let content=battleViewing?(indexTab==='items'?indexItems():indexClock()):
    indexTab==='player'?indexPlayer():indexTab==='clock'?indexMain():indexTab==='encyclopedia'?indexEncyclopedia():indexSettings();
  open('Critter Index','<div class="watchShell index-finish-'+activeWatchDesign()+' '+(battleViewing?'battleIndexShell battleQuickView':'')+'">'
