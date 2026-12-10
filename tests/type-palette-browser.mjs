@@ -26,6 +26,7 @@ window.paletteQA={
   const foe=critter('cr-004-starter-rock-1',20);foe.status='poison';
   startBattle({kind:'wild',name:'QA encounter',enemies:[foe],award:0},'QA encounter');
  },
+ weatherArtChecks:()=>Object.keys(WATCH_WEATHER_ART).concat('night','sheltered').map(key=>({key,html:watchWeatherSVG(key)})),
  watchLocationChecks:()=>{
   const bp={region:{routes:[{id:'r1',name:'Route 1'},{id:'r2',name:'Route 2 '},{id:'pass',name:'Ascension Pass'}]}};
   const label=(map,ids,name)=>hoshinoWatchLocation({position:()=>({map,x:1,y:2}),tile:()=>({routeIds:ids}),mapName:()=>name},bp);
@@ -43,6 +44,20 @@ try{
   await page.route('**/game.js?*',r=>r.fulfill({contentType:'application/javascript',body:instrumented}));
   await page.goto(url,{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>window.paletteQA?.ready());
+  const weatherArt=await page.evaluate(async()=>{
+   const img=new Image();img.src='assets/weather/watch-weather.webp?v=1';await img.decode();
+   return {width:img.naturalWidth,height:img.naturalHeight,icons:window.paletteQA.weatherArtChecks().map(({key,html})=>{
+    const el=new DOMParser().parseFromString(html,'image/svg+xml').documentElement,image=el.querySelector('image');
+    return {key,viewBox:el.getAttribute('viewBox'),x:image?.getAttribute('x')??null,y:image?.getAttribute('y')??null};
+   })};
+  });
+  assert.equal(weatherArt.width,120);assert.equal(weatherArt.height,60);
+  assert.equal(weatherArt.icons.length,10);
+  for(const [i,icon] of weatherArt.icons.entries()){
+   assert.equal(icon.viewBox,'0 0 30 30');
+   if(i<8){assert.equal(Number(icon.x),-(i%4)*30||0);assert.equal(Number(icon.y),-Math.floor(i/4)*30||0);}
+   else assert.equal(icon.x,null);
+  }
   await page.locator('#new').tap();await page.locator('#playerName').fill('Palette QA');await page.locator('#begin').tap();
   await page.locator('#game.show').waitFor();
   const welcome='Welcome to Hoshino, Palette QA!';
