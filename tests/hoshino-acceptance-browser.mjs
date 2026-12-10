@@ -463,10 +463,19 @@ try{
    }
    await assertIndexFits();
    await page.locator('[data-index-section="tools"]').tap();
-   assert.deepEqual(await page.locator('[data-index-tool]').evaluateAll(nodes=>nodes.map(n=>n.dataset.indexTool)),['beam','field','modules','designs']);
-   for(const category of ['beam','field','modules','designs']){
+   assert.deepEqual(await page.locator('[data-index-tool]').evaluateAll(nodes=>nodes.map(n=>n.dataset.indexTool)),['beam','modules','designs']);
+   for(const category of ['beam','modules','designs']){
     await page.locator('[data-index-tool="'+category+'"]').tap();
     await assertIndexFits();
+    if(category==='beam'){
+     const text=await page.locator('.indexPageStage').textContent();
+     for(const label of ['Capture Beam','Equipped hand item','Vegetation Cutter'])assert.ok(text.includes(label),label+' remains in combined tools tab');
+    }
+    if(category==='designs'){
+     assert.equal(await page.locator('.indexWatchCard:visible').count(),5,'Every design must be on one visible page');
+     assert.equal(await page.locator('.indexPageControls').isVisible(),false,'Designs require no pagination');
+     await page.screenshot({path:out+'/'+device+'-compact-watch-designs.png'});
+    }
     const next=page.locator('.indexPageControls button').last();
     for(let i=0;i<30&&await next.isVisible()&&await next.isEnabled();i++){await next.tap();await assertIndexFits();}
    }
