@@ -1,7 +1,53 @@
 /* Phase 11.14: authored Hoshino atlas and persistent travel discovery. */
 (function(root){
 'use strict';
-const COLORS={water:'#548ea9',beach:'#dac698',mountain:'#827d75',grass:'#78a568',volcanic:'#79564a',desert:'#c8a76e',forest:'#477958',rock:'#777b75',snow:'#e1eaf0',rice:'#a0b879',swamp:'#617c69',path:'#e9d0a2',bridge:'#b58d59'};
+function paintAtlasTerrain(r,terrain){
+ const width=r.w*3,height=r.h*3;
+ const colors={water:[62,125,157],beach:[228,208,151],mountain:[134,129,111],grass:[131,170,91],volcanic:[135,84,69],desert:[218,176,112],forest:[62,116,76],rock:[120,132,111],snow:[225,236,236],rice:[171,190,106],swamp:[96,133,107]};
+ const n=r.w*r.h,cells=new Array(n),pixels=new Uint8ClampedArray(width*height*4);
+ for(let i=0;i<n;i++){const t=terrain.cell(i%r.w,Math.floor(i/r.w));cells[i]={color:colors[t.terrain]||colors.grass,water:t.terrain==='water'?1:0,relief:['mountain','rock','volcanic','snow'].includes(t.terrain)?1:t.terrain==='forest'?.65:0,path:t.path&&!t.bridge?1:0,bridge:t.bridge?1:0};}
+ const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
+ const smooth=(a,b,v)=>{const t=clamp((v-a)/(b-a),0,1);return t*t*(3-2*t);};
+ for(let py=0;py<height;py++)for(let px=0;px<width;px++){
+  const x=(px+.5)/3-.5,y=(py+.5)/3-.5;
+  // Small, deterministic sub-cell bends soften the grid without relocating features.
+  const u=clamp(x+.19*Math.sin(y*.71)+.10*Math.sin(x*.43+y*.32),0,r.w-1),v=clamp(y+.19*Math.sin(x*.67)+.10*Math.cos(y*.47-x*.36),0,r.h-1);
+  const ix=Math.floor(u),iy=Math.floor(v),jx=Math.min(ix+1,r.w-1),jy=Math.min(iy+1,r.h-1),dx=u-ix,dy=v-iy;
+  const a=cells[iy*r.w+ix],b=cells[iy*r.w+jx],d=cells[jy*r.w+ix],e=cells[jy*r.w+jx];
+  const wa=(1-dx)*(1-dy),wb=dx*(1-dy),wd=(1-dx)*dy,we=dx*dy;
+  const mix=k=>a[k]*wa+b[k]*wb+d[k]*wd+e[k]*we;
+  const water=mix('water'),relief=mix('relief');
+  const wave=Math.sin(y*2.1+Math.sin(x*.37)*.8),grain=Math.sin(x*1.7+y*.9)*Math.cos(y*1.3-x*.6);
+  const coast=water*(1-water)*4;
+  const light=(1-water)*(4*Math.sin(x*.24+y*.18)+3*grain+relief*(6*Math.sin(x*1.1+y*1.6)+3*grain))+water*(3*wave+3*Math.sin(y*.22))+coast*10;
+  // Rounded, narrow trail and bridge overlays use the same authored cell masks.
+  const bridge=smooth(.17,.69,mix('bridge')),path=smooth(.18,.72,mix('path'))*(1-bridge);
+  const rim=smooth(.08,.37,mix('path'))*(1-path)*(1-bridge)*.26;
+  const i=(py*width+px)*4;
+  for(let k=0;k<3;k++){
+   let val=a.color[k]*wa+b.color[k]*wb+d.color[k]*wd+e.color[k]*we+light;
+   val=val*(1-rim)+[105,86,55][k]*rim;
+   val=val*(1-path)+[242,218,161][k]*path;
+   pixels[i+k]=val*(1-bridge)+[194,151,91][k]*bridge;
+  }
+  pixels[i+3]=255;
+ }
+ return pixels;
+}
+function shadeAtlasDiscovery(pixels,w,h,seen,out){
+ const width=w*3,height=h*3;
+ const xs=Array.from({length:width},(_,i)=>Math.max(0,Math.min(w-1,(i+.5)/3-.5)));
+ const ys=Array.from({length:height},(_,i)=>Math.max(0,Math.min(h-1,(i+.5)/3-.5)));
+ for(let py=0;py<height;py++){
+  const y=ys[py],iy=Math.floor(y),jy=Math.min(iy+1,h-1),dy=y-iy;
+  for(let px=0;px<width;px++){
+   const x=xs[px],ix=Math.floor(x),jx=Math.min(ix+1,w-1),dx=x-ix;
+   const visible=(seen[iy*w+ix]*(1-dx)+seen[iy*w+jx]*dx)*(1-dy)+(seen[jy*w+ix]*(1-dx)+seen[jy*w+jx]*dx)*dy;
+   const fog=.30*(1-visible),i=(py*width+px)*4;
+   out[i]=pixels[i]*(1-fog)+23*fog;out[i+1]=pixels[i+1]*(1-fog)+54*fog;out[i+2]=pixels[i+2]*(1-fog)+59*fog;out[i+3]=255;
+  }
+ }
+}
 function create(blueprint,terrain,nav,settlements){
  const r=blueprint.region,scale=terrain.cellSize,places=new Map(r.places.map(p=>[p.id,p])),routes=new Map(r.routes.map(p=>[p.id,p]));
  const links=nav.links(),buildings=nav.buildingLinks(),home= r.places.find(p=>p.name==='Route 57 homestead');
@@ -130,16 +176,16 @@ function create(blueprint,terrain,nav,settlements){
   }
   return null;
  }
+ let paintedTerrain=null;
  function draw(canvas,state){
   const a=progress(state);canvas.width=r.w*3;canvas.height=r.h*3;const c=canvas.getContext('2d');if(!c)return;
-  c.fillStyle='#233e40';c.fillRect(0,0,canvas.width,canvas.height);
-  // Always display the complete authored coastline and terrain layout.
-  // Discovery is a subdued overlay, not an opaque mask over the map.
-  for(let n=0;n<r.w*r.h;n++){
-   const x=n%r.w,y=Math.floor(n/r.w),t=terrain.cell(x,y);
-   c.fillStyle=COLORS[t.bridge?'bridge':t.path?'path':t.terrain]||'#87977b';c.fillRect(x*3,y*3,3,3);
-   if(!own(a.cells,n)){c.fillStyle='rgba(22,43,47,.38)';c.fillRect(x*3,y*3,3,3);}
-  }
+  // Render cartography independently of the navigation grid; cache immutable terrain.
+  if(!paintedTerrain)paintedTerrain=paintAtlasTerrain(r,terrain);
+  const seen=new Uint8Array(r.w*r.h);
+  for(let n=0;n<seen.length;n++)seen[n]=own(a.cells,n)?1:0;
+  const image=c.createImageData(canvas.width,canvas.height);
+  shadeAtlasDiscovery(paintedTerrain,r.w,r.h,seen,image.data);
+  c.putImageData(image,0,0);
  }
  return {bounds:()=>({w:r.w,h:r.h}),point,record,unlockCenter,overviewPlaces,seenPlaces,seenRoutes,seenMaps,markers,destination,travelTarget,draw,place:id=>places.has(id)?displayPlace(places.get(id)):undefined,route:id=>routes.get(id),hasCenter:id=>destinations.has(id),isHome:id=>id===home?.id};
 }
