@@ -5278,9 +5278,17 @@ function watchClockLabel(minutes){
 }
 function watchWeatherKey(weather,minutes){
  const h=((Number.isFinite(minutes)?minutes:480)%1440+1440)%1440/60;
- return weather==='clear'?(h<6||h>=18?'night':'clear'):['rain','storm','fog','snow','sheltered'].includes(weather)?weather:'clear';
+ return weather==='clear'?(h<6||h>=18?'night':'clear'):['rain','storm','fog','snow','sheltered','partly-cloudy','cloudy','windy'].includes(weather)?weather:'clear';
 }
+// Approved standalone weather artwork, eight 30px cells in a 4×2 sheet.
+// Keep the existing SVG viewport, so watch face and header dimensions do not change.
+const WATCH_WEATHER_ART=Object.freeze({clear:0,'partly-cloudy':1,cloudy:2,rain:3,storm:4,snow:5,fog:6,windy:7});
 function watchWeatherSVG(key){
+ if(Object.hasOwn(WATCH_WEATHER_ART,key)){
+  const i=WATCH_WEATHER_ART[key],x=-(i%4)*30,y=-Math.floor(i/4)*30;
+  return '<svg viewBox="0 0 30 30" aria-hidden="true" focusable="false" data-weather-art="'+key+'" style="overflow:hidden"><image href="assets/weather/watch-weather.webp?v=1" x="'+x+'" y="'+y+'" width="120" height="60" preserveAspectRatio="none"/></svg>';
+ }
+
  const cloud='<path d="M5 13v-4h3V6h4V4h6v3h4v3h3v7H5z" fill="#aabbd4"/><path d="M5 13h20v4H5z" fill="#7187a9"/>';
  const icons={
  clear:'<path fill="#ffd454" d="M13 1h4v4h-4zM13 23h4v4h-4zM1 12h4v4H1zM25 12h4v4h-4zM4 4h4v4H4zM22 4h4v4h-4zM4 20h4v4H4zM22 20h4v4h-4z"/><path fill="#ffba36" d="M10 6h10v3h3v10h-3v3H10v-3H7V9h3z"/><path fill="#ffeb8a" d="M11 9h8v10h-8z"/>',
