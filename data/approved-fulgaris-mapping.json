@@ -1,0 +1,39 @@
+{
+  "source": "Kyle approved the gold-tipped cocoon-to-sprinter family, revised connected B crest and names Dec 9–10, 2026, with actual final base Speed 167; proposed level 20/38 evolution retained.",
+  "readyIds": [
+    "cr-184-zappet",
+    "cr-185-sparkleap",
+    "cr-186-voltrit"
+  ],
+  "stableSlotAliases": {
+    "cr-184-zappet": "Zappet",
+    "cr-185-sparkleap": "Sparkleap",
+    "cr-186-voltrit": "Voltrit"
+  },
+  "evolutions": {
+    "cr-184-zappet": "cr-185-sparkleap",
+    "cr-185-sparkleap": "cr-186-voltrit"
+  },
+  "families": [
+    {
+      "names": [
+        "Kapsul",
+        "Zirrun",
+        "Fulgaris"
+      ],
+      "types": [
+        "Steel",
+        "Electric"
+      ],
+      "levels": [
+        20,
+        38
+      ],
+      "ids": [
+        "cr-184-zappet",
+        "cr-185-sparkleap",
+        "cr-186-voltrit"
+      ]
+    }
+  ]
+}

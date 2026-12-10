@@ -1564,9 +1564,9 @@ const GYM_CHALLENGES=Object.freeze([
  trainers:[
  {id:'highland-g1',name:'Ridge Scout',x:5,y:19,award:370,team:[{speciesId:'cr-123-updrift',level:46},{speciesId:'cr-125-zephip',level:47}],dialogue:['Read the wind before crossing the ridge.']},
  {id:'highland-g2',name:'Wind Surveyor',x:24,y:19,award:385,team:[{speciesId:'cr-124-gustwing',level:47},{speciesId:'cr-147-clouduck',level:48}],dialogue:['A steady tailwind makes all the difference.']},
- {id:'highland-g3',name:'Sky Ranger',x:5,y:12,award:400,team:[{speciesId:'cr-078-breezlet',level:48},{speciesId:'cr-141-jabmink',level:49},{speciesId:'cr-184-zappet',level:49}],dialogue:['Flying teams can approach a battle from many angles.']},
+ {id:'highland-g3',name:'Sky Ranger',x:5,y:12,award:400,team:[{speciesId:'cr-078-breezlet',level:48},{speciesId:'cr-141-jabmink',level:49},{speciesId:'cr-070-thermalet',level:49}],dialogue:['Flying teams can approach a battle from many angles.']},
  {id:'highland-g4',name:'Summit Veteran',x:24,y:12,award:415,team:[{speciesId:'cr-110-stonewisp',level:49},{speciesId:'cr-105-ignifawn',level:50},{speciesId:'cr-124-gustwing',level:50}],dialogue:['Show me how you adapt to changing conditions.']}
- ],leader:{id:'highland-leader',name:'Highland Gym Leader',x:15,y:6,award:650,team:[{speciesId:'cr-147-clouduck',level:50},{speciesId:'cr-078-breezlet',level:51},{speciesId:'cr-141-jabmink',level:52},{speciesId:'cr-184-zappet',level:53},{speciesId:'cr-124-gustwing',level:54}],dialogue:['The strongest wings are guided by a clear purpose.']}},
+ ],leader:{id:'highland-leader',name:'Highland Gym Leader',x:15,y:6,award:650,team:[{speciesId:'cr-147-clouduck',level:50},{speciesId:'cr-078-breezlet',level:51},{speciesId:'cr-141-jabmink',level:52},{speciesId:'cr-070-thermalet',level:53},{speciesId:'cr-124-gustwing',level:54}],dialogue:['The strongest wings are guided by a clear purpose.']}},
  {id:'ancientTown',room:'ancientTownGym',town:'ancientTown',number:8,type:'Ghost',active:true,badgeName:'Relic Badge',trainerIds:['ancient-g1','ancient-g2','ancient-g3','ancient-g4'],leaderId:'ancient-leader',puzzle:'relic-inscriptions',
  trainers:[
  {id:'ancient-g1',name:'Archive Keeper',x:5,y:20,award:430,team:[{speciesId:'cr-085-veiloo',level:53},{speciesId:'cr-132-echomoth',level:54}],dialogue:['Read the inscriptions; the past still has much to teach us.']},
