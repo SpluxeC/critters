@@ -24,6 +24,11 @@ window.paletteQA={
   const foe=critter('cr-004-starter-rock-1',20);foe.status='poison';
   startBattle({kind:'wild',name:'QA encounter',enemies:[foe],award:0},'QA encounter');
  },
+ watchLocationChecks:()=>{
+  const bp={region:{routes:[{id:'r1',name:'Route 1'},{id:'r2',name:'Route 2 '},{id:'pass',name:'Ascension Pass'}]}};
+  const label=(map,ids,name)=>hoshinoWatchLocation({position:()=>({map,x:1,y:2}),tile:()=>({routeIds:ids}),mapName:()=>name},bp);
+  return [label('region',['r1'],'Hoshino Region'),label('region',['r2'],'Hoshino Region'),label('region',['pass'],'Hoshino Region'),label('town',[],'Komorebi Town'),label('region',[],'Hoshino Region')];
+ },
  palette:()=>({types:Object.keys(TYPE_DAMAGE_CATEGORY),colors:CRITTER_TYPE_COLORS,statuses:CRITTER_STATUS_TYPES})
 };
 `;
@@ -56,6 +61,16 @@ try{
   assert.equal(await page.locator('.indexPartyDetail .critterStatusBadge').getAttribute('data-type'),'Fire');
   await page.screenshot({path:out+'/'+name+'-critter-details.png'});
   await page.locator('#indexPartyBack').tap();
+  assert.deepEqual(await page.evaluate(()=>window.paletteQA.watchLocationChecks()),['Route 1','Route 2','Ascension Pass','Komorebi Town','Hoshino Region']);
+  await page.locator('[data-index-section="tools"]').tap();
+  assert.deepEqual(await page.locator('[data-index-tool]').evaluateAll(nodes=>nodes.map(el=>el.dataset.indexTool)),['beam','modules','designs']);
+  const toolsText=await page.locator('.indexPageStage').textContent();
+  for(const label of ['Capture Beam','Equipped hand item','Vegetation Cutter'])assert.ok(toolsText.includes(label));
+  await page.locator('[data-index-tool="designs"]').tap();
+  assert.equal(await page.locator('.indexWatchCard:visible').count(),5);
+  assert.equal(await page.locator('.indexPageControls').isVisible(),false);
+  assert.ok(await page.locator('.indexContentPage:visible').evaluate(el=>el.scrollHeight<=el.parentElement.clientHeight+2));
+  await page.screenshot({path:out+'/'+name+'-compact-watch-designs.png'});
   await page.locator('[data-watch-tab="encyclopedia"]').tap();
   await page.locator('[data-encyclopedia-section="critters"]').tap();
   const tile=page.locator('.speciesTile:visible').first();
