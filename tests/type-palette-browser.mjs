@@ -92,6 +92,38 @@ try{
   assert.equal(await money.isVisible(),false,'Balance only appears on first bag page');
   await page.locator('[data-player-section="records"]').tap();
   assert.equal(await money.count(),0,'No money banner in Records');
+  assert.equal(await page.locator('[data-index-player-detail]:visible').count(),7);
+  assert.equal(await page.locator('.indexPageControls').isVisible(),false,'Records overview is a single page');
+  await page.screenshot({path:out+'/'+name+'-compact-records.png'});
+  await page.locator('[data-index-player-detail="captures"]').tap();
+  assert.ok(await page.locator('.indexPageStage').textContent().then(t=>t.includes('Recent capture registrations')));
+  await page.locator('#indexPlayerDetailBack').tap();
+  await page.locator('[data-player-section="trainer"]').tap();
+  assert.equal(await page.locator('.watchMetrics>div:visible').count(),6);
+  assert.equal(await page.locator('.indexPageControls').isVisible(),false,'Trainer overview is a single page');
+  await page.screenshot({path:out+'/'+name+'-compact-trainer.png'});
+  await page.locator('[data-index-player-detail="achievements"]').tap();
+  assert.equal(await page.locator('.indexAchievement').count(),8);
+  await page.locator('#indexPlayerDetailBack').tap();
+  await page.locator('[data-player-section="wardrobe"]').tap();
+  assert.equal(await page.locator('.indexOutfitRow:visible').count(),7);
+  assert.equal(await page.locator('.indexPageControls').isVisible(),false,'Wardrobe fits on one portrait page');
+  await page.screenshot({path:out+'/'+name+'-compact-wardrobe.png'});
+  await page.locator('[data-watch-tab="settings"]').tap();
+  assert.equal(await page.locator('#settingsSaveGame').count(),1);
+  assert.equal(await page.locator('#settingsReturnTitle').textContent(),'Return to Title');
+  assert.equal(await page.locator('.indexControlsGuide').count(),0);
+  const controls=page.locator('#settingsControls');
+  if(!await controls.isVisible()){
+   const next=page.locator('.indexPageControls button').last();
+   while(!await controls.isVisible()&&await next.isEnabled())await next.tap();
+  }
+  await controls.tap();
+  assert.equal(await page.locator('.indexControlsGuide').count(),1);
+  assert.equal(await page.locator('#settingsSaveGame').count(),0);
+  await page.screenshot({path:out+'/'+name+'-controls-guide.png'});
+  await page.locator('#settingsControlsBack').tap();
+  assert.equal(await page.locator('.indexControlsGuide').count(),0);
   await page.locator('[data-watch-tab="encyclopedia"]').tap();
   await page.locator('[data-encyclopedia-section="critters"]').tap();
   const tile=page.locator('.speciesTile:visible').first();
