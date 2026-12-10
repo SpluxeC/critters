@@ -2,37 +2,71 @@
 (function(root){
 'use strict';
 function paintAtlasTerrain(r,terrain){
- const width=r.w*3,height=r.h*3;
- const colors={water:[62,125,157],beach:[228,208,151],mountain:[134,129,111],grass:[131,170,91],volcanic:[135,84,69],desert:[218,176,112],forest:[62,116,76],rock:[120,132,111],snow:[225,236,236],rice:[171,190,106],swamp:[96,133,107]};
- const n=r.w*r.h,cells=new Array(n),pixels=new Uint8ClampedArray(width*height*4);
- for(let i=0;i<n;i++){const t=terrain.cell(i%r.w,Math.floor(i/r.w));cells[i]={color:colors[t.terrain]||colors.grass,water:t.terrain==='water'?1:0,relief:['mountain','rock','volcanic','snow'].includes(t.terrain)?1:t.terrain==='forest'?.65:0,path:t.path&&!t.bridge?1:0,bridge:t.bridge?1:0};}
- const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
- const smooth=(a,b,v)=>{const t=clamp((v-a)/(b-a),0,1);return t*t*(3-2*t);};
+ const W=r.w,H=r.h,width=W*3,height=H*3;
+ const colors={water:[29,77,105],beach:[231,210,153],mountain:[143,139,132],grass:[146,184,101],volcanic:[136,81,64],desert:[217,177,111],forest:[54,119,80],rock:[125,143,130],snow:[232,244,246],rice:[175,194,111],swamp:[81,140,106]};
+ const cells=new Array(W*H),distance=new Float32Array(W*H),pixels=new Uint8ClampedArray(width*height*4);
+ for(let i=0;i<cells.length;i++){
+  const t=terrain.cell(i%W,Math.floor(i/W)),kind=t.terrain;
+  cells[i]={color:colors[kind]||colors.grass,water:kind==='water'?1:0,relief:['mountain','rock','volcanic','snow'].includes(kind)?1:0,forest:kind==='forest'?1:0,snow:kind==='snow'?1:0};
+  distance[i]=kind==='water'?1e5:0;
+ }
+ // Chamfer distance from land yields nested shallow-water contours without altering the coastline.
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;let d=distance[i];if(x)d=Math.min(d,distance[i-1]+1);if(y)d=Math.min(d,distance[i-W]+1);if(x&&y)d=Math.min(d,distance[i-W-1]+1.414);if(x+1<W&&y)d=Math.min(d,distance[i-W+1]+1.414);distance[i]=d;}
+ for(let y=H-1;y>=0;y--)for(let x=W-1;x>=0;x--){const i=y*W+x;let d=distance[i];if(x+1<W)d=Math.min(d,distance[i+1]+1);if(y+1<H)d=Math.min(d,distance[i+W]+1);if(x+1<W&&y+1<H)d=Math.min(d,distance[i+W+1]+1.414);if(x&&y+1<H)d=Math.min(d,distance[i+W-1]+1.414);distance[i]=d;}
+ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),smooth=(a,b,v)=>{const t=clamp((v-a)/(b-a),0,1);return t*t*(3-2*t);};
+ const hash=(x,y)=>{let n=Math.imul(x+391,374761393)^Math.imul(y+617,668265263);n=Math.imul(n^(n>>>13),1274126177);return ((n^(n>>>16))>>>0)/4294967295;};
+ const noise=(x,y)=>{const ix=Math.floor(x),iy=Math.floor(y),a=smooth(0,1,x-ix),b=smooth(0,1,y-iy);return (hash(ix,iy)*(1-a)+hash(ix+1,iy)*a)*(1-b)+(hash(ix,iy+1)*(1-a)+hash(ix+1,iy+1)*a)*b;};
+ const heightAt=(x,y)=>noise(x*.17,y*.17)*.62+noise(x*.39+y*.14,y*.33)*.27+noise(x*.83,y*.72)*.11;
  for(let py=0;py<height;py++)for(let px=0;px<width;px++){
   const x=(px+.5)/3-.5,y=(py+.5)/3-.5;
-  // Small, deterministic sub-cell bends soften the grid without relocating features.
-  const u=clamp(x+.19*Math.sin(y*.71)+.10*Math.sin(x*.43+y*.32),0,r.w-1),v=clamp(y+.19*Math.sin(x*.67)+.10*Math.cos(y*.47-x*.36),0,r.h-1);
-  const ix=Math.floor(u),iy=Math.floor(v),jx=Math.min(ix+1,r.w-1),jy=Math.min(iy+1,r.h-1),dx=u-ix,dy=v-iy;
-  const a=cells[iy*r.w+ix],b=cells[iy*r.w+jx],d=cells[jy*r.w+ix],e=cells[jy*r.w+jx];
+  const u=clamp(x+.36*Math.sin(y*.61)+.16*Math.sin(x*.43+y*.32),0,W-1),v=clamp(y+.34*Math.sin(x*.57)+.16*Math.cos(y*.47-x*.36),0,H-1);
+  const ix=Math.floor(u),iy=Math.floor(v),jx=Math.min(ix+1,W-1),jy=Math.min(iy+1,H-1),dx=u-ix,dy=v-iy;
+  const ia=iy*W+ix,ib=iy*W+jx,id=jy*W+ix,ie=jy*W+jx,a=cells[ia],b=cells[ib],d=cells[id],e=cells[ie];
   const wa=(1-dx)*(1-dy),wb=dx*(1-dy),wd=(1-dx)*dy,we=dx*dy;
   const mix=k=>a[k]*wa+b[k]*wb+d[k]*wd+e[k]*we;
-  const water=mix('water'),relief=mix('relief');
-  const wave=Math.sin(y*2.1+Math.sin(x*.37)*.8),grain=Math.sin(x*1.7+y*.9)*Math.cos(y*1.3-x*.6);
-  const coast=water*(1-water)*4;
-  const light=(1-water)*(4*Math.sin(x*.24+y*.18)+3*grain+relief*(6*Math.sin(x*1.1+y*1.6)+3*grain))+water*(3*wave+3*Math.sin(y*.22))+coast*10;
-  // Rounded, narrow trail and bridge overlays use the same authored cell masks.
-  const bridge=smooth(.17,.69,mix('bridge')),path=smooth(.18,.72,mix('path'))*(1-bridge);
-  const rim=smooth(.08,.37,mix('path'))*(1-path)*(1-bridge)*.26;
-  const i=(py*width+px)*4;
+  const water=mix('water'),relief=mix('relief'),forest=mix('forest'),snow=mix('snow');
+  const depth=distance[ia]*wa+distance[ib]*wb+distance[id]*wd+distance[ie]*we;
+  const bands=[[2.0,1],[3.6,.74],[5.4,.49],[7.5,.24]];
+  let shallow=0;for(const [edge,strength] of bands)shallow=Math.max(shallow,(1-smooth(edge-.30,edge+.30,depth))*strength);
+  const h=heightAt(x,y),slope=(heightAt(x+.55,y+.55)-heightAt(x-.55,y-.55));
+  const ground=(noise(x*.18,y*.18)-.5)*32+(noise(x*.56,y*.56)-.5)*12;
+  const ridge=relief*(slope*205+(h-.5)*55);
+  // Tiny tree crowns in forest regions, anchored to a deterministic irregular lattice.
+  const gx=Math.floor(x/2.5),gy=Math.floor(y/2.5),tx=(gx+hash(gx,gy)*.7+.15)*2.5,ty=(gy+hash(gx+19,gy+7)*.7+.15)*2.5;
+  const radius=.29+hash(gx+7,gy+3)*.35,td=Math.hypot(x-tx,y-ty);
+  const tree=forest>.7&&hash(gx+101,gy+31)>.29?(1-smooth(radius*.65,radius+.18,td))*(10+25*clamp((tx-x+ty-y)/radius,-.6,1)):0;
+  const i=(py*width+px)*4,blend=smooth(.2,.8,water);
   for(let k=0;k<3;k++){
-   let val=a.color[k]*wa+b.color[k]*wb+d.color[k]*wd+e.color[k]*we+light;
-   val=val*(1-rim)+[105,86,55][k]*rim;
-   val=val*(1-path)+[242,218,161][k]*path;
-   pixels[i+k]=val*(1-bridge)+[194,151,91][k]*bridge;
+   const land=a.color[k]*wa+b.color[k]*wb+d.color[k]*wd+e.color[k]*we+ground*(1-snow*.55)+ridge+tree;
+   const ocean=colors.water[k]+[47,94,85][k]*shallow+(noise(x*.16,y*.16)-.5)*3;
+   pixels[i+k]=land*(1-blend)+ocean*blend;
   }
   pixels[i+3]=255;
  }
  return pixels;
+}
+function paintAtlasRoutes(r,pixels,visible){
+ const W=r.w*3,H=r.h*3;
+ // Draw the authored centerlines (not the entire route cell) with a fine dark casing.
+ const secret=new Set((r.places||[]).filter(p=>p.type==='secret'||/sanctuary|survey facility/i.test(p.name)).map(p=>p.id));
+ const routes=(r.routes||[]).filter(q=>visible[q.id]||(!secret.has(q.from)&&!secret.has(q.to)&&!/hidden area|secret|sanctuary|legendary|survey facility/i.test(q.notes||'')));
+ for(const q of routes){
+  const dashed=q.type==='water'||q.type==='tunnel',color=q.type==='water'?[171,224,235]:q.type==='tunnel'?[238,220,170]:[244,224,164];
+  const edge=q.type==='water'?[38,88,109]:[64,74,54];
+  let length=0;
+  for(let n=1;n<(q.points||[]).length;n++){
+   const a=q.points[n-1],b=q.points[n],ax=(a.x+.5)*3,ay=(a.y+.5)*3,bx=(b.x+.5)*3,by=(b.y+.5)*3,dx=bx-ax,dy=by-ay,L=Math.hypot(dx,dy);
+   if(!L)continue;
+   for(let y=Math.max(0,Math.floor(Math.min(ay,by)-2));y<Math.min(H,Math.ceil(Math.max(ay,by)+2));y++)for(let x=Math.max(0,Math.floor(Math.min(ax,bx)-2));x<Math.min(W,Math.ceil(Math.max(ax,bx)+2));x++){
+    const t=Math.max(0,Math.min(1,((x+.5-ax)*dx+(y+.5-ay)*dy)/(L*L)));
+    if(dashed&&(length+t*L)%6>=3.6)continue;
+    const d=Math.hypot(x+.5-ax-t*dx,y+.5-ay-t*dy);
+    const outer=Math.max(0,Math.min(1,1.65-d)),inner=Math.max(0,Math.min(1,1.05-d)),i=(y*W+x)*4;
+    for(let k=0;k<3;k++){const v=pixels[i+k]*(1-outer)+edge[k]*outer;pixels[i+k]=v*(1-inner)+color[k]*inner;}
+   }
+   length+=L;
+  }
+ }
 }
 function shadeAtlasDiscovery(pixels,w,h,seen,out){
  const width=w*3,height=h*3;
@@ -43,7 +77,7 @@ function shadeAtlasDiscovery(pixels,w,h,seen,out){
   for(let px=0;px<width;px++){
    const x=xs[px],ix=Math.floor(x),jx=Math.min(ix+1,w-1),dx=x-ix;
    const visible=(seen[iy*w+ix]*(1-dx)+seen[iy*w+jx]*dx)*(1-dy)+(seen[jy*w+ix]*(1-dx)+seen[jy*w+jx]*dx)*dy;
-   const fog=.30*(1-visible),i=(py*width+px)*4;
+   const fog=.12*(1-visible),i=(py*width+px)*4;
    out[i]=pixels[i]*(1-fog)+23*fog;out[i+1]=pixels[i+1]*(1-fog)+54*fog;out[i+2]=pixels[i+2]*(1-fog)+59*fog;out[i+3]=255;
   }
  }
@@ -185,6 +219,7 @@ function create(blueprint,terrain,nav,settlements){
   for(let n=0;n<seen.length;n++)seen[n]=own(a.cells,n)?1:0;
   const image=c.createImageData(canvas.width,canvas.height);
   shadeAtlasDiscovery(paintedTerrain,r.w,r.h,seen,image.data);
+  paintAtlasRoutes(r,image.data,a.routes);
   c.putImageData(image,0,0);
  }
  return {bounds:()=>({w:r.w,h:r.h}),point,record,unlockCenter,overviewPlaces,seenPlaces,seenRoutes,seenMaps,markers,destination,travelTarget,draw,place:id=>places.has(id)?displayPlace(places.get(id)):undefined,route:id=>routes.get(id),hasCenter:id=>destinations.has(id),isHome:id=>id===home?.id};
