@@ -11412,7 +11412,7 @@ function activeModifier(side){let value=0;for(const m of s.installed){if(!m)cont
 // Phase 4 — Index is a read-only wrist device outside a Critter Center.
 // Party swapping and module configuration remain Center-exclusive.
 let indexTab='clock',indexSelection=0;
-let playerIndexSection='bag',encyclopediaSection='critters';
+let playerIndexSection='bag',encyclopediaSection='critters',indexPlayerDetail='',indexControlsOpen=false;
 const INDEX_TABS=[['clock','Index'],['player','Player'],['encyclopedia','Encyclopedia'],['settings','Settings']];
 const INDEX_SECTIONS=[['map','Map'],['clock','Critters'],['tools','Tools']];
 let indexMainSection='map',settingsSavedMessage=false,indexPartyDetail=false,indexToolSection='beam';
@@ -11442,9 +11442,16 @@ function normalizeTrainerProgress(){
  normalizeWatchDesigns(s);
 }
 function trainerMetrics(){return {captures:s.captureCount||0,unique:collectionCounts().captured,finds:allExplorationFinds().filter(o=>s.discoveries?.[o.id]).length,badges:s.badges||0,steps:s.steps||0,quests:SIDE_QUESTS.filter(q=>s.sideQuests?.[q.id]?.status==='complete').length,wins:s.trainerProgress.wins,estate:s.homestead?.owned?1:0}}
+function indexDetailMenu(entries){
+ return '<div class="indexDetailMenu">'+entries.map(([id,label])=>'<button type="button" class="btn" data-index-player-detail="'+id+'">'+label+' <span aria-hidden="true">›</span></button>').join('')+'</div>';
+}
+function indexDetailBack(label){return '<button type="button" class="btn indexScreenBack" id="indexPlayerDetailBack">← Back to '+label+'</button>'}
 function trainerProfile(){
  const m=trainerMetrics(),p=s.trainerProgress;
- return '<div class="watchSectionTitle">Trainer profile · '+escapeHtml(s.name)+'</div><div class="watchMetrics">'+[['Steps',m.steps],['Trainer wins',m.wins],['Battle losses',p.losses],['Quests',m.quests],['Badges',m.badges],['Discoveries',m.finds]].map(([k,v])=>'<div><strong>'+v.toLocaleString()+'</strong><span>'+k+'</span></div>').join('')+'</div>'+gymProgressPanel()+paragonProgressPanel()+hallOfFamePanel()+'<div class="watchSectionTitle">Achievements</div>'+TRAINER_ACHIEVEMENTS.map(a=>'<div class="watchToolCard"><strong>'+a.name+'</strong><p>'+Math.min(a.goal,m[a.metric])+' / '+a.goal+' · '+a.metric+' · Reward '+a.credits+' money'+(a.outfit?' + outfit':a.decor?' + home decoration':'')+'</p>'+(p.claimed.includes(a.id)?'<span>Claimed</span>':'<button class="btn" data-achievement="'+a.id+'" '+(m[a.metric]<a.goal?'disabled':'')+'>Claim reward</button>')+'</div>').join('');
+ if(indexPlayerDetail==='achievements')return indexDetailBack('Trainer')+'<div class="watchSectionTitle">Achievements</div>'+TRAINER_ACHIEVEMENTS.map(a=>'<div class="watchToolCard indexAchievement"><div><strong>'+a.name+'</strong><p>'+Math.min(a.goal,m[a.metric])+' / '+a.goal+' · '+a.metric+' · Reward '+a.credits+' money'+(a.outfit?' + outfit':a.decor?' + home decoration':'')+'</p></div>'+(p.claimed.includes(a.id)?'<span>Claimed</span>':'<button class="btn" data-achievement="'+a.id+'" '+(m[a.metric]<a.goal?'disabled':'')+'>Claim</button>')+'</div>').join('');
+ if(indexPlayerDetail==='gyms')return indexDetailBack('Trainer')+gymProgressPanel()+paragonProgressPanel();
+ if(indexPlayerDetail==='hall')return indexDetailBack('Trainer')+hallOfFamePanel();
+ return '<div class="watchSectionTitle">Trainer profile · '+escapeHtml(s.name)+'</div><div class="watchMetrics">'+[['Steps',m.steps],['Trainer wins',m.wins],['Battle losses',p.losses],['Quests',m.quests],['Badges',m.badges],['Discoveries',m.finds]].map(([k,v])=>'<div><strong>'+v.toLocaleString()+'</strong><span>'+k+'</span></div>').join('')+'</div>'+indexDetailMenu([['gyms','Gyms & Championship'],['achievements','Achievements'],['hall','Hall of Fame']]);
 }
 function claimTrainerAchievement(id){
  const a=TRAINER_ACHIEVEMENTS.find(a=>a.id===id),p=s.trainerProgress;
@@ -11456,7 +11463,7 @@ function claimTrainerAchievement(id){
 }
 function trainerWardrobe(){
  const p=s.trainerProgress;
- return '<div class="watchSectionTitle">Collectible outfits</div><p class="muted">Unlock cosmetic travel colors through achievements. No battle bonuses.</p>'+TRAINER_OUTFITS.map(o=>'<div class="watchToolCard"><strong>'+o.name+'</strong><p>'+(o.color?'<span style="display:inline-block;width:18px;height:18px;background:'+o.color+';border:1px solid #eee;border-radius:4px"></span> ':'')+(p.outfit===o.id?'Equipped':p.outfits.includes(o.id)?'Owned':o.id==='champion'?'Championship ceremony reward':'Achievement reward')+'</p><button class="btn" data-outfit="'+o.id+'" '+(!p.outfits.includes(o.id)||p.outfit===o.id?'disabled':'')+'>Equip</button></div>').join('');
+ return '<div class="watchSectionTitle">Collectible outfits</div><p class="indexCompactNote">Cosmetic colors · unlock through achievements.</p>'+TRAINER_OUTFITS.map(o=>'<div class="watchToolCard indexOutfitRow"><span class="indexOutfitSwatch" style="background:'+(o.color||'#aebac4')+'" aria-hidden="true"></span><div><strong>'+o.name+'</strong><small>'+(p.outfit===o.id?'Equipped':p.outfits.includes(o.id)?'Owned':o.id==='champion'?'Championship reward':'Achievement reward')+'</small></div><button type="button" class="btn" data-outfit="'+o.id+'" '+(!p.outfits.includes(o.id)||p.outfit===o.id?'disabled':'')+'>'+(p.outfit===o.id?'Equipped':'Equip')+'</button></div>').join('');
 }
 function trainerOutfitColor(){return TRAINER_OUTFITS.find(o=>o.id===s?.trainerProgress?.outfit)?.color||null}
 
@@ -11752,14 +11759,15 @@ function fastTravelToCenter(id){
 }
 
 function indexSettings(){
+ if(indexControlsOpen)return '<button type="button" class="btn indexScreenBack" id="settingsControlsBack">← Back to Settings</button><div class="watchSectionTitle">Controls</div>'+ '<div class="watchToolCard indexControlsGuide"><p><b>Move:</b> Touch and slide anywhere on the overworld. Hold to keep moving; release to stop.</p><p><b>Double-tap:</b> Interact with the target you are facing, or use the equipped hand item if there is no target.</p><p><b>Interact:</b> Tap a nearby NPC or object to interact. A yellow exclamation point appears when you face an interactable target. Tap anywhere on the screen to advance active dialogue.</p><p><b>Critter Index:</b> Tap the watch to open the Critter Index. Hold it until the arrows appear, then drag to reposition it. It fades out while walking or running.</p><p><b>Keyboard:</b> WASD or arrow keys to move, E / Enter / Space to interact, I for Index, Esc to close menus.</p></div>';
  return '<div class="watchSectionTitle">Game settings · v2.62</div>'
    +''
   +'<div class="watchToolCard watchSettingsCard"><strong>Save game</strong><p>'+ (playtestSession?'Playtest changes are temporary and cannot overwrite your adventure.':'Save your adventure, party, inventory, and progress.') +'</p><button type="button" class="btn primary" id="settingsSaveGame" '+(playtestSession?'disabled':'')+'>Save Game</button></div>'
-  +'<div class="watchToolCard watchSettingsCard"><strong>Controls</strong><p><b>Move:</b> Touch and slide anywhere on the overworld. Hold to keep moving; release to stop.</p><p><b>Double-tap:</b> Interact with the target you are facing, or use the equipped hand item if there is no target.</p><p><b>Interact:</b> Tap a nearby NPC or object to interact. A yellow exclamation point appears when you face an interactable target. Tap anywhere on the screen to advance active dialogue.</p><p><b>Critter Index:</b> Tap the watch to open the Critter Index. Hold it until the arrows appear, then drag to reposition it. It fades out while walking or running.</p><p><b>Keyboard:</b> WASD or arrow keys to move, E / Enter / Space to interact, I for Index, Esc to close menus.</p></div>'
+  +'<button type="button" class="btn indexSettingsAction" id="settingsControls">Controls</button>'
   +'<div class="watchToolCard watchSettingsCard"><strong>Movement speed</strong><p>Choose your preferred overworld movement speed.</p><label>Run / Walk <select id="settingsMovementMode"><option value="run" '+(s.movementMode!=='walk'?'selected':'')+'>Run</option><option value="walk" '+(s.movementMode==='walk'?'selected':'')+'>Walk</option></select></label></div>'
   +'<div class="watchToolCard watchSettingsCard"><strong>Environmental audio</strong><p>Ambient wind and weather sound.</p><label>Volume <input id="ambientVolume" type="range" min="0" max="100" value="'+Math.round(ambientVolume*100)+'"></label></div>'
   +(mapEditor?.enter?'<div class="watchToolCard watchSettingsCard"><strong>Temporary map editor</strong><p>Development only · paint terrain, arrange assets and NPCs, and export your changes.</p><button type="button" class="btn primary" id="settingsMapEditor">'+(playtestSession?'Return to Map Editor':'Open Map Editor')+'</button></div>':'')
-  +'<div class="watchToolCard watchSettingsCard"><strong>Main menu</strong><p>'+ (playtestSession?'Discard this test and return to the editor.':'Save your progress and return to the title screen.') +'</p><button type="button" class="btn" id="settingsReturnTitle">'+(playtestSession?'Discard & Return to Editor':'Save & Return to Title')+'</button></div>';
+  +'<div class="watchToolCard watchSettingsCard"><strong>Main menu</strong><p>'+ (playtestSession?'Discard this test and return to the editor.':'Return to the title screen. Progress is saved automatically.') +'</p><button type="button" class="btn" id="settingsReturnTitle">'+(playtestSession?'Discard & Return to Editor':'Return to Title')+'</button></div>';
 }
 let moveBookType='Water';
 let critterBookType='All',critterBookArea='all',critterBookPage=0,critterBookSelected=null,critterBookSearch='';
@@ -11767,7 +11775,7 @@ let critterBookType='All',critterBookArea='all',critterBookPage=0,critterBookSel
 function index(){if(trainerApproachLocked()||typeof hoshinoRuntime!=='undefined'&&hoshinoRuntime?.ledgeLanding)return;
  if(screen!=='game'||modal||battle||narratorBlocking())return;
  routeEvolutionNotices();
- indexTab='clock';indexMainSection='map';mapTravelSelection=null;atlasZoom=hoshinoActive()?0:3;settingsSavedMessage=false;playerIndexSection='bag';resetFieldBagSelection();indexSelection=0;indexPartyDetail=false;indexToolSection='beam';indexPageMemory.clear();renderIndex();
+ indexTab='clock';indexMainSection='map';mapTravelSelection=null;atlasZoom=hoshinoActive()?0:3;settingsSavedMessage=false;indexControlsOpen=false;indexPlayerDetail='';playerIndexSection='bag';resetFieldBagSelection();indexSelection=0;indexPartyDetail=false;indexToolSection='beam';indexPageMemory.clear();renderIndex();
 }
 function indexSlotContent(i){
  if(i<8){
@@ -12263,19 +12271,24 @@ function collectionMilestonesUI(){
 
 function allExplorationFinds(){return [...EXPLORATION_SITES,...ROUTE1_SITES.filter(o=>o.reward),...EXPLORATION_OBJECTS.filter(o=>o.reward||o.credits),...Object.entries(SECRET_AREAS).map(([id,d])=>({id:'secret-'+id,title:d.name}))]}
 function indexRecords(){
- const log=(s.captureLog||[]).slice(-12).reverse();
- const history=log.length?log.map(q=>'<div class="watchRow"><span>'+(symbols[q.type]||'◇')+' '+escapeHtml(q.name||q.type)+' <small>Lv '+Number(q.level||1)+'</small></span><span class="watchRecordLocation">'+escapeHtml(q.area||'Unknown')+' · '+escapeHtml(q.storage||'Party')+'</span></div>').join('')
-  :'<div class="watchEmpty">New captures will appear here. Older saves retain their capture totals, but individual capture histories were not previously stored.</div>';
- return '<div class="watchMetrics">'
+ const log=(s.captureLog||[]).slice(-12).reverse(),finds=allExplorationFinds();
+ const back=()=>indexDetailBack('Records');
+ if(indexPlayerDetail==='captures'){
+  const history=log.length?log.map(q=>'<div class="watchRow"><span>'+escapeHtml(q.name||q.type)+' <small>Lv '+Number(q.level||1)+'</small></span><span class="watchRecordLocation">'+escapeHtml(q.area||'Unknown')+' · '+escapeHtml(q.storage||'Party')+'</span></div>').join(''):'<div class="watchEmpty">New captures will appear here. Older saves retain their capture totals.</div>';
+  return back()+'<div class="watchSectionTitle">Recent capture registrations</div>'+history;
+ }
+ if(indexPlayerDetail==='landmarks')return back()+'<div class="watchSectionTitle">Landmark discoveries</div>'+finds.map(o=>'<div class="watchRow"><span>'+escapeHtml(s.discoveries?.[o.id]?o.title:'Undiscovered location')+'</span><span>'+(s.discoveries?.[o.id]?'Discovered':'Not yet found')+'</span></div>').join('');
+ if(indexPlayerDetail==='journey')return back()+storyMilestonePanel();
+ if(indexPlayerDetail==='story')return back()+(regionalHistoryPanel()+dragonStoryPanel()+primordialStoryPanel()+beastStoryPanel()+eclipseHQPanel()+postgamePanel()||'<div class="watchEmpty">Story records unlock as your adventure progresses.</div>');
+ if(indexPlayerDetail==='quests')return back()+sideQuestIndex();
+ if(indexPlayerDetail==='collection')return back()+collectionProgressUI()+collectionMilestonesUI()+'<div class="watchReadOnly">Only distinct registered species count toward milestones.</div>';
+ if(indexPlayerDetail==='hall')return back()+hallOfFamePanel();
+ return '<div class="watchSectionTitle">Adventure records</div><div class="watchMetrics">'
   +'<div><strong>'+s.captureCount+'</strong><span>Total captures</span></div>'
   +'<div><strong>'+s.storage.length+'</strong><span>Home storage</span></div>'
   +'<div><strong>'+s.badges+'</strong><span>Badges</span></div>'
-   +'<div><strong>'+allExplorationFinds().filter(o=>s.discoveries?.[o.id]).length+'/'+allExplorationFinds().length+'</strong><span>Exploration finds</span></div>'
-  +'</div><div class="watchSectionTitle">Recent capture registrations</div>'+history
-  +'<div class="watchSectionTitle">Landmark discoveries</div>'
-   +allExplorationFinds().map(o=>'<div class="watchRow"><span>'+escapeHtml(s.discoveries?.[o.id]?o.title:'Undiscovered location')+'</span><span>'+(s.discoveries?.[o.id]?'Discovered':'Not yet found')+'</span></div>').join('')
-   +storyMilestonePanel()+regionalHistoryPanel()+dragonStoryPanel()+primordialStoryPanel()+beastStoryPanel()+eclipseHQPanel()+postgamePanel()+hallOfFamePanel()+sideQuestIndex()+collectionProgressUI()+collectionMilestonesUI()
-  +'<div class="watchReadOnly">Only distinct registered species count toward milestones. Your previous captures are credited when their species IDs are available.</div>';
+  +'<div><strong>'+finds.filter(o=>s.discoveries?.[o.id]).length+'/'+finds.length+'</strong><span>Exploration finds</span></div>'
+  +'</div>'+indexDetailMenu([['captures','Recent captures'],['landmarks','Landmarks'],['journey','Journey history'],['story','Story & legends'],['quests','Side quests'],['collection','Collection milestones'],['hall','Hall of Fame']]);
 }
 function indexMoves(){
  const types=Object.keys(strengths).concat('Typeless');
@@ -12418,12 +12431,14 @@ function indexDeviceHeader(battleViewing){
 // Measure actual rendered cards against the available watch viewport. Long
 // lists are split at element boundaries; original controls are moved, not copied.
 function indexPageKey(battleViewing){
- return JSON.stringify([battleViewing,indexTab,indexMainSection,indexPartyDetail?indexSelection:null,indexToolSection,playerIndexSection,fieldBagItem,fieldBagQuantityConfirmed,fieldBagTarget,encyclopediaSection,critterBookSelected,critterBookType,critterBookArea,critterBookDiscovery,critterBookSearch,moveBookType,battleViewing?!!battle.ppPicker:false]);
+ return JSON.stringify([battleViewing,indexTab,indexMainSection,indexPartyDetail?indexSelection:null,indexToolSection,playerIndexSection,indexPlayerDetail,indexControlsOpen,fieldBagItem,fieldBagQuantityConfirmed,fieldBagTarget,encyclopediaSection,critterBookSelected,critterBookType,critterBookArea,critterBookDiscovery,critterBookSearch,moveBookType,battleViewing?!!battle.ppPicker:false]);
 }
 function mountIndexPages(battleViewing){
  const screen=document.querySelector('#shade .watchScreen');if(!screen)return;
  const isMap=!battleViewing&&indexTab==='clock'&&indexMainSection==='map';
  if(isMap){screen.classList.add('indexMapScreen');return;}
+ if(!battleViewing&&indexTab==='player'&&playerIndexSection!=='bag')screen.classList.add('indexCompactPlayer');
+ if(!battleViewing&&indexTab==='settings')screen.classList.add('indexCompactSettings');
  const catalog=!battleViewing&&indexTab==='encyclopedia'&&encyclopediaSection==='critters'&&!critterBookSelected;
  const key=indexPageKey(battleViewing),fixed=[...screen.children].filter(el=>el.matches('.watchInnerTabs,.indexScreenBack,.speciesBack'));
  const content=[...screen.children].filter(el=>!fixed.includes(el));
@@ -12435,7 +12450,7 @@ function mountIndexPages(battleViewing){
  const makePage=()=>{if(page)page.hidden=true;page=document.createElement('div');page.className='indexContentPage';stage.append(page);pages.push(page);};
  makePage();
  const fits=()=>page.scrollHeight<=stage.clientHeight+1;
- const splitAllowed=el=>el.childElementCount>1&&!el.matches('button,input,select,label,nav,.watchClock,.indexPartyOverview,.indexDesignPanel,.watchMeter,.fieldQuantityControls,.fieldQuantityActions,.speciesIdentity,.geneticsStats,.speciesStatGrid,.watchMetrics,.collectionProgress,.watchToolCard,.watchMoveRow,.watchRow,.watchPlayerMoney,.collectionHistory')&&!el.id&&[...el.childNodes].every(n=>n.nodeType===1||!n.textContent.trim());
+ const splitAllowed=el=>el.childElementCount>1&&!el.matches('button,input,select,label,nav,.watchClock,.indexPartyOverview,.indexDesignPanel,.indexDetailMenu,.watchMeter,.fieldQuantityControls,.fieldQuantityActions,.speciesIdentity,.geneticsStats,.speciesStatGrid,.watchMetrics,.collectionProgress,.watchToolCard,.watchMoveRow,.watchRow,.watchPlayerMoney,.collectionHistory')&&!el.id&&[...el.childNodes].every(n=>n.nodeType===1||!n.textContent.trim());
  function fitSingle(el){
   const ratio=Math.min(1,stage.clientHeight/Math.max(1,page.scrollHeight));
   if(ratio<1)el.style.zoom=ratio;
@@ -12496,7 +12511,7 @@ function renderIndex(){
  const watchClose=$('watchClose');if(watchClose)watchClose.onclick=close;
  document.querySelectorAll('[data-watch-tab]').forEach(b=>b.onclick=()=>{
   if(battleViewing||!INDEX_TABS.some(([key])=>key===b.dataset.watchTab))return;
-  indexTab=b.dataset.watchTab;renderIndex();
+  indexTab=b.dataset.watchTab;indexPlayerDetail='';indexControlsOpen=false;renderIndex();
  });
  document.querySelectorAll('[data-index-section]').forEach(b=>b.onclick=()=>{
   if(battleViewing||indexTab!=='clock'||!INDEX_SECTIONS.some(([key])=>key===b.dataset.indexSection))return;
@@ -12514,7 +12529,7 @@ function renderIndex(){
  };
  document.querySelectorAll('[data-player-section]').forEach(b=>b.onclick=()=>{
   if(battleViewing||!PLAYER_INDEX_SECTIONS.some(([key])=>key===b.dataset.playerSection))return;
-  playerIndexSection=b.dataset.playerSection;renderIndex();
+  playerIndexSection=b.dataset.playerSection;indexPlayerDetail='';renderIndex();
  });
  document.querySelectorAll('[data-field-item]').forEach(b=>b.onclick=()=>{
   if(battleViewing||indexTab!=='player'||playerIndexSection!=='bag')return;
@@ -12631,6 +12646,10 @@ function renderIndex(){
   document.querySelectorAll('[data-index-style]').forEach(b=>b.onclick=()=>{if(equipWatchDesign(b.dataset.indexStyle)){save();drawAtmosphereHUD();renderIndex()}});
   const movement=$('settingsMovementMode');if(movement)movement.onchange=()=>{s.movementMode=movement.value==='walk'?'walk':'run';syncMovementToggle();save()};
   const volume=$('ambientVolume');if(volume)volume.oninput=()=>{ambientVolume=Number(volume.value)/100;try{if(!playtestSession)localStorage.setItem('critters-ambient-volume',String(ambientVolume))}catch{}unlockAmbient()};
+  document.querySelectorAll('[data-index-player-detail]').forEach(b=>b.onclick=()=>{indexPlayerDetail=b.dataset.indexPlayerDetail;renderIndex()});
+  const detailBack=$('indexPlayerDetailBack');if(detailBack)detailBack.onclick=()=>{indexPlayerDetail='';renderIndex()};
+  const controls=$('settingsControls');if(controls)controls.onclick=()=>{indexControlsOpen=true;renderIndex()};
+  const controlsBack=$('settingsControlsBack');if(controlsBack)controlsBack.onclick=()=>{indexControlsOpen=false;renderIndex()};
   const saveButton=$('settingsSaveGame');
   if(saveButton)saveButton.onclick=()=>{if(save()){indexNotice(playtestSession?'Playtest progress stays in memory only.':'Game saved successfully.');close()}else{close();notifyWorld('Game could not be saved.')}};
   const editorButton=$('settingsMapEditor');if(editorButton)editorButton.onclick=()=>playtestSession?finishPlaytest():mapEditor?.enter?.();
