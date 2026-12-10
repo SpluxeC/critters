@@ -3479,9 +3479,29 @@ function build(preview=false){
  }
 
 }
-const worldNarratorQueue=[];let worldNarratorCurrent=null,worldNarratorTimer=null,worldNarratorFadeTimer=null;
+// Shared narration timing: reveal one character at a time, with a small initial reveal.
+const NARRATOR_CHAR_MS=15;
+const narratorCharacters=text=>Array.from(text);
+const narratorReducedMotion=()=>window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches===true;
+const worldNarratorQueue=[];let worldNarratorCurrent=null,worldNarratorTimer=null,worldNarratorFadeTimer=null,worldNarratorTick=null,worldNarratorTyping=null;
+function clearWorldTyping(){
+ if(worldNarratorTick!==null)clearInterval(worldNarratorTick);
+ worldNarratorTick=null;worldNarratorTyping=null;
+}
+function finishWorldTyping(){
+ const state=worldNarratorTyping;if(!state||state.entry!==worldNarratorCurrent)return;
+ if(worldNarratorTick!==null)clearInterval(worldNarratorTick);
+ worldNarratorTick=null;state.shown=state.chars.length;state.typed=true;
+ $('dialogText').textContent=state.full;
+ $('dialogHint').textContent=state.entry.notice?'':'Tap anywhere to continue ▸';
+ if(state.entry.notice){
+  clearTimeout(worldNarratorTimer);
+  worldNarratorTimer=setTimeout(advance,Math.max(2700,Math.min(6500,state.chars.length*35)));
+ }
+}
 function narratorBlocking(){return !!worldNarratorCurrent&&!worldNarratorCurrent.notice}
 function hideWorldNarrator(){
+ clearWorldTyping();
  clearTimeout(worldNarratorTimer);worldNarratorTimer=null;
  clearTimeout(worldNarratorFadeTimer);worldNarratorFadeTimer=null;
  const dialog=$('dialog');
@@ -3514,12 +3534,25 @@ function renderWorldNarrator(){
  const n=worldNarratorCurrent;if(!n)return;
  clearTimeout(worldNarratorFadeTimer);worldNarratorFadeTimer=null;
  $('dialog').removeAttribute('aria-hidden');
- $('dialogText').textContent=n.lines[0];$('dialog').classList.remove('idle');$('dialog').classList.toggle('notice',n.notice);$('dialog').classList.add('show');$('game').classList.add('narrating');$('game').classList.toggle('dialogue-active',!n.notice);
- $('dialogHint').textContent=n.notice?'':'Tap anywhere to continue ▸';
- if(n.notice)worldNarratorTimer=setTimeout(advance,Math.max(2700,Math.min(6500,n.lines[0].length*45)));
+ clearWorldTyping();clearTimeout(worldNarratorTimer);worldNarratorTimer=null;
+ const full=n.lines[0],chars=narratorCharacters(full),state={entry:n,full,chars,shown:0,typed:false};
+ worldNarratorTyping=state;
+ $('dialogText').textContent='';$('dialog').scrollTop=0;$('dialog').classList.remove('idle');$('dialog').classList.toggle('notice',n.notice);$('dialog').classList.add('show');$('game').classList.add('narrating');$('game').classList.toggle('dialogue-active',!n.notice);
+ $('dialogHint').textContent=n.notice?'':'Tap to reveal ▸';
+ if(narratorReducedMotion()){finishWorldTyping();return;}
+ state.shown=1;$('dialogText').textContent=chars.slice(0,1).join('');
+ if(state.shown>=chars.length){finishWorldTyping();return;}
+ worldNarratorTick=setInterval(()=>{
+  if(worldNarratorTyping!==state||worldNarratorCurrent!==n)return;
+  state.shown=Math.min(chars.length,state.shown+1);
+  $('dialogText').textContent=chars.slice(0,state.shown).join('');
+  if(state.shown>=chars.length)finishWorldTyping();
+ },NARRATOR_CHAR_MS);
 }
 function advance(){
  if(!worldNarratorCurrent||modal)return;
+ if(worldNarratorTyping&&!worldNarratorTyping.typed){finishWorldTyping();return;}
+ clearWorldTyping();
  clearTimeout(worldNarratorTimer);worldNarratorTimer=null;
  const n=worldNarratorCurrent;n.lines.shift();if(n.lines.length){renderWorldNarrator();return}
  worldNarratorCurrent=null;hideWorldNarrator();if(n.callback)n.callback();pumpWorldNarrator();
@@ -12666,6 +12699,8 @@ function renderIndex(){
 }
 // Rotation reflows the current page without losing selection or map zoom.
 let indexResizeFrame=0;
+// Font loading can change card measurements after the first render.
+document.fonts?.ready.then(()=>{if(document.querySelector('#shade.show .watchShell'))renderIndex()});
 window.addEventListener('resize',()=>{if(!document.querySelector('#shade.show .watchShell')||document.activeElement?.matches('input,select,textarea'))return;cancelAnimationFrame(indexResizeFrame);indexResizeFrame=requestAnimationFrame(()=>{if(document.querySelector('#shade.show .watchShell'))renderIndex()});});
 function inventoryText(){return Object.entries(s.inventory).filter(([,v])=>v>0).map(([k,v])=>k+' ×'+v).join(', ')||'Empty'}
 function escapeHtml(str){return String(str).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -13530,7 +13565,7 @@ function attachCombatNarrator(){
  if(!el)return;
  clearCombatNarrator();
  const full=String(battle?.feedback||'Choose an action.');
- const state={text:full,shown:0,ready:true,advance:null,typed:false};
+ const chars=narratorCharacters(full),state={text:full,shown:0,ready:true,advance:null,typed:false};
  combatNarratorState=state;
  el.textContent='';
  el.setAttribute('role','button');
@@ -13553,7 +13588,7 @@ function attachCombatNarrator(){
  state.scheduleAdvance=scheduleAdvance;
  const finish=()=>{
   if(combatNarratorState!==state)return;
-  state.shown=full.length;state.typed=true;el.textContent=full;
+  state.shown=chars.length;state.typed=true;el.textContent=full;
   if(combatNarratorTick!==null){clearInterval(combatNarratorTick);combatNarratorTick=null;}
   scheduleAdvance();
  };
@@ -13563,13 +13598,14 @@ function attachCombatNarrator(){
   else advance(); // Optional manual skip; battles also progress on their own.
  };
  el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();el.onclick();}};
- if(!full){finish();return;}
+ if(!full||narratorReducedMotion()){finish();return;}
+ state.shown=1;el.textContent=chars.slice(0,1).join('');
  combatNarratorTick=setInterval(()=>{
   if(combatNarratorState!==state){clearInterval(combatNarratorTick);combatNarratorTick=null;return;}
-  state.shown=Math.min(full.length,state.shown+2);
-  el.textContent=full.slice(0,state.shown);
-  if(state.shown===full.length)finish();
- },18);
+  state.shown=Math.min(chars.length,state.shown+1);
+  el.textContent=chars.slice(0,state.shown).join('');
+  if(state.shown===chars.length)finish();
+ },NARRATOR_CHAR_MS);
 }
 function narrateCombatLine(text,moveEffect=null){
  if(!battle)return Promise.resolve();
