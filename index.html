@@ -2058,6 +2058,26 @@ html:has(#crittersMapEditor),body:has(#crittersMapEditor){touch-action:auto!impo
 #shade .watchShell .speciesTile small,#shade .watchShell .speciesTile em{font-size:9px}
 #shade .watchShell .speciesGrid{gap:5px}
 #shade .watchShell .speciesFilters,#shade .watchShell .speciesSearch{margin:4px 0}
+/* Catalog results begin on page one; filter controls live on a dedicated screen. */
+#shade .watchShell .indexCatalogBar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:5px;min-width:0;padding:2px 0;font-size:11px;font-weight:700}
+#shade .watchShell .indexCatalogBar>span{min-width:0}
+#shade .watchShell .indexCatalogBar small{font-size:10px;color:var(--ix-muted)}
+#shade .watchShell .indexCatalogBar .btn{flex:none;min-height:30px;padding:3px 7px;margin:0;font-size:10px;line-height:1.15}
+#shade .watchShell .indexCompactCatalog .watchMoveRow{padding:6px;margin:0 0 4px}
+#shade .watchShell .indexCompactCatalog .watchMoveRow p{font-size:11px;line-height:1.25;margin:3px 0 0}
+#shade .watchShell .indexCompactCatalog .watchMoveStats{font-size:10px;line-height:1.2}
+#shade .watchShell .indexCatalogFilterPanel .watchTypeButtons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:0}
+#shade .watchShell .indexCatalogFilterPanel .watchTypeButton{min-height:30px;margin:0;padding:4px;font-size:11px}
+#shade .watchShell .indexCatalogFilterPanel .collectionDiscoverFilter{padding:2px 0}
+#shade .watchShell .indexCatalogFilterPanel select,#shade .watchShell .indexCatalogFilterPanel input{padding:5px;min-height:30px;font-size:11px}
+#shade .watchShell .indexCatalogFilterPanel .collectionProgress{padding:6px;margin:4px 0}
+#shade .watchShell .indexCompactPlayer .indexDetailMenu .btn{min-height:30px}
+@media(max-height:500px) and (orientation:landscape){
+ #shade .watchShell .indexCatalogFilterPanel .watchTypeButtons{grid-template-columns:repeat(6,minmax(0,1fr))}
+ #shade .watchShell .indexCatalogFilterPanel .watchTypeButton{min-height:24px}
+ #shade .watchShell .indexCatalogBar .btn{min-height:24px}
+}
+
 @media(max-height:500px) and (orientation:landscape){
  #shade .watchShell .indexDeviceHeader{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:5px;align-items:center}
  #shade .watchShell .indexDeviceStatus{min-height:25px;padding:2px 4px;gap:3px;grid-template-columns:auto 22px minmax(0,1fr) auto}
@@ -2112,4 +2132,4 @@ document.addEventListener('dblclick',function(event){
 <script src="actor-visuals.js?v=11.26.14" defer></script>
 <script src="hoshino-town-art.js?v=11.26.15" defer></script>
 <script src="hoshino-environment-art.js?v=11.26.13" defer></script>
-<link rel="stylesheet" href="item-icons.css?v=1.1"><script src="item-icons.js?v=1.1" data-pack-ready="true" defer></script><script src="game.js?v=11.27.8-compact-player-settings" defer></script></body></html>
+<link rel="stylesheet" href="item-icons.css?v=1.1"><script src="item-icons.js?v=1.1" data-pack-ready="true" defer></script><script src="game.js?v=11.27.8-records-catalog-pages" defer></script></body></html>
