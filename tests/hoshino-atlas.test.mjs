@@ -167,3 +167,16 @@ test('map renders the expanded marker collection without a discovered-location l
  assert.match(game,/atlasSelectionMarkup/);
  assert.match(game,/mapTravelSelection=null;renderIndex\(\)/);
 });
+
+test('Hoshino map key distinguishes the three route styles, current position and fast-travel unlock',()=>{
+ const game=readFileSync(new URL('../game.js',import.meta.url),'utf8');
+ const index=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+ for(const [kind,label] of [['Settlement','Discovered location'],['Player','Your position'],['Travel','Fast travel unlocked'],['Land','Land route'],['Water','Water route'],['Tunnel','Cave tunnel']]){
+  assert.match(game,new RegExp('class="mapKey'+kind+'"[^>]*>[^<]*</i>'+label));
+  assert.ok(index.includes('.mapKey'+kind));
+ }
+ assert.ok(index.includes('border-top:2px solid #f4e0a4'));
+ assert.ok(index.includes('border-top:2px dashed #abe0eb'));
+ assert.ok(index.includes('border-top:2px dashed #eedcaa'));
+ assert.ok(index.includes('game.js?v=11.27.8-atlas-key'));
+});
