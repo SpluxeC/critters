@@ -1991,6 +1991,26 @@ html:has(#crittersMapEditor),body:has(#crittersMapEditor){touch-action:auto!impo
 #shade .watchShell .watchSectionTitle{padding:4px 0;margin:0}
 #shade .watchShell .watchToolCard{margin:3px 0;padding:7px}
 #shade .watchShell .watchToolCard p{margin:4px 0 0;line-height:1.3}
+/* All five cosmetic designs share a single compact Index page. Shop layout is unchanged. */
+#shade .watchShell .indexDesignPanel>p{font-size:11px;line-height:1.25;margin:2px 0 5px}
+#shade .watchShell .indexDesignPanel .indexWatchCards{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:0}
+#shade .watchShell .indexDesignPanel .indexWatchCard{margin:0;padding:4px;gap:2px}
+#shade .watchShell .indexDesignPanel .indexWatchPreview{width:64px;max-width:100%;padding:4px 2px}
+#shade .watchShell .indexDesignPanel .indexWatchBezel{padding:4px;border-width:2px}
+#shade .watchShell .indexDesignPanel .indexWatchBezel::before,#shade .watchShell .indexDesignPanel .indexWatchBezel::after{width:3px}
+#shade .watchShell .indexDesignPanel .indexWatchFace{border-width:1px}
+#shade .watchShell .indexDesignPanel .indexWatchClock{font-size:7px;padding-bottom:0}
+#shade .watchShell .indexDesignPanel .indexWatchWeather svg{width:14px;height:14px}
+#shade .watchShell .indexDesignPanel .indexWatchLocation{font-size:6px;padding-top:0}
+#shade .watchShell .indexDesignPanel .indexWatchCrown{width:9px;height:5px;left:calc(50% - 4px)}
+#shade .watchShell .indexDesignPanel .indexWatchCard strong{font-size:11px;line-height:1.2;overflow-wrap:anywhere}
+#shade .watchShell .indexDesignPanel .indexWatchCard strong img{width:14px;height:14px;object-fit:contain}
+#shade .watchShell .indexDesignPanel .indexWatchCard small{font-size:9px;line-height:1.1}
+#shade .watchShell .indexDesignPanel .indexWatchCard button{min-height:30px;padding:3px;font-size:10px;line-height:1.15}
+@media(orientation:landscape){
+ #shade .watchShell .indexDesignPanel .indexWatchCards{grid-template-columns:repeat(5,minmax(0,1fr))}
+}
+
 #shade .watchShell .speciesTile{min-height:48px;padding:5px;gap:4px}
 #shade .watchShell .speciesTile small,#shade .watchShell .speciesTile em{font-size:9px}
 #shade .watchShell .speciesGrid{gap:5px}
@@ -2049,4 +2069,4 @@ document.addEventListener('dblclick',function(event){
 <script src="actor-visuals.js?v=11.26.14" defer></script>
 <script src="hoshino-town-art.js?v=11.26.15" defer></script>
 <script src="hoshino-environment-art.js?v=11.26.13" defer></script>
-<link rel="stylesheet" href="item-icons.css?v=1.1"><script src="item-icons.js?v=1.1" data-pack-ready="true" defer></script><script src="game.js?v=11.27.8-fulgaris-family" defer></script></body></html>
+<link rel="stylesheet" href="item-icons.css?v=1.1"><script src="item-icons.js?v=1.1" data-pack-ready="true" defer></script><script src="game.js?v=11.27.8-watch-route-tools" defer></script></body></html>
