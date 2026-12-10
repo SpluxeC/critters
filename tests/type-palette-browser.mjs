@@ -45,7 +45,30 @@ try{
   await page.waitForFunction(()=>window.paletteQA?.ready());
   await page.locator('#new').tap();await page.locator('#playerName').fill('Palette QA');await page.locator('#begin').tap();
   await page.locator('#game.show').waitFor();
+  const welcome='Welcome to Hoshino, Palette QA!';
+  const intro='Touch and slide anywhere in the world to move.';
+  const dialogText=page.locator('#dialogText');
+  await page.waitForFunction(()=>document.querySelector('#dialogText').textContent.length>0);
+  const first=await dialogText.textContent();
+  assert.ok(welcome.startsWith(first));
+  await page.locator('#worldDialogueTap').tap();
+  // Depending on browser scheduling, this tap may reveal or advance.
+  if((await dialogText.textContent())!==welcome){
+   await page.waitForFunction(()=>document.querySelector('#dialogHint').textContent.includes('continue')||document.querySelector('#dialogText').textContent.startsWith('Touch'));
+  }else{
+   await page.locator('#worldDialogueTap').tap();
+  }
+  await page.waitForFunction(()=>document.querySelector('#dialogText').textContent.startsWith('Touch'));
+  const partial=await dialogText.textContent();
+  assert.ok(partial.length<intro.length||partial.startsWith(intro));
+  await page.locator('#worldDialogueTap').tap();
+  assert.match(await dialogText.textContent(),/Double-tap the world/);
+  assert.match(await dialogText.evaluate(el=>getComputedStyle(el).fontFamily),/Pixelify Sans/);
+  await page.evaluate(()=>Promise.all([document.fonts.load('500 16px "Pixelify Sans"'),document.fonts.load('500 16px "Chakra Petch"'),document.fonts.load('700 16px "Chakra Petch"')]));
+  assert.equal(await page.evaluate(()=>document.fonts.check('500 16px "Pixelify Sans"')&&document.fonts.check('500 16px "Chakra Petch"')),true);
+  await page.screenshot({path:out+'/'+name+'-pixelify-narrator.png'});
   await page.evaluate(()=>window.paletteQA.setup());
+  assert.match(await page.locator('.watchShell').evaluate(el=>getComputedStyle(el).fontFamily),/Chakra Petch/);
   const p=await page.evaluate(()=>window.paletteQA.palette());
   assert.deepEqual(Object.keys(p.colors).sort(),p.types.sort());
   assert.equal(new Set(Object.values(p.colors)).size,p.types.length);
@@ -154,6 +177,8 @@ try{
   assert.ok(await page.locator('.watchMoveRow:visible').count()>0);
   await page.evaluate(()=>window.paletteQA.battle());
   await page.locator('#menuBattle').waitFor({state:'visible'});
+  assert.match(await page.locator('.combatMessage').evaluate(el=>getComputedStyle(el).fontFamily),/Pixelify Sans/);
+  assert.match(await page.locator('.combatCard').first().evaluate(el=>getComputedStyle(el).fontFamily),/Chakra Petch/);
   assert.equal(await page.locator('.combatAllyStatus .critterTypeBadge').count(),2);
   assert.equal(await page.locator('.combatAllyStatus .critterStatusBadge').getAttribute('data-type'),'Electric');
   assert.equal(await page.locator('.combatRoster .critterStatusBadge').getAttribute('data-type'),'Venom');
