@@ -177,6 +177,15 @@ function treeShadowMask(im,doc=root.document){
 }
 // Fallback tree shadows preserve the different crown shapes even while the
 // corresponding artwork is loading. Coordinates are relative to one tree tile.
+// Forest is an obstacle/canopy classification, not a separate dark
+// square of soil. Ground continues beneath the tree and its alpha shadow.
+function forestFloor(kind,tile,theme){
+ if(kind!=='forest')return kind;
+ const terrain=typeof tile==='object'?tile?.terrain:tile;
+ if(terrain==='snow'||theme==='alpine')return 'snow';
+ if(['grass','yard','rice','swamp','sand','beach','desert'].includes(terrain))return terrain==='yard'?'grass':terrain;
+ return 'grass';
+}
 function treeShadowProfile(conifer=false){
  return conifer?[[0,4], [3,9], [5,7], [7,13], [9,10], [11,15], [13,13], [15,9], [17,3]]:
  [[0,5],[2,10],[4,13],[6,15],[8,14],[10,15],[12,12],[14,10],[16,6]];
@@ -251,6 +260,6 @@ function ambientMarks(kind,x,y,now,still=false,dark=false){
  return marks;
 }
 function drawAmbient(target,sx,sy,kind,x,y,now,still,dark){for(const [u,v,w,h,c] of ambientMarks(kind,x,y,now,still,dark)){target.fillStyle=c;target.fillRect(sx+u,sy+v,w,h);}}
-const api=Object.freeze({PALETTES,materialPalette,THEME_ACCENTS,themeAccent,lightPalette,hash,edgeDepth,edgeMarks,drawVerge,treeTheme,forestPlan,drawUnderstory,drawTree,treeShadowMask,treeShadowProfile,drawTreeShadow,detailPlan,detailMarks,drawDetail,windFrame,ambientMarks,drawAmbient});
+const api=Object.freeze({PALETTES,materialPalette,THEME_ACCENTS,themeAccent,lightPalette,hash,edgeDepth,edgeMarks,drawVerge,treeTheme,forestPlan,drawUnderstory,drawTree,treeShadowMask,treeShadowProfile,drawTreeShadow,forestFloor,detailPlan,detailMarks,drawDetail,windFrame,ambientMarks,drawAmbient});
 if(typeof module==='object'&&module.exports)module.exports=api;else root.CRITTERS_ENVIRONMENT_ART=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
