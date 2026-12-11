@@ -40,34 +40,93 @@ function apply(b){
   m.terrain=next;m.settlementTheme=plan[0];result.push({id:p.id,name:p.name,theme:plan[0],changed});
  }return result;
 }
-// Phase 11.27.7: dress non-connector chart edges with real solid terrain.
- // Only the outermost row/column changes; approved streets and lots remain.
- function refineBoundaries(b,connections,surface=null){
-  const results=[],byMap=new Map();
-  for(const c of connections){if(!byMap.has(c.placeId))byMap.set(c.placeId,[]);byMap.get(c.placeId).push(c);}
-  for(const p of b.region.places){
-   const m=b.details[p.id],links=byMap.get(p.id);if(!m?.approvedLayout||!links?.length)continue;
-   const reserved=protectedTiles(m),key=(x,y)=>x+','+y;
-   for(const c of links)for(const q of c.inside)reserved.add(key(q.x,q.y));
-   if(!surface)for(const c of links)for(const q of c.inside)for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)reserved.add(key(q.x+dx,q.y+dy));
-   // Street material is visual; NPCs, patrols, gates and signs do not own the ground beneath them.
-   if(p.name==='Village')for(let i=0;i<m.terrain.length;i++)if(['road','stone','plaza'].includes(m.terrain[i]))m.terrain[i]='path';
-   const rocky=['alpine','quarry','memorial','thermal','championship'].includes(m.settlementTheme),material=rocky?'rock':'forest';
-   const before=m.terrain.slice(),changes=[];
-   for(let y=0;y<m.h;y++)for(let x=0;x<m.w;x++){
-    const depth=Math.min(x,y,m.w-1-x,m.h-1-y),override=surface?.localOverride(p.id,x,y);
-    if(override){if(override.openBoundary)delete m.restrictions[key(x,y)];if(!override.pier)m.terrain[y*m.w+x]=override.kind;continue;}
-    if(depth>(p.name==='Village'?2:0))continue;
-    const k=key(x,y),i=y*m.w+x,t=before[i];
-    if(p.name==='Village'&&depth>0&&!['grass','yard'].includes(t))continue;
-    if(reserved.has(k)||m.elevation?.[k]||m.encounters?.[k]||m.encounterConfig?.[k]||['water','wall','cavewall','forest','rock','counter','bridge'].includes(t))continue;
-    if(m.restrictions?.[k]==='water')continue;
-    m.terrain[i]=material;changes.push(k);
-   }
-   m.settlementBoundaryCells=changes;
-   results.push({id:p.id,name:p.name,material,changed:changes.length,connectors:links.length});
+// Natural settlement outlines: stable, broad scallops rather than a rectangular ring.
+const CARD=[[1,0],[-1,0],[0,1],[0,-1]];
+const SOFT=new Set(['grass','yard','sand','snow','rice','swamp']);
+function boundaryDepth(along,side,seed,base){
+ const wave=Math.sin(along*.34+seed+side*1.9)*1.4+Math.sin(along*.15+seed*.73-side)*1.6;
+ return Math.max(base,Math.round(base+2.3+wave));
+}
+function refineBoundaries(b,connections,surface=null){
+ const results=[],byMap=new Map();
+ for(const c of connections){if(!byMap.has(c.placeId))byMap.set(c.placeId,[]);byMap.get(c.placeId).push(c);}
+ for(const p of b.region.places){
+  const m=b.details[p.id],links=byMap.get(p.id);if(!m?.approvedLayout||!links?.length)continue;
+  const key=(x,y)=>x+','+y,idx=(x,y)=>y*m.w+x,inBounds=(x,y)=>x>=0&&y>=0&&x<m.w&&y<m.h;
+  const reserved=protectedTiles(m),buffer=new Set(),recovery=new Set(m.openingRecovery||[]);
+  const protect=(x,y,r=1)=>{for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++)if(inBounds(x+dx,y+dy))buffer.add(key(x+dx,y+dy));};
+  for(const k of reserved){const [x,y]=k.split(',').map(Number);protect(x,y);}
+  for(const k of recovery){const [x,y]=k.split(',').map(Number);protect(x,y);}
+  for(const c of links)for(const q of c.inside){reserved.add(key(q.x,q.y));protect(q.x,q.y,2);}
+  if(m.spawn&&Number.isInteger(m.spawn.x))protect(m.spawn.x,m.spawn.y,2);
+  if(!surface)for(const c of links)for(const q of c.inside)for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)reserved.add(key(q.x+dx,q.y+dy));
+  if(p.name==='Village')for(let i=0;i<m.terrain.length;i++)if(['road','stone','plaza'].includes(m.terrain[i]))m.terrain[i]='path';
+  const rocky=['alpine','quarry','memorial','thermal','championship'].includes(m.settlementTheme),material=rocky?'rock':'forest';
+  const before=m.terrain.slice(),changes=[],pink=[],overrides=new Set();
+  // Preserve all registered connector lanes before shaping the interior edge.
+  for(let y=0;y<m.h;y++)for(let x=0;x<m.w;x++){
+   const override=surface?.localOverride(p.id,x,y);
+   if(override){const k=key(x,y);overrides.add(k);protect(x,y,1);if(override.openBoundary)delete m.restrictions[k];if(!override.pier)m.terrain[idx(x,y)]=override.kind;}
   }
-  return results;
+  const walk=(x,y)=>inBounds(x,y)&&!reserved.has(key(x,y))&&!['boundary','land','water'].includes(m.restrictions?.[key(x,y)])&&m.elevation?.[key(x,y)]?.kind!=='cliff'&&WALK.has(m.terrain[idx(x,y)]);
+  // A removal is safe only when all previously connected cardinal neighbors
+  // can still reach one another without this cell. Also retain a recovery
+  // exit for saved characters standing on newly planted terrain.
+  function safeRemove(x,y){
+   if(!walk(x,y))return true;
+   const neighbors=CARD.map(([dx,dy])=>[x+dx,y+dy]).filter(([a,b])=>walk(a,b));
+   if(!neighbors.length)return false;if(neighbors.length===1)return true;
+   const seen=new Set([key(x,y),key(...neighbors[0])]),queue=[neighbors[0]];
+   const targets=new Set(neighbors.slice(1).map(q=>key(...q)));
+   for(let i=0;i<queue.length&&targets.size;i++)for(const [dx,dy] of CARD){
+    const a=queue[i][0]+dx,b=queue[i][1]+dy,k=key(a,b);
+    if(!seen.has(k)&&walk(a,b)){seen.add(k);targets.delete(k);queue.push([a,b]);}
+   }
+   return !targets.size;
+  }
+  function eligible(x,y){
+   const k=key(x,y);return !buffer.has(k)&&!overrides.has(k)&&!m.restrictions?.[k]&&!m.elevation?.[k]&&!m.encounters?.[k]&&!m.encounterConfig?.[k]&&SOFT.has(m.terrain[idx(x,y)]);
+  }
+  function plant(x,y,kind,accent=false){
+   if(!safeRemove(x,y))return false;
+   const k=key(x,y);if(walk(x,y))recovery.add(k);
+   m.terrain[idx(x,y)]=kind;changes.push(k);if(accent)pink.push(k);return true;
+  }
+  // Retain the outer edge closure from 11.27.7, including its existing
+  // collision restrictions, and leave all protected lanes untouched.
+  for(let y=0;y<m.h;y++)for(let x=0;x<m.w;x++){
+   const depth=Math.min(x,y,m.w-1-x,m.h-1-y),k=key(x,y),t=before[idx(x,y)];
+   if(overrides.has(k)||depth>0||reserved.has(k)||m.elevation?.[k]||m.encounters?.[k]||m.encounterConfig?.[k]||['water','wall','cavewall','forest','rock','counter','bridge'].includes(t)||m.restrictions?.[k]==='water')continue;
+   plant(x,y,material);
+  }
+  const seed=Array.from(p.id).reduce((a,c)=>a+c.charCodeAt(0),0)*.071,base=p.name==='Village'?2:1;
+  // Grow from existing boundary masses in depth order. Protect a full grass
+  // verge beside paved streets, buildings, actors and seam shoulders.
+  for(let depth=1;depth<=base+5;depth++)for(let y=1;y<m.h-1;y++)for(let x=1;x<m.w-1;x++){
+   const d=[y,m.w-1-x,m.h-1-y,x],min=Math.min(...d);if(min!==depth||!eligible(x,y))continue;
+   if(!d.some((v,side)=>v<=boundaryDepth(side%2?y:x,side,seed,base)))continue;
+   if(!CARD.some(([dx,dy])=>m.terrain[idx(x+dx,y+dy)]===material))continue;
+   if(CARD.some(([dx,dy])=>['path','road','stone','plaza','wood','bridge','door'].includes(m.terrain[idx(x+dx,y+dy)])))continue;
+   plant(x,y,material);
+  }
+  // Hinode's blossoms are individual interior garden trees, not its perimeter.
+  if(p.name==='Village'){
+   const candidates=[];
+   for(let y=5;y<m.h-5;y++)for(let x=5;x<m.w-5;x++){
+    if(!eligible(x,y)||!['grass','yard'].includes(m.terrain[idx(x,y)]))continue;
+    let clear=true;
+    for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)if(['forest','rock'].includes(m.terrain[idx(x+dx,y+dy)]))clear=false;
+    if(!clear||CARD.some(([dx,dy])=>['path','road','stone','plaza','wood','bridge','door'].includes(m.terrain[idx(x+dx,y+dy)])))continue;
+    const score=(m.terrain[idx(x,y)]==='yard'?0:1)+((Math.sin(x*71.7+y*39.1)*43758.5453)%1+1)%1;
+    candidates.push({x,y,score});
+   }
+   candidates.sort((a,b)=>a.score-b.score);
+   for(const q of candidates){if(pink.length>=7)break;if(pink.some(k=>{const [x,y]=k.split(',').map(Number);return Math.hypot(x-q.x,y-q.y)<6;}))continue;plant(q.x,q.y,'forest',true);}
+  }
+  m.openingRecovery=[...recovery];m.settlementBoundaryCells=changes;m.interiorBlossomTrees=pink;
+  results.push({id:p.id,name:p.name,material,changed:changes.length,blossoms:pink.length,connectors:links.length});
  }
+ return results;
+}
 root.CRITTERS_HOSHINO_SETTLEMENT_DESIGN={apply,material,protectedTiles,refineBoundaries,plans:()=>JSON.parse(JSON.stringify(PLANS))};
 })(typeof window==='undefined'?globalThis:window);
