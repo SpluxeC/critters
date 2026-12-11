@@ -7384,7 +7384,17 @@ function drawHoshino(){
   }});
  }
  const actors=view.actors.map(n=>{const m=actorVisuals.npcMotion(n.source||n,ambientNow);return {...n,x:n.x+m.x-n.localX,y:n.y+m.y-n.localY,walking:m.moving,gaitPhase:window.CRITTERS_PLAYER_STYLES.stridePhase(m.distance,'walk')};}).filter(n=>visible(n.x*S-ox,n.y*S-oy-48,S,S+48)).sort((a,b)=>a.y-b.y);
- const drawActor=n=>{const x=n.x*S-ox,y=n.y*S-oy;if(n.legendarySpeciesId||n.editorArt||uploadedNpcName(n,n.sourceMap))drawNpc(n,x+16,y+32,n.sourceMap);else drawHoshinoGenericNpc(n,x+16,y+32);if(hoshinoRuntime.approach?.actor===n.source)actorVisuals.marker(ctx,x+16,y+32,'alert');};
+ const activityArt=window.CRITTERS_NPC_ACTIVITIES,activityBlocked=!!(modal||battle||narratorBlocking()||doorTransition||worldTransitionBusy||hoshinoRuntime.approach||hoshinoRuntime.walkEntrance);
+ const drawActor=n=>{
+  const x=n.x*S-ox+16,y=n.y*S-oy+32,artId=n.editorArt||uploadedNpcName(n,n.sourceMap);
+  if(n.legendarySpeciesId||artId)drawNpc(n,x,y,n.sourceMap);else drawHoshinoGenericNpc(n,x,y);
+  const task=activityArt?.task(n,ambientNow,ambientStill,activityBlocked);
+  if(task){
+   const hd=window.CRITTERS_NPC_STYLES_HD,profile=hd.namedProfile(artId)||hd.profile(n,n.sourceMap||'region');
+   ctx.save();ctx.translate(x,y);activityArt.draw(ctx,task,n.face,profile);ctx.restore();
+  }
+  if(hoshinoRuntime.approach?.actor===n.source)actorVisuals.marker(ctx,x,y,'alert');
+ };
  for(const n of actors)depth.push({y:n.y+1,draw:()=>drawActor(n)});
  const gait=window.CRITTERS_PLAYER_STYLES.stridePhase(v.distance,s.movementMode),playerMoving=v.moving||playerGaitContinues(hoshinoRuntime.motion,ambientNow);
  depth.push({y:v.y+1,draw:()=>{const x=v.x*S+16-ox,y=v.y*S+32-oy,lift=ambientStill?0:v.lift||0;drawPlayerTravel(x,y-lift,gait,playerMoving,!!v.hop,lift);}});
