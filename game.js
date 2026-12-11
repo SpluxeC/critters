@@ -5717,8 +5717,11 @@ function alignHoshinoBuildingThresholds(blueprint){
    const y=d.y-1,k=d.x+','+y;
    if(y<0||d.x<0||d.x>=m.w||d.y>=m.h||m.restrictions?.[k]||m.elevation?.[k]||
     (m.interactive||[]).some(o=>o!==d&&o.x===d.x&&o.y===y)||(m.npcs||[]).some(o=>o.x===d.x&&o.y===y)||
-    (m.gates||[]).some(o=>o.x===d.x&&(o.y===y||o.y===d.y))||
+    (m.gates||[]).some(o=>o.x===d.x&&o.y===y)||
     (m.places||[]).some(o=>o!==b&&d.x>=o.x&&d.x<o.x+o.w&&y>=o.y&&y<o.y+o.h))continue;
+   // A gate authored on the old threshold follows the door with its
+   // requirement and direction unchanged (including homestead ownership).
+   for(const gate of m.gates||[])if(gate.x===d.x&&gate.y===d.y)gate.y=y;
    m.terrain[y*m.w+d.x]='door';d.y=y;
   }
  }
