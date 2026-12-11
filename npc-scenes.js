@@ -35,7 +35,7 @@ const rows={
  'Training green visitor':['training green bench','training green bench','I am watching the training grounds. There is a lot to learn just by observing.'],
  'Lantern keeper':['memorial lantern','memorial lantern','I am cleaning the memorial lanterns before they are lit. I should be done after the Ghost Gym.','The memorial lanterns are ready for the evening. Congratulations on your Ghost Badge.',8],
  'Archive visitor':['memorial notice board','memorial court|directory','I am reading about the old memorial. I like to take my time with the history here.'],
- 'Spectator':['championship notice board','city directory|summit notice|sanctuary preparation notice','I am checking the championship notices. Come back after the championship and tell me how it went.','The championship has been decided! What an exciting day for Hoshino.','champion'],
+ 'Spectator':['championship notice board','city directory|summit notice|sanctuary preparation notice|courtyard bench','I am checking the championship notices. Come back after the championship and tell me how it went.','The championship has been decided! What an exciting day for Hoshino.','champion'],
  'Training visitor':['courtyard bench','courtyard bench','I am resting while I watch the other challengers prepare.'],
  'Lodge visitor':['visitor supply basket','basket|courtyard bench','I am sorting my luggage before heading to the summit.'],
  'Family member':['dining table','dining table','I am tidying the table. The researcher is expecting you at the laboratory.','I have finished tidying up. How did your first battle go?','intro'],
@@ -83,7 +83,7 @@ function apply(bp,surface=null){
     // for a safe pair: a place to stand and an adjacent scenery object.
     // Neither member of the pair may sever a narrow walking corridor.
     const stands=[original];
-    for(let radius=1;radius<=8;radius++)for(let dy=-radius;dy<=radius;dy++)for(let dx=-radius;dx<=radius;dx++){
+    for(let radius=1;radius<=12;radius++)for(let dy=-radius;dy<=radius;dy++)for(let dx=-radius;dx<=radius;dx++){
      if(Math.abs(dx)+Math.abs(dy)!==radius)continue;
      const x=a.x+dx,y=a.y+dy;if(safe(x,y,a))stands.push({x,y});
     }
@@ -98,7 +98,9 @@ function apply(bp,surface=null){
    // A resident with a named, bespoke activity still has contextual dialogue.
    if(!selected){if(row!==generic)a.ambientDialogue={before:row[2],after:row[3],milestone:row[4]};report.push({id:a.id,name:a.name,placed:false});continue;}
    a.x=selected.x;a.y=selected.y;a.facing=selected.face;a.routine='stationary';a.patrol=[];
-   a.ambientDialogue={before:row[2],after:row[3],milestone:row[4],anchorId:selected.anchor.id};
+   const name=String(selected.anchor.name||'').toLowerCase();
+   const before=row===generic?(/shelf|cabinet/.test(name)?'I am putting a few things back where they belong. The house gets cluttered so quickly.':/desk/.test(name)?'I am sorting the papers on the desk. I have been putting this off all morning.':/table/.test(name)?'I am tidying the table before the next meal. Make yourself at home.':row[2]):row[2];
+   a.ambientDialogue={before,after:row[3],milestone:row[4],anchorId:selected.anchor.id};
    report.push({id:a.id,name:a.name,placed:true,from:original,to:{x:a.x,y:a.y},anchor:{x:selected.anchor.x,y:selected.anchor.y,id:selected.anchor.id},added:!!selected.anchor.ambientScene});
   }
  }
