@@ -2485,12 +2485,16 @@ const movementStepInterval=()=>s?.movementMode==='walk'?235:135;
 const movementStepDuration=()=>movementStepInterval();
 // Advance the gait by actual distance travelled, not keyboard state or wall-clock time.
 let gaitDistance=0;
-function playerGaitFrame(){
- const moving=Math.abs(visual.x-visual.toX)+Math.abs(visual.y-visual.toY)>.001;
- if(!moving)return 0;
- const cycle=s?.movementMode==='walk'?2:2.5;
- return [0,1,2,3][Math.floor(gaitDistance/cycle*4)%4];
+// Keep a stride alive across the short input/render scheduling gap between
+// consecutive successful steps; never keep walking indefinitely against a wall.
+function playerGaitContinues(m,now=performance.now()){
+ if(!m||modal||battle||narratorBlocking()||m.hop||m.fromX===m.toX&&m.fromY===m.toY)return false;
+ const gap=now-m.start-m.duration;
+ const dir=dirs[s.face];if(!dir||(m.toX-m.fromX)*dir[0]+(m.toY-m.fromY)*dir[1]<=0)return false;
+ return gap>=0&&gap<=30&&(stickActive?stickDirection===s.face:!!held[s.face]);
 }
+function playerTravelMoving(){return Math.abs(visual.x-visual.toX)+Math.abs(visual.y-visual.toY)>.001||playerGaitContinues(visual);}
+function playerGaitFrame(){return window.CRITTERS_PLAYER_STYLES.stridePhase(gaitDistance,s?.movementMode);}
 function syncMovementToggle(){ /* Movement mode is intentionally hidden in the overworld. */ }
 function toggleMovementMode(){
  if(!s||screen!=='game'||modal||trainerApproachLocked())return;
@@ -3606,9 +3610,12 @@ function sprite(gender,x,y,d,f,scale=1,animation='idle'){
  const primary=window.CRITTERS_PLAYER_STYLES.imageFor(style.id),hd=primary?.complete&&primary.naturalWidth===384&&primary.naturalHeight===192;
  const selected=hd?primary:window.CRITTERS_PLAYER_STYLES.imageFor(style.id,false);
  if(hd||(selected?.complete&&selected.naturalWidth===192&&selected.naturalHeight===96)){
-  const q=window.CRITTERS_PLAYER_STYLES.frameRect(d,animation,f,hd);
-  ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(selected,q.sx,q.sy,q.sw,q.sh,x-q.anchorX*q.scale,y-q.anchorY*q.scale,q.sw*q.scale,q.sh*q.scale);
-  const outfit=trainerOutfitColor();if(outfit){ctx.fillStyle=outfit;ctx.fillRect(x-2,y-18,4,4)}ctx.restore();return;
+  const styles=window.CRITTERS_PLAYER_STYLES,q=styles.frameRect(d,animation,f,hd);
+  const frame=styles.smoothFrame(selected,q),pose=styles.stridePose(animation,f,d,reducedWorldMotion());
+  ctx.save();ctx.translate(x,y-pose.lift);ctx.rotate(pose.tilt);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+  if(frame)ctx.drawImage(frame,-q.anchorX*q.scale,-q.anchorY*q.scale,q.sw*q.scale,q.sh*q.scale);
+  else ctx.drawImage(selected,q.sx,q.sy,q.sw,q.sh,-q.anchorX*q.scale,-q.anchorY*q.scale,q.sw*q.scale,q.sh*q.scale);
+  const outfit=trainerOutfitColor();if(outfit){ctx.fillStyle=outfit;ctx.fillRect(-2,-18,4,4)}ctx.restore();return;
  }
  const im=sprites[gender];
  if(!im.complete||!im.naturalWidth){ctx.fillStyle='#c9685e';ctx.fillRect(x-10,y-28,20,28);return}
@@ -7334,8 +7341,8 @@ function drawHoshino(){
  const actors=view.actors.map(n=>{const m=actorVisuals.npcMotion(n.source||n,ambientNow);return {...n,x:n.x+m.x-n.localX,y:n.y+m.y-n.localY,walking:m.moving,gaitPhase:actorVisuals.gaitPhase(m.distance,m.moving,'walk')};}).filter(n=>visible(n.x*S-ox,n.y*S-oy-48,S,S+48)).sort((a,b)=>a.y-b.y);
  const drawActor=n=>{const x=n.x*S-ox,y=n.y*S-oy;if(n.legendarySpeciesId||n.editorArt||uploadedNpcName(n,n.sourceMap))drawNpc(n,x+16,y+32,n.sourceMap);else drawHoshinoGenericNpc(n,x+16,y+32);if(hoshinoRuntime.approach?.actor===n.source)actorVisuals.marker(ctx,x+16,y+32,'alert');};
  for(const n of actors)depth.push({y:n.y+1,draw:()=>drawActor(n)});
- const gait=actorVisuals.gaitPhase(v.distance,v.moving,s.movementMode);
- depth.push({y:v.y+1,draw:()=>{const x=v.x*S+16-ox,y=v.y*S+32-oy,lift=ambientStill?0:v.lift||0;drawPlayerTravel(x,y-lift,gait,v.moving,!!v.hop,lift);}});
+ const gait=window.CRITTERS_PLAYER_STYLES.stridePhase(v.distance,s.movementMode),playerMoving=v.moving||playerGaitContinues(hoshinoRuntime.motion,ambientNow);
+ depth.push({y:v.y+1,draw:()=>{const x=v.x*S+16-ox,y=v.y*S+32-oy,lift=ambientStill?0:v.lift||0;drawPlayerTravel(x,y-lift,gait,playerMoving,!!v.hop,lift);}});
  depth.sort((a,b)=>a.y-b.y);for(const item of depth)item.draw();
  drawHoshinoLight(inside,vw,vh);
  const prompt=hoshinoInteraction();
@@ -7377,7 +7384,7 @@ function draw(){
 }
  const isMoving=(stickActive&&!!stickDirection)||Object.values(held).some(Boolean)||Math.abs(visual.x-s.x)+Math.abs(visual.y-s.y)>.015;
  const walkFrame=playerGaitFrame();
- queueWorldActor(visual.y*S+32-oy,()=>drawPlayerTravel(visual.x*S+16-ox,visual.y*S+32-oy-terrainHopHeight(),walkFrame,Math.abs(visual.x-visual.toX)+Math.abs(visual.y-visual.toY)>.001,terrainHopHeight()>0,terrainHopHeight()));
+ queueWorldActor(visual.y*S+32-oy,()=>drawPlayerTravel(visual.x*S+16-ox,visual.y*S+32-oy-terrainHopHeight(),walkFrame,playerTravelMoving(),terrainHopHeight()>0,terrainHopHeight()));
  finishSceneryLayer();
  drawAtmosphereOverlay(ox,oy,viewportWidth,viewportHeight);
  drawWeather(viewportWidth,viewportHeight);
@@ -9804,7 +9811,7 @@ function drawOutdoorWorld(){
  }
  const moving=(stickActive&&!!stickDirection)||Object.values(held).some(Boolean)||Math.abs(visual.x-s.x)+Math.abs(visual.y-s.y)>.015;
  const step=playerGaitFrame();
- queueWorldActor(worldY+32-oy,()=>drawPlayerTravel(worldX+16-ox,worldY+32-oy-terrainHopHeight(),step,Math.abs(visual.x-visual.toX)+Math.abs(visual.y-visual.toY)>.001,terrainHopHeight()>0,terrainHopHeight()));
+ queueWorldActor(worldY+32-oy,()=>drawPlayerTravel(worldX+16-ox,worldY+32-oy-terrainHopHeight(),step,playerTravelMoving(),terrainHopHeight()>0,terrainHopHeight()));
  finishSceneryLayer();
  drawAtmosphereOverlay(ox-position.x*S,oy-position.y*S,vw,vh);
  drawWeather(vw,vh);
