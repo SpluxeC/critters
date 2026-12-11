@@ -2148,6 +2148,11 @@ body{font-family:var(--game-ui-font)}
  #game #dialog #dialogText{font-size:13px}
  #shade:has(.combatTop) .combatMessage{font-size:12px!important}
 }
+
+/* Critter gender glyphs are inline text, not emoji or separate level rows. */
+#shade .critterGenderSymbol{display:inline-block;font-family:Arial,"Segoe UI Symbol",sans-serif;font-size:1em;font-weight:800;line-height:1;vertical-align:baseline;margin:0;white-space:nowrap}
+#shade .critterGenderSymbol.gender-male{color:#4da6ff}
+#shade .critterGenderSymbol.gender-female{color:#ff7fb8}
 </style><script>
 // Suppress double-tap zoom on the game UI while preserving single-tap actions.
 document.addEventListener('dblclick',function(event){
@@ -2191,4 +2196,4 @@ document.addEventListener('dblclick',function(event){
 <script src="actor-visuals.js?v=11.26.14" defer></script>
 <script src="hoshino-town-art.js?v=11.26.15" defer></script>
 <script src="hoshino-environment-art.js?v=11.26.13" defer></script>
-<link rel="stylesheet" href="item-icons.css?v=1.1"><script src="item-icons.js?v=1.1" data-pack-ready="true" defer></script><script src="game.js?v=11.27.8-atlas-key-seams" defer></script></body></html>
+<link rel="stylesheet" href="item-icons.css?v=1.1"><script src="item-icons.js?v=1.1" data-pack-ready="true" defer></script><script src="game.js?v=11.27.8-gender-symbols" defer></script></body></html>
