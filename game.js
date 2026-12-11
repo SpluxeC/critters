@@ -259,19 +259,105 @@ function trainerClassArt(p){
  if(/mountain|ridge|snow/.test(name))return 'npc-trainer-mountaineer';
  return 'npc-trainer-'+(kind==='gymtrainer'?'battle':'rookie');
 }
+// Batch 6.3: stable presentation-only IDs for the authored Hoshino residents.
+const RESIDENT_ART_BY_ID=Object.freeze({
+ "hoshino-c44a6e72d1d254279414": "adult-man",
+ "hoshino-e198092ffc3456ceb177": "elder-woman",
+ "hoshino-cda5b137b9dd56b885be": "city-woman",
+ "hoshino-1d307337c89859309362": "country-woman",
+ "hoshino-4a695183db2950a2b160": "teen-boy",
+ "hoshino-rp3-7513733649b4549198d0": "country-woman",
+ "hoshino-rp3-6ddcc3f1d5fc57b691d8": "country-man",
+ "hoshino-rp3-35e7142c5f1d514ba0cc": "elder-woman",
+ "hoshino-rp3-3cc7544de6d55631be4a": "young-boy",
+ "hoshino-rp3-20ac020e0ceb547ba6e1": "city-man",
+ "hoshino-rp3-9797738f5cef5183bc47": "adult-woman",
+ "hoshino-rp3-e7149a9e6fc050c2b109": "city-man",
+ "hoshino-rp3-516bee5f15915e24835a": "young-girl",
+ "hoshino-rp3-edce55d99c2c57cb910e": "elder-man",
+ "hoshino-rp3-eeb683fe28c857e59490": "teen-boy",
+ "hoshino-rp3-ca58a79cae14544a84d1": "city-woman",
+ "hoshino-rp3-1a4baac4216954408c6e": "adult-man",
+ "hoshino-rp4-4d7253046ce858cf9940": "elder-woman",
+ "hoshino-rp4-2a49597c9e44560e96ca": "adult-woman",
+ "hoshino-rp4-ec2f8cb07c525ace85d7": "city-man",
+ "hoshino-rp4-604201d7e9e5558391b6": "young-girl",
+ "hoshino-rp4-9cd8e4a9f87b5411a309": "elder-man",
+ "hoshino-rp4-30be46c39f375fc9bea4": "teen-boy",
+ "hoshino-rp5-789dc55df2c659b38b42": "adult-man",
+ "hoshino-rp5-fa74451969e35db1a614": "adult-woman",
+ "hoshino-rp5-b800ea5683e658749dce": "city-man",
+ "hoshino-rp5-81d1315f10bb57569812": "young-girl",
+ "hoshino-rp5-49e24b90b7135d44b925": "elder-man",
+ "hoshino-rp5-6daf3a1c5bc356bbb874": "teen-boy",
+ "hoshino-rp5-1fd7d4c02272517a8183": "city-woman",
+ "hoshino-rp5-63a6a3446a795e768277": "teen-girl",
+ "hoshino-rp5-8b047db1d5b05c64b82a": "adult-woman",
+ "hoshino-rp5-9e48b5104cef523a850a": "city-man",
+ "hoshino-rp5-65bc85a56a875d61a786": "young-girl",
+ "hoshino-rp5-52bda4d9ace55f74a1dd": "elder-man",
+ "hoshino-rp5-fc34587efae05e1e8726": "teen-boy",
+ "hoshino-rp5-8e0526a9144a58158635": "city-woman",
+ "hoshino-rp6-98d903834f7d5d438970": "city-woman",
+ "hoshino-rp6-4b42fe0978b55538860c": "adult-woman",
+ "hoshino-rp6-0439d0d28b7a505d8521": "city-man",
+ "hoshino-rp6-e41e9efe8e4f50f0b528": "young-girl",
+ "hoshino-rp6-7e8e0ffbb8a55010a13e": "elder-man",
+ "hoshino-rp6-076656700f8c5faeb723": "teen-boy",
+ "hoshino-rp6-929e019cd5295ea3baf4": "city-woman",
+ "hoshino-rp6-c47b02df52c25a1f91dc": "elder-man",
+ "hoshino-rp6-2302f9fd6fc75652837d": "teen-boy",
+ "hoshino-rp6-5500490b09e75e3694f0": "adult-woman",
+ "hoshino-rp6-c68333fe3a4b580cac15": "city-man",
+ "hoshino-rp6-996732db8e5050f6906d": "young-girl",
+ "hoshino-rp6-5d5cfa2a6df95548b279": "country-man",
+ "hoshino-rp6-3b239dd442645da89225": "country-woman",
+ "hoshino-rp6-7f24ccc04df05d1280f0": "country-man",
+ "hoshino-rp6-8443ff0a36c7551da983": "elder-woman",
+ "hoshino-rp6-af12888653985d2d8707": "country-woman",
+ "hoshino-rp6-2d3a80f0a64a53359355": "country-man",
+ "hoshino-rp6-92a41fdaec95503eb293": "elder-woman",
+ "hoshino-rp6-118370d53b01580a9dd1": "young-boy",
+ "hoshino-rp6-fde08eaf3c185a25aa0a": "country-woman",
+ "hoshino-rp6-4b058b0e3cfc5d1887c1": "country-man",
+ "hoshino-rp6-7f83ceef2f335a54951f": "elder-woman",
+ "hoshino-rp6-1466561f6b9752a8bede": "young-boy",
+ "hoshino-rp7-52e260524731572b8477": "elder-man",
+ "hoshino-rp7-9482c95a3f775132bbd1": "adult-woman",
+ "hoshino-rp7-34a559db621f5852a090": "city-man",
+ "hoshino-rp7-093ce5cf440f50f09002": "young-girl",
+ "hoshino-rp7-4e91595439cc54e6b6e3": "teen-girl",
+ "hoshino-rp7-e45e9381975e5b19893e": "young-girl",
+ "hoshino-rp7-cd4f30a0be315df493d6": "adult-woman",
+ "hoshino-rp7-2c56f2fbeb725d70899f": "adult-woman",
+ "hoshino-rp7-376f88721014599cb2ab": "city-man",
+ "hoshino-rp7-48ac0baddcaa5a7bb006": "young-girl",
+ "hoshino-rp7-3f3ea7c585f65c69a933": "elder-man"
+});
+const RESIDENT_ART_STYLES=Object.freeze(["young-boy","young-girl","teen-boy","teen-girl","adult-man","adult-woman","elder-man","elder-woman","city-man","city-woman","country-man","country-woman"]);
+function residentArt(p,area){
+ const kind=String(p.kind||p.type||'').toLowerCase();
+ // Never convert a story, quest, trainer, service or explicit editor actor.
+ if(p.editorArt||p.quest||p.requirement||p.legendarySpeciesId||!(kind==='resident'||p.kind===''&&!p.type))return null;
+ if(Object.prototype.hasOwnProperty.call(RESIDENT_ART_BY_ID,p.id))return 'npc-resident-'+RESIDENT_ART_BY_ID[p.id];
+ // Legacy ambient actors and future residents have stable art even while moving.
+ const key=String(p.id||p.editorRef||p.name||String(p.homeX??p.home?.x??p.x??0)+','+String(p.homeY??p.home?.y??p.y??0))+'|'+String(area||'');
+ let h=2166136261;for(const c of key)h=Math.imul(h^c.charCodeAt(0),16777619);
+ return 'npc-resident-'+RESIDENT_ART_STYLES[(h>>>0)%RESIDENT_ART_STYLES.length];
+}
 function uploadedNpcName(p,area){
  const directorateArt=veilArt(p.id)||veilArt(p.quest);if(directorateArt)return directorateArt;
  const championArt=paragonArt(p.id);if(championArt)return championArt;
  const leaderArt=gymLeaderArt(p.id);if(leaderArt)return leaderArt;
  if(area==='home'&&(p.editorRef==='npc:14,11'||(p.homeX??p.x)===14&&(p.homeY??p.y)===11))return 'npc-mother';
- if(/^(mother|mom)$/i.test(p.name||''))return 'npc-mother';
+ if(/^(mother|mom)$/i.test(p.name||'')||p.id==='hoshino-16d0418eac425d70bc9c')return 'npc-mother';
  if(p.kind==='center')return 'npc-center-nurse';
  if(p.id==='farmer-fieldwork')return 'npc-rice-farmer';
  if(p.kind==='rival'||p.id==='rival'||p.id==='champion-rival')return 'npc-rival';
  if(p.kind==='leader'&&area==='gym')return 'npc-gym-leader-grass';
  if(p.kind==='researcher'||/^researcher$/i.test(p.name||''))return 'npc-researcher';
  if(p.kind==='labassistant'||/^lab assistant$/i.test(p.name||''))return 'npc-lab-assistant';
- return occupationalArt(p)||trainerClassArt(p);
+ return occupationalArt(p)||trainerClassArt(p)||residentArt(p,area);
 }
 function npcSheetMetrics(im){
  if(!im||!im.complete||im.naturalWidth!==128||im.naturalHeight!==128)return null;
