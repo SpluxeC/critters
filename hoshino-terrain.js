@@ -1111,6 +1111,21 @@ function create(blueprint,{maxChunks=32}={}){
     for(let v=3;v<=spread;v++){const x=12+dx*u-dy*v*side,y=12+dy*u+dx*v*side;if(canOpen(x,y))next[natural(x,y)]=0;}
    }
   }
+  // Give wooded routes unequal, rounded shoulders on both sides. Only
+  // release newly generated forest cells adjoining existing open ground;
+  // the authored border, protected habitat and full seam width stay intact.
+  if(kind===1)for(let a=0;a<arms.length;a++){
+   const [dx,dy]=arms[a],primary=((seed>>>(a*3))&1)?1:-1;
+   for(const side of [primary,-primary]){
+    const center=side===primary?6:5+(seed>>>(a+7))%4,reach=side===primary?6:4+(seed>>>(a+12))%2;
+    for(let v=3;v<=reach;v++)for(let u=3;u<=9;u++){
+     const width=Math.max(2,reach-Math.floor(Math.abs(u-center)*.85));
+     if(v>width)continue;
+     const x=12+dx*u-dy*v*side,y=12+dy*u+dx*v*side,i=natural(x,y);
+     if(canOpen(x,y)&&next[i]===1&&dirs.some(([i,j])=>!next[natural(x+i,y+j)]))next[i]=0;
+    }
+   }
+  }
   // A short, three-wide optional branch ends in a bounded 5x5 pocket.
   // Only add one per selected cell; the route itself remains the obvious exit.
   let branch=false;
