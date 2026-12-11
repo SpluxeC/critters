@@ -105,9 +105,23 @@ function refineBoundaries(b,connections,surface=null){
   for(let depth=1;depth<=base+5;depth++)for(let y=1;y<m.h-1;y++)for(let x=1;x<m.w-1;x++){
    const d=[y,m.w-1-x,m.h-1-y,x],min=Math.min(...d);if(min!==depth||!eligible(x,y))continue;
    if(!d.some((v,side)=>v<=boundaryDepth(side%2?y:x,side,seed,base)))continue;
-   if(!CARD.some(([dx,dy])=>m.terrain[idx(x+dx,y+dy)]===material))continue;
+   if(!CARD.some(([dx,dy])=>{const a=x+dx,b=y+dy,t=m.terrain[idx(a,b)],k=key(a,b);return t===material||(['forest','rock','mountain'].includes(t)&&['land','boundary'].includes(m.restrictions?.[k])&&Math.min(a,b,m.w-1-a,m.h-1-b)<depth);}))continue;
    if(CARD.some(([dx,dy])=>['path','road','stone','plaza','wood','bridge','door'].includes(m.terrain[idx(x+dx,y+dy)])))continue;
    plant(x,y,material);
+  }
+  // Rock-filled cities have no soft ground to plant. Scallop the exposed
+  // interior rock face with shallow, attached stone courtyards, never
+  // removing an authored restriction or opening a new chart exit.
+  if(rocky){
+   const candidates=[];
+   for(let y=2;y<m.h-2;y++)for(let x=2;x<m.w-2;x++){
+    const k=key(x,y);if(buffer.has(k)||m.restrictions?.[k]||m.elevation?.[k]||m.encounters?.[k]||m.encounterConfig?.[k]||m.terrain[idx(x,y)]!=='rock')continue;
+    const d=Math.min(x,y,m.w-1-x,m.h-1-y);if(d>17||Math.sin(x*.32+seed)+Math.sin(y*.29-seed)<.65)continue;
+    if(!CARD.some(([dx,dy])=>walk(x+dx,y+dy)))continue;
+    if(!CARD.some(([dx,dy])=>m.terrain[idx(x+dx,y+dy)]==='rock'))continue;
+    candidates.push({x,y});
+   }
+   for(const {x,y} of candidates){m.terrain[idx(x,y)]=p.name==='Yukimine City'?'snow':'stone';changes.push(key(x,y));}
   }
   // Hinode's blossoms are individual interior garden trees, not its perimeter.
   if(p.name==='Village'){
