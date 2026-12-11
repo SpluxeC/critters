@@ -6459,7 +6459,7 @@ function drawHoshinoFacade(b,x,y,w,h,door){
 }
 function drawHoshinoTree(x,y,seed){
  const base=y+32,wide=seed%2===0,p=(a,b,w,h,c)=>hoshinoPixelBox(x+24+(a-x-24)*1.8,base+(b-base)*1.8,w*1.8,h*1.8,c);
- p(x+12,base-3,20,3,'#526c48');p(x+20,base-17,8,17,'#624b39');p(x+21,base-15,3,13,'#97704c');
+ p(x+20,base-17,8,17,'#624b39');p(x+21,base-15,3,13,'#97704c');
  const greens=wide?['#315b40','#477d4a','#649759','#88b36c']:['#365b43','#4c8055','#70a164','#94b879'];
  const rows=wide?[[14,6,20],[8,12,32],[4,18,40],[2,24,44],[6,32,36],[12,38,24]]:[[18,2,12],[12,8,24],[8,14,32],[4,22,40],[6,30,36],[12,38,24]];
  const top=base-49;
@@ -6469,7 +6469,7 @@ function drawHoshinoTree(x,y,seed){
 // Original snow-covered conifer, grounded at the existing tree foot anchor.
 function drawHoshinoSnowPine(x,y,seed){
  const base=y+32,top=base-49,p=(a,b,w,h,c)=>hoshinoPixelBox(x+24+(a-x-24)*1.8,base+(b-base)*1.8,w*1.8,h*1.8,c);
- p(x+12,base-3,22,3,'#b2c8cb');p(x+21,base-15,6,15,'#665c51');
+ p(x+21,base-15,6,15,'#665c51');
  for(const [dx,dy,w] of [[19,2,10],[14,8,20],[9,15,30],[6,23,36],[3,32,42]]){
   p(x+dx,top+dy,w,10,'#315655');p(x+dx+2,top+dy+1,w-4,6,'#527976');
   p(x+dx+3,top+dy,w-6,3,'#e3efec');p(x+dx+5,top+dy+3,w-10,2,'#b5d0d1');
@@ -7177,7 +7177,7 @@ function drawHoshino(){
    if(!nav.valid(q,cap)&&!propTiles.has(x+','+y)&&!actorTiles.has(x+','+y)&&!endpoints.some(e=>e.x===x&&e.y===y)){
     const art=window.CRITTERS_ENVIRONMENT_ART,neighbors=HOSHINO_CARDINALS.map(([dx,dy])=>view.sample(x+dx,y+dy)?.tile?.naturalBorder==='forest'),plan=art.forestPlan(x,y,neighbors,t.settlementBoundaryTheme||local?.settlementTheme,t.terrain);
     if(plan.understory)art.drawUnderstory(ctx,x*S-ox,y*S-oy,plan,t.terrain);
-    if(plan.tree)depth.push({y:y+1,draw:()=>{if(art.drawTree(ctx,uploadedArt,plan,x*S-ox,y*S-oy,window.CRITTERS_TOWN_ART))return;return t.terrain==='snow'?drawHoshinoSnowPine(x*S-ox-8,y*S-oy,h):drawHoshinoTree(x*S-ox-8,y*S-oy,h);}});
+    if(plan.tree){art.drawTreeShadow(ctx,uploadedArt,plan,x*S-ox,y*S-oy,window.CRITTERS_TOWN_ART,t.terrain);depth.push({y:y+1,draw:()=>{if(art.drawTree(ctx,uploadedArt,plan,x*S-ox,y*S-oy,window.CRITTERS_TOWN_ART))return;return t.terrain==='snow'?drawHoshinoSnowPine(x*S-ox-8,y*S-oy,h):drawHoshinoTree(x*S-ox-8,y*S-oy,h);}});}
    }continue;
   }
   if(t.naturalBorder==='pond'){
@@ -7308,7 +7308,7 @@ function drawHoshino(){
   if(kind==='forest'&&!actorTiles.has(x+','+y)&&!nav.valid(q,cap)){
    const art=window.CRITTERS_ENVIRONMENT_ART,neighbors=HOSHINO_CARDINALS.map(([dx,dy])=>{const adj=view.sample(x+dx,y+dy);if(!adj?.tile)return false;const ap=adj.position,ad=nav.mapDetail(ap.map);return hoshinoSettlementRestrictionKind(ad,adj.tile,ap.x,ap.y)==='forest';}),biome=typeof t==='object'?t.terrain:theme==='alpine'?'snow':'grass',treeTheme=theme==='orchard'?(local?.interiorBlossomTrees?.includes(k)?'orchard':'woodland'):theme,plan=art.forestPlan(x,y,neighbors,treeTheme,biome);
    if(plan.understory)art.drawUnderstory(ctx,x*S-ox,y*S-oy,plan,biome);
-   if(plan.tree)depth.push({y:y+1,draw:()=>{if(art.drawTree(ctx,uploadedArt,plan,x*S-ox,y*S-oy,window.CRITTERS_TOWN_ART))return;return biome==='snow'?drawHoshinoSnowPine(x*S-ox-8,y*S-oy,h):drawHoshinoTree(x*S-ox-8,y*S-oy,h);}});
+   if(plan.tree){art.drawTreeShadow(ctx,uploadedArt,plan,x*S-ox,y*S-oy,window.CRITTERS_TOWN_ART,biome);depth.push({y:y+1,draw:()=>{if(art.drawTree(ctx,uploadedArt,plan,x*S-ox,y*S-oy,window.CRITTERS_TOWN_ART))return;return biome==='snow'?drawHoshinoSnowPine(x*S-ox-8,y*S-oy,h):drawHoshinoTree(x*S-ox-8,y*S-oy,h);}});}
   }
   else if(['rock','mountain','volcanic'].includes(kind)&&(kind==='rock'&&local?.kind==='interior'||h%17===0)&&!nav.valid(q,cap))depth.push({y:y+1,draw:()=>drawHoshinoRock(x*S-ox,y*S-oy,h)});
   else if(['grass','yard','rice','swamp'].includes(kind)&&h%23===0)drawHoshinoGroundTuft(x*S-ox,y*S-oy,h,h%3===0);
