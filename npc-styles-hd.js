@@ -50,6 +50,10 @@ const named={
  'npc-gym-leader-ice':{kind:'leader',seed:386},
  'npc-gym-leader-flying':{kind:'leader',seed:403},
  'npc-gym-leader-ghost':{kind:'leader',seed:420},
+ 'npc-paragon-veyra':{kind:'leader',seed:511},
+ 'npc-paragon-kael':{kind:'leader',seed:528},
+ 'npc-paragon-nyra':{kind:'leader',seed:545},
+ 'npc-paragon-soren':{kind:'leader',seed:562},
  'npc-researcher':{kind:'researcher',seed:113},'npc-lab-assistant':{kind:'labassistant',seed:137}
 };
 // Newly authored designs, based on the approved Hoshino leader lineup.
@@ -204,11 +208,90 @@ const leaderDesigns=Object.freeze({
   "accent": "#C6B58A"
  }
 });
+// Paragon ceremonial uniforms, authored from the approved Batch 2 lineup.
+const paragonDesigns=Object.freeze({
+ "veyra": {
+  "shirt": [
+   "#29494E",
+   "#557D7F"
+  ],
+  "hair": [
+   "#342D32",
+   "#695047"
+  ],
+  "skin": [
+   "#E5BC9A",
+   "#B78165"
+  ],
+  "pants": "#343440",
+  "pantsLight": "#55535E",
+  "shoe": "#35333D",
+  "accent": "#CCA367"
+ },
+ "kael": {
+  "shirt": [
+   "#792D30",
+   "#A84241"
+  ],
+  "hair": [
+   "#753332",
+   "#B75643"
+  ],
+  "skin": [
+   "#D5A078",
+   "#A36A4A"
+  ],
+  "pants": "#38343C",
+  "pantsLight": "#61515A",
+  "shoe": "#37333B",
+  "accent": "#D4A365"
+ },
+ "nyra": {
+  "shirt": [
+   "#503B65",
+   "#8A75A1"
+  ],
+  "hair": [
+   "#332841",
+   "#635076"
+  ],
+  "skin": [
+   "#EBC5AD",
+   "#C58E7D"
+  ],
+  "long": true,
+  "glasses": true,
+  "pants": "#463D58",
+  "pantsLight": "#7A6D90",
+  "shoe": "#34323F",
+  "accent": "#D4C4E2"
+ },
+ "soren": {
+  "shirt": [
+   "#E8DED0",
+   "#F5EDE3"
+  ],
+  "hair": [
+   "#303746",
+   "#6F8294"
+  ],
+  "skin": [
+   "#E6BA98",
+   "#B98165"
+  ],
+  "pants": "#313D57",
+  "pantsLight": "#596B83",
+  "shoe": "#343440",
+  "accent": "#D8AD71"
+ }
+});
 function namedProfile(id){
  if(!named[id])return null;
  const p=profile(named[id]); 
  const leaderStyle=id.startsWith('npc-gym-leader-')?id.slice(15):null;
  if(leaderStyle&&leaderDesigns[leaderStyle])Object.assign(p,{long:false,hat:false,pack:false,apron:false,glasses:false},leaderDesigns[leaderStyle],{leaderStyle});
+ const paragonStyle=id.startsWith('npc-paragon-')?id.slice(12):null;
+ if(paragonStyle&&paragonDesigns[paragonStyle])Object.assign(p,{long:false,hat:false,pack:false,apron:false,glasses:false},paragonDesigns[paragonStyle],{paragonStyle});
  return p;
 }
 const directions=['down','left','right','up'];
@@ -298,6 +381,49 @@ function pixels(p,d='down',phase=0){
    if(!back&&!side){r(13,25,2,9,'#82768F');r(18,25,2,9,'#82768F');band(11,34,10,ac);for(let k=0;k<4;k++)dot(10+k,28+k,ac);dot(14,31,ac);}
   }
  }
+ // Original Paragon costume details: separate silhouettes, ceremonial badges,
+ // direction-specific hair and cloth follow-through at the shared foot anchor.
+ if(p.paragonStyle){
+  const t=p.paragonStyle,gold='#D5AE72',pale='#F0DFCA',dark='#30303C',ac=p.accent;
+  const sway=phase===1||phase===2?1:phase===3||phase===4?-1:0;
+  const dot=(x,y,c)=>r(x,y,1,1,c);
+  const badge=(x,y,c)=>{dot(x,y-1,c);dot(x-1,y,c);dot(x+1,y,c);dot(x,y+1,c);dot(x,y,'#F3D49A');};
+  // Subtle pass-frame foot placement: each of the five atlas poses is distinct.
+  if(phase===2||phase===4){const x=side?(phase===2?9:17):(phase===2?8:19);r(x,42,3,1,shoe);r(x,43,2,1,pl);}
+  if(t==='veyra'){
+   // Pinned bun, gold floral hairpiece and structured teal cape.
+   if(back){poly([[9,4],[12,1],[20,1],[24,5],[25,11],[21,16],[12,16],[8,11]],dark);poly([[11,4],[15,2],[20,3],[23,7],[21,12],[13,13],[10,9]],hc);r(14,4,5,2,hl);badge(22,7,gold);}
+   else if(side){poly([[20,4],[25,1],[29,5],[30,11],[26,16],[22,14]],dark);poly([[23,4],[27,3],[29,7],[27,13],[23,12]],hc);r(25,5,2,2,hl);badge(22,9,gold);r(23,11,1,4,gold);}
+   else{poly([[7,8],[10,4],[17,3],[23,5],[26,10],[20,7],[14,9],[9,12]],hc);r(12,5,5,1,hl);badge(24,8,gold);r(25,10,1,4,gold);}
+   if(back){poly([[8,24],[24,24],[29,37+sway],[26,40+sway],[6,40-sway],[3,37-sway]],dark);poly([[9,25],[23,25],[27,37+sway],[25,39+sway],[7,39-sway],[5,37-sway]],shirt);r(10,26,12,2,light);badge(16,29,gold);poly([[7,36-sway],[16,38],[25,36+sway],[25,38+sway],[16,39],[7,38-sway]],gold);}
+   else if(side){poly([[21,24],[27,25],[30,37+sway],[25,39+sway],[21,34]],dark);poly([[22,25],[26,26],[29,37+sway],[25,37+sway],[22,32]],shirt);r(25,35+sway,3,1,gold);badge(23,28,gold);}
+   else{poly([[7,24],[12,23],[11,29],[7,34],[3,33],[4,26]],shirt);r(5,25,6,1,gold);badge(9,27,gold);poly([[13,24],[19,24],[18,32],[15,33]],pale);r(12,25,1,10,gold);r(19,25,1,10,gold);r(10,34,12,2,'#282C39');r(15,34,3,2,gold);}
+  }else if(t==='kael'){
+   // Swept red hair, cropped martial jacket, wrapped cuffs and belt.
+   poly([[5,10],[8,5],[6,3],[13,5],[16,1],[20,4],[25,2],[24,7],[29,9],[25,12],[20,7],[13,8],[9,12]],hc);r(12,5,5,1,hl);r(19,5,4,1,hl);dot(16,3,hl);r(8,8,3,1,hl);
+   if(!side){r(5,27,3,3,pale);r(24,27,3,3,pale);r(5,31,3,3,dark);r(24,31,3,3,dark);}
+   if(!back&&!side){poly([[13,24],[19,24],[20,33],[12,33]],dark);r(14,25,4,3,pale);r(11,25,1,8,gold);r(21,25,1,7,gold);badge(21,27,gold);r(10,34,12,2,dark);r(15,34,3,2,'#C6BDB0');r(9,35,3,4,'#725543');}
+   else if(back){r(10,25,12,1,gold);badge(16,28,gold);r(10,34,12,2,dark);}
+   else{r(9,26,8,1,gold);r(12,30,3,2,pale);r(10,34,9,2,dark);}
+  }else if(t==='nyra'){
+   // Violet long hair, lavender flower, glasses and a formal haori with notebook.
+   if(back){poly([[6,11],[26,11],[28,21],[25,30+sway],[17,32+sway],[9,28],[4,21]],dark);poly([[7,12],[25,12],[26,22],[23,29+sway],[16,30+sway],[10,27],[6,21]],hc);r(11,15,2,10,hl);r(21,14,2,11,hl);}
+   else if(side){poly([[22,9],[28,10],[30,20],[29,29+sway],[25,30+sway],[21,23]],hc);r(26,14,2,10,hl);}
+   else{poly([[4,10],[8,12],[10,26],[7,29+sway],[3,25]],hc);poly([[24,10],[28,12],[30,25],[26,30+sway],[22,24]],hc);r(5,15,1,8,hl);r(26,15,1,8,hl);}
+   badge(side?24:25,10,'#C4A2DD');dot(side?24:25,10,gold);r(side?25:26,12,1,4,ac);
+   if(!side){poly([[6,26],[10,25],[12,34],[9,39+sway],[4,36]],light);poly([[22,25],[26,26],[28,36],[23,39-sway],[20,34]],light);r(6,34,4,1,ac);r(22,34,4,1,ac);}
+   if(!back&&!side){poly([[12,24],[20,24],[18,33],[14,33]],'#EEE8E9');r(10,33,12,3,dark);r(15,33,3,2,gold);r(8,29,6,9,'#40334F');r(9,30,4,7,'#615072');badge(11,33,gold);}
+   else if(side){r(8,30,6,8,'#40334F');r(9,31,4,6,'#615072');badge(11,33,gold);}
+   else{r(10,34,12,2,'#40334F');r(13,35,6,3,ac);}
+  }else if(t==='soren'){
+   // Distinct silver temples, ivory formal coat and navy layered uniform.
+   poly([[6,10],[8,5],[14,3],[21,4],[26,7],[28,11],[24,9],[19,7],[13,8],[9,12]],hc);r(11,5,7,1,hl);poly([[5,9],[9,8],[12,8],[10,12],[7,13]],'#C7D2DF');poly([[22,8],[26,9],[27,13],[24,12]],'#C7D2DF');
+   if(!side){poly([[8,24],[12,24],[13,34],[11,40+sway],[6,39+sway],[5,33]],shirt);poly([[20,24],[24,24],[27,33],[26,39-sway],[21,40-sway],[19,34]],shirt);r(7,36,4,1,gold);r(21,36,4,1,gold);}
+   if(!back&&!side){poly([[13,24],[19,24],[21,33],[11,33]],'#313D57');poly([[12,24],[14,24],[20,31],[19,33]],gold);badge(10,27,gold);r(10,34,12,2,'#313D57');r(15,34,3,2,gold);r(18,35,1,4,gold);}
+   else if(back){r(10,26,12,2,'#D2C6B6');badge(16,30,gold);r(11,35,10,1,'#313D57');}
+   else{r(10,26,9,1,gold);badge(12,28,gold);r(10,34,9,2,'#313D57');}
+  }
+ }
  return d==='right'?a.map(row=>row.slice().reverse()):a;
 }
 const roles=['resident','mother','researcher','labassistant','healer','shopkeeper','rival','leader','trainer','farmer','guard','sailor'];
@@ -307,7 +433,7 @@ function sheet(entry){const p=entry.named?namedProfile(entry.id):profile(entry),
 const imageCache=new Map(),frameCache=new Map(),LIMIT=384;
 function namedImage(id){
  if(!named[id]||typeof root.Image!=='function')return null;
- if(!imageCache.has(id)){const im=new root.Image();imageCache.set(id,im);im.src='assets/npc-styles-hd/'+id+'.png?v='+(id.startsWith('npc-gym-leader-')?'11.27.16-lineup':'11.25.3');}return imageCache.get(id);
+ if(!imageCache.has(id)){const im=new root.Image();imageCache.set(id,im);im.src='assets/npc-styles-hd/'+id+'.png?v='+(id.startsWith('npc-paragon-')?'11.27.17-paragon':id.startsWith('npc-gym-leader-')?'11.27.16-lineup':'11.25.3');}return imageCache.get(id);
 }
 // Fractional distance phase is shared with the player; integer atlas poses remain
 // unchanged. Fall back to elapsed time only when no movement geometry is known.
@@ -323,7 +449,7 @@ function strideFor(n,now){
 function phaseFor(n,now){return n.walking?1+Math.floor(strideFor(n,now)):0;}
 function frameRect(d,phase){const row=Math.max(0,directions.indexOf(d)),col=Math.max(0,Math.min(4,Math.floor(phase)||0));return {sx:col*W,sy:row*H,sw:W,sh:H};}
 function canvasFor(p,d,phase){
- const key=JSON.stringify([p.role,p.shirt,p.skin,p.hair,p.long,p.hat,p.pack,p.apron,p.glasses,p.leaderStyle,d,phase]);
+ const key=JSON.stringify([p.role,p.shirt,p.skin,p.hair,p.long,p.hat,p.pack,p.apron,p.glasses,p.leaderStyle,p.paragonStyle,d,phase]);
  if(frameCache.has(key)){const a=frameCache.get(key);frameCache.delete(key);frameCache.set(key,a);return a;}
  const canvas=root.document.createElement('canvas');canvas.width=W;canvas.height=H;const c=canvas.getContext('2d');c.imageSmoothingEnabled=false;
  const q=pixels(p,d,phase);for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(q[y][x]){c.fillStyle=q[y][x];c.fillRect(x,y,1,1);}
