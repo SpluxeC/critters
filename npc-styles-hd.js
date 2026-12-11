@@ -99,6 +99,18 @@ const named={
  'npc-trainer-gym-ice':{kind:'trainer',seed:1748},
  'npc-trainer-gym-flying':{kind:'trainer',seed:1767},
  'npc-trainer-gym-ghost':{kind:'trainer',seed:1786},
+ 'npc-resident-young-boy':{kind:'resident',seed:2001},
+ 'npc-resident-young-girl':{kind:'resident',seed:2020},
+ 'npc-resident-teen-boy':{kind:'resident',seed:2039},
+ 'npc-resident-teen-girl':{kind:'resident',seed:2058},
+ 'npc-resident-adult-man':{kind:'resident',seed:2077},
+ 'npc-resident-adult-woman':{kind:'resident',seed:2096},
+ 'npc-resident-elder-man':{kind:'resident',seed:2115},
+ 'npc-resident-elder-woman':{kind:'resident',seed:2134},
+ 'npc-resident-city-man':{kind:'resident',seed:2153},
+ 'npc-resident-city-woman':{kind:'resident',seed:2172},
+ 'npc-resident-country-man':{kind:'resident',seed:2191},
+ 'npc-resident-country-woman':{kind:'resident',seed:2210},
  'npc-researcher':{kind:'researcher',seed:113},'npc-lab-assistant':{kind:'labassistant',seed:137}
 };
 // Newly authored designs, based on the approved Hoshino leader lineup.
@@ -783,6 +795,321 @@ const trainerDesigns=Object.freeze({
   "pack": false
  }
 });
+// Batch 6: original Hoshino everyday resident designs.
+const residentDesigns=Object.freeze({
+ "young-boy": {
+  "shirt": [
+   "#426F53",
+   "#83A66B"
+  ],
+  "hair": [
+   "#63412D",
+   "#A47850"
+  ],
+  "skin": [
+   "#E9B890",
+   "#B47E61"
+  ],
+  "pants": "#68745B",
+  "pantsLight": "#A2A98B",
+  "shoe": "#554D43",
+  "head": "messy",
+  "clothes": "shorts",
+  "accent": "#E5C987",
+  "stature": 0.84,
+  "long": false,
+  "hat": false,
+  "pack": false,
+  "apron": false,
+  "glasses": false
+ },
+ "young-girl": {
+  "shirt": [
+   "#8372A8",
+   "#C0A9D4"
+  ],
+  "hair": [
+   "#3D3442",
+   "#78627A"
+  ],
+  "skin": [
+   "#CB906C",
+   "#976044"
+  ],
+  "pants": "#846D9B",
+  "pantsLight": "#C6A9D2",
+  "shoe": "#6A5360",
+  "head": "pigtails",
+  "clothes": "dress",
+  "accent": "#F3E2BE",
+  "stature": 0.84,
+  "long": false,
+  "hat": false,
+  "pack": false,
+  "apron": false,
+  "glasses": false
+ },
+ "teen-boy": {
+  "shirt": [
+   "#354E72",
+   "#6C8EAE"
+  ],
+  "hair": [
+   "#473D34",
+   "#8C7759"
+  ],
+  "skin": [
+   "#EAC09D",
+   "#BC876C"
+  ],
+  "pants": "#A18B62",
+  "pantsLight": "#C2AB82",
+  "shoe": "#4D5964",
+  "head": "fringe",
+  "clothes": "hoodie",
+  "accent": "#C4D4DC",
+  "stature": 0.94,
+  "long": false,
+  "hat": false,
+  "pack": false,
+  "apron": false,
+  "glasses": false
+ },
+ "teen-girl": {
+  "shirt": [
+   "#AA5C5D",
+   "#E39787"
+  ],
+  "hair": [
+   "#6F4538",
+   "#AE7954"
+  ],
+  "skin": [
+   "#DDA482",
+   "#A66F58"
+  ],
+  "pants": "#466C88",
+  "pantsLight": "#7496B0",
+  "shoe": "#F0DCC8",
+  "head": "pony",
+  "clothes": "denim",
+  "accent": "#F4D7BA",
+  "stature": 0.94,
+  "long": false,
+  "hat": false,
+  "pack": false,
+  "apron": false,
+  "glasses": false
+ },
+ "adult-man": {
+  "shirt": [
+   "#5B6747",
+   "#9BA77A"
+  ],
+  "hair": [
+   "#3C3C3F",
+   "#6E6760"
+  ],
+  "skin": [
+   "#BF8968",
+   "#8A593F"
+  ],
+  "pants": "#444957",
+  "pantsLight": "#757B86",
+  "shoe": "#634B39",
+  "head": "part",
+  "clothes": "overshirt",
+  "accent": "#D9D5BC",
+  "stature": 1,
+  "long": false,
+  "hat": false,
+  "pack": false,
+  "apron": false,
+  "glasses": false
+ },
+ "adult-woman": {
+  "shirt": [
+   "#B5A68B",
+   "#F0E6CB"
+  ],
+  "hair": [
+   "#523A3B",
+   "#8F6262"
+  ],
+  "skin": [
+   "#E8B592",
+   "#B47A62"
+  ],
+  "pants": "#75444F",
+  "pantsLight": "#AD7380",
+  "shoe": "#5D494C",
+  "head": "waves",
+  "clothes": "skirt",
+  "accent": "#D3A5A3",
+  "stature": 1,
+  "long": false,
+  "hat": false,
+  "pack": false,
+  "apron": false,
+  "glasses": false
+ },
+ "elder-man": {
+  "shirt": [
+   "#785B48",
+   "#B39372"
+  ],
+  "hair": [
+   "#8C9193",
+   "#D2D0C7"
+  ],
+  "skin": [
+   "#DEB496",
+   "#AA7C67"
+  ],
+  "pants": "#51575D",
+  "pantsLight": "#858D8E",
+  "shoe": "#594B42",
+  "head": "bald",
+  "clothes": "cardigan",
+  "accent": "#E3D7B9",
+  "stature": 0.96,
+  "long": false,
+  "hat": false,
+  "pack": false,
+  "apron": false,
+  "glasses": true
+ },
+ "elder-woman": {
+  "shirt": [
+   "#70556F",
+   "#A788A0"
+  ],
+  "hair": [
+   "#96949E",
+   "#DCD7DB"
+  ],
+  "skin": [
+   "#C99171",
+   "#97634E"
+  ],
+  "pants": "#544D68",
+  "pantsLight": "#89839F",
+  "shoe": "#514454",
+  "head": "bun",
+  "clothes": "longskirt",
+  "accent": "#E3C9B2",
+  "stature": 0.94,
+  "long": false,
+  "hat": false,
+  "pack": false,
+  "apron": false,
+  "glasses": false
+ },
+ "city-man": {
+  "shirt": [
+   "#3E6487",
+   "#78A4C1"
+  ],
+  "hair": [
+   "#30363D",
+   "#646D75"
+  ],
+  "skin": [
+   "#9B6D50",
+   "#744A36"
+  ],
+  "pants": "#363D4F",
+  "pantsLight": "#6B7488",
+  "shoe": "#4D505B",
+  "head": "crop",
+  "clothes": "cityjacket",
+  "accent": "#C9DBE0",
+  "stature": 1,
+  "long": false,
+  "hat": false,
+  "pack": false,
+  "apron": false,
+  "glasses": false
+ },
+ "city-woman": {
+  "shirt": [
+   "#386D70",
+   "#77ABA6"
+  ],
+  "hair": [
+   "#343037",
+   "#6C5D60"
+  ],
+  "skin": [
+   "#E3AB87",
+   "#AF755A"
+  ],
+  "pants": "#525665",
+  "pantsLight": "#888A9C",
+  "shoe": "#694F45",
+  "head": "bob",
+  "clothes": "coat",
+  "accent": "#CBB58C",
+  "stature": 1,
+  "long": false,
+  "hat": false,
+  "pack": false,
+  "apron": false,
+  "glasses": false
+ },
+ "country-man": {
+  "shirt": [
+   "#AF9670",
+   "#E1CDA3"
+  ],
+  "hair": [
+   "#704C36",
+   "#B08758"
+  ],
+  "skin": [
+   "#C28F6A",
+   "#8E5F46"
+  ],
+  "pants": "#785A45",
+  "pantsLight": "#AC8B66",
+  "shoe": "#5A4634",
+  "head": "wavy",
+  "clothes": "linen",
+  "accent": "#6B7858",
+  "stature": 1,
+  "long": false,
+  "hat": false,
+  "pack": false,
+  "apron": false,
+  "glasses": false
+ },
+ "country-woman": {
+  "shirt": [
+   "#738665",
+   "#ADB99A"
+  ],
+  "hair": [
+   "#493D35",
+   "#8A7159"
+  ],
+  "skin": [
+   "#A97A5A",
+   "#80523B"
+  ],
+  "pants": "#C7B692",
+  "pantsLight": "#E9DBBE",
+  "shoe": "#715C48",
+  "head": "braid",
+  "clothes": "country",
+  "accent": "#E3C79C",
+  "stature": 1,
+  "long": false,
+  "hat": false,
+  "pack": false,
+  "apron": false,
+  "glasses": false
+ }
+});
 function namedProfile(id){
  if(!named[id])return null;
  const p=profile(named[id]); 
@@ -796,6 +1123,8 @@ function namedProfile(id){
  if(jobStyle&&jobDesigns[jobStyle])Object.assign(p,{long:false,hat:false,pack:false,apron:false,glasses:false},jobDesigns[jobStyle],{jobStyle});
  const trainerStyle=id.startsWith('npc-trainer-')?id.slice(12):null;
  if(trainerStyle&&trainerDesigns[trainerStyle])Object.assign(p,{long:false,hat:false,pack:false,apron:false,glasses:false},trainerDesigns[trainerStyle],{trainerStyle});
+ const residentStyle=id.startsWith('npc-resident-')?id.slice(13):null;
+ if(residentStyle&&residentDesigns[residentStyle])Object.assign(p,residentDesigns[residentStyle],{residentStyle});
  return p;
 }
 const directions=['down','left','right','up'];
@@ -1037,6 +1366,61 @@ function pixels(p,d='down',phase=0){
  if(u==='flight'){r(side?7:9,23,side?11:14,2,ac);if(back||side){poly([[19,23],[25,24],[30,28+sway],[29,31+sway],[24,29],[20,26]],shirt);r(24,25,4,1,light);}else{r(10,28,4,4,light);r(19,28,3,4,light);}}
  if(u==='cloak'){poly([[7,24],[12,24],[15,27],[19,24],[25,24],[27,34],[24,38],[19,36],[12,36],[8,38],[5,34]],dk);poly([[8,25],[12,25],[15,28],[19,25],[24,25],[25,34],[23,36],[19,34],[12,34],[9,36],[7,34]],shirt);if(!back){r(side?10:14,26,side?3:4,8,ac);r(side?11:16,28,1,1,light);}else r(10,29,12,1,light);}
  }
+ // Resident-specific hair, casual clothing and age silhouettes.
+ if(p.residentStyle){
+  const hd=p.head,cl=p.clothes,ac=p.accent,sw=phase===1||phase===2?1:phase===3||phase===4?-1:0;
+  const dot=(x,y,c)=>r(x,y,1,1,c);
+  if(phase===2||phase===4){const x=side?(phase===2?9:17):(phase===2?8:19);r(x,41,4,2,shoe);r(x,43,3,1,pl);}
+  if(hd==='messy'||hd==='wavy'){
+   poly([[5,11],[7,7],[7,4],[12,6],[15,2],[18,6],[22,3],[23,6],[27,5],[29,10],[24,12],[20,8],[12,9],[8,12]],hc);
+   r(12,5,4,1,hl);r(20,6,4,1,hl);
+  }else if(hd==='pigtails'){
+   const tail=(x)=>{poly([[x,12],[x+4,11],[x+6,15],[x+5,22+sw],[x+2,24+sw],[x,20]],ink);poly([[x+1,13],[x+4,13],[x+5,16],[x+4,21+sw],[x+2,22+sw],[x+1,19]],hc);r(x+1,13,3,2,ac);};
+   if(!side)tail(1);tail(25);
+  }else if(hd==='fringe'){
+   poly([[5,10],[8,6],[15,4],[23,5],[27,9],[25,14],[20,10],[16,11],[13,14],[8,12]],hc);r(10,7,9,1,hl);r(18,8,5,1,hl);
+  }else if(hd==='pony'||hd==='braid'){
+   if(back){poly([[12,12],[20,12],[24,18],[22,25+sw],[17,30+sw],[12,27],[10,20]],ink);poly([[13,13],[20,13],[22,19],[20,25+sw],[17,28+sw],[13,26],[12,20]],hc);r(14,14,5,2,ac);if(hd==='braid')for(let y=18;y<26;y+=3)r(15,y,4,1,hl);}
+   else{poly([[22,6],[27,5],[30,9],[30,16+sw],[27,25+sw],[23,23+sw],[25,14],[22,10]],ink);poly([[24,7],[27,7],[29,10],[29,16+sw],[27,23+sw],[25,22+sw],[26,14]],hc);r(24,7,4,2,ac);r(27,11,1,5,hl);if(hd==='braid')for(let y=15;y<22;y+=3)r(25,y,3,1,hl);}
+  }else if(hd==='part'||hd==='crop'){
+   poly([[6,10],[8,6],[13,4],[22,4],[26,7],[27,10],[22,8],[15,8],[11,11],[8,12]],hc);r(12,5,hd==='crop'?8:5,1,hl);
+   if(hd==='part')r(17,6,1,3,hl);
+  }else if(hd==='waves'||hd==='bob'){
+   if(!side){poly([[4,10],[8,10],[9,20],[11,24],[6,25],[3,20]],hc);poly([[24,10],[28,10],[30,20],[27,25],[22,24],[24,19]],hc);r(5,14,1,7,hl);r(26,14,1,7,hl);}
+   else{poly([[23,9],[28,10],[30,19],[27,25],[22,22]],hc);r(26,13,1,8,hl);}
+   if(hd==='waves'){dot(7,23,hl);dot(25,24,hl);}else if(!back&&!side){r(6,9,8,2,hc);r(20,9,6,2,hc);}
+  }else if(hd==='bald'){
+   poly([[9,6],[14,5],[21,5],[24,8],[24,12],[20,11],[12,11],[8,12]],sk);r(11,6,9,1,sd);r(5,12,3,4,hc);r(24,12,3,4,hc);
+   if(!back&&!side){r(10,21,4,1,sd);r(19,21,3,1,sd);}
+  }else if(hd==='bun'){
+   poly([[21,5],[25,1],[29,4],[30,10],[27,13],[22,12]],ink);poly([[23,4],[26,3],[28,5],[28,9],[24,11],[22,8]],hc);r(25,4,2,2,hl);dot(23,9,ac);
+   if(!back&&!side){r(11,20,2,1,sd);r(20,20,2,1,sd);}
+  }
+  if(cl==='shorts'){for(const x of (side?[9,17]:[9,20])){r(x,36,4,3,sk);r(x,39,4,1,sd);}r(10,28,side?8:12,2,light);if(!back&&!side)r(13,31,6,3,ac);}
+  if(['dress','denim','skirt','longskirt','country'].includes(cl)){
+   const hem=cl==='longskirt'?41:cl==='dress'?39:cl==='denim'?37:40;
+   const lx=side?8:7,rx=side?23:25;
+   poly([[11,32],[21,32],[rx,hem-2],[rx-1,hem],[lx+1,hem],[lx,hem-2]],ink);
+   poly([[12,33],[20,33],[rx-2,hem-2],[rx-2,hem-1],[lx+2,hem-1],[lx+2,hem-2]],cl==='dress'?shirt:pants);
+   r(lx+3,hem-2,rx-lx-6,1,cl==='dress'?light:pl);
+   if(cl==='dress'){r(10,32,12,2,ac);if(!back&&!side){dot(12,27,ac);dot(20,27,ac);}}
+   if(cl==='denim'){r(10,33,12,1,pl);if(!back&&!side)r(15,34,2,2,ac);}
+   if(cl==='country'){r(10,33,12,1,ac);if(!back&&!side){r(13,25,6,2,ac);r(14,27,4,1,light);}}
+   if(cl==='longskirt'){r(10,33,12,1,light);if(!back&&!side){r(11,25,2,7,ac);r(19,25,2,7,ac);}}
+  }
+  if(cl==='hoodie'){if(back){poly([[9,23],[23,23],[22,29],[16,32],[10,29]],light);r(12,24,8,2,shirt);}else if(!side){r(13,24,6,2,ac);r(13,27,1,4,ac);r(18,27,1,4,ac);r(11,31,10,3,light);}else r(19,24,4,4,light);}
+  if(['overshirt','cardigan','cityjacket','coat','linen'].includes(cl)){
+   if(!back&&!side){r(13,25,6,8,ac);r(10,25,2,9,light);r(20,25,2,9,light);r(15,28,2,1,shirt);r(15,32,2,1,shirt);}
+   else if(back){r(10,25,12,1,light);r(15,28,2,6,shirt);}
+   else{r(9,26,7,1,light);r(12,29,2,5,ac);}
+   if(cl==='cityjacket')r(10,34,12,1,ac);
+   if(cl==='linen'&&!side){r(5,29,3,3,sk);r(24,29,3,3,sk);r(5,28,3,1,ac);r(24,28,3,1,ac);}
+   if(cl==='coat'){poly([[20,28],[24,28],[27,36+sw],[25,39+sw],[20,38+sw]],ink);poly([[21,29],[23,29],[25,36+sw],[24,37+sw],[21,37+sw]],ac);if(!back&&!side)poly([[11,24],[13,24],[23,32],[22,34]],ac);}
+   if(cl==='cardigan'&&!back){const x=side?6:26;r(x,32,2,11,'#785B48');r(x-2,31,4,2,ac);}
+  }
+  // Keep shorter residents on the common foot anchor.
+  if(p.stature<1){const old=a.map(row=>row.slice()),scale=p.stature;for(let y=0;y<H;y++)for(let x=0;x<W;x++){const ox=Math.floor(16+(x-16)/scale),oy=Math.floor(43+(y-43)/scale);a[y][x]=old[oy]?.[ox]??null;}}
+ }
  return d==='right'?a.map(row=>row.slice().reverse()):a;
 }
 const roles=['resident','mother','researcher','labassistant','healer','shopkeeper','rival','leader','trainer','farmer','guard','sailor'];
@@ -1046,7 +1430,7 @@ function sheet(entry){const p=entry.named?namedProfile(entry.id):profile(entry),
 const imageCache=new Map(),frameCache=new Map(),LIMIT=384;
 function namedImage(id){
  if(!named[id]||typeof root.Image!=='function')return null;
- if(!imageCache.has(id)){const im=new root.Image();imageCache.set(id,im);im.src='assets/npc-styles-hd/'+id+'.png?v='+(id.startsWith('npc-trainer-')?'11.27.20-trainers':id.startsWith('npc-job-')?'11.27.19-jobs':id.startsWith('npc-veil-')?'11.27.18-veil':id.startsWith('npc-paragon-')?'11.27.17-paragon':id.startsWith('npc-gym-leader-')?'11.27.16-lineup':'11.25.3');}return imageCache.get(id);
+ if(!imageCache.has(id)){const im=new root.Image();imageCache.set(id,im);im.src='assets/npc-styles-hd/'+id+'.png?v='+(id.startsWith('npc-resident-')?'11.27.21-residents':id.startsWith('npc-trainer-')?'11.27.20-trainers':id.startsWith('npc-job-')?'11.27.19-jobs':id.startsWith('npc-veil-')?'11.27.18-veil':id.startsWith('npc-paragon-')?'11.27.17-paragon':id.startsWith('npc-gym-leader-')?'11.27.16-lineup':'11.25.3');}return imageCache.get(id);
 }
 // Fractional distance phase is shared with the player; integer atlas poses remain
 // unchanged. Fall back to elapsed time only when no movement geometry is known.
@@ -1062,7 +1446,7 @@ function strideFor(n,now){
 function phaseFor(n,now){return n.walking?1+Math.floor(strideFor(n,now)):0;}
 function frameRect(d,phase){const row=Math.max(0,directions.indexOf(d)),col=Math.max(0,Math.min(4,Math.floor(phase)||0));return {sx:col*W,sy:row*H,sw:W,sh:H};}
 function canvasFor(p,d,phase){
- const key=JSON.stringify([p.role,p.shirt,p.skin,p.hair,p.long,p.hat,p.pack,p.apron,p.glasses,p.leaderStyle,p.paragonStyle,p.veilStyle,p.jobStyle,p.trainerStyle,d,phase]);
+ const key=JSON.stringify([p.role,p.shirt,p.skin,p.hair,p.long,p.hat,p.pack,p.apron,p.glasses,p.leaderStyle,p.paragonStyle,p.veilStyle,p.jobStyle,p.trainerStyle,p.residentStyle,d,phase]);
  if(frameCache.has(key)){const a=frameCache.get(key);frameCache.delete(key);frameCache.set(key,a);return a;}
  const canvas=root.document.createElement('canvas');canvas.width=W;canvas.height=H;const c=canvas.getContext('2d');c.imageSmoothingEnabled=false;
  const q=pixels(p,d,phase);for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(q[y][x]){c.fillStyle=q[y][x];c.fillRect(x,y,1,1);}

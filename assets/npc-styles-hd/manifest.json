@@ -549,6 +549,66 @@
       "file": "npc-trainer-gym-ghost.png"
     },
     {
+      "id": "npc-resident-young-boy",
+      "named": true,
+      "file": "npc-resident-young-boy.png"
+    },
+    {
+      "id": "npc-resident-young-girl",
+      "named": true,
+      "file": "npc-resident-young-girl.png"
+    },
+    {
+      "id": "npc-resident-teen-boy",
+      "named": true,
+      "file": "npc-resident-teen-boy.png"
+    },
+    {
+      "id": "npc-resident-teen-girl",
+      "named": true,
+      "file": "npc-resident-teen-girl.png"
+    },
+    {
+      "id": "npc-resident-adult-man",
+      "named": true,
+      "file": "npc-resident-adult-man.png"
+    },
+    {
+      "id": "npc-resident-adult-woman",
+      "named": true,
+      "file": "npc-resident-adult-woman.png"
+    },
+    {
+      "id": "npc-resident-elder-man",
+      "named": true,
+      "file": "npc-resident-elder-man.png"
+    },
+    {
+      "id": "npc-resident-elder-woman",
+      "named": true,
+      "file": "npc-resident-elder-woman.png"
+    },
+    {
+      "id": "npc-resident-city-man",
+      "named": true,
+      "file": "npc-resident-city-man.png"
+    },
+    {
+      "id": "npc-resident-city-woman",
+      "named": true,
+      "file": "npc-resident-city-woman.png"
+    },
+    {
+      "id": "npc-resident-country-man",
+      "named": true,
+      "file": "npc-resident-country-man.png"
+    },
+    {
+      "id": "npc-resident-country-woman",
+      "named": true,
+      "file": "npc-resident-country-woman.png"
+    },
+    {
       "id": "npc-researcher",
       "named": true,
       "file": "npc-researcher.png"
