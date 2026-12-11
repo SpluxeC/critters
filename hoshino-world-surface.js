@@ -70,7 +70,7 @@ function create(terrain,layout,baked){
    edges.set(edgeKey(a,b),p);edges.set(edgeKey(b,a),p);lanes.push({id:p.id,placeId:c.placeId,local:{x:q.x+tx*off,y:q.y+ty*off},exterior:b});
   }
  }
- // A continuous cherry woodland belt outside Hinode prevents players from
+ // A continuous green woodland belt outside Hinode prevents players from
  // walking around the village's cosmetic tree line into featureless grass.
  const village=layout.charts().find(c=>c.name==='Village');
  if(village)for(let y=village.y-4;y<village.y+village.h+4;y++)for(let x=village.x-4;x<village.x+village.w+4;x++){
@@ -108,7 +108,7 @@ function create(terrain,layout,baked){
   // The chart covers the centerline, so the surviving northern shoulder
   // must remain open on both sides of this existing authored route edge.
   if(t.cellY===18&&(t.cellX===130||t.cellX===131)&&x>=3273&&x<=3276&&y>=450&&y<=459&&t.naturalBorder&&!t.restriction&&!t.cutter&&!t.ledgeDirection)t={...t,naturalBorder:null};
-  const links=regional.get(key(x,y));if(!links)return boundaryForest.has(key(x,y))?{...t,naturalBorder:'forest',settlementBoundaryTheme:'orchard',landGrass:false}:t;
+  const links=regional.get(key(x,y));if(!links)return boundaryForest.has(key(x,y))?{...t,naturalBorder:'forest',settlementBoundaryTheme:'woodland',landGrass:false}:t;
   const bridge=links.some(p=>p.regionalOverlay==='bridge')&&(t.terrain==='water'||t.bridge);
   const path=!bridge&&(t.path||links.some(p=>p.regionalOverlay==='path'||p.regionalOverlay==='bridge'));
   return {...t,bridge:bridge||t.bridge,path,overlay:bridge||t.bridge?'bridge':path?'path':t.overlay,landGrass:false,naturalBorder:null,ledgeDirection:null,connectorIds:links.map(p=>p.id)};
