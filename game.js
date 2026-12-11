@@ -283,14 +283,19 @@ function drawDedicatedNpc(im,p,x,y,now=performance.now()){
  if(!im||!im.complete||im.naturalWidth!==128||im.naturalHeight!==128)return false;
  const row=NPC_DEDICATED_ROWS[p.face]??0;
  // Movement support is opt-in; existing stationary actors never change hitboxes.
- const col=npcWalkColumn(p.walking===true,now,p.walkStart||0);
- const metrics=npcSheetMetrics(im),f=metrics?.[row]?.[col]||metrics?.[row]?.[0];
- ctx.save();ctx.imageSmoothingEnabled=false;
+ const styles=window.CRITTERS_PLAYER_STYLES,phase=window.CRITTERS_NPC_STYLES_HD.strideFor(p,now);
+ const col=p.walking?Math.floor(phase):0,pose=styles.stridePose(p.walking?'walk':'idle',phase,p.face,reducedWorldMotion());
+ const metrics=npcSheetMetrics(im),frames=metrics?.[row]?.filter(Boolean)||[],f=metrics?.[row]?.[col]||metrics?.[row]?.[0];
+ ctx.save();ctx.translate(x,y-pose.lift);ctx.rotate(pose.tilt);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
  if(f){
-  const fit=window.CRITTERS_NPC_STYLES.fit(f.sw,f.sh),scale=fit.scale;
-  ctx.drawImage(im,f.sx,f.sy,f.sw,f.sh,x-f.anchorX*scale,y-fit.h,fit.w,fit.h);
+  // A fixed scale across a direction prevents different limb poses from resizing the actor.
+  const scale=window.CRITTERS_NPC_STYLES.fit(Math.max(...frames.map(q=>q.sw)),Math.max(...frames.map(q=>q.sh))).scale;
+  const frame=styles.smoothFrame(im,f);
+  if(frame)ctx.drawImage(frame,-f.anchorX*scale,-f.sh*scale,f.sw*scale,f.sh*scale);
+  else ctx.drawImage(im,f.sx,f.sy,f.sw,f.sh,-f.anchorX*scale,-f.sh*scale,f.sw*scale,f.sh*scale);
  }else{
-  ctx.drawImage(im,0,row*32,32,32,x-16,y-32,32,32);
+  const q={sx:0,sy:row*32,sw:32,sh:32},frame=styles.smoothFrame(im,q);
+  if(frame)ctx.drawImage(frame,-16,-32,32,32);else ctx.drawImage(im,0,row*32,32,32,-16,-32,32,32);
  }
  ctx.restore();return true;
 }
@@ -344,9 +349,17 @@ function drawNpc(p,x,y,area=s.area){
  }
  actorVisuals.shadow(ctx,x,y);
  // Preserve explicit custom editor art; published named HD sheets replace standard named art.
- if(p.editorArt&&!window.CRITTERS_NPC_STYLES_HD.namedProfile(p.editorArt)){const im=uploadedArt(p.editorArt);if(im&&(drawDedicatedNpc(im,p,x,y)||drawUploadedFit(p.editorArt,x-16,y-40,32,40)))return;}
+ if(p.editorArt&&!window.CRITTERS_NPC_STYLES_HD.namedProfile(p.editorArt)){
+  const im=uploadedArt(p.editorArt);if(im){
+   if(drawDedicatedNpc(im,p,x,y))return;
+   const styles=window.CRITTERS_PLAYER_STYLES,phase=window.CRITTERS_NPC_STYLES_HD.strideFor(p,performance.now());
+   const pose=styles.stridePose(p.walking?'walk':'idle',phase,p.face,reducedWorldMotion());
+   ctx.save();ctx.translate(x,y-pose.lift);ctx.rotate(pose.tilt);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+   const drawn=drawUploadedFit(p.editorArt,-16,-40,32,40);ctx.restore();if(drawn)return;
+  }
+ }
  const name=p.editorArt||uploadedNpcName(p,area);
- return window.CRITTERS_NPC_STYLES_HD.draw(ctx,p,x,y,area,performance.now(),name);
+ return window.CRITTERS_NPC_STYLES_HD.draw(ctx,p,x,y,area,performance.now(),name,reducedWorldMotion());
 }
 function battleTrainerArt(id){
  if(id==='tutorial'||id==='rival'||id==='champion-rival'||id?.startsWith('rival-'))return 'npc-rival';
@@ -3054,7 +3067,7 @@ function npcVisualPosition(p,now=performance.now()){
  const t=Math.max(0,Math.min(1,(now-p.walkStart)/p.walkDuration));
  return {x:p.fromX+(p.x-p.fromX)*t,y:p.fromY+(p.y-p.fromY)*t};
 }
-function npcFinishWalk(p){p.walking=false;p.fromX=p.x;p.fromY=p.y}
+function npcFinishWalk(p){if(p.walking)p.walkDistance=(p.walkDistance||0)+Math.hypot(p.x-p.fromX,p.y-p.fromY);p.walking=false;p.fromX=p.x;p.fromY=p.y}
 function npcBeginWalk(p,step,now){
  p.face=npcFaceToward(p,step.x,step.y);p.fromX=p.x;p.fromY=p.y;p.x=step.x;p.y=step.y;p.walking=true;p.walkStart=now;p.walkDuration=p.kind==='routetrainer'||p.patrol?420:p.walkPace||420;
 }
@@ -6590,7 +6603,7 @@ function drawHoshinoElevationArt(kind,direction,x,y,joins=[false,false,false,fal
 
 function drawHoshinoGenericNpc(n,x,y){
  actorVisuals.shadow(ctx,x,y);
- return window.CRITTERS_NPC_STYLES_HD.draw(ctx,n,x,y,n.sourceMap||'region',performance.now());
+ return window.CRITTERS_NPC_STYLES_HD.draw(ctx,n,x,y,n.sourceMap||'region',performance.now(),null,reducedWorldMotion());
 }
 // Interior and settlement furniture shares the same two-pixel motif scale.
 // The name mapping is presentation-only and does not change object IDs.
@@ -7338,7 +7351,7 @@ function drawHoshino(){
   else if(o.type==='beacon'){box(x+4,y+4,S-8,S-8,'#668a9a');box(x+9,y+9,S-18,S-18,s.gymProgress?.snowBeacons?.[o.gymAction]?'#c6f5ff':'#456879');}
   }});
  }
- const actors=view.actors.map(n=>{const m=actorVisuals.npcMotion(n.source||n,ambientNow);return {...n,x:n.x+m.x-n.localX,y:n.y+m.y-n.localY,walking:m.moving,gaitPhase:actorVisuals.gaitPhase(m.distance,m.moving,'walk')};}).filter(n=>visible(n.x*S-ox,n.y*S-oy-48,S,S+48)).sort((a,b)=>a.y-b.y);
+ const actors=view.actors.map(n=>{const m=actorVisuals.npcMotion(n.source||n,ambientNow);return {...n,x:n.x+m.x-n.localX,y:n.y+m.y-n.localY,walking:m.moving,gaitPhase:window.CRITTERS_PLAYER_STYLES.stridePhase(m.distance,'walk')};}).filter(n=>visible(n.x*S-ox,n.y*S-oy-48,S,S+48)).sort((a,b)=>a.y-b.y);
  const drawActor=n=>{const x=n.x*S-ox,y=n.y*S-oy;if(n.legendarySpeciesId||n.editorArt||uploadedNpcName(n,n.sourceMap))drawNpc(n,x+16,y+32,n.sourceMap);else drawHoshinoGenericNpc(n,x+16,y+32);if(hoshinoRuntime.approach?.actor===n.source)actorVisuals.marker(ctx,x+16,y+32,'alert');};
  for(const n of actors)depth.push({y:n.y+1,draw:()=>drawActor(n)});
  const gait=window.CRITTERS_PLAYER_STYLES.stridePhase(v.distance,s.movementMode),playerMoving=v.moving||playerGaitContinues(hoshinoRuntime.motion,ambientNow);
