@@ -6,6 +6,9 @@ import '../hoshino-settlements.js';
 import '../hoshino-world-layout.js';
 import '../hoshino-world-connectors.js';
 import '../hoshino-world-surface.js';
+import '../hoshino-settlement-design.js';
+import '../hoshino-opening-design.js';
+import '../hoshino-navigation.js';
 const blueprint=JSON.parse(readFileSync(new URL('../data/hoshino-world-design-09.critters.json',import.meta.url),'utf8'));
 const baked=JSON.parse(readFileSync(new URL('../data/hoshino-world-connectors.json',import.meta.url),'utf8'));
 const terrain=globalThis.CRITTERS_HOSHINO_TERRAIN.create(blueprint),settlements=globalThis.CRITTERS_HOSHINO_SETTLEMENTS.create(blueprint,terrain),layout=globalThis.CRITTERS_HOSHINO_WORLD_LAYOUT.create(blueprint,terrain,settlements),surface=globalThis.CRITTERS_HOSHINO_WORLD_SURFACE.create(terrain,layout,baked);
@@ -34,7 +37,7 @@ test('every unregistered chart boundary is blocked; forged region coordinates ca
  const chart=layout.charts()[0],c=layout.connections().find(q=>q.placeId===chart.id),q=c.inside.at(-1),a={map:chart.id,x:q.x,y:q.y};
  const edgeWorld=layout.project(a);
  assert.equal(surface.crossing({map:'region',...edgeWorld},{map:chart.id,x:q.x+c.outward.dx,y:q.y+c.outward.dy},cap),null);
- const allowed=new Set(layout.connections().map(q=>q.exterior.x+','+q.exterior.y));
+ const allowed=new Set(surface.seamLanes().map(q=>q.exterior.x+','+q.exterior.y));
  for(const chart of layout.charts())for(const [dx,dy] of [[0,-1],[0,1],[-1,0],[1,0]]){
   const count=dx?chart.h:chart.w;
   for(let i=0;i<count;i++){
@@ -54,4 +57,37 @@ test('Mizuhama bridge overrides exactly the four designated restricted water til
   }
  }
  assert.equal(n,4);
+});
+
+test('approved settlements have safe wider seams, and Hinode has continuous dirt approaches and woodland',()=>{
+ const b=JSON.parse(readFileSync(new URL('../data/hoshino-world-design-09.critters.json',import.meta.url),'utf8'));
+ globalThis.CRITTERS_HOSHINO_SETTLEMENT_DESIGN.apply(b);
+ globalThis.CRITTERS_HOSHINO_OPENING_DESIGN.applyApproved(b);
+ const t=globalThis.CRITTERS_HOSHINO_TERRAIN.create(b),s=globalThis.CRITTERS_HOSHINO_SETTLEMENTS.create(b,t),l=globalThis.CRITTERS_HOSHINO_WORLD_LAYOUT.create(b,t,s),sf=globalThis.CRITTERS_HOSHINO_WORLD_SURFACE.create(t,l,baked);
+ globalThis.CRITTERS_HOSHINO_SETTLEMENT_DESIGN.refineBoundaries(b,l.connections(),sf);
+ const village=l.charts().find(c=>c.name==='Village'),south=l.connections().find(c=>c.placeId===village.id&&c.outward.dy===1),west=l.connections().find(c=>c.placeId===village.id&&c.outward.dx===-1);
+ const nav=globalThis.CRITTERS_HOSHINO_NAVIGATION.create(b,t,s,{map:village.id,x:23,y:30},{surface:sf});
+ const lanes=sf.seamLanes();
+ assert.equal(lanes.length,92);
+ assert.equal(lanes.filter(q=>q.id===south.id).length,4);
+ assert.equal(lanes.filter(q=>q.id===west.id).length,3);
+ assert.ok(!b.details[village.id].terrain.some(k=>['road','stone','plaza'].includes(k)));
+ assert.equal(sf.regionalTile(village.x+17,village.y+village.h+12).settlementBoundaryTheme,'orchard');
+ assert.equal(sf.regionalPassable(village.x+17,village.y+village.h+12,cap),false);
+ for(const lane of lanes){
+  const a={map:lane.placeId,...lane.local},z={map:'region',...lane.exterior},w=sf.project(a),dx=z.x-w.x,dy=z.y-w.y;
+  assert.ok(nav.restore(a,cap),lane.id);
+  assert.ok(nav.step(dx,dy,cap),lane.id);
+  assert.deepEqual(nav.position(),z);
+  assert.ok(nav.step(-dx,-dy,cap),lane.id);
+  assert.deepEqual(nav.position(),a);
+  for(const req of baked.plans.find(p=>p.id===lane.id).requirements){
+   const reduced={...cap};
+   if(req==='Starter received and rival battle completed')reduced.rivalBattleCompleted=false;
+   else if(/^Badge \d+$/.test(req))reduced.badges=Number(req.split(' ')[1])-1;
+   else throw Error('Unexpected gate '+req);
+   assert.equal(sf.crossing(a,z,reduced),null);
+   assert.equal(sf.crossing(z,a,reduced),null);
+  }
+ }
 });
