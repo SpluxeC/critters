@@ -3236,3 +3236,21 @@ test("Three approved evolution families have all nine sprite pairs and valid pro
  const bst=Object.values(sp.baseStats).reduce((a,b)=>a+b,0);assert.ok(bst>prev&&bst<=550);prev=bst;assert.equal(sp.evolvesFrom,f.ids[i-1]);if(i<2)assert.deepEqual(sp.evolvesTo,{speciesId:f.ids[i+1],minLevel:f.levels[i]});else assert.equal(sp.evolvesTo,undefined);assert.ok(sp.habitats.every(h=>h.minLevel>=(f.levels[i-1]||1)&&h.maxLevel<(f.levels[i]||100)));for(const l of sp.levelUp)assert.ok(moves.some(m=>m.id===l.moveId&&sp.types.includes(m.type)));}}
  }
 });
+
+test('Critter gender labels use accessible inline blue and pink glyphs without genderless text',()=>{
+ const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+ const source=game.match(/^function critterGenderLabel\(p\)\{[^\n]+\}$/m)?.[0];
+ assert.ok(source);
+ const ctx=vm.createContext({});
+ vm.runInContext(source,ctx);
+ for(const [gender,glyph,label] of [['male','♂','Male'],['female','♀','Female']]){
+  const markup=ctx.critterGenderLabel({gender});
+  assert.ok(markup.includes(glyph));
+  assert.ok(markup.includes('critterGenderSymbol gender-'+gender));
+  assert.ok(markup.includes('aria-label="'+label+'"'));
+  assert.doesNotMatch(markup,/>\s*(Male|Female)\s*</);
+ }
+ for(const p of [null,{}, {gender:'genderless'}])assert.equal(ctx.critterGenderLabel(p),'');
+ assert.match(html,/\.critterGenderSymbol\.gender-male\{color:#4da6ff\}/);
+ assert.match(html,/\.critterGenderSymbol\.gender-female\{color:#ff7fb8\}/);
+});
