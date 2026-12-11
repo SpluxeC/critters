@@ -161,6 +161,45 @@ function drawUnderstory(target,sx,sy,p,biome){
  // Low leaf litter and shrub clusters stay wholly within the blocked forest cell.
  for(let i=0;i<3;i++){const x=3+hash(p.seed,i,4)%21,y=18+hash(i,p.seed,7)%9;rect(x,y,8,3,colors[0]);rect(x+1,y-2,5,3,colors[1]);rect(x+2,y-3,2,2,colors[2]);}
 }
+// Cache a flattened canopy mask for each approved sprite. Cropping the
+// lower trunk/base avoids projecting the existing contact shadow again.
+const treeShadowMasks=new WeakMap();
+function treeShadowMask(im,doc=root.document){
+ if(!im||!im.naturalWidth||!im.naturalHeight||!doc?.createElement)return null;
+ if(treeShadowMasks.has(im))return treeShadowMasks.get(im);
+ const mask=doc.createElement('canvas');mask.width=48;mask.height=28;
+ const g=mask.getContext('2d');if(!g)return null;
+ const canopyH=Math.max(1,Math.round(im.naturalHeight*.83));
+ g.imageSmoothingEnabled=false;
+ g.drawImage(im,0,0,im.naturalWidth,canopyH,0,0,48,28);
+ g.globalCompositeOperation='source-in';g.fillStyle='#1c332b';g.fillRect(0,0,48,28);
+ g.globalCompositeOperation='source-over';treeShadowMasks.set(im,mask);return mask;
+}
+// Fallback tree shadows preserve the different crown shapes even while the
+// corresponding artwork is loading. Coordinates are relative to one tree tile.
+function treeShadowProfile(conifer=false){
+ return conifer?[[0,4], [3,9], [5,7], [7,13], [9,10], [11,15], [13,13], [15,9], [17,3]]:
+ [[0,5],[2,10],[4,13],[6,15],[8,14],[10,15],[12,12],[14,10],[16,6]];
+}
+function drawTreeShadow(target,load,p,sx,sy,townArt,biome='grass'){
+ const path=townArt?.asset(p.theme,'tree'),im=path&&load(path),mask=treeShadowMask(im);
+ const conifer=p.theme==='woodland'||p.theme==='alpine'||biome==='snow';
+ const width=Math.min(30,Math.max(22,Math.round(p.width*.36))),height=conifer?19:17;
+ const cx=sx+16,base=sy+31;
+ target.save();target.beginPath();target.rect(sx,sy,32,32);target.clip();
+ target.globalAlpha*=.32;target.imageSmoothingEnabled=true;
+ if(mask){
+  target.drawImage(mask,cx-width/2,base-height,width,height);
+ }else{
+  const rows=treeShadowProfile(conifer);
+  target.fillStyle='#1c332b';target.beginPath();
+  for(let i=0;i<rows.length;i++){const [y,w]=rows[i],x=cx-w*width/30; if(!i)target.moveTo(x,base-height+y);else target.lineTo(x,base-height+y);}
+  for(let i=rows.length-1;i>=0;i--){const [y,w]=rows[i];target.lineTo(cx+w*width/30,base-height+y);}
+  target.closePath();target.fill();
+ }
+ target.globalAlpha*=.8;target.fillStyle='#1c332b';target.beginPath();target.ellipse(cx,base-2,5,2,0,0,Math.PI*2);target.fill();
+ target.restore();return true;
+}
 function drawTree(target,load,p,sx,sy,townArt){
  const path=townArt?.asset(p.theme,'tree'),im=path&&load(path);if(!im||!im.naturalWidth||!im.naturalHeight)return false;
  const scale=Math.min(p.width/im.naturalWidth,p.height/im.naturalHeight),w=Math.max(1,Math.round(im.naturalWidth*scale)),h=Math.max(1,Math.round(im.naturalHeight*scale));
@@ -212,6 +251,6 @@ function ambientMarks(kind,x,y,now,still=false,dark=false){
  return marks;
 }
 function drawAmbient(target,sx,sy,kind,x,y,now,still,dark){for(const [u,v,w,h,c] of ambientMarks(kind,x,y,now,still,dark)){target.fillStyle=c;target.fillRect(sx+u,sy+v,w,h);}}
-const api=Object.freeze({PALETTES,materialPalette,THEME_ACCENTS,themeAccent,lightPalette,hash,edgeDepth,edgeMarks,drawVerge,treeTheme,forestPlan,drawUnderstory,drawTree,detailPlan,detailMarks,drawDetail,windFrame,ambientMarks,drawAmbient});
+const api=Object.freeze({PALETTES,materialPalette,THEME_ACCENTS,themeAccent,lightPalette,hash,edgeDepth,edgeMarks,drawVerge,treeTheme,forestPlan,drawUnderstory,drawTree,treeShadowMask,treeShadowProfile,drawTreeShadow,detailPlan,detailMarks,drawDetail,windFrame,ambientMarks,drawAmbient});
 if(typeof module==='object'&&module.exports)module.exports=api;else root.CRITTERS_ENVIRONMENT_ART=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
