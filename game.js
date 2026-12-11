@@ -11894,12 +11894,16 @@ function indexClock(){
  clock+='</div>';
  if(!indexPartyDetail)return '<div class="indexPartyOverview">'+beamMeterHTML()+'<div class="watchClockLayout indexDialOnly">'+clock+'</div></div>';
  const i=indexSelection,p=s.party[i],mod=s.installed[i-8];
+ const eyebrow='<span class="watchEyebrow">'+(i+1)+' O’CLOCK '+(i<8?'· PARTY':'· MODULE')+'</span>';
+ const showCritter=i<8&&p&&!isEgg(p);
  let detail;
  if(i<8&&isEgg(p))detail='<div class="watchSelectionHeading">Egg</div><p>'+eggProgress(p.egg,true)+'</p>'+(!battleIndexActive()&&eggReady(p.egg)?'<button class="btn" data-hatch-party="'+i+'">Hatch Egg</button>':'');
  else if(i<8&&p){
   const pct=Math.max(0,Math.min(100,Math.round(p.hp/Math.max(1,p.maxHp)*100)));
-  detail='<div class="watchSelectionHeading">'+escapeHtml(p.name||p.type)+critterGenderLabel(p)+' <span>Lv '+p.level+'</span></div>'+critterTypeLabels(p)
-   +'<div class="watchMeter"><div style="width:'+pct+'%"></div></div><div class="watchSelectionStats">HP '+p.hp+' / '+p.maxHp+' · '+indexProgressLabel(p)+'</div>'
+  const portrait=critterSpriteTag(p,'indexPartyPortrait');
+  detail='<div class="indexPartyIdentity'+(portrait?' hasPortrait':'')+'"><div class="indexPartyIdentityText">'+eyebrow
+   +'<div class="watchSelectionHeading">'+escapeHtml(p.name||p.type)+critterGenderLabel(p)+' <span>Lv '+p.level+'</span></div>'+critterTypeLabels(p)
+   +'</div>'+portrait+'</div><div class="watchMeter"><div style="width:'+pct+'%"></div></div><div class="watchSelectionStats">HP '+p.hp+' / '+p.maxHp+' · '+indexProgressLabel(p)+'</div>'
    +'<div class="watchSelectionStats">Status: '+(critterStatusLabels(p,battleIndexActive()?'ally':undefined)||'Healthy')+'</div>'
    +indexCurrentStatsHTML(p,battleIndexActive())+indexBattleStagesHTML(p,i)+abilityHTML(p)
    +(!battleIndexActive()?natureHTML(p)+inheritedMoveHTML(p)+(Array.isArray(speciesFor(p)?.evolutionBranches)?partyEvolutionControls(p,i):''):'');
@@ -11910,7 +11914,7 @@ function indexClock(){
    +'<small>Module changes are available only at a Critter Center.</small>';
  }
  return '<button type="button" class="btn indexScreenBack" id="indexPartyBack">← Back to Critters</button><div class="watchSelection indexPartyDetail">'
-  +'<span class="watchEyebrow">'+(i+1)+' O’CLOCK '+(i<8?'· PARTY':'· MODULE')+'</span>'+detail
+  +(showCritter?'':eyebrow)+detail
   +(battleIndexActive()&&i<8&&p&&!isEgg(p)
      ?(battle.allySlots.includes(i)?'<div class="watchSelectionStats">Currently battling</div>'
        :p.hp<=0?'<div class="watchSelectionStats">Fainted — cannot switch</div>'
