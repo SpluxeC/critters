@@ -190,28 +190,42 @@ function treeShadowProfile(conifer=false){
  return conifer?[[0,4], [3,9], [5,7], [7,13], [9,10], [11,15], [13,13], [15,9], [17,3]]:
  [[0,5],[2,10],[4,13],[6,15],[8,14],[10,15],[12,12],[14,10],[16,6]];
 }
+// Use the exact same scaled sprite rectangle for the canopy and its shadow.
+function treeDimensions(im,p){
+ if(!im?.naturalWidth||!im?.naturalHeight)return null;
+ const scale=Math.min(p.width/im.naturalWidth,p.height/im.naturalHeight);
+ return {w:Math.max(1,Math.round(im.naturalWidth*scale)),h:Math.max(1,Math.round(im.naturalHeight*scale))};
+}
+function treeShadowGeometry(im,p,sx,sy,conifer=false){
+ const dimensions=treeDimensions(im,p);
+ // The procedural fallback has a roughly 76–79 world-pixel crown.
+ const width=dimensions?.w??Math.min(p.width,conifer?76:79);
+ const height=Math.max(22,Math.round(width*(conifer?.38:.32)));
+ const cx=sx+16+(dimensions?(p.dx||0):0),base=sy+32;
+ return {width,height,cx,base,left:cx-width/2,top:base-Math.round(height*.65)};
+}
 function drawTreeShadow(target,load,p,sx,sy,townArt,biome='grass'){
  const path=townArt?.asset(p.theme,'tree'),im=path&&load(path),mask=treeShadowMask(im);
  const conifer=p.theme==='woodland'||p.theme==='alpine'||biome==='snow';
- const width=Math.min(30,Math.max(22,Math.round(p.width*.36))),height=conifer?19:17;
- const cx=sx+16,base=sy+31;
- target.save();target.beginPath();target.rect(sx,sy,32,32);target.clip();
- target.globalAlpha*=.32;target.imageSmoothingEnabled=true;
+ const {width,height,cx,base,left,top}=treeShadowGeometry(im,p,sx,sy,conifer);
+ // Shadows may cross tile edges; only the canopy's alpha silhouette is drawn.
+ // Lower opacity keeps overlapping shadows in dense woodland from turning black.
+ target.save();target.globalAlpha*=.23;target.imageSmoothingEnabled=true;
  if(mask){
-  target.drawImage(mask,cx-width/2,base-height,width,height);
+  target.drawImage(mask,left,top,width,height);
  }else{
-  const rows=treeShadowProfile(conifer);
+  const rows=treeShadowProfile(conifer),lastY=rows[rows.length-1][0];
   target.fillStyle='#1c332b';target.beginPath();
-  for(let i=0;i<rows.length;i++){const [y,w]=rows[i],x=cx-w*width/30; if(!i)target.moveTo(x,base-height+y);else target.lineTo(x,base-height+y);}
-  for(let i=rows.length-1;i>=0;i--){const [y,w]=rows[i];target.lineTo(cx+w*width/30,base-height+y);}
+  for(let i=0;i<rows.length;i++){const [y,w]=rows[i],x=cx-w*width/30; if(!i)target.moveTo(x,top+y/lastY*height);else target.lineTo(x,top+y/lastY*height);}
+  for(let i=rows.length-1;i>=0;i--){const [y,w]=rows[i];target.lineTo(cx+w*width/30,top+y/lastY*height);}
   target.closePath();target.fill();
  }
- target.globalAlpha*=.8;target.fillStyle='#1c332b';target.beginPath();target.ellipse(cx,base-2,5,2,0,0,Math.PI*2);target.fill();
+ target.globalAlpha*=.8;target.fillStyle='#1c332b';target.beginPath();target.ellipse(cx,base-2,7,3,0,0,Math.PI*2);target.fill();
  target.restore();return true;
 }
 function drawTree(target,load,p,sx,sy,townArt){
  const path=townArt?.asset(p.theme,'tree'),im=path&&load(path);if(!im||!im.naturalWidth||!im.naturalHeight)return false;
- const scale=Math.min(p.width/im.naturalWidth,p.height/im.naturalHeight),w=Math.max(1,Math.round(im.naturalWidth*scale)),h=Math.max(1,Math.round(im.naturalHeight*scale));
+ const {w,h}=treeDimensions(im,p);
  target.save();target.imageSmoothingEnabled=false;target.drawImage(im,sx+16+p.dx-Math.floor(w/2),sy+32-h,w,h);target.restore();return true;
 }
 // Phase 11.26.8: deterministic, low-profile scenery accents. No gameplay objects.
@@ -260,6 +274,6 @@ function ambientMarks(kind,x,y,now,still=false,dark=false){
  return marks;
 }
 function drawAmbient(target,sx,sy,kind,x,y,now,still,dark){for(const [u,v,w,h,c] of ambientMarks(kind,x,y,now,still,dark)){target.fillStyle=c;target.fillRect(sx+u,sy+v,w,h);}}
-const api=Object.freeze({PALETTES,materialPalette,THEME_ACCENTS,themeAccent,lightPalette,hash,edgeDepth,edgeMarks,drawVerge,treeTheme,forestPlan,drawUnderstory,drawTree,treeShadowMask,treeShadowProfile,drawTreeShadow,forestFloor,detailPlan,detailMarks,drawDetail,windFrame,ambientMarks,drawAmbient});
+const api=Object.freeze({PALETTES,materialPalette,THEME_ACCENTS,themeAccent,lightPalette,hash,edgeDepth,edgeMarks,drawVerge,treeTheme,forestPlan,drawUnderstory,drawTree,treeShadowMask,treeShadowProfile,treeShadowGeometry,treeDimensions,drawTreeShadow,forestFloor,detailPlan,detailMarks,drawDetail,windFrame,ambientMarks,drawAmbient});
 if(typeof module==='object'&&module.exports)module.exports=api;else root.CRITTERS_ENVIRONMENT_ART=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
