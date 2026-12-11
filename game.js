@@ -230,14 +230,16 @@ function drawUploadedFit(name,x,y,w,h){
 // Dedicated 4x4 sheets share the existing researcher direction convention.
 const NPC_DEDICATED_ROWS=Object.freeze({down:0,up:1,left:2,right:3});
 const npcFrameCache=new WeakMap();
+const GYM_LEADER_ART=Object.freeze({"leader":"npc-gym-leader-grass","water-leader":"npc-gym-leader-water","marsh-leader":"npc-gym-leader-venom","canyon-leader":"npc-gym-leader-rock","volcanic-leader":"npc-gym-leader-fire","snow-leader":"npc-gym-leader-ice","highland-leader":"npc-gym-leader-flying","ancient-leader":"npc-gym-leader-ghost"});
+function gymLeaderArt(id){return Object.prototype.hasOwnProperty.call(GYM_LEADER_ART,id)?GYM_LEADER_ART[id]:null;}
 function uploadedNpcName(p,area){
+ const leaderArt=gymLeaderArt(p.id);if(leaderArt)return leaderArt;
  if(area==='home'&&(p.editorRef==='npc:14,11'||(p.homeX??p.x)===14&&(p.homeY??p.y)===11))return 'npc-mother';
  if(/^(mother|mom)$/i.test(p.name||''))return 'npc-mother';
  if(p.kind==='center')return 'npc-center-nurse';
  if(p.id==='farmer-fieldwork')return 'npc-rice-farmer';
  if(p.kind==='rival'||p.id==='rival'||p.id==='champion-rival')return 'npc-rival';
  if(p.kind==='leader'&&area==='gym')return 'npc-gym-leader-grass';
- if(p.kind==='leader'&&p.id==='water-leader')return 'npc-gym-leader-water';
  if(p.kind==='researcher'||/^researcher$/i.test(p.name||''))return 'npc-researcher';
  if(p.kind==='labassistant'||/^lab assistant$/i.test(p.name||''))return 'npc-lab-assistant';
  return null;
@@ -349,7 +351,7 @@ function drawNpc(p,x,y,area=s.area){
  }
  actorVisuals.shadow(ctx,x,y);
  // Preserve explicit custom editor art; published named HD sheets replace standard named art.
- if(p.editorArt&&!window.CRITTERS_NPC_STYLES_HD.namedProfile(p.editorArt)){
+ if(!gymLeaderArt(p.id)&&p.editorArt&&!window.CRITTERS_NPC_STYLES_HD.namedProfile(p.editorArt)){
   const im=uploadedArt(p.editorArt);if(im){
    if(drawDedicatedNpc(im,p,x,y))return;
    const styles=window.CRITTERS_PLAYER_STYLES,phase=window.CRITTERS_NPC_STYLES_HD.strideFor(p,performance.now());
@@ -358,17 +360,17 @@ function drawNpc(p,x,y,area=s.area){
    const drawn=drawUploadedFit(p.editorArt,-16,-40,32,40);ctx.restore();if(drawn)return;
   }
  }
- const name=p.editorArt||uploadedNpcName(p,area);
+ const name=gymLeaderArt(p.id)||p.editorArt||uploadedNpcName(p,area);
  return window.CRITTERS_NPC_STYLES_HD.draw(ctx,p,x,y,area,performance.now(),name,reducedWorldMotion());
 }
 function battleTrainerArt(id){
  if(id==='tutorial'||id==='rival'||id==='champion-rival'||id?.startsWith('rival-'))return 'npc-rival';
- if(id==='leader')return 'npc-gym-leader-grass';
- if(id==='water-leader')return 'npc-gym-leader-water';
+ if(gymLeaderArt(id))return gymLeaderArt(id);
  return null;
 }
 function battleTrainerPortrait(id){
  const name=battleTrainerArt(id);if(!name)return '';
+ if(gymLeaderArt(id))return '<span aria-hidden="true" style="display:inline-block;width:32px;height:48px;vertical-align:middle;background:url(assets/npc-styles-hd/'+name+'.png?v=11.27.16-lineup) 0 0 / 160px 192px no-repeat"></span> ';
  return '<span aria-hidden="true" style="display:inline-block;width:32px;height:32px;vertical-align:middle;image-rendering:pixelated;background:url(assets/'+name+'.png) 0 0 / 128px 128px no-repeat"></span> ';
 }
 const villageBuildings={home:new Image(),lab:new Image(),neighbor:new Image()};

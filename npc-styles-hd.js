@@ -42,19 +42,178 @@ function profile(n={},area=''){
 const named={
  'npc-mother':{kind:'mother',seed:11},'npc-center-nurse':{kind:'healer',seed:29},
  'npc-rice-farmer':{kind:'farmer',seed:56},'npc-rival':{kind:'rival',seed:73},
- 'npc-gym-leader-grass':{kind:'leader',seed:91},'npc-gym-leader-water':{kind:'leader',seed:101},
+ 'npc-gym-leader-grass':{kind:'leader',seed:301},
+ 'npc-gym-leader-water':{kind:'leader',seed:318},
+ 'npc-gym-leader-venom':{kind:'leader',seed:335},
+ 'npc-gym-leader-rock':{kind:'leader',seed:352},
+ 'npc-gym-leader-fire':{kind:'leader',seed:369},
+ 'npc-gym-leader-ice':{kind:'leader',seed:386},
+ 'npc-gym-leader-flying':{kind:'leader',seed:403},
+ 'npc-gym-leader-ghost':{kind:'leader',seed:420},
  'npc-researcher':{kind:'researcher',seed:113},'npc-lab-assistant':{kind:'labassistant',seed:137}
 };
+// Newly authored designs, based on the approved Hoshino leader lineup.
+const leaderDesigns=Object.freeze({
+ "grass": {
+  "shirt": [
+   "#355D3B",
+   "#719B57"
+  ],
+  "hair": [
+   "#74503A",
+   "#A87953"
+  ],
+  "skin": [
+   "#F0C49B",
+   "#C88C6D"
+  ],
+  "long": true,
+  "pants": "#454C35",
+  "pantsLight": "#6E7751",
+  "shoe": "#654A35",
+  "accent": "#B4C78C"
+ },
+ "water": {
+  "shirt": [
+   "#243D60",
+   "#377B9F"
+  ],
+  "hair": [
+   "#252E46",
+   "#4C6586"
+  ],
+  "skin": [
+   "#CC986C",
+   "#9D684D"
+  ],
+  "pants": "#263A55",
+  "pantsLight": "#496481",
+  "shoe": "#B5B9B0",
+  "accent": "#EDF2ED"
+ },
+ "venom": {
+  "shirt": [
+   "#50365F",
+   "#9166A3"
+  ],
+  "hair": [
+   "#37283E",
+   "#765387"
+  ],
+  "skin": [
+   "#D6AA84",
+   "#AB755A"
+  ],
+  "long": true,
+  "glasses": true,
+  "pants": "#343940",
+  "pantsLight": "#555661",
+  "shoe": "#414A43",
+  "accent": "#A9BA81"
+ },
+ "rock": {
+  "shirt": [
+   "#51463C",
+   "#90755C"
+  ],
+  "hair": [
+   "#493A30",
+   "#9A826B"
+  ],
+  "skin": [
+   "#B77F52",
+   "#825437"
+  ],
+  "pants": "#44494B",
+  "pantsLight": "#697170",
+  "shoe": "#534031",
+  "accent": "#DCD3B8"
+ },
+ "fire": {
+  "shirt": [
+   "#A63632",
+   "#D56635"
+  ],
+  "hair": [
+   "#9B3827",
+   "#ED7945"
+  ],
+  "skin": [
+   "#DDA775",
+   "#B57853"
+  ],
+  "pants": "#343039",
+  "pantsLight": "#62515A",
+  "shoe": "#403039",
+  "accent": "#EDAD57"
+ },
+ "ice": {
+  "shirt": [
+   "#426578",
+   "#84B5CB"
+  ],
+  "hair": [
+   "#8999AD",
+   "#E4EBF1"
+  ],
+  "skin": [
+   "#F0C9B6",
+   "#C49A93"
+  ],
+  "pants": "#46535E",
+  "pantsLight": "#75818A",
+  "shoe": "#D4E7EC",
+  "accent": "#F1F4F1"
+ },
+ "flying": {
+  "shirt": [
+   "#537B9D",
+   "#96BACD"
+  ],
+  "hair": [
+   "#B18A52",
+   "#E7CB81"
+  ],
+  "skin": [
+   "#D6A66E",
+   "#A9764E"
+  ],
+  "long": true,
+  "pants": "#B9B6A0",
+  "pantsLight": "#E7E8D9",
+  "shoe": "#5E6876",
+  "accent": "#8878A1"
+ },
+ "ghost": {
+  "shirt": [
+   "#292638",
+   "#48405E"
+  ],
+  "hair": [
+   "#282631",
+   "#5A5067"
+  ],
+  "skin": [
+   "#E7C3A9",
+   "#BD9281"
+  ],
+  "long": true,
+  "pants": "#34313E",
+  "pantsLight": "#575063",
+  "shoe": "#35313E",
+  "accent": "#C6B58A"
+ }
+});
 function namedProfile(id){
  if(!named[id])return null;
  const p=profile(named[id]); 
- if(id==='npc-gym-leader-grass')Object.assign(p,{shirt:['#4d8054','#a9c98b'],hair:['#624a32','#a18456'],long:true});
- if(id==='npc-gym-leader-water')Object.assign(p,{shirt:['#426f9a','#9cc5d7'],hair:['#344c64','#6989a0'],long:false});
+ const leaderStyle=id.startsWith('npc-gym-leader-')?id.slice(15):null;
+ if(leaderStyle&&leaderDesigns[leaderStyle])Object.assign(p,{long:false,hat:false,pack:false,apron:false,glasses:false},leaderDesigns[leaderStyle],{leaderStyle});
  return p;
 }
 const directions=['down','left','right','up'];
 function pixels(p,d='down',phase=0){
- const a=Array.from({length:H},()=>Array(W).fill(null)),side=d==='left'||d==='right',back=d==='up',step=[0,1,0,-1,0][phase]||0,ink='#30303c',sk=p.skin[0],sd=p.skin[1],hc=p.hair[0],hl=p.hair[1],shirt=p.shirt[0],light=p.shirt[1],pants='#454e60',pl='#69768b',shoe='#5c493b',cream='#f0e2bf',pack='#825e40',packL='#c19a66';
+ const a=Array.from({length:H},()=>Array(W).fill(null)),side=d==='left'||d==='right',back=d==='up',step=[0,1,0,-1,0][phase]||0,ink='#30303c',sk=p.skin[0],sd=p.skin[1],hc=p.hair[0],hl=p.hair[1],shirt=p.shirt[0],light=p.shirt[1],pants=p.pants||'#454e60',pl=p.pantsLight||'#69768b',shoe=p.shoe||'#5c493b',cream='#f0e2bf',pack='#825e40',packL='#c19a66';
  const put=(x,y,c)=>{if(x<0||x>=W||y<0||y>=H)throw Error('out of bounds '+x+','+y);a[y][x]=c;};
  const r=(x,y,w,h,c)=>{for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)put(i,j,c)};
  const poly=(pts,c)=>{for(let y=Math.min(...pts.map(q=>q[1]));y<Math.max(...pts.map(q=>q[1]));y++)for(let x=0;x<W;x++){let inside=false;for(let i=0,j=pts.length-1;i<pts.length;j=i++){const [u,v]=pts[i],[s,t]=pts[j];if((v>y+.5)!==(t>y+.5)&&x+.5<(s-u)*(y+.5-v)/(t-v)+u)inside=!inside;}if(inside)put(x,y,c);}};
@@ -91,6 +250,54 @@ function pixels(p,d='down',phase=0){
  if(p.role==='healer'&&!back){r(14,top+2,4,1,'#b85f69');r(15,top+1,2,3,'#b85f69');}
  }
  if(p.glasses&&!back){if(side){r(7,top+9,5,1,ink);r(7,top+13,5,1,ink);r(7,top+10,1,3,ink);r(11,top+10,1,3,ink);r(12,top+10,6,1,ink);}else{for(const x of [8,18]){r(x,top+9,6,1,ink);r(x,top+14,6,1,ink);r(x,top+10,1,4,ink);r(x+5,top+10,1,4,ink);}r(14,top+11,4,1,ink);}}
+ // Original occupational clothing, hair silhouettes and accessories. All
+ // directions use the same anchor and four walking poses as the player.
+ if(p.leaderStyle){
+  const t=p.leaderStyle,ac=p.accent,off=step===0?0:step>0?1:-1;
+  const dot=(x,y,c)=>r(x,y,1,1,c);
+  const band=(x,y,w,c)=>r(x,y,w,1,c);
+  if(t==='grass'){
+   if(!side){poly([[4,9],[8,7],[9,18],[8,24],[4,23],[2,19]],hc);poly([[24,8],[28,10],[30,19],[28,24],[24,21]],hc);band(4,13,2,hl);band(26,14,2,hl);}
+   else {poly([[23,9],[28,10],[30,16],[29,22],[26,24],[23,19]],hc);r(27,13,1,5,hl);}
+   const fx=side?23:24;dot(fx,9,'#F0E5CF');dot(fx-1,10,'#F0E5CF');dot(fx+1,10,'#F0E5CF');dot(fx,11,'#F0E5CF');dot(fx,10,'#D5B65D');dot(fx+2,12,ac);
+   if(!back&&!side){r(14,25,4,8,'#F0E5CF');r(10,31,3,4,'#74503A');r(19,31,3,4,'#74503A');dot(11,30,ac);dot(20,30,ac);}
+  }else if(t==='water'){
+   poly([[8,7],[13,3],[20,4],[25,7],[21,8],[13,7],[9,10]],hc);band(13,5,6,hl);
+   if(!back){band(side?9:9,27,side?8:14,ac);band(side?10:10,32,side?7:12,ac);if(!side)r(14,24,4,6,'#D9E5E9');}
+   else{band(10,27,12,ac);band(11,29,10,'#82C4D5');}
+  }else if(t==='venom'){
+   if(!side){poly([[4,8],[8,8],[9,21],[5,23],[3,19]],hc);poly([[24,8],[28,9],[30,20],[26,24],[23,22]],hc);r(26,11,1,7,hl);}
+   else{poly([[23,8],[28,10],[30,20],[25,23]],hc);r(26,11,1,7,hl);}
+   if(!back&&!side){r(10,31,4,5,'#383540');r(11,32,2,3,'#A67BC3');r(19,31,4,5,'#383540');r(20,32,2,3,ac);band(10,31,4,'#CDD0D0');band(19,31,4,'#CDD0D0');}
+   if(back){r(11,26,10,6,'#42334F');band(12,27,8,ac);}
+  }else if(t==='rock'){
+   if(!back){if(side){r(7,21,6,2,hc);r(12,20,3,3,hc);}else{poly([[9,20],[13,22],[19,22],[23,20],[22,23],[19,25],[13,25],[10,23]],hc);band(14,23,4,hl);}}
+   const gx=side?7:9;band(gx,7,side?12:14,'#BCA487');r(gx,6,5,3,'#30303C');r(gx+1,7,3,1,'#A9BCC2');if(!side){r(18,6,5,3,'#30303C');r(19,7,3,1,'#A9BCC2');}
+   if(!back&&!side){r(13,26,6,7,ac);r(9,30,4,5,'#90755C');r(19,30,4,5,'#90755C');}
+   if(!side){r(5,26,3,5,ac);r(24,26,3,5,ac);}
+  }else if(t==='fire'){
+   poly([[5,11],[8,5],[6,3],[14,5],[17,1],[20,5],[25,3],[25,7],[29,9],[24,11]],hc);band(13,5,5,hl);dot(18,3,hl);band(8,8,5,hl);
+   if(!back&&!side){r(13,27,6,6,'#343039');band(10,34,12,ac);r(19,35,3,4,'#D56635');r(10,25,4,2,'#30303C');r(18,25,4,2,'#30303C');dot(11,25,ac);dot(19,25,ac);}
+   else{band(side?9:10,34,side?9:12,ac);}
+  }else if(t==='ice'){
+   poly([[7,8],[10,4],[15,3],[17,5],[22,3],[26,7],[24,9],[18,7],[12,7]],hc);band(12,5,5,hl);band(19,5,4,hl);
+   poly([[6,23],[10,21],[13,23],[19,23],[22,21],[26,23],[25,27],[20,26],[12,26],[7,27]],ac);band(10,24,12,'#D4E7EC');
+   if(!side){poly([[9,34],[13,34],[13,39],[8,39]],shirt);poly([[19,34],[23,34],[24,39],[19,39]],shirt);band(9,37,4,ac);band(19,37,4,ac);}
+   if(!back&&!side)r(15,26,2,10,'#354957');
+  }else if(t==='flying'){
+   const yy=off>0?1:0;
+   poly([[22,5],[27,5],[30,8],[30,14+yy],[27,20+yy],[24,17+yy],[26,11],[22,9]],hc);r(27,8,1,5,hl);band(23,6,4,ac);
+   const gx=side?7:9;band(gx,7,side?12:14,'#5E6876');r(gx,5,5,3,'#30303C');r(gx+1,6,3,1,'#B9D7E7');if(!side){r(18,5,5,3,'#30303C');r(19,6,3,1,'#B9D7E7');}
+   band(side?9:10,24,side?12:12,ac);poly([[20,24],[24,24],[28,27+yy],[27,30+yy],[23,29],[21,26]],ac);dot(27,28+yy,'#B5A1C8');
+  }else if(t==='ghost'){
+   const yy=off>0?1:0;
+   if(back){poly([[10,10],[22,10],[24,20],[20,27+yy],[16,29+yy],[12,26+yy],[8,20]],hc);r(15,18,2,7,hl);band(14,20,4,ac);}
+   else if(side){poly([[24,9],[28,10],[29,20],[27,27+yy],[23,25+yy],[22,18]],hc);r(26,14,1,8,hl);}
+   else{poly([[4,10],[8,11],[10,25],[6,24],[3,18]],hc);poly([[24,10],[27,10],[30,18],[26,26],[23,23]],hc);}
+   if(!side){poly([[8,28],[13,29],[13,39],[8,40],[6,36]],shirt);poly([[19,29],[24,28],[26,36],[24,40],[19,39]],shirt);band(8,37,5,ac);band(19,37,5,ac);}
+   if(!back&&!side){r(13,25,2,9,'#82768F');r(18,25,2,9,'#82768F');band(11,34,10,ac);for(let k=0;k<4;k++)dot(10+k,28+k,ac);dot(14,31,ac);}
+  }
+ }
  return d==='right'?a.map(row=>row.slice().reverse()):a;
 }
 const roles=['resident','mother','researcher','labassistant','healer','shopkeeper','rival','leader','trainer','farmer','guard','sailor'];
@@ -100,7 +307,7 @@ function sheet(entry){const p=entry.named?namedProfile(entry.id):profile(entry),
 const imageCache=new Map(),frameCache=new Map(),LIMIT=384;
 function namedImage(id){
  if(!named[id]||typeof root.Image!=='function')return null;
- if(!imageCache.has(id)){const im=new root.Image();imageCache.set(id,im);im.src='assets/npc-styles-hd/'+id+'.png?v=11.25.3';}return imageCache.get(id);
+ if(!imageCache.has(id)){const im=new root.Image();imageCache.set(id,im);im.src='assets/npc-styles-hd/'+id+'.png?v='+(id.startsWith('npc-gym-leader-')?'11.27.16-lineup':'11.25.3');}return imageCache.get(id);
 }
 // Fractional distance phase is shared with the player; integer atlas poses remain
 // unchanged. Fall back to elapsed time only when no movement geometry is known.
@@ -116,7 +323,7 @@ function strideFor(n,now){
 function phaseFor(n,now){return n.walking?1+Math.floor(strideFor(n,now)):0;}
 function frameRect(d,phase){const row=Math.max(0,directions.indexOf(d)),col=Math.max(0,Math.min(4,Math.floor(phase)||0));return {sx:col*W,sy:row*H,sw:W,sh:H};}
 function canvasFor(p,d,phase){
- const key=JSON.stringify([p.role,p.shirt,p.skin,p.hair,p.long,p.hat,p.pack,p.apron,p.glasses,d,phase]);
+ const key=JSON.stringify([p.role,p.shirt,p.skin,p.hair,p.long,p.hat,p.pack,p.apron,p.glasses,p.leaderStyle,d,phase]);
  if(frameCache.has(key)){const a=frameCache.get(key);frameCache.delete(key);frameCache.set(key,a);return a;}
  const canvas=root.document.createElement('canvas');canvas.width=W;canvas.height=H;const c=canvas.getContext('2d');c.imageSmoothingEnabled=false;
  const q=pixels(p,d,phase);for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(q[y][x]){c.fillStyle=q[y][x];c.fillRect(x,y,1,1);}
