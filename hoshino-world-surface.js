@@ -5,7 +5,7 @@
 'use strict';
 function create(terrain,layout,baked){
  const key=(x,y)=>x+','+y,edgeKey=(a,b)=>key(a.x,a.y)+'>'+key(b.x,b.y);
- const byId=new Map(layout.connections().map(c=>[c.id,c])),regional=new Map(),local=new Map(),edges=new Map();
+ const byId=new Map(layout.connections().map(c=>[c.id,c])),regional=new Map(),local=new Map(),edges=new Map(),lanes=[],boundaryForest=new Set();
  if(baked?.version!==1||baked.plans.length!==byId.size)throw Error('Invalid continuous connector data');
  const seen=new Set();
  for(const p of baked.plans){
@@ -21,12 +21,64 @@ function create(terrain,layout,baked){
    const world=layout.project({map:c.placeId,x:q.x,y:q.y}),k=key(world.x,world.y);
    if(local.has(k))throw Error('Overlapping settlement exits '+p.id);
    const pier=q.terrain==='water'&&q.restriction==='water'&&p.requiresPier&&p.routeType==='bridge';
-   local.set(k,{id:p.id,kind:pier?'bridge':'road',pier,requirements:p.requirements});
+   local.set(k,{id:p.id,kind:pier?'bridge':layout.localInfo(c.placeId,q.x,q.y)?.theme==='orchard'||layout.charts().find(q=>q.id===c.placeId)?.name==='Village'?'path':'road',pier,requirements:p.requirements});
   }
   const q=c.inside[c.inside.length-1],a=layout.project({map:c.placeId,x:q.x,y:q.y}),b=c.exterior;
   if(Math.abs(a.x-b.x)+Math.abs(a.y-b.y)!==1)throw Error('Disconnected settlement edge '+p.id);
-  edges.set(edgeKey(a,b),p);edges.set(edgeKey(b,a),p);
+  edges.set(edgeKey(a,b),p);edges.set(edgeKey(b,a),p);lanes.push({id:p.id,placeId:c.placeId,local:{x:q.x,y:q.y},exterior:{...b}});
  }
+ // Expand each dry seam into parallel pedestrian lanes, only through the
+ // authored chart's shallow perimeter. Original portal IDs and gates remain.
+ const fullCap={badges:8,starterReceived:true,rivalBattleCompleted:true,introComplete:true,vegetationCutter:true,waterCritter:false,saddle:false,homesteadOwned:true};
+ const chartMap=new Map(layout.charts().map(c=>[c.id,c]));
+ for(const p of baked.plans){
+  if(p.requiresPier||p.routeType==='bridge')continue;
+  const c=byId.get(p.id),chart=chartMap.get(c.placeId),q=c.inside.at(-1),{dx,dy}=c.outward;
+  const tx=dy,ty=-dx,kind=chart.name==='Village'?'path':'road';
+  const samePlan=k=>!(regional.get(k)||[]).some(other=>other.id!==p.id);
+  const legalRegional=(x,y,base)=>{
+   if(layout.locate(x,y)?.map!=='region'||!samePlan(key(x,y)))return false;
+   const t=terrain.tile(x,y),b=terrain.tile(base.x,base.y);
+   return !!t&&!!b&&t.terrain!=='water'&&!t.restriction&&!t.cutter&&t.elevationKind!=='cliff'&&t.level===b.level&&(t.zone||0)<=(b.zone||0)&&terrain.passable({...t,path:true,naturalBorder:null,ledgeDirection:null},fullCap);
+  };
+  for(const sign of [-1,1])for(let offset=1;offset<=2;offset++){
+   const off=sign*offset,localTiles=[],regionalTiles=[];
+   // Existing four-cell roads keep all four lanes. Single-tile authored
+   // doors gain one shoulder per side, not an unlimited opening.
+   const edgeInfo=layout.localInfo(c.placeId,q.x+tx*off,q.y+ty*off);
+   if(!edgeInfo||offset===2&&edgeInfo.restriction)break;
+   let ok=true;
+   const depth=Math.max(c.inside.length,3);
+   for(let i=0;i<depth;i++){
+    const x=q.x+tx*off-dx*i,y=q.y+ty*off-dy*i,t=layout.localInfo(c.placeId,x,y);
+    if(!t||t.elevation||t.encounter||t.occupied||local.has(key(chart.x+x,chart.y+y))){ok=false;break;}
+    const perimeter=t.boundaryDepth<=2&&['forest','rock'].includes(t.terrain)&&['land','boundary'].includes(t.restriction);
+    if(!perimeter&&(t.restriction||!['road','path','door','grass','yard','stone','plaza','sand','snow','wood','rice','swamp'].includes(t.terrain))){ok=false;break;}
+    localTiles.push({x,y,openBoundary:perimeter});
+   }
+   // A shoulder must join the original connector, not lead into free space.
+   for(let i=0;i<Math.min(4,p.tiles.length)&&ok;i++){
+    const base=p.tiles[i],x=base.x+tx*off,y=base.y+ty*off;
+    if(i&&Math.abs(base.x-p.tiles[i-1].x)!==Math.abs(dx)||i&&Math.abs(base.y-p.tiles[i-1].y)!==Math.abs(dy))break;
+    if(!legalRegional(x,y,base)){if(i===0)ok=false;break;}
+    regionalTiles.push({x,y});
+   }
+   if(!ok||!regionalTiles.length)break;
+   for(const t of localTiles){const k=key(chart.x+t.x,chart.y+t.y);local.set(k,{id:p.id,kind,pier:false,openBoundary:t.openBoundary,requirements:p.requirements});}
+   for(const t of regionalTiles){const k=key(t.x,t.y);if(!regional.has(k))regional.set(k,[]);regional.get(k).push(p.regionalOverlay==='path'?p:{...p,regionalOverlay:'path'});}
+   const a={x:chart.x+q.x+tx*off,y:chart.y+q.y+ty*off},b={x:c.exterior.x+tx*off,y:c.exterior.y+ty*off};
+   edges.set(edgeKey(a,b),p);edges.set(edgeKey(b,a),p);lanes.push({id:p.id,placeId:c.placeId,local:{x:q.x+tx*off,y:q.y+ty*off},exterior:b});
+  }
+ }
+ // A continuous cherry woodland belt outside Hinode prevents players from
+ // walking around the village's cosmetic tree line into featureless grass.
+ const village=layout.charts().find(c=>c.name==='Village');
+ if(village)for(let y=village.y-4;y<village.y+village.h+4;y++)for(let x=village.x-4;x<village.x+village.w+4;x++){
+  const k=key(x,y);if(layout.locate(x,y)?.map!=='region'||regional.has(k))continue;
+  const t=terrain.tile(x,y);if(!t||!['grass','forest'].includes(t.terrain)||t.path||t.bridge||t.restriction||t.cutter||t.elevationKind||t.ledgeDirection)continue;
+  boundaryForest.add(k);
+ }
+
  // Disable an entire ledge strip in any planner cell touched by a
  // settlement chart or baked connector, including its approach and landing.
  const ledgeProtected=new Set(),size=terrain.cellSize;
@@ -41,7 +93,7 @@ function create(terrain,layout,baked){
   // The chart covers the centerline, so the surviving northern shoulder
   // must remain open on both sides of this existing authored route edge.
   if(t.cellY===18&&(t.cellX===130||t.cellX===131)&&x>=3273&&x<=3276&&y>=450&&y<=459&&t.naturalBorder&&!t.restriction&&!t.cutter&&!t.ledgeDirection)t={...t,naturalBorder:null};
-  const links=regional.get(key(x,y));if(!links)return t;
+  const links=regional.get(key(x,y));if(!links)return boundaryForest.has(key(x,y))?{...t,naturalBorder:'forest',settlementBoundaryTheme:'orchard',landGrass:false}:t;
   const bridge=links.some(p=>p.regionalOverlay==='bridge')&&(t.terrain==='water'||t.bridge);
   const path=!bridge&&(t.path||links.some(p=>p.regionalOverlay==='path'||p.regionalOverlay==='bridge'));
   return {...t,bridge:bridge||t.bridge,path,overlay:bridge||t.bridge?'bridge':path?'path':t.overlay,landGrass:false,naturalBorder:null,ledgeDirection:null,connectorIds:links.map(p=>p.id)};
@@ -69,7 +121,7 @@ function create(terrain,layout,baked){
   if(p.map==='region')return {position:p,tile:regionalTile(x,y)};
   return {position:p,tile:localOverride(p.map,p.x,p.y)?.kind||layout.sample(x,y).tile};
  }
- return {project:layout.project,locate:layout.locate,visible:layout.visible,sample,regionalTile,regionalPassable,localOverride,crossing};
+ return {seamLanes:()=>JSON.parse(JSON.stringify(lanes)),project:layout.project,locate:layout.locate,visible:layout.visible,sample,regionalTile,regionalPassable,localOverride,crossing};
 }
 root.CRITTERS_HOSHINO_WORLD_SURFACE={create};
 })(typeof window==='undefined'?globalThis:window);
