@@ -15,7 +15,7 @@ function create(terrain,layout,baked){
   if(p.tiles[0].x!==c.exterior.x||p.tiles[0].y!==c.exterior.y)throw Error('Incorrect connector origin '+p.id);
   for(const q of p.tiles){
    const k=key(q.x,q.y);if(layout.locate(q.x,q.y)?.map!=='region')throw Error('Connector intersects settlement '+p.id);
-   if(!regional.has(k))regional.set(k,[]);regional.get(k).push(p);
+   if(!regional.has(k))regional.set(k,[]);regional.get(k).push(c.placeId===layout.charts().find(c=>c.name==='Village')?.id&&p.routeType!=='bridge'?{...p,regionalOverlay:'path'}:p);
   }
   for(const q of c.inside){
    const world=layout.project({map:c.placeId,x:q.x,y:q.y}),k=key(world.x,world.y);
@@ -32,7 +32,7 @@ function create(terrain,layout,baked){
  const fullCap={badges:8,starterReceived:true,rivalBattleCompleted:true,introComplete:true,vegetationCutter:true,waterCritter:false,saddle:false,homesteadOwned:true};
  const chartMap=new Map(layout.charts().map(c=>[c.id,c]));
  for(const p of baked.plans){
-  if(p.requiresPier||p.routeType==='bridge')continue;
+  if(p.requiresPier)continue;
   const c=byId.get(p.id),chart=chartMap.get(c.placeId),q=c.inside.at(-1),{dx,dy}=c.outward;
   const tx=dy,ty=-dx,kind=chart.name==='Village'?'path':'road';
   const samePlan=k=>!(regional.get(k)||[]).some(other=>other.id!==p.id);
@@ -57,9 +57,9 @@ function create(terrain,layout,baked){
     localTiles.push({x,y,openBoundary:perimeter});
    }
    // A shoulder must join the original connector, not lead into free space.
-   for(let i=0;i<Math.min(4,p.tiles.length)&&ok;i++){
+   for(let i=0;i<Math.min(chart.name==='Village'?12:4,p.tiles.length)&&ok;i++){
     const base=p.tiles[i],x=base.x+tx*off,y=base.y+ty*off;
-    if(i&&Math.abs(base.x-p.tiles[i-1].x)!==Math.abs(dx)||i&&Math.abs(base.y-p.tiles[i-1].y)!==Math.abs(dy))break;
+    if(i&&(Math.abs(base.x-p.tiles[i-1].x)!==Math.abs(dx)||Math.abs(base.y-p.tiles[i-1].y)!==Math.abs(dy)))break;
     if(!legalRegional(x,y,base)){if(i===0)ok=false;break;}
     regionalTiles.push({x,y});
    }
@@ -77,6 +77,21 @@ function create(terrain,layout,baked){
   const k=key(x,y);if(layout.locate(x,y)?.map!=='region'||regional.has(k))continue;
   const t=terrain.tile(x,y);if(!t||!['grass','forest'].includes(t.terrain)||t.path||t.bridge||t.restriction||t.cutter||t.elevationKind||t.ledgeDirection)continue;
   boundaryForest.add(k);
+ }
+
+ // Extend the two forest shoulders along the actual Route 1 approach until
+ // the authored route joins Route 2. Preserve its own trail and progression.
+ if(village){
+  const south=layout.connections().find(c=>c.placeId===village.id&&c.outward.dy===1);
+  if(south){
+   const size=terrain.cellSize,startY=village.y+village.h,lastY=south.regional.y+size*2+Math.floor(size/2);
+   for(let y=startY;y<lastY;y++)for(let x=south.exterior.x-size;x<=south.exterior.x+size;x++){
+    const k=key(x,y);if(layout.locate(x,y)?.map!=='region'||regional.has(k))continue;
+    const t=terrain.tile(x,y);
+    if(!t||!['grass','forest'].includes(t.terrain)||t.path||t.bridge||t.restriction||t.cutter||t.elevationKind||t.ledgeDirection||!t.routeIds.includes(south.routeId))continue;
+    boundaryForest.add(k);
+   }
+  }
  }
 
  // Disable an entire ledge strip in any planner cell touched by a
