@@ -5735,6 +5735,7 @@ async function loadHoshino(){
   if(!connectorResponse.ok)throw Error('Hoshino connector data unavailable');
   const layout=window.CRITTERS_HOSHINO_WORLD_LAYOUT.create(blueprint,terrain,settlements),surface=window.CRITTERS_HOSHINO_WORLD_SURFACE.create(terrain,layout,await connectorResponse.json());
   window.CRITTERS_HOSHINO_SETTLEMENT_DESIGN.refineBoundaries(blueprint,layout.connections(),surface);
+  window.CRITTERS_NPC_SCENES.apply(blueprint,surface);
   return {blueprint,terrain,settlements,overlay,layout,surface};
  })().catch(e=>{hoshinoLoading=null;throw e});
  return hoshinoLoading;
@@ -6197,6 +6198,8 @@ function hoshinoInteract(){
   if(n.type==='healer')return openHoshinoCenter();
   if(n.type==='shopkeeper')return shop();
   if(n.name==='Researcher'&&nav.mapName()==='Research laboratory')return researcherStoryDialogue();
+  const ambient=window.CRITTERS_NPC_SCENES.dialogue(n,s,championRecognized(s));
+  if(ambient)return say([ambient,...(n.dialogue&&!ambient.includes(n.dialogue)&&n.ambientDialogue?.before===ambient?[n.dialogue]:[])]);
   return say([n.dialogue||n.name]);
  }
  if(target.kind==='object'){
@@ -7384,15 +7387,9 @@ function drawHoshino(){
   }});
  }
  const actors=view.actors.map(n=>{const m=actorVisuals.npcMotion(n.source||n,ambientNow);return {...n,x:n.x+m.x-n.localX,y:n.y+m.y-n.localY,walking:m.moving,gaitPhase:window.CRITTERS_PLAYER_STYLES.stridePhase(m.distance,'walk')};}).filter(n=>visible(n.x*S-ox,n.y*S-oy-48,S,S+48)).sort((a,b)=>a.y-b.y);
- const activityArt=window.CRITTERS_NPC_ACTIVITIES,activityBlocked=!!(modal||battle||narratorBlocking()||doorTransition||worldTransitionBusy||hoshinoRuntime.approach||hoshinoRuntime.walkEntrance);
  const drawActor=n=>{
   const x=n.x*S-ox+16,y=n.y*S-oy+32,artId=n.editorArt||uploadedNpcName(n,n.sourceMap);
   if(n.legendarySpeciesId||artId)drawNpc(n,x,y,n.sourceMap);else drawHoshinoGenericNpc(n,x,y);
-  const task=activityArt?.task(n,ambientNow,ambientStill,activityBlocked);
-  if(task){
-   const hd=window.CRITTERS_NPC_STYLES_HD,profile=hd.namedProfile(artId)||hd.profile(n,n.sourceMap||'region');
-   ctx.save();ctx.translate(x,y);activityArt.draw(ctx,task,n.face,profile);ctx.restore();
-  }
   if(hoshinoRuntime.approach?.actor===n.source)actorVisuals.marker(ctx,x,y,'alert');
  };
  for(const n of actors)depth.push({y:n.y+1,draw:()=>drawActor(n)});
