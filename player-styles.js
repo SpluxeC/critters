@@ -26,6 +26,44 @@ function animationFor({moving=false,mode='run',phase=0,water=false,interacting=f
  if(!moving||hop)return {animation:'idle',phase:0};
  return {animation:mode==='walk'?'walk':'run',phase};
 }
+// Continuous distance phase preserves the authored four-pose atlas while adding
+// subpixel body motion between poses. All transforms pivot at the feet.
+function stridePhase(distance,mode='walk'){
+ const cycle=mode==='walk'?2:1.5;
+ return ((Number.isFinite(distance)?distance:0)/cycle*4%4+4)%4;
+}
+function stridePose(animation,phase,direction,reduced=false){
+ if(reduced||!['walk','run'].includes(animation))return {lift:0,tilt:0};
+ const t=((Number.isFinite(phase)?phase:0)%4+4)%4*Math.PI/2;
+ const run=animation==='run',side=direction==='left'?-1:direction==='right'?1:0;
+ return {lift:(run?1.15:.65)*Math.sin(t)**2,tilt:side*(run?.027:.014)*Math.sin(t)**2};
+}
+// Isolate frames from the atlas before filtering: neighboring poses must never
+// bleed into a player's outline. Cache a diagonal-aware 2x rendering per pose.
+const smoothFrames=new WeakMap();
+function smoothFrame(image,q,doc=root.document){
+ if(!image||!doc?.createElement)return null;
+ let cache=smoothFrames.get(image);if(!cache){cache=new Map();smoothFrames.set(image,cache);}
+ const key=q.sx+':'+q.sy+':'+q.sw+':'+q.sh;
+ if(cache.has(key))return cache.get(key);
+ const w=q.sw,h=q.sh,source=doc.createElement('canvas');source.width=w;source.height=h;
+ const g=source.getContext('2d',{willReadFrequently:true});if(!g)return null;
+ g.imageSmoothingEnabled=false;g.drawImage(image,q.sx,q.sy,w,h,0,0,w,h);
+ try{
+  const pixels=g.getImageData(0,0,w,h).data;
+  const result=doc.createElement('canvas');result.width=w*2;result.height=h*2;
+  const out=result.getContext('2d');if(!out)return source;
+  const data=out.createImageData(w*2,h*2);
+  const at=(x,y)=>(Math.max(0,Math.min(h-1,y))*w+Math.max(0,Math.min(w-1,x)))*4;
+  const eq=(a,b)=>pixels[a+3]===pixels[b+3]&&(pixels[a+3]===0||(pixels[a]===pixels[b]&&pixels[a+1]===pixels[b+1]&&pixels[a+2]===pixels[b+2]));
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+   const e=at(x,y),b=at(x,y-1),d=at(x-1,y),f=at(x+1,y),h2=at(x,y+1);
+   const corners=!eq(b,h2)&&!eq(d,f)?[eq(d,b)?d:e,eq(b,f)?f:e,eq(d,h2)?d:e,eq(h2,f)?f:e]:[e,e,e,e];
+   for(let i=0;i<4;i++){const dst=((y*2+(i>>1))*w*2+x*2+(i&1))*4;data.data.set(pixels.subarray(corners[i],corners[i]+4),dst);}
+  }
+  out.putImageData(data,0,0);cache.set(key,result);return result;
+ }catch(_){cache.set(key,source);return source;}
+}
 function normalizeAppearance(state){
  if(!state)return state;
  state.gender=genderOf(state.gender);state.playerStyle=resolve(state.gender,state.playerStyle).id;return state;
@@ -42,9 +80,10 @@ function preview(canvas,id){
  canvas.dataset.previewStyle=id;
  function draw(){
   if(canvas.dataset.previewStyle!==id||!im.complete||im.naturalWidth!==384||im.naturalHeight!==192)return;
-  const ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=false;ctx.clearRect(0,0,canvas.width,canvas.height);
-  const k=Math.max(1,Math.floor(Math.min(canvas.width/32,canvas.height/48)));
-  ctx.drawImage(im,0,0,32,48,Math.floor((canvas.width-32*k)/2),Math.floor((canvas.height-48*k)/2),32*k,48*k);
+  const ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.clearRect(0,0,canvas.width,canvas.height);
+  const k=Math.min(canvas.width/32,canvas.height/48),q=frameRect('down','idle',0,true),frame=smoothFrame(im,q,canvas.ownerDocument);
+  const x=(canvas.width-32*k)/2,y=(canvas.height-48*k)/2;
+  if(frame)ctx.drawImage(frame,x,y,32*k,48*k);else ctx.drawImage(im,0,0,32,48,x,y,32*k,48*k);
   canvas.dataset.renderedStyle=id;
  }
  delete canvas.dataset.renderedStyle;canvas.getContext('2d').clearRect(0,0,canvas.width,canvas.height);
@@ -75,7 +114,7 @@ function mount(doc){
  sync();
  return {get gender(){return state.gender},get style(){return state.style},reset(){state.reset();sync()}};
 }
-const api=Object.freeze({CATALOG,stylesFor,resolve,model,mount,imageFor,frameRect,animationFor,normalizeAppearance});
+const api=Object.freeze({CATALOG,stylesFor,resolve,model,mount,imageFor,frameRect,animationFor,stridePhase,stridePose,smoothFrame,normalizeAppearance});
 if(typeof module==='object'&&module.exports)module.exports=api;
 else root.CRITTERS_PLAYER_STYLES=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
