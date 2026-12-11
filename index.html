@@ -1994,6 +1994,12 @@ html:has(#crittersMapEditor),body:has(#crittersMapEditor){touch-action:auto!impo
 #shade .watchShell .indexDialOnly{display:flex;justify-content:center;margin:0}
 #shade .watchShell .indexDialOnly .watchClock{width:min(100%,320px, max(100px,calc(100dvh - 265px)));margin:0 auto}
 #shade .watchShell .indexPartyDetail{padding:7px}
+/* Selected party Critter: portrait beside identity, with full-width health and stats below. */
+#shade .watchShell .indexPartyIdentity.hasPortrait{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,42%);align-items:center;gap:6px}
+#shade .watchShell .indexPartyIdentityText{min-width:0;overflow-wrap:anywhere}
+#shade .watchShell .indexPartyPortrait{display:block;width:100%;height:clamp(64px,21vw,100px);max-height:14dvh;object-fit:contain;image-rendering:pixelated;justify-self:center}
+@media(max-height:560px){#shade .watchShell .indexPartyPortrait{height:54px}}
+
 #shade .indexMapScreen .regionMapIntro{flex:none;margin:0}
 #shade .indexMapScreen #regionMapScroll{flex:1 1 0;height:auto;max-height:none;min-height:0}
 /* Hoshino's illustrated regional atlas, based on the approved reference. */
@@ -2196,4 +2202,4 @@ document.addEventListener('dblclick',function(event){
 <script src="actor-visuals.js?v=11.26.14" defer></script>
 <script src="hoshino-town-art.js?v=11.26.15" defer></script>
 <script src="hoshino-environment-art.js?v=11.26.13" defer></script>
-<link rel="stylesheet" href="item-icons.css?v=1.1"><script src="item-icons.js?v=1.1" data-pack-ready="true" defer></script><script src="game.js?v=11.27.8-gender-symbols" defer></script></body></html>
+<link rel="stylesheet" href="item-icons.css?v=1.1"><script src="item-icons.js?v=1.1" data-pack-ready="true" defer></script><script src="game.js?v=11.27.8-party-portrait" defer></script></body></html>
