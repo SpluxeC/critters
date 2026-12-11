@@ -1930,11 +1930,11 @@ html:has(#crittersMapEditor),body:has(#crittersMapEditor){touch-action:auto!impo
 #selection .selectionLabel,#selection .name label{font-weight:800;font-size:14px;color:#51391f}
 #selection .characters{gap:10px;margin:6px 0 12px}
 #selection .character{padding:5px 8px;gap:2px;min-height:64px;display:flex;justify-content:center;align-items:center}
-#selection .character .portrait{width:48px;height:48px;flex:none;image-rendering:pixelated}
+#selection .character .portrait{width:48px;height:48px;flex:none;image-rendering:auto}
 #selection .playerStyles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:6px 0}
 #selection .styleChoice{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;min-width:0;min-height:118px;border:2px solid #a77d41;border-radius:10px;padding:5px 3px 8px;gap:3px;background:linear-gradient(#f3dfb3,#e5c48c);color:#392414;touch-action:manipulation}
 #selection .styleChoice[aria-pressed=true]{background:linear-gradient(#d6e4cb,#a7c0a8);border-color:#32665e;box-shadow:0 0 0 1px #32665e}
-#selection .styleChoice canvas{width:64px;height:72px;image-rendering:pixelated;max-width:100%;object-fit:contain}
+#selection .styleChoice canvas{width:64px;height:72px;image-rendering:auto;max-width:100%;object-fit:contain}
 #selection .styleChoice b{font-size:clamp(10px,3.2vw,13px);line-height:1.15;text-align:center;overflow-wrap:anywhere}
 #selection .styleChoice small{font-size:10px;font-weight:700;line-height:1}
 #selection #styleSummary{font-size:12px;margin:6px 0 12px;min-height:1.2em}
@@ -2195,11 +2195,11 @@ document.addEventListener('dblclick',function(event){
 </section>
 <div id="shade" class="shade"><div id="indexScene" class="indexScene combatArena" aria-hidden="true"><div class="battleScenery" aria-hidden="true"><span class="sceneryCloud cloudA"></span><span class="sceneryCloud cloudB"></span><span class="sceneryTree treeA"></span><span class="sceneryTree treeB"></span><span class="sceneryTree treeC"></span><span class="sceneDetail detailA"></span><span class="sceneDetail detailB"></span><span class="sceneStructure"></span></div></div><div class="panel modal"><div class="modalHead"><h2 id="modalTitle"></h2><button class="btn" id="close">Close</button></div><div id="modalBody"></div></div></div>
 <div id="worldFade" aria-hidden="true"></div></main><script src="data/map-editor-assets.js?v=2.39-all-water-features" defer></script><script src="world-map-data.js?v=2.63-gate-rules" defer></script><script src="data/published-world.js?v=2.62-settlement-wilderness" defer></script><script src="map-editor.js?v=2.64-gates" defer></script><script src="hoshino-boundary-standards.js?v=11.27.2" defer></script><script src="hoshino-terrain.js?v=11.27.8" defer></script><script src="hoshino-settlements.js?v=11.3" defer></script><script src="hoshino-settlement-design.js?v=11.27.7-boundary-fix" defer></script><script src="hoshino-opening-design.js?v=11.23.5" defer></script><script src="hoshino-world-layout.js?v=11.19-wide-seams" defer></script><script src="hoshino-world-surface.js?v=11.22.4-wide-seams" defer></script><script src="hoshino-navigation.js?v=11.27.8-names-wide-seams" defer></script><script src="hoshino-population.js?v=11.26.14" defer></script><script src="hoshino-atlas.js?v=11.14-reference-relief" defer></script><link rel="stylesheet" href="evolution-cinematic.css?v=1.0"><script src="evolution-cinematic.js?v=1.0" defer></script>
-<script src="player-styles.js?v=11.25.4" defer></script>
+<script src="player-styles.js?v=11.25.5-smooth" defer></script>
 <script src="npc-styles.js?v=11.24.5" defer></script>
 <script src="npc-styles-hd.js?v=11.26.14" defer></script>
 <script src="world-camera.js?v=11.24.6" defer></script>
 <script src="actor-visuals.js?v=11.26.14" defer></script>
 <script src="hoshino-town-art.js?v=11.26.15" defer></script>
 <script src="hoshino-environment-art.js?v=11.26.13" defer></script>
-<link rel="stylesheet" href="item-icons.css?v=1.1"><script src="item-icons.js?v=1.1" data-pack-ready="true" defer></script><script src="game.js?v=11.27.8-party-portrait" defer></script></body></html>
+<link rel="stylesheet" href="item-icons.css?v=1.1"><script src="item-icons.js?v=1.1" data-pack-ready="true" defer></script><script src="game.js?v=11.27.8-player-smooth" defer></script></body></html>
