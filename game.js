@@ -234,7 +234,11 @@ const GYM_LEADER_ART=Object.freeze({"leader":"npc-gym-leader-grass","water-leade
 function gymLeaderArt(id){return Object.prototype.hasOwnProperty.call(GYM_LEADER_ART,id)?GYM_LEADER_ART[id]:null;}
 const PARAGON_ART=Object.freeze({"paragon-1":"npc-paragon-veyra","paragon-2":"npc-paragon-kael","paragon-3":"npc-paragon-nyra","paragon-4":"npc-paragon-soren"});
 function paragonArt(id){return Object.prototype.hasOwnProperty.call(PARAGON_ART,id)?PARAGON_ART[id]:null;}
+// Public faction name: The Veil Directorate. Legacy encounter IDs remain stable for saves.
+const VEIL_ART=Object.freeze({"eclipse-hq-commander":"npc-veil-commander","eclipse-hq-research":"npc-veil-research-chief","eclipse-hq-guard":"npc-veil-security-captain","eclipse-op-harbor":"npc-veil-operative-female","eclipse-op-canyon":"npc-veil-operative-male","eclipse-op-highland":"npc-veil-operative-male","eclipse-marsh-contact":"npc-veil-operative-female"});
+function veilArt(id){return Object.prototype.hasOwnProperty.call(VEIL_ART,id)?VEIL_ART[id]:null;}
 function uploadedNpcName(p,area){
+ const directorateArt=veilArt(p.id)||veilArt(p.quest);if(directorateArt)return directorateArt;
  const championArt=paragonArt(p.id);if(championArt)return championArt;
  const leaderArt=gymLeaderArt(p.id);if(leaderArt)return leaderArt;
  if(area==='home'&&(p.editorRef==='npc:14,11'||(p.homeX??p.x)===14&&(p.homeY??p.y)===11))return 'npc-mother';
@@ -354,7 +358,7 @@ function drawNpc(p,x,y,area=s.area){
  }
  actorVisuals.shadow(ctx,x,y);
  // Preserve explicit custom editor art; published named HD sheets replace standard named art.
- if(!paragonArt(p.id)&&!gymLeaderArt(p.id)&&p.editorArt&&!window.CRITTERS_NPC_STYLES_HD.namedProfile(p.editorArt)){
+ if(!veilArt(p.id)&&!veilArt(p.quest)&&!paragonArt(p.id)&&!gymLeaderArt(p.id)&&p.editorArt&&!window.CRITTERS_NPC_STYLES_HD.namedProfile(p.editorArt)){
   const im=uploadedArt(p.editorArt);if(im){
    if(drawDedicatedNpc(im,p,x,y))return;
    const styles=window.CRITTERS_PLAYER_STYLES,phase=window.CRITTERS_NPC_STYLES_HD.strideFor(p,performance.now());
@@ -363,17 +367,19 @@ function drawNpc(p,x,y,area=s.area){
    const drawn=drawUploadedFit(p.editorArt,-16,-40,32,40);ctx.restore();if(drawn)return;
   }
  }
- const name=paragonArt(p.id)||gymLeaderArt(p.id)||p.editorArt||uploadedNpcName(p,area);
+ const name=veilArt(p.id)||veilArt(p.quest)||paragonArt(p.id)||gymLeaderArt(p.id)||p.editorArt||uploadedNpcName(p,area);
  return window.CRITTERS_NPC_STYLES_HD.draw(ctx,p,x,y,area,performance.now(),name,reducedWorldMotion());
 }
 function battleTrainerArt(id){
  if(id==='tutorial'||id==='rival'||id==='champion-rival'||id?.startsWith('rival-'))return 'npc-rival';
+ if(veilArt(id))return veilArt(id);
  if(paragonArt(id))return paragonArt(id);
  if(gymLeaderArt(id))return gymLeaderArt(id);
  return null;
 }
 function battleTrainerPortrait(id){
  const name=battleTrainerArt(id);if(!name)return '';
+ if(veilArt(id))return '<span aria-hidden="true" style="display:inline-block;width:32px;height:48px;vertical-align:middle;background:url(assets/npc-styles-hd/'+name+'.png?v=11.27.18-veil) 0 0 / 160px 192px no-repeat"></span> ';
  if(paragonArt(id))return '<span aria-hidden="true" style="display:inline-block;width:32px;height:48px;vertical-align:middle;background:url(assets/npc-styles-hd/'+name+'.png?v=11.27.17-paragon) 0 0 / 160px 192px no-repeat"></span> ';
  if(gymLeaderArt(id))return '<span aria-hidden="true" style="display:inline-block;width:32px;height:48px;vertical-align:middle;background:url(assets/npc-styles-hd/'+name+'.png?v=11.27.16-lineup) 0 0 / 160px 192px no-repeat"></span> ';
  return '<span aria-hidden="true" style="display:inline-block;width:32px;height:32px;vertical-align:middle;image-rendering:pixelated;background:url(assets/'+name+'.png) 0 0 / 128px 128px no-repeat"></span> ';

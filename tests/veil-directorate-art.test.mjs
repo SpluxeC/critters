@@ -1,0 +1,9 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+const read=p=>readFileSync(new URL('../'+p,import.meta.url));
+const sandbox={module:{exports:{}}};vm.runInNewContext(read('npc-styles-hd.js').toString(),sandbox);const api=sandbox.module.exports;
+const game=read('game.js').toString();
+const ids={"eclipse-hq-commander":"commander","eclipse-hq-research":"research-chief","eclipse-hq-guard":"security-captain","eclipse-op-harbor":"operative-female","eclipse-op-canyon":"operative-male","eclipse-op-highland":"operative-male","eclipse-marsh-contact":"operative-female"};
+test('five Veil Directorate atlases, stable encounters and neutral contacts',()=>{const start=game.indexOf('const GYM_LEADER_ART='),end=game.indexOf('function npcSheetMetrics',start);const context=vm.createContext({});vm.runInContext(game.slice(start,end),context);const unique=new Set();for(const [id,type] of Object.entries(ids)){const art='npc-veil-'+type;assert.equal(context.veilArt(id),art);assert.equal(context.uploadedNpcName({id},'region'),art);assert.equal(context.uploadedNpcName({id:'authored-id',quest:id},'region'),art);const profile=api.namedProfile(art);assert.equal(profile.veilStyle,type);const png=read('assets/npc-styles-hd/'+art+'.png');assert.equal(png.readUInt32BE(16),160);assert.equal(png.readUInt32BE(20),192);unique.add(png.toString('base64'));for(const d of api.directions){const poses=Array.from({length:5},(_,i)=>JSON.stringify(api.pixels(profile,d,i)));assert.equal(new Set(poses).size,5);}}assert.equal(unique.size,5);assert.equal(context.veilArt('eclipse-harbor-contact'),null);assert.equal(context.uploadedNpcName({id:'eclipse-harbor-contact'},'region'),null);assert.ok(game.includes("antagonist:'The Veil Directorate'"));assert.ok(game.includes('if(veilArt(id))return veilArt(id)'));});

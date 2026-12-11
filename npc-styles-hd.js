@@ -54,6 +54,11 @@ const named={
  'npc-paragon-kael':{kind:'leader',seed:528},
  'npc-paragon-nyra':{kind:'leader',seed:545},
  'npc-paragon-soren':{kind:'leader',seed:562},
+ 'npc-veil-commander':{kind:'leader',seed:611},
+ 'npc-veil-research-chief':{kind:'leader',seed:628},
+ 'npc-veil-security-captain':{kind:'leader',seed:645},
+ 'npc-veil-operative-male':{kind:'leader',seed:662},
+ 'npc-veil-operative-female':{kind:'leader',seed:679},
  'npc-researcher':{kind:'researcher',seed:113},'npc-lab-assistant':{kind:'labassistant',seed:137}
 };
 // Newly authored designs, based on the approved Hoshino leader lineup.
@@ -285,6 +290,102 @@ const paragonDesigns=Object.freeze({
   "accent": "#D8AD71"
  }
 });
+// The Veil Directorate: original field-survey and headquarters uniforms.
+const veilDesigns=Object.freeze({
+ "commander": {
+  "shirt": [
+   "#25323B",
+   "#465B66"
+  ],
+  "hair": [
+   "#32343D",
+   "#A0A5AD"
+  ],
+  "skin": [
+   "#DDB49A",
+   "#AD7863"
+  ],
+  "pants": "#252C35",
+  "pantsLight": "#4F5863",
+  "shoe": "#242A32",
+  "accent": "#A6BBB8"
+ },
+ "research-chief": {
+  "shirt": [
+   "#D5DADB",
+   "#F0EFDF"
+  ],
+  "hair": [
+   "#3C3748",
+   "#756A8B"
+  ],
+  "skin": [
+   "#E6BCA1",
+   "#BA8870"
+  ],
+  "long": true,
+  "glasses": true,
+  "pants": "#353A48",
+  "pantsLight": "#616B7D",
+  "shoe": "#2D3340",
+  "accent": "#699A9D"
+ },
+ "security-captain": {
+  "shirt": [
+   "#303A46",
+   "#586575"
+  ],
+  "hair": [
+   "#393A3F",
+   "#77777C"
+  ],
+  "skin": [
+   "#B9855C",
+   "#825539"
+  ],
+  "pants": "#29313C",
+  "pantsLight": "#515F6C",
+  "shoe": "#292E36",
+  "accent": "#A4B8BB"
+ },
+ "operative-male": {
+  "shirt": [
+   "#35444D",
+   "#647984"
+  ],
+  "hair": [
+   "#3A302F",
+   "#765C4B"
+  ],
+  "skin": [
+   "#C79A72",
+   "#99654D"
+  ],
+  "pants": "#343C47",
+  "pantsLight": "#5B6B76",
+  "shoe": "#30343A",
+  "accent": "#8DB1AD"
+ },
+ "operative-female": {
+  "shirt": [
+   "#35444D",
+   "#647984"
+  ],
+  "hair": [
+   "#282F3B",
+   "#586578"
+  ],
+  "skin": [
+   "#E6BA99",
+   "#B17F65"
+  ],
+  "long": true,
+  "pants": "#343C47",
+  "pantsLight": "#5B6B76",
+  "shoe": "#30343A",
+  "accent": "#8DB1AD"
+ }
+});
 function namedProfile(id){
  if(!named[id])return null;
  const p=profile(named[id]); 
@@ -292,6 +393,8 @@ function namedProfile(id){
  if(leaderStyle&&leaderDesigns[leaderStyle])Object.assign(p,{long:false,hat:false,pack:false,apron:false,glasses:false},leaderDesigns[leaderStyle],{leaderStyle});
  const paragonStyle=id.startsWith('npc-paragon-')?id.slice(12):null;
  if(paragonStyle&&paragonDesigns[paragonStyle])Object.assign(p,{long:false,hat:false,pack:false,apron:false,glasses:false},paragonDesigns[paragonStyle],{paragonStyle});
+ const veilStyle=id.startsWith('npc-veil-')?id.slice(9):null;
+ if(veilStyle&&veilDesigns[veilStyle])Object.assign(p,{long:false,hat:false,pack:false,apron:false,glasses:false},veilDesigns[veilStyle],{veilStyle});
  return p;
 }
 const directions=['down','left','right','up'];
@@ -424,6 +527,50 @@ function pixels(p,d='down',phase=0){
    else{r(10,26,9,1,gold);badge(12,28,gold);r(10,34,9,2,'#313D57');}
   }
  }
+ // Directorate visual identity: a restrained silver split-diamond survey insignia,
+ // cool slate field uniforms and rank-specific equipment, not legacy faction art.
+ if(p.veilStyle){
+  const t=p.veilStyle,ac=p.accent,dark='#263039',silver='#C9D6D4',sway=phase===1||phase===2?1:phase===3||phase===4?-1:0;
+  const dot=(x,y,c)=>r(x,y,1,1,c);
+  const insignia=(x,y)=>{dot(x,y-2,silver);dot(x-1,y-1,silver);dot(x+1,y-1,silver);dot(x-2,y,silver);dot(x+2,y,silver);dot(x-1,y+1,silver);dot(x+1,y+1,silver);dot(x,y+2,silver);};
+  if(phase===2||phase===4){const x=side?(phase===2?9:17):(phase===2?8:19);r(x,42,3,1,shoe);r(x,43,2,1,pl);}
+  if(t==='commander'){
+   // Silver temples, structured high collar and long charcoal command coat.
+   poly([[6,10],[8,5],[15,3],[22,4],[27,8],[26,11],[20,7],[14,8],[9,12]],hc);r(12,5,6,1,hl);
+   poly([[5,9],[9,8],[11,10],[9,13],[6,13]],hl);if(!side)poly([[23,9],[26,9],[27,13],[24,12]],hl);
+   if(!side){poly([[8,25],[13,25],[13,34],[11,40+sway],[6,39+sway],[5,33]],dark);poly([[19,25],[24,25],[27,33],[26,39-sway],[21,40-sway],[19,34]],dark);r(7,36,4,1,light);r(21,36,4,1,light);}
+   if(!back&&!side){poly([[10,24],[14,22],[16,26],[19,22],[23,24],[20,29],[13,29]],light);r(15,27,2,8,'#9CABA9');r(10,34,12,2,dark);r(15,34,3,2,silver);insignia(21,28);}
+   else if(back){r(10,25,12,2,light);insignia(16,29);r(11,35,10,1,ac);}
+   else{r(9,24,10,2,light);insignia(13,28);r(10,34,9,2,dark);}
+  }else if(t==='research-chief'){
+   // Glasses, violet bob, laboratory coat and compact resonance tablet.
+   if(!side){poly([[4,9],[8,9],[10,23],[6,25],[3,20]],hc);poly([[24,9],[28,10],[30,20],[26,25],[22,22]],hc);r(26,13,1,6,hl);}
+   else{poly([[23,9],[28,10],[30,21],[26,25],[22,20]],hc);r(26,13,1,7,hl);}
+   if(!side){poly([[8,27],[13,27],[13,36],[11,40+sway],[7,39+sway]],shirt);poly([[19,27],[24,27],[25,39-sway],[21,40-sway],[19,36]],shirt);r(9,36,3,1,ac);r(20,36,3,1,ac);}
+   if(!back&&!side){poly([[12,24],[20,24],[18,34],[14,34]],'#49576B');r(11,25,2,6,'#F0EFDF');r(19,25,2,6,'#F0EFDF');insignia(21,28);r(8,30,6,8,dark);r(9,31,4,5,ac);dot(11,35,'#DCE7DF');}
+   else if(side){r(8,30,6,8,dark);r(9,31,4,5,ac);}
+   else{r(10,26,12,1,ac);insignia(16,30);}
+  }else if(t==='security-captain'){
+   // Close-cropped hair, armored-looking work vest and distinct rank bars.
+   poly([[7,10],[8,5],[12,4],[21,4],[25,6],[27,10],[22,8],[10,8]],hc);r(11,5,10,1,hl);
+   if(!back){if(side){r(7,20,6,2,hc);}else{poly([[9,20],[13,22],[19,22],[23,20],[22,23],[19,25],[13,25],[10,23]],hc);}}
+   if(!side){r(4,25,5,5,dark);r(23,25,5,5,dark);r(5,26,3,1,ac);r(24,26,3,1,ac);r(5,28,3,1,ac);r(24,28,3,1,ac);}
+   if(!back&&!side){r(11,26,10,7,dark);r(12,27,3,4,light);r(17,27,3,4,light);insignia(16,26);r(9,34,14,2,dark);r(15,34,3,2,silver);r(20,35,4,3,'#4B505B');}
+   else if(back){r(10,26,12,7,dark);insignia(16,29);r(10,34,12,2,ac);}
+   else{r(9,26,8,7,dark);r(10,27,6,1,ac);r(10,34,9,2,dark);}
+  }else{
+   // Shared survey uniform, two independently designed heads and field packs.
+   if(t==='operative-male'){poly([[6,10],[9,5],[14,3],[21,5],[26,8],[25,11],[19,7],[12,9],[8,12]],hc);r(12,5,6,1,hl);}
+   else{
+    if(side){poly([[22,8],[27,9],[30,15],[29,22+sway],[26,24+sway],[23,18]],hc);r(26,13,1,6,hl);}
+    else if(back){poly([[11,12],[21,12],[23,19],[21,26+sway],[16,29+sway],[12,25],[9,19]],hc);r(15,17,2,7,hl);r(14,19,4,1,ac);}
+    else{poly([[4,10],[8,11],[9,20],[6,24],[3,20]],hc);poly([[24,10],[28,11],[30,20],[26,24],[23,20]],hc);r(26,12,1,6,hl);}
+   }
+   if(back){poly([[10,24],[22,24],[25,27],[24,35],[21,37],[11,37],[8,34],[8,27]],dark);r(11,25,10,3,light);r(11,29,10,5,shirt);insignia(16,31);r(14,35,4,1,ac);}
+   else if(side){poly([[23,24],[28,25],[30,29],[29,36],[24,37],[21,33]],dark);r(24,26,4,3,light);r(25,30,3,4,shirt);r(25,34,3,1,ac);r(9,26,8,1,ac);r(10,34,9,2,dark);}
+   else{r(10,25,2,8,dark);r(20,25,2,8,dark);r(14,25,4,2,ac);insignia(19,29);r(10,34,12,2,dark);r(15,34,3,2,silver);r(8,35,4,3,light);}
+  }
+ }
  return d==='right'?a.map(row=>row.slice().reverse()):a;
 }
 const roles=['resident','mother','researcher','labassistant','healer','shopkeeper','rival','leader','trainer','farmer','guard','sailor'];
@@ -433,7 +580,7 @@ function sheet(entry){const p=entry.named?namedProfile(entry.id):profile(entry),
 const imageCache=new Map(),frameCache=new Map(),LIMIT=384;
 function namedImage(id){
  if(!named[id]||typeof root.Image!=='function')return null;
- if(!imageCache.has(id)){const im=new root.Image();imageCache.set(id,im);im.src='assets/npc-styles-hd/'+id+'.png?v='+(id.startsWith('npc-paragon-')?'11.27.17-paragon':id.startsWith('npc-gym-leader-')?'11.27.16-lineup':'11.25.3');}return imageCache.get(id);
+ if(!imageCache.has(id)){const im=new root.Image();imageCache.set(id,im);im.src='assets/npc-styles-hd/'+id+'.png?v='+(id.startsWith('npc-veil-')?'11.27.18-veil':id.startsWith('npc-paragon-')?'11.27.17-paragon':id.startsWith('npc-gym-leader-')?'11.27.16-lineup':'11.25.3');}return imageCache.get(id);
 }
 // Fractional distance phase is shared with the player; integer atlas poses remain
 // unchanged. Fall back to elapsed time only when no movement geometry is known.
@@ -449,7 +596,7 @@ function strideFor(n,now){
 function phaseFor(n,now){return n.walking?1+Math.floor(strideFor(n,now)):0;}
 function frameRect(d,phase){const row=Math.max(0,directions.indexOf(d)),col=Math.max(0,Math.min(4,Math.floor(phase)||0));return {sx:col*W,sy:row*H,sw:W,sh:H};}
 function canvasFor(p,d,phase){
- const key=JSON.stringify([p.role,p.shirt,p.skin,p.hair,p.long,p.hat,p.pack,p.apron,p.glasses,p.leaderStyle,p.paragonStyle,d,phase]);
+ const key=JSON.stringify([p.role,p.shirt,p.skin,p.hair,p.long,p.hat,p.pack,p.apron,p.glasses,p.leaderStyle,p.paragonStyle,p.veilStyle,d,phase]);
  if(frameCache.has(key)){const a=frameCache.get(key);frameCache.delete(key);frameCache.set(key,a);return a;}
  const canvas=root.document.createElement('canvas');canvas.width=W;canvas.height=H;const c=canvas.getContext('2d');c.imageSmoothingEnabled=false;
  const q=pixels(p,d,phase);for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(q[y][x]){c.fillStyle=q[y][x];c.fillRect(x,y,1,1);}
