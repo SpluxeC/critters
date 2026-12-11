@@ -60,7 +60,7 @@ function create(blueprint,terrain,settlements,initial,{surface=null}={}){
   const m=localMap(id);if(!m||!Number.isInteger(x)||!Number.isInteger(y)||x<0||y<0||x>=m.w||y>=m.h)return false;
   const override=surface?.localOverride(id,x,y),t=override?.kind||m.terrain[y*m.w+x],k=x+','+y;
   if(override&&!override.requirements.every(r=>terrain.meets(r,cap)))return false;
-  if(['wall','cavewall','forest','rock','counter'].includes(t)||(!override?.pier&&['boundary','land','water'].includes(m.restrictions[k]))||m.elevation[k]?.kind==='cliff')return false;
+  if(['wall','cavewall','forest','rock','counter'].includes(t)||(!override?.pier&&!override?.openBoundary&&['boundary','land','water'].includes(m.restrictions[k]))||m.elevation[k]?.kind==='cliff')return false;
   if(t==='water'&&!(cap.waterCritter&&cap.saddle))return false;
   if(!endpoints(id).some(p=>p.x===x&&p.y===y)&&(footprints.get(id)||[]).some(b=>!['gate','landmark'].includes(b.type)&&x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h))return false;
   if((m.interactive||[]).some(o=>o.type==='furniture'&&o.x===x&&o.y===y))return false;
