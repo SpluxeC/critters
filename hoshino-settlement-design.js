@@ -42,18 +42,24 @@ function apply(b){
 }
 // Phase 11.27.7: dress non-connector chart edges with real solid terrain.
  // Only the outermost row/column changes; approved streets and lots remain.
- function refineBoundaries(b,connections){
+ function refineBoundaries(b,connections,surface=null){
   const results=[],byMap=new Map();
   for(const c of connections){if(!byMap.has(c.placeId))byMap.set(c.placeId,[]);byMap.get(c.placeId).push(c);}
   for(const p of b.region.places){
    const m=b.details[p.id],links=byMap.get(p.id);if(!m?.approvedLayout||!links?.length)continue;
    const reserved=protectedTiles(m),key=(x,y)=>x+','+y;
-   for(const c of links)for(const q of c.inside)for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)reserved.add(key(q.x+dx,q.y+dy));
+   for(const c of links)for(const q of c.inside)reserved.add(key(q.x,q.y));
+   if(!surface)for(const c of links)for(const q of c.inside)for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)reserved.add(key(q.x+dx,q.y+dy));
+   // Street material is visual; NPCs, patrols, gates and signs do not own the ground beneath them.
+   if(p.name==='Village')for(let i=0;i<m.terrain.length;i++)if(['road','stone','plaza'].includes(m.terrain[i]))m.terrain[i]='path';
    const rocky=['alpine','quarry','memorial','thermal','championship'].includes(m.settlementTheme),material=rocky?'rock':'forest';
    const before=m.terrain.slice(),changes=[];
    for(let y=0;y<m.h;y++)for(let x=0;x<m.w;x++){
-    if(x&&y&&x<m.w-1&&y<m.h-1)continue;
+    const depth=Math.min(x,y,m.w-1-x,m.h-1-y),override=surface?.localOverride(p.id,x,y);
+    if(override){if(override.openBoundary)delete m.restrictions[key(x,y)];if(!override.pier)m.terrain[y*m.w+x]=override.kind;continue;}
+    if(depth>(p.name==='Village'?2:0))continue;
     const k=key(x,y),i=y*m.w+x,t=before[i];
+    if(p.name==='Village'&&depth>0&&!['grass','yard'].includes(t))continue;
     if(reserved.has(k)||m.elevation?.[k]||m.encounters?.[k]||m.encounterConfig?.[k]||['water','wall','cavewall','forest','rock','counter','bridge'].includes(t))continue;
     if(m.restrictions?.[k]==='water')continue;
     m.terrain[i]=material;changes.push(k);
