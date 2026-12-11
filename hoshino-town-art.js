@@ -76,8 +76,7 @@
   // one tile wide even on the largest civic buildings.
   const threshold=door?door.x+16:socket.x+socket.w/2;
   const left=socket.x-x,right=left+socket.w;
-  const scale=Math.min(2,Math.max(1,Math.floor(socket.h/26)));
-  const dw=Math.max(1,Math.min(w-2,15*scale));
+  const dw=Math.max(1,Math.min(w-2,30));
   const destLeft=Math.max(1,Math.min(w-dw-1,Math.round(threshold-x-dw/2)));
   const destRight=destLeft+dw;
   if(door){
