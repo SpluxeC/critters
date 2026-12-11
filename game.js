@@ -2786,7 +2786,7 @@ function normalizeEggGender(e){
  else if(!['male','female'].includes(e.gender))e.gender=rollSpeciesGender(sp);
  return e.gender;
 }
-function critterGenderLabel(p){return p?.gender==='male'?' · Male':p?.gender==='female'?' · Female':p?.gender==='genderless'?' · Genderless':'';}
+function critterGenderLabel(p){return p?.gender==='male'?' <span class="critterGenderSymbol gender-male" role="img" aria-label="Male" title="Male">♂︎</span>':p?.gender==='female'?' <span class="critterGenderSymbol gender-female" role="img" aria-label="Female" title="Female">♀︎</span>':'';}
 function critter(type,level=5){
  level=Math.min(MAX_CRITTER_LEVEL,Math.max(1,Math.floor(Number(level)||1)));
  const spec=speciesRegistry.get(type);
