@@ -30,7 +30,8 @@ function create(blueprint,terrain,settlements){
  // Do not silently carve roads or invent a bridge. A later routing pass must
  // resolve each connector against authored terrain, elevation and gate rules.
  function sample(x,y){const p=locate(x,y);if(!p)return null;if(p.map==='region')return {position:p,tile:terrain.tile(x,y)};const m=blueprint.details[p.map];return {position:p,tile:m.terrain[p.y*m.w+p.x]};}
- return {charts:()=>charts.map(c=>({...c})),project,locate,visible,sample,connections:()=>JSON.parse(JSON.stringify(connections))};
+ function localInfo(map,x,y){const m=blueprint.details[map];if(!m||x<0||y<0||x>=m.w||y>=m.h)return null;const k=x+','+y;return {terrain:m.terrain[y*m.w+x],restriction:m.restrictions?.[k]||null,elevation:m.elevation?.[k]||null,encounter:!!(m.encounters?.[k]||m.encounterConfig?.[k]),occupied:(m.places||[]).some(p=>!['gate','landmark'].includes(p.type)&&x>=p.x&&x<p.x+p.w&&y>=p.y&&y<p.y+p.h)||(m.interactive||[]).some(p=>p.type!=='door'&&p.x===x&&p.y===y)||(m.npcs||[]).some(p=>p.x===x&&p.y===y||(p.patrol||[]).some(q=>q.x===x&&q.y===y)),theme:m.settlementTheme||null,boundaryDepth:Math.min(x,y,m.w-1-x,m.h-1-y)};}
+ return {localInfo,charts:()=>charts.map(c=>({...c})),project,locate,visible,sample,connections:()=>JSON.parse(JSON.stringify(connections))};
 }
 root.CRITTERS_HOSHINO_WORLD_LAYOUT={create};
 })(typeof window==='undefined'?globalThis:window);
