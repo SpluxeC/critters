@@ -59,6 +59,30 @@ const named={
  'npc-veil-security-captain':{kind:'leader',seed:645},
  'npc-veil-operative-male':{kind:'leader',seed:662},
  'npc-veil-operative-female':{kind:'leader',seed:679},
+ 'npc-job-shopkeeper':{kind:'resident',seed:801},
+ 'npc-job-fisherman':{kind:'resident',seed:820},
+ 'npc-job-village-elder':{kind:'resident',seed:839},
+ 'npc-job-gardener':{kind:'resident',seed:858},
+ 'npc-job-dock-worker':{kind:'resident',seed:877},
+ 'npc-job-basket-weaver':{kind:'resident',seed:896},
+ 'npc-job-surveyor':{kind:'resident',seed:915},
+ 'npc-job-quarry-worker':{kind:'resident',seed:934},
+ 'npc-job-stone-carver':{kind:'resident',seed:953},
+ 'npc-job-kiln-artisan':{kind:'resident',seed:972},
+ 'npc-job-glassworker':{kind:'resident',seed:991},
+ 'npc-job-snow-patrol':{kind:'resident',seed:1010},
+ 'npc-job-boatwright':{kind:'resident',seed:1029},
+ 'npc-job-kite-maker':{kind:'resident',seed:1048},
+ 'npc-job-lantern-keeper':{kind:'resident',seed:1067},
+ 'npc-job-archivist':{kind:'resident',seed:1086},
+ 'npc-job-ranger':{kind:'resident',seed:1105},
+ 'npc-job-miner':{kind:'resident',seed:1124},
+ 'npc-job-harbor-clerk':{kind:'resident',seed:1143},
+ 'npc-job-workshop-specialist':{kind:'resident',seed:1162},
+ 'npc-job-market-vendor':{kind:'resident',seed:1181},
+ 'npc-job-caretaker':{kind:'resident',seed:1200},
+ 'npc-job-tour-guide':{kind:'resident',seed:1219},
+ 'npc-job-gate-attendant':{kind:'resident',seed:1238},
  'npc-researcher':{kind:'researcher',seed:113},'npc-lab-assistant':{kind:'labassistant',seed:137}
 };
 // Newly authored designs, based on the approved Hoshino leader lineup.
@@ -386,6 +410,8 @@ const veilDesigns=Object.freeze({
   "accent": "#8DB1AD"
  }
 });
+// Batch 4 occupational characters.
+const jobDesigns=Object.freeze({"shopkeeper":{"shirt":["#956847","#D4A77B"],"hair":["#503C32","#8D654C"],"skin":["#D7A781","#A66F53"],"pants":"#414956","pantsLight":"#687584","shoe":"#514638","headgear":"apron","item":"ledger","accent":"#F1E1BF","long":false,"glasses":false,"apron":true,"pack":false},"fisherman":{"shirt":["#365B73","#779FB0"],"hair":["#453B38","#82746B"],"skin":["#BD8A62","#895B42"],"pants":"#414956","pantsLight":"#687584","shoe":"#514638","headgear":"bucket","item":"tackle","accent":"#BDD6D0","long":false,"glasses":false,"apron":false,"pack":false},"village-elder":{"shirt":["#6B5B77","#A49BAD"],"hair":["#A2A6A5","#E0DCD0"],"skin":["#E6BA99","#AD7A62"],"pants":"#414956","pantsLight":"#687584","shoe":"#514638","headgear":"bun","item":"cane","accent":"#DBC69C","long":true,"glasses":false,"apron":false,"pack":false},"gardener":{"shirt":["#557345","#96B16B"],"hair":["#65472F","#A47749"],"skin":["#D9AD82","#A67758"],"pants":"#414956","pantsLight":"#687584","shoe":"#514638","headgear":"straw","item":"watering","accent":"#D6C08A","long":false,"glasses":false,"apron":false,"pack":false},"dock-worker":{"shirt":["#315A68","#6F9BA3"],"hair":["#373D46","#6C7480"],"skin":["#AC7854","#795039"],"pants":"#414956","pantsLight":"#687584","shoe":"#514638","headgear":"cap","item":"rope","accent":"#D4BA88","long":false,"glasses":false,"apron":false,"pack":false},"basket-weaver":{"shirt":["#927650","#D2AF7C"],"hair":["#4B3739","#8E6754"],"skin":["#D3A179","#9E6C50"],"pants":"#414956","pantsLight":"#687584","shoe":"#514638","headgear":"bun","item":"basket","accent":"#E7D0A0","long":true,"glasses":false,"apron":false,"pack":false},"surveyor":{"shirt":["#557A83","#A1B9B4"],"hair":["#373B43","#747B86"],"skin":["#E5BA9B","#B78369"],"pants":"#414956","pantsLight":"#687584","shoe":"#514638","headgear":"short","item":"clipboard","accent":"#E2D7AB","long":false,"glasses":false,"apron":false,"pack":false},"quarry-worker":{"shirt":["#74604B","#AC9374"],"hair":["#48392D","#8F7660"],"skin":["#B27D58","#82533D"],"pants":"#414956","pantsLight":"#687584","shoe":"#514638","headgear":"helmet","item":"ore","accent":"#E1B65F","long":false,"glasses":false,"apron":false,"pack":false},"stone-carver":{"shirt":["#796C68","#B2A39A"],"hair":["#686065","#A79DA0"],"skin":["#D3A17C","#A27358"],"pants":"#414956","pantsLight":"#687584","shoe":"#514638","headgear":"short","item":"chisel","accent":"#D4D5D3","long":false,"glasses":false,"apron":false,"pack":false},"kiln-artisan":{"shirt":["#A34D36","#D68957"],"hair":["#633C31","#A66B48"],"skin":["#DDAA82","#A7755B"],"pants":"#414956","pantsLight":"#687584","shoe":"#514638","headgear":"headband","item":"pot","accent":"#E9C698","long":false,"glasses":false,"apron":false,"pack":false},"glassworker":{"shirt":["#426E75","#8AB8BD"],"hair":["#433641","#796375"],"skin":["#E0B397","#AE7F6A"],"pants":"#414956","pantsLight":"#687584","shoe":"#514638","headgear":"goggles","item":"glass","accent":"#A8DAD9","long":false,"glasses":false,"apron":false,"pack":false},"snow-patrol":{"shirt":["#395D7D","#8CAFC9"],"hair":["#3C4653","#738390"],"skin":["#DDB99E","#A87C68"],"pants":"#414956","pantsLight":"#687584","shoe":"#514638","headgear":"beanie","item":"radio","accent":"#E3E8E7","long":false,"glasses":false,"apron":false,"pack":false},"boatwright":{"shirt":["#526D78","#96A9AC"],"hair":["#655041","#A78562"],"skin":["#C89671","#936548"],"pants":"#414956","pantsLight":"#687584","shoe":"#514638","headgear":"headband","item":"tool","accent":"#CFA575","long":false,"glasses":false,"apron":false,"pack":false},"kite-maker":{"shirt":["#7A688F","#B5A0C5"],"hair":["#423344","#816885"],"skin":["#E8C3A1","#B38265"],"pants":"#414956","pantsLight":"#687584","shoe":"#514638","headgear":"pony","item":"kite","accent":"#E0B467","long":true,"glasses":false,"apron":false,"pack":false},"lantern-keeper":{"shirt":["#675B48","#AC9571"],"hair":["#46413C","#81766C"],"skin":["#D6A684","#A6775C"],"pants":"#414956","pantsLight":"#687584","shoe":"#514638","headgear":"short","item":"lantern","accent":"#F3C67A","long":false,"glasses":false,"apron":false,"pack":false},"archivist":{"shirt":["#4D526F","#9198B4"],"hair":["#574457","#937D9A"],"skin":["#E4BBA3","#B78875"],"pants":"#414956","pantsLight":"#687584","shoe":"#514638","headgear":"glasses","item":"book","accent":"#E1D3B2","long":false,"glasses":true,"apron":false,"pack":false},"ranger":{"shirt":["#416B58","#87A17A"],"hair":["#3D3A33","#7C745E"],"skin":["#B98964","#865D45"],"pants":"#414956","pantsLight":"#687584","shoe":"#514638","headgear":"cap","item":"pack","accent":"#D1C28A","long":false,"glasses":false,"apron":false,"pack":true},"miner":{"shirt":["#525B68","#8996A1"],"hair":["#453B33","#776856"],"skin":["#C99872","#96674D"],"pants":"#414956","pantsLight":"#687584","shoe":"#514638","headgear":"helmet","item":"pick","accent":"#E9C571","long":false,"glasses":false,"apron":false,"pack":false},"harbor-clerk":{"shirt":["#376F8A","#88ACC1"],"hair":["#44434E","#837E8B"],"skin":["#EAC1A1","#B9856A"],"pants":"#414956","pantsLight":"#687584","shoe":"#514638","headgear":"glasses","item":"ledger","accent":"#E2E7E2","long":false,"glasses":true,"apron":false,"pack":false},"workshop-specialist":{"shirt":["#5C6572","#A2AAB3"],"hair":["#493B36","#8D6A54"],"skin":["#CFA27D","#9E7058"],"pants":"#414956","pantsLight":"#687584","shoe":"#514638","headgear":"goggles","item":"tool","accent":"#D9B788","long":false,"glasses":false,"apron":false,"pack":false},"market-vendor":{"shirt":["#B16B49","#DBA275"],"hair":["#594135","#A67A58"],"skin":["#E0AB83","#AE7759"],"pants":"#414956","pantsLight":"#687584","shoe":"#514638","headgear":"apron","item":"basket","accent":"#F3D7A5","long":false,"glasses":false,"apron":true,"pack":false},"caretaker":{"shirt":["#6C7756","#A6B28C"],"hair":["#54453A","#93806B"],"skin":["#CC9E79","#9B7054"],"pants":"#414956","pantsLight":"#687584","shoe":"#514638","headgear":"short","item":"broom","accent":"#E2D0A6","long":false,"glasses":false,"apron":false,"pack":false},"tour-guide":{"shirt":["#597A99","#9AB6CE"],"hair":["#393F4E","#747D91"],"skin":["#DDB18A","#AA795C"],"pants":"#414956","pantsLight":"#687584","shoe":"#514638","headgear":"cap","item":"map","accent":"#E6D2A5","long":false,"glasses":false,"apron":false,"pack":false},"gate-attendant":{"shirt":["#4A6571","#8AA3A8"],"hair":["#3E3936","#7E7066"],"skin":["#C89571","#94644D"],"pants":"#414956","pantsLight":"#687584","shoe":"#514638","headgear":"cap","item":"radio","accent":"#E1C990","long":false,"glasses":false,"apron":false,"pack":false}});
 function namedProfile(id){
  if(!named[id])return null;
  const p=profile(named[id]); 
@@ -395,6 +421,8 @@ function namedProfile(id){
  if(paragonStyle&&paragonDesigns[paragonStyle])Object.assign(p,{long:false,hat:false,pack:false,apron:false,glasses:false},paragonDesigns[paragonStyle],{paragonStyle});
  const veilStyle=id.startsWith('npc-veil-')?id.slice(9):null;
  if(veilStyle&&veilDesigns[veilStyle])Object.assign(p,{long:false,hat:false,pack:false,apron:false,glasses:false},veilDesigns[veilStyle],{veilStyle});
+ const jobStyle=id.startsWith('npc-job-')?id.slice(8):null;
+ if(jobStyle&&jobDesigns[jobStyle])Object.assign(p,{long:false,hat:false,pack:false,apron:false,glasses:false},jobDesigns[jobStyle],{jobStyle});
  return p;
 }
 const directions=['down','left','right','up'];
@@ -571,6 +599,44 @@ function pixels(p,d='down',phase=0){
    else{r(10,25,2,8,dark);r(20,25,2,8,dark);r(14,25,4,2,ac);insignia(19,29);r(10,34,12,2,dark);r(15,34,3,2,silver);r(8,35,4,3,light);}
   }
  }
+ // Occupational headgear, work clothes and carried equipment.
+ if(p.jobStyle){
+ const t=p.jobStyle,ac=p.accent,head=p.headgear,item=p.item,dk='#34343C',sway=phase===1||phase===2?1:phase===3||phase===4?-1:0;
+ const dot=(x,y,c)=>r(x,y,1,1,c);
+ if(phase===2||phase===4){const x=side?(phase===2?9:17):(phase===2?8:19);r(x,42,3,1,shoe);r(x,43,2,1,pl);}
+ if(['cap','helmet','bucket','straw','beanie'].includes(head)){
+ const cap=head==='helmet'?ac:head==='straw'?'#D4B47B':head==='bucket'?light:head==='beanie'?shirt:light;
+ poly([[9,3],[22,3],[27,7],[28,12],[4,12],[4,8]],dk);poly([[10,4],[21,4],[25,7],[26,10],[6,10],[7,7]],cap);r(11,5,9,1,head==='helmet'?'#F5D99A':ac);
+ if(head==='straw'||head==='bucket'){r(2,11,28,2,dk);r(3,11,26,1,cap);}
+ else if(head!=='beanie'){r(side?1:4,11,side?20:24,2,dk);r(side?2:5,11,side?18:22,1,cap);}
+ else{r(5,10,22,3,light);r(6,12,20,1,dk);r(14,2,4,2,ac);}
+ if(head==='helmet'&&!back){r(side?6:14,8,4,3,dk);r(side?7:15,9,2,1,'#FFF1C7');}
+ }else if(head==='bun'){poly([[21,4],[25,1],[29,4],[30,10],[27,13],[22,12]],dk);poly([[23,4],[26,3],[28,5],[28,9],[24,11],[22,8]],hc);r(25,4,2,2,hl);dot(23,9,ac);}
+ else if(head==='pony'){poly([[22,6],[27,5],[30,9],[30,16+sway],[27,24+sway],[23,22+sway],[25,14],[22,10]],hc);r(27,9,1,7,hl);r(23,6,4,2,ac);}
+ else if(head==='headband'){r(6,9,20,2,ac);r(7,11,18,1,shirt);if(side){r(25,10,3,2,ac);r(27,12,1,3,ac);}}
+ else if(head==='goggles'){r(7,8,18,1,dk);r(8,6,6,4,dk);r(9,7,4,2,'#A8CDD4');if(!side){r(18,6,6,4,dk);r(19,7,4,2,'#A8CDD4');}}
+ else if(head==='short'){poly([[7,8],[10,4],[17,3],[23,5],[26,9],[21,7],[13,8],[9,11]],hc);r(12,5,7,1,hl);}
+ if(t==='snow-patrol'){poly([[6,23],[10,21],[13,23],[19,23],[22,21],[26,23],[25,27],[20,26],[12,26],[7,27]],ac);if(!side){r(9,35,4,3,shirt);r(19,35,4,3,shirt);}}
+ if(t==='village-elder'){if(!back&&!side){r(10,24,3,10,ac);r(19,24,3,10,ac);}if(!side){r(9,35,4,4,shirt);r(19,35,4,4,shirt);}}
+ if(['quarry-worker','miner','boatwright','workshop-specialist'].includes(t)&&!back){r(side?9:10,26,2,8,dk);if(!side)r(20,26,2,8,dk);r(side?10:12,30,side?7:8,4,light);}
+ if(['dock-worker','harbor-clerk','gate-attendant'].includes(t)&&!back){r(side?9:10,26,side?8:12,1,ac);if(!side)r(19,28,3,2,ac);}
+ if(['surveyor','tour-guide','ranger'].includes(t)&&!back&&!side){r(10,28,4,4,light);r(19,28,3,4,light);dot(21,27,ac);}
+ if(['glassworker','kiln-artisan','stone-carver'].includes(t)){if(!side){r(5,29,3,3,ac);r(24,29,3,3,ac);}if(!back&&!side)r(11,31,10,4,light);}
+ if(['shopkeeper','market-vendor','basket-weaver'].includes(t)&&!back&&!side){r(12,27,8,8,ac);r(13,33,6,1,shirt);}
+ if(['gardener','caretaker'].includes(t)&&!back&&!side){r(10,26,2,9,ac);r(20,26,2,9,ac);r(12,30,8,5,shirt);}
+ if(['kite-maker','lantern-keeper','archivist'].includes(t)){if(!side){r(9,34,4,4,shirt);r(19,34,4,4,shirt);}if(!back&&!side){r(12,24,2,8,ac);r(18,24,2,8,ac);}}
+ const x=side?7:23,y=31+(sway>0?1:0);
+ if(!back){
+ if(['ledger','clipboard','book','map'].includes(item)){r(x-1,y-2,7,8,dk);r(x,y-1,5,6,item==='book'?shirt:ac);r(x+1,y,3,1,item==='book'?ac:'#F1E8D5');r(x+1,y+2,3,1,'#8A7867');}
+ else if(item==='basket'||item==='tackle'){r(x,y-2,4,2,dk);r(x-1,y,7,6,dk);r(x,y+1,5,4,ac);r(x,y+2,5,1,'#967044');r(x+1,y+1,1,4,'#967044');}
+ else if(item==='watering'){r(x-1,y,6,6,dk);r(x,y+1,4,4,'#6B989A');r(x+5,y+1,3,1,'#6B989A');r(x+6,y,1,2,'#6B989A');}
+ else if(item==='rope'){r(x,y-1,5,7,dk);r(x+1,y,3,5,ac);r(x+2,y+1,1,3,'#765E43');}
+ else if(['ore','pot','glass','lantern'].includes(item)){const body=item==='ore'?'#A3A3A1':item==='pot'?'#B97850':item==='glass'?'#9ECED0':'#F5CF80';poly([[x+1,y-2],[x+4,y-2],[x+6,y+1],[x+5,y+5],[x,y+5],[x-1,y+1]],dk);r(x+1,y,4,4,body);dot(x+2,y+1,'#F4E4C3');if(item==='lantern'){r(x+1,y-3,4,1,dk);r(x+1,y+4,4,1,dk);}}
+ else if(item==='kite'){poly([[x+2,y-4],[x+6,y],[x+2,y+4],[x-2,y]],dk);poly([[x+2,y-3],[x+5,y],[x+2,y+3],[x-1,y]],ac);r(x+2,y+4,1,4,shirt);}
+ else if(item==='radio'){r(x,y-1,4,7,dk);r(x+1,y,2,2,ac);r(x+3,y-4,1,4,dk);}
+ else if(['cane','broom','chisel','pick','tool'].includes(item)){r(x+2,y-2,2,10,'#83674E');if(item==='cane')r(x,y-3,4,2,ac);else if(item==='broom')r(x,y+5,6,4,ac);else{r(x,y-3,6,2,dk);r(x+1,y-3,4,1,'#D0D0CA');}}
+ }else if(item!=='pack'){r(20,31,4,5,dk);r(21,32,2,3,ac);}
+ }
  return d==='right'?a.map(row=>row.slice().reverse()):a;
 }
 const roles=['resident','mother','researcher','labassistant','healer','shopkeeper','rival','leader','trainer','farmer','guard','sailor'];
@@ -580,7 +646,7 @@ function sheet(entry){const p=entry.named?namedProfile(entry.id):profile(entry),
 const imageCache=new Map(),frameCache=new Map(),LIMIT=384;
 function namedImage(id){
  if(!named[id]||typeof root.Image!=='function')return null;
- if(!imageCache.has(id)){const im=new root.Image();imageCache.set(id,im);im.src='assets/npc-styles-hd/'+id+'.png?v='+(id.startsWith('npc-veil-')?'11.27.18-veil':id.startsWith('npc-paragon-')?'11.27.17-paragon':id.startsWith('npc-gym-leader-')?'11.27.16-lineup':'11.25.3');}return imageCache.get(id);
+ if(!imageCache.has(id)){const im=new root.Image();imageCache.set(id,im);im.src='assets/npc-styles-hd/'+id+'.png?v='+(id.startsWith('npc-job-')?'11.27.19-jobs':id.startsWith('npc-veil-')?'11.27.18-veil':id.startsWith('npc-paragon-')?'11.27.17-paragon':id.startsWith('npc-gym-leader-')?'11.27.16-lineup':'11.25.3');}return imageCache.get(id);
 }
 // Fractional distance phase is shared with the player; integer atlas poses remain
 // unchanged. Fall back to elapsed time only when no movement geometry is known.
@@ -596,7 +662,7 @@ function strideFor(n,now){
 function phaseFor(n,now){return n.walking?1+Math.floor(strideFor(n,now)):0;}
 function frameRect(d,phase){const row=Math.max(0,directions.indexOf(d)),col=Math.max(0,Math.min(4,Math.floor(phase)||0));return {sx:col*W,sy:row*H,sw:W,sh:H};}
 function canvasFor(p,d,phase){
- const key=JSON.stringify([p.role,p.shirt,p.skin,p.hair,p.long,p.hat,p.pack,p.apron,p.glasses,p.leaderStyle,p.paragonStyle,p.veilStyle,d,phase]);
+ const key=JSON.stringify([p.role,p.shirt,p.skin,p.hair,p.long,p.hat,p.pack,p.apron,p.glasses,p.leaderStyle,p.paragonStyle,p.veilStyle,p.jobStyle,d,phase]);
  if(frameCache.has(key)){const a=frameCache.get(key);frameCache.delete(key);frameCache.set(key,a);return a;}
  const canvas=root.document.createElement('canvas');canvas.width=W;canvas.height=H;const c=canvas.getContext('2d');c.imageSmoothingEnabled=false;
  const q=pixels(p,d,phase);for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(q[y][x]){c.fillStyle=q[y][x];c.fillRect(x,y,1,1);}
