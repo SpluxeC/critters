@@ -69,7 +69,7 @@ function apply(bp,surface=null){
   }
   for(const a of actors){
    if(a.type!=='resident'||a.quest||a.requirement)continue;
-   const row=rows[a.name]||(/^(house resident|neighbor resident|gardener resident|fisher resident|market resident|orchard resident|townhouse resident|harbor clerk)$/.test(a.name)?generic:null);
+   const row=rows[a.name]||(/^(house resident|neighbor resident|gardener resident|fisher resident|market resident|orchard resident|townhouse resident|harbor clerk)$/i.test(a.name)?generic:null);
    if(!row)continue;
    const original={x:a.x,y:a.y},pattern=new RegExp(row[1],'i');
    const anchors=objects.filter(o=>['furniture','sign','other','resource'].includes(o.type)&&pattern.test(o.name||'')&&dist(a,o)<=12).sort((u,v)=>dist(a,u)-dist(a,v));
@@ -79,13 +79,19 @@ function apply(bp,surface=null){
     if(choices.length){selected=choices[0];break;}
    }
    if(!selected){
-    // Add a small, real scenery object beside the existing resident,
-    // preferring soft terrain and leaving road/door/gate approaches clear.
-    const candidates=D.map(([dx,dy,face])=>({x:a.x+dx,y:a.y+dy,face})).filter(q=>soft.has(tile(q.x,q.y))&&safe(q.x,q.y,null));
-    const q=candidates[0];
-    if(q){
+    // Prefer the original actor tile, then search a small neighborhood
+    // for a safe pair: a place to stand and an adjacent scenery object.
+    // Neither member of the pair may sever a narrow walking corridor.
+    const stands=[original];
+    for(let radius=1;radius<=8;radius++)for(let dy=-radius;dy<=radius;dy++)for(let dx=-radius;dx<=radius;dx++){
+     if(Math.abs(dx)+Math.abs(dy)!==radius)continue;
+     const x=a.x+dx,y=a.y+dy;if(safe(x,y,a))stands.push({x,y});
+    }
+    for(const stand of stands){
+     const candidates=D.map(([dx,dy,face])=>({x:stand.x+dx,y:stand.y+dy,face})).filter(q=>soft.has(tile(q.x,q.y))&&safe(q.x,q.y,a,stand)&&safe(stand.x,stand.y,a,q));
+     const q=candidates[0];if(!q)continue;
      const o={id:'ambient-scene:'+a.id,type:'furniture',name:row[0],x:q.x,y:q.y,ambientScene:true,requirement:'',interaction:''};
-     objects.push(o);selected={x:a.x,y:a.y,face:q.face,anchor:o};
+     objects.push(o);selected={x:stand.x,y:stand.y,face:q.face,anchor:o};break;
     }
    }
    // When no safe scene exists, leave coordinates and patrol untouched.
