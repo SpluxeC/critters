@@ -5705,11 +5705,29 @@ function configureHoshinoRuntime(source){
  }
  return {blueprint,overlay};
 }
+// Older opening layouts put the entrance on the road immediately below
+// the facade. Move only those authored building endpoints onto its front row.
+function alignHoshinoBuildingThresholds(blueprint){
+ for(const m of Object.values(blueprint.details)){
+  for(const b of (m.places||[]).filter(b=>b.interior||b.type==='gym'||b.name==='Player home')){
+   const candidates=(m.interactive||[]).filter(o=>o.type==='door'&&o.x>=b.x&&o.x<b.x+b.w&&o.y>=b.y&&o.y<=b.y+b.h);
+   const exact=candidates.filter(o=>o.destination?.toLowerCase().startsWith(b.name.toLowerCase()));
+   const ds=exact.length?exact:candidates;if(ds.length!==1)continue;
+   const d=ds[0];if(d.y!==b.y+b.h)continue;
+   const y=d.y-1,k=d.x+','+y;
+   if(y<0||d.x<0||d.x>=m.w||d.y>=m.h||m.restrictions?.[k]||m.elevation?.[k]||
+    (m.interactive||[]).some(o=>o!==d&&o.x===d.x&&o.y===y)||(m.npcs||[]).some(o=>o.x===d.x&&o.y===y)||
+    (m.gates||[]).some(o=>o.x===d.x&&(o.y===y||o.y===d.y))||
+    (m.places||[]).some(o=>o!==b&&d.x>=o.x&&d.x<o.x+o.w&&y>=o.y&&y<o.y+o.h))continue;
+   m.terrain[y*m.w+d.x]='door';d.y=y;
+  }
+ }
+}
 async function loadHoshino(){
  if(!hoshinoLoading)hoshinoLoading=(async()=>{
   const response=await fetch('data/hoshino-world-design-09.critters.json');
   if(!response.ok)throw Error('Hoshino map unavailable');
-  const {blueprint,overlay}=configureHoshinoRuntime(await response.json());window.CRITTERS_HOSHINO_SETTLEMENT_DESIGN.apply(blueprint);window.CRITTERS_HOSHINO_OPENING_DESIGN.applyApproved(blueprint);const terrain=window.CRITTERS_HOSHINO_TERRAIN.create(blueprint),settlements=window.CRITTERS_HOSHINO_SETTLEMENTS.create(blueprint,terrain);
+  const {blueprint,overlay}=configureHoshinoRuntime(await response.json());window.CRITTERS_HOSHINO_SETTLEMENT_DESIGN.apply(blueprint);window.CRITTERS_HOSHINO_OPENING_DESIGN.applyApproved(blueprint);alignHoshinoBuildingThresholds(blueprint);const terrain=window.CRITTERS_HOSHINO_TERRAIN.create(blueprint),settlements=window.CRITTERS_HOSHINO_SETTLEMENTS.create(blueprint,terrain);
   const connectorResponse=await fetch('data/hoshino-world-connectors.json');
   if(!connectorResponse.ok)throw Error('Hoshino connector data unavailable');
   const layout=window.CRITTERS_HOSHINO_WORLD_LAYOUT.create(blueprint,terrain,settlements),surface=window.CRITTERS_HOSHINO_WORLD_SURFACE.create(terrain,layout,await connectorResponse.json());
@@ -6113,7 +6131,7 @@ function hoshinoMove(d){
  if(p.map!==s.hoshinoPosition.map){r.atlas.record(s,s.hoshinoPosition,p);worldInteractionHits=[];}
  setWatchHUDMoving(true);
  if(hop){save();return;}
- if(entry&&nav.options().some(e=>e.id===entry.id)){recordWalkingStep();r.walkEntrance={target:entry,end:watchLastStep+r.motion.duration};releaseMovement();save();return;}
+ if(entry&&s.hoshinoPosition.map===p.map&&s.hoshinoPosition.x===entry.x&&s.hoshinoPosition.y===entry.y&&nav.options().some(e=>e.id===entry.id)){recordWalkingStep();r.walkEntrance={target:{...entry,walked:true},end:watchLastStep+r.motion.duration};releaseMovement();save();return;}
  finishHoshinoWalkingStep(r,cap);
 }
 function finishHoshinoWalkingStep(r,cap){
@@ -6138,9 +6156,9 @@ function hoshinoInteraction(){
  if(npc)return {kind:'npc',npc};
  const object=hoshinoRuntime.population.props().find(o=>o.x===x&&o.y===y&&o.type!=='door'&&(o.type!=='furniture'||o.name==='Critter storage access'));
  if(object)return {kind:'object',object};
- const adjacent=nav.endpoints().find(l=>l.kind!=='settlement'&&l.x===x&&l.y===y);
+ const adjacent=nav.endpoints().find(l=>l.kind!=='settlement'&&l.kind!=='building'&&l.x===x&&l.y===y);
  if(adjacent)return {id:adjacent.id,step:true};
- const current=nav.options().find(l=>l.kind!=='settlement');
+ const current=nav.options().find(l=>l.kind!=='settlement'&&l.kind!=='building');
  if(current)return {id:current.id,step:false};
  return null;
 }
@@ -6203,6 +6221,10 @@ function hoshinoEntranceAllowed(r,target,cap){
 }
 function hoshinoEnterTarget(r,target,cap){
  const nav=r.nav;
+ // Building transitions require an actual completed walking step onto the
+ // doorway, never a nearby interaction or a tap on the adjacent road.
+ const buildingEndpoint=nav.buildingLinks().find(l=>l.kind==='building'&&(l.id===target.id||l.exitId===target.id));
+ if(buildingEndpoint&&(!target.walked||!nav.options().some(o=>o.id===target.id)))return;
  if(!hoshinoEntranceAllowed(r,target,cap))return;
  const link=nav.buildingLinks().find(l=>l.id===target.id);
  if(target.step){const v=dirs[s.face];if(!nav.step(v[0],v[1],cap))return notifyWorld('This entrance is not accessible yet.');}
