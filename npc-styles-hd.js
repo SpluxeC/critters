@@ -102,7 +102,18 @@ function namedImage(id){
  if(!named[id]||typeof root.Image!=='function')return null;
  if(!imageCache.has(id)){const im=new root.Image();imageCache.set(id,im);im.src='assets/npc-styles-hd/'+id+'.png?v=11.25.3';}return imageCache.get(id);
 }
-function phaseFor(n,now){if(Number.isInteger(n.gaitPhase))return n.walking?1+n.gaitPhase:0;return n.walking?1+Math.floor(Math.max(0,now-(n.walkStart||0))/85)%4:0;}
+// Fractional distance phase is shared with the player; integer atlas poses remain
+// unchanged. Fall back to elapsed time only when no movement geometry is known.
+function strideFor(n,now){
+ if(!n.walking)return 0;
+ if(Number.isFinite(n.gaitPhase))return ((n.gaitPhase%4)+4)%4;
+ const motion=root.CRITTERS_ACTOR_VISUALS?.npcMotion(n,now);
+ if(motion&&Number.isFinite(n.fromX)&&Number.isFinite(n.fromY)&&Number.isFinite(n.walkStart)){
+  return root.CRITTERS_PLAYER_STYLES?.stridePhase(motion.distance,'walk')??((motion.distance*2%4+4)%4);
+ }
+ return Math.max(0,now-(n.walkStart||0))/85%4;
+}
+function phaseFor(n,now){return n.walking?1+Math.floor(strideFor(n,now)):0;}
 function frameRect(d,phase){const row=Math.max(0,directions.indexOf(d)),col=Math.max(0,Math.min(4,Math.floor(phase)||0));return {sx:col*W,sy:row*H,sw:W,sh:H};}
 function canvasFor(p,d,phase){
  const key=JSON.stringify([p.role,p.shirt,p.skin,p.hair,p.long,p.hat,p.pack,p.apron,p.glasses,d,phase]);
@@ -111,13 +122,20 @@ function canvasFor(p,d,phase){
  const q=pixels(p,d,phase);for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(q[y][x]){c.fillStyle=q[y][x];c.fillRect(x,y,1,1);}
  frameCache.set(key,canvas);if(frameCache.size>LIMIT)frameCache.delete(frameCache.keys().next().value);return canvas;
 }
-function draw(ctx,n,x,y,area='',now=0,id=null){
+function draw(ctx,n,x,y,area='',now=0,id=null,reduced=false){
  const d=directions.includes(n.face)?n.face:'down',phase=phaseFor(n,now),im=id?namedImage(id):null;
- ctx.save();ctx.imageSmoothingEnabled=false;
- if(im?.complete&&im.naturalWidth===160&&im.naturalHeight===192){const q=frameRect(d,phase);ctx.drawImage(im,q.sx,q.sy,q.sw,q.sh,x-16,y-44,32,48);}
- else {const p=(id&&namedProfile(id))||profile(n,area);ctx.drawImage(canvasFor(p,d,phase),x-16,y-44,32,48);}
+ const styles=root.CRITTERS_PLAYER_STYLES,pose=styles?.stridePose(n.walking?'walk':'idle',strideFor(n,now),d,reduced)||{lift:0,tilt:0};
+ ctx.save();ctx.translate(x,y-pose.lift);ctx.rotate(pose.tilt);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+ if(im?.complete&&im.naturalWidth===160&&im.naturalHeight===192){
+  const q=frameRect(d,phase),frame=styles?.smoothFrame(im,q);
+  if(frame)ctx.drawImage(frame,-16,-44,32,48);else ctx.drawImage(im,q.sx,q.sy,q.sw,q.sh,-16,-44,32,48);
+ }else{
+  const p=(id&&namedProfile(id))||profile(n,area),raw=canvasFor(p,d,phase);
+  const frame=styles?.smoothFrame(raw,{sx:0,sy:0,sw:W,sh:H})||raw;
+  ctx.drawImage(frame,-16,-44,32,48);
+ }
  ctx.restore();return true;
 }
-const api=Object.freeze({profile,namedProfile,pixels,sheet,catalog,directions,W,H,ANCHOR,SCALE,draw,phaseFor,frameRect});
+const api=Object.freeze({profile,namedProfile,pixels,sheet,catalog,directions,W,H,ANCHOR,SCALE,draw,phaseFor,strideFor,frameRect});
 if(typeof module==='object'&&module.exports)module.exports=api;else root.CRITTERS_NPC_STYLES_HD=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
