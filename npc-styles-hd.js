@@ -83,6 +83,22 @@ const named={
  'npc-job-caretaker':{kind:'resident',seed:1200},
  'npc-job-tour-guide':{kind:'resident',seed:1219},
  'npc-job-gate-attendant':{kind:'resident',seed:1238},
+ 'npc-trainer-young':{kind:'trainer',seed:1501},
+ 'npc-trainer-rookie':{kind:'trainer',seed:1520},
+ 'npc-trainer-backpacker':{kind:'trainer',seed:1539},
+ 'npc-trainer-mountaineer':{kind:'trainer',seed:1558},
+ 'npc-trainer-aquatic':{kind:'trainer',seed:1577},
+ 'npc-trainer-cave':{kind:'trainer',seed:1596},
+ 'npc-trainer-battle':{kind:'trainer',seed:1615},
+ 'npc-trainer-ace':{kind:'trainer',seed:1634},
+ 'npc-trainer-gym-grass':{kind:'trainer',seed:1653},
+ 'npc-trainer-gym-water':{kind:'trainer',seed:1672},
+ 'npc-trainer-gym-venom':{kind:'trainer',seed:1691},
+ 'npc-trainer-gym-rock':{kind:'trainer',seed:1710},
+ 'npc-trainer-gym-fire':{kind:'trainer',seed:1729},
+ 'npc-trainer-gym-ice':{kind:'trainer',seed:1748},
+ 'npc-trainer-gym-flying':{kind:'trainer',seed:1767},
+ 'npc-trainer-gym-ghost':{kind:'trainer',seed:1786},
  'npc-researcher':{kind:'researcher',seed:113},'npc-lab-assistant':{kind:'labassistant',seed:137}
 };
 // Newly authored designs, based on the approved Hoshino leader lineup.
@@ -412,6 +428,361 @@ const veilDesigns=Object.freeze({
 });
 // Batch 4 occupational characters.
 const jobDesigns=Object.freeze({"shopkeeper":{"shirt":["#956847","#D4A77B"],"hair":["#503C32","#8D654C"],"skin":["#D7A781","#A66F53"],"pants":"#414956","pantsLight":"#687584","shoe":"#514638","headgear":"apron","item":"ledger","accent":"#F1E1BF","long":false,"glasses":false,"apron":true,"pack":false},"fisherman":{"shirt":["#365B73","#779FB0"],"hair":["#453B38","#82746B"],"skin":["#BD8A62","#895B42"],"pants":"#414956","pantsLight":"#687584","shoe":"#514638","headgear":"bucket","item":"tackle","accent":"#BDD6D0","long":false,"glasses":false,"apron":false,"pack":false},"village-elder":{"shirt":["#6B5B77","#A49BAD"],"hair":["#A2A6A5","#E0DCD0"],"skin":["#E6BA99","#AD7A62"],"pants":"#414956","pantsLight":"#687584","shoe":"#514638","headgear":"bun","item":"cane","accent":"#DBC69C","long":true,"glasses":false,"apron":false,"pack":false},"gardener":{"shirt":["#557345","#96B16B"],"hair":["#65472F","#A47749"],"skin":["#D9AD82","#A67758"],"pants":"#414956","pantsLight":"#687584","shoe":"#514638","headgear":"straw","item":"watering","accent":"#D6C08A","long":false,"glasses":false,"apron":false,"pack":false},"dock-worker":{"shirt":["#315A68","#6F9BA3"],"hair":["#373D46","#6C7480"],"skin":["#AC7854","#795039"],"pants":"#414956","pantsLight":"#687584","shoe":"#514638","headgear":"cap","item":"rope","accent":"#D4BA88","long":false,"glasses":false,"apron":false,"pack":false},"basket-weaver":{"shirt":["#927650","#D2AF7C"],"hair":["#4B3739","#8E6754"],"skin":["#D3A179","#9E6C50"],"pants":"#414956","pantsLight":"#687584","shoe":"#514638","headgear":"bun","item":"basket","accent":"#E7D0A0","long":true,"glasses":false,"apron":false,"pack":false},"surveyor":{"shirt":["#557A83","#A1B9B4"],"hair":["#373B43","#747B86"],"skin":["#E5BA9B","#B78369"],"pants":"#414956","pantsLight":"#687584","shoe":"#514638","headgear":"short","item":"clipboard","accent":"#E2D7AB","long":false,"glasses":false,"apron":false,"pack":false},"quarry-worker":{"shirt":["#74604B","#AC9374"],"hair":["#48392D","#8F7660"],"skin":["#B27D58","#82533D"],"pants":"#414956","pantsLight":"#687584","shoe":"#514638","headgear":"helmet","item":"ore","accent":"#E1B65F","long":false,"glasses":false,"apron":false,"pack":false},"stone-carver":{"shirt":["#796C68","#B2A39A"],"hair":["#686065","#A79DA0"],"skin":["#D3A17C","#A27358"],"pants":"#414956","pantsLight":"#687584","shoe":"#514638","headgear":"short","item":"chisel","accent":"#D4D5D3","long":false,"glasses":false,"apron":false,"pack":false},"kiln-artisan":{"shirt":["#A34D36","#D68957"],"hair":["#633C31","#A66B48"],"skin":["#DDAA82","#A7755B"],"pants":"#414956","pantsLight":"#687584","shoe":"#514638","headgear":"headband","item":"pot","accent":"#E9C698","long":false,"glasses":false,"apron":false,"pack":false},"glassworker":{"shirt":["#426E75","#8AB8BD"],"hair":["#433641","#796375"],"skin":["#E0B397","#AE7F6A"],"pants":"#414956","pantsLight":"#687584","shoe":"#514638","headgear":"goggles","item":"glass","accent":"#A8DAD9","long":false,"glasses":false,"apron":false,"pack":false},"snow-patrol":{"shirt":["#395D7D","#8CAFC9"],"hair":["#3C4653","#738390"],"skin":["#DDB99E","#A87C68"],"pants":"#414956","pantsLight":"#687584","shoe":"#514638","headgear":"beanie","item":"radio","accent":"#E3E8E7","long":false,"glasses":false,"apron":false,"pack":false},"boatwright":{"shirt":["#526D78","#96A9AC"],"hair":["#655041","#A78562"],"skin":["#C89671","#936548"],"pants":"#414956","pantsLight":"#687584","shoe":"#514638","headgear":"headband","item":"tool","accent":"#CFA575","long":false,"glasses":false,"apron":false,"pack":false},"kite-maker":{"shirt":["#7A688F","#B5A0C5"],"hair":["#423344","#816885"],"skin":["#E8C3A1","#B38265"],"pants":"#414956","pantsLight":"#687584","shoe":"#514638","headgear":"pony","item":"kite","accent":"#E0B467","long":true,"glasses":false,"apron":false,"pack":false},"lantern-keeper":{"shirt":["#675B48","#AC9571"],"hair":["#46413C","#81766C"],"skin":["#D6A684","#A6775C"],"pants":"#414956","pantsLight":"#687584","shoe":"#514638","headgear":"short","item":"lantern","accent":"#F3C67A","long":false,"glasses":false,"apron":false,"pack":false},"archivist":{"shirt":["#4D526F","#9198B4"],"hair":["#574457","#937D9A"],"skin":["#E4BBA3","#B78875"],"pants":"#414956","pantsLight":"#687584","shoe":"#514638","headgear":"glasses","item":"book","accent":"#E1D3B2","long":false,"glasses":true,"apron":false,"pack":false},"ranger":{"shirt":["#416B58","#87A17A"],"hair":["#3D3A33","#7C745E"],"skin":["#B98964","#865D45"],"pants":"#414956","pantsLight":"#687584","shoe":"#514638","headgear":"cap","item":"pack","accent":"#D1C28A","long":false,"glasses":false,"apron":false,"pack":true},"miner":{"shirt":["#525B68","#8996A1"],"hair":["#453B33","#776856"],"skin":["#C99872","#96674D"],"pants":"#414956","pantsLight":"#687584","shoe":"#514638","headgear":"helmet","item":"pick","accent":"#E9C571","long":false,"glasses":false,"apron":false,"pack":false},"harbor-clerk":{"shirt":["#376F8A","#88ACC1"],"hair":["#44434E","#837E8B"],"skin":["#EAC1A1","#B9856A"],"pants":"#414956","pantsLight":"#687584","shoe":"#514638","headgear":"glasses","item":"ledger","accent":"#E2E7E2","long":false,"glasses":true,"apron":false,"pack":false},"workshop-specialist":{"shirt":["#5C6572","#A2AAB3"],"hair":["#493B36","#8D6A54"],"skin":["#CFA27D","#9E7058"],"pants":"#414956","pantsLight":"#687584","shoe":"#514638","headgear":"goggles","item":"tool","accent":"#D9B788","long":false,"glasses":false,"apron":false,"pack":false},"market-vendor":{"shirt":["#B16B49","#DBA275"],"hair":["#594135","#A67A58"],"skin":["#E0AB83","#AE7759"],"pants":"#414956","pantsLight":"#687584","shoe":"#514638","headgear":"apron","item":"basket","accent":"#F3D7A5","long":false,"glasses":false,"apron":true,"pack":false},"caretaker":{"shirt":["#6C7756","#A6B28C"],"hair":["#54453A","#93806B"],"skin":["#CC9E79","#9B7054"],"pants":"#414956","pantsLight":"#687584","shoe":"#514638","headgear":"short","item":"broom","accent":"#E2D0A6","long":false,"glasses":false,"apron":false,"pack":false},"tour-guide":{"shirt":["#597A99","#9AB6CE"],"hair":["#393F4E","#747D91"],"skin":["#DDB18A","#AA795C"],"pants":"#414956","pantsLight":"#687584","shoe":"#514638","headgear":"cap","item":"map","accent":"#E6D2A5","long":false,"glasses":false,"apron":false,"pack":false},"gate-attendant":{"shirt":["#4A6571","#8AA3A8"],"hair":["#3E3936","#7E7066"],"skin":["#C89571","#94644D"],"pants":"#414956","pantsLight":"#687584","shoe":"#514638","headgear":"cap","item":"radio","accent":"#E1C990","long":false,"glasses":false,"apron":false,"pack":false}});
+// Batch 5: original trainer-class designs.
+const trainerDesigns=Object.freeze({
+ "young": {
+  "shirt": [
+   "#245A91",
+   "#609BC8"
+  ],
+  "hair": [
+   "#4D342C",
+   "#795742"
+  ],
+  "skin": [
+   "#E5B48C",
+   "#AE795B"
+  ],
+  "pants": "#383F50",
+  "pantsLight": "#727A87",
+  "shoe": "#A63F45",
+  "accent": "#F2E8DB",
+  "headgear": "redcap",
+  "uniform": "shorts",
+  "long": false,
+  "pack": true
+ },
+ "rookie": {
+  "shirt": [
+   "#387C79",
+   "#85C5B2"
+  ],
+  "hair": [
+   "#69463D",
+   "#A87656"
+  ],
+  "skin": [
+   "#E9BA93",
+   "#B57B60"
+  ],
+  "pants": "#C5B397",
+  "pantsLight": "#E7DAC0",
+  "shoe": "#397D81",
+  "accent": "#F1E1C1",
+  "headgear": "pony",
+  "uniform": "shorts",
+  "long": true,
+  "pack": true
+ },
+ "backpacker": {
+  "shirt": [
+   "#505C3D",
+   "#8F9C66"
+  ],
+  "hair": [
+   "#3D392E",
+   "#786D4D"
+  ],
+  "skin": [
+   "#C99C75",
+   "#946344"
+  ],
+  "pants": "#80735B",
+  "pantsLight": "#B1A082",
+  "shoe": "#554737",
+  "accent": "#B6A772",
+  "headgear": "fieldhat",
+  "uniform": "pack",
+  "long": false,
+  "pack": true
+ },
+ "mountaineer": {
+  "shirt": [
+   "#A96027",
+   "#E4A647"
+  ],
+  "hair": [
+   "#373946",
+   "#656577"
+  ],
+  "skin": [
+   "#D8AC88",
+   "#A37155"
+  ],
+  "pants": "#414657",
+  "pantsLight": "#707D8E",
+  "shoe": "#72502F",
+  "accent": "#F3D8A0",
+  "headgear": "goggles",
+  "uniform": "climb",
+  "long": true,
+  "pack": true
+ },
+ "aquatic": {
+  "shirt": [
+   "#244A70",
+   "#46AFC0"
+  ],
+  "hair": [
+   "#25384D",
+   "#53748C"
+  ],
+  "skin": [
+   "#B77C54",
+   "#84553B"
+  ],
+  "pants": "#2D597A",
+  "pantsLight": "#5895B4",
+  "shoe": "#245E85",
+  "accent": "#D0F0EC",
+  "headgear": "goggles",
+  "uniform": "swim",
+  "long": false,
+  "pack": false
+ },
+ "cave": {
+  "shirt": [
+   "#505763",
+   "#929BA1"
+  ],
+  "hair": [
+   "#654338",
+   "#A5795B"
+  ],
+  "skin": [
+   "#DFAC88",
+   "#A66F51"
+  ],
+  "pants": "#56565B",
+  "pantsLight": "#85838A",
+  "shoe": "#594636",
+  "accent": "#E7B34E",
+  "headgear": "helmet",
+  "uniform": "scarf",
+  "long": true,
+  "pack": true
+ },
+ "battle": {
+  "shirt": [
+   "#992F3C",
+   "#D56562"
+  ],
+  "hair": [
+   "#913F38",
+   "#D27258"
+  ],
+  "skin": [
+   "#E6AB82",
+   "#B47754"
+  ],
+  "pants": "#373844",
+  "pantsLight": "#6B5B65",
+  "shoe": "#8D3039",
+  "accent": "#E9C4A0",
+  "headgear": "spikes",
+  "uniform": "vest",
+  "long": false,
+  "pack": false
+ },
+ "ace": {
+  "shirt": [
+   "#2C385C",
+   "#566E9E"
+  ],
+  "hair": [
+   "#31344D",
+   "#686F93"
+  ],
+  "skin": [
+   "#F0C29D",
+   "#BB876A"
+  ],
+  "pants": "#2D385A",
+  "pantsLight": "#697B9F",
+  "shoe": "#C7A04F",
+  "accent": "#EAC66F",
+  "headgear": "pony",
+  "uniform": "ace",
+  "long": true,
+  "pack": false
+ },
+ "gym-grass": {
+  "shirt": [
+   "#56754C",
+   "#94B276"
+  ],
+  "hair": [
+   "#415B42",
+   "#77935D"
+  ],
+  "skin": [
+   "#E2B995",
+   "#A87558"
+  ],
+  "pants": "#626C42",
+  "pantsLight": "#9BA16C",
+  "shoe": "#6F593B",
+  "accent": "#E1C985",
+  "headgear": "straw",
+  "uniform": "garden",
+  "long": true,
+  "pack": false
+ },
+ "gym-water": {
+  "shirt": [
+   "#287C9A",
+   "#78C6D4"
+  ],
+  "hair": [
+   "#315E75",
+   "#5F9CAE"
+  ],
+  "skin": [
+   "#CE9B70",
+   "#956445"
+  ],
+  "pants": "#2C6280",
+  "pantsLight": "#66AFC3",
+  "shoe": "#286D86",
+  "accent": "#E2F4EF",
+  "headgear": "visor",
+  "uniform": "swim",
+  "long": false,
+  "pack": false
+ },
+ "gym-venom": {
+  "shirt": [
+   "#65467E",
+   "#A580B5"
+  ],
+  "hair": [
+   "#533B61",
+   "#8F659B"
+  ],
+  "skin": [
+   "#E8B9A5",
+   "#AE7D78"
+  ],
+  "pants": "#3D354A",
+  "pantsLight": "#725B81",
+  "shoe": "#704679",
+  "accent": "#C7A3D2",
+  "headgear": "pony",
+  "uniform": "venom",
+  "long": true,
+  "pack": false
+ },
+ "gym-rock": {
+  "shirt": [
+   "#836641",
+   "#C6A46E"
+  ],
+  "hair": [
+   "#47392F",
+   "#7B654F"
+  ],
+  "skin": [
+   "#BC895F",
+   "#86583E"
+  ],
+  "pants": "#90754E",
+  "pantsLight": "#C4A57C",
+  "shoe": "#624C34",
+  "accent": "#E8C58B",
+  "headgear": "headband",
+  "uniform": "rock",
+  "long": false,
+  "pack": false
+ },
+ "gym-fire": {
+  "shirt": [
+   "#A44834",
+   "#E18B4E"
+  ],
+  "hair": [
+   "#51322D",
+   "#A34F37"
+  ],
+  "skin": [
+   "#D8A477",
+   "#A66B49"
+  ],
+  "pants": "#423D43",
+  "pantsLight": "#75605D",
+  "shoe": "#713E32",
+  "accent": "#F5B65F",
+  "headgear": "spikes",
+  "uniform": "fire",
+  "long": false,
+  "pack": false
+ },
+ "gym-ice": {
+  "shirt": [
+   "#637EAE",
+   "#A7C4E4"
+  ],
+  "hair": [
+   "#8394B7",
+   "#D0DAEE"
+  ],
+  "skin": [
+   "#F0C9B2",
+   "#C09083"
+  ],
+  "pants": "#455A78",
+  "pantsLight": "#7C97B5",
+  "shoe": "#7092BD",
+  "accent": "#EDF1EF",
+  "headgear": "beanie",
+  "uniform": "ice",
+  "long": true,
+  "pack": false
+ },
+ "gym-flying": {
+  "shirt": [
+   "#3E6C9E",
+   "#81B5D7"
+  ],
+  "hair": [
+   "#B18A4E",
+   "#E3C279"
+  ],
+  "skin": [
+   "#E2B187",
+   "#A97551"
+  ],
+  "pants": "#9F8C67",
+  "pantsLight": "#D3BC94",
+  "shoe": "#65533E",
+  "accent": "#E8D9BB",
+  "headgear": "goggles",
+  "uniform": "flight",
+  "long": false,
+  "pack": false
+ },
+ "gym-ghost": {
+  "shirt": [
+   "#665073",
+   "#A28AB0"
+  ],
+  "hair": [
+   "#49394F",
+   "#826B8A"
+  ],
+  "skin": [
+   "#E4B9A7",
+   "#AA7E76"
+  ],
+  "pants": "#423C51",
+  "pantsLight": "#736681",
+  "shoe": "#4C4059",
+  "accent": "#C9B0D3",
+  "headgear": "widehat",
+  "uniform": "cloak",
+  "long": true,
+  "pack": false
+ }
+});
 function namedProfile(id){
  if(!named[id])return null;
  const p=profile(named[id]); 
@@ -423,6 +794,8 @@ function namedProfile(id){
  if(veilStyle&&veilDesigns[veilStyle])Object.assign(p,{long:false,hat:false,pack:false,apron:false,glasses:false},veilDesigns[veilStyle],{veilStyle});
  const jobStyle=id.startsWith('npc-job-')?id.slice(8):null;
  if(jobStyle&&jobDesigns[jobStyle])Object.assign(p,{long:false,hat:false,pack:false,apron:false,glasses:false},jobDesigns[jobStyle],{jobStyle});
+ const trainerStyle=id.startsWith('npc-trainer-')?id.slice(12):null;
+ if(trainerStyle&&trainerDesigns[trainerStyle])Object.assign(p,{long:false,hat:false,pack:false,apron:false,glasses:false},trainerDesigns[trainerStyle],{trainerStyle});
  return p;
 }
 const directions=['down','left','right','up'];
@@ -637,6 +1010,33 @@ function pixels(p,d='down',phase=0){
  else if(['cane','broom','chisel','pick','tool'].includes(item)){r(x+2,y-2,2,10,'#83674E');if(item==='cane')r(x,y-3,4,2,ac);else if(item==='broom')r(x,y+5,6,4,ac);else{r(x,y-3,6,2,dk);r(x+1,y-3,4,1,'#D0D0CA');}}
  }else if(item!=='pack'){r(20,31,4,5,dk);r(21,32,2,3,ac);}
  }
+ if(p.trainerStyle){
+ const u=p.uniform,head=p.headgear,ac=p.accent,dk=ink,sway=phase===1||phase===2?1:phase===3||phase===4?-1:0;
+ if(phase===2||phase===4){const x=side?(phase===2?9:17):(phase===2?8:19);r(x,42,3,1,shoe);r(x,43,2,1,pl);}
+ if(['redcap','visor','fieldhat','straw','widehat','helmet','beanie'].includes(head)){
+ const cap=head==='redcap'?'#A63F45':head==='straw'?'#D5B77D':head==='helmet'?ac:head==='widehat'?'#4C4059':head==='visor'?ac:shirt;
+ if(head==='visor'){r(5,10,22,3,dk);r(6,10,20,2,cap);r(side?1:4,12,side?19:24,1,light);}
+ else{poly([[9,3],[22,3],[27,7],[28,11],[4,11],[4,8]],dk);poly([[10,4],[21,4],[25,7],[26,10],[6,10],[7,7]],cap);r(11,5,9,1,head==='redcap'?'#F2E8DB':light);
+ if(['fieldhat','straw','widehat'].includes(head)){r(2,11,28,2,dk);r(3,11,26,1,ac);r(6,9,20,1,shirt);}
+ else if(head==='beanie'){r(5,10,22,3,ac);r(6,12,20,1,dk);r(14,2,4,2,light);for(const x of [9,13,17,21])r(x,6,1,4,light);}
+ else{r(side?1:4,11,side?20:24,2,dk);r(side?2:5,11,side?18:22,1,cap);}
+ if(head==='redcap'&&!back){r(side?7:13,6,side?5:7,4,'#F2E8DB');r(side?8:15,7,2,2,shirt);}
+ if(head==='helmet'&&!back){r(side?6:13,7,6,4,dk);r(side?7:14,8,4,2,'#FFF1C7');}}
+ }else if(head==='pony'){poly([[22,6],[27,5],[30,9],[30,16+sway],[27,24+sway],[23,22+sway],[25,14],[22,10]],hc);r(27,9,1,7,hl);r(23,6,4,2,ac);}
+ else if(head==='goggles'){poly([[7,8],[10,4],[17,3],[23,5],[26,9],[21,7],[13,8],[9,11]],hc);r(12,5,7,1,hl);if(back){r(7,9,18,2,dk);r(11,9,10,1,ac);}else{r(7,8,18,1,dk);r(8,6,6,4,dk);r(9,7,4,2,'#A8CDD4');if(!side){r(18,6,6,4,dk);r(19,7,4,2,'#A8CDD4');}}}
+ else if(head==='headband'){r(6,9,20,2,ac);r(7,11,18,1,shirt);if(side)r(25,11,3,3,ac);}
+ else if(head==='spikes'){poly([[5,10],[8,5],[11,6],[12,2],[16,6],[20,2],[23,6],[27,5],[29,12],[23,10],[18,8],[12,10]],hc);r(12,5,5,1,hl);r(21,6,4,1,hl);}
+ if(u==='shorts'||u==='swim'){for(const x of (side?[9,17]:[9,20])){r(x,36,3,3,sk);r(x,39,3,1,sd);}if(u==='swim'){r(side?9:10,26,side?8:12,2,ac);if(!back&&!side){r(13,29,6,1,light);r(15,28,2,3,ac);}}else if(!back&&!side){r(13,25,6,7,ac);r(15,26,2,6,light);}}
+ if(['pack','climb','scarf'].includes(u)){if(back){r(11,24,10,3,ac);r(12,29,8,2,light);}else if(!side){r(9,25,2,9,ac);r(21,25,2,9,ac);}if(u==='climb'){r(side?9:10,32,side?8:12,2,ac);if(!side)r(15,32,2,3,dk);}if(u==='scarf'){r(side?7:9,23,side?11:14,3,'#A94E4D');r(side?17:20,25,3,5,'#A94E4D');}}
+ if(u==='vest'||u==='rock'){if(!back){r(side?9:12,25,side?5:8,8,dk);r(side?10:15,26,2,6,light);}if(!side)for(const x of [5,24]){r(x,28,3,3,sk);r(x,32,3,2,dk);}}
+ if(u==='ace'){if(!back&&!side){r(10,25,2,9,ac);r(20,25,2,9,ac);r(13,24,6,2,'#EDE7D9');}else r(10,28,side?8:12,1,ac);r(10,34,12,1,ac);}
+ if(u==='garden'){if(!back&&!side){r(11,29,10,6,ac);r(12,30,8,4,shirt);r(15,29,2,3,light);r(17,31,1,1,ac);}if(!side){r(5,32,3,3,shirt);r(24,32,3,3,shirt);}}
+ if(u==='venom'){r(side?7:9,22,side?11:14,3,dk);if(!back&&!side){r(10,31,4,4,light);r(18,31,4,4,light);}if(!side){r(5,32,3,3,ac);r(24,32,3,3,ac);}}
+ if(u==='fire'){r(side?9:10,26,side?8:12,2,ac);if(!back&&!side){r(11,30,2,5,light);r(19,30,2,5,light);}else r(10,32,side?8:12,1,ac);}
+ if(u==='ice'){poly([[6,23],[10,21],[13,23],[19,23],[22,21],[26,23],[25,27],[20,26],[12,26],[7,27]],ac);if(!side){r(5,32,3,2,ac);r(24,32,3,2,ac);r(9,35,4,3,light);r(19,35,4,3,light);}r(10,34,12,1,ac);}
+ if(u==='flight'){r(side?7:9,23,side?11:14,2,ac);if(back||side){poly([[19,23],[25,24],[30,28+sway],[29,31+sway],[24,29],[20,26]],shirt);r(24,25,4,1,light);}else{r(10,28,4,4,light);r(19,28,3,4,light);}}
+ if(u==='cloak'){poly([[7,24],[12,24],[15,27],[19,24],[25,24],[27,34],[24,38],[19,36],[12,36],[8,38],[5,34]],dk);poly([[8,25],[12,25],[15,28],[19,25],[24,25],[25,34],[23,36],[19,34],[12,34],[9,36],[7,34]],shirt);if(!back){r(side?10:14,26,side?3:4,8,ac);r(side?11:16,28,1,1,light);}else r(10,29,12,1,light);}
+ }
  return d==='right'?a.map(row=>row.slice().reverse()):a;
 }
 const roles=['resident','mother','researcher','labassistant','healer','shopkeeper','rival','leader','trainer','farmer','guard','sailor'];
@@ -646,7 +1046,7 @@ function sheet(entry){const p=entry.named?namedProfile(entry.id):profile(entry),
 const imageCache=new Map(),frameCache=new Map(),LIMIT=384;
 function namedImage(id){
  if(!named[id]||typeof root.Image!=='function')return null;
- if(!imageCache.has(id)){const im=new root.Image();imageCache.set(id,im);im.src='assets/npc-styles-hd/'+id+'.png?v='+(id.startsWith('npc-job-')?'11.27.19-jobs':id.startsWith('npc-veil-')?'11.27.18-veil':id.startsWith('npc-paragon-')?'11.27.17-paragon':id.startsWith('npc-gym-leader-')?'11.27.16-lineup':'11.25.3');}return imageCache.get(id);
+ if(!imageCache.has(id)){const im=new root.Image();imageCache.set(id,im);im.src='assets/npc-styles-hd/'+id+'.png?v='+(id.startsWith('npc-trainer-')?'11.27.20-trainers':id.startsWith('npc-job-')?'11.27.19-jobs':id.startsWith('npc-veil-')?'11.27.18-veil':id.startsWith('npc-paragon-')?'11.27.17-paragon':id.startsWith('npc-gym-leader-')?'11.27.16-lineup':'11.25.3');}return imageCache.get(id);
 }
 // Fractional distance phase is shared with the player; integer atlas poses remain
 // unchanged. Fall back to elapsed time only when no movement geometry is known.
@@ -662,7 +1062,7 @@ function strideFor(n,now){
 function phaseFor(n,now){return n.walking?1+Math.floor(strideFor(n,now)):0;}
 function frameRect(d,phase){const row=Math.max(0,directions.indexOf(d)),col=Math.max(0,Math.min(4,Math.floor(phase)||0));return {sx:col*W,sy:row*H,sw:W,sh:H};}
 function canvasFor(p,d,phase){
- const key=JSON.stringify([p.role,p.shirt,p.skin,p.hair,p.long,p.hat,p.pack,p.apron,p.glasses,p.leaderStyle,p.paragonStyle,p.veilStyle,p.jobStyle,d,phase]);
+ const key=JSON.stringify([p.role,p.shirt,p.skin,p.hair,p.long,p.hat,p.pack,p.apron,p.glasses,p.leaderStyle,p.paragonStyle,p.veilStyle,p.jobStyle,p.trainerStyle,d,phase]);
  if(frameCache.has(key)){const a=frameCache.get(key);frameCache.delete(key);frameCache.set(key,a);return a;}
  const canvas=root.document.createElement('canvas');canvas.width=W;canvas.height=H;const c=canvas.getContext('2d');c.imageSmoothingEnabled=false;
  const q=pixels(p,d,phase);for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(q[y][x]){c.fillStyle=q[y][x];c.fillRect(x,y,1,1);}

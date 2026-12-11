@@ -274,6 +274,281 @@
       "file": "npc-gym-leader-water.png"
     },
     {
+      "id": "npc-gym-leader-venom",
+      "named": true,
+      "file": "npc-gym-leader-venom.png"
+    },
+    {
+      "id": "npc-gym-leader-rock",
+      "named": true,
+      "file": "npc-gym-leader-rock.png"
+    },
+    {
+      "id": "npc-gym-leader-fire",
+      "named": true,
+      "file": "npc-gym-leader-fire.png"
+    },
+    {
+      "id": "npc-gym-leader-ice",
+      "named": true,
+      "file": "npc-gym-leader-ice.png"
+    },
+    {
+      "id": "npc-gym-leader-flying",
+      "named": true,
+      "file": "npc-gym-leader-flying.png"
+    },
+    {
+      "id": "npc-gym-leader-ghost",
+      "named": true,
+      "file": "npc-gym-leader-ghost.png"
+    },
+    {
+      "id": "npc-paragon-veyra",
+      "named": true,
+      "file": "npc-paragon-veyra.png"
+    },
+    {
+      "id": "npc-paragon-kael",
+      "named": true,
+      "file": "npc-paragon-kael.png"
+    },
+    {
+      "id": "npc-paragon-nyra",
+      "named": true,
+      "file": "npc-paragon-nyra.png"
+    },
+    {
+      "id": "npc-paragon-soren",
+      "named": true,
+      "file": "npc-paragon-soren.png"
+    },
+    {
+      "id": "npc-veil-commander",
+      "named": true,
+      "file": "npc-veil-commander.png"
+    },
+    {
+      "id": "npc-veil-research-chief",
+      "named": true,
+      "file": "npc-veil-research-chief.png"
+    },
+    {
+      "id": "npc-veil-security-captain",
+      "named": true,
+      "file": "npc-veil-security-captain.png"
+    },
+    {
+      "id": "npc-veil-operative-male",
+      "named": true,
+      "file": "npc-veil-operative-male.png"
+    },
+    {
+      "id": "npc-veil-operative-female",
+      "named": true,
+      "file": "npc-veil-operative-female.png"
+    },
+    {
+      "id": "npc-job-shopkeeper",
+      "named": true,
+      "file": "npc-job-shopkeeper.png"
+    },
+    {
+      "id": "npc-job-fisherman",
+      "named": true,
+      "file": "npc-job-fisherman.png"
+    },
+    {
+      "id": "npc-job-village-elder",
+      "named": true,
+      "file": "npc-job-village-elder.png"
+    },
+    {
+      "id": "npc-job-gardener",
+      "named": true,
+      "file": "npc-job-gardener.png"
+    },
+    {
+      "id": "npc-job-dock-worker",
+      "named": true,
+      "file": "npc-job-dock-worker.png"
+    },
+    {
+      "id": "npc-job-basket-weaver",
+      "named": true,
+      "file": "npc-job-basket-weaver.png"
+    },
+    {
+      "id": "npc-job-surveyor",
+      "named": true,
+      "file": "npc-job-surveyor.png"
+    },
+    {
+      "id": "npc-job-quarry-worker",
+      "named": true,
+      "file": "npc-job-quarry-worker.png"
+    },
+    {
+      "id": "npc-job-stone-carver",
+      "named": true,
+      "file": "npc-job-stone-carver.png"
+    },
+    {
+      "id": "npc-job-kiln-artisan",
+      "named": true,
+      "file": "npc-job-kiln-artisan.png"
+    },
+    {
+      "id": "npc-job-glassworker",
+      "named": true,
+      "file": "npc-job-glassworker.png"
+    },
+    {
+      "id": "npc-job-snow-patrol",
+      "named": true,
+      "file": "npc-job-snow-patrol.png"
+    },
+    {
+      "id": "npc-job-boatwright",
+      "named": true,
+      "file": "npc-job-boatwright.png"
+    },
+    {
+      "id": "npc-job-kite-maker",
+      "named": true,
+      "file": "npc-job-kite-maker.png"
+    },
+    {
+      "id": "npc-job-lantern-keeper",
+      "named": true,
+      "file": "npc-job-lantern-keeper.png"
+    },
+    {
+      "id": "npc-job-archivist",
+      "named": true,
+      "file": "npc-job-archivist.png"
+    },
+    {
+      "id": "npc-job-ranger",
+      "named": true,
+      "file": "npc-job-ranger.png"
+    },
+    {
+      "id": "npc-job-miner",
+      "named": true,
+      "file": "npc-job-miner.png"
+    },
+    {
+      "id": "npc-job-harbor-clerk",
+      "named": true,
+      "file": "npc-job-harbor-clerk.png"
+    },
+    {
+      "id": "npc-job-workshop-specialist",
+      "named": true,
+      "file": "npc-job-workshop-specialist.png"
+    },
+    {
+      "id": "npc-job-market-vendor",
+      "named": true,
+      "file": "npc-job-market-vendor.png"
+    },
+    {
+      "id": "npc-job-caretaker",
+      "named": true,
+      "file": "npc-job-caretaker.png"
+    },
+    {
+      "id": "npc-job-tour-guide",
+      "named": true,
+      "file": "npc-job-tour-guide.png"
+    },
+    {
+      "id": "npc-job-gate-attendant",
+      "named": true,
+      "file": "npc-job-gate-attendant.png"
+    },
+    {
+      "id": "npc-trainer-young",
+      "named": true,
+      "file": "npc-trainer-young.png"
+    },
+    {
+      "id": "npc-trainer-rookie",
+      "named": true,
+      "file": "npc-trainer-rookie.png"
+    },
+    {
+      "id": "npc-trainer-backpacker",
+      "named": true,
+      "file": "npc-trainer-backpacker.png"
+    },
+    {
+      "id": "npc-trainer-mountaineer",
+      "named": true,
+      "file": "npc-trainer-mountaineer.png"
+    },
+    {
+      "id": "npc-trainer-aquatic",
+      "named": true,
+      "file": "npc-trainer-aquatic.png"
+    },
+    {
+      "id": "npc-trainer-cave",
+      "named": true,
+      "file": "npc-trainer-cave.png"
+    },
+    {
+      "id": "npc-trainer-battle",
+      "named": true,
+      "file": "npc-trainer-battle.png"
+    },
+    {
+      "id": "npc-trainer-ace",
+      "named": true,
+      "file": "npc-trainer-ace.png"
+    },
+    {
+      "id": "npc-trainer-gym-grass",
+      "named": true,
+      "file": "npc-trainer-gym-grass.png"
+    },
+    {
+      "id": "npc-trainer-gym-water",
+      "named": true,
+      "file": "npc-trainer-gym-water.png"
+    },
+    {
+      "id": "npc-trainer-gym-venom",
+      "named": true,
+      "file": "npc-trainer-gym-venom.png"
+    },
+    {
+      "id": "npc-trainer-gym-rock",
+      "named": true,
+      "file": "npc-trainer-gym-rock.png"
+    },
+    {
+      "id": "npc-trainer-gym-fire",
+      "named": true,
+      "file": "npc-trainer-gym-fire.png"
+    },
+    {
+      "id": "npc-trainer-gym-ice",
+      "named": true,
+      "file": "npc-trainer-gym-ice.png"
+    },
+    {
+      "id": "npc-trainer-gym-flying",
+      "named": true,
+      "file": "npc-trainer-gym-flying.png"
+    },
+    {
+      "id": "npc-trainer-gym-ghost",
+      "named": true,
+      "file": "npc-trainer-gym-ghost.png"
+    },
+    {
       "id": "npc-researcher",
       "named": true,
       "file": "npc-researcher.png"
