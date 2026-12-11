@@ -72,25 +72,34 @@
  function drawFacade(ctx,load,theme,b,x,y,w,h,door){
   const im=loadArt(load,facadeAsset(theme,b));if(!im||!im.naturalWidth||!im.naturalHeight||w<=0||h<=0)return false;
   const rect={x,y,w,h},socket=facadeDoorRect(im,rect);
-  // Keep Kyle's complete facade inside the authored collision lot. For an
-  // off-center entrance, remap the image in three horizontal slices so its
-  // existing socket is centered on the real threshold, without shifting the
-  // lot or substituting a different building.
+  // A 15x26 frame is always drawn at a uniform scale. The opening is
+  // one tile wide even on the largest civic buildings.
   const threshold=door?door.x+16:socket.x+socket.w/2;
   const left=socket.x-x,right=left+socket.w;
-  const dw=Math.max(1,Math.min(w-2,socket.w));
+  const scale=Math.min(2,Math.max(1,Math.floor(socket.h/26)));
+  const dw=Math.max(1,Math.min(w-2,15*scale));
   const destLeft=Math.max(1,Math.min(w-dw-1,Math.round(threshold-x-dw/2)));
   const destRight=destLeft+dw;
-  if(door)door.artRect={x:x+destLeft,y:socket.y,w:dw,h:socket.h};
+  if(door){
+   const dh=dw*26/15,bottom=door.y+31;
+   door.artRect={x:x+destLeft,y:bottom-dh,w:dw,h:dh};
+  }
   ctx.save();ctx.imageSmoothingEnabled=false;
   ctx.fillStyle='rgba(44,48,38,.16)';ctx.fillRect(x,y+h-3,w,3);
-  if(door&&w>2&&left>0&&right<w&&Math.abs(destLeft-left)>1){
+  if(door&&w>2&&left>0&&right<w){
    const iw=im.naturalWidth,ih=im.naturalHeight,sl=Math.max(1,Math.min(iw-2,Math.round(left/w*iw))),sr=Math.max(sl+1,Math.min(iw-1,Math.round(right/w*iw)));
    ctx.drawImage(im,0,0,sl,ih,x,y,destLeft,h);
    ctx.drawImage(im,sl,0,sr-sl,ih,x+destLeft,y,dw,h);
    ctx.drawImage(im,sr,0,iw-sr,ih,x+destRight,y,w-destRight,h);
+   // Fill the remapped blank socket above/below the actual door with
+   // adjacent facade pixels, so oversized sockets cannot look like doors.
+   const r=door.artRect,top=Math.max(y,socket.y),bottom=Math.min(y+h,socket.y+socket.h);
+   const sy=Math.max(0,Math.min(ih-1,Math.floor((top-y)/h*ih)));
+   const sh=Math.max(1,Math.min(ih-sy,Math.ceil((bottom-top)/h*ih)));
+   const sx=Math.max(0,sl-2);
+   if(r.y>top)ctx.drawImage(im,sx,sy,1,sh,x+destLeft,top,dw,Math.min(bottom,r.y)-top);
+   if(r.y+r.h<bottom)ctx.drawImage(im,sx,sy,1,sh,x+destLeft,r.y+r.h,dw,bottom-r.y-r.h);
   }else{
-   if(door)door.artRect=socket;
    ctx.drawImage(im,x,y,w,h);
   }
   ctx.restore();return true;
@@ -102,6 +111,7 @@
   ctx.save();ctx.imageSmoothingEnabled=false;ctx.fillStyle='#302c29';ctx.fillRect(r.x,r.y,r.w,r.h);
   ctx.drawImage(im,frame*15,0,15,26,r.x,r.y,r.w,r.h);ctx.restore();return true;
  }
+
  function drawTree(ctx,load,theme,x,y){
   const im=loadArt(load,asset(theme,'tree'));if(!im||!(im.naturalWidth>0&&im.naturalHeight>0))return false;
   const scale=Math.min(88/im.naturalWidth,108/im.naturalHeight),w=Math.max(1,Math.round(im.naturalWidth*scale)),h=Math.max(1,Math.round(im.naturalHeight*scale));
