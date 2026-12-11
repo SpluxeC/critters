@@ -7067,8 +7067,15 @@ function drawHoshinoGroundLayer(r,p,ox,oy,vw,vh,colors,gymName){
   g.fillStyle='#263d3c';g.fillRect(0,0,canvas.width,canvas.height);
   const visualNav={tile:(a,b)=>{
    const sample=p.map==='outdoor'?r.surface.sample(a,b):null;
-   if(!sample)return hoshinoOutdoorTile(r,p,a,b);
-   return hoshinoProjectedVisualTile(r,sample);
+   const tile=sample?hoshinoProjectedVisualTile(r,sample):hoshinoOutdoorTile(r,p,a,b);
+   const kind=hoshinoVisualKind(tile);
+   // Ground-only remapping: preserve the forest tile for collision, canopy
+   // selection, depth sorting, encounters, and all navigation consumers.
+   if(kind==='forest'){
+    const detail=r.nav.mapDetail(sample?.position?.map||p.map);
+    return window.CRITTERS_ENVIRONMENT_ART.forestFloor(kind,sample?.tile||tile,detail?.settlementTheme);
+   }
+   return tile;
   }};
   for(let y=layer.top;y<layer.bottom;y++)for(let x=layer.left;x<layer.right;x++){
    const tile=visualNav.tile(x,y),kind=hoshinoVisualKind(tile);if(!kind)continue;
