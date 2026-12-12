@@ -1,0 +1,7 @@
+{
+  "readyIds": ["cr-177-cindlet", "cr-178-flarefox", "cr-179-coalbit"],
+  "evolutions": {
+    "cr-177-cindlet": "cr-178-flarefox",
+    "cr-178-flarefox": "cr-179-coalbit"
+  }
+}

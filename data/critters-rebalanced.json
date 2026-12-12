@@ -16997,10 +16997,9 @@
     },
     {
       "speciesId": "cr-177-cindlet",
-      "name": "Cindlet",
+      "name": "Pompom",
       "types": [
-        "Fire",
-        "Electric"
+        "Fire"
       ],
       "role": "swift",
       "baseStats": {
@@ -17044,47 +17043,44 @@
           "moveId": "cinder-tap"
         },
         {
-          "level": 12,
-          "moveId": "spark-nudge"
+          "level": 7,
+          "moveId": "embercoil"
         },
         {
-          "level": 13,
+          "level": 12,
           "moveId": "heat-haze"
         },
         {
+          "level": 16,
+          "moveId": "coalguard"
+        },
+        {
+          "level": 21,
+          "moveId": "blazeline"
+        },
+        {
           "level": 27,
-          "moveId": "surge-cycle"
+          "moveId": "scorch-lunge"
         },
         {
-          "level": 30,
-          "moveId": "pyre-talon"
+          "level": 33,
+          "moveId": "magma-whorl"
         },
         {
-          "level": 30,
-          "moveId": "thunderhook"
-        },
-        {
-          "level": 36,
-          "moveId": "kindle-heart"
-        },
-        {
-          "level": 38,
-          "moveId": "volcanic-rend"
+          "level": 39,
+          "moveId": "flare-torrent"
         },
         {
           "level": 44,
           "moveId": "sunforge-surge"
-        },
-        {
-          "level": 44,
-          "moveId": "tempest-conduit"
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/fire-wyvern/pompom-front.png",
+        "rearSpritePath": "assets/critters/fire-wyvern/pompom-back.png"
       },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
+      "notes": "Original three-stage Fire wyvern. Existing species IDs, base stats and level thresholds retained.",
       "evolvesTo": {
         "speciesId": "cr-178-flarefox",
         "minLevel": 12
@@ -17092,14 +17088,17 @@
       "legacySpeciesId": "cr-035-cindlet",
       "genderRatio": {
         "malePercent": 50
-      }
+      },
+      "legacyDisplayName": "Cindlet",
+      "hoshinoHabitats": [
+        "Route 3 — wild habitat"
+      ]
     },
     {
       "speciesId": "cr-178-flarefox",
-      "name": "Flarefox",
+      "name": "Gustle",
       "types": [
-        "Fire",
-        "Normal"
+        "Fire"
       ],
       "role": "balanced",
       "baseStats": {
@@ -17140,36 +17139,36 @@
           "moveId": "quickstep"
         },
         {
-          "level": 4,
-          "moveId": "quick-nudge"
-        },
-        {
-          "level": 8,
+          "level": 7,
           "moveId": "embercoil"
         },
         {
-          "level": 13,
-          "moveId": "calm-posture"
+          "level": 12,
+          "moveId": "heat-haze"
         },
         {
-          "level": 20,
-          "moveId": "frost-nip"
+          "level": 16,
+          "moveId": "updraft-poise"
         },
         {
-          "level": 27,
-          "moveId": "wide-swipe"
+          "level": 21,
+          "moveId": "furnace-claw"
+        },
+        {
+          "level": 25,
+          "moveId": "wingline-cut"
         },
         {
           "level": 28,
+          "moveId": "scorch-lunge"
+        },
+        {
+          "level": 33,
           "moveId": "magma-whorl"
         },
         {
-          "level": 36,
-          "moveId": "ash-veil"
-        },
-        {
-          "level": 42,
-          "moveId": "rushing-steps"
+          "level": 40,
+          "moveId": "flare-torrent"
         },
         {
           "level": 45,
@@ -17177,27 +17176,25 @@
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/fire-wyvern/gustle-front.png",
+        "rearSpritePath": "assets/critters/fire-wyvern/gustle-back.png"
       },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves. v36: Normal typing and matching moves (editable).",
+      "notes": "Original three-stage Fire wyvern. Existing species IDs, base stats and level thresholds retained.",
       "evolvesFrom": "cr-177-cindlet",
       "evolvesTo": {
         "speciesId": "cr-179-coalbit",
-        "minLevel": 28,
-        "condition": {
-          "kind": "area",
-          "areaId": "route3"
-        }
+        "minLevel": 28
       },
       "legacySpeciesId": "cr-036-flarefox",
       "genderRatio": {
         "malePercent": 50
-      }
+      },
+      "legacyDisplayName": "Flarefox"
     },
     {
       "speciesId": "cr-179-coalbit",
-      "name": "Coalbit",
+      "name": "Skorvyr",
       "types": [
         "Fire"
       ],
@@ -17237,56 +17234,62 @@
           "moveId": "quickstep"
         },
         {
-          "level": 8,
+          "level": 7,
           "moveId": "embercoil"
         },
         {
-          "level": 9,
+          "level": 12,
+          "moveId": "heat-haze"
+        },
+        {
+          "level": 16,
+          "moveId": "updraft-poise"
+        },
+        {
+          "level": 21,
           "moveId": "furnace-claw"
         },
         {
-          "level": 9,
-          "moveId": "blazeline"
-        },
-        {
-          "level": 13,
-          "moveId": "kindle-heart"
-        },
-        {
-          "level": 13,
-          "moveId": "ash-veil"
+          "level": 25,
+          "moveId": "wingline-cut"
         },
         {
           "level": 28,
+          "moveId": "scorch-lunge"
+        },
+        {
+          "level": 33,
           "moveId": "magma-whorl"
         },
         {
-          "level": 30,
-          "moveId": "pyre-talon"
+          "level": 36,
+          "moveId": "skyhook"
         },
         {
-          "level": 30,
+          "level": 40,
           "moveId": "flare-torrent"
         },
         {
-          "level": 36,
-          "moveId": "singe-mark"
+          "level": 45,
+          "moveId": "volcanic-rend"
         },
         {
-          "level": 45,
+          "level": 50,
           "moveId": "sunforge-surge"
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/fire-wyvern/skorvyr-front.png",
+        "rearSpritePath": "assets/critters/fire-wyvern/skorvyr-back.png"
       },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
+      "notes": "Original three-stage Fire wyvern. Existing species IDs, base stats and level thresholds retained.",
       "evolvesFrom": "cr-178-flarefox",
       "legacySpeciesId": "cr-037-coalbit",
       "genderRatio": {
         "malePercent": 50
-      }
+      },
+      "legacyDisplayName": "Coalbit"
     },
     {
       "speciesId": "cr-180-emberling",
