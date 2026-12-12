@@ -13559,18 +13559,57 @@ function startTrainer(id){
 // Snapshot the battlefield's actual overworld context before opening the modal.
 const BATTLE_AREAS=['village','route1','town','route2','forest','route3','cave','garden','gym','lab','home','neighbor'];
 const BATTLE_AREA_LABELS={village:'Hinode Village',route1:'Rice Fields',town:'Komorebi Town',route2:'Bamboo Trail',forest:'Hidden Forest',route3:'Mountain Foothills',cave:'Mountain Cave',garden:'Garden Town',gym:'Grass Gym',lab:'Research Laboratory',home:'Player Home',neighbor:'Hinode Village Home'};
+// Select the approved outdoor artwork independently of legacy arena layout.
+const HOSHINO_BATTLE_BACKDROPS=Object.freeze(['grassland','woodland','bamboo','rice','flowers','beach','coastal-cliffs','river','lake','wetlands','open-ocean']);
+function hoshinoBattleBackdrop(nav,p,t,detail){
+ const base=typeof t==='string'?t:t?.terrain,overlay=typeof t==='object'?t?.overlay:null;
+ if(!base||detail?.kind==='interior'||detail?.kind==='cave'||detail?.hoshinoGym||['wall','floor','cavefloor','cavewall','wood','door','snow','volcanic','desert'].includes(base))return null;
+ const name=String(nav.mapName()||'')+' '+String(t?.encounterConfig?.name||'')+' '+String(detail?.encounterConfig?.[p.x+','+p.y]?.name||'');
+ const kinds=[];
+ for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++){
+  if(Math.abs(dx)+Math.abs(dy)>3)continue;
+  const q=nav.tile(p.x+dx,p.y+dy);if(q)kinds.push(typeof q==='string'?q:q.terrain);
+ }
+ const count=k=>kinds.filter(x=>x===k).length;
+ if(base==='water'&&!overlay){
+  if(/marsh|swamp|wetland|reedbank/i.test(name)||count('swamp')>=3)return 'wetlands';
+  if(/lake|pond/i.test(name))return 'lake';
+  if(/river|kawanami/i.test(name))return 'river';
+  if(p.map!=='region')return 'lake';
+  return 'open-ocean';
+ }
+ if(base==='beach'||base==='sand')return 'beach';
+ if(base==='swamp')return 'wetlands';
+ if(base==='rice')return 'rice';
+ if((base==='rock'||base==='mountain')&&count('water')>=3&&count('beach')>0)return 'coastal-cliffs';
+ if(base==='rock'||base==='mountain')return null;
+ if(/bamboo/i.test(name)||base==='bamboo'||overlay==='bamboo')return 'bamboo';
+ if(/flower|blossom|orchard/i.test(name)||['flower','flowers'].includes(base)||['flower','flowers'].includes(overlay))return 'flowers';
+ if(base==='forest'||count('forest')>=8)return 'woodland';
+ if(count('rice')>=5)return 'rice';
+ if(count('swamp')>=4)return 'wetlands';
+ if(count('water')>=4){
+  if(/lake|pond/i.test(name))return 'lake';
+  if(/river|kawanami/i.test(name))return 'river';
+  if(count('beach')>=3)return 'beach';
+  if(p.map!=='region')return 'lake';
+  return 'river';
+ }
+ return 'grassland';
+}
 function battleEnvironment(){
  if(hoshinoActive()){
   const gym=currentHoshinoGym();if(gym)return {area:gym.room,terrain:'field',phase:worldPhase()};
   const nav=hoshinoRuntime.nav,p=nav.position(),t=nav.tile(p.x,p.y),kind=typeof t==='string'?t:t?.overlay||t?.terrain;
   const area=({forest:'forest',rice:'route1',water:'coastRoute',mountain:'route3',rock:'route3',cavefloor:'cave',cavewall:'cave',snow:'snowRoute',volcanic:'volcanicRoute',swamp:'marshRoute',desert:'canyonRoute'})[kind]||'route1';
-  return {area,terrain:kind==='water'?'water':kind==='rice'?'rice':kind==='rock'||kind==='cavefloor'?'stone':'field',phase:worldPhase()};
+  return {area,terrain:kind==='water'?'water':kind==='rice'?'rice':kind==='rock'||kind==='cavefloor'?'stone':'field',phase:worldPhase(),backdrop:hoshinoBattleBackdrop(nav,p,t,nav.detail())};
  }
  const sourceArea=s.area==='eclipseHQ'?'lab':s.area==='championshipHall'?'gym':TOWN_ROOMS[s.area]?.kind==='gym'?TOWN_ROOMS[s.area].parent:SECRET_AREAS[s.area]?.parent||s.area;
  const area=BATTLE_AREAS.includes(sourceArea)||REGIONAL_EXPANSION[sourceArea]?sourceArea:'route1';
  const tile=tiles?.[s.y]?.[s.x];
  const terrain=tile===T.rice?'rice':tile===T.tall?'grass':tile===T.stone?'stone':tile===T.flower?'flowers':tile===T.path?'path':tile===T.water?'water':'field';
- return {area,terrain,phase:worldPhase()};
+ const backdrop=['lab','home','neighbor','gym','cave'].includes(area)||TOWN_ROOMS[s.area]||s.area==='championshipHall'||s.area==='eclipseHQ'?null:terrain==='water'?'open-ocean':terrain==='flowers'?'flowers':terrain==='rice'||area==='route1'?'rice':area==='route2'?'bamboo':area==='forest'?'woodland':area==='coastRoute'?'beach':area==='marshRoute'?'wetlands':area==='village'?'grassland':null;
+ return {area,terrain,phase:worldPhase(),backdrop};
 }
 function startBattle(data,msg){
  if(worldTransitionBusy)return;
@@ -13761,6 +13800,11 @@ function battleEnvironmentClass(env=battle?.environment||{area:'route1',terrain:
  return 'arena-'+env.area+' terrain-'+env.terrain+' phase-'+env.phase.toLowerCase()
   +(art?' scene-image scene-'+art:'')+(typeof REGIONAL_EXPANSION!=='undefined'&&REGIONAL_EXPANSION[env.area]?' biome-'+REGIONAL_EXPANSION[env.area].biome:'');
 }
+function battleLightingBackdrop(env){
+ const scene=env?.backdrop,phase=String(env?.phase||'Day').toLowerCase();
+ if(!HOSHINO_BATTLE_BACKDROPS.includes(scene)||!['dawn','day','dusk','night'].includes(phase))return '';
+ return '<div class="battleLightingBackdrop lighting-'+phase+'" aria-hidden="true" style="--battle-art:url(assets/battle-scenes/hoshino/'+scene+'-'+phase+'.webp)"></div>';
+}
 function battleHeader(moveOverlay=''){
  const ally=battle.allySlots.map((i,slot)=>hpCard(s.party[i],'ally',battle.phase==='choose'&&slot===battle.acting)).join('');
  const foe=battle.enemySlots.map(i=>hpCard(battle.enemies[i],'enemy')).join('');
@@ -13771,7 +13815,7 @@ function battleHeader(moveOverlay=''){
  return '<div class="combatTop"><span>'+(battle.mode===2?'2v2 TRAINER BATTLE':'1v1 BATTLE')+' · '+escapeHtml(battle.paragon?'Championship Hall':BATTLE_AREA_LABELS[scene.area]||REGIONAL_EXPANSION[scene.area]?.name||'Wildlands')+'</span><span>TEAM TURN '+battle.turn+(battle.weather?' · '+BATTLE_WEATHER_NAMES[battle.weather.kind]+(effectiveBattleWeather()?'':' (suppressed)')+(battle.weather.turns===null?'':' '+battle.weather.turns+'t'):'')+'</span></div>'
   +(fieldInfo?'<div class="classicFootnote" role="status">'+escapeHtml(fieldInfo)+'</div>':'')
   +'<div class="combatRoster"><div><div class="rosterTitle">'+battleTrainerPortrait(battle.id)+'OPPONENT TEAM</div>'+foe+'</div></div>'
-  +'<div class="combatArena '+battleEnvironmentClass()+(battle.mode===2?' arena-doubles':'')+'"><div class="battleScenery" aria-hidden="true"><span class="sceneryCloud cloudA"></span><span class="sceneryCloud cloudB"></span><span class="sceneryTree treeA"></span><span class="sceneryTree treeB"></span><span class="sceneryTree treeC"></span><span class="sceneDetail detailA"></span><span class="sceneDetail detailB"></span><span class="sceneStructure"></span></div><div class="combatSide enemies">'+their+'</div><div class="combatSide allies">'+ours+'</div>'+battleVisual()+moveOverlay+'</div>'
+  +'<div class="combatArena '+battleEnvironmentClass()+(battle.mode===2?' arena-doubles':'')+'"><div class="battleScenery" aria-hidden="true"><span class="sceneryCloud cloudA"></span><span class="sceneryCloud cloudB"></span><span class="sceneryTree treeA"></span><span class="sceneryTree treeB"></span><span class="sceneryTree treeC"></span><span class="sceneDetail detailA"></span><span class="sceneDetail detailB"></span><span class="sceneStructure"></span></div>'+battleLightingBackdrop(scene)+'<div class="combatSide enemies">'+their+'</div><div class="combatSide allies">'+ours+'</div>'+battleVisual()+moveOverlay+'</div>'
   +'<div class="combatAllyStatus" aria-label="Your active Critter health">'+ally+'</div>';
 }
 
