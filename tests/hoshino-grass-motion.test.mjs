@@ -3,10 +3,11 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 const game=readFileSync(new URL('../game.js',import.meta.url),'utf8');
-const first=game.indexOf('function hoshinoGrassBlades('),last=game.indexOf('function drawHoshinoGroundTuft(',first);
+const first=game.indexOf('function hoshinoGrassSpriteFrame('),last=game.indexOf('function drawHoshinoGroundTuft(',first);
 assert.ok(first>=0&&last>first);
-const calls=[],ctx={fillRect:(...args)=>calls.push([ctx.fillStyle,...args])};
-const c=vm.createContext({ctx,S:32});
+const calls=[],ctx={save(){},restore(){},drawImage:(im,...args)=>calls.push([im.src,...args])};
+class Image{complete=true;naturalWidth=384;naturalHeight=192;}
+const c=vm.createContext({ctx,S:32,Image});
 vm.runInContext('function naturalSeed(x,y){return ((Math.imul(x+1,73856093)^Math.imul(y+1,19349663))>>>0)}\n'+game.slice(first,last),c);
 const v=(x,y,moving=true,map='outdoor',hop=false)=>({map,x,y,moving,hop});
 const draw=(effect,fg=false,cold=false,dry=false)=>{
@@ -47,14 +48,16 @@ test('bending changes both real foreground and background blade pixels without p
   const idle=draw(null,fg,cold,dry),pressed=draw({strength:1,footX:16},fg,cold,dry),partial=draw({strength:.5,footX:16},fg,cold,dry);
   assert.notDeepEqual(pressed,idle);assert.notDeepEqual(partial,pressed);assert.notDeepEqual(partial,idle);
   assert.deepEqual(draw({strength:0,footX:16},fg,cold,dry),idle);
-  for(const footX of [-16,0,16,32,48])for(const [,x,y,w,h] of draw({strength:1,footX},fg,cold,dry))assert.ok([x,y,w,h].every(Number.isInteger)&&x>=0&&x+w<=32&&y>=0&&y+h<=32&&w>0&&h>0);
+  for(const footX of [-16,0,16,32,48])for(const [,sx,sy,sw,sh,x,y,w,h] of draw({strength:1,footX},fg,cold,dry)){assert.ok(sx>=0&&sx+sw<=384&&sy>=0&&sy+sh<=192);assert.deepEqual([x,y,w,h],[0,0,32,32]);}
  }
 });
 test('native Hoshino renderer computes contact only on visible eligible encounter grass and preserves both depth passes',()=>{
  const body=game.slice(game.indexOf('function drawHoshino(){'),game.indexOf('\nfunction draw(){',game.indexOf('function drawHoshino(){')));
- assert.match(body,/hoshinoGrassMotion\(hoshinoRuntime,v,ambientNow,ambientStill\)/);
+ assert.match(body,/hoshinoGrassMotion\(hoshinoRuntime,v,ambientNow,ambientStill,s\.movementMode\)/);
  assert.match(body,/hoshinoTallGrassTile\(t,local,q\.x,q\.y\)/);
  assert.match(body,/const grassEffect=grassContact\(x,y\)/);
- assert.match(body,/drawHoshinoTallGrass\(x,y,sx,sy,false,cold,dry,grassEffect\)/);
- assert.match(body,/drawHoshinoTallGrass\(x,y,sx,sy,true,cold,dry,grassEffect\)/);
+ assert.match(body,/drawHoshinoTallGrass\(x,y,sx,sy,false,cold,dry,grassEffect,sway\)/);
+ assert.match(body,/drawHoshinoTallGrass\(x,y,sx,sy,true,cold,dry,grassEffect,sway\)/);
 });
+
+test('running bends grass more than walking and both recover',()=>{const a={},b={};const run=c.hoshinoGrassMotion(a,v(2,3),100,false,'run')(2,3),walk=c.hoshinoGrassMotion(b,v(2,3),100,false,'walk')(2,3);assert.ok(run.strength>walk.strength);assert.equal(c.hoshinoGrassMotion(b,v(2,3,false),340,false,'walk')(2,3),null);});
