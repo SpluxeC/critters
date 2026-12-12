@@ -2159,6 +2159,17 @@ body{font-family:var(--game-ui-font)}
 #shade .critterGenderSymbol{display:inline-block;font-family:Arial,"Segoe UI Symbol",sans-serif;font-size:1em;font-weight:800;line-height:1;vertical-align:baseline;margin:0;white-space:nowrap;-webkit-text-stroke:0.45px currentColor}
 #shade .critterGenderSymbol.gender-male{color:#4da6ff}
 #shade .critterGenderSymbol.gender-female{color:#ff7fb8}
+/* Approved Hoshino outdoor lighting. Artwork is isolated behind sprites and VFX.
+   Transparent fallback tint keeps existing scenery visible until asset pack is installed. */
+#shade:has(.combatTop) .battleLightingBackdrop{
+ position:absolute;inset:0;z-index:0;pointer-events:none;
+ background-image:var(--battle-art),var(--fallback-light,linear-gradient(transparent,transparent));
+ background-position:center center;background-size:cover,cover;background-repeat:no-repeat;
+ image-rendering:pixelated;
+}
+#shade:has(.combatTop) .battleLightingBackdrop.lighting-dawn{--fallback-light:linear-gradient(#ffd6a629,#667f9733)}
+#shade:has(.combatTop) .battleLightingBackdrop.lighting-dusk{--fallback-light:linear-gradient(#d68a6755,#483a6b44)}
+#shade:has(.combatTop) .battleLightingBackdrop.lighting-night{--fallback-light:linear-gradient(#13294b99,#172f5766)}
 </style><script>
 // Suppress double-tap zoom on the game UI while preserving single-tap actions.
 document.addEventListener('dblclick',function(event){
@@ -2203,4 +2214,4 @@ document.addEventListener('dblclick',function(event){
 <script src="actor-visuals.js?v=11.26.14" defer></script>
 <script src="hoshino-town-art.js?v=11.27.13-exact-doorway" defer></script>
 <script src="hoshino-environment-art.js?v=11.27.25-open-woodland" defer></script>
-<link rel="stylesheet" href="item-icons.css?v=1.1"><script src="item-icons.js?v=1.1" data-pack-ready="true" defer></script><link rel="preload" as="image" href="assets/tall-grass-hd/green.png?v=11.27.23"><script src="game.js?v=12.12-plip-oculurker" defer></script></body></html>
+<link rel="stylesheet" href="item-icons.css?v=1.1"><script src="item-icons.js?v=1.1" data-pack-ready="true" defer></script><link rel="preload" as="image" href="assets/tall-grass-hd/green.png?v=11.27.23"><script src="game.js?v=12.12-battle-lighting-1" defer></script></body></html>
