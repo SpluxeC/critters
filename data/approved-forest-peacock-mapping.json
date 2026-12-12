@@ -1,0 +1,8 @@
+{
+  "readyIds": ["cr-141-jabmink", "cr-142-pummelkin", "cr-162-pyrelark", "cr-205-pallowl", "cr-207-comboon"],
+  "evolutions": {
+    "cr-141-jabmink": "cr-142-pummelkin",
+    "cr-162-pyrelark": "cr-205-pallowl",
+    "cr-205-pallowl": "cr-207-comboon"
+  }
+}

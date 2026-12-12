@@ -13316,9 +13316,8 @@
     },
     {
       "speciesId": "cr-141-jabmink",
-      "name": "Jabmink",
+      "name": "Glint",
       "types": [
-        "Fighting",
         "Flying"
       ],
       "role": "attacker",
@@ -13353,39 +13352,35 @@
         },
         {
           "level": 1,
-          "moveId": "training-jab"
-        },
-        {
-          "level": 9,
-          "moveId": "breaker-kick"
-        },
-        {
-          "level": 9,
-          "moveId": "force-palm"
-        },
-        {
-          "level": 12,
           "moveId": "feather-jab"
         },
         {
-          "level": 13,
-          "moveId": "battle-breath"
+          "level": 7,
+          "moveId": "gale-whisper"
+        },
+        {
+          "level": 12,
+          "moveId": "updraft-poise"
+        },
+        {
+          "level": 17,
+          "moveId": "spark-nudge"
         },
         {
           "level": 20,
           "moveId": "zephyr-needle"
         },
         {
-          "level": 27,
+          "level": 25,
+          "moveId": "wingline-cut"
+        },
+        {
+          "level": 29,
           "moveId": "dustwing"
         },
         {
-          "level": 28,
-          "moveId": "kinetic-wave"
-        },
-        {
-          "level": 36,
-          "moveId": "pressure-lock"
+          "level": 35,
+          "moveId": "skyhook"
         },
         {
           "level": 42,
@@ -13397,10 +13392,11 @@
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/forest-peacock/glint-front.png",
+        "rearSpritePath": "assets/critters/forest-peacock/glint-back.png"
       },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
+      "notes": "Original Critters battle sprites. Existing species and save identifiers retained.",
       "evolvesTo": {
         "speciesId": "cr-142-pummelkin",
         "minLevel": 23
@@ -13408,22 +13404,27 @@
       "legacySpeciesId": "cr-187-jabmink",
       "genderRatio": {
         "malePercent": 50
-      }
+      },
+      "legacyDisplayName": "Jabmink",
+      "hoshinoHabitats": [
+        "Route 10 — wild habitat"
+      ]
     },
     {
       "speciesId": "cr-142-pummelkin",
-      "name": "Pummelkin",
+      "name": "Kaleidra",
       "types": [
-        "Fighting"
+        "Flying",
+        "Electric"
       ],
-      "role": "defender",
+      "role": "balanced",
       "baseStats": {
-        "hp": 96,
-        "attack": 88,
-        "defense": 87,
-        "specialAttack": 56,
-        "specialDefense": 82,
-        "speed": 53
+        "hp": 82,
+        "attack": 78,
+        "defense": 76,
+        "specialAttack": 93,
+        "specialDefense": 75,
+        "speed": 58
       },
       "habitats": [
         {
@@ -13451,71 +13452,77 @@
       "levelUp": [
         {
           "level": 1,
-          "moveId": "measured-blow"
+          "moveId": "feather-jab"
         },
         {
           "level": 1,
-          "moveId": "training-jab"
+          "moveId": "spark-nudge"
         },
         {
-          "level": 1,
-          "moveId": "quickstep"
+          "level": 7,
+          "moveId": "gale-whisper"
         },
         {
-          "level": 9,
-          "moveId": "breaker-kick"
+          "level": 12,
+          "moveId": "updraft-poise"
         },
         {
-          "level": 9,
-          "moveId": "force-palm"
+          "level": 17,
+          "moveId": "spark-nudge"
         },
         {
-          "level": 13,
-          "moveId": "feint-stare"
+          "level": 20,
+          "moveId": "zephyr-needle"
         },
         {
-          "level": 13,
-          "moveId": "battle-breath"
+          "level": 23,
+          "moveId": "static-blur"
         },
         {
-          "level": 22,
-          "moveId": "spiral-elbow"
+          "level": 25,
+          "moveId": "wingline-cut"
         },
         {
-          "level": 22,
-          "moveId": "kinetic-wave"
+          "level": 28,
+          "moveId": "arc-talon"
         },
         {
-          "level": 34,
-          "moveId": "comet-uppercut"
+          "level": 32,
+          "moveId": "tailwind-shroud"
         },
         {
           "level": 36,
-          "moveId": "iron-guard"
+          "moveId": "skyhook"
         },
         {
-          "level": 38,
-          "moveId": "final-roundhouse"
+          "level": 40,
+          "moveId": "ion-rush"
         },
         {
-          "level": 44,
-          "moveId": "victory-burst"
+          "level": 45,
+          "moveId": "raptor-dive"
         },
         {
-          "level": 44,
-          "moveId": "focused-impact"
+          "level": 49,
+          "moveId": "skywire-flash"
+        },
+        {
+          "level": 54,
+          "moveId": "stormtalon"
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/forest-peacock/kaleidra-front.png",
+        "rearSpritePath": "assets/critters/forest-peacock/kaleidra-back.png"
       },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
+      "notes": "Original Critters battle sprites. Existing species and save identifiers retained.",
       "evolvesFrom": "cr-141-jabmink",
       "legacySpeciesId": "cr-188-pummelkin",
       "genderRatio": {
         "malePercent": 50
-      }
+      },
+      "legacyDisplayName": "Pummelkin"
     },
     {
       "speciesId": "cr-143-boxibun",
@@ -15352,18 +15359,18 @@
     },
     {
       "speciesId": "cr-162-pyrelark",
-      "name": "Pyrelark",
+      "name": "Trefoli",
       "types": [
-        "Fire"
+        "Grass"
       ],
-      "role": "balanced",
+      "role": "defender",
       "baseStats": {
-        "hp": 71,
-        "attack": 65,
-        "defense": 48,
-        "specialAttack": 62,
-        "specialDefense": 53,
-        "speed": 61
+        "hp": 55,
+        "attack": 44,
+        "defense": 60,
+        "specialAttack": 42,
+        "specialDefense": 51,
+        "speed": 28
       },
       "habitats": [
         {
@@ -15384,54 +15391,59 @@
       "levelUp": [
         {
           "level": 1,
-          "moveId": "brace-up"
+          "moveId": "leaf-nudge"
         },
         {
           "level": 1,
-          "moveId": "cinder-tap"
+          "moveId": "brace-up"
         },
         {
-          "level": 8,
-          "moveId": "embercoil"
+          "level": 6,
+          "moveId": "frond-screen"
         },
         {
-          "level": 13,
-          "moveId": "coalguard"
+          "level": 10,
+          "moveId": "briar-swipe"
         },
         {
-          "level": 22,
-          "moveId": "scorch-lunge"
+          "level": 14,
+          "moveId": "pollen-stitch"
         },
         {
-          "level": 27,
-          "moveId": "magma-whorl"
+          "level": 18,
+          "moveId": "bark-shelter"
         },
         {
-          "level": 31,
-          "moveId": "heat-haze"
+          "level": 23,
+          "moveId": "thornpath"
         },
         {
-          "level": 36,
-          "moveId": "wildfire-rhythm"
+          "level": 29,
+          "moveId": "sunpetal"
         },
         {
-          "level": 37,
-          "moveId": "flare-torrent"
-        },
-        {
-          "level": 45,
-          "moveId": "volcanic-rend"
+          "level": 35,
+          "moveId": "rootbound-tempo"
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/forest-peacock/trefoli-front.png",
+        "rearSpritePath": "assets/critters/forest-peacock/trefoli-back.png"
       },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
+      "notes": "Original Critters battle sprites. Existing species and save identifiers retained.",
       "legacySpeciesId": "cr-046-pyrelark",
       "genderRatio": {
         "malePercent": 50
-      }
+      },
+      "legacyDisplayName": "Pyrelark",
+      "evolvesTo": {
+        "speciesId": "cr-205-pallowl",
+        "minLevel": 18
+      },
+      "hoshinoHabitats": [
+        "Route 57 meadow"
+      ]
     },
     {
       "speciesId": "cr-163-thundrill",
@@ -20351,19 +20363,18 @@
     },
     {
       "speciesId": "cr-205-pallowl",
-      "name": "Pallowl",
+      "name": "Grovestep",
       "types": [
-        "Ghost",
-        "Ice"
+        "Grass"
       ],
-      "role": "balanced",
+      "role": "defender",
       "baseStats": {
-        "hp": 68,
-        "attack": 55,
-        "defense": 61,
-        "specialAttack": 92,
-        "specialDefense": 77,
-        "speed": 61
+        "hp": 71,
+        "attack": 63,
+        "defense": 88,
+        "specialAttack": 52,
+        "specialDefense": 63,
+        "speed": 43
       },
       "habitats": [
         {
@@ -20384,57 +20395,64 @@
       "levelUp": [
         {
           "level": 1,
-          "moveId": "opening-flick"
+          "moveId": "leaf-nudge"
         },
         {
           "level": 1,
-          "moveId": "specter-tap"
+          "moveId": "brace-up"
         },
         {
-          "level": 8,
-          "moveId": "wisp-murmur"
+          "level": 6,
+          "moveId": "frond-screen"
         },
         {
-          "level": 12,
-          "moveId": "frost-nip"
+          "level": 10,
+          "moveId": "briar-swipe"
         },
         {
-          "level": 13,
-          "moveId": "haunt-mark"
+          "level": 14,
+          "moveId": "pollen-stitch"
         },
         {
-          "level": 20,
-          "moveId": "snowmelt-ray"
+          "level": 18,
+          "moveId": "bark-shelter"
         },
         {
-          "level": 25,
-          "moveId": "veil-ripper"
+          "level": 22,
+          "moveId": "crag-tackle"
         },
         {
-          "level": 27,
-          "moveId": "permafrost-skin"
+          "level": 26,
+          "moveId": "thornpath"
+        },
+        {
+          "level": 31,
+          "moveId": "sunpetal"
         },
         {
           "level": 36,
-          "moveId": "haunted-ground"
+          "moveId": "vine-scythe"
         },
         {
-          "level": 42,
-          "moveId": "frozen-arc"
-        },
-        {
-          "level": 45,
-          "moveId": "beyondlight"
+          "level": 44,
+          "moveId": "ironwood-crash"
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/forest-peacock/grovestep-front.png",
+        "rearSpritePath": "assets/critters/forest-peacock/grovestep-back.png"
       },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
+      "notes": "Original Critters battle sprites. Existing species and save identifiers retained.",
       "legacySpeciesId": "cr-141-pallowl",
       "genderRatio": {
         "malePercent": 50
+      },
+      "legacyDisplayName": "Pallowl",
+      "evolvesFrom": "cr-162-pyrelark",
+      "evolvesTo": {
+        "speciesId": "cr-207-comboon",
+        "minLevel": 32
       }
     },
     {
@@ -20520,19 +20538,19 @@
     },
     {
       "speciesId": "cr-207-comboon",
-      "name": "Comboon",
+      "name": "Acerox",
       "types": [
-        "Fighting",
+        "Grass",
         "Rock"
       ],
-      "role": "balanced",
+      "role": "defender",
       "baseStats": {
-        "hp": 97,
-        "attack": 90,
-        "defense": 68,
-        "specialAttack": 41,
-        "specialDefense": 56,
-        "speed": 55
+        "hp": 96,
+        "attack": 101,
+        "defense": 118,
+        "specialAttack": 63,
+        "specialDefense": 85,
+        "speed": 47
       },
       "habitats": [
         {
@@ -20574,58 +20592,65 @@
       "levelUp": [
         {
           "level": 1,
-          "moveId": "measured-blow"
+          "moveId": "leaf-nudge"
         },
         {
           "level": 1,
-          "moveId": "training-jab"
-        },
-        {
-          "level": 8,
-          "moveId": "spirit-thrust"
-        },
-        {
-          "level": 12,
           "moveId": "pebble-knock"
         },
         {
-          "level": 13,
-          "moveId": "iron-guard"
+          "level": 10,
+          "moveId": "briar-swipe"
         },
         {
-          "level": 25,
+          "level": 18,
+          "moveId": "bark-shelter"
+        },
+        {
+          "level": 22,
+          "moveId": "crag-tackle"
+        },
+        {
+          "level": 26,
+          "moveId": "thornpath"
+        },
+        {
+          "level": 32,
+          "moveId": "bedrock-brace"
+        },
+        {
+          "level": 35,
           "moveId": "flint-hammer"
         },
         {
-          "level": 27,
+          "level": 39,
+          "moveId": "vine-scythe"
+        },
+        {
+          "level": 44,
           "moveId": "seismic-ridge"
         },
         {
-          "level": 30,
-          "moveId": "comet-uppercut"
+          "level": 49,
+          "moveId": "ironwood-crash"
         },
         {
-          "level": 36,
-          "moveId": "second-wind"
-        },
-        {
-          "level": 45,
-          "moveId": "final-roundhouse"
-        },
-        {
-          "level": 48,
+          "level": 54,
           "moveId": "continental-split"
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/forest-peacock/acerox-front.png",
+        "rearSpritePath": "assets/critters/forest-peacock/acerox-back.png"
       },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
+      "notes": "Original Critters battle sprites. Existing species and save identifiers retained.",
       "legacySpeciesId": "cr-196-comboon",
       "genderRatio": {
         "malePercent": 50
-      }
+      },
+      "legacyDisplayName": "Comboon",
+      "evolvesFrom": "cr-205-pallowl"
     },
     {
       "speciesId": "cr-208-blizzlet",
