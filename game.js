@@ -12705,11 +12705,107 @@ function collectionSpeciesHistory(id){
    +' · Lv '+(caught.firstLevel||'?')+'</span><span>Capture-beam catches recorded: '+Math.max(0,caught.captures||0)+'</span>':'<span>Not captured yet</span>')
   +'</div>';
 }
+// Index catch information uses the native encounter pools. It never moves the
+// player or writes registry, map, encounter, or save data.
+let hoshinoIndexHabitatCache=null;
+function buildHoshinoIndexHabitats(runtime,registry){
+ const {blueprint,terrain,surface,nav}=runtime,region=blueprint.region,size=terrain.cellSize;
+ const grouped=new Map(),listed=new Map();
+ const endpoints=new Map();
+ const fullProgress={
+  badges:8,starterReceived:true,rivalBattleCompleted:true,vegetationCutter:true,waterCritter:true,saddle:true,introComplete:true,
+  homesteadOwned:true,paragonRegistered:true,puzzles:{ruinsOpened:true,archiveOpened:true},
+  storyFlags:{regionalHistoryRevealed:true,eclipseIntroduced:true,eclipseOperationsComplete:true,dragonStoryComplete:true,primordialStoryComplete:true,beastStoryComplete:true,storyResolved:true},
+  defeated:{'eclipse-hq-guard':true,'eclipse-hq-research':true,'eclipse-hq-commander':true},
+  paragonCleared:['paragon-1','paragon-2','paragon-3','paragon-4']
+ };
+ const collect=(id,map)=>{
+  for(const [key,config] of Object.entries(map.encounterConfig||{})){
+   const rule=map.encounters?.[key];if((rule!=='land'&&rule!=='water')||!config?.name)continue;
+   const [x,y]=key.split(',').map(Number);
+   if(!Number.isInteger(x)||!Number.isInteger(y)||x<0||y<0||x>=map.w||y>=map.h)continue;
+   const cave=id!=='region'&&(map.kind==='cave'||map.terrain[y*map.w+x]==='cavefloor');
+   const mode=rule==='water'?'Swimming':cave?'Cave floor':'Tall grass';
+   const signature=JSON.stringify([mode,config.name,config.rate,config.entries]);
+   if(!grouped.has(signature))grouped.set(signature,{mode,rule,config,positions:[]});
+   grouped.get(signature).positions.push({id,map,x,y});
+  }
+ };
+ const viable=(point,rule)=>{
+  const {id,map,x,y}=point;
+  if(!endpoints.has(id))endpoints.set(id,new Set(nav.endpoints(id).map(p=>p.x+','+p.y)));
+  const doors=endpoints.get(id);
+  if(id!=='region'){
+   const tile=surface.localOverride(id,x,y)?.kind||map.terrain[y*map.w+x];
+   return hoshinoHabitatRule(tile,map,x,y)===rule&&!doors.has(x+','+y)&&nav.valid({map:id,x,y},fullProgress);
+  }
+  const chunk=terrain.chunk?.(x,y);
+  // Ignore most non-grass and bridge tiles before asking the continuous
+  // surface to resolve overlays, boundaries and settlement charts.
+  for(let dy=0;dy<size;dy++)for(let dx=0;dx<size;dx++){
+   const i=dy*size+dx;
+   if(chunk&&(chunk.overlays[i]||rule==='land'&&!chunk.landGrass[i]))continue;
+   const wx=x*size+dx,wy=y*size+dy;
+   if(doors.has(wx+','+wy))continue;
+   const tile=surface.sample(wx,wy);
+   if(tile?.position?.map==='region'&&hoshinoHabitatRule(tile.tile,null,wx,wy)===rule&&nav.valid({map:'region',x:wx,y:wy},fullProgress))return true;
+  }
+  return false;
+ };
+ collect('region',region);
+ for(const [id,map] of Object.entries(blueprint.details||{})){
+  collect(id,map);
+  for(const p of map.places||[])if(p.interior)collect('interior:'+p.id,p.interior);
+ }
+ for(const {mode,rule,config,positions} of grouped.values()){
+  const pool=addApprovedHoshinoEncounters(resolveHoshinoHabitat(config,registry,rule==='water'),registry);
+  if(!pool||!positions.some(p=>viable(p,rule)))continue;
+  const areaName=pool.name.replace(/\s+—\s+(wild|water) habitat$/,'').trim();
+  const areaId='hoshino:'+areaName;
+  for(const e of pool.entries){
+   if(!listed.has(e.speciesId))listed.set(e.speciesId,new Map());
+   const key=JSON.stringify([areaId,mode,e.min,e.max,e.rarity]);
+   listed.get(e.speciesId).set(key,{areaId,areaName,minLevel:e.min,maxLevel:e.max,rarity:e.rarity,method:mode});
+  }
+ }
+ return new Map([...listed].map(([id,rows])=>[id,[...rows.values()].sort((a,b)=>a.areaName.localeCompare(b.areaName,'en',{numeric:true})||a.minLevel-b.minLevel||a.method.localeCompare(b.method))]));
+}
+function hoshinoIndexHabitats(){
+ if(!hoshinoActive()||!speciesDataReady)return null;
+ const runtime=hoshinoRuntime,firstSpecies=speciesRegistry.values().next().value;
+ if(!hoshinoIndexHabitatCache||hoshinoIndexHabitatCache.runtime!==runtime||hoshinoIndexHabitatCache.firstSpecies!==firstSpecies){
+  hoshinoIndexHabitatCache={runtime,firstSpecies,rows:buildHoshinoIndexHabitats(runtime,speciesRegistry)};
+ }
+ return hoshinoIndexHabitatCache.rows;
+}
+function indexSpeciesHabitats(sp,native){
+ if(!native)return sp.habitats||[];
+ const wild=native.get(sp.speciesId);
+ if(wild?.length)return wild;
+ if(sp.starterFamily&&sp.starterForm===1)return (sp.habitats||[]).filter(h=>h.areaId==='lab').map(h=>({...h,method:'Starter choice'}));
+ if(storyFlag('regionalHistoryRevealed')){
+  const actor=(hoshinoRuntime.blueprint.region.npcs||[]).find(n=>n.legendarySpeciesId===sp.speciesId);
+  const legend=actor&&hoshinoLegendForActor(actor)?.definition;
+  const areaName={legendaryDrakoryn:'Route 61 summit',legendaryFeralune:'Route 60 wetland sanctuary',legendaryEonolith:'Island sanctuary via Route 65 cave'}[actor?.type];
+  if(legend&&areaName)return [{areaId:'hoshino:'+areaName,areaName,minLevel:legend.level,maxLevel:legend.level,method:actor.type==='legendaryEonolith'?'Story encounter · Badge 8 access':'Story encounter'}];
+ }
+ return [];
+}
+function indexAcquisitionNote(sp,native){
+ if(!native)return '';
+ const parent=speciesRegistry.get(sp.evolvesFrom);
+ if(parent){
+  const rule=evolutionRules(parent).find(r=>r.speciesId===sp.speciesId);
+  if(rule)return 'Evolve '+parent.name+' · '+evolutionConditionLabel(rule);
+ }
+ return breedingLegendary(sp)?'Story encounter · Translate both ancient tablets.':'No confirmed wild catch location in Hoshino.';
+}
 function indexCritters(){
+ const native=hoshinoIndexHabitats(),habitats=sp=>indexSpeciesHabitats(sp,native);
  const all=[...speciesRegistry.values()].sort((a,b)=>critterIndexNumber(a)-critterIndexNumber(b));
  const filtered=all.filter(sp=>{
   const byType=critterBookType==='All'||sp.types?.includes(critterBookType);
-  const byArea=critterBookArea==='all'||sp.habitats?.some(h=>h.areaId===critterBookArea);
+  const byArea=critterBookArea==='all'||habitats(sp).some(h=>h.areaId===critterBookArea);
   const term=critterBookSearch.trim().toLowerCase();
   const bySearch=!term||String(sp.name).toLowerCase().includes(term)||String(critterIndexNumber(sp)).includes(term)||String(sp.speciesId).includes(term);
   return byType&&byArea&&bySearch&&(critterBookDiscovery==='all'||discoveryStatus(sp.speciesId)===critterBookDiscovery);
@@ -12717,7 +12813,9 @@ function indexCritters(){
  const selection=critterBookSelected?speciesRegistry.get(critterBookSelected):null;
  const types=Object.keys(strengths);
  const typeFilters=['All',...types].map(type=>'<option value="'+escapeHtml(type)+'" '+(critterBookType===type?'selected':'')+'>'+escapeHtml(type)+'</option>').join('');
- const areaFilters=Object.entries({...CRITTER_AREA_LABELS,lab:'Research Laboratory — Starters'}).map(([id,name])=>'<option value="'+id+'" '+(critterBookArea===id?'selected':'')+'>'+escapeHtml(name)+'</option>').join('');
+ const habitatAreas=native?[...new Map(all.flatMap(sp=>habitats(sp).map(h=>[h.areaId,h.areaName])))]
+  .sort((a,b)=>a[1].localeCompare(b[1],'en',{numeric:true})):Object.entries({...CRITTER_AREA_LABELS,lab:'Research Laboratory — Starters'});
+ const areaFilters=habitatAreas.map(([id,name])=>'<option value="'+escapeHtml(id)+'" '+(critterBookArea===id?'selected':'')+'>'+escapeHtml(name)+'</option>').join('');
  const collectionOptions=[['all','All discoveries'],['unseen','Unseen'],['seen','Seen only'],['captured','Captured']].map(([id,label])=>'<option value="'+id+'" '+(critterBookDiscovery===id?'selected':'')+'>'+label+'</option>').join('');
  const search='<div class="collectionDiscoverFilter"><label>Discovery status<select id="critterDiscoveryFilter" aria-label="Filter discovery status">'+collectionOptions+'</select></label></div>'
   +'<div class="speciesFilters"><label>Type<select id="critterTypeFilter" aria-label="Filter Critter type">'+typeFilters+'</select></label>'
@@ -12727,8 +12825,10 @@ function indexCritters(){
  if(!selection&&indexCatalogFiltersOpen)return '<button type="button" class="btn indexScreenBack" id="indexCatalogFiltersBack">← Show Critters</button><div class="watchSectionTitle">Search & filter Critters</div><div class="indexCatalogFilterPanel">'+search+collectionProgressUI()+'</div>';
  let body='';
  if(selection){
-  const locations=(selection.habitats||[]).map(h=>'<li>'+escapeHtml(h.areaName||CRITTER_AREA_LABELS[h.areaId]||h.areaId)
-   +' · Lv '+h.minLevel+'–'+h.maxLevel+' · '+escapeHtml(h.rarity||'common')+encounterConditionsLabel(selection.encounterConditions)+encounterConditionsLabel(h.encounterConditions)+'</li>').join('');
+  const locations=habitats(selection).map(h=>'<li>'+escapeHtml(h.areaName||CRITTER_AREA_LABELS[h.areaId]||h.areaId)
+   +' · Lv '+h.minLevel+(h.minLevel===h.maxLevel?'':'–'+h.maxLevel)+(h.rarity?' · '+escapeHtml(h.rarity):'')
+   +(h.method?' · '+escapeHtml(h.method):'')+(native?'':encounterConditionsLabel(selection.encounterConditions)+encounterConditionsLabel(h.encounterConditions))+'</li>').join('')
+   ||(native?'<li>'+escapeHtml(indexAcquisitionNote(selection,native))+'</li>':'');
   const moveRows=registeredLearnset(selection).map(e=>{
    const move=validMove(e.moveId);
    return '<div class="speciesMoveLine"><span>Lv '+e.level+'</span><strong>'+escapeHtml(move?.name||e.moveId)+'</strong>'+critterColorBadge(move?.type||'Unknown',move?.type||'Typeless','critterTypeBadge')+'</div>';
@@ -12746,10 +12846,10 @@ function indexCritters(){
    +'<div class="watchReadOnly">Draft species. Cody and Kyle can revise its name, types, stats, habitat and learnset in the species registry.</div>';
  }else{
   const list=filtered.map(sp=>{
-   const first=sp.habitats?.[0];
+   const first=habitats(sp)[0];
    return '<button type="button" class="speciesTile" data-critter-id="'+escapeHtml(sp.speciesId)+'">'
     +'<span class="speciesMiniIcon">'+(critterSpriteTag(sp,'speciesMiniSprite')||symbols[sp.types?.[0]]||'◇')+'</span><span><small>#'+String(critterIndexNumber(sp)).padStart(3,'0')+'</small><strong>'+escapeHtml(sp.name)+'</strong>'
-    +critterTypeLabels(sp.types)+'<small>'+escapeHtml(first?.areaName||'Undiscovered area')+'</small>'
+    +critterTypeLabels(sp.types)+'<small>'+escapeHtml(first?.areaName||indexAcquisitionNote(sp,native)||'Undiscovered area')+'</small>'
     +'<small class="collectionStatus '+discoveryStatus(sp.speciesId)+'">'+discoveryStatus(sp.speciesId).toUpperCase()+'</small></span><span class="speciesArrow">›</span></button>';
   }).join('')||'<div class="watchEmpty">No Critters match these filters.</div>';
   body='<div class="indexCatalogBar"><span>Showing '+filtered.length+' / '+all.length+' Critters <small>· '+collectionCounts().captured+' caught</small></span><button type="button" class="btn" id="indexCatalogFilters">Search & Filter</button></div>'
