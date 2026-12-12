@@ -150,16 +150,37 @@ function treeTheme(theme,biome,seed){
  return seed%9===0?'lakeside':seed%7===0?'garden-market':'woodland';
 }
 function forestPlan(x,y,neighbors,theme,biome){
- const seed=hash(x,y,92),edge=neighbors.some(n=>!n),dense=neighbors.filter(Boolean).length;
- // All edge cells receive a canopy; internal cells use varied staggered spacing.
- const tree=edge||dense<4||seed%5!==0;
- return {tree,theme:treeTheme(theme,biome,seed),width:edge?76+seed%9:86+seed%11,height:edge?94+((seed>>>5)%11):106+((seed>>>5)%13),dx:((seed>>>12)%5)-2,understory:edge||seed%3===0,seed};
+ const seed=hash(x,y,92),dense=neighbors.filter(Boolean).length,edge=dense<4;
+ // Alternating world-space planting keeps route shoulders readable without
+ // filling each solid cell with a crown. Isolated decorative trees remain.
+ // The forest tile mask, not this cosmetic choice, controls collision.
+ const tree=dense===0||mod(x+y,2)===0;
+ return {tree,edge,theme:treeTheme(theme,biome,seed),width:edge?72+seed%9:78+seed%11,height:edge?94+((seed>>>5)%11):100+((seed>>>5)%13),dx:((seed>>>12)%9)-4,understory:!tree||edge&&seed%3===0,shrub:!tree,seed};
 }
-function drawUnderstory(target,sx,sy,p,biome){
- const colors=biome==='snow'?['#a4bec0','#dce7e6','#769797']:['#385b3d','#527b49','#82a464'];
+function drawUnderstory(target,sx,sy,p,biome,load){
+ // Every omitted tree receives a low, visibly solid woodland shrub. Reuse
+ // approved alpha art; do not add objects or change terrain/collision.
+ if(p.shrub&&load&&biome!=='snow'){
+  const names=['outdoor-shrub-1-036','outdoor-shrub-2-068','outdoor-shrub-3-037'];
+  const im=load(names[p.seed%names.length]);
+  if(im?.naturalWidth&&im?.naturalHeight){
+   const scale=Math.min(30/im.naturalWidth,23/im.naturalHeight),w=Math.max(1,Math.round(im.naturalWidth*scale)),h=Math.max(1,Math.round(im.naturalHeight*scale));
+   target.save();target.imageSmoothingEnabled=false;target.drawImage(im,sx+Math.floor((32-w)/2),sy+30-h,w,h);target.restore();return;
+  }
+ }
+ const colors=biome==='snow'?['#476b68','#789797','#b4cbcc','#e0eae5']:['#365b3d','#527b49','#739852','#9db875'];
  const rect=(x,y,w,h,c)=>{target.fillStyle=c;target.fillRect(sx+x,sy+y,w,h);};
- // Low leaf litter and shrub clusters stay wholly within the blocked forest cell.
- for(let i=0;i<3;i++){const x=3+hash(p.seed,i,4)%21,y=18+hash(i,p.seed,7)%9;rect(x,y,8,3,colors[0]);rect(x+1,y-2,5,3,colors[1]);rect(x+2,y-3,2,2,colors[2]);}
+ if(p.shrub){
+  // Connected, scalloped shrub silhouettes provide a visible obstacle even
+  // during image loading, including snow-covered boundary undergrowth.
+  for(const [x,y,w,h] of [[2,17,12,12],[11,12,13,17],[21,18,9,11]]){
+   rect(x+2,y,w-4,h,colors[0]);rect(x,y+3,w,h-5,colors[0]);
+   rect(x+2,y+2,w-4,h-5,colors[1]);rect(x+1,y+5,w-2,h-8,colors[1]);
+   rect(x+3,y+2,w-6,3,colors[2]);rect(x+4,y+2,Math.max(1,w-8),1,colors[3]);
+  }
+ }else{
+  for(let i=0;i<2;i++){const x=3+hash(p.seed,i,4)%21,y=18+hash(i,p.seed,7)%9;rect(x,y,8,3,colors[0]);rect(x+1,y-2,5,3,colors[1]);rect(x+2,y-3,2,2,colors[2]);}
+ }
 }
 // Cache a flattened canopy mask for each approved sprite. Cropping the
 // lower trunk/base avoids projecting the existing contact shadow again.
