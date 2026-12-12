@@ -5286,13 +5286,13 @@ function prepareWorldWeather(now=performance.now()){
 }
 function drawWeather(w,h,now=performance.now()){
  const weights=worldWeatherVisual.weights;
- if(regionalWeather()==='sheltered')return;
+ if(worldWeatherVisual.target==='sheltered')return;
  paintWeather(ctx,w,h,now,weights,reducedWorldMotion());
 }
 // Ground contact is drawn on the terrain layer, not over characters/buildings.
 function drawWeatherContact(x,y,sx,sy,now,water=false){
  const a=Math.min(1,worldWeatherVisual.weights.rain+worldWeatherVisual.weights.storm);
- if(a<.015||regionalWeather()==='sheltered'||reducedWorldMotion())return;
+ if(a<.015||worldWeatherVisual.target==='sheltered'||reducedWorldMotion())return;
  const seed=(Math.imul(x,73856093)^Math.imul(y,19349663))>>>0;
  if(!water&&weatherUnit(seed)>.27)return;
  if(water&&weatherUnit(seed)>.60)return;
@@ -5304,18 +5304,27 @@ function drawWeatherContact(x,y,sx,sy,now,water=false){
  if(!water&&p<.45){ctx.beginPath();ctx.moveTo(xx,yy);ctx.lineTo(xx-2,yy-3*p);ctx.moveTo(xx,yy);ctx.lineTo(xx+2,yy-4*p);ctx.stroke();}
  ctx.restore();
 }
+function displayedBattleWeather(){
+ if(!battle)return 'clear';
+ const kind=effectiveBattleWeather();
+ if(kind)return battle.weather?.sky||kind;
+ return battle.weather?'clear':battle.environment?.sky==='fog'?'fog':'clear';
+}
+let battleWeatherPaintAt=-Infinity;
 function tickBattleWeather(now){
  if(!battle||document.hidden)return;
  const arena=document.querySelector('#shade .combatArena:not(.indexScene)');
  if(!arena)return;
  if(weatherBattleOwner!==battle){weatherBattleOwner=battle;battleWeatherVisual=newWeatherVisual();}
  let layer=arena.querySelector('.battleWeatherLayer');
+ if(layer&&now-battleWeatherPaintAt<32)return;
+ battleWeatherPaintAt=now;
  if(!layer){layer=document.createElement('canvas');layer.className='battleWeatherLayer';layer.setAttribute('aria-hidden','true');layer.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;';arena.appendChild(layer);}
  const w=Math.min(900,Math.round(arena.clientWidth)),h=Math.min(600,Math.round(arena.clientHeight));
  if(!w||!h)return;
  if(layer.width!==w||layer.height!==h){layer.width=w;layer.height=h;}
  const target=layer.getContext('2d');if(!target)return;
- const weights=advanceWeatherVisual(battleWeatherVisual,effectiveBattleWeather()||'clear',now,reducedWorldMotion());
+ const weights=advanceWeatherVisual(battleWeatherVisual,displayedBattleWeather(),now,reducedWorldMotion());
  target.clearRect(0,0,w,h);paintWeather(target,w,h,now,weights,reducedWorldMotion());
 }
 // Layered synthesized rain hiss, droplet texture, wind and distant thunder.
@@ -5343,8 +5352,8 @@ function unlockAmbient(){
 }
 function tickAmbient(now=performance.now()){
  if(!ambientAudio||!ambientGain||ambientLayers.length!==3||now-ambientLast<200)return;ambientLast=now;
- const world=regionalWeather(),combat=battle?effectiveBattleWeather():'';
- const weather=battle?(combat==='rain'?'rain':combat==='hail'?'snow':combat==='sandstorm'?'sandstorm':'clear'):world;
+ const world=regionalWeather(),combat=battle?displayedBattleWeather():'';
+ const weather=battle?(combat==='hail'?'snow':combat==='sun'?'clear':combat):world;
  const active=screen==='game'&&!document.hidden&&(!!battle||!modal)&&weather!=='sheltered';
  const time=ambientAudio.currentTime,levels={clear:[.045,0,0],rain:[.07,.115,.035],storm:[.20,.16,.055],fog:[.025,0,0],snow:[.06,0,.006],sandstorm:[.12,.025,0]}[weather]||[0,0,0];
  ambientGain.gain.setTargetAtTime(active?ambientVolume:0,time,.25);
@@ -11670,7 +11679,8 @@ function activateEntryWeather(side,index,log){
 }
 function initializeBattleWeather(log){
  const outside=battle.environment?.enclosed===true?false:battle.environment?.enclosed===false?true:!isInterior(s.area),sky=outside?regionalWeather():'';
- if(['rain','storm','snow'].includes(sky))setBattleWeather(sky==='snow'?'hail':'rain',null,log);
+ if(battle.environment)battle.environment.sky=sky;
+ if(['rain','storm','snow'].includes(sky)){setBattleWeather(sky==='snow'?'hail':'rain',null,log);if(battle.weather)battle.weather.sky=sky;}
  const entries=[...battle.allySlots.map(index=>({side:'ally',index})),...battle.enemySlots.map(index=>({side:'enemy',index}))];
  entries.sort((a,b)=>combatSpeed(b.side,b.index)-combatSpeed(a.side,a.index));
  for(const q of entries)activateEntryWeather(q.side,q.index,log);
