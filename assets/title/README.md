@@ -10,3 +10,5 @@ Visual and functional acceptance: real New Adventure, selection Back, saved char
 
 ## Animated title artwork
 The original portrait and landscape illustrations remain unchanged. A transparent canvas animates only feathered blossom/leaf, cloud and grass regions of the selected image. The original title lettering, starter Critters, menu buttons and architecture remain stationary. The canvas matches the responsive image crop, caps rendering at 24 fps and 1.5 device-pixel ratio, and stops when the menu is hidden, the tab is inactive or reduced motion is enabled. No save or gameplay changes.
+
+Motion revision: increased foliage and grass displacement by 3.2–3.8×, cloud displacement by 3.5×, shortened motion cycles, fixed image-edge strip clamping, and added a sparse airborne blossom layer. Original artwork is still untouched.

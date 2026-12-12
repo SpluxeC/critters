@@ -40,7 +40,7 @@
     const [x,y,w,h,kind,amount,phase]=spec;
     const surface=makeSurface(w,h),mask=makeSurface(w,h),m=mask.getContext('2d'),p=surface.getContext('2d');
     if(!m||!p)return null;
-    const feather=Math.min(kind==='cloud'?28:22,w/4,h/4);
+    const feather=Math.min(kind==='cloud'?48:32,w/4,h/4);
     // At a physical image edge, no adjacent static patch exists, so no fade is needed there.
     const fadeX=m.createLinearGradient(0,0,w,0);
     fadeX.addColorStop(0,x===0?'#fff':'#fff0');fadeX.addColorStop(feather/w,'#fff');
@@ -74,7 +74,7 @@
   }
   function paintPatch(patch,t){
     const {x,y,w,h,kind,amount,phase,surface,mask,p}=patch;
-    const period=kind==='cloud'?32:kind==='tree'?5.8:4.2;
+    const period=kind==='cloud'?15:kind==='tree'?3.9:3.1;
     const wave=Math.sin(t*2*Math.PI/period+phase);
     const gust=kind==='cloud'?wave:wave*.72+Math.sin(t*1.57+phase*1.2)*.28;
     p.globalCompositeOperation='source-over';p.clearRect(0,0,w,h);p.imageSmoothingEnabled=false;
@@ -82,13 +82,45 @@
     for(let row=0;row<h;row+=step){
       const height=Math.min(step,h-row);
       const bend=kind==='cloud'?1:Math.pow(1-(row+height*.5)/h,1.2);
-      const offset=Math.round(amount*gust*bend);
-      const sx=Math.max(0,Math.min(img.naturalWidth-w,x-offset));
-      p.drawImage(img,sx,y+row,w,height,0,row,w,height);
+      const strength=kind==='cloud'?3.5:kind==='tree'?3.2:3.8;
+      const offset=Math.round(amount*strength*gust*bend);
+      // Clamp each strip by extending its edge pixel, rather than freezing
+      // the entire strip whenever a canopy touches the artwork's edge.
+      const start=x-offset,end=start+w,lo=Math.max(0,start),hi=Math.min(img.naturalWidth,end);
+      if(hi>lo)p.drawImage(img,lo,y+row,hi-lo,height,lo-start,row,hi-lo,height);
+      if(start<0)p.drawImage(img,0,y+row,1,height,0,row,-start,height);
+      if(end>img.naturalWidth)p.drawImage(img,img.naturalWidth-1,y+row,1,height,img.naturalWidth-start,row,end-img.naturalWidth,height);
     }
     p.globalCompositeOperation='destination-in';p.drawImage(mask,0,0);
     p.globalCompositeOperation='source-over';
     ctx.drawImage(surface,x,y);
+  }
+  // Airborne blossoms give the breeze a clear, directional motion cue.
+  // Keep the particles sparse, small and out of the title lettering.
+  function paintPetals(t){
+    const wide=img.naturalWidth>img.naturalHeight;
+    const w=img.naturalWidth,h=img.naturalHeight;
+    const count=wide?18:14;
+    for(let i=0;i<count;i++){
+      const cycle=9+(i%5)*1.4;
+      const life=((t/cycle+i*.61803398875)%1+1)%1;
+      const startX=w*(.015+(i%7)*.035);
+      const startY=h*(wide?.38:.365)+(i%4)*h*.035;
+      const x=startX+life*w*(.55+(i%4)*.11)+Math.sin(t*1.9+i)*w*.012;
+      const y=startY+life*h*(wide?.28:.30)+Math.sin(t*1.3+i*2)*h*.011;
+      const size=(wide?5:6)+(i%3)*1.5;
+      const fade=Math.min(1,life*9,(1-life)*7);
+      // Never draw over the starter silhouettes or the main title.
+      if(wide&&x<w*.54&&y>h*.405&&y<h*.735)continue;
+      if(!wide&&y>h*.49&&y<h*.675)continue;
+      ctx.save();ctx.translate(x,y);ctx.rotate(Math.sin(t*2.4+i)*1.1+i);
+      ctx.globalAlpha=fade*.87;ctx.fillStyle=i%3===0?'#ffe1e9':'#f29bc6';
+      ctx.beginPath();ctx.moveTo(-size,0);ctx.lineTo(-size*.25,-size*.55);
+      ctx.lineTo(size*.55,-size*.43);ctx.lineTo(size,0);ctx.lineTo(size*.25,size*.52);
+      ctx.lineTo(-size*.42,size*.38);ctx.closePath();ctx.fill();
+      ctx.fillStyle='#ffedf2';ctx.fillRect(-size*.45,-size*.2,size*.65,Math.max(1,size*.15));
+      ctx.restore();
+    }
   }
   function active(){return title.classList.contains('show')&&!document.hidden&&!reduced.matches;}
   function draw(now){
@@ -103,6 +135,7 @@
       ctx.setTransform(scale*dx,0,0,scale*dy,x*dx,y*dy);
       ctx.imageSmoothingEnabled=true;
       for(const patch of patches)paintPatch(patch,(now-epoch)/1000);
+      paintPetals((now-epoch)/1000);
     }
     frame=requestAnimationFrame(draw);
   }
