@@ -2851,9 +2851,9 @@ function normalizeMoves(p){
  const target=legalLearnedMoves(p);
  // Species learnsets are authoritative on registration; upgrades won't erase equipped
  // valid moves except when the four-slot capacity is exceeded.
- let ids=keepInheritedMove(p,speciesFor(p)?target:[...new Set([...mapped,...target])]);
+ let ids=mapped.length&&!opponentLoadouts.has(p)?[...new Set(mapped)].filter(id=>moveAllowedFor(p,validMove(id))).slice(0,4):keepInheritedMove(p,speciesFor(p)?target:[...new Set([...mapped,...target])]);
  if(!ids.length)ids=['opening-flick'];
- if(!ids.some(id=>{const m=validMove(id);return m?.target==='enemy'&&m.category!=='status'&&m.power>0})){const inherited=inheritedMoveFor(p);ids=inherited?['opening-flick',...ids.filter(id=>id!=='opening-flick'&&id!==inherited).slice(-2),inherited]:['opening-flick',...ids.filter(id=>id!=='opening-flick')].slice(0,4)}
+ if(!mapped.length&&!ids.some(id=>{const m=validMove(id);return m?.target==='enemy'&&m.category!=='status'&&m.power>0})){const inherited=inheritedMoveFor(p);ids=inherited?['opening-flick',...ids.filter(id=>id!=='opening-flick'&&id!==inherited).slice(-2),inherited]:['opening-flick',...ids.filter(id=>id!=='opening-flick')].slice(0,4)}
  const prevPP=savedMovePP(p);
  p.moves=ids;
  p.movePP=Object.fromEntries(ids.map(id=>[id,prevPP.get(id)??(validMove(id)?.pp||35)]));
@@ -2863,9 +2863,42 @@ function normalizeMoves(p){
 function gainLevelMoves(p){
  const spec=speciesFor(p);
  const options=registeredLearnset(spec).filter(e=>e.level===p.level&&moveAllowedFor(p,validMove(e.moveId)));
- const learned=options.filter(e=>!(p.moves||[]).includes(e.moveId)).map(e=>validMove(e.moveId).name);
+ const learned=[];
  normalizeMoves(p);
+ for(const {moveId} of options){
+  if(p.moves.includes(moveId)||p.pendingMoveChoices?.includes(moveId))continue;
+  if(p.moves.length<4){p.moves.push(moveId);p.movePP[moveId]=validMove(moveId).pp;learned.push(validMove(moveId).name);}
+  else{if(!Array.isArray(p.pendingMoveChoices))p.pendingMoveChoices=[];p.pendingMoveChoices.push(moveId);}
+ }
  return learned;
+}
+// Persist unanswered choices on the individual Critter, including across reloads.
+function showPendingMoveChoice(){
+ if(!s||battle||modal||screen!=='game'||!moveDataReady||!speciesDataReady)return false;
+ const p=s.party.find(q=>q&&!isEgg(q)&&Array.isArray(q.pendingMoveChoices)&&q.pendingMoveChoices.length);
+ if(!p)return false;
+ normalizeMoves(p);
+ const id=p.pendingMoveChoices[0],m=validMove(id);
+ if(!m||!moveAllowedFor(p,m)||p.moves.includes(id)){p.pendingMoveChoices.shift();save();return false;}
+ const name=p.name||p.type;
+ const details=x=>escapeHtml(x.name)+' · '+escapeHtml(x.type)+' · Power '+(x.power||'—')+' · Accuracy '+(x.accuracy??'—')+' · PP '+x.pp;
+ const resolve=slot=>{
+  if(p.pendingMoveChoices[0]!==id)return;
+  if(slot!==null){
+   if(!Number.isInteger(slot)||slot<0||slot>p.moves.length||slot>=4)return;
+   const old=p.moves[slot];if(old)delete p.movePP[old];
+   p.moves[slot]=id;p.movePP[id]=m.pp;
+  }
+  p.pendingMoveChoices.shift();save();close();
+  notifyWorld(slot===null?name+' did not learn '+m.name+'.':name+' learned '+m.name+'!');
+ };
+ const rows=p.moves.map((old,i)=>'<button class="btn" id="moveForget'+i+'">'+details(getMove(p,old))+' ('+p.movePP[old]+' PP left)</button>').join('');
+ open('Learn a new move','<p>'+escapeHtml(name)+' wants to learn '+escapeHtml(m.name)+'. Choose a move to forget, or keep the current moves.</p><p><strong>'+details(m)+'</strong></p><p>'+escapeHtml(m.description||'')+'</p><div class="options">'+rows+(p.moves.length<4?'<button class="btn" id="moveFreeSlot">Learn in empty slot</button>':'')+'<button class="btn" id="moveDecline">Do not learn '+escapeHtml(m.name)+'</button></div>');
+ $('close').hidden=true;
+ p.moves.forEach((old,i)=>{$('moveForget'+i).onclick=()=>{if(window.confirm('Forget '+getMove(p,old).name+' and learn '+m.name+'?'))resolve(i);};});
+ if(p.moves.length<4)$('moveFreeSlot').onclick=()=>resolve(p.moves.length);
+ $('moveDecline').onclick=()=>{if(window.confirm('Keep the current moves and skip '+m.name+'?'))resolve(null);};
+ return true;
 }
 function getMove(p,id){
  const move=validMove(id);
@@ -15636,6 +15669,7 @@ function loop(now=performance.now()){
   tickAmbient();
   if(screen==='game'&&!document.hidden){
    if(typeof window!=='undefined'&&window.CRITTERS_EVOLUTION_CINEMATIC&&!modal&&!battle&&!narratorBlocking()&&!doorTransition&&!worldTransitionBusy&&startEvolutionCinematics(close))return;
+   if(!modal&&!battle&&!narratorBlocking()&&!doorTransition&&!worldTransitionBusy&&showPendingMoveChoice())return;
    finishDoorAnimation();if(!hoshinoActive()){tickStoryScenes();tickNpcRoutines();tickEditorTriggers(now);}else tickHoshinoPopulation(now);
    if(snowSlideTick(now)){}else if(stickActive&&stickDirection&&!modal&&!narratorBlocking()&&Date.now()>=stickRepeatAt){move(stickDirection);stickRepeatAt=Date.now()+movementStepInterval();last=Date.now()}
    else if(!stickActive){for(const d of ['up','down','left','right'])if(held[d]&&Date.now()-last>movementStepInterval()){move(d);last=Date.now();break}}
