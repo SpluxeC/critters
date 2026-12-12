@@ -1679,22 +1679,22 @@ const GYM_CHALLENGES=Object.freeze([
  {id:'canyon-g1',name:'Stone Mason',x:7,y:19,award:190,team:[{speciesId:'cr-023-mastolith',level:27},{speciesId:'cr-076-slatetail',level:28}],dialogue:['A sturdy foundation makes a strong team.']},
  {id:'canyon-g2',name:'Canyon Climber',x:23,y:19,award:205,team:[{speciesId:'cr-076-slatetail',level:28},{speciesId:'cr-159-brookettle',level:29}],dialogue:['Every climb requires patience.']},
  {id:'canyon-g3',name:'Quarry Keeper',x:7,y:12,award:220,team:[{speciesId:'cr-144-gemhorn',level:29},{speciesId:'cr-197-spectrill',level:30}],dialogue:['Think carefully before striking.']},
- {id:'canyon-g4',name:'Ridge Veteran',x:23,y:12,award:235,team:[{speciesId:'cr-207-comboon',level:30},{speciesId:'cr-076-slatetail',level:31},{speciesId:'cr-098-echomind',level:31}],dialogue:['The summit is almost within reach.']}
- ],leader:{id:'canyon-leader',name:'Canyon Gym Leader',x:15,y:6,award:400,team:[{speciesId:'cr-076-slatetail',level:31},{speciesId:'cr-144-gemhorn',level:32},{speciesId:'cr-197-spectrill',level:33},{speciesId:'cr-207-comboon',level:34}],dialogue:['Strength is knowing when to stand firm and when to adapt.']}},
+ {id:'canyon-g4',name:'Ridge Veteran',x:23,y:12,award:235,team:[{speciesId:'cr-159-brookettle',level:30},{speciesId:'cr-076-slatetail',level:31},{speciesId:'cr-098-echomind',level:31}],dialogue:['The summit is almost within reach.']}
+ ],leader:{id:'canyon-leader',name:'Canyon Gym Leader',x:15,y:6,award:400,team:[{speciesId:'cr-076-slatetail',level:31},{speciesId:'cr-144-gemhorn',level:32},{speciesId:'cr-197-spectrill',level:33},{speciesId:'cr-159-brookettle',level:34}],dialogue:['Strength is knowing when to stand firm and when to adapt.']}},
  {id:'volcanicTown',room:'volcanicTownGym',town:'volcanicTown',number:5,type:'Fire',active:true,badgeName:'Ember Badge',trainerIds:['volcanic-g1','volcanic-g2','volcanic-g3','volcanic-g4'],leaderId:'volcanic-leader',puzzle:'thermal-balance',
  trainers:[
- {id:'volcanic-g1',name:'Furnace Technician',x:7,y:19,award:250,team:[{speciesId:'cr-162-pyrelark',level:33},{speciesId:'cr-178-flarefox',level:34}],dialogue:['Control the heat before it controls you.']},
+ {id:'volcanic-g1',name:'Furnace Technician',x:7,y:19,award:250,team:[{speciesId:'cr-103-charhoof',level:33},{speciesId:'cr-178-flarefox',level:34}],dialogue:['Control the heat before it controls you.']},
  {id:'volcanic-g2',name:'Spring Engineer',x:23,y:19,award:265,team:[{speciesId:'cr-161-torchmink',level:34},{speciesId:'cr-148-sootsprite',level:35}],dialogue:['Even extreme temperatures can be balanced.']},
  {id:'volcanic-g3',name:'Thermal Researcher',x:7,y:12,award:280,team:[{speciesId:'cr-174-psychelet',level:35},{speciesId:'cr-177-cindlet',level:36}],dialogue:['Pressure and timing are everything.']},
- {id:'volcanic-g4',name:'Foundry Veteran',x:23,y:12,award:295,team:[{speciesId:'cr-178-flarefox',level:36},{speciesId:'cr-162-pyrelark',level:37},{speciesId:'cr-161-torchmink',level:37}],dialogue:['Show me a team that can withstand the heat.']}
+ {id:'volcanic-g4',name:'Foundry Veteran',x:23,y:12,award:295,team:[{speciesId:'cr-178-flarefox',level:36},{speciesId:'cr-103-charhoof',level:37},{speciesId:'cr-161-torchmink',level:37}],dialogue:['Show me a team that can withstand the heat.']}
  ],leader:{id:'volcanic-leader',name:'Volcanic Gym Leader',x:15,y:6,award:480,team:[{speciesId:'cr-148-sootsprite',level:37},{speciesId:'cr-161-torchmink',level:38},{speciesId:'cr-174-psychelet',level:39},{speciesId:'cr-177-cindlet',level:40}],dialogue:['Fire is not simply destruction. Master its energy and you can accomplish anything.']}},
  {id:'snowTown',room:'snowTownGym',town:'snowTown',number:6,type:'Ice',active:true,badgeName:'Glacier Badge',trainerIds:['snow-g1','snow-g2','snow-g3','snow-g4'],leaderId:'snow-leader',puzzle:'ice-beacons',
  trainers:[
  {id:'snow-g1',name:'Winter Guide',x:5,y:19,award:310,team:[{speciesId:'cr-117-glacibun',level:39},{speciesId:'cr-116-frostip',level:40}],dialogue:['Learn to stop on the rough stone before crossing the ice.']},
  {id:'snow-g2',name:'Ice Sculptor',x:24,y:19,award:325,team:[{speciesId:'cr-122-crystip',level:40},{speciesId:'cr-121-chillume',level:41}],dialogue:['Every frozen surface has a different path.']},
- {id:'snow-g3',name:'Glacier Ranger',x:5,y:10,award:340,team:[{speciesId:'cr-119-rimesnout',level:41},{speciesId:'cr-205-pallowl',level:42},{speciesId:'cr-208-blizzlet',level:42}],dialogue:['Plan ahead, even when the ice carries you farther than expected.']},
+ {id:'snow-g3',name:'Glacier Ranger',x:5,y:10,award:340,team:[{speciesId:'cr-119-rimesnout',level:41},{speciesId:'cr-117-glacibun',level:42},{speciesId:'cr-208-blizzlet',level:42}],dialogue:['Plan ahead, even when the ice carries you farther than expected.']},
  {id:'snow-g4',name:'Alpine Veteran',x:24,y:10,award:355,team:[{speciesId:'cr-190-hailhorn',level:42},{speciesId:'cr-116-frostip',level:43},{speciesId:'cr-117-glacibun',level:43}],dialogue:['A patient trainer can weather any winter.']}
- ],leader:{id:'snow-leader',name:'Snow Gym Leader',x:15,y:6,award:570,team:[{speciesId:'cr-119-rimesnout',level:43},{speciesId:'cr-121-chillume',level:44},{speciesId:'cr-205-pallowl',level:45},{speciesId:'cr-190-hailhorn',level:46},{speciesId:'cr-208-blizzlet',level:47}],dialogue:['The glacier teaches us to turn momentum into strength.']}},
+ ],leader:{id:'snow-leader',name:'Snow Gym Leader',x:15,y:6,award:570,team:[{speciesId:'cr-119-rimesnout',level:43},{speciesId:'cr-121-chillume',level:44},{speciesId:'cr-117-glacibun',level:45},{speciesId:'cr-190-hailhorn',level:46},{speciesId:'cr-208-blizzlet',level:47}],dialogue:['The glacier teaches us to turn momentum into strength.']}},
  {id:'highlandTown',room:'highlandTownGym',town:'highlandTown',number:7,type:'Flying',active:true,badgeName:'Gale Badge',trainerIds:['highland-g1','highland-g2','highland-g3','highland-g4'],leaderId:'highland-leader',puzzle:'wind-lanes',
  trainers:[
  {id:'highland-g1',name:'Ridge Scout',x:5,y:19,award:370,team:[{speciesId:'cr-123-updrift',level:46},{speciesId:'cr-024-quilldash',level:47}],dialogue:['Read the wind before crossing the ridge.']},
@@ -2918,7 +2918,7 @@ async function loadCritterMoveData(){
   moveDataReady=true;
  }catch(err){moveDataReady=false;console.warn('Critter move database unavailable',err)}
  try{
-  const res=await fetch('data/critters.json?v=2.76-plip-oculurker',{cache:'no-store'});
+  const res=await fetch('data/critters.json?v=12.12-forest-peacock',{cache:'no-store'});
   if(!res.ok)throw Error('species HTTP '+res.status);
   const data=await res.json();
   const validated=validateActiveStatCatalog(data);
