@@ -11548,7 +11548,7 @@ function activateEntryWeather(side,index,log){
  }
 }
 function initializeBattleWeather(log){
- const outside=!isInterior(s.area),sky=outside?regionalWeather(s.area):'';
+ const outside=battle.environment?.enclosed===true?false:battle.environment?.enclosed===false?true:!isInterior(s.area),sky=outside?regionalWeather(s.area):'';
  if(['rain','storm','snow'].includes(sky))setBattleWeather(sky==='snow'?'hail':'rain',null,log);
  const entries=[...battle.allySlots.map(index=>({side:'ally',index})),...battle.enemySlots.map(index=>({side:'enemy',index}))];
  entries.sort((a,b)=>combatSpeed(b.side,b.index)-combatSpeed(a.side,a.index));
@@ -13562,6 +13562,21 @@ const BATTLE_AREAS=['village','route1','town','route2','forest','route3','cave',
 const BATTLE_AREA_LABELS={village:'Hinode Village',route1:'Rice Fields',town:'Komorebi Town',route2:'Bamboo Trail',forest:'Hidden Forest',route3:'Mountain Foothills',cave:'Mountain Cave',garden:'Garden Town',gym:'Grass Gym',lab:'Research Laboratory',home:'Player Home',neighbor:'Hinode Village Home'};
 // Select the approved outdoor artwork independently of legacy arena layout.
 const HOSHINO_BATTLE_BACKDROPS=Object.freeze(["grassland","woodland","bamboo","rice","flowers","beach","coastal-cliffs","river","lake","wetlands","open-ocean","mountains","snow","volcanic","canyon","desert","village","town","city","gym-flying","championship","legend-drakoryn","legend-eonolith","legend-feralune"]);
+const HOSHINO_ENCLOSED_BACKDROPS=Object.freeze(["cave","laboratory","training-hall","greenhouse","gym-grass","gym-water","gym-venom","gym-rock","gym-fire","gym-ice","gym-ghost","veil-directorate","paragon-veyra","paragon-kael","paragon-nyra","paragon-soren"]);
+const PARAGON_BATTLE_BACKDROPS=Object.freeze(['paragon-veyra','paragon-kael','paragon-nyra','paragon-soren']);
+function gymBattleBackdrop(gym){return gym?'gym-'+gym.type.toLowerCase():null;}
+function enclosedBattleEnvironment(backdrop,area='home'){
+ return {area,terrain:backdrop==='cave'?'stone':'field',phase:'Day',backdrop,enclosed:true};
+}
+function enclosedLocationBackdrop(name,kind,tile){
+ const label=String(name||'');
+ if(kind==='cave'||/cave|cavern/i.test(label)||['cavefloor','cavewall'].includes(tile))return 'cave';
+ if(/veil directorate|survey facility|eclipseHQ/i.test(label))return 'veil-directorate';
+ if(/greenhouse|conservatory|botanical/i.test(label))return 'greenhouse';
+ if(kind==='lab'||/lab(?:oratory)?\b|research station/i.test(label))return 'laboratory';
+ return 'training-hall';
+}
+function hasBattleBackdrop(scene){return HOSHINO_BATTLE_BACKDROPS.includes(scene)||HOSHINO_ENCLOSED_BACKDROPS.includes(scene);}
 function hoshinoBattleBackdrop(nav,p,t,detail){
  const base=typeof t==='string'?t:t?.terrain,overlay=typeof t==='object'?t?.overlay:null;
  if(!base||detail?.kind==='interior'||detail?.kind==='cave'||detail?.hoshinoGym||['wall','floor','cavefloor','cavewall','wood','door'].includes(base))return null;
@@ -13612,11 +13627,18 @@ function hoshinoBattleBackdrop(nav,p,t,detail){
 }
 function battleEnvironment(data={}){
  const special=data.champion||data.id==='champion-rival'?'championship':data.dragonLegend?'legend-drakoryn':data.primordialLegend?'legend-eonolith':data.beastLegend?'legend-feralune':null;
- if(special)return {area:data.champion?'gym':'forest',terrain:'field',phase:worldPhase(),backdrop:special};
+ if(special)return {area:data.champion?'gym':'forest',terrain:'field',phase:worldPhase(),backdrop:special,enclosed:false};
+ const paragon=/^paragon-([1-4])$/.exec(data.id||'');
+ if(paragon)return enclosedBattleEnvironment(PARAGON_BATTLE_BACKDROPS[Number(paragon[1])-1],'gym');
+ if(data.eclipseHQ)return enclosedBattleEnvironment('veil-directorate','lab');
  if(hoshinoActive()){
-  const gym=currentHoshinoGym();if(gym)return {area:gym.room,terrain:'field',phase:gym.type==='Flying'?worldPhase():'Day',backdrop:gym.type==='Flying'?'gym-flying':null};
+  const gym=currentHoshinoGym();if(gym)return gym.type==='Flying'?{area:gym.room,terrain:'field',phase:worldPhase(),backdrop:'gym-flying',enclosed:false}:enclosedBattleEnvironment(gymBattleBackdrop(gym),gym.room);
   const nav=hoshinoRuntime.nav,p=nav.position(),t=nav.tile(p.x,p.y),kind=typeof t==='string'?t:t?.overlay||t?.terrain;
-  const mapKind=nav.mapKind?.(),indoor=nav.detail()?.kind==='interior'||nav.detail()?.kind==='cave';
+  const mapKind=nav.mapKind?.(),detail=nav.detail(),indoor=detail?.kind==='interior'||detail?.kind==='cave'||mapKind==='cave';
+  if(indoor){
+   const backdrop=enclosedLocationBackdrop(nav.mapName(),mapKind,kind);
+   return enclosedBattleEnvironment(backdrop,backdrop==='cave'?'cave':['laboratory','veil-directorate'].includes(backdrop)?'lab':'home');
+  }
   const area=({forest:'forest',rice:'route1',water:'coastRoute',mountain:'route3',rock:'route3',cavefloor:'cave',cavewall:'cave',snow:'snowRoute',volcanic:'volcanicRoute',swamp:'marshRoute',desert:'canyonRoute'})[kind]||(indoor?(/cave/i.test(nav.mapName())?'cave':/lab|facility/i.test(nav.mapName())?'lab':data.paragon?'gym':'home'):['village','town','city'].includes(mapKind)?mapKind==='city'?'town':mapKind:'route1');
   return {area,terrain:kind==='water'?'water':kind==='rice'?'rice':kind==='rock'||kind==='cavefloor'?'stone':'field',phase:indoor?'Day':worldPhase(),backdrop:hoshinoBattleBackdrop(nav,p,t,nav.detail())};
  }
@@ -13626,8 +13648,10 @@ function battleEnvironment(data={}){
  const terrain=tile===T.rice?'rice':tile===T.tall?'grass':tile===T.stone?'stone':tile===T.flower?'flowers':tile===T.path?'path':tile===T.water?'water':'field';
  const legacyGym=GYM_CHALLENGES.find(g=>g.room===s.area);
  const indoor=['lab','home','neighbor','gym','cave'].includes(area)||!!TOWN_ROOMS[s.area]||['championshipHall','eclipseHQ'].includes(s.area);
- const backdrop=legacyGym?.type==='Flying'?'gym-flying':indoor?null:terrain==='water'?'open-ocean':terrain==='flowers'?'flowers':terrain==='rice'?'rice':({route1:'rice',route2:'bamboo',forest:'woodland',route3:'mountains',coastRoute:'beach',marshRoute:'wetlands',snowRoute:'snow',volcanicRoute:'volcanic',canyonRoute:'canyon',village:'village',town:'town',garden:'town'})[area]||'grassland';
- return {area,terrain,phase:indoor&&!backdrop?'Day':worldPhase(),backdrop};
+ if(legacyGym&&legacyGym.type!=='Flying')return enclosedBattleEnvironment(gymBattleBackdrop(legacyGym),legacyGym.room);
+ if(indoor&&!legacyGym){const backdrop=s.area==='eclipseHQ'?'veil-directorate':enclosedLocationBackdrop(TOWN_ROOMS[s.area]?.name||s.area,TOWN_ROOMS[s.area]?.kind||area);return enclosedBattleEnvironment(backdrop,area);}
+ const backdrop=legacyGym?.type==='Flying'?'gym-flying':terrain==='water'?'open-ocean':terrain==='flowers'?'flowers':terrain==='rice'?'rice':({route1:'rice',route2:'bamboo',forest:'woodland',route3:'mountains',coastRoute:'beach',marshRoute:'wetlands',snowRoute:'snow',volcanicRoute:'volcanic',canyonRoute:'canyon',village:'village',town:'town',garden:'town'})[area]||'grassland';
+ return {area,terrain,phase:worldPhase(),backdrop,enclosed:false};
 }
 function startBattle(data,msg){
  if(worldTransitionBusy)return;
@@ -13814,13 +13838,13 @@ const BATTLE_SCENE_ART={
  gym:'gym',lab:'laboratory'
 };
 function battleEnvironmentClass(env=battle?.environment||{area:'route1',terrain:'field',phase:'Day'}){
- const art=HOSHINO_BATTLE_BACKDROPS.includes(env.backdrop)?null:env.terrain==='water'?null:BATTLE_SCENE_ART[env.area];
+ const art=hasBattleBackdrop(env.backdrop)?null:env.terrain==='water'?null:BATTLE_SCENE_ART[env.area];
  return 'arena-'+env.area+' terrain-'+env.terrain+' phase-'+env.phase.toLowerCase()
-  +(HOSHINO_BATTLE_BACKDROPS.includes(env.backdrop)?' scene-hoshino':art?' scene-image scene-'+art:'')+(typeof REGIONAL_EXPANSION!=='undefined'&&REGIONAL_EXPANSION[env.area]?' biome-'+REGIONAL_EXPANSION[env.area].biome:'');
+  +(hasBattleBackdrop(env.backdrop)?' scene-hoshino':art?' scene-image scene-'+art:'')+(typeof REGIONAL_EXPANSION!=='undefined'&&REGIONAL_EXPANSION[env.area]?' biome-'+REGIONAL_EXPANSION[env.area].biome:'');
 }
 function battleLightingPath(env){
- const scene=env?.backdrop,phase=String(env?.phase||'Day').toLowerCase();
- return HOSHINO_BATTLE_BACKDROPS.includes(scene)&&['dawn','day','dusk','night'].includes(phase)?'assets/battle-scenes/hoshino/'+scene+'-'+phase+'.webp':null;
+ const scene=env?.backdrop,phase=HOSHINO_ENCLOSED_BACKDROPS.includes(scene)?'day':String(env?.phase||'Day').toLowerCase();
+ return hasBattleBackdrop(scene)&&['dawn','day','dusk','night'].includes(phase)?'assets/battle-scenes/hoshino/'+scene+'-'+phase+'.webp':null;
 }
 function battleLightingBackdrop(env){
  const path=battleLightingPath(env);if(!path)return '';

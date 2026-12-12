@@ -296,5 +296,91 @@
         "night": "assets/battle-scenes/hoshino/legend-feralune-night.webp"
       }
     }
+  ],
+  "enclosedSceneCount": 16,
+  "enclosedImageCount": 16,
+  "totalSceneCount": 40,
+  "totalImageCount": 112,
+  "enclosedScenes": [
+    {
+      "scene": "cave",
+      "lighting": "fixed",
+      "file": "assets/battle-scenes/hoshino/cave-day.webp"
+    },
+    {
+      "scene": "laboratory",
+      "lighting": "fixed",
+      "file": "assets/battle-scenes/hoshino/laboratory-day.webp"
+    },
+    {
+      "scene": "training-hall",
+      "lighting": "fixed",
+      "file": "assets/battle-scenes/hoshino/training-hall-day.webp"
+    },
+    {
+      "scene": "greenhouse",
+      "lighting": "fixed",
+      "file": "assets/battle-scenes/hoshino/greenhouse-day.webp"
+    },
+    {
+      "scene": "gym-grass",
+      "lighting": "fixed",
+      "file": "assets/battle-scenes/hoshino/gym-grass-day.webp"
+    },
+    {
+      "scene": "gym-water",
+      "lighting": "fixed",
+      "file": "assets/battle-scenes/hoshino/gym-water-day.webp"
+    },
+    {
+      "scene": "gym-venom",
+      "lighting": "fixed",
+      "file": "assets/battle-scenes/hoshino/gym-venom-day.webp"
+    },
+    {
+      "scene": "gym-rock",
+      "lighting": "fixed",
+      "file": "assets/battle-scenes/hoshino/gym-rock-day.webp"
+    },
+    {
+      "scene": "gym-fire",
+      "lighting": "fixed",
+      "file": "assets/battle-scenes/hoshino/gym-fire-day.webp"
+    },
+    {
+      "scene": "gym-ice",
+      "lighting": "fixed",
+      "file": "assets/battle-scenes/hoshino/gym-ice-day.webp"
+    },
+    {
+      "scene": "gym-ghost",
+      "lighting": "fixed",
+      "file": "assets/battle-scenes/hoshino/gym-ghost-day.webp"
+    },
+    {
+      "scene": "veil-directorate",
+      "lighting": "fixed",
+      "file": "assets/battle-scenes/hoshino/veil-directorate-day.webp"
+    },
+    {
+      "scene": "paragon-veyra",
+      "lighting": "fixed",
+      "file": "assets/battle-scenes/hoshino/paragon-veyra-day.webp"
+    },
+    {
+      "scene": "paragon-kael",
+      "lighting": "fixed",
+      "file": "assets/battle-scenes/hoshino/paragon-kael-day.webp"
+    },
+    {
+      "scene": "paragon-nyra",
+      "lighting": "fixed",
+      "file": "assets/battle-scenes/hoshino/paragon-nyra-day.webp"
+    },
+    {
+      "scene": "paragon-soren",
+      "lighting": "fixed",
+      "file": "assets/battle-scenes/hoshino/paragon-soren-day.webp"
+    }
   ]
 }
