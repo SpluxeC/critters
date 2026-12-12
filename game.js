@@ -1672,8 +1672,8 @@ const GYM_CHALLENGES=Object.freeze([
  trainers:[
  {id:'marsh-g1',name:'Wetland Ranger',x:7,y:19,award:150,team:[{speciesId:'cr-053-poisonip',level:22},{speciesId:'cr-079-plumehop',level:23}],dialogue:['Watch your footing on the boardwalk.']},
  {id:'marsh-g2',name:'Reed Keeper',x:22,y:14,award:165,team:[{speciesId:'cr-054-corrofin',level:23},{speciesId:'cr-072-miasmoth',level:24}],dialogue:['A good strategy can weather the marsh.']},
- {id:'marsh-g3',name:'Marsh Naturalist',x:7,y:10,award:180,team:[{speciesId:'cr-048-dusklet',level:24},{speciesId:'cr-166-acidillo',level:25}],dialogue:['The most direct route is not always the best.']}
- ],leader:{id:'marsh-leader',name:'Marsh Gym Leader',x:15,y:6,award:320,team:[{speciesId:'cr-054-corrofin',level:26},{speciesId:'cr-166-acidillo',level:27},{speciesId:'cr-201-sporefang',level:28}],dialogue:['Patience and adaptability are the strengths of the wetlands.']}},
+ {id:'marsh-g3',name:'Marsh Naturalist',x:7,y:10,award:180,team:[{speciesId:'cr-048-dusklet',level:24},{speciesId:'cr-104-furnacat',level:25}],dialogue:['The most direct route is not always the best.']}
+ ],leader:{id:'marsh-leader',name:'Marsh Gym Leader',x:15,y:6,award:320,team:[{speciesId:'cr-054-corrofin',level:26},{speciesId:'cr-104-furnacat',level:27},{speciesId:'cr-201-sporefang',level:28}],dialogue:['Patience and adaptability are the strengths of the wetlands.']}},
  {id:'canyonTown',room:'canyonTownGym',town:'canyonTown',number:4,type:'Rock',active:true,badgeName:'Summit Badge',trainerIds:['canyon-g1','canyon-g2','canyon-g3','canyon-g4'],leaderId:'canyon-leader',puzzle:'counterweights',
  trainers:[
  {id:'canyon-g1',name:'Stone Mason',x:7,y:19,award:190,team:[{speciesId:'cr-023-mastolith',level:27},{speciesId:'cr-076-slatetail',level:28}],dialogue:['A sturdy foundation makes a strong team.']},
@@ -2885,7 +2885,7 @@ async function loadCritterMoveData(){
   moveDataReady=true;
  }catch(err){moveDataReady=false;console.warn('Critter move database unavailable',err)}
  try{
-  const res=await fetch('data/critters.json?v=2.75-approved-dec12',{cache:'no-store'});
+  const res=await fetch('data/critters.json?v=2.76-plip-oculurker',{cache:'no-store'});
   if(!res.ok)throw Error('species HTTP '+res.status);
   const data=await res.json();
   const validated=validateActiveStatCatalog(data);
@@ -11171,6 +11171,7 @@ const PASSIVE_ABILITIES=Object.freeze({
 });
 const SPECIES_ABILITY_GROUPS=Object.freeze({
  "Water": [
+  "cr-165-fumefin",
   "cr-125-zephip",
   "cr-001-starter-water-1",
   "cr-002-starter-water-2",
@@ -11319,8 +11320,6 @@ const SPECIES_ABILITY_GROUPS=Object.freeze({
   "cr-072-miasmoth",
   "cr-089-rotwhisk",
   "cr-090-sludgekip",
-  "cr-165-fumefin",
-  "cr-166-acidillo",
   "cr-199-mirelet",
   "cr-200-toxipup",
   "cr-201-sporefang",
@@ -11349,6 +11348,7 @@ const SPECIES_ABILITY_GROUPS=Object.freeze({
   "cr-176-spooklet"
  ],
  "Psychic": [
+  "cr-166-acidillo",
   "cr-033-mindwink",
   "cr-034-seerclaw",
   "cr-056-thoughtip",

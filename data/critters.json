@@ -15696,34 +15696,26 @@
     },
     {
       "speciesId": "cr-165-fumefin",
-      "name": "Fumefin",
+      "name": "Plip",
       "types": [
-        "Venom",
-        "Electric"
+        "Water"
       ],
       "role": "swift",
       "baseStats": {
         "hp": 41,
-        "attack": 45,
+        "attack": 40,
         "defense": 29,
-        "specialAttack": 50,
+        "specialAttack": 55,
         "specialDefense": 36,
         "speed": 62
       },
       "habitats": [
         {
-          "areaId": "garden",
-          "areaName": "Garden Town Outskirts",
-          "minLevel": 12,
-          "maxLevel": 19,
-          "rarity": "common"
-        },
-        {
-          "areaId": "victoryRoad",
-          "areaName": "Ascension Pass",
-          "minLevel": 44,
-          "maxLevel": 52,
-          "rarity": "common"
+          "areaId": "coastRoute",
+          "areaName": "Route 5 · Coastal Trail",
+          "minLevel": 17,
+          "maxLevel": 23,
+          "rarity": "uncommon"
         }
       ],
       "levelUp": [
@@ -15733,50 +15725,51 @@
         },
         {
           "level": 1,
-          "moveId": "toxin-pin"
+          "moveId": "ripple-jab"
+        },
+        {
+          "level": 8,
+          "moveId": "brook-dart"
         },
         {
           "level": 12,
-          "moveId": "spark-nudge"
+          "moveId": "mist-curtain"
         },
         {
-          "level": 13,
-          "moveId": "poison-marsh"
+          "level": 16,
+          "moveId": "current-lash"
         },
         {
-          "level": 27,
-          "moveId": "surge-cycle"
+          "level": 21,
+          "moveId": "foam-burst"
         },
         {
-          "level": 30,
-          "moveId": "viper-rend"
+          "level": 25,
+          "moveId": "reef-shell"
         },
         {
-          "level": 30,
-          "moveId": "thunderhook"
+          "level": 29,
+          "moveId": "undertow-grip"
         },
         {
           "level": 36,
-          "moveId": "bitter-focus"
+          "moveId": "rainneedle"
         },
         {
-          "level": 38,
-          "moveId": "acidfall"
+          "level": 40,
+          "moveId": "floodplain"
         },
         {
-          "level": 44,
-          "moveId": "plague-bloom"
-        },
-        {
-          "level": 44,
-          "moveId": "tempest-conduit"
+          "level": 48,
+          "moveId": "tidewell"
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/octopus/stage-1-front.png",
+        "rearSpritePath": "assets/critters/octopus/stage-1-back.png"
       },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
+      "notes": "Kyle-approved pixel-art design and battle sprites, December 12, 2026. Stable roster and legacy save IDs retained.",
       "evolvesTo": {
         "speciesId": "cr-166-acidillo",
         "minLevel": 23,
@@ -15788,61 +15781,29 @@
       "legacySpeciesId": "cr-155-fumefin",
       "genderRatio": {
         "malePercent": 50
-      }
+      },
+      "legacyDisplayName": "Fumefin",
+      "hoshinoHabitats": [
+        "Route 58 — water habitat"
+      ]
     },
     {
       "speciesId": "cr-166-acidillo",
-      "name": "Acidillo",
+      "name": "Oculurker",
       "types": [
-        "Venom",
-        "Ground"
+        "Water",
+        "Psychic"
       ],
       "role": "balanced",
       "baseStats": {
         "hp": 90,
-        "attack": 90,
+        "attack": 68,
         "defense": 69,
-        "specialAttack": 68,
+        "specialAttack": 90,
         "specialDefense": 72,
         "speed": 74
       },
-      "habitats": [
-        {
-          "areaId": "cave",
-          "areaName": "Mountain Cave",
-          "minLevel": 23,
-          "maxLevel": 25,
-          "rarity": "uncommon"
-        },
-        {
-          "areaId": "marshRoute",
-          "areaName": "Route 6 · Wetlands",
-          "minLevel": 21,
-          "maxLevel": 27,
-          "rarity": "uncommon"
-        },
-        {
-          "areaId": "canyonRoute",
-          "areaName": "Route 7 · Canyon Pass",
-          "minLevel": 25,
-          "maxLevel": 31,
-          "rarity": "uncommon"
-        },
-        {
-          "areaId": "volcanicRoute",
-          "areaName": "Route 8 · Volcanic Trail",
-          "minLevel": 29,
-          "maxLevel": 35,
-          "rarity": "uncommon"
-        },
-        {
-          "areaId": "victoryRoad",
-          "areaName": "Ascension Pass",
-          "minLevel": 45,
-          "maxLevel": 52,
-          "rarity": "uncommon"
-        }
-      ],
+      "habitats": [],
       "levelUp": [
         {
           "level": 1,
@@ -15850,59 +15811,81 @@
         },
         {
           "level": 1,
-          "moveId": "toxin-pin"
+          "moveId": "ripple-jab"
         },
         {
           "level": 1,
-          "moveId": "quickstep"
-        },
-        {
-          "level": 4,
-          "moveId": "dust-kick"
+          "moveId": "mind-tap"
         },
         {
           "level": 8,
-          "moveId": "mire-spray"
+          "moveId": "brook-dart"
         },
         {
-          "level": 13,
-          "moveId": "sand-veil"
+          "level": 12,
+          "moveId": "mist-curtain"
         },
         {
-          "level": 13,
-          "moveId": "poison-marsh"
+          "level": 15,
+          "moveId": "thought-needle"
         },
         {
-          "level": 22,
-          "moveId": "corrode-claw"
+          "level": 16,
+          "moveId": "current-lash"
         },
         {
-          "level": 27,
-          "moveId": "dune-spear"
+          "level": 21,
+          "moveId": "foam-burst"
+        },
+        {
+          "level": 23,
+          "moveId": "psyche-push"
+        },
+        {
+          "level": 25,
+          "moveId": "reef-shell"
+        },
+        {
+          "level": 29,
+          "moveId": "undertow-grip"
+        },
+        {
+          "level": 32,
+          "moveId": "neuron-prism"
         },
         {
           "level": 36,
-          "moveId": "noxious-screen"
+          "moveId": "rainneedle"
         },
         {
-          "level": 45,
-          "moveId": "acidfall"
+          "level": 40,
+          "moveId": "thoughtwall"
+        },
+        {
+          "level": 44,
+          "moveId": "astral-line"
+        },
+        {
+          "level": 48,
+          "moveId": "tidewell"
         },
         {
           "level": 52,
-          "moveId": "landfall"
+          "moveId": "cerebral-crash"
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/octopus/stage-2-front.png",
+        "rearSpritePath": "assets/critters/octopus/stage-2-back.png"
       },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves. v36: Ground typing and matching moves (editable).",
+      "notes": "Kyle-approved pixel-art design and battle sprites, December 12, 2026. Stable roster and legacy save IDs retained.",
       "evolvesFrom": "cr-165-fumefin",
       "legacySpeciesId": "cr-156-acidillo",
       "genderRatio": {
         "malePercent": 50
-      }
+      },
+      "legacyDisplayName": "Acidillo"
     },
     {
       "speciesId": "cr-167-clairling",

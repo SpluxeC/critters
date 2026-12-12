@@ -1,0 +1,6 @@
+{
+  "readyIds": ["cr-165-fumefin", "cr-166-acidillo"],
+  "evolutions": {
+    "cr-165-fumefin": "cr-166-acidillo"
+  }
+}
