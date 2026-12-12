@@ -4100,12 +4100,12 @@
       ],
       "role": "attacker",
       "baseStats": {
-        "hp": 64,
-        "attack": 48,
-        "defense": 45,
-        "specialAttack": 90,
-        "specialDefense": 42,
-        "speed": 65
+        "hp": 74,
+        "attack": 56,
+        "defense": 52,
+        "specialAttack": 104,
+        "specialDefense": 49,
+        "speed": 75
       },
       "habitats": [
         {
@@ -4196,7 +4196,8 @@
       "legacySpeciesId": "cr-127-sablefin",
       "genderRatio": {
         "malePercent": 50
-      }
+      },
+      "evolvesFrom": "cr-126-featherkin"
     },
     {
       "speciesId": "cr-053-poisonip",
@@ -11421,19 +11422,18 @@
     },
     {
       "speciesId": "cr-125-zephip",
-      "name": "Zephip",
+      "name": "Driftkip",
       "types": [
-        "Flying",
         "Water"
       ],
       "role": "attacker",
       "baseStats": {
-        "hp": 45,
-        "attack": 26,
-        "defense": 36,
-        "specialAttack": 70,
-        "specialDefense": 37,
-        "speed": 53
+        "hp": 54,
+        "attack": 31,
+        "defense": 44,
+        "specialAttack": 83,
+        "specialDefense": 44,
+        "speed": 64
       },
       "habitats": [
         {
@@ -11461,16 +11461,16 @@
           "moveId": "feather-jab"
         },
         {
+          "level": 1,
+          "moveId": "ripple-jab"
+        },
+        {
           "level": 9,
           "moveId": "wingline-cut"
         },
         {
           "level": 9,
           "moveId": "zephyr-needle"
-        },
-        {
-          "level": 12,
-          "moveId": "ripple-jab"
         },
         {
           "level": 13,
@@ -11502,54 +11502,41 @@
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/pending-battle/driftkip-front.png",
+        "rearSpritePath": "assets/critters/pending-battle/driftkip-back.png"
       },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
-      "evolvesTo": {
-        "speciesId": "cr-126-featherkin",
-        "minLevel": 23
-      },
+      "notes": "Kyle-approved battle sprites, December 11, 2026. Stable placeholder slot and legacy save ID retained.",
       "legacySpeciesId": "cr-107-zephip",
       "genderRatio": {
         "malePercent": 50
-      }
+      },
+      "legacyDisplayName": "Zephip",
+      "hoshinoHabitats": [
+        "Route 8 — water habitat"
+      ]
     },
     {
       "speciesId": "cr-126-featherkin",
-      "name": "Featherkin",
+      "name": "Owlish",
       "types": [
         "Flying"
       ],
-      "role": "defender",
+      "role": "balanced",
       "baseStats": {
-        "hp": 91,
-        "attack": 69,
-        "defense": 82,
-        "specialAttack": 70,
-        "specialDefense": 74,
-        "speed": 64
+        "hp": 45,
+        "attack": 40,
+        "defense": 41,
+        "specialAttack": 56,
+        "specialDefense": 45,
+        "speed": 48
       },
       "habitats": [
         {
-          "areaId": "forest",
-          "areaName": "Hidden Forest",
-          "minLevel": 23,
-          "maxLevel": 25,
-          "rarity": "uncommon"
-        },
-        {
-          "areaId": "coastRoute",
-          "areaName": "Route 5 · Coastal Trail",
-          "minLevel": 18,
-          "maxLevel": 23,
-          "rarity": "uncommon"
-        },
-        {
-          "areaId": "victoryRoad",
-          "areaName": "Ascension Pass",
-          "minLevel": 45,
-          "maxLevel": 52,
+          "areaId": "route2",
+          "areaName": "Route 2 — Bamboo Forest",
+          "minLevel": 5,
+          "maxLevel": 10,
           "rarity": "uncommon"
         }
       ],
@@ -11608,15 +11595,23 @@
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/route-two-designs/owl-stage-1-front.png",
+        "rearSpritePath": "assets/critters/route-two-designs/owl-stage-1-back.png"
       },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
-      "evolvesFrom": "cr-125-zephip",
+      "notes": "Kyle-approved battle sprites, December 11, 2026. Stable placeholder slot and legacy save ID retained.",
       "legacySpeciesId": "cr-108-featherkin",
       "genderRatio": {
         "malePercent": 50
-      }
+      },
+      "legacyDisplayName": "Featherkin",
+      "evolvesTo": {
+        "speciesId": "cr-052-sablefin",
+        "minLevel": 16
+      },
+      "hoshinoHabitats": [
+        "Route 2 — wild habitat"
+      ]
     },
     {
       "speciesId": "cr-127-aerobun",
@@ -19438,7 +19433,7 @@
     },
     {
       "speciesId": "cr-197-spectrill",
-      "name": "Spectrill",
+      "name": "Ivickle",
       "types": [
         "Ghost",
         "Rock"
@@ -19536,10 +19531,11 @@
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/approved-dec12/ivickle-front.png",
+        "rearSpritePath": "assets/critters/approved-dec12/ivickle-back.png"
       },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
+      "notes": "Kyle-approved battle sprites, December 11, 2026. Stable placeholder slot and legacy save ID retained.",
       "evolvesTo": {
         "speciesId": "cr-198-glimmergeist",
         "minLevel": 23
@@ -19547,11 +19543,12 @@
       "legacySpeciesId": "cr-139-spectrill",
       "genderRatio": {
         "malePercent": 50
-      }
+      },
+      "legacyDisplayName": "Spectrill"
     },
     {
       "speciesId": "cr-198-glimmergeist",
-      "name": "Glimmergeist",
+      "name": "Reapace",
       "types": [
         "Ghost"
       ],
@@ -19624,15 +19621,17 @@
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/approved-dec12/reapace-front.png",
+        "rearSpritePath": "assets/critters/approved-dec12/reapace-back.png"
       },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
+      "notes": "Kyle-approved battle sprites, December 11, 2026. Stable placeholder slot and legacy save ID retained.",
       "evolvesFrom": "cr-197-spectrill",
       "legacySpeciesId": "cr-140-glimmergeist",
       "genderRatio": {
         "malePercent": 50
-      }
+      },
+      "legacyDisplayName": "Glimmergeist"
     },
     {
       "speciesId": "cr-199-mirelet",
