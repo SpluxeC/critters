@@ -1,0 +1,300 @@
+{
+  "phases": [
+    "day",
+    "dawn",
+    "dusk",
+    "night"
+  ],
+  "sceneCount": 24,
+  "imageCount": 96,
+  "scenes": [
+    {
+      "batch": 1,
+      "scene": "grassland",
+      "width": 1672,
+      "height": 941,
+      "files": {
+        "day": "assets/battle-scenes/hoshino/grassland-day.webp",
+        "dawn": "assets/battle-scenes/hoshino/grassland-dawn.webp",
+        "dusk": "assets/battle-scenes/hoshino/grassland-dusk.webp",
+        "night": "assets/battle-scenes/hoshino/grassland-night.webp"
+      }
+    },
+    {
+      "batch": 1,
+      "scene": "woodland",
+      "width": 1672,
+      "height": 941,
+      "files": {
+        "day": "assets/battle-scenes/hoshino/woodland-day.webp",
+        "dawn": "assets/battle-scenes/hoshino/woodland-dawn.webp",
+        "dusk": "assets/battle-scenes/hoshino/woodland-dusk.webp",
+        "night": "assets/battle-scenes/hoshino/woodland-night.webp"
+      }
+    },
+    {
+      "batch": 1,
+      "scene": "bamboo",
+      "width": 1672,
+      "height": 941,
+      "files": {
+        "day": "assets/battle-scenes/hoshino/bamboo-day.webp",
+        "dawn": "assets/battle-scenes/hoshino/bamboo-dawn.webp",
+        "dusk": "assets/battle-scenes/hoshino/bamboo-dusk.webp",
+        "night": "assets/battle-scenes/hoshino/bamboo-night.webp"
+      }
+    },
+    {
+      "batch": 1,
+      "scene": "rice",
+      "width": 1672,
+      "height": 941,
+      "files": {
+        "day": "assets/battle-scenes/hoshino/rice-day.webp",
+        "dawn": "assets/battle-scenes/hoshino/rice-dawn.webp",
+        "dusk": "assets/battle-scenes/hoshino/rice-dusk.webp",
+        "night": "assets/battle-scenes/hoshino/rice-night.webp"
+      }
+    },
+    {
+      "batch": 1,
+      "scene": "flowers",
+      "width": 1672,
+      "height": 941,
+      "files": {
+        "day": "assets/battle-scenes/hoshino/flowers-day.webp",
+        "dawn": "assets/battle-scenes/hoshino/flowers-dawn.webp",
+        "dusk": "assets/battle-scenes/hoshino/flowers-dusk.webp",
+        "night": "assets/battle-scenes/hoshino/flowers-night.webp"
+      }
+    },
+    {
+      "batch": 2,
+      "scene": "beach",
+      "width": 760,
+      "height": 280,
+      "files": {
+        "day": "assets/battle-scenes/hoshino/beach-day.webp",
+        "dawn": "assets/battle-scenes/hoshino/beach-dawn.webp",
+        "dusk": "assets/battle-scenes/hoshino/beach-dusk.webp",
+        "night": "assets/battle-scenes/hoshino/beach-night.webp"
+      }
+    },
+    {
+      "batch": 2,
+      "scene": "coastal-cliffs",
+      "width": 760,
+      "height": 280,
+      "files": {
+        "day": "assets/battle-scenes/hoshino/coastal-cliffs-day.webp",
+        "dawn": "assets/battle-scenes/hoshino/coastal-cliffs-dawn.webp",
+        "dusk": "assets/battle-scenes/hoshino/coastal-cliffs-dusk.webp",
+        "night": "assets/battle-scenes/hoshino/coastal-cliffs-night.webp"
+      }
+    },
+    {
+      "batch": 2,
+      "scene": "river",
+      "width": 760,
+      "height": 280,
+      "files": {
+        "day": "assets/battle-scenes/hoshino/river-day.webp",
+        "dawn": "assets/battle-scenes/hoshino/river-dawn.webp",
+        "dusk": "assets/battle-scenes/hoshino/river-dusk.webp",
+        "night": "assets/battle-scenes/hoshino/river-night.webp"
+      }
+    },
+    {
+      "batch": 2,
+      "scene": "lake",
+      "width": 760,
+      "height": 280,
+      "files": {
+        "day": "assets/battle-scenes/hoshino/lake-day.webp",
+        "dawn": "assets/battle-scenes/hoshino/lake-dawn.webp",
+        "dusk": "assets/battle-scenes/hoshino/lake-dusk.webp",
+        "night": "assets/battle-scenes/hoshino/lake-night.webp"
+      }
+    },
+    {
+      "batch": 2,
+      "scene": "wetlands",
+      "width": 760,
+      "height": 280,
+      "files": {
+        "day": "assets/battle-scenes/hoshino/wetlands-day.webp",
+        "dawn": "assets/battle-scenes/hoshino/wetlands-dawn.webp",
+        "dusk": "assets/battle-scenes/hoshino/wetlands-dusk.webp",
+        "night": "assets/battle-scenes/hoshino/wetlands-night.webp"
+      }
+    },
+    {
+      "batch": 2,
+      "scene": "open-ocean",
+      "width": 760,
+      "height": 280,
+      "files": {
+        "day": "assets/battle-scenes/hoshino/open-ocean-day.webp",
+        "dawn": "assets/battle-scenes/hoshino/open-ocean-dawn.webp",
+        "dusk": "assets/battle-scenes/hoshino/open-ocean-dusk.webp",
+        "night": "assets/battle-scenes/hoshino/open-ocean-night.webp"
+      }
+    },
+    {
+      "batch": 3,
+      "scene": "mountains",
+      "width": 768,
+      "height": 341,
+      "files": {
+        "day": "assets/battle-scenes/hoshino/mountains-day.webp",
+        "dawn": "assets/battle-scenes/hoshino/mountains-dawn.webp",
+        "dusk": "assets/battle-scenes/hoshino/mountains-dusk.webp",
+        "night": "assets/battle-scenes/hoshino/mountains-night.webp"
+      }
+    },
+    {
+      "batch": 3,
+      "scene": "snow",
+      "width": 768,
+      "height": 340,
+      "files": {
+        "day": "assets/battle-scenes/hoshino/snow-day.webp",
+        "dawn": "assets/battle-scenes/hoshino/snow-dawn.webp",
+        "dusk": "assets/battle-scenes/hoshino/snow-dusk.webp",
+        "night": "assets/battle-scenes/hoshino/snow-night.webp"
+      }
+    },
+    {
+      "batch": 3,
+      "scene": "volcanic",
+      "width": 768,
+      "height": 340,
+      "files": {
+        "day": "assets/battle-scenes/hoshino/volcanic-day.webp",
+        "dawn": "assets/battle-scenes/hoshino/volcanic-dawn.webp",
+        "dusk": "assets/battle-scenes/hoshino/volcanic-dusk.webp",
+        "night": "assets/battle-scenes/hoshino/volcanic-night.webp"
+      }
+    },
+    {
+      "batch": 3,
+      "scene": "canyon",
+      "width": 768,
+      "height": 341,
+      "files": {
+        "day": "assets/battle-scenes/hoshino/canyon-day.webp",
+        "dawn": "assets/battle-scenes/hoshino/canyon-dawn.webp",
+        "dusk": "assets/battle-scenes/hoshino/canyon-dusk.webp",
+        "night": "assets/battle-scenes/hoshino/canyon-night.webp"
+      }
+    },
+    {
+      "batch": 3,
+      "scene": "desert",
+      "width": 768,
+      "height": 341,
+      "files": {
+        "day": "assets/battle-scenes/hoshino/desert-day.webp",
+        "dawn": "assets/battle-scenes/hoshino/desert-dawn.webp",
+        "dusk": "assets/battle-scenes/hoshino/desert-dusk.webp",
+        "night": "assets/battle-scenes/hoshino/desert-night.webp"
+      }
+    },
+    {
+      "batch": 4,
+      "scene": "village",
+      "width": 768,
+      "height": 341,
+      "files": {
+        "day": "assets/battle-scenes/hoshino/village-day.webp",
+        "dawn": "assets/battle-scenes/hoshino/village-dawn.webp",
+        "dusk": "assets/battle-scenes/hoshino/village-dusk.webp",
+        "night": "assets/battle-scenes/hoshino/village-night.webp"
+      }
+    },
+    {
+      "batch": 4,
+      "scene": "town",
+      "width": 768,
+      "height": 341,
+      "files": {
+        "day": "assets/battle-scenes/hoshino/town-day.webp",
+        "dawn": "assets/battle-scenes/hoshino/town-dawn.webp",
+        "dusk": "assets/battle-scenes/hoshino/town-dusk.webp",
+        "night": "assets/battle-scenes/hoshino/town-night.webp"
+      }
+    },
+    {
+      "batch": 4,
+      "scene": "city",
+      "width": 768,
+      "height": 339,
+      "files": {
+        "day": "assets/battle-scenes/hoshino/city-day.webp",
+        "dawn": "assets/battle-scenes/hoshino/city-dawn.webp",
+        "dusk": "assets/battle-scenes/hoshino/city-dusk.webp",
+        "night": "assets/battle-scenes/hoshino/city-night.webp"
+      }
+    },
+    {
+      "batch": 5,
+      "scene": "gym-flying",
+      "width": 768,
+      "height": 256,
+      "files": {
+        "day": "assets/battle-scenes/hoshino/gym-flying-day.webp",
+        "dawn": "assets/battle-scenes/hoshino/gym-flying-dawn.webp",
+        "dusk": "assets/battle-scenes/hoshino/gym-flying-dusk.webp",
+        "night": "assets/battle-scenes/hoshino/gym-flying-night.webp"
+      }
+    },
+    {
+      "batch": 6,
+      "scene": "championship",
+      "width": 512,
+      "height": 340,
+      "files": {
+        "day": "assets/battle-scenes/hoshino/championship-day.webp",
+        "dawn": "assets/battle-scenes/hoshino/championship-dawn.webp",
+        "dusk": "assets/battle-scenes/hoshino/championship-dusk.webp",
+        "night": "assets/battle-scenes/hoshino/championship-night.webp"
+      }
+    },
+    {
+      "batch": 6,
+      "scene": "legend-drakoryn",
+      "width": 512,
+      "height": 342,
+      "files": {
+        "day": "assets/battle-scenes/hoshino/legend-drakoryn-day.webp",
+        "dawn": "assets/battle-scenes/hoshino/legend-drakoryn-dawn.webp",
+        "dusk": "assets/battle-scenes/hoshino/legend-drakoryn-dusk.webp",
+        "night": "assets/battle-scenes/hoshino/legend-drakoryn-night.webp"
+      }
+    },
+    {
+      "batch": 6,
+      "scene": "legend-eonolith",
+      "width": 512,
+      "height": 342,
+      "files": {
+        "day": "assets/battle-scenes/hoshino/legend-eonolith-day.webp",
+        "dawn": "assets/battle-scenes/hoshino/legend-eonolith-dawn.webp",
+        "dusk": "assets/battle-scenes/hoshino/legend-eonolith-dusk.webp",
+        "night": "assets/battle-scenes/hoshino/legend-eonolith-night.webp"
+      }
+    },
+    {
+      "batch": 6,
+      "scene": "legend-feralune",
+      "width": 512,
+      "height": 342,
+      "files": {
+        "day": "assets/battle-scenes/hoshino/legend-feralune-day.webp",
+        "dawn": "assets/battle-scenes/hoshino/legend-feralune-dawn.webp",
+        "dusk": "assets/battle-scenes/hoshino/legend-feralune-dusk.webp",
+        "night": "assets/battle-scenes/hoshino/legend-feralune-night.webp"
+      }
+    }
+  ]
+}
