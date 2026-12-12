@@ -12653,6 +12653,7 @@ function updateIndexBackdrop(battleViewing){
  const node=$('indexScene');if(!node)return;
  const env=battleViewing&&battle?.environment?battle.environment:indexBackdropEnvironment(battleEnvironment(),s.area,TOWN_ROOMS,REGIONAL_EXPANSION);
  node.className='indexScene combatArena '+battleEnvironmentClass(env);
+ const path=battleLightingPath(env);if(path)node.style.setProperty('--battle-art','url('+path+')');else node.style.removeProperty('--battle-art');
 }
 // Original device-navigation artwork. Shared palette adapts to every watch finish.
 function indexNavigationIcon(name){
@@ -13560,11 +13561,13 @@ function startTrainer(id){
 const BATTLE_AREAS=['village','route1','town','route2','forest','route3','cave','garden','gym','lab','home','neighbor'];
 const BATTLE_AREA_LABELS={village:'Hinode Village',route1:'Rice Fields',town:'Komorebi Town',route2:'Bamboo Trail',forest:'Hidden Forest',route3:'Mountain Foothills',cave:'Mountain Cave',garden:'Garden Town',gym:'Grass Gym',lab:'Research Laboratory',home:'Player Home',neighbor:'Hinode Village Home'};
 // Select the approved outdoor artwork independently of legacy arena layout.
-const HOSHINO_BATTLE_BACKDROPS=Object.freeze(['grassland','woodland','bamboo','rice','flowers','beach','coastal-cliffs','river','lake','wetlands','open-ocean']);
+const HOSHINO_BATTLE_BACKDROPS=Object.freeze(["grassland","woodland","bamboo","rice","flowers","beach","coastal-cliffs","river","lake","wetlands","open-ocean","mountains","snow","volcanic","canyon","desert","village","town","city","gym-flying","championship","legend-drakoryn","legend-eonolith","legend-feralune"]);
 function hoshinoBattleBackdrop(nav,p,t,detail){
  const base=typeof t==='string'?t:t?.terrain,overlay=typeof t==='object'?t?.overlay:null;
- if(!base||detail?.kind==='interior'||detail?.kind==='cave'||detail?.hoshinoGym||['wall','floor','cavefloor','cavewall','wood','door','snow','volcanic','desert'].includes(base))return null;
+ if(!base||detail?.kind==='interior'||detail?.kind==='cave'||detail?.hoshinoGym||['wall','floor','cavefloor','cavewall','wood','door'].includes(base))return null;
  const name=String(nav.mapName()||'')+' '+String(t?.encounterConfig?.name||'')+' '+String(detail?.encounterConfig?.[p.x+','+p.y]?.name||'');
+ const settlement=nav.mapKind?.();
+ const context=String(detail?.settlementTheme||'')+' '+name;
  const kinds=[];
  for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++){
   if(Math.abs(dx)+Math.abs(dy)>3)continue;
@@ -13582,7 +13585,17 @@ function hoshinoBattleBackdrop(nav,p,t,detail){
  if(base==='swamp')return 'wetlands';
  if(base==='rice')return 'rice';
  if((base==='rock'||base==='mountain')&&count('water')>=3&&count('beach')>0)return 'coastal-cliffs';
- if(base==='rock'||base==='mountain')return null;
+ if(base==='snow')return 'snow';
+ if(base==='volcanic'||base==='lava')return 'volcanic';
+ if(base==='desert')return /canyon/i.test(context)?'canyon':'desert';
+ if(base==='canyon')return 'canyon';
+ if(['city','town','village'].includes(settlement))return settlement;
+ if(base==='rock'||base==='mountain')return /canyon/i.test(context)?'canyon':'mountains';
+ if(/canyon/i.test(context))return 'canyon';
+ if(count('snow')>=5)return 'snow';
+ if(count('volcanic')>=5)return 'volcanic';
+ if(count('desert')>=5)return 'desert';
+ if(count('mountain')+count('rock')>=8)return 'mountains';
  if(/bamboo/i.test(name)||base==='bamboo'||overlay==='bamboo')return 'bamboo';
  if(/flower|blossom|orchard/i.test(name)||['flower','flowers'].includes(base)||['flower','flowers'].includes(overlay))return 'flowers';
  if(base==='forest'||count('forest')>=8)return 'woodland';
@@ -13597,19 +13610,24 @@ function hoshinoBattleBackdrop(nav,p,t,detail){
  }
  return 'grassland';
 }
-function battleEnvironment(){
+function battleEnvironment(data={}){
+ const special=data.champion||data.id==='champion-rival'?'championship':data.dragonLegend?'legend-drakoryn':data.primordialLegend?'legend-eonolith':data.beastLegend?'legend-feralune':null;
+ if(special)return {area:data.champion?'gym':'forest',terrain:'field',phase:worldPhase(),backdrop:special};
  if(hoshinoActive()){
-  const gym=currentHoshinoGym();if(gym)return {area:gym.room,terrain:'field',phase:worldPhase()};
+  const gym=currentHoshinoGym();if(gym)return {area:gym.room,terrain:'field',phase:gym.type==='Flying'?worldPhase():'Day',backdrop:gym.type==='Flying'?'gym-flying':null};
   const nav=hoshinoRuntime.nav,p=nav.position(),t=nav.tile(p.x,p.y),kind=typeof t==='string'?t:t?.overlay||t?.terrain;
-  const area=({forest:'forest',rice:'route1',water:'coastRoute',mountain:'route3',rock:'route3',cavefloor:'cave',cavewall:'cave',snow:'snowRoute',volcanic:'volcanicRoute',swamp:'marshRoute',desert:'canyonRoute'})[kind]||'route1';
-  return {area,terrain:kind==='water'?'water':kind==='rice'?'rice':kind==='rock'||kind==='cavefloor'?'stone':'field',phase:worldPhase(),backdrop:hoshinoBattleBackdrop(nav,p,t,nav.detail())};
+  const mapKind=nav.mapKind?.(),indoor=nav.detail()?.kind==='interior'||nav.detail()?.kind==='cave';
+  const area=({forest:'forest',rice:'route1',water:'coastRoute',mountain:'route3',rock:'route3',cavefloor:'cave',cavewall:'cave',snow:'snowRoute',volcanic:'volcanicRoute',swamp:'marshRoute',desert:'canyonRoute'})[kind]||(indoor?(/cave/i.test(nav.mapName())?'cave':/lab|facility/i.test(nav.mapName())?'lab':data.paragon?'gym':'home'):['village','town','city'].includes(mapKind)?mapKind==='city'?'town':mapKind:'route1');
+  return {area,terrain:kind==='water'?'water':kind==='rice'?'rice':kind==='rock'||kind==='cavefloor'?'stone':'field',phase:indoor?'Day':worldPhase(),backdrop:hoshinoBattleBackdrop(nav,p,t,nav.detail())};
  }
  const sourceArea=s.area==='eclipseHQ'?'lab':s.area==='championshipHall'?'gym':TOWN_ROOMS[s.area]?.kind==='gym'?TOWN_ROOMS[s.area].parent:SECRET_AREAS[s.area]?.parent||s.area;
  const area=BATTLE_AREAS.includes(sourceArea)||REGIONAL_EXPANSION[sourceArea]?sourceArea:'route1';
  const tile=tiles?.[s.y]?.[s.x];
  const terrain=tile===T.rice?'rice':tile===T.tall?'grass':tile===T.stone?'stone':tile===T.flower?'flowers':tile===T.path?'path':tile===T.water?'water':'field';
- const backdrop=['lab','home','neighbor','gym','cave'].includes(area)||TOWN_ROOMS[s.area]||s.area==='championshipHall'||s.area==='eclipseHQ'?null:terrain==='water'?'open-ocean':terrain==='flowers'?'flowers':terrain==='rice'||area==='route1'?'rice':area==='route2'?'bamboo':area==='forest'?'woodland':area==='coastRoute'?'beach':area==='marshRoute'?'wetlands':area==='village'?'grassland':null;
- return {area,terrain,phase:worldPhase(),backdrop};
+ const legacyGym=GYM_CHALLENGES.find(g=>g.room===s.area);
+ const indoor=['lab','home','neighbor','gym','cave'].includes(area)||!!TOWN_ROOMS[s.area]||['championshipHall','eclipseHQ'].includes(s.area);
+ const backdrop=legacyGym?.type==='Flying'?'gym-flying':indoor?null:terrain==='water'?'open-ocean':terrain==='flowers'?'flowers':terrain==='rice'?'rice':({route1:'rice',route2:'bamboo',forest:'woodland',route3:'mountains',coastRoute:'beach',marshRoute:'wetlands',snowRoute:'snow',volcanicRoute:'volcanic',canyonRoute:'canyon',village:'village',town:'town',garden:'town'})[area]||'grassland';
+ return {area,terrain,phase:indoor&&!backdrop?'Day':worldPhase(),backdrop};
 }
 function startBattle(data,msg){
  if(worldTransitionBusy)return;
@@ -13715,7 +13733,7 @@ function beginBattleAfterFade(data,msg){
  save();
  battle={...data,mode:doubles?2:1,allySlots,enemySlots:data.enemies.map((p,i)=>i).slice(0,doubles?2:1),
   nextEnemy:doubles?2:1,startedAtNight:worldHour()>=20||worldHour()<5,faintRecorded:[],nightWinEligible:allySlots.filter(i=>s.party[i]?.speciesId==='cr-137-strikeling'),participants:[...allySlots],effortParticipants:Object.fromEntries(data.enemies.slice(0,doubles?2:1).map((_,i)=>[i,[...allySlots]])),rewardedEnemyIndices:[],pending:[],acting:0,turn:1,phase:'choose',lastTurnLog:[],
-  guards:{},focus:{},statStages:{ally:{},enemy:{}},volatileStatuses:{ally:{},enemy:{}},charges:{ally:{},enemy:{}},weather:null,acted:{ally:{},enemy:{}},feedback:msg,impact:'',criticalSide:'',lastTarget:null,uiMenu:'root',environment:battleEnvironment()};
+  guards:{},focus:{},statStages:{ally:{},enemy:{}},volatileStatuses:{ally:{},enemy:{}},charges:{ally:{},enemy:{}},weather:null,acted:{ally:{},enemy:{}},feedback:msg,impact:'',criticalSide:'',lastTarget:null,uiMenu:'root',environment:battleEnvironment(data)};
  const weatherLog=[];initializeBattleWeather(weatherLog);renderBattle([msg,...weatherLog].join(' '));
 }
 function itemQty(name){return s.inventory[name]||0}
@@ -13796,14 +13814,17 @@ const BATTLE_SCENE_ART={
  gym:'gym',lab:'laboratory'
 };
 function battleEnvironmentClass(env=battle?.environment||{area:'route1',terrain:'field',phase:'Day'}){
- const art=env.terrain==='water'?null:BATTLE_SCENE_ART[env.area];
+ const art=HOSHINO_BATTLE_BACKDROPS.includes(env.backdrop)?null:env.terrain==='water'?null:BATTLE_SCENE_ART[env.area];
  return 'arena-'+env.area+' terrain-'+env.terrain+' phase-'+env.phase.toLowerCase()
-  +(art?' scene-image scene-'+art:'')+(typeof REGIONAL_EXPANSION!=='undefined'&&REGIONAL_EXPANSION[env.area]?' biome-'+REGIONAL_EXPANSION[env.area].biome:'');
+  +(HOSHINO_BATTLE_BACKDROPS.includes(env.backdrop)?' scene-hoshino':art?' scene-image scene-'+art:'')+(typeof REGIONAL_EXPANSION!=='undefined'&&REGIONAL_EXPANSION[env.area]?' biome-'+REGIONAL_EXPANSION[env.area].biome:'');
+}
+function battleLightingPath(env){
+ const scene=env?.backdrop,phase=String(env?.phase||'Day').toLowerCase();
+ return HOSHINO_BATTLE_BACKDROPS.includes(scene)&&['dawn','day','dusk','night'].includes(phase)?'assets/battle-scenes/hoshino/'+scene+'-'+phase+'.webp':null;
 }
 function battleLightingBackdrop(env){
- const scene=env?.backdrop,phase=String(env?.phase||'Day').toLowerCase();
- if(!HOSHINO_BATTLE_BACKDROPS.includes(scene)||!['dawn','day','dusk','night'].includes(phase))return '';
- return '<div class="battleLightingBackdrop lighting-'+phase+'" aria-hidden="true" style="--battle-art:url(assets/battle-scenes/hoshino/'+scene+'-'+phase+'.webp)"></div>';
+ const path=battleLightingPath(env);if(!path)return '';
+ return '<div class="battleLightingBackdrop" aria-hidden="true" style="--battle-art:url('+path+')"></div>';
 }
 function battleHeader(moveOverlay=''){
  const ally=battle.allySlots.map((i,slot)=>hpCard(s.party[i],'ally',battle.phase==='choose'&&slot===battle.acting)).join('');
