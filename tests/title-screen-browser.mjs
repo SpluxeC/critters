@@ -18,6 +18,12 @@ for(const [label,options,orientation] of profiles){
   page.on('pageerror',e=>errors.push(e.message));await page.goto(url,{waitUntil:'domcontentloaded'});
   assert.equal(await page.title(),'Critters');assert.equal(await page.locator('#title h1').textContent(),'Critters');
   await page.waitForFunction(orientation=>{const im=document.querySelector('.title-art img');return im?.complete&&im.naturalWidth>0&&im.currentSrc.includes('sunrise-'+orientation+'.webp')},orientation);
+  await page.waitForFunction(()=>{const c=document.querySelector('.title-motion');return c.width>1&&c.getContext('2d').getImageData(0,0,c.width,c.height).data.some((v,i)=>i%4===3&&v>0)});
+  const before=await page.locator('.title-motion').evaluate(c=>c.toDataURL());
+  await page.waitForFunction(before=>document.querySelector('.title-motion').toDataURL()!==before,before);
+  await page.emulateMedia({reducedMotion:'reduce'});
+  assert.ok(await page.locator('.title-motion').isHidden(),label+' reduced motion');
+  await page.emulateMedia({reducedMotion:'no-preference'});
   assert.ok(await page.locator('#continue').isHidden(),label+' fresh save has no Continue');
   const checkLayout=async()=>{
    const a=await page.locator('#new').boundingBox(),vp=page.viewportSize();assert.ok(a&&a.width>=100&&a.height>=44&&a.x>=0&&a.y>=0&&a.x+a.width<=vp.width+1&&a.y+a.height<=vp.height+1,label+' New Adventure stays in viewport');

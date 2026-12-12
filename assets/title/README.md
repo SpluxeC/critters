@@ -7,3 +7,6 @@ Kyle and Cody selected concept A on December 9, 2026, then requested the title *
 - Responsive art selection uses viewport orientation. Tall and typical landscape viewports are edge-to-edge; unusually proportioned displays use a muted art backdrop to protect the full logo and character silhouettes.
 
 Visual and functional acceptance: real New Adventure, selection Back, saved character creation, reload and Continue, with iPhone 13 and Pixel 5 portrait, iPhone 13 landscape and desktop browser profiles.
+
+## Animated title artwork
+The original portrait and landscape illustrations remain unchanged. A transparent canvas animates only feathered blossom/leaf, cloud and grass regions of the selected image. The original title lettering, starter Critters, menu buttons and architecture remain stationary. The canvas matches the responsive image crop, caps rendering at 24 fps and 1.5 device-pixel ratio, and stops when the menu is hidden, the tab is inactive or reduced motion is enabled. No save or gameplay changes.
