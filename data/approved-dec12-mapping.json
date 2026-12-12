@@ -1,0 +1,6 @@
+{
+  "readyIds": ["cr-125-zephip", "cr-126-featherkin", "cr-197-spectrill", "cr-198-glimmergeist"],
+  "evolutions": {
+    "cr-126-featherkin": "cr-052-sablefin"
+  }
+}

@@ -1697,7 +1697,7 @@ const GYM_CHALLENGES=Object.freeze([
  ],leader:{id:'snow-leader',name:'Snow Gym Leader',x:15,y:6,award:570,team:[{speciesId:'cr-119-rimesnout',level:43},{speciesId:'cr-121-chillume',level:44},{speciesId:'cr-205-pallowl',level:45},{speciesId:'cr-190-hailhorn',level:46},{speciesId:'cr-208-blizzlet',level:47}],dialogue:['The glacier teaches us to turn momentum into strength.']}},
  {id:'highlandTown',room:'highlandTownGym',town:'highlandTown',number:7,type:'Flying',active:true,badgeName:'Gale Badge',trainerIds:['highland-g1','highland-g2','highland-g3','highland-g4'],leaderId:'highland-leader',puzzle:'wind-lanes',
  trainers:[
- {id:'highland-g1',name:'Ridge Scout',x:5,y:19,award:370,team:[{speciesId:'cr-123-updrift',level:46},{speciesId:'cr-125-zephip',level:47}],dialogue:['Read the wind before crossing the ridge.']},
+ {id:'highland-g1',name:'Ridge Scout',x:5,y:19,award:370,team:[{speciesId:'cr-123-updrift',level:46},{speciesId:'cr-024-quilldash',level:47}],dialogue:['Read the wind before crossing the ridge.']},
  {id:'highland-g2',name:'Wind Surveyor',x:24,y:19,award:385,team:[{speciesId:'cr-124-gustwing',level:47},{speciesId:'cr-147-clouduck',level:48}],dialogue:['A steady tailwind makes all the difference.']},
  {id:'highland-g3',name:'Sky Ranger',x:5,y:12,award:400,team:[{speciesId:'cr-078-breezlet',level:48},{speciesId:'cr-141-jabmink',level:49},{speciesId:'cr-070-thermalet',level:49}],dialogue:['Flying teams can approach a battle from many angles.']},
  {id:'highland-g4',name:'Summit Veteran',x:24,y:12,award:415,team:[{speciesId:'cr-110-stonewisp',level:49},{speciesId:'cr-105-ignifawn',level:50},{speciesId:'cr-124-gustwing',level:50}],dialogue:['Show me how you adapt to changing conditions.']}
@@ -2885,7 +2885,7 @@ async function loadCritterMoveData(){
   moveDataReady=true;
  }catch(err){moveDataReady=false;console.warn('Critter move database unavailable',err)}
  try{
-  const res=await fetch('data/critters.json?v=2.74-tufto-family',{cache:'no-store'});
+  const res=await fetch('data/critters.json?v=2.75-approved-dec12',{cache:'no-store'});
   if(!res.ok)throw Error('species HTTP '+res.status);
   const data=await res.json();
   const validated=validateActiveStatCatalog(data);
@@ -11171,6 +11171,7 @@ const PASSIVE_ABILITIES=Object.freeze({
 });
 const SPECIES_ABILITY_GROUPS=Object.freeze({
  "Water": [
+  "cr-125-zephip",
   "cr-001-starter-water-1",
   "cr-002-starter-water-2",
   "cr-003-starter-water-3",
@@ -11304,7 +11305,6 @@ const SPECIES_ABILITY_GROUPS=Object.freeze({
   "cr-080-skylarkit",
   "cr-123-updrift",
   "cr-124-gustwing",
-  "cr-125-zephip",
   "cr-126-featherkin",
   "cr-147-clouduck"
  ],
