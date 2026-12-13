@@ -14581,8 +14581,9 @@
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/feralune/feralune-front.png",
+        "rearSpritePath": "assets/critters/feralune/feralune-back.png"
       },
       "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
       "legacySpeciesId": "cr-200-feralune",
