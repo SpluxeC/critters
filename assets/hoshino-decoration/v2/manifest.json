@@ -1,0 +1,404 @@
+{
+  "version": 2,
+  "status": "prepared for visual and placement review; not integrated or owner-approved",
+  "atlas": "atlas.png",
+  "dimensions": [
+    160,
+    160
+  ],
+  "cell": [
+    40,
+    40
+  ],
+  "git_blob_sha": "b6db4a240a06c6742853aa9808e00cef1f2b384f",
+  "sha256": "578146cd6dc0dac8cb95e8c51093476e21045ee69bc7e6722cc227242c1d8b5d",
+  "source": {
+    "generator": "OpenAI ImageGen",
+    "generation_id": "d85c0fc7-1978-4e93-a16c-f0bce6cd35d3",
+    "sha256": "31eb6dbbc51d03a2f1ffb51d6f6297e793aa237d93b84f713085e475339c1bd0",
+    "description": "Original 4x4 Critters-specific generated artwork. Neutral near-white background keyed out, cropped, aspect-preserving downsample, shared 39-color palette, binary transparency; no procedural prop drawings."
+  },
+  "render": {
+    "proposed_scale": 2,
+    "logical_world_tile": 32,
+    "sampling": "nearest neighbor",
+    "anchor": "bottom-center for ground/depth props; lily surface alignment requires review",
+    "collision": "not assigned; preserve authored gameplay topology",
+    "fallback": "do not promote gameplay-critical art without state coverage; no geometric stand-ins",
+    "animation": "all static"
+  },
+  "sprites": {
+    "water-barrel": {
+      "rect": [
+        4,
+        8,
+        31,
+        29
+      ],
+      "role": "barrel",
+      "layer": "depth",
+      "biomes": [
+        "harbor",
+        "market",
+        "rural"
+      ],
+      "foot_anchor": [
+        15.5,
+        29
+      ],
+      "proposed_world_dimensions": [
+        62,
+        58
+      ],
+      "note": "static water; no water source interaction"
+    },
+    "produce-basket": {
+      "rect": [
+        46,
+        11,
+        28,
+        26
+      ],
+      "role": "basket",
+      "layer": "depth",
+      "biomes": [
+        "market",
+        "rice-basin",
+        "wetland"
+      ],
+      "foot_anchor": [
+        14,
+        26
+      ],
+      "proposed_world_dimensions": [
+        56,
+        52
+      ],
+      "note": "harvest display, not a collectible resource"
+    },
+    "stacked-crates": {
+      "rect": [
+        82,
+        6,
+        35,
+        31
+      ],
+      "role": "crate",
+      "layer": "depth",
+      "biomes": [
+        "harbor",
+        "market"
+      ],
+      "foot_anchor": [
+        17.5,
+        31
+      ],
+      "proposed_world_dimensions": [
+        70,
+        62
+      ],
+      "note": "decorative cargo, not a storage state"
+    },
+    "handcart": {
+      "rect": [
+        122,
+        11,
+        35,
+        26
+      ],
+      "role": "cart",
+      "layer": "depth",
+      "biomes": [
+        "market",
+        "rural",
+        "harbor"
+      ],
+      "foot_anchor": [
+        17.5,
+        26
+      ],
+      "proposed_world_dimensions": [
+        70,
+        52
+      ],
+      "note": "empty timber handcart; not the specialized ore-cart display"
+    },
+    "market-stall": {
+      "rect": [
+        1,
+        45,
+        38,
+        32
+      ],
+      "role": "market-stall",
+      "layer": "depth",
+      "biomes": [
+        "garden-market",
+        "harbor"
+      ],
+      "foot_anchor": [
+        19,
+        32
+      ],
+      "proposed_world_dimensions": [
+        76,
+        64
+      ],
+      "note": "decorative stand; no shop mechanic or collision change"
+    },
+    "ceramic-jars": {
+      "rect": [
+        44,
+        51,
+        31,
+        26
+      ],
+      "role": "jar",
+      "layer": "depth",
+      "biomes": [
+        "thermal",
+        "market"
+      ],
+      "foot_anchor": [
+        15.5,
+        26
+      ],
+      "proposed_world_dimensions": [
+        62,
+        52
+      ],
+      "note": "workshop or merchant display"
+    },
+    "grain-sacks": {
+      "rect": [
+        85,
+        53,
+        30,
+        24
+      ],
+      "role": "sack",
+      "layer": "depth",
+      "biomes": [
+        "rice-basin",
+        "market"
+      ],
+      "foot_anchor": [
+        15,
+        24
+      ],
+      "proposed_world_dimensions": [
+        60,
+        48
+      ],
+      "note": "decorative sacks"
+    },
+    "hay-bales": {
+      "rect": [
+        123,
+        52,
+        33,
+        25
+      ],
+      "role": "hay",
+      "layer": "depth",
+      "biomes": [
+        "rice-basin",
+        "rural"
+      ],
+      "foot_anchor": [
+        16.5,
+        25
+      ],
+      "proposed_world_dimensions": [
+        66,
+        50
+      ],
+      "note": "farm edge decoration"
+    },
+    "rope-coil": {
+      "rect": [
+        6,
+        100,
+        27,
+        17
+      ],
+      "role": "rope",
+      "layer": "ground",
+      "biomes": [
+        "harbor",
+        "canal"
+      ],
+      "foot_anchor": [
+        13.5,
+        17
+      ],
+      "proposed_world_dimensions": [
+        54,
+        34
+      ],
+      "note": "dry dock or bank only"
+    },
+    "mooring-post": {
+      "rect": [
+        50,
+        97,
+        20,
+        20
+      ],
+      "role": "mooring-post",
+      "layer": "depth",
+      "biomes": [
+        "harbor",
+        "canal"
+      ],
+      "foot_anchor": [
+        10,
+        20
+      ],
+      "proposed_world_dimensions": [
+        40,
+        40
+      ],
+      "note": "replace only matching authored role; no travel restriction"
+    },
+    "fishing-net": {
+      "rect": [
+        83,
+        94,
+        34,
+        23
+      ],
+      "role": "fishing-net",
+      "layer": "ground",
+      "biomes": [
+        "harbor",
+        "canal"
+      ],
+      "foot_anchor": [
+        17,
+        23
+      ],
+      "proposed_world_dimensions": [
+        68,
+        46
+      ],
+      "note": "static shore decoration; no fishing mechanic"
+    },
+    "rowboat": {
+      "rect": [
+        122,
+        91,
+        35,
+        26
+      ],
+      "role": "boat",
+      "layer": "depth",
+      "biomes": [
+        "harbor",
+        "canal"
+      ],
+      "foot_anchor": [
+        17.5,
+        26
+      ],
+      "proposed_world_dimensions": [
+        70,
+        52
+      ],
+      "note": "shore display only; no boarding or water collision change"
+    },
+    "anchor": {
+      "rect": [
+        5,
+        127,
+        29,
+        30
+      ],
+      "role": "anchor",
+      "layer": "depth",
+      "biomes": [
+        "harbor"
+      ],
+      "foot_anchor": [
+        14.5,
+        30
+      ],
+      "proposed_world_dimensions": [
+        58,
+        60
+      ],
+      "note": "decorative nautical equipment"
+    },
+    "cattails": {
+      "rect": [
+        45,
+        128,
+        30,
+        29
+      ],
+      "role": "reeds",
+      "layer": "depth",
+      "biomes": [
+        "wetland",
+        "lakeside",
+        "canal"
+      ],
+      "foot_anchor": [
+        15,
+        29
+      ],
+      "proposed_world_dimensions": [
+        60,
+        58
+      ],
+      "note": "bank margin, not encounter grass"
+    },
+    "lily-cluster": {
+      "rect": [
+        83,
+        134,
+        34,
+        23
+      ],
+      "role": "lily",
+      "layer": "ground",
+      "biomes": [
+        "wetland",
+        "lakeside"
+      ],
+      "foot_anchor": [
+        17,
+        23
+      ],
+      "proposed_world_dimensions": [
+        68,
+        46
+      ],
+      "note": "water surface overlay only; preserve water terrain"
+    },
+    "shore-debris": {
+      "rect": [
+        122,
+        131,
+        35,
+        26
+      ],
+      "role": "shore-debris",
+      "layer": "depth",
+      "biomes": [
+        "harbor",
+        "wetland",
+        "lakeside"
+      ],
+      "foot_anchor": [
+        17.5,
+        26
+      ],
+      "proposed_world_dimensions": [
+        70,
+        52
+      ],
+      "note": "bank edge only; never across travel lanes"
+    }
+  }
+}
