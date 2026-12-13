@@ -1,9 +1,9 @@
 # Critters — current progress
 
-Updated 2026-12-13. Source snapshot before documentation commit: [b338fd0](https://github.com/SpluxeC/critters/commit/b338fd03aa06b2a0c656d75dab65b193ec8eb554). Reconcile current main before new development.
+Updated 2026-12-13. Source snapshot before audit commit: [ba5b58f](https://github.com/SpluxeC/critters/commit/ba5b58f4d066fe755a4ae0dd50af65bcd0ea8569). Reconcile current main before new development.
 
 ## Current focus
-Shared knowledge base creation is authorized. Next proposed visual phase: 11.28.1 — audit existing outdoor decoration assets and actual placements. Preserve current layouts; benchmark Hinode Village and Route 1 before expanding. No phase 11.28 implementation authorized merely by documenting it.
+Phase 11.28.1 source audit completed; [audit report](docs/phase-11.28.1-outdoor-audit.md). Next proposed phase 11.28.2 — identify genuine art gaps and establish placement standards. Preserve layouts; benchmark Hinode Village and Route 1 before expanding.
 
 ## Roster artwork
 
@@ -39,12 +39,12 @@ Rimesnout → Snowwhisk is an existing draft evolution family. Keep stable IDs a
 | Battle background replacements | Implemented in recent development; full current environment/lighting review pending |
 | Weather | Implemented in commits 81e109e and 424a03a; prior syntax and simulated fades/render branches passed; live visual/audio/mobile review pending |
 | Animated title | Implemented, stronger motion in 65c2ca9; prior simulated scheduling/reduced motion checks passed, latest live intensity review pending |
-| Decoration inventory | 594 outdoor-scenery image files counted; detailed use/approval/gap audit not done. 176 proposed variants are not confirmed missing. |
+| Decoration inventory | 594 files / 590 distinct blobs; 39 explicit source references, 83 animation-registered files, 535 exact correction-register matches. Per-file audit committed; live placement and individual owner approval not established. 176 proposed variants are not confirmed missing. |
 | Emerald gap review | Initial source audit documented; recheck individual systems before implementation |
 | Shared knowledge base | Seven files plus AGENTS/README integration in this change; maintain during development |
 
 ## Next actions / blockers
-- When requested, begin 11.28.1 and reuse existing approved assets. Keep layouts intact.
+- When requested, begin 11.28.2 using the audit inventories; review existing assets before generation. Keep layouts intact.
 - Integrate remaining approved Critter artwork as provided.
 - Broader proposed priorities: original audio, rare variants, fishing/bike, move tutoring, friendship and repeatable postgame battle facilities.
 - Live visual, audio and mobile checks remain pending unless later evidence confirms them. Read current CI results; do not assume historical regression failures are resolved.

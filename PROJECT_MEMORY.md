@@ -22,7 +22,7 @@ Pokémon Emerald is a benchmark for readable environments, cohesive pixel art, p
 
 Main entry: index.html and game.js. Native world data and navigation: data/ and hoshino-* modules. Species/art registries: data/critters.json and data/critters-rebalanced.json. README.md includes historical prototype descriptions; current source, tests and current decisions take precedence.
 
-Current proposed visual focus: 11.28 environmental decoration audit, reuse approved assets, identify real gaps, benchmark Hinode Village and Route 1, then expand. Do not redesign approved layouts. Broader priorities: original audio, exploration, rare variants, progression, repeatable endgame. See roadmap for authorization status.
+Current visual focus: 11.28 environmental decoration. [11.28.1 source audit](docs/phase-11.28.1-outdoor-audit.md) completed; next proposed 11.28.2 gap/placement standards, reuse approved assets, benchmark Hinode Village and Route 1, then expand. Do not redesign approved layouts. Broader priorities: original audio, exploration, rare variants, progression, repeatable endgame. See roadmap for authorization status.
 
 ## Maintenance
 
