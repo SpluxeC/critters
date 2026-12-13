@@ -4465,6 +4465,9 @@ function drawEditorBarrier(t,x,y,a,b){
  const outdoor=!!OUTDOOR_GRID[s.area],wood=t===T.fence,hedge=t===T.hedge;
  terrainFillCell(x,y,outdoor?terrainLandColor(a,b):palette[T.wood]);
  const mask=terrainMask(a,b,n=>n===t),cx=x+S/2,cy=y+S/2;
+ const modular=window.HoshinoFences;
+ if(wood&&modular?.draw(ctx,x,y,S,modular.styleForArea(s.area),mask))return;
+ // Preserve the pre-existing visible barrier while required art loads or fails.
  const arms=[[0,-1],[1,0],[0,1],[-1,0]];
  const half=wood?3:hedge?10:8,body=wood?'#886442':hedge?'#38683a':'#928879',shadow=wood?'#533b28':hedge?'#264a2c':'#60594f',light=wood?'#c39a65':hedge?'#67954d':'#c0b6a2';
  // Each arm ends at the shared edge; no sprite extends onto adjacent paths.
@@ -10020,6 +10023,13 @@ function drawFarmGrounds(ox,oy){
   for(let yy=y;yy<y+h;yy++)for(let xx=x;xx<x+w;xx++){
    const kind=farmFenceKind(x,y,w,h,xx,yy);if(!kind)continue;
    const actual=tiles[yy]?.[xx];if(actual!==T.hedge&&actual!==T.gate)continue;
+   const modular=window.HoshinoFences,style=modular?.styleForCosmetic(activeCosmetic('fence')?.id);
+   if(modular?.ready(style)){
+    const contains=(nx,ny)=>nx>=x&&nx<x+w&&ny>=y&&ny<y+h&&!!farmFenceKind(x,y,w,h,nx,ny)&&(tiles[ny]?.[nx]===T.hedge||tiles[ny]?.[nx]===T.gate);
+    const mask=modular.maskAt(xx,yy,contains);
+    box(xx,yy,1,1,palette[T.grass]||'#5f8e5f');drawTerrainArt('grass-plain',xx*S-ox,yy*S-oy);
+    if(modular.draw(ctx,xx*S-ox,yy*S-oy,S,style,mask,kind==='gate'?'horizontal-closed':null))continue;
+   }
    const name=kind==='gate'?'gate-timber-closed':fence;
    const im=uploadedArt(name);
    if(im){

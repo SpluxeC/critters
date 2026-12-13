@@ -1,0 +1,95 @@
+{
+  "version": 1,
+  "phase": "11.28.F",
+  "status": "owner-approved style sheets; normalized production components and renderer require in-game review",
+  "tileSize": 32,
+  "atlasDimensions": [
+    48,
+    36
+  ],
+  "styles": {
+    "brown": {
+      "path": "brown.png",
+      "generationId": "32f9e083-5f74-45ec-a4d0-082513c619c7",
+      "gitBlobSha": "bec0e99c4578a48d2620629a982596519acf1546",
+      "sha256": "95b01a59c4abcaf49599a0f6dfd7c1e2a7124d001b68fb9b48b7ed5aa757db7e"
+    },
+    "white": {
+      "path": "white.png",
+      "generationId": "9b789426-3ac1-4b8c-849e-f11c8b8da4d2",
+      "gitBlobSha": "a823df01bd5170ee98846cbd8f9b33f613222e8d",
+      "sha256": "4c9e77ef9b60727c5b424017f16b1390807eafcdfa79a84a2801a2fd5c36a088"
+    }
+  },
+  "source": "Original owner-approved ImageGen fence styles; sampled actual artwork crops, resampled to logical grid and indexed with binary transparency. No procedural prop illustration.",
+  "components": {
+    "post": [
+      0,
+      0,
+      8,
+      19
+    ],
+    "horizontal": [
+      8,
+      0,
+      16,
+      12
+    ],
+    "vertical": [
+      24,
+      0,
+      7,
+      16
+    ],
+    "horizontalClosed": [
+      31,
+      0,
+      16,
+      14
+    ],
+    "horizontalOpen": [
+      0,
+      20,
+      13,
+      13
+    ],
+    "verticalClosed": [
+      14,
+      20,
+      7,
+      16
+    ],
+    "verticalOpen": [
+      22,
+      20,
+      13,
+      16
+    ]
+  },
+  "masks": {
+    "1": "end-n",
+    "2": "end-e",
+    "3": "corner-ne",
+    "4": "end-s",
+    "5": "straight-ns",
+    "6": "corner-es",
+    "7": "tee-nes",
+    "8": "end-w",
+    "9": "corner-wn",
+    "10": "straight-ew",
+    "11": "tee-new",
+    "12": "corner-sw",
+    "13": "tee-nsw",
+    "14": "tee-esw",
+    "15": "cross"
+  },
+  "gates": [
+    "horizontal-closed",
+    "horizontal-open",
+    "vertical-closed",
+    "vertical-open"
+  ],
+  "extra": "mask 0 isolated post is an internal compatibility case, not one of the 19 requested variants",
+  "renderModule": "../../hoshino-fences.js",
+  "notes": "19 logical variants per style assembled from seven source textures; no rotations or diagonal corner art. Tile-bounded rendering, no collision changes. Gate-open variants available for future authorized state-aware use; existing farm gates remain closed according to existing renderer semantics."
+}

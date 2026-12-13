@@ -11,6 +11,7 @@ Preserve these established decisions; latest explicit owner instructions superse
 - Green perimeter trees in starting village; some pink trees inside. Tree shadows canopy-shaped, sized to widest canopy, not dark squares.
 
 ## Characters and scenery
+- 2026-12-13: Owner approved the brown post and white picket modular fence concept sheets for implementation. Both share cardinal connection geometry; no diagonal corners. Existing farm fence cosmetic selection is preserved; initial native fence style is white in the village and brown elsewhere, review during placement. See [11.28.F](docs/phase-11.28.F-modular-fences.md).
 - 2026-12-13: Finish 11.28.3 without fences. Dedicated fence task follows: true vertical and horizontal sections, seamless cardinal 90-degree corners, end pieces, junctions and matching open/closed gates. No diagonal corner or horizontal-only fake corner. Reject isolated draft fence pieces for new placements; preserve existing game geometry until verified.
 - 2026-12-13: Older environmental artwork may be reused if it matches current production art; no programmatically drawn-in scenery or geometric placeholder art. Redesign mismatched or missing assets as needed. Preserve protected approved art and geometry; see [11.28.2 standards](docs/phase-11.28.2-decoration-standards.md).
 - Six player styles, three per selected gender; HD human sprites and smooth animations. New NPCs match player style rather than older mismatched art.
