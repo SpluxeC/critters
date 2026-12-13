@@ -1,9 +1,9 @@
 # Critters — current progress
 
-Updated 2026-12-13. Source snapshot before coastal artwork batch: [c965cb9](https://github.com/SpluxeC/critters/commit/c965cb9c1ad1e47d820366220158c981ebceeb57). Reconcile current main before new development.
+Updated 2026-12-13. Source snapshot before specialty artwork batch: [2640c63](https://github.com/SpluxeC/critters/commit/2640c639664873537ae8aa8b9c0537d42c99325a). Reconcile current main before new development.
 
 ## Current focus
-Phase 11.28.1 source audit completed; [audit report](docs/phase-11.28.1-outdoor-audit.md). 11.28.2 gap analysis and placement standards completed; [report](docs/phase-11.28.2-decoration-standards.md). Phase 11.28.3 active: [benchmark batch 1](docs/phase-11.28.3-batch1.md) and [coastal/occupational batch 2](docs/phase-11.28.3-batch2.md), 32 new original sprite frames, 39 older candidates visually screened; specialty art/provenance review remains open. Preserve layouts; benchmark Hinode Village and Route 1 before expanding.
+Phase 11.28.1 source audit completed; [audit report](docs/phase-11.28.1-outdoor-audit.md). 11.28.2 gap analysis and placement standards completed; [report](docs/phase-11.28.2-decoration-standards.md). Phase 11.28.3 active: [benchmark batch 1](docs/phase-11.28.3-batch1.md), [coastal/occupational batch 2](docs/phase-11.28.3-batch2.md) and [specialty batch 3](docs/phase-11.28.3-batch3.md), 48 new original sprite frames, 52 older candidates visually screened; remaining art/provenance review stays open. Preserve layouts; benchmark Hinode Village and Route 1 before expanding.
 
 ## Roster artwork
 
@@ -44,7 +44,7 @@ Rimesnout → Snowwhisk is an existing draft evolution family. Keep stable IDs a
 | Shared knowledge base | Seven files plus AGENTS/README integration in this change; maintain during development |
 
 ## Next actions / blockers
-- Continue 11.28.3 with snowy/alpine, quarry, kiln, wind, memorial and civic props. Batches 1–2 prepared; no runtime placement, final missing sprite count, live QA or owner approval claimed. No drawn-in scenery.
+- Continue 11.28.3 with remaining civic/cultural props, specialty displays, farm/resource states and connected fence/sign variants after reuse screening. Batches 1–3 prepared; no runtime placement, final missing sprite count, live QA or owner approval claimed. No drawn-in scenery.
 - Integrate remaining approved Critter artwork as provided.
 - Broader proposed priorities: original audio, rare variants, fishing/bike, move tutoring, friendship and repeatable postgame battle facilities.
 - Live visual, audio and mobile checks remain pending unless later evidence confirms them. Read current CI results; do not assume historical regression failures are resolved.

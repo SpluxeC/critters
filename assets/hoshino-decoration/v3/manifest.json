@@ -1,0 +1,390 @@
+{
+  "version": 3,
+  "status": "prepared for visual and placement review; not integrated or owner-approved",
+  "atlas": "atlas.png",
+  "dimensions": [
+    160,
+    160
+  ],
+  "cell": [
+    40,
+    40
+  ],
+  "git_blob_sha": "7ea21708fd5056988b1f306f82e397c5f65edbde",
+  "sha256": "1f4f61f72b20b00f843558086eb4f6b915df13b62e4895adca2f26ef7d59067c",
+  "source": {
+    "generator": "OpenAI ImageGen",
+    "generation_id": "f6d427af-775a-487a-a8c1-277c58c14ec3",
+    "sha256": "03d3562a52912ec2fc88b19f5ae49aabcc97543c2769e511c71870699863e508",
+    "description": "Original Critters-specific 4x4 sheet. Exterior near-neutral checkerboard removed by connected-component masking; tiny disconnected specks filtered; cropped, aspect-preserving downsample, 39-color shared opaque palette and binary transparency. No programmatic prop drawing."
+  },
+  "render": {
+    "proposed_scale": 2,
+    "logical_world_tile": 32,
+    "sampling": "nearest neighbor",
+    "anchor": "bottom-center of cropped rectangle",
+    "collision": "not assigned; preserve existing gameplay footprint; new props only in reviewed locations",
+    "fallback": "do not promote gameplay-critical art without state coverage; no geometric stand-ins",
+    "animation": "all static; later variants and lighting require review"
+  },
+  "sprites": {
+    "snow-shrub": {
+      "rect": [
+        3,
+        3,
+        34,
+        34
+      ],
+      "role": "shrub",
+      "layer": "depth",
+      "biomes": [
+        "alpine"
+      ],
+      "foot_anchor": [
+        17,
+        34
+      ],
+      "proposed_world_dimensions": [
+        68,
+        68
+      ],
+      "note": "snow-covered berry shrub; not a resource or encounter object"
+    },
+    "snow-boulder": {
+      "rect": [
+        42,
+        6,
+        35,
+        31
+      ],
+      "role": "rock",
+      "layer": "depth",
+      "biomes": [
+        "alpine"
+      ],
+      "foot_anchor": [
+        17.5,
+        31
+      ],
+      "proposed_world_dimensions": [
+        70,
+        62
+      ],
+      "note": "keep out of traversal lanes"
+    },
+    "snow-bench": {
+      "rect": [
+        82,
+        10,
+        36,
+        27
+      ],
+      "role": "bench",
+      "layer": "depth",
+      "biomes": [
+        "alpine"
+      ],
+      "foot_anchor": [
+        18,
+        27
+      ],
+      "proposed_world_dimensions": [
+        72,
+        54
+      ],
+      "note": "snow-covered bench; use sheltered bench only if composition fits"
+    },
+    "snow-woodpile": {
+      "rect": [
+        122,
+        5,
+        35,
+        32
+      ],
+      "role": "woodpile",
+      "layer": "depth",
+      "biomes": [
+        "alpine"
+      ],
+      "foot_anchor": [
+        17.5,
+        32
+      ],
+      "proposed_world_dimensions": [
+        70,
+        64
+      ],
+      "note": "static sheltered log stack"
+    },
+    "ore-cart": {
+      "rect": [
+        3,
+        44,
+        33,
+        33
+      ],
+      "role": "ore-cart",
+      "layer": "depth",
+      "biomes": [
+        "quarry"
+      ],
+      "foot_anchor": [
+        16.5,
+        33
+      ],
+      "proposed_world_dimensions": [
+        66,
+        66
+      ],
+      "note": "stationary loaded mining cart on short decorative track; no new rail traversal"
+    },
+    "mineral-outcrop": {
+      "rect": [
+        42,
+        48,
+        35,
+        29
+      ],
+      "role": "mineral-outcrop",
+      "layer": "depth",
+      "biomes": [
+        "quarry",
+        "thermal"
+      ],
+      "foot_anchor": [
+        17.5,
+        29
+      ],
+      "proposed_world_dimensions": [
+        70,
+        58
+      ],
+      "note": "static mineral cluster; no mining interaction"
+    },
+    "stonecutting-bench": {
+      "rect": [
+        82,
+        48,
+        36,
+        29
+      ],
+      "role": "workbench",
+      "layer": "depth",
+      "biomes": [
+        "quarry"
+      ],
+      "foot_anchor": [
+        18,
+        29
+      ],
+      "proposed_world_dimensions": [
+        72,
+        58
+      ],
+      "note": "static occupational scenery"
+    },
+    "stone-blocks": {
+      "rect": [
+        123,
+        51,
+        34,
+        26
+      ],
+      "role": "stone-blocks",
+      "layer": "depth",
+      "biomes": [
+        "quarry"
+      ],
+      "foot_anchor": [
+        17,
+        26
+      ],
+      "proposed_world_dimensions": [
+        68,
+        52
+      ],
+      "note": "decorative masonry stack"
+    },
+    "brick-kiln": {
+      "rect": [
+        2,
+        83,
+        35,
+        34
+      ],
+      "role": "kiln",
+      "layer": "depth",
+      "biomes": [
+        "thermal"
+      ],
+      "foot_anchor": [
+        17.5,
+        34
+      ],
+      "proposed_world_dimensions": [
+        70,
+        68
+      ],
+      "note": "static fire and smoke baked into frame; not a working building or weather effect"
+    },
+    "pottery-display": {
+      "rect": [
+        42,
+        86,
+        35,
+        31
+      ],
+      "role": "pottery-display",
+      "layer": "depth",
+      "biomes": [
+        "thermal",
+        "market"
+      ],
+      "foot_anchor": [
+        17.5,
+        31
+      ],
+      "proposed_world_dimensions": [
+        70,
+        62
+      ],
+      "note": "static ceramic rack"
+    },
+    "wind-vane": {
+      "rect": [
+        85,
+        83,
+        30,
+        34
+      ],
+      "role": "wind-vane",
+      "layer": "depth",
+      "biomes": [
+        "wind-garden"
+      ],
+      "foot_anchor": [
+        15,
+        34
+      ],
+      "proposed_world_dimensions": [
+        60,
+        68
+      ],
+      "note": "fixed arrow and base; no wind simulation"
+    },
+    "windmill": {
+      "rect": [
+        124,
+        81,
+        31,
+        36
+      ],
+      "role": "windmill",
+      "layer": "depth",
+      "biomes": [
+        "wind-garden"
+      ],
+      "foot_anchor": [
+        15.5,
+        36
+      ],
+      "proposed_world_dimensions": [
+        62,
+        72
+      ],
+      "note": "small decorative static windmill; not a replacement for approved architecture"
+    },
+    "stone-lantern": {
+      "rect": [
+        4,
+        122,
+        31,
+        35
+      ],
+      "role": "stone-lantern",
+      "layer": "depth",
+      "biomes": [
+        "memorial",
+        "garden-market"
+      ],
+      "foot_anchor": [
+        15.5,
+        35
+      ],
+      "proposed_world_dimensions": [
+        62,
+        70
+      ],
+      "note": "static illuminated stone lantern; nighttime lighting variant pending"
+    },
+    "memorial-stone": {
+      "rect": [
+        43,
+        126,
+        33,
+        31
+      ],
+      "role": "memorial",
+      "layer": "depth",
+      "biomes": [
+        "memorial"
+      ],
+      "foot_anchor": [
+        16.5,
+        31
+      ],
+      "proposed_world_dimensions": [
+        66,
+        62
+      ],
+      "note": "non-lettered memorial stone and flowers; retain existing story object semantics"
+    },
+    "training-equipment": {
+      "rect": [
+        83,
+        124,
+        34,
+        33
+      ],
+      "role": "training-equipment",
+      "layer": "depth",
+      "biomes": [
+        "championship",
+        "wind-garden"
+      ],
+      "foot_anchor": [
+        17,
+        33
+      ],
+      "proposed_world_dimensions": [
+        68,
+        66
+      ],
+      "note": "decorative training cluster; no new combat or training mechanics"
+    },
+    "civic-banner": {
+      "rect": [
+        123,
+        122,
+        33,
+        35
+      ],
+      "role": "banner",
+      "layer": "depth",
+      "biomes": [
+        "championship",
+        "wind-garden",
+        "memorial"
+      ],
+      "foot_anchor": [
+        16.5,
+        35
+      ],
+      "proposed_world_dimensions": [
+        66,
+        70
+      ],
+      "note": "original mountain/wave motif; static, not an animated banner"
+    }
+  }
+}
