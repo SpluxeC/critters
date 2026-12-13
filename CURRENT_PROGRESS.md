@@ -44,7 +44,7 @@ Rimesnout → Snowwhisk is an existing draft evolution family. Keep stable IDs a
 | Shared knowledge base | Seven files plus AGENTS/README integration in this change; maintain during development |
 
 ## Next actions / blockers
-- Next: review live 11.28.4 benchmark, correct any visual defects, then 11.28.5 remaining settlements. Verify fence rendering and gate art in context. [Combined decoration catalog](assets/hoshino-decoration/catalog.json) excludes the old fence. Four non-fence artwork batches prepared; further specific art/provenance review is placement-driven. Benchmark runtime rendering implemented; exhaustive older-art review, actual live placement count, live QA and owner approval not claimed. No drawn-in scenery.
+- Next: review live 11.28.4 benchmark, correct any visual defects, then 11.28.5 remaining settlements. Verify fence rendering and gate art in context. [Combined decoration catalog](assets/hoshino-decoration/catalog.json) excludes the old fence. Four non-fence artwork batches prepared; further specific art/provenance review is placement-driven. Benchmark runtime rendering implemented; exhaustive older-art review, actual live placement count, live QA and owner approval not claimed. Source layout test accepted 26 of 29 village candidates, including seven connected fence cells. No drawn-in scenery.
 - Integrate remaining approved Critter artwork as provided.
 - Broader proposed priorities: original audio, rare variants, fishing/bike, move tutoring, friendship and repeatable postgame battle facilities.
 - Live visual, audio and mobile checks remain pending unless later evidence confirms them. Read current CI results; do not assume historical regression failures are resolved.

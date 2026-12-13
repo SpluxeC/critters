@@ -7478,7 +7478,8 @@ function drawHoshino(){
   const kind=local?.approvedLayout?hoshinoSettlementRestrictionKind(local,t,q.x,q.y):typeof t==='string'?t:t.terrain,h=decoration(x,y);
   if(t.ledgeDirection){drawHoshinoLedge(x*S-ox,y*S-oy,t.ledgeDirection,h,x,y,kind);continue;}
   const benchmarkScope=!inside&&benchmark?.scope(q,t),cellKey=x+','+y;
-  const benchmarkFree=!entranceBuffer.has(cellKey)&&!propTiles.has(cellKey)&&!occupiedLots.has(cellKey)&&!actorTiles.has(cellKey);
+  const benchmarkGroundFree=!entranceBuffer.has(cellKey)&&!propTiles.has(cellKey)&&!occupiedLots.has(cellKey);
+  const benchmarkFree=benchmarkGroundFree&&!actorTiles.has(cellKey);
   if(benchmarkScope==='village'&&benchmarkFree&&!hoshinoTallGrassTile(t,local,q.x,q.y)){
    const decor=benchmark.localPlacement(local,q.x,q.y);
    if(decor?.layer==='depth'&&kind==='forest'&&!nav.valid(q,cap)){
@@ -7585,7 +7586,7 @@ function drawHoshino(){
   // Benchmark ground cover is original artwork, not the previous drawn flower/tuft pass.
   // Keep all encounter, path, elevation, interaction and navigation data untouched.
   if(benchmarkScope&&['grass','yard'].includes(kind)){
-   if(benchmarkFree&&!hoshinoTallGrassTile(t,local,q.x,q.y)&&!local?.restrictions?.[k]&&!local?.elevation?.[k]&&!local?.encounters?.[k]&&!local?.encounterConfig?.[k]&&!t.restriction&&!t.elevationKind&&!t.level&&!t.cutter&&!t.encounter&&!t.encounterConfig&&!t.landGrass&&!t.connectorIds?.length&&nav.valid(q,cap)){
+   if(benchmarkGroundFree&&!hoshinoTallGrassTile(t,local,q.x,q.y)&&!local?.restrictions?.[k]&&!local?.elevation?.[k]&&!local?.encounters?.[k]&&!local?.encounterConfig?.[k]&&!t.restriction&&!t.elevationKind&&!t.level&&!t.cutter&&!t.encounter&&!t.encounterConfig&&!t.landGrass&&!t.connectorIds?.length&&nav.valid(q,cap,actorTiles.get(cellKey))){
     const decor=benchmarkScope==='village'?benchmark.localPlacement(local,q.x,q.y):null;
     const nearPath=HOSHINO_CARDINALS.some(([dx,dy])=>['path','road'].includes(hoshinoVisualKind(view.sample(x+dx,y+dy)?.tile)));
     const nearForest=HOSHINO_CARDINALS.some(([dx,dy])=>{const a=view.sample(x+dx,y+dy)?.tile;return a?.naturalBorder==='forest'||hoshinoVisualKind(a)==='forest';});
