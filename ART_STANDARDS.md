@@ -34,3 +34,5 @@ Route decoration categories: forest ferns, stumps, branches, mushrooms, leaves, 
 Selective proposed animation: flowers/reeds, banners, windmills, fountains, lanterns, waterfalls, clotheslines, butterflies and boats. Reuse existing approved presets, support reduced motion and cap rendering cost.
 
 [Hinode Village / Route 1 benchmark](docs/phase-11.28.4-hinode-benchmark.md) source implementation uses explicit guarded yard clusters, original atlas props, existing-blocked-cell fence accents and sparse route-margin art; [11.28.5 remaining settlements](docs/phase-11.28.5-settlement-decoration.md) extends those standards with fixed chart-local guarded clusters and exact prop replacements. Live review remains pending. No layout redesign. Verify actual in-game screenshots in portrait/landscape, scale, collision, connectivity, NPC accessibility, performance and accessibility. Only explicit approval establishes final visual acceptance.
+
+[11.28.6 woodland routes](docs/phase-11.28.6-woodland-routes.md) uses original atlas artwork on deterministic sparse safe verges and exposed blocked forest understory; no authored geometry, habitat or canopy changes. Live review pending.

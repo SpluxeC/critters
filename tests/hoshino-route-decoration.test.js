@@ -1,0 +1,26 @@
+'use strict';
+const api=require('../hoshino-route-decoration.js');
+const assert=(v,m)=>{if(!v)throw Error(m)};
+const ids=Object.keys(api.routes),id=ids[0],q={map:'region',x:100,y:100},bp={region:{places:[],npcs:[],gates:[],interactive:[]}};
+const t={terrain:'grass',routeIds:[id],cellX:4,cellY:4,landGrass:false,encounter:'land'};
+assert(ids.length===16,'route count');
+assert(api.scope(q,t)&&!api.scope({...q,map:'local'},t),'regional scope');
+assert(!api.scope(q,{...t,routeIds:[id,'specialized']})&&!api.scope(q,{...t,terrain:'snow'})&&!api.scope(q,{...t,settlementBoundaryTheme:'woodland'}),'mixed/specialty scope');
+assert(api.safe(t,bp),'non-encounter floor in habitat cell');
+assert(api.safe({...t,elevationKind:'high',level:1},bp),'flat elevated terrace');
+assert(!api.safe({...t,elevationKind:'cliff',level:1},bp),'cliff remains protected');
+assert(!api.safe({...t,cutter:true,routeDesign:'hiddenGrove'},bp,false)&&api.safe({...t,cutter:true,routeDesign:'hiddenGrove'},bp,true),'cutter art only after unlock');
+for(const [k,v] of Object.entries({overlay:'path',path:true,bridge:true,waterRoute:true,restriction:'land',cutter:true,elevationKind:'stairs',level:1,ledgeDirection:'N',connectorIds:['a'],landGrass:true,encounter:'water'}))assert(!api.safe({...t,[k]:v},bp),'protected '+k);
+assert(!api.safe(t,{region:{gates:[{x:4,y:4}]}}),'marker cell');
+assert(!api.safe(t,{region:{npcs:[{x:1,y:1,patrol:[{x:4,y:4}]}]}}),'patrol cell');
+assert(api.ground(q,t,bp,false,false)===null,'no isolated ground');
+assert(api.understory(q,t,bp,true)===null,'no solid on walking tile');
+assert(api.understory(q,{...t,naturalBorder:'forest'},bp,true),'blocked forest artwork');
+assert(!api.understory(q,{...t,naturalBorder:'forest'},bp,false),'no deep forest replacements');
+assert(api.prop({sourceMap:'region',type:'hidden'},t)===null,'hidden rewards stay hidden');
+assert(api.prop({sourceMap:'region',type:'sign'},t)==='neutral-signboard','trail signs');
+assert(api.prop({sourceMap:'region',type:'container'},t,3)==='chest-open','container state');
+let count=0;const snapshot=JSON.stringify(t);
+for(let y=0;y<60;y++)for(let x=0;x<60;x++){const p={...q,x,y},a=api.ground(p,t,bp,true,true);assert(a===api.ground(p,t,bp,true,true),'stable selection');if(a)count++;}
+assert(count>0&&count<360,'bounded sparse placement');assert(JSON.stringify(t)===snapshot,'no mutation');
+console.log('Woodland route decoration guards passed');

@@ -27,8 +27,8 @@ Initial snapshot: 2026-12-13. See [CURRENT_PROGRESS.md](CURRENT_PROGRESS.md). St
 | 11.28.F | Dedicated seamless cardinal modular fence artwork (19 pieces per style) | Implemented — [brown and white modular kits](docs/phase-11.28.F-modular-fences.md); geometry and mock draw verified, live QA pending |
 | 11.28.4 | Decorate starting village as benchmark (include Route 1 benchmark review) | Implemented — [benchmark](docs/phase-11.28.4-hinode-benchmark.md); syntax and mock checks passed, live visual QA pending |
 | 11.28.5 | Decorate remaining settlements | Implemented — [13-settlement decoration](docs/phase-11.28.5-settlement-decoration.md); 120 source placements, 67 mapped anchors; live QA pending |
-| 11.28.6 | Decorate woodland and grassland routes | Proposed / next |
-| 11.28.7 | Decorate remaining biome-specific routes | Proposed |
+| 11.28.6 | Decorate woodland and grassland routes | Implemented — [woodland route decoration](docs/phase-11.28.6-woodland-routes.md); 16 scoped routes, source checks passed; live QA pending |
+| 11.28.7 | Decorate remaining biome-specific routes | Proposed / next |
 | 11.28.8 | Selective environmental decoration animations | Proposed |
 | 11.28.9 | Purposeful NPC placement around props | Proposed |
 | 11.28.10 | Visual review, collision and mobile performance testing | Proposed |
