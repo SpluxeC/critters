@@ -25,8 +25,8 @@ Initial snapshot: 2026-12-13. See [CURRENT_PROGRESS.md](CURRENT_PROGRESS.md). St
 | 11.28.2 | Identify gaps and establish placement standards | Implemented (source-based specification); [report](docs/phase-11.28.2-decoration-standards.md); image suitability and live QA pending |
 | 11.28.3 | Screen older art; produce only genuinely missing or mismatched original art | Complete for initial non-fence production — [batch 4 / handoff](docs/phase-11.28.3-batch4.md); 60 non-fence frames ready for placement review; remaining specific gaps/provenance checked during placement |
 | 11.28.F | Dedicated seamless cardinal modular fence artwork (19 pieces per style) | Implemented — [brown and white modular kits](docs/phase-11.28.F-modular-fences.md); geometry and mock draw verified, live QA pending |
-| 11.28.4 | Decorate starting village as benchmark (include Route 1 benchmark review) | Proposed / next |
-| 11.28.5 | Decorate remaining settlements | Proposed |
+| 11.28.4 | Decorate starting village as benchmark (include Route 1 benchmark review) | Implemented — [benchmark](docs/phase-11.28.4-hinode-benchmark.md); syntax and mock checks passed, live visual QA pending |
+| 11.28.5 | Decorate remaining settlements | Proposed / next after benchmark visual review |
 | 11.28.6 | Decorate woodland and grassland routes | Proposed |
 | 11.28.7 | Decorate remaining biome-specific routes | Proposed |
 | 11.28.8 | Selective environmental decoration animations | Proposed |

@@ -7464,6 +7464,7 @@ function drawHoshino(){
   if(local?.gates.some(g=>g.x===q.x&&g.y===q.y&&!hoshinoRuntime.terrain.meets(g.requirement,cap))){ctx.fillStyle='#6c777d';ctx.fillRect(x*S-ox,y*S-oy+S*.35,S,S*.3);ctx.fillStyle='#d0ac62';ctx.fillRect(x*S-ox+S*.4,y*S-oy+S*.24,S*.2,S*.5);}
   const gym=currentHoshinoGym();if(gym&&!hoshinoGymOpen(gym)&&y===detail.hoshinoGym.sealY&&['floor','yard','plaza','stone','wood'].includes(kind)&&!detail.restrictions[x+','+y]){ctx.fillStyle='#5d6664';ctx.fillRect(x*S-ox,y*S-oy+S*.45,S+1,S*.2);ctx.fillStyle='#c5a56b';ctx.fillRect(x*S-ox+S*.44,y*S-oy+S*.28,S*.12,S*.54);}
  }
+ const benchmark=window.CRITTERS_DECOR_BENCHMARK;
  const {endpoints,props,places}=view,depth=[],propTiles=new Set([...props,...view.furniture].map(o=>o.x+','+o.y)),actorTiles=new Map(view.actors.map(o=>[o.x+','+o.y,o.id]));
  const entranceBuffer=new Set();for(const e of endpoints){entranceBuffer.add(e.x+','+e.y);for(const [dx,dy] of HOSHINO_CARDINALS)entranceBuffer.add((e.x+dx)+','+(e.y+dy));}
  const occupiedLots=new Set();for(const b of places)for(let ly=b.y;ly<b.y+b.h;ly++)for(let lx=b.x;lx<b.x+b.w;lx++)occupiedLots.add(lx+','+ly);
@@ -7476,10 +7477,25 @@ function drawHoshino(){
   const q=sample.position,local=nav.mapDetail(q.map),k=q.x+','+q.y;
   const kind=local?.approvedLayout?hoshinoSettlementRestrictionKind(local,t,q.x,q.y):typeof t==='string'?t:t.terrain,h=decoration(x,y);
   if(t.ledgeDirection){drawHoshinoLedge(x*S-ox,y*S-oy,t.ledgeDirection,h,x,y,kind);continue;}
+  const benchmarkScope=!inside&&benchmark?.scope(q,t),cellKey=x+','+y;
+  const benchmarkFree=!entranceBuffer.has(cellKey)&&!propTiles.has(cellKey)&&!occupiedLots.has(cellKey)&&!actorTiles.has(cellKey);
+  if(benchmarkScope==='village'&&benchmarkFree&&!hoshinoTallGrassTile(t,local,q.x,q.y)){
+   const decor=benchmark.localPlacement(local,q.x,q.y);
+   if(decor?.layer==='depth'&&kind==='forest'&&!nav.valid(q,cap)){
+    const sx=x*S-ox,sy=y*S-oy;
+    if(decor.id==='white-fence'){
+     const kit=window.HoshinoFences;
+     if(kit?.ready('white')){
+      const mask=benchmark.fenceMask(local,q.x,q.y,(nx,ny)=>{const a=view.sample(x+nx-q.x,y+ny-q.y);return a?.position?.map===q.map&&!nav.valid(a.position,cap)&&!entranceBuffer.has((x+nx-q.x)+','+(y+ny-q.y))&&!propTiles.has((x+nx-q.x)+','+(y+ny-q.y))&&!occupiedLots.has((x+nx-q.x)+','+(y+ny-q.y));});
+      depth.push({y:y+1,draw:()=>kit.draw(ctx,sx,sy,S,'white',mask)});continue;
+     }
+    }else if(benchmark.ready(decor.id)){depth.push({y:y+1,draw:()=>benchmark.draw(ctx,decor.id,sx,sy,S,30,38)});continue;}
+   }
+  }
   if(t.naturalBorder==='forest'){
    if(!nav.valid(q,cap)&&!propTiles.has(x+','+y)&&!actorTiles.has(x+','+y)&&!endpoints.some(e=>e.x===x&&e.y===y)){
     const art=window.CRITTERS_ENVIRONMENT_ART,neighbors=HOSHINO_CARDINALS.map(([dx,dy])=>view.sample(x+dx,y+dy)?.tile?.naturalBorder==='forest'),plan=art.forestPlan(x,y,neighbors,t.settlementBoundaryTheme||local?.settlementTheme,t.terrain);
-    if(plan.understory)art.drawUnderstory(ctx,x*S-ox,y*S-oy,plan,t.terrain,uploadedArt);
+    if(plan.understory&&!(benchmarkScope&&benchmark.draw(ctx,benchmark.routeBlocked(t,h),x*S-ox,y*S-oy,S,29,22)))art.drawUnderstory(ctx,x*S-ox,y*S-oy,plan,t.terrain,uploadedArt);
     if(plan.tree){art.drawTreeShadow(ctx,uploadedArt,plan,x*S-ox,y*S-oy,window.CRITTERS_TOWN_ART,t.terrain);depth.push({y:y+1,draw:()=>{if(art.drawTree(ctx,uploadedArt,plan,x*S-ox,y*S-oy,window.CRITTERS_TOWN_ART))return;return t.terrain==='snow'?drawHoshinoSnowPine(x*S-ox-8,y*S-oy,h):drawHoshinoTree(x*S-ox-8,y*S-oy,h);}});}
    }continue;
   }
@@ -7566,6 +7582,18 @@ function drawHoshino(){
    continue;
   }
   const theme=local?.settlementTheme;
+  // Benchmark ground cover is original artwork, not the previous drawn flower/tuft pass.
+  // Keep all encounter, path, elevation, interaction and navigation data untouched.
+  if(benchmarkScope&&['grass','yard'].includes(kind)){
+   if(benchmarkFree&&!hoshinoTallGrassTile(t,local,q.x,q.y)&&!local?.restrictions?.[k]&&!local?.elevation?.[k]&&!local?.encounters?.[k]&&!local?.encounterConfig?.[k]&&!t.restriction&&!t.elevationKind&&!t.level&&!t.cutter&&!t.encounter&&!t.encounterConfig&&!t.landGrass&&!t.connectorIds?.length&&nav.valid(q,cap)){
+    const decor=benchmarkScope==='village'?benchmark.localPlacement(local,q.x,q.y):null;
+    const nearPath=HOSHINO_CARDINALS.some(([dx,dy])=>['path','road'].includes(hoshinoVisualKind(view.sample(x+dx,y+dy)?.tile)));
+    const nearForest=HOSHINO_CARDINALS.some(([dx,dy])=>{const a=view.sample(x+dx,y+dy)?.tile;return a?.naturalBorder==='forest'||hoshinoVisualKind(a)==='forest';});
+    const id=benchmarkScope==='village'?(decor?.layer==='ground'?decor.id:null):benchmark.routeGround(t,nearPath,nearForest,h);
+    if(id)benchmark.draw(ctx,id,x*S-ox,y*S-oy,S,25,17);
+   }
+   continue;
+  }
   // Use existing authored garden/market landmark footprints as low, walkable
   // artwork. Do not place a stall, hedge or greenhouse across a live path.
   if(local?.approvedLayout&&theme==='garden-market'&&!actorTiles.has(x+','+y)&&!local.restrictions?.[k]&&!local.elevation?.[k]){
@@ -7610,10 +7638,10 @@ function drawHoshino(){
   }
   if(kind==='forest'&&!actorTiles.has(x+','+y)&&!nav.valid(q,cap)){
    const art=window.CRITTERS_ENVIRONMENT_ART,neighbors=HOSHINO_CARDINALS.map(([dx,dy])=>{const adj=view.sample(x+dx,y+dy);if(!adj?.tile)return false;const ap=adj.position,ad=nav.mapDetail(ap.map);return hoshinoSettlementRestrictionKind(ad,adj.tile,ap.x,ap.y)==='forest';}),biome=typeof t==='object'?t.terrain:theme==='alpine'?'snow':'grass',treeTheme=theme==='orchard'?(local?.interiorBlossomTrees?.includes(k)?'orchard':'woodland'):theme,plan=art.forestPlan(x,y,neighbors,treeTheme,biome);
-   if(plan.understory)art.drawUnderstory(ctx,x*S-ox,y*S-oy,plan,biome,uploadedArt);
+   if(plan.understory&&!(benchmarkScope&&benchmark.draw(ctx,benchmark.routeBlocked(t,h),x*S-ox,y*S-oy,S,29,22)))art.drawUnderstory(ctx,x*S-ox,y*S-oy,plan,biome,uploadedArt);
    if(plan.tree){art.drawTreeShadow(ctx,uploadedArt,plan,x*S-ox,y*S-oy,window.CRITTERS_TOWN_ART,biome);depth.push({y:y+1,draw:()=>{if(art.drawTree(ctx,uploadedArt,plan,x*S-ox,y*S-oy,window.CRITTERS_TOWN_ART))return;return biome==='snow'?drawHoshinoSnowPine(x*S-ox-8,y*S-oy,h):drawHoshinoTree(x*S-ox-8,y*S-oy,h);}});}
   }
-  else if(['rock','mountain','volcanic'].includes(kind)&&(kind==='rock'&&local?.kind==='interior'||h%17===0)&&!nav.valid(q,cap))depth.push({y:y+1,draw:()=>drawHoshinoRock(x*S-ox,y*S-oy,h)});
+  else if(['rock','mountain','volcanic'].includes(kind)&&(kind==='rock'&&local?.kind==='interior'||h%17===0)&&!nav.valid(q,cap))depth.push({y:y+1,draw:()=>{if(!benchmarkScope||!benchmark.draw(ctx,'moss-rock',x*S-ox,y*S-oy,S,28,24))drawHoshinoRock(x*S-ox,y*S-oy,h);}});
   else if(['grass','yard','rice','swamp'].includes(kind)&&h%23===0)drawHoshinoGroundTuft(x*S-ox,y*S-oy,h,h%3===0);
  }
  const box=(x,y,w,h,color)=>{ctx.fillStyle=color;ctx.fillRect(x,y,w,h);};
@@ -7646,8 +7674,10 @@ function drawHoshino(){
   if(o.type==='furniture'||o.type==='hidden')continue;
   const x=o.x*S-ox,y=o.y*S-oy;if(!visible(x,y-24,S,S+24))continue;
   depth.push({y:o.y+1,draw:()=>{
+  const frame=o.type==='container'?hoshinoChestFrame(o):0,artId=!inside&&benchmark?.prop(o,frame);
+  if(artId&&benchmark.draw(ctx,artId,x,y,S,30,o.type==='container'?35:40))return;
   if(o.type==='sign')drawHoshinoSign(x,y);
-  else if(o.type==='container')drawHoshinoChest(x,y,hoshinoChestFrame(o));
+  else if(o.type==='container')drawHoshinoChest(x,y,frame);
   else if(o.type==='switch'){box(x+7,y+12,S-14,S-14,'#627f78');box(x+12,y+15,S-24,5,'#f1ca65');}
   else if(o.type==='resource'){if(o.item&&!s.discoveries?.[o.id])drawHoshinoGroundTuft(x,y,naturalSeed(o.x,o.y),true);}
   else if(o.type==='other'){const art=hoshinoFurnitureAsset(o.name,inside);if(!drawHoshinoProp(o.name,x,y,hoshinoLanternFrame(o.x,o.y,ambientNow,ambientStill))&&(!art||!drawUploadedFit(art,x,y,S,S))){box(x+7,y+9,S-14,S-12,'#6d7475');box(x+10,y+12,S-20,6,'#d4c6a1');}}

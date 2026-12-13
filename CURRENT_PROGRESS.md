@@ -3,7 +3,7 @@
 Updated 2026-12-13. Source snapshot before non-fence artwork handoff: [d52ed0c](https://github.com/SpluxeC/critters/commit/d52ed0cb4d77cca139331057a1bfac18c10601e2). Reconcile current main before new development.
 
 ## Current focus
-Phase 11.28.1 source audit completed; [audit report](docs/phase-11.28.1-outdoor-audit.md). 11.28.2 gap analysis and placement standards completed; [report](docs/phase-11.28.2-decoration-standards.md). Phase 11.28.3 initial non-fence artwork production completed; [batch 4 and handoff](docs/phase-11.28.3-batch4.md), 61 stored sprite frames including 1 excluded fence draft, 60 non-fence placement candidates, 72 older paths visually screened. Dedicated fence kit implemented: [11.28.F](docs/phase-11.28.F-modular-fences.md), 19 logical variants per approved brown/white style, existing barrier/farm render paths updated; live visual checks pending. Preserve layouts; benchmark Hinode Village and Route 1 before expanding.
+Phase 11.28.1 source audit completed; [audit report](docs/phase-11.28.1-outdoor-audit.md). 11.28.2 gap analysis and placement standards completed; [report](docs/phase-11.28.2-decoration-standards.md). Phase 11.28.3 initial non-fence artwork production completed; [batch 4 and handoff](docs/phase-11.28.3-batch4.md), 61 stored sprite frames including 1 excluded fence draft, 60 non-fence placement candidates, 72 older paths visually screened. Dedicated fence kit implemented: [11.28.F](docs/phase-11.28.F-modular-fences.md), 19 logical variants per approved brown/white style, existing barrier/farm render paths updated; live visual checks pending. [11.28.4 Hinode Village / Route 1 benchmark](docs/phase-11.28.4-hinode-benchmark.md) source implemented; live visual approval pending before expanding. Preserve layouts.
 
 ## Roster artwork
 
@@ -44,7 +44,7 @@ Rimesnout → Snowwhisk is an existing draft evolution family. Keep stable IDs a
 | Shared knowledge base | Seven files plus AGENTS/README integration in this change; maintain during development |
 
 ## Next actions / blockers
-- Next: 11.28.4 Hinode Village and Route 1 benchmark; verify new fence rendering and gate art in context. [Combined decoration catalog](assets/hoshino-decoration/catalog.json) excludes the old fence. Four non-fence artwork batches prepared; further specific art/provenance review is placement-driven. No runtime placement, exhaustive older-art review, final missing sprite count, live QA or owner approval claimed. No drawn-in scenery.
+- Next: review live 11.28.4 benchmark, correct any visual defects, then 11.28.5 remaining settlements. Verify fence rendering and gate art in context. [Combined decoration catalog](assets/hoshino-decoration/catalog.json) excludes the old fence. Four non-fence artwork batches prepared; further specific art/provenance review is placement-driven. Benchmark runtime rendering implemented; exhaustive older-art review, actual live placement count, live QA and owner approval not claimed. No drawn-in scenery.
 - Integrate remaining approved Critter artwork as provided.
 - Broader proposed priorities: original audio, rare variants, fishing/bike, move tutoring, friendship and repeatable postgame battle facilities.
 - Live visual, audio and mobile checks remain pending unless later evidence confirms them. Read current CI results; do not assume historical regression failures are resolved.
