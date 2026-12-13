@@ -45,3 +45,6 @@ Retain existing rendering for these; redesign when necessary. Lily/pond placemen
 
 ## Verification
 Actual settlement/opening layout transforms, terrain, continuous connector surface, boundary refinement and NPC scene placement executed from source. 120 guarded candidate cells across 13 maps verified for uniqueness, valid sprite IDs, connected fence masks and unchanged blueprint serialization. Syntax checks for game and both modules passed. Focused guard tests across 13 maps passed; 60 mock-canvas atlas draws passed crop bounds. No live browser screenshots, full playthrough, mobile tests or owner approval; runtime guards may reject further candidates. Next scope 11.28.6 woodland/grassland routes.
+
+## Follow-up regression checks
+Re-executed the existing Hinode benchmark, modular fence and new settlement-decoration test scripts using their committed module sources in the connector's JavaScript execution environment. All three passed. These are source-level checks, not a full browser session or CI result. The new fence placements are six white picket cells in Komorebi and Aonagi; brown fence candidates in Reedbank and Inaho were deferred because no suitable connected blocked cells were found. Both existing fence styles remain available.
