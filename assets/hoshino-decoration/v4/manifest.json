@@ -1,0 +1,352 @@
+{
+  "version": 4,
+  "status": "prepared for placement review; not integrated or owner-approved",
+  "atlas": "atlas.png",
+  "dimensions": [
+    160,
+    160
+  ],
+  "cell": [
+    40,
+    40
+  ],
+  "git_blob_sha": "2a772e7538434dfe59a103b0d3bee8256fd5204e",
+  "sha256": "ee3981bc49658906babe9988e0d5a155bd7e5c88a238901db215a2bf1e14c033",
+  "source": {
+    "generator": "OpenAI ImageGen",
+    "generation_id": "b4c6f6a6-8117-4878-90f9-5260fab9fa11",
+    "sha256": "257b1bbc5672f85a5a17975931743a9dddc5cb5b23bbd7ce3388006a4f1b48cf",
+    "description": "Original Critters-specific sprite sheet normalized to indexed PNG; three rejected fence cells cleared to transparent, leaving 13 non-fence sprites. No procedural prop drawing."
+  },
+  "render": {
+    "proposed_scale": 2,
+    "logical_world_tile": 32,
+    "sampling": "nearest neighbor",
+    "anchor": "bottom-center of cropped source rectangle",
+    "collision": "not assigned; preserve authored footprint and state",
+    "fallback": "do not promote gameplay-critical art without appropriate state coverage",
+    "animation": "static; crop states separate; animation later"
+  },
+  "sprites": {
+    "shrine": {
+      "rect": [
+        4,
+        2,
+        32,
+        35
+      ],
+      "role": "shrine",
+      "layer": "depth",
+      "biomes": [
+        "memorial",
+        "woodland"
+      ],
+      "foot_anchor": [
+        16,
+        35
+      ],
+      "proposed_world_dimensions": [
+        64,
+        70
+      ],
+      "note": "static shrine; no new interaction"
+    },
+    "torii": {
+      "rect": [
+        42,
+        2,
+        36,
+        35
+      ],
+      "role": "torii",
+      "layer": "depth",
+      "biomes": [
+        "memorial",
+        "woodland"
+      ],
+      "foot_anchor": [
+        18,
+        35
+      ],
+      "proposed_world_dimensions": [
+        72,
+        70
+      ],
+      "note": "traditional arch, not a fence gate; keep out of paths until occlusion and collision reviewed"
+    },
+    "fountain": {
+      "rect": [
+        82,
+        2,
+        35,
+        35
+      ],
+      "role": "fountain",
+      "layer": "depth",
+      "biomes": [
+        "garden-market",
+        "lakeside",
+        "championship"
+      ],
+      "foot_anchor": [
+        17.5,
+        35
+      ],
+      "proposed_world_dimensions": [
+        70,
+        70
+      ],
+      "note": "static water, animation later"
+    },
+    "village-well": {
+      "rect": [
+        124,
+        2,
+        31,
+        35
+      ],
+      "role": "well",
+      "layer": "depth",
+      "biomes": [
+        "orchard",
+        "rice-basin",
+        "woodland"
+      ],
+      "foot_anchor": [
+        15.5,
+        35
+      ],
+      "proposed_world_dimensions": [
+        62,
+        70
+      ],
+      "note": "static scenery; no new water interaction"
+    },
+    "bicycle-rack": {
+      "rect": [
+        2,
+        58,
+        36,
+        19
+      ],
+      "role": "bicycle-rack",
+      "layer": "depth",
+      "biomes": [
+        "garden-market",
+        "championship",
+        "harbor"
+      ],
+      "foot_anchor": [
+        18,
+        19
+      ],
+      "proposed_world_dimensions": [
+        72,
+        38
+      ],
+      "note": "empty rack; no bike mechanics"
+    },
+    "stone-flower-planter": {
+      "rect": [
+        42,
+        53,
+        36,
+        24
+      ],
+      "role": "stone-planter",
+      "layer": "depth",
+      "biomes": [
+        "quarry",
+        "garden-market",
+        "lakeside"
+      ],
+      "foot_anchor": [
+        18,
+        24
+      ],
+      "proposed_world_dimensions": [
+        72,
+        48
+      ],
+      "note": "civic stone planter"
+    },
+    "basalt-planter": {
+      "rect": [
+        82,
+        48,
+        36,
+        29
+      ],
+      "role": "heat-resistant-planter",
+      "layer": "depth",
+      "biomes": [
+        "thermal"
+      ],
+      "foot_anchor": [
+        18,
+        29
+      ],
+      "proposed_world_dimensions": [
+        72,
+        58
+      ],
+      "note": "heat-tolerant ornamental plants in dark rock surround"
+    },
+    "glass-sculpture": {
+      "rect": [
+        124,
+        42,
+        32,
+        35
+      ],
+      "role": "glass-sculpture",
+      "layer": "depth",
+      "biomes": [
+        "thermal"
+      ],
+      "foot_anchor": [
+        16,
+        35
+      ],
+      "proposed_world_dimensions": [
+        64,
+        70
+      ],
+      "note": "abstract blue-green glasswork, no franchise motif"
+    },
+    "crop-seedling": {
+      "rect": [
+        2,
+        103,
+        36,
+        14
+      ],
+      "role": "garden-resource",
+      "layer": "depth",
+      "biomes": [
+        "orchard",
+        "garden-market",
+        "rice-basin",
+        "wetland"
+      ],
+      "foot_anchor": [
+        18,
+        14
+      ],
+      "proposed_world_dimensions": [
+        72,
+        28
+      ],
+      "state_group": "garden-resource",
+      "proposed_common_ground_footprint": [
+        72,
+        28
+      ],
+      "note": "visual state only, not a new cultivation system"
+    },
+    "crop-ripe": {
+      "rect": [
+        42,
+        99,
+        36,
+        18
+      ],
+      "role": "garden-resource",
+      "layer": "depth",
+      "biomes": [
+        "orchard",
+        "garden-market",
+        "rice-basin",
+        "wetland"
+      ],
+      "foot_anchor": [
+        18,
+        18
+      ],
+      "proposed_world_dimensions": [
+        72,
+        36
+      ],
+      "state_group": "garden-resource",
+      "proposed_common_ground_footprint": [
+        72,
+        28
+      ],
+      "note": "ripe berry visual; use only where actual resource semantics match"
+    },
+    "crop-harvested": {
+      "rect": [
+        82,
+        103,
+        35,
+        14
+      ],
+      "role": "garden-resource",
+      "layer": "depth",
+      "biomes": [
+        "orchard",
+        "garden-market",
+        "rice-basin",
+        "wetland"
+      ],
+      "foot_anchor": [
+        17.5,
+        14
+      ],
+      "proposed_world_dimensions": [
+        70,
+        28
+      ],
+      "state_group": "garden-resource",
+      "proposed_common_ground_footprint": [
+        72,
+        28
+      ],
+      "note": "harvested visual; preserve existing resource flags and rewards"
+    },
+    "trail-sign-left": {
+      "rect": [
+        125,
+        82,
+        30,
+        35
+      ],
+      "role": "sign",
+      "layer": "depth",
+      "biomes": [
+        "all"
+      ],
+      "foot_anchor": [
+        15,
+        35
+      ],
+      "proposed_world_dimensions": [
+        60,
+        70
+      ],
+      "note": "left arrow; align actual authored route direction"
+    },
+    "neutral-signboard": {
+      "rect": [
+        2,
+        129,
+        35,
+        28
+      ],
+      "role": "noticeboard",
+      "layer": "depth",
+      "biomes": [
+        "all"
+      ],
+      "foot_anchor": [
+        17.5,
+        28
+      ],
+      "proposed_world_dimensions": [
+        70,
+        56
+      ],
+      "note": "blank face; preserve existing dialogue and text"
+    }
+  }
+}

@@ -178,7 +178,8 @@
         72,
         46
       ],
-      "note": "isolated segment, no corner or join coverage"
+      "note": "Historical isolated draft only. Do not select for placement. Superseded by owner requirement for seamless cardinal modular fences.",
+      "status": "excluded-pending-modular-fence-kit"
     },
     "flower-cluster": {
       "rect": [

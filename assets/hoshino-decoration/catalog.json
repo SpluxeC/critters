@@ -1,0 +1,440 @@
+{
+  "schema_version": 1,
+  "phase": "11.28.3",
+  "status": "non-fence initial artwork production complete; placement review required; fence task deferred",
+  "counts": {
+    "stored_frames": 61,
+    "excluded_fence_frames": 1,
+    "non_fence_candidates": 60
+  },
+  "selection_policy": "Select only placement-review-candidate entries after scale, state, provenance and placement validation. No automatic runtime registration. Existing approved native art unchanged. Legacy reuse candidates require confirmation. Do not treat the excluded fence as placeable.",
+  "entries": [
+    {
+      "id": "trail-sign",
+      "atlas": "v1/atlas.png",
+      "manifest": "v1/manifest.json",
+      "role": "sign",
+      "status": "placement-review-candidate"
+    },
+    {
+      "id": "noticeboard",
+      "atlas": "v1/atlas.png",
+      "manifest": "v1/manifest.json",
+      "role": "noticeboard",
+      "status": "placement-review-candidate"
+    },
+    {
+      "id": "wood-bench",
+      "atlas": "v1/atlas.png",
+      "manifest": "v1/manifest.json",
+      "role": "bench",
+      "status": "placement-review-candidate"
+    },
+    {
+      "id": "flower-planter",
+      "atlas": "v1/atlas.png",
+      "manifest": "v1/manifest.json",
+      "role": "planter",
+      "status": "placement-review-candidate"
+    },
+    {
+      "id": "chest-closed",
+      "atlas": "v1/atlas.png",
+      "manifest": "v1/manifest.json",
+      "role": "container",
+      "status": "placement-review-candidate"
+    },
+    {
+      "id": "chest-open",
+      "atlas": "v1/atlas.png",
+      "manifest": "v1/manifest.json",
+      "role": "container",
+      "status": "placement-review-candidate"
+    },
+    {
+      "id": "mailbox",
+      "atlas": "v1/atlas.png",
+      "manifest": "v1/manifest.json",
+      "role": "mailbox",
+      "status": "placement-review-candidate"
+    },
+    {
+      "id": "timber-fence",
+      "atlas": "v1/atlas.png",
+      "manifest": "v1/manifest.json",
+      "role": "fence",
+      "status": "excluded"
+    },
+    {
+      "id": "flower-cluster",
+      "atlas": "v1/atlas.png",
+      "manifest": "v1/manifest.json",
+      "role": "flowers",
+      "status": "placement-review-candidate"
+    },
+    {
+      "id": "leafy-shrub",
+      "atlas": "v1/atlas.png",
+      "manifest": "v1/manifest.json",
+      "role": "shrub",
+      "status": "placement-review-candidate"
+    },
+    {
+      "id": "vegetable-bed",
+      "atlas": "v1/atlas.png",
+      "manifest": "v1/manifest.json",
+      "role": "garden",
+      "status": "placement-review-candidate"
+    },
+    {
+      "id": "woodpile",
+      "atlas": "v1/atlas.png",
+      "manifest": "v1/manifest.json",
+      "role": "woodpile",
+      "status": "placement-review-candidate"
+    },
+    {
+      "id": "moss-rock",
+      "atlas": "v1/atlas.png",
+      "manifest": "v1/manifest.json",
+      "role": "rock",
+      "status": "placement-review-candidate"
+    },
+    {
+      "id": "fallen-log",
+      "atlas": "v1/atlas.png",
+      "manifest": "v1/manifest.json",
+      "role": "log",
+      "status": "placement-review-candidate"
+    },
+    {
+      "id": "fern-cluster",
+      "atlas": "v1/atlas.png",
+      "manifest": "v1/manifest.json",
+      "role": "fern",
+      "status": "placement-review-candidate"
+    },
+    {
+      "id": "wildflower-grass",
+      "atlas": "v1/atlas.png",
+      "manifest": "v1/manifest.json",
+      "role": "wildflowers",
+      "status": "placement-review-candidate"
+    },
+    {
+      "id": "water-barrel",
+      "atlas": "v2/atlas.png",
+      "manifest": "v2/manifest.json",
+      "role": "barrel",
+      "status": "placement-review-candidate"
+    },
+    {
+      "id": "produce-basket",
+      "atlas": "v2/atlas.png",
+      "manifest": "v2/manifest.json",
+      "role": "basket",
+      "status": "placement-review-candidate"
+    },
+    {
+      "id": "stacked-crates",
+      "atlas": "v2/atlas.png",
+      "manifest": "v2/manifest.json",
+      "role": "crate",
+      "status": "placement-review-candidate"
+    },
+    {
+      "id": "handcart",
+      "atlas": "v2/atlas.png",
+      "manifest": "v2/manifest.json",
+      "role": "cart",
+      "status": "placement-review-candidate"
+    },
+    {
+      "id": "market-stall",
+      "atlas": "v2/atlas.png",
+      "manifest": "v2/manifest.json",
+      "role": "market-stall",
+      "status": "placement-review-candidate"
+    },
+    {
+      "id": "ceramic-jars",
+      "atlas": "v2/atlas.png",
+      "manifest": "v2/manifest.json",
+      "role": "jar",
+      "status": "placement-review-candidate"
+    },
+    {
+      "id": "grain-sacks",
+      "atlas": "v2/atlas.png",
+      "manifest": "v2/manifest.json",
+      "role": "sack",
+      "status": "placement-review-candidate"
+    },
+    {
+      "id": "hay-bales",
+      "atlas": "v2/atlas.png",
+      "manifest": "v2/manifest.json",
+      "role": "hay",
+      "status": "placement-review-candidate"
+    },
+    {
+      "id": "rope-coil",
+      "atlas": "v2/atlas.png",
+      "manifest": "v2/manifest.json",
+      "role": "rope",
+      "status": "placement-review-candidate"
+    },
+    {
+      "id": "mooring-post",
+      "atlas": "v2/atlas.png",
+      "manifest": "v2/manifest.json",
+      "role": "mooring-post",
+      "status": "placement-review-candidate"
+    },
+    {
+      "id": "fishing-net",
+      "atlas": "v2/atlas.png",
+      "manifest": "v2/manifest.json",
+      "role": "fishing-net",
+      "status": "placement-review-candidate"
+    },
+    {
+      "id": "rowboat",
+      "atlas": "v2/atlas.png",
+      "manifest": "v2/manifest.json",
+      "role": "boat",
+      "status": "placement-review-candidate"
+    },
+    {
+      "id": "anchor",
+      "atlas": "v2/atlas.png",
+      "manifest": "v2/manifest.json",
+      "role": "anchor",
+      "status": "placement-review-candidate"
+    },
+    {
+      "id": "cattails",
+      "atlas": "v2/atlas.png",
+      "manifest": "v2/manifest.json",
+      "role": "reeds",
+      "status": "placement-review-candidate"
+    },
+    {
+      "id": "lily-cluster",
+      "atlas": "v2/atlas.png",
+      "manifest": "v2/manifest.json",
+      "role": "lily",
+      "status": "placement-review-candidate"
+    },
+    {
+      "id": "shore-debris",
+      "atlas": "v2/atlas.png",
+      "manifest": "v2/manifest.json",
+      "role": "shore-debris",
+      "status": "placement-review-candidate"
+    },
+    {
+      "id": "snow-shrub",
+      "atlas": "v3/atlas.png",
+      "manifest": "v3/manifest.json",
+      "role": "shrub",
+      "status": "placement-review-candidate"
+    },
+    {
+      "id": "snow-boulder",
+      "atlas": "v3/atlas.png",
+      "manifest": "v3/manifest.json",
+      "role": "rock",
+      "status": "placement-review-candidate"
+    },
+    {
+      "id": "snow-bench",
+      "atlas": "v3/atlas.png",
+      "manifest": "v3/manifest.json",
+      "role": "bench",
+      "status": "placement-review-candidate"
+    },
+    {
+      "id": "snow-woodpile",
+      "atlas": "v3/atlas.png",
+      "manifest": "v3/manifest.json",
+      "role": "woodpile",
+      "status": "placement-review-candidate"
+    },
+    {
+      "id": "ore-cart",
+      "atlas": "v3/atlas.png",
+      "manifest": "v3/manifest.json",
+      "role": "ore-cart",
+      "status": "placement-review-candidate"
+    },
+    {
+      "id": "mineral-outcrop",
+      "atlas": "v3/atlas.png",
+      "manifest": "v3/manifest.json",
+      "role": "mineral-outcrop",
+      "status": "placement-review-candidate"
+    },
+    {
+      "id": "stonecutting-bench",
+      "atlas": "v3/atlas.png",
+      "manifest": "v3/manifest.json",
+      "role": "workbench",
+      "status": "placement-review-candidate"
+    },
+    {
+      "id": "stone-blocks",
+      "atlas": "v3/atlas.png",
+      "manifest": "v3/manifest.json",
+      "role": "stone-blocks",
+      "status": "placement-review-candidate"
+    },
+    {
+      "id": "brick-kiln",
+      "atlas": "v3/atlas.png",
+      "manifest": "v3/manifest.json",
+      "role": "kiln",
+      "status": "placement-review-candidate"
+    },
+    {
+      "id": "pottery-display",
+      "atlas": "v3/atlas.png",
+      "manifest": "v3/manifest.json",
+      "role": "pottery-display",
+      "status": "placement-review-candidate"
+    },
+    {
+      "id": "wind-vane",
+      "atlas": "v3/atlas.png",
+      "manifest": "v3/manifest.json",
+      "role": "wind-vane",
+      "status": "placement-review-candidate"
+    },
+    {
+      "id": "windmill",
+      "atlas": "v3/atlas.png",
+      "manifest": "v3/manifest.json",
+      "role": "windmill",
+      "status": "placement-review-candidate"
+    },
+    {
+      "id": "stone-lantern",
+      "atlas": "v3/atlas.png",
+      "manifest": "v3/manifest.json",
+      "role": "stone-lantern",
+      "status": "placement-review-candidate"
+    },
+    {
+      "id": "memorial-stone",
+      "atlas": "v3/atlas.png",
+      "manifest": "v3/manifest.json",
+      "role": "memorial",
+      "status": "placement-review-candidate"
+    },
+    {
+      "id": "training-equipment",
+      "atlas": "v3/atlas.png",
+      "manifest": "v3/manifest.json",
+      "role": "training-equipment",
+      "status": "placement-review-candidate"
+    },
+    {
+      "id": "civic-banner",
+      "atlas": "v3/atlas.png",
+      "manifest": "v3/manifest.json",
+      "role": "banner",
+      "status": "placement-review-candidate"
+    },
+    {
+      "id": "shrine",
+      "atlas": "v4/atlas.png",
+      "manifest": "v4/manifest.json",
+      "role": "shrine",
+      "status": "placement-review-candidate"
+    },
+    {
+      "id": "torii",
+      "atlas": "v4/atlas.png",
+      "manifest": "v4/manifest.json",
+      "role": "torii",
+      "status": "placement-review-candidate"
+    },
+    {
+      "id": "fountain",
+      "atlas": "v4/atlas.png",
+      "manifest": "v4/manifest.json",
+      "role": "fountain",
+      "status": "placement-review-candidate"
+    },
+    {
+      "id": "village-well",
+      "atlas": "v4/atlas.png",
+      "manifest": "v4/manifest.json",
+      "role": "well",
+      "status": "placement-review-candidate"
+    },
+    {
+      "id": "bicycle-rack",
+      "atlas": "v4/atlas.png",
+      "manifest": "v4/manifest.json",
+      "role": "bicycle-rack",
+      "status": "placement-review-candidate"
+    },
+    {
+      "id": "stone-flower-planter",
+      "atlas": "v4/atlas.png",
+      "manifest": "v4/manifest.json",
+      "role": "stone-planter",
+      "status": "placement-review-candidate"
+    },
+    {
+      "id": "basalt-planter",
+      "atlas": "v4/atlas.png",
+      "manifest": "v4/manifest.json",
+      "role": "heat-resistant-planter",
+      "status": "placement-review-candidate"
+    },
+    {
+      "id": "glass-sculpture",
+      "atlas": "v4/atlas.png",
+      "manifest": "v4/manifest.json",
+      "role": "glass-sculpture",
+      "status": "placement-review-candidate"
+    },
+    {
+      "id": "crop-seedling",
+      "atlas": "v4/atlas.png",
+      "manifest": "v4/manifest.json",
+      "role": "garden-resource",
+      "status": "placement-review-candidate"
+    },
+    {
+      "id": "crop-ripe",
+      "atlas": "v4/atlas.png",
+      "manifest": "v4/manifest.json",
+      "role": "garden-resource",
+      "status": "placement-review-candidate"
+    },
+    {
+      "id": "crop-harvested",
+      "atlas": "v4/atlas.png",
+      "manifest": "v4/manifest.json",
+      "role": "garden-resource",
+      "status": "placement-review-candidate"
+    },
+    {
+      "id": "trail-sign-left",
+      "atlas": "v4/atlas.png",
+      "manifest": "v4/manifest.json",
+      "role": "sign",
+      "status": "placement-review-candidate"
+    },
+    {
+      "id": "neutral-signboard",
+      "atlas": "v4/atlas.png",
+      "manifest": "v4/manifest.json",
+      "role": "noticeboard",
+      "status": "placement-review-candidate"
+    }
+  ]
+}

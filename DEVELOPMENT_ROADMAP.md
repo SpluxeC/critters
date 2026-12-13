@@ -23,7 +23,8 @@ Initial snapshot: 2026-12-13. See [CURRENT_PROGRESS.md](CURRENT_PROGRESS.md). St
 | --- | --- | --- |
 | 11.28.1 | Audit existing outdoor decoration assets and actual placements | Implemented / source inventory verified; [audit](docs/phase-11.28.1-outdoor-audit.md); live visual/approval review pending |
 | 11.28.2 | Identify gaps and establish placement standards | Implemented (source-based specification); [report](docs/phase-11.28.2-decoration-standards.md); image suitability and live QA pending |
-| 11.28.3 | Screen older art; produce only genuinely missing or mismatched original art | Active — [batch 1](docs/phase-11.28.3-batch1.md), [batch 2](docs/phase-11.28.3-batch2.md) and [batch 3](docs/phase-11.28.3-batch3.md) committed; remaining gap/provenance screening stays open |
+| 11.28.3 | Screen older art; produce only genuinely missing or mismatched original art | Complete for initial non-fence production — [batch 4 / handoff](docs/phase-11.28.3-batch4.md); 60 non-fence frames ready for placement review; remaining specific gaps/provenance checked during placement |
+| 11.28.F | Dedicated seamless cardinal modular fence artwork (19 pieces) | Deferred from 11.28.3 by owner; next separate task before benchmark |
 | 11.28.4 | Decorate starting village as benchmark (include Route 1 benchmark review) | Proposed |
 | 11.28.5 | Decorate remaining settlements | Proposed |
 | 11.28.6 | Decorate woodland and grassland routes | Proposed |
