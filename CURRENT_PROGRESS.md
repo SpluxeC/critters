@@ -1,9 +1,9 @@
 # Critters — current progress
 
-Updated 2026-12-13. Source snapshot before audit commit: [ba5b58f](https://github.com/SpluxeC/critters/commit/ba5b58f4d066fe755a4ae0dd50af65bcd0ea8569). Reconcile current main before new development.
+Updated 2026-12-13. Source snapshot before standards commit: [e577e03](https://github.com/SpluxeC/critters/commit/e577e038b59ac9e80e4acc7bf3bddf3a39e6ad0b). Reconcile current main before new development.
 
 ## Current focus
-Phase 11.28.1 source audit completed; [audit report](docs/phase-11.28.1-outdoor-audit.md). Next proposed phase 11.28.2 — identify genuine art gaps and establish placement standards. Preserve layouts; benchmark Hinode Village and Route 1 before expanding.
+Phase 11.28.1 source audit completed; [audit report](docs/phase-11.28.1-outdoor-audit.md). 11.28.2 gap analysis and placement standards completed; [report](docs/phase-11.28.2-decoration-standards.md). Next proposed phase 11.28.3 — screen older artwork for style/provenance and produce only genuinely missing or mismatched art. Preserve layouts; benchmark Hinode Village and Route 1 before expanding.
 
 ## Roster artwork
 
@@ -44,7 +44,7 @@ Rimesnout → Snowwhisk is an existing draft evolution family. Keep stable IDs a
 | Shared knowledge base | Seven files plus AGENTS/README integration in this change; maintain during development |
 
 ## Next actions / blockers
-- When requested, begin 11.28.2 using the audit inventories; review existing assets before generation. Keep layouts intact.
+- When requested, begin 11.28.3 using the gap register; visually screen existing candidates and redraw only failed/missing roles. No drawn-in scenery. Keep layouts intact; no final missing sprite count or live QA claimed.
 - Integrate remaining approved Critter artwork as provided.
 - Broader proposed priorities: original audio, rare variants, fishing/bike, move tutoring, friendship and repeatable postgame battle facilities.
 - Live visual, audio and mobile checks remain pending unless later evidence confirms them. Read current CI results; do not assume historical regression failures are resolved.

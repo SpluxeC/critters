@@ -17,13 +17,13 @@ Initial snapshot: 2026-12-13. See [CURRENT_PROGRESS.md](CURRENT_PROGRESS.md). St
 
 ## Phase 11.28 — decoration and asset placement
 
-11.28.1 source audit completed; subsequent gameplay/visual phases still require a development request. Retain approved buildings, terrain, routes and layout.
+11.28.1 source audit and 11.28.2 gap/placement specification completed; subsequent gameplay/visual phases still require a development request. Retain approved buildings, terrain, routes and layout.
 
 | Phase | Task | Status |
 | --- | --- | --- |
 | 11.28.1 | Audit existing outdoor decoration assets and actual placements | Implemented / source inventory verified; [audit](docs/phase-11.28.1-outdoor-audit.md); live visual/approval review pending |
-| 11.28.2 | Identify gaps and establish placement standards | Proposed / next |
-| 11.28.3 | Produce only genuinely missing original art | Proposed |
+| 11.28.2 | Identify gaps and establish placement standards | Implemented (source-based specification); [report](docs/phase-11.28.2-decoration-standards.md); image suitability and live QA pending |
+| 11.28.3 | Screen older art; produce only genuinely missing or mismatched original art | Proposed / next |
 | 11.28.4 | Decorate starting village as benchmark (include Route 1 benchmark review) | Proposed |
 | 11.28.5 | Decorate remaining settlements | Proposed |
 | 11.28.6 | Decorate woodland and grassland routes | Proposed |

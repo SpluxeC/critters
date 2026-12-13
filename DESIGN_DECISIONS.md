@@ -11,6 +11,7 @@ Preserve these established decisions; latest explicit owner instructions superse
 - Green perimeter trees in starting village; some pink trees inside. Tree shadows canopy-shaped, sized to widest canopy, not dark squares.
 
 ## Characters and scenery
+- 2026-12-13: Older environmental artwork may be reused if it matches current production art; no programmatically drawn-in scenery or geometric placeholder art. Redesign mismatched or missing assets as needed. Preserve protected approved art and geometry; see [11.28.2 standards](docs/phase-11.28.2-decoration-standards.md).
 - Six player styles, three per selected gender; HD human sprites and smooth animations. New NPCs match player style rather than older mismatched art.
 - NPC design batches: 8 Gym leaders, 4 Paragon, 5 Veil Directorate, 24 occupational, 16 trainer classes, 12 general residents (69 planned). Verify integration, don't infer completion.
 - NPCs should appear occupied with believable tasks: near appropriate objects, dialogue reflecting jobs or events; full simulated jobs not required.
