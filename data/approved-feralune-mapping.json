@@ -1,0 +1,8 @@
+{
+  "readyIds": ["cr-153-feralune"],
+  "palette": "Storm Blue",
+  "sprites": {
+    "front": "assets/critters/feralune/feralune-front.png",
+    "rear": "assets/critters/feralune/feralune-back.png"
+  }
+}
