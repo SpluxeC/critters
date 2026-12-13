@@ -1,9 +1,9 @@
 # Critters — current progress
 
-Updated 2026-12-13. Source snapshot before standards commit: [e577e03](https://github.com/SpluxeC/critters/commit/e577e038b59ac9e80e4acc7bf3bddf3a39e6ad0b). Reconcile current main before new development.
+Updated 2026-12-13. Source snapshot before benchmark artwork batch: [c56bb5f](https://github.com/SpluxeC/critters/commit/c56bb5f0d543492d641be8de541fb77ed07b1163). Reconcile current main before new development.
 
 ## Current focus
-Phase 11.28.1 source audit completed; [audit report](docs/phase-11.28.1-outdoor-audit.md). 11.28.2 gap analysis and placement standards completed; [report](docs/phase-11.28.2-decoration-standards.md). Next proposed phase 11.28.3 — screen older artwork for style/provenance and produce only genuinely missing or mismatched art. Preserve layouts; benchmark Hinode Village and Route 1 before expanding.
+Phase 11.28.1 source audit completed; [audit report](docs/phase-11.28.1-outdoor-audit.md). 11.28.2 gap analysis and placement standards completed; [report](docs/phase-11.28.2-decoration-standards.md). Phase 11.28.3 active: [benchmark artwork batch 1](docs/phase-11.28.3-batch1.md), 16 new original sprite frames, 27 older candidates visually screened; specialized art/provenance review remains open. Preserve layouts; benchmark Hinode Village and Route 1 before expanding.
 
 ## Roster artwork
 
@@ -44,7 +44,7 @@ Rimesnout → Snowwhisk is an existing draft evolution family. Keep stable IDs a
 | Shared knowledge base | Seven files plus AGENTS/README integration in this change; maintain during development |
 
 ## Next actions / blockers
-- When requested, begin 11.28.3 using the gap register; visually screen existing candidates and redraw only failed/missing roles. No drawn-in scenery. Keep layouts intact; no final missing sprite count or live QA claimed.
+- Continue 11.28.3 with older-art screening and specialized gap closure. Batch 1 atlas prepared for Hinode/Route 1; no runtime placement, final missing sprite count, live QA or owner approval claimed. No drawn-in scenery.
 - Integrate remaining approved Critter artwork as provided.
 - Broader proposed priorities: original audio, rare variants, fishing/bike, move tutoring, friendship and repeatable postgame battle facilities.
 - Live visual, audio and mobile checks remain pending unless later evidence confirms them. Read current CI results; do not assume historical regression failures are resolved.

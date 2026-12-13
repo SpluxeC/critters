@@ -1,0 +1,336 @@
+{
+  "version": 1,
+  "status": "prepared for benchmark review; not integrated or owner-approved",
+  "atlas": "atlas.png",
+  "dimensions": [
+    160,
+    160
+  ],
+  "cell": [
+    40,
+    40
+  ],
+  "git_blob_sha": "6026fb875ed9e721fb4effa526c67dfa684d87ae",
+  "sha256": "f02e0745d04d35b92bd4073553449714cb8997ffd554de9714ee44d87baaf7c6",
+  "source": {
+    "generator": "OpenAI ImageGen",
+    "generation_id": "9d7aa597-1f9d-4c76-b69c-4e5815e42512",
+    "sha256": "940a0548f61f487ef15a87ecceac98f7f85fd338fef7a3b0641b47e0c0af5c6b",
+    "description": "Original Critters-specific sprite sheet, normalized by cropping, resizing, shared 63-color palette, binary transparency, no programmatic prop drawing. No existing franchise sprites used."
+  },
+  "render": {
+    "proposed_scale": 2,
+    "logical_world_tile": 32,
+    "sampling": "nearest neighbor",
+    "anchor": "bottom-center of cropped source rectangle",
+    "collision": "not assigned; preserve authored gameplay footprint, optional new decoration only where safe",
+    "fallback": "do not promote missing gameplay-critical textures; no geometric substitute for promoted props",
+    "animation": "static; chest state frames are separate sprites, no interpolated animation"
+  },
+  "sprites": {
+    "trail-sign": {
+      "rect": [
+        8,
+        4,
+        24,
+        32
+      ],
+      "role": "sign",
+      "layer": "depth",
+      "foot_anchor": [
+        12,
+        32
+      ],
+      "proposed_world_dimensions": [
+        48,
+        64
+      ],
+      "note": "direction fixed right; preserve authored sign text and interaction"
+    },
+    "noticeboard": {
+      "rect": [
+        42,
+        1,
+        36,
+        35
+      ],
+      "role": "noticeboard",
+      "layer": "depth",
+      "foot_anchor": [
+        18,
+        35
+      ],
+      "proposed_world_dimensions": [
+        72,
+        70
+      ],
+      "note": "public notice role; no legible text in texture"
+    },
+    "wood-bench": {
+      "rect": [
+        82,
+        11,
+        36,
+        25
+      ],
+      "role": "bench",
+      "layer": "depth",
+      "foot_anchor": [
+        18,
+        25
+      ],
+      "proposed_world_dimensions": [
+        72,
+        50
+      ],
+      "note": "front-facing seat"
+    },
+    "flower-planter": {
+      "rect": [
+        124,
+        14,
+        32,
+        22
+      ],
+      "role": "planter",
+      "layer": "depth",
+      "foot_anchor": [
+        16,
+        22
+      ],
+      "proposed_world_dimensions": [
+        64,
+        44
+      ],
+      "note": "residential or civic"
+    },
+    "chest-closed": {
+      "rect": [
+        6,
+        52,
+        28,
+        24
+      ],
+      "role": "container",
+      "layer": "depth",
+      "foot_anchor": [
+        14,
+        24
+      ],
+      "proposed_world_dimensions": [
+        56,
+        48
+      ],
+      "note": "closed state; preserve rewards"
+    },
+    "chest-open": {
+      "rect": [
+        46,
+        45,
+        28,
+        31
+      ],
+      "role": "container",
+      "layer": "depth",
+      "foot_anchor": [
+        14,
+        31
+      ],
+      "proposed_world_dimensions": [
+        56,
+        62
+      ],
+      "note": "open state; common 28-pixel width and bottom anchor"
+    },
+    "mailbox": {
+      "rect": [
+        91,
+        45,
+        18,
+        31
+      ],
+      "role": "mailbox",
+      "layer": "depth",
+      "foot_anchor": [
+        9,
+        31
+      ],
+      "proposed_world_dimensions": [
+        36,
+        62
+      ],
+      "note": "static scenery only; no new mechanics"
+    },
+    "timber-fence": {
+      "rect": [
+        122,
+        53,
+        36,
+        23
+      ],
+      "role": "fence",
+      "layer": "depth",
+      "foot_anchor": [
+        18,
+        23
+      ],
+      "proposed_world_dimensions": [
+        72,
+        46
+      ],
+      "note": "isolated segment, no corner or join coverage"
+    },
+    "flower-cluster": {
+      "rect": [
+        5,
+        98,
+        30,
+        18
+      ],
+      "role": "flowers",
+      "layer": "ground",
+      "foot_anchor": [
+        15,
+        18
+      ],
+      "proposed_world_dimensions": [
+        60,
+        36
+      ],
+      "note": "ordinary flowers; not encounter grass"
+    },
+    "leafy-shrub": {
+      "rect": [
+        45,
+        93,
+        29,
+        23
+      ],
+      "role": "shrub",
+      "layer": "depth",
+      "foot_anchor": [
+        14.5,
+        23
+      ],
+      "proposed_world_dimensions": [
+        58,
+        46
+      ],
+      "note": "place on approved margins"
+    },
+    "vegetable-bed": {
+      "rect": [
+        83,
+        91,
+        34,
+        25
+      ],
+      "role": "garden",
+      "layer": "depth",
+      "foot_anchor": [
+        17,
+        25
+      ],
+      "proposed_world_dimensions": [
+        68,
+        50
+      ],
+      "note": "static decoration; harvest-specific art still pending"
+    },
+    "woodpile": {
+      "rect": [
+        123,
+        95,
+        34,
+        21
+      ],
+      "role": "woodpile",
+      "layer": "depth",
+      "foot_anchor": [
+        17,
+        21
+      ],
+      "proposed_world_dimensions": [
+        68,
+        42
+      ],
+      "note": "yard or woodland storage"
+    },
+    "moss-rock": {
+      "rect": [
+        5,
+        134,
+        29,
+        22
+      ],
+      "role": "rock",
+      "layer": "depth",
+      "foot_anchor": [
+        14.5,
+        22
+      ],
+      "proposed_world_dimensions": [
+        58,
+        44
+      ],
+      "note": "avoid travel lanes"
+    },
+    "fallen-log": {
+      "rect": [
+        43,
+        136,
+        34,
+        20
+      ],
+      "role": "log",
+      "layer": "depth",
+      "foot_anchor": [
+        17,
+        20
+      ],
+      "proposed_world_dimensions": [
+        68,
+        40
+      ],
+      "note": "avoid travel lanes"
+    },
+    "fern-cluster": {
+      "rect": [
+        85,
+        134,
+        29,
+        22
+      ],
+      "role": "fern",
+      "layer": "ground",
+      "foot_anchor": [
+        14.5,
+        22
+      ],
+      "proposed_world_dimensions": [
+        58,
+        44
+      ],
+      "note": "dedicated fern candidate; distinct from encounter grass"
+    },
+    "wildflower-grass": {
+      "rect": [
+        125,
+        134,
+        30,
+        22
+      ],
+      "role": "wildflowers",
+      "layer": "ground",
+      "foot_anchor": [
+        15,
+        22
+      ],
+      "proposed_world_dimensions": [
+        60,
+        44
+      ],
+      "note": "short decorative grass; never encounter indicator"
+    }
+  }
+}
