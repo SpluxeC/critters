@@ -1,0 +1,29 @@
+# Critters — shared project memory
+
+Initialized 2026-12-13. Durable project context for Cody and Kyle; not ChatGPT personal memory. This repository is public: store project decisions, not personal information, secrets or private chat transcripts.
+
+## Read at the start of each development session
+
+| File | Purpose |
+| --- | --- |
+| [CURRENT_PROGRESS.md](CURRENT_PROGRESS.md) | Latest verified progress, blockers and next tasks |
+| [DEVELOPMENT_ROADMAP.md](DEVELOPMENT_ROADMAP.md) | Phase and feature status, future work |
+| [DESIGN_DECISIONS.md](DESIGN_DECISIONS.md) | Established owner requirements |
+| [ART_STANDARDS.md](ART_STANDARDS.md) | Art direction and placement |
+| [EMERALD_COMPARISON.md](EMERALD_COMPARISON.md) | Feature gaps and proposed equivalents |
+| [DEVELOPMENT_RULES.md](DEVELOPMENT_RULES.md) | Required maintenance and verification workflow |
+| [AGENTS.md](AGENTS.md) | Repository assistant entry point |
+
+## Durable context
+
+Critters is an original Japanese-inspired creature-collecting browser RPG set in Hoshino. Cody and Kyle collaborate on design, implementation and artwork. Play at https://spluxec.github.io/critters/ (main branch). The original identity, owner-approved Hoshino layouts, Kyle's themed architecture, HD characters, gameplay and save compatibility are protected unless explicitly changed.
+
+Pokémon Emerald is a benchmark for readable environments, cohesive pixel art, progression and replayability, never a source of production artwork. No copied franchise assets or Poké Ball-like emblems.
+
+Main entry: index.html and game.js. Native world data and navigation: data/ and hoshino-* modules. Species/art registries: data/critters.json and data/critters-rebalanced.json. README.md includes historical prototype descriptions; current source, tests and current decisions take precedence.
+
+Current proposed visual focus: 11.28 environmental decoration audit, reuse approved assets, identify real gaps, benchmark Hinode Village and Route 1, then expand. Do not redesign approved layouts. Broader priorities: original audio, exploration, rare variants, progression, repeatable endgame. See roadmap for authorization status.
+
+## Maintenance
+
+Read these documents at the start of new development conversations; reconcile against current main. Update CURRENT_PROGRESS.md and other affected files alongside each meaningful development change. Preserve Git history. Do not equate committed code with live verification or owner approval. This requires repository access and active participation; no background monitoring or automatic cross-chat memory is implied.

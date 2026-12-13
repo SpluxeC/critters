@@ -1,0 +1,62 @@
+# Critters development roadmap
+
+Initial snapshot: 2026-12-13. See [CURRENT_PROGRESS.md](CURRENT_PROGRESS.md). Statuses: Proposed (not yet authorized), Active, Implemented (committed), Verified (specific checks passed), Owner-approved (explicit approval), Deferred. Multiple statuses can apply.
+
+## Recent milestones
+
+| Work | Status |
+| --- | --- |
+| 11.20 visual asset review | Deferred for creator swiping/selection; do not infer universal approval |
+| 11.22–11.23 continuous Hoshino and approved settlement layouts | Implemented; preserve geometry |
+| 11.24–11.27 HD character and environment improvements | Implemented / iterative; live visual QA as needed |
+| NPC design program | Planned 69 designs; verify current integration |
+| Six outdoor battle background batches, lighting variants and enclosed scenes | Implemented in recent development; comprehensive visual review pending |
+| Weather overhaul | Implemented, live audio/visual/mobile checks pending |
+| Title background motion, stronger intensity | Implemented, latest live visual review pending |
+| Species artwork | Active; current count in CURRENT_PROGRESS.md |
+
+## Proposed phase 11.28 — decoration and asset placement
+
+Documentation is authorized; the proposed gameplay/visual phases still require a development request. Retain approved buildings, terrain, routes and layout.
+
+| Phase | Task | Status |
+| --- | --- | --- |
+| 11.28.1 | Audit existing outdoor decoration assets and actual placements | Proposed |
+| 11.28.2 | Identify gaps and establish placement standards | Proposed |
+| 11.28.3 | Produce only genuinely missing original art | Proposed |
+| 11.28.4 | Decorate starting village as benchmark (include Route 1 benchmark review) | Proposed |
+| 11.28.5 | Decorate remaining settlements | Proposed |
+| 11.28.6 | Decorate woodland and grassland routes | Proposed |
+| 11.28.7 | Decorate remaining biome-specific routes | Proposed |
+| 11.28.8 | Selective environmental decoration animations | Proposed |
+| 11.28.9 | Purposeful NPC placement around props | Proposed |
+| 11.28.10 | Visual review, collision and mobile performance testing | Proposed |
+
+### Proposed coverage targets, not missing-asset counts
+
+| Batch | Category | Variants |
+| --- | --- | ---: |
+| 1 | Flowers, bushes, ground vegetation | 20 |
+| 2 | Fences, walls, property borders | 16 |
+| 3 | Signs, mailboxes, route markers | 12 |
+| 4 | Benches, lanterns, public props | 16 |
+| 5 | Forest debris, rocks, natural scenery | 20 |
+| 6 | Farming and residential props | 18 |
+| 7 | Waterfront scenery | 18 |
+| 8 | Merchant and occupational props | 16 |
+| 9 | Biome-specific props | 24 |
+| 10 | Japanese cultural decorations | 16 |
+| Total | Audit and reuse existing art first | 176 |
+
+## Broader proposed roadmap
+
+| Group | Scope | Priority / status |
+| --- | --- | --- |
+| A | Remaining approved art, individual creature animations, original soundtrack and effects | Very high; art active, rest proposed |
+| B | Fishing, one bicycle type, traversal and hidden rewards | High / proposed |
+| C | Rare color variants, friendship, move tutors, move relearning | High / proposed; rare variants very high |
+| D | Repeatable original battle facilities, bosses, rankings, rewards, Gym rematches | Very high / proposed |
+| E | Wildlife park, cultivation, showcases, puzzles, excavation and optional activities | Medium / proposed |
+| F | Player trades/battles and shared homestead visits | Future / proposed |
+
+Deferred weather scope: moving cloud shadows, general windblown leaves/particles, puddles/wet ground. Title petals are separate. No automatic implementation of these proposals. Update status upon actual changes; note tests and separate visual/owner acceptance.

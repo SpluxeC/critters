@@ -1,0 +1,34 @@
+# Critters art standards and decoration brief
+
+Read the detailed [Art Bible](visual-direction/ART_BIBLE.md), [asset standards](visual-direction/ASSET_STANDARDS.md), [animation standards](visual-direction/ANIMATION_STANDARDS.md), [world standards](visual-direction/WORLD_DESIGN_STANDARDS.md), [visual QA checklist](visual-direction/VISUAL_QA_CHECKLIST.md) and [themed town art](docs/hoshino-themed-town-art.md). These remain authoritative for their scopes.
+
+Original Japanese-inspired top-down three-quarter pixel art. Emerald is a composition/readability benchmark, not production art. Consistent perspective, crisp clusters, restrained shading, coherent materials, appropriate human-relative scale and readable silhouettes. Preserve approved architecture, trees, HD actors, 32-unit logical tile grid, camera, collision and saves. Avoid franchise motifs, square shadows, overbusy ground, random repeated dirt circles and mixed styles.
+
+## Audit before generation
+There are 594 outdoor-scenery image files in the initial source snapshot, not necessarily unique approved designs. Audit file paths, manifests, runtime usage, scale, provenance, approval and missing variants; inspect assets/, assets/hoshino-town-art/v1/, assets/outdoor-scenery/ and assets2/interactive-animated/. Reuse approved art before generating; do not replace it without approval.
+
+## Proposed placement rules
+Cluster small props deliberately; preserve negative space and clear paths. Residential yards get purposeful flowerbeds, fences, hedges, planters, stepping stones and gardens. Commercial areas get signs, crates, barrels, baskets and work areas. Public spaces get benches, lanterns, noticeboards, fountains, mailboxes and bicycle racks where appropriate. Keep entrances, story triggers, NPC access, route seams, encounter grass and elevation clear. Ensure collision corresponds to visible solidity; decoration cannot accidentally alter navigation. Use consistent shadows, foot anchors and depth sorting. Place NPCs near relevant objects without breaking dialogue, routines or progression.
+
+| Settlement | Proposed signature decorations |
+| --- | --- |
+| Hinode Village | Flower gardens, fences, blossoms, vegetable patches |
+| Starting town | Market stalls, flowerbeds, shop signs, planters |
+| Yukimine City | Snowbanks, snowy shrubs, stacked firewood, ice |
+| Kazehara | Windmills, wind flags/chimes, observation equipment |
+| Mizuhama | Nets, barrels, ropes, anchors, dock equipment |
+| Reedbank | Timber fences, wood piles, ferns, woodland gardens |
+| Kirisawa | Reeds, wetland plants, boardwalks, reed baskets |
+| Aonagi | Lily ponds, ornamental bridges, willows, benches |
+| Kagehara | Traditional lanterns, memorial stones, shrines, pale flowers |
+| Takamine | Training equipment, banners, statues, paved courtyards |
+| Ishimine | Stone blocks, mining carts, minerals, quarry equipment |
+| Akebana | Ceramic pots, kilns, clay supplies, firewood |
+| Inaho | Rice baskets, farm equipment, haystacks, irrigation |
+| Kawanami | Small boats, riverside benches, docks, fishing equipment |
+
+Route decoration categories: forest ferns, stumps, branches, mushrooms, leaves, moss logs; natural rocks, roots, gravel, ledges, worn dirt; waterfront reeds, lilies, stones, docks, driftwood, waterfalls; exploration markers, signs, camps, rest areas, crates, hidden-item cues. Do not create new traversal/interactable mechanics without authorization.
+
+Selective proposed animation: flowers/reeds, banners, windmills, fountains, lanterns, waterfalls, clotheslines, butterflies and boats. Reuse existing approved presets, support reduced motion and cap rendering cost.
+
+Benchmark Hinode Village and Route 1 before expanding; no layout redesign. Verify actual in-game screenshots in portrait/landscape, scale, collision, connectivity, NPC accessibility, performance and accessibility. Only explicit approval establishes final visual acceptance.

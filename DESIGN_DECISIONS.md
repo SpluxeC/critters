@@ -1,0 +1,31 @@
+# Critters design decisions
+
+Preserve these established decisions; latest explicit owner instructions supersede older ones. Record changes with date/context. Proposed work is tracked in the roadmap, not automatically authorized.
+
+## World and identity
+- Original Critters IP, Japanese-inspired Hoshino. No Poké Balls, franchise emblems or copied artwork. Veil Directorate is the renamed villain organization; preserve internal legacy IDs as needed.
+- Eight Gyms, four Paragon members, Champion, existing legendary roles and progression. Continuous outdoor travel with no artificial region fades; legitimate interiors and caves may transition.
+- Approved settlement layouts: Village C, Town A, Yukimine A, Kazehara C, Mizuhama C, Reedbank A, Kirisawa B, Aonagi C, Kagehara B, Takamine B, Ishimine C, Akebana B, Inaho A, Kawanami C. See [themed art](docs/hoshino-themed-town-art.md).
+- Keep Kyle's original themed buildings; forest boundaries should look irregular, less dense where possible, but remain impassable. Avoid boxy parallel edges, huge empty regions, invisible barriers and stray mismatched tiles.
+- Door entry by moving into actual door threshold, not adjacent tile; correct aspect ratio and collision. Keep reactive tall grass, natural ledges and encounter semantics.
+- Green perimeter trees in starting village; some pink trees inside. Tree shadows canopy-shaped, sized to widest canopy, not dark squares.
+
+## Characters and scenery
+- Six player styles, three per selected gender; HD human sprites and smooth animations. New NPCs match player style rather than older mismatched art.
+- NPC design batches: 8 Gym leaders, 4 Paragon, 5 Veil Directorate, 24 occupational, 16 trainer classes, 12 general residents (69 planned). Verify integration, don't infer completion.
+- NPCs should appear occupied with believable tasks: near appropriate objects, dialogue reflecting jobs or events; full simulated jobs not required.
+- Main menu: original Hoshino sunrise, title Critters only, no subtitle. Keep logo, starters and menu buttons stable; animate clouds, vegetation and petals with noticeable natural motion.
+
+## Critters and battle
+- Preserve 211 stable species IDs unless explicitly changed. Distinct front/rear approved art; no silent replacement or arbitrary stat/evolution changes.
+- Eight-member active party, Capture Beam, home storage, Center maintenance and four Index modules. Retain natures, traits/abilities, held items, breeding and IV/EV systems; hide IVs/EVs in player party details.
+- Type colors for occupied party slots, status labels and battle type labels below names. Male gender symbol blue, female pink, thicker readable symbols. Verify actual implementation before modifying.
+- Attack moves arranged around player's Critter, fourth move accessible. Battle backgrounds distinct by environment, avoid identical dirt circles and ball-like emblems. Outdoor lighting variants; enclosed locations protected from ambient weather.
+- Item icons cohesive, readable and not overly ornate. Fishing rods have no ball motif; one bicycle type preferred. Icons do not establish functional mechanics.
+- Approved weather scope: natural rain, ground splashes, ripples, layered snow, drifting fog, transitions, battle overlays, improved audio and gradual storm lighting. Deferred: moving cloud shadows, general windblown leaves/particles, wet ground/puddles.
+
+## Index and mobile
+- Watch opens Map first. Main tabs Map, Party, Tools, Records; trainer and records merged, wardrobe removed. Tools may have subcategories.
+- Mobile fit without scrolling where required; separate party detail screen with sprite, empty slots do nothing, no party/module slot numbering, red module sockets, larger party/encyclopedia sprites.
+- Map pinch-to-zoom, location markers and clear legend, no overview/plus/minus or redundant discovered list. Preserve map fidelity to Hoshino.
+- Narrator typewriter text, selected typography, approved weather icons including night/sheltered. Maintain reduced-motion and accessibility support.

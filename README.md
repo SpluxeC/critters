@@ -5,6 +5,10 @@ An original Japanese-inspired browser monster-collecting RPG.
 ## Play
 Visit **https://spluxec.github.io/critters/**. GitHub Pages publishes `main` from `/(root)`. The game saves to your browser's local storage.
 
+## Shared development knowledge base
+
+Start every development session with [PROJECT_MEMORY.md](PROJECT_MEMORY.md) and [CURRENT_PROGRESS.md](CURRENT_PROGRESS.md). Maintain the [roadmap](DEVELOPMENT_ROADMAP.md), [design decisions](DESIGN_DECISIONS.md), [art standards](ART_STANDARDS.md), [Emerald comparison](EMERALD_COMPARISON.md) and [development rules](DEVELOPMENT_RULES.md) alongside code. [AGENTS.md](AGENTS.md) defines the workflow. Historical notes below may describe superseded prototypes; check current source and progress.
+
 ## Implemented through the current development phases
 - New Adventure: choose the original male or female player sprite and name your character.
 - Top-down tile navigation, NPC interaction and a research laboratory.
