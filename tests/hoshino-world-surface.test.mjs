@@ -72,7 +72,7 @@ test('approved settlements have safe wider seams, and Hinode has continuous dirt
  assert.equal(lanes.filter(q=>q.id===south.id).length,4);
  assert.equal(lanes.filter(q=>q.id===west.id).length,3);
  assert.ok(!b.details[village.id].terrain.some(k=>['road','stone','plaza'].includes(k)));
- assert.equal(sf.regionalTile(village.x+17,village.y+village.h+12).settlementBoundaryTheme,'orchard');
+ assert.equal(sf.regionalTile(village.x+17,village.y+village.h+12).settlementBoundaryTheme,'woodland');
  assert.equal(sf.regionalPassable(village.x+17,village.y+village.h+12,cap),false);
  for(const lane of lanes){
   const a={map:lane.placeId,...lane.local},z={map:'region',...lane.exterior},w=sf.project(a),dx=z.x-w.x,dy=z.y-w.y;

@@ -252,7 +252,7 @@ test('all overworld and interior arenas have specific visual variants',()=>{
 });
 
 test('approved painted battle scenes have lighting variants and correct outdoor/interior assignments',()=>{
- const start=game.indexOf('const HOSHINO_BATTLE_BACKDROPS='),end=game.indexOf('function startBattle(data,msg){',start);assert.ok(start>=0&&end>start);
+ const start=game.indexOf('const BATTLE_AREAS='),end=game.indexOf('function startBattle(data,msg){',start);assert.ok(start>=0&&end>start);
  const s={area:'route1',x:0,y:0},T={rice:6,path:1,stone:16,water:13,tall:11,flower:7},tiles=[[6]];
  const c=vm.createContext({s,T,tiles,GYM_CHALLENGES:[],REGIONAL_EXPANSION:{},TOWN_ROOMS:{},SECRET_AREAS:{},hoshinoActive:()=>false,worldPhase:()=> 'Dusk',battle:null});
  vm.runInContext(game.slice(start,end)+';globalThis.outdoor=HOSHINO_BATTLE_BACKDROPS;globalThis.enclosed=HOSHINO_ENCLOSED_BACKDROPS;',c);

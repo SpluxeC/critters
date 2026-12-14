@@ -74,7 +74,7 @@ test('11.22.14 collision matches all visible route borders and ledges with walki
    assert.ok(seen.has(key(z.x,z.y)));
   }
  }
- assert.equal(ledges,252);assert.equal(borders,145350);assert.equal(grass,47993);
+ assert.equal(ledges,252);assert.equal(borders,481432);assert.equal(grass,34804);
 });
 test('11.22.14 route save restoration and border recovery stay within legal cells',()=>{
  const nav=makeNav();let valid=0,recovered=0,rejected=0;
@@ -91,7 +91,7 @@ test('11.22.14 route save restoration and border recovery stay within legal cell
    }
   }
  }
- assert.equal(valid,1635);assert.equal(recovered,782);assert.equal(rejected,702);
+ assert.equal(valid,1635);assert.equal(recovered,1067);assert.equal(rejected,984);
  const old=nav.position();for(const p of [null,{map:'region',x:-1,y:0},{map:'region',x:0.5,y:0},{map:'missing',x:0,y:0}]){
   assert.equal(nav.restore(p,cap),false);assert.deepEqual({...nav.position()},{...old});
  }

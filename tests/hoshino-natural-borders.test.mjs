@@ -17,7 +17,8 @@ test('11.22.3 natural masses are deterministic, clustered and leave cardinal cor
   assert.deepEqual(mask,Array.from(n.chunk(cx,1).borders));
   for(let y=0;y<25;y++)for(let x=0;x<25;x++){
    const i=y*25+x,t=n.tile(cx*25+x,25+y);
-   if(x>=8&&x<=16||y>=8&&y<=16)assert.equal(t.naturalBorder,null);
+   // The current winding route is east-west, not an unrestricted cross.
+   if(y>=9&&y<=14)assert.equal(t.naturalBorder,null);
    if(!mask[i])continue;
    if(mask[i]===1)forest++;else cliff++;
    assert.equal(n.passable(t,cap),false);assert.equal(t.landGrass,false);

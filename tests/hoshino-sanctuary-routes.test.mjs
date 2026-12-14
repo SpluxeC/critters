@@ -22,7 +22,8 @@ test('11.22.13 sanctuary routes preserve authored cells, gates, swimming, stairs
   const q=m.chunk(x,y),p=old.chunk(x,y),c=q.cell,n=c.routeIds.map(id=>names.get(id)).find(target);
   counts[n]=(counts[n]||0)+1;assert.ok(q.routeDesign);assert.deepEqual(c,p.cell);
   if(c.bridge||c.waterRoute||c.elevationKind==='stairs'||c.elevationKind==='cliff'){
-   for(const k of ['overlays','landGrass','borders','ledges'])assert.deepEqual(q[k],p[k]);
+   for(const k of ['overlays','landGrass','ledges'])assert.deepEqual(q[k],p[k]);
+   if(!c.waterRoute)assert.deepEqual(q.borders,p.borders);else{assert.equal(q.borders[312],0);for(const border of q.borders)assert.ok(border===0||border===4,'water shoulders use reef classification');}
    if(c.bridge)bridge++;if(c.waterRoute)water++;if(c.elevationKind==='stairs')stairs++;
   }
   for(let i=0;i<625;i++){

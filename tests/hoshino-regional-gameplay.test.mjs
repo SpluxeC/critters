@@ -34,7 +34,8 @@ test('11.22.15 route habitats match collision, grass and swimming prerequisites'
   assert.equal(q.encounter,rule);assert.ok(q.encounterConfig);assert.ok(u.regionalPassable(x,y,cap));
   if(rule==='land'){land++;assert.ok(q.landGrass&&q.terrain!=='water');}
   else{water++;assert.equal(q.terrain,'water');assert.equal(u.regionalPassable(x,y,{...cap,saddle:false}),false);assert.equal(u.regionalPassable(x,y,{...cap,waterCritter:false}),false);}
- }assert.equal(land,47993);assert.equal(water,183675);
+ }// Phase 11.27 deliberately tightened off-route forest and reef boundaries.
+ assert.equal(land,34804);assert.equal(water,72876);
 });
 test('11.22.15 cave floors and hidden forest retain distinct encounter cues',()=>{
  let cave=0,forest=0;

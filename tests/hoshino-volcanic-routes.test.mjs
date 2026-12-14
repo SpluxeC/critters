@@ -19,7 +19,7 @@ test('11.22.9 six surface routes preserve road cores, stairs, habitats and gates
   for(const id of c.cell.routeIds.filter(id=>names.has(id)))counts[names.get(id)]=(counts[names.get(id)]||0)+1;
   for(let i=0;i<625;i++){
    if(p.overlays[i])assert.equal(c.overlays[i],p.overlays[i]);
-   if(c.cell.elevationKind==='stairs'||c.cell.waterRoute){assert.equal(c.overlays[i],p.overlays[i]);assert.equal(c.borders[i],p.borders[i]);assert.equal(c.ledges[i],p.ledges[i]);}
+   if(c.cell.elevationKind==='stairs'||c.cell.waterRoute){assert.equal(c.overlays[i],p.overlays[i]);if(!c.cell.waterRoute)assert.equal(c.borders[i],p.borders[i]);else assert.ok(c.borders[i]===0||c.borders[i]===4,'water shoulders use reef classification');assert.equal(c.ledges[i],p.ledges[i]);}
    assert.equal(c.landGrass[i],0);
    if(c.borders[i]){assert.equal(m.passable(m.tile(x*25+i%25,y*25+Math.floor(i/25)),cap),false);if(c.cell.terrain==='volcanic')ash++;if(c.borders[i]===1)forest++;}
   }

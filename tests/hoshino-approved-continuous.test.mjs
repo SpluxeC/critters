@@ -28,7 +28,7 @@ test('11.23.6 approved layouts: walk every connector in both directions with dry
  assert.equal(l.connections().length,30);assert.equal(tiles,3118);assert.equal(moves,6256);
 });
 test('11.23.6 every chart tile projects exactly and only registered perimeter edges permit crossing',()=>{
- const n=nav(),edges=new Set(l.connections().map(c=>key(c.exterior.x,c.exterior.y)+'>'+c.placeId+':'+key(c.inside.at(-1).x,c.inside.at(-1).y)));
+ const n=nav(),edges=new Set(u.seamLanes().map(c=>key(c.exterior.x,c.exterior.y)+'>'+c.placeId+':'+key(c.local.x,c.local.y)));
  let tiles=0,perimeter=0,open=0;
  for(const c of l.charts()){
   for(let y=0;y<c.h;y++)for(let x=0;x<c.w;x++){const p={map:c.id,x,y},w=u.project(p);assert.equal(json(u.locate(w.x,w.y)),json(p));tiles++;
@@ -40,7 +40,7 @@ test('11.23.6 every chart tile projects exactly and only registered perimeter ed
    }
   }
  }
- assert.equal(tiles,39064);assert.equal(open,30);assert.ok(perimeter>2000);
+ assert.equal(tiles,39064);assert.equal(open,92);assert.equal(open,edges.size);assert.ok(perimeter>2000);
 });
 test('11.23.6 gate requirements, seam save round trips, atlas coordinates and continuous motion',()=>{
  const n=nav(),atlas=root.CRITTERS_HOSHINO_ATLAS.create(b,t,n,s);let gated=0,checks=0;

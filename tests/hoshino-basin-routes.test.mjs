@@ -17,7 +17,7 @@ test('11.22.11 basin routes retain water, gates, habitats, stairs and road cores
   if(!phase.length&&c.routeDesign!=='riceBasinBank')continue;
   const p=old.chunk(x,y);assert.deepEqual(c.cell,p.cell);
   for(const n of phase)counts[n]=(counts[n]||0)+1;
-  if(c.cell.terrain==='water')for(const k of ['overlays','borders','ledges','landGrass'])assert.deepEqual(c[k],p[k]);
+  if(c.cell.terrain==='water'){for(const k of ['overlays','ledges','landGrass'])assert.deepEqual(c[k],p[k]);assert.equal(c.borders[312],0);for(const border of c.borders)assert.ok(border===0||border===4,'water shoulders use reef classification');}
   for(let i=0;i<625;i++){
    const t=m.tile(x*25+i%25,y*25+Math.floor(i/25));
    if(p.overlays[i])assert.equal(c.overlays[i],p.overlays[i]);
