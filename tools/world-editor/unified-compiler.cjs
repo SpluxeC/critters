@@ -69,11 +69,11 @@ function compileUnified(source,plans){
  if(typeof source!=='string'||/\/\* CRITTERS_EDITOR_[A-Z_]+_CANDIDATE \*\//.test(source)||source.split(ANCHOR).length!==2)throw Error('Unified compilation requires pristine native source');
  if(!plans||typeof plans!=='object'||Object.keys(plans).some(k=>!ORDER.includes(k)))throw Error('Unknown compiler category');
  const kinds=ORDER.filter(k=>Object.hasOwn(plans,k));if(kinds.length<2)throw Error('Unified compilation requires at least two edit categories');
- const operations={},insertions=new Map(),cells=new Set();
+ const operations={},insertions=new Map(),cells=new Set(),assetIds=new Set();
  for(const kind of kinds){
   const adapter=adapters[kind],out=adapter.compile(source,plans[kind]);
   operations[kind]=out.operations;
-  for(const o of out.operations){const key=o.map+':'+o.x+','+o.y;if(cells.has(key))throw Error('Compiler operations overlap at '+key);cells.add(key)}
+  for(const o of out.operations){const key=o.map+':'+o.x+','+o.y;if(cells.has(key))throw Error('Compiler operations overlap at '+key);cells.add(key);const id=kind==='decoration'?o.after?.id:kind==='forest'||kind==='construction'?o.id:null;if(id){if(assetIds.has(id))throw Error('Duplicate cross-category asset identity');assetIds.add(id)}}
   for(const {at,insert} of extractInsertions(source,out.candidate,adapter.anchors)){const v=insertions.get(at)||[];v.push(insert);insertions.set(at,v)}
  }
  if(cells.size>10000)throw Error('Unified operation budget exceeded');

@@ -14,13 +14,13 @@ permissions:
 jobs:
   foundation:
     runs-on: ubuntu-24.04
-    timeout-minutes: 80
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test tools/world-editor/foundation.test.cjs tools/world-editor/draft-model.test.cjs tools/world-editor/construction.test.cjs tools/world-editor/forest.test.cjs tools/world-editor/validation.test.cjs tools/world-editor/persistence.test.cjs tools/world-editor/terrain-compiler.test.cjs tools/world-editor/asset-compiler.test.cjs tools/world-editor/construction-compiler.test.cjs tools/world-editor/traversal-compiler.test.cjs tools/world-editor/forest-compiler.test.cjs tools/world-editor/gameplay-compiler.test.cjs tools/world-editor/entrance-compiler.test.cjs
+      - run: node --test tools/world-editor/foundation.test.cjs tools/world-editor/draft-model.test.cjs tools/world-editor/construction.test.cjs tools/world-editor/forest.test.cjs tools/world-editor/validation.test.cjs tools/world-editor/persistence.test.cjs tools/world-editor/terrain-compiler.test.cjs tools/world-editor/asset-compiler.test.cjs tools/world-editor/construction-compiler.test.cjs tools/world-editor/traversal-compiler.test.cjs tools/world-editor/forest-compiler.test.cjs tools/world-editor/gameplay-compiler.test.cjs tools/world-editor/entrance-compiler.test.cjs tools/world-editor/unified-compiler.test.cjs
       - run: npm install --no-save --package-lock=false playwright@1.56.1
       - run: npx playwright install --with-deps chromium
       - run: node tools/world-editor/compiler-browser.cjs
@@ -35,6 +35,8 @@ jobs:
       - run: node tools/world-editor/gameplay-compiler-browser.cjs
         if: success() || failure()
       - run: node tools/world-editor/entrance-compiler-browser.cjs
+        if: success() || failure()
+      - run: node tools/world-editor/unified-compiler-browser.cjs
         if: success() || failure()
       - run: node tools/world-editor/browser-smoke.cjs
         if: success() || failure()
