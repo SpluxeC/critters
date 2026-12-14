@@ -6025,6 +6025,8 @@ async function loadHoshino(){
   if(await window.HoshinoFences.load()){
    const baseNav=window.CRITTERS_HOSHINO_NAVIGATION.create(blueprint,terrain,settlements,{map:'region',x:0,y:0},{surface});
    window.CRITTERS_RESIDENTIAL_YARDS.apply(blueprint,baseNav,window.CRITTERS_SETTLEMENT_COMPOSITION,{surface,connectors:layout.connections(),legacyCells:(map,m)=>[...(map==='0d5f6b6d-ae76-4f69-9a67-6d8bf2424a31'?window.CRITTERS_DECOR_BENCHMARK.villagePlan(m):window.CRITTERS_SETTLEMENT_DECOR.plan(map,m)).keys()]});
+   const yardArt=window.CRITTERS_RESIDENTIAL_YARDS,decorArt=window.CRITTERS_DECOR_BENCHMARK;
+   if(await decorArt.loadArt(yardArt.landscapeIds()))yardArt.landscape(blueprint,baseNav,window.CRITTERS_SETTLEMENT_COMPOSITION,{surface,connectors:layout.connections()},decorArt.ready);
   }
   return {blueprint,terrain,settlements,overlay,layout,surface};
  })().catch(e=>{hoshinoLoading=null;throw e});
@@ -7493,6 +7495,8 @@ function drawHoshino(){
   const benchmarkFree=benchmarkGroundFree&&!actorTiles.has(cellKey);
   const yardFence=!inside&&window.CRITTERS_RESIDENTIAL_YARDS.placement(local,q.x,q.y);
   if(yardFence){const sx=x*S-ox,sy=y*S-oy;depth.push({y:y+1,draw:()=>window.HoshinoFences.draw(ctx,sx,sy,S,yardFence.style,yardFence.mask)});continue;}
+  const landscape=!inside&&window.CRITTERS_RESIDENTIAL_YARDS.landscapePlacement(local,q.x,q.y);
+  if(landscape?.layer==='depth'){const sx=x*S-ox,sy=y*S-oy;depth.push({y:y+1,draw:()=>benchmark.draw(ctx,landscape.id,sx,sy,S,30,38)});continue;}
   const biomeNeighbors=biomeScope?HOSHINO_CARDINALS.map(([dx,dy])=>view.sample(x+dx,y+dy)?.tile):null;
   const biomeBlocked=biomeScope&&benchmarkFree&&!nav.valid(q,cap)?biomeDecor.blocked(q,t,blueprint,routeDecor,biomeNeighbors,terrain.meets('Vegetation cutter learned',cap)):null;
   if(benchmarkScope==='village'&&benchmarkFree&&!hoshinoTallGrassTile(t,local,q.x,q.y)){
@@ -7641,7 +7645,8 @@ function drawHoshino(){
     const nearPath=HOSHINO_CARDINALS.some(([dx,dy])=>['path','road'].includes(hoshinoVisualKind(view.sample(x+dx,y+dy)?.tile)));
     const nearForest=HOSHINO_CARDINALS.some(([dx,dy])=>{const a=view.sample(x+dx,y+dy)?.tile;return a?.naturalBorder==='forest'||hoshinoVisualKind(a)==='forest';});
     const id=benchmarkScope==='route1'?benchmark.routeGround(t,nearPath,nearForest,h):(decor?.layer==='ground'?decor.id:null);
-    if(id)benchmark.draw(ctx,id,x*S-ox,y*S-oy,S,25,17);
+    if(landscape?.layer==='ground')benchmark.draw(ctx,landscape.id,x*S-ox,y*S-oy,S,27,19);
+    else if(id)benchmark.draw(ctx,id,x*S-ox,y*S-oy,S,25,17);
    }
    continue;
   }

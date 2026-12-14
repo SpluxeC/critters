@@ -64,7 +64,7 @@ function create(blueprint,terrain,settlements,initial,{surface=null}={}){
   if(t==='water'&&!(cap.waterCritter&&cap.saddle))return false;
   if(!endpoints(id).some(p=>p.x===x&&p.y===y)&&(footprints.get(id)||[]).some(b=>!['gate','landmark'].includes(b.type)&&x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h))return false;
   if((m.interactive||[]).some(o=>o.type==='furniture'&&o.x===x&&o.y===y))return false;
-  if(!ignoreYard&&m.residentialYards?.fences?.[k])return false;
+  if(!ignoreYard&&(m.residentialYards?.fences?.[k]||m.hinodeLandscape?.solids?.[k]))return false;
   if(occupiedByActor(id,x,y,ignore))return false;
   return !m.gates.some(g=>g.x===x&&g.y===y&&!terrain.meets(g.requirement,cap));
  };
@@ -154,7 +154,7 @@ function create(blueprint,terrain,settlements,initial,{surface=null}={}){
   if(candidate?.map==='region'&&surface){const q=surface.locate(candidate.x,candidate.y);if(q&&q.map!=='region')candidate=q;}
   if(!candidate||!Number.isInteger(candidate.x)||!Number.isInteger(candidate.y))return false;
   const {map,x,y}=candidate,m=localMap(map),k=x+','+y;
-  if(!m?.residentialYards?.fences?.[k]||!localPassable(map,x,y,cap,undefined,true))return false;
+  if(!(m?.residentialYards?.fences?.[k]||m?.hinodeLandscape?.solids?.[k])||!localPassable(map,x,y,cap,undefined,true))return false;
   for(const [dx,dy] of [[0,1],[1,0],[-1,0],[0,-1]]){
    const q={map,x:x+dx,y:y+dy};
    if(endpoints(map).some(e=>e.x===q.x&&e.y===q.y)||m.gates.some(g=>g.x===q.x&&g.y===q.y)||!valid(q,cap)||!localElevationStep(map,x,y,q.x,q.y))continue;
