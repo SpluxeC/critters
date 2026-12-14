@@ -4,8 +4,9 @@
 const MAP='0d5f6b6d-ae76-4f69-9a67-6d8bf2424a31',GARDEN='hoshino-287ca59d800d55ff8190';
 const key=(x,y)=>x+','+y,xy=k=>k.split(',').map(Number),D=[[0,-1],[1,0],[0,1],[-1,0]];
 const rect=(x0,y0,x1,y1)=>Array.from({length:(x1-x0+1)*(y1-y0+1)},(_,i)=>[x0+i%(x1-x0+1),y0+Math.floor(i/(x1-x0+1))]);
-const ring=rect(23,19,28,22).filter(([x,y])=>x===23||x===28||y===19||y===22);
-const rear=[26,22],rearKey=key(...rear),privateCells=[...rect(24,20,27,21),rear];
+// Align the west fence to the cottage's x=24 wall; x=29 is a public path.
+const ring=rect(24,19,28,22).filter(([x,y])=>x===24||x===28||y===19||y===22);
+const rear=[27,22],rearKey=key(...rear),privateCells=[...rect(25,20,27,21),rear];
 const groups=[
  {name:'Southwest orchard',rows:[[22,7,16],[23,6,17],[24,6,18],[25,7,17],[26,6,16],[27,7,17],[28,7,16],[29,8,12]]},
  {name:'Laboratory woodland buffer',rows:[[4,23,26],[5,23,26],[6,24,26],[7,24,26],[8,24,25],[9,24,26],[10,24,25],[11,25,26],[12,25,26]]},
@@ -40,8 +41,8 @@ function apply(blueprint,createNav,surface,caps){
   for(const k of fenceSet){const [x,y]=xy(k),mask=D.reduce((n,[dx,dy],i)=>n|(fenceSet.has(key(x+dx,y+dy))?1<<i:0),0);yards.fences[k]={x,y,property:GARDEN,style:'brown',mask};}
   lot.fence=[...fenceSet];lot.cells=privateCells.map(([x,y])=>({x,y}));
   // Keep two accessible crop rows and a clear route from the rear door.
-  for(const [x,y,id] of [[24,20,'crop-seedling'],[25,20,'crop-ripe'],[27,20,'crop-ripe'],[24,21,'crop-ripe'],[25,21,'crop-seedling'],[27,21,'crop-seedling']]){const k=key(x,y);landscape.placements[k]={owner:GARDEN,x,y,id,layer:'ground'};landscape.materials[k]='path';}
-  for(const k of ['26,20','26,21',rearKey])landscape.materials[k]='stone';
+  for(const [x,y,id] of [[25,20,'crop-seedling'],[26,20,'crop-ripe'],[25,21,'crop-ripe'],[26,21,'crop-seedling']]){const k=key(x,y);landscape.placements[k]={owner:GARDEN,x,y,id,layer:'ground'};landscape.materials[k]='path';}
+  for(const k of ['27,20','27,21',rearKey])landscape.materials[k]='stone';
   const backId='hinode-garden-rear-exterior',insideId='hinode-garden-rear-interior';
   interior.terrain[7]='door';
   interior.interactive.push({id:insideId,type:'door',name:'Rear garden door',x:7,y:0,destination:'Private kitchen garden',requirement:'',interaction:'Enter the private garden.'});
