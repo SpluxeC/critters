@@ -9,7 +9,8 @@ const {compileForest}=require('./forest-compiler.cjs');
 const {compileGameplay}=require('./gameplay-compiler.cjs');
 const {compileEntrances}=require('./entrance-compiler.cjs');
 const {partitionDraft,compileUnified,ORDER}=require('./unified-compiler.cjs');
-const adapters={terrain:compile,decoration:compileAssets,construction:compileConstruction,forest:compileForest,gameplay:compileGameplay,entrance:compileEntrances};
+const {compileRegional}=require('./regional-compiler.cjs');
+const adapters={regional:compileRegional,terrain:compile,decoration:compileAssets,construction:compileConstruction,forest:compileForest,gameplay:compileGameplay,entrance:compileEntrances};
 const ROOT=path.resolve(__dirname,'../..');
 async function browserSession(browser,root,candidateGame,callback,candidateNavigation=null){
  const server=createServer(root,0,{candidateGame,candidateNavigation});await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve)});
@@ -37,7 +38,7 @@ async function stage(bundle,output,root=ROOT){
  let compiled,navigation=null,originalNavigation=null;
  try{
   const plans=await browserSession(browser,root,null,page=>page.evaluate(async ({cells,groups})=>{
-   const api=await document.getElementById('runtime').contentWindow.CRITTERS_HOSHINO_EDITOR_READONLY,methods={terrain:'terrainCompilePlan',decoration:'assetCompilePlan',forest:'forestCompilePlan',construction:'constructionCompilePlan',gameplay:'gameplayCompilePlan',entrance:'entranceCompilePlan'},plans={};
+   const api=await document.getElementById('runtime').contentWindow.CRITTERS_HOSHINO_EDITOR_READONLY,methods={regional:'regionalCompilePlan',terrain:'terrainCompilePlan',decoration:'assetCompilePlan',forest:'forestCompilePlan',construction:'constructionCompilePlan',gameplay:'gameplayCompilePlan',entrance:'entranceCompilePlan'},plans={};
    for(const [kind,group] of Object.entries(groups))plans[kind]=await api[methods[kind]](group);
    api.setDraft({cells});try{const r=api.validateDraft({cells});if(r.totalErrors||r.checkedWindows!==r.totalWindows||r.totalIssues>r.issues.length||r.issues.some(i=>i.code==='local-disconnection'))throw Error('Native combined draft validation failed');return plans}finally{api.setDraft({cells:[]})}
   },{cells,groups}));
@@ -47,6 +48,7 @@ async function stage(bundle,output,root=ROOT){
    const api=await document.getElementById('runtime').contentWindow.CRITTERS_HOSHINO_EDITOR_READONLY;
    const overlays=new Map(Object.entries(groups).filter(([k])=>k!=='terrain').flatMap(([kind,list])=>list.map(c=>[c.x+','+c.y,{kind,c}])));
    for(const [kind,cells] of Object.entries(groups)){
+   if(kind==='regional'){await api.verifyCompiledRegional(cells);continue;}
    if(kind==='entrance'){api.verifyCompiledEntrances(cells);continue;}
    if(kind==='gameplay'){api.verifyCompiledGameplay(cells);continue;}
    if(kind==='forest'){await api.verifyCompiledForest(cells);continue;}

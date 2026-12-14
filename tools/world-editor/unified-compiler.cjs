@@ -1,6 +1,7 @@
 'use strict';
 const crypto=require('node:crypto'),T=require('./terrain-compiler.cjs'),A=require('./asset-compiler.cjs'),C=require('./construction-compiler.cjs'),F=require('./forest-compiler.cjs'),G=require('./gameplay-compiler.cjs'),E=require('./entrance-compiler.cjs'),topology=require('./construction.js'),{chartConnectivity,compareChartConnectivity}=require('./traversal-compiler.cjs');
-const ORDER=['terrain','decoration','forest','construction','gameplay','entrance'],MARK='/* CRITTERS_EDITOR_UNIFIED_CANDIDATE */',ANCHOR=T.ANCHOR;
+const R=require('./regional-compiler.cjs');
+const ORDER=['regional','terrain','decoration','forest','construction','gameplay','entrance'],MARK='/* CRITTERS_EDITOR_UNIFIED_CANDIDATE */',ANCHOR=T.ANCHOR;
 const hash=s=>crypto.createHash('sha256').update(s).digest('hex');
 const ground=new Set(['grass','yard','path','road','plaza','stone']);
 function assetCategory(a){
@@ -28,6 +29,7 @@ function partitionDraft(cells){
   const key=c.map+':'+c.localX+','+c.localY,world=c.x+','+c.y;
   if(seen.has('l:'+key)||seen.has('w:'+world))throw Error('Duplicate draft cell');seen.add('l:'+key);seen.add('w:'+world);
   const {terrain,asset,gameplay,...coords}=c,hasTerrain=Object.hasOwn(c,'terrain'),hasAsset=Object.hasOwn(c,'asset'),hasGameplay=Object.hasOwn(c,'gameplay');
+  if(c.map==='region'&&(!hasAsset||asset===null||asset?.assetId?.startsWith('decor:'))){if(hasGameplay||!hasTerrain&&!hasAsset)throw Error('Regional gameplay is protected');groups.regional.push(c);continue;}
   if(!hasTerrain&&!hasAsset&&!hasGameplay||hasAsset&&hasGameplay)throw Error('Incompatible scenery and gameplay layers at '+world);
   if(hasTerrain)groups.terrain.push({...coords,terrain});
   if(hasAsset){
@@ -62,6 +64,7 @@ function resolveLayers(plans){
  return {effective,layers};
 }
 const adapters={
+ regional:{compile:R.compileRegional,anchors:[ANCHOR,R.DRAW,R.VIS]},
  terrain:{compile:T.compile,anchors:[ANCHOR]},
  decoration:{compile:A.compileAssets,anchors:[ANCHOR,A.DRAW_ANCHOR]},
  forest:{compile:F.compileForest,anchors:[ANCHOR,'async function loadHoshino(){',C.DRAW,"    if(plan.entranceClearance){art.drawUnderstory(ctx,x*S-ox,y*S-oy,plan,t.terrain,uploadedArt);continue;}","   if(plan.entranceClearance){art.drawUnderstory(ctx,x*S-ox,y*S-oy,plan,biome,uploadedArt);continue;}"]},
@@ -116,7 +119,7 @@ function compileUnified(source,plans){
  for(const kind of kinds){
   const adapter=adapters[kind],out=adapter.compile(source,effective[kind]);
   operations[kind]=normalized[kind];
-  for(const o of out.operations){const key=o.map+':'+o.x+','+o.y;cells.add(key);const id=kind==='decoration'?o.after?.id:kind==='forest'||kind==='construction'?o.id:null;if(id){if(assetIds.has(id))throw Error('Duplicate cross-category asset identity');assetIds.add(id)}}
+  for(const o of out.operations){const key=o.map+':'+o.x+','+o.y;cells.add(key);const id=kind==='regional'?o.afterAsset?.id:kind==='decoration'?o.after?.id:kind==='forest'||kind==='construction'?o.id:null;if(id){if(assetIds.has(id))throw Error('Duplicate cross-category asset identity');assetIds.add(id)}}
   for(const {at,insert} of extractInsertions(source,out.candidate,adapter.anchors)){const v=insertions.get(at)||[];v.push(insert);insertions.set(at,v)}
  }
  if(cells.size>10000)throw Error('Unified operation budget exceeded');

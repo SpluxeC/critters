@@ -162,7 +162,7 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
    s=previewState;s.worldMinutes=options.night?1320:720;hoshinoRuntime=renderRuntime;hoshinoOwner=null;
    if(C.width!==width||C.height!==height){C.width=width;C.height=height;}
    resetTerrainFrame();
-   drawHoshino({zoom:z/S,vw:width*S/z,vh:height*S/z,ox:x*S,oy:y*S,now:options.still?0:performance.now(),still:!!options.still,layers:options.layers||{},captureTerrain,captureGround,captureForest,captureCompiledForest,nativeFenceMask,previewActors,encounterAt:(x,y)=>!!draft.get(cellKey(x,y))?.gameplay?.encounter,drawDraft:(ox,oy,vw,vh,depth)=>drawDraft(ox,oy,vw,vh,!!options.still,!!options.night,options.layers,depth)});
+   drawHoshino({zoom:z/S,vw:width*S/z,vh:height*S/z,ox:x*S,oy:y*S,now:options.still?0:performance.now(),still:!!options.still,layers:options.layers||{},captureTerrain,captureGround,captureForest,captureCompiledForest,captureCompiledRegional,nativeFenceMask,previewActors,encounterAt:(x,y)=>!!draft.get(cellKey(x,y))?.gameplay?.encounter,drawDraft:(ox,oy,vw,vh,depth)=>drawDraft(ox,oy,vw,vh,!!options.still,!!options.night,options.layers,depth)});
    const out=target.getContext('2d');out.setTransform(1,0,0,1,0,0);out.imageSmoothingEnabled=false;out.clearRect(0,0,width,height);out.drawImage(C,0,0);
    return true;
   }finally{s=oldS;hoshinoRuntime=oldRuntime;hoshinoOwner=oldOwner;}
@@ -209,7 +209,7 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
   const k=cellKey(x,y),b=captureTerrain(x,y);if(!b)return false;
   if(!b.sceneryInspected){
    b.sceneryInspected=true;b.groundSource=groundSource;b.asset=id?{id:stableId||'native:'+b.map+':'+b.localX+','+b.localY+':'+id,assetId:'decor:'+id,origin:stableOrigin||'native',w,h}:null;
-   b.editable=b.terrainEditable&&(!id||groundIds.has(id));b.gameplayEligible=!!b.entranceTarget||b.editable&&!id;
+   b.editable=b.terrainEditable&&(!id||groundIds.has(id));b.gameplayEligible=!!b.entranceTarget||b.map!=='region'&&b.editable&&!id;
   }
   return !!b.editable&&Object.hasOwn(draft.get(k)||{},'asset');
  }
@@ -355,6 +355,29 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
    seen.add(cellKey(c.x,c.y));ops.push({map:c.map,x:c.localX,y:c.localY,terrain:b.terrain,before:record(b.asset),after:record(c.asset)});
   }
   return clone(ops);
+ }
+ async function regionalCompilePlan(cells){
+  if(!Array.isArray(cells)||!cells.length||cells.length>10000||cells.some(c=>c.map!=='region'||c.gameplay))throw Error('Use dry regional ground and decoration edits');
+  if(!await prepareDraft(cells.map(c=>({...c,asset:c.asset??null}))))throw Error('Cannot inspect regional scenery');
+  const record=a=>a?{id:a.id,assetId:a.assetId,origin:a.origin,w:a.w??25,h:a.h??17}:null,ops=[];
+  for(const c of cells){
+   const b=editCell(c.x,c.y),p=surface.locate(c.x,c.y),t=surface.sample(c.x,c.y)?.tile;
+   if(p?.map!=='region'||p.x!==c.localX||p.y!==c.localY||!b?.editable||!b.sceneryInspected||!['regional-route','regional-biome','regional-benchmark'].includes(b.groundSource)||b.terrain!=='grass'||t?.terrain!=='grass'||c.asset?.boundary||c.asset&&!groundIds.has(c.asset.assetId.slice(6))||b.asset&&!groundIds.has(b.asset.assetId.slice(6)))throw Error('Regional cell is not an inspected dry route margin '+c.x+','+c.y);
+   ops.push({map:'region',x:p.x,y:p.y,source:b.groundSource,beforeGround:b.terrain,afterGround:c.terrain??b.terrain,beforeAsset:record(b.asset),afterAsset:record(Object.hasOwn(c,'asset')?c.asset:b.asset)});
+  }
+  return clone(ops);
+ }
+ const regionalCaptures=new Map();
+ function captureCompiledRegional(x,y,o){regionalCaptures.set(cellKey(x,y),clone(o))}
+ async function verifyCompiledRegional(cells){
+  const blocks=new Map(),target=document.createElement('canvas');target.width=target.height=320;
+  for(const c of cells){const x=Math.floor(c.x/16)*16,y=Math.floor(c.y/16)*16;blocks.set(cellKey(x,y),{x,y})}
+  if(blocks.size>256)throw Error('Regional verification exceeds capture budget');
+  regionalCaptures.clear();
+  for(const b of blocks.values()){renderViewport(target,{...b,z:20},{still:true,layers:{}});await new Promise(resolve=>setTimeout(resolve,0))}
+  for(const c of cells){const a=regionalCaptures.get(cellKey(c.x,c.y)),s=sample(c.x,c.y);
+   if(!a||s?.position.map!=='region'||s.position.x!==c.localX||s.position.y!==c.localY||s.visual!==(c.terrain??a.beforeGround)||collisionWindow(c.x,c.y,1,1)[0]!==false||Object.hasOwn(c,'asset')&&((a.afterAsset?.id||null)!==(c.asset?.id||null)||(a.afterAsset?.assetId||null)!==(c.asset?.assetId||null)))throw Error('Candidate regional render/collision mismatch '+c.x+','+c.y)}
+  return true;
  }
  async function terrainCompilePlan(cells){
   if(!Array.isArray(cells)||!cells.length||cells.length>10000||cells.some(c=>!Object.hasOwn(c,'terrain')||Object.hasOwn(c,'asset')||Object.hasOwn(c,'gameplay')||c.map==='region'))throw Error('Compiler supports only terrain-only outdoor chart drafts');
@@ -511,6 +534,6 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
  return Object.freeze({
   metadata:()=>clone({width:terrain.width,height:terrain.height,cellSize:terrain.cellSize,tilePixels:S,charts:chartList,maps,connectors:layout.connections().length,seams:surface.seamLanes().length}),
   overview:()=>{const result=[];for(let y=0;y<blueprint.region.h;y++)for(let x=0;x<blueprint.region.w;x++){const c=terrain.cell(x,y);result.push(c?.terrain||blueprint.region.terrain[y*blueprint.region.w+x])}return clone({w:blueprint.region.w,h:blueprint.region.h,tiles:result})},
-  entranceCompilePlan,verifyCompiledEntrances,gameplayCompilePlan,verifyCompiledGameplay,forestCompilePlan,verifyCompiledForest,constructionCompilePlan,compiledConstructionAt,verifyCompiledTraversal,assetCompilePlan,terrainCompilePlan,auditSeams,editCell,prepareDraft,startWalk,stepWalk,stopWalk,gameplayCheck,gameplayEntities:()=>clone(gameplayEntities),encounterProfiles:()=>clone(encounterProfiles),validateDraft,forestInfo:(x,y)=>clone(forestInfo(x,y)),nativeStructure:(x,y)=>clone(nativeStructure(x,y)),constructionInfo:(x,y)=>clone(constructionInfo(x,y)),setDraft,renderViewport,paintPreview,assetEntries:()=>clone(productionEntries),sample,sampleWindow,collisionWindow,detail,entities,project:p=>clone(surface.project(p)),locate:(x,y)=>clone(surface.locate(x,y)),assetRegistry:()=>clone(registry)
+  entranceCompilePlan,verifyCompiledEntrances,gameplayCompilePlan,verifyCompiledGameplay,forestCompilePlan,verifyCompiledForest,constructionCompilePlan,compiledConstructionAt,verifyCompiledTraversal,assetCompilePlan,regionalCompilePlan,verifyCompiledRegional,terrainCompilePlan,auditSeams,editCell,prepareDraft,startWalk,stepWalk,stopWalk,gameplayCheck,gameplayEntities:()=>clone(gameplayEntities),encounterProfiles:()=>clone(encounterProfiles),validateDraft,forestInfo:(x,y)=>clone(forestInfo(x,y)),nativeStructure:(x,y)=>clone(nativeStructure(x,y)),constructionInfo:(x,y)=>clone(constructionInfo(x,y)),setDraft,renderViewport,paintPreview,assetEntries:()=>clone(productionEntries),sample,sampleWindow,collisionWindow,detail,entities,project:p=>clone(surface.project(p)),locate:(x,y)=>clone(surface.locate(x,y)),assetRegistry:()=>clone(registry)
  });
 })();
