@@ -583,7 +583,7 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
    const c=terrain.cell(cx,cy);if(c?.terrain!=='grass'||c.restriction||c.cutter||c.bridge||c.waterRoute||c.level||c.elevationKind||c.encounter||c.encounterConfig||c.zone>0||markers.has(cx+','+cy))continue;
    for(const [lx,ly] of [[8,8],[16,8],[8,16],[16,16],[12,12]]){
     const x=cx*terrain.cellSize+lx,y=cy*terrain.cellSize+ly,k=Math.floor(x/16)+','+Math.floor(y/16);
-    if(blocks.has(k)||++sampled>12000)return clone(out);
+    if(blocks.has(k))continue;if(++sampled>12000)return clone(out);
     const raw=surface.sample(x,y);if(raw?.position.map!=='region'||!safe(raw.tile)||!nav.valid(raw.position,initialCap)||ends.some(e=>Math.abs(e.x-x)<=3&&Math.abs(e.y-y)<=4))continue;
     let protectedBuffer=false;for(let dy=-3;dy<=3&&!protectedBuffer;dy++)for(let dx=-2;dx<=2;dx++){const n=surface.sample(x+dx,y+dy);if(n?.position.map!=='region'||!n.tile||n.tile.connectorIds?.length||n.tile.ledgeDirection||n.tile.settlementBoundaryTheme){protectedBuffer=true;break}}
     if(protectedBuffer)continue;
