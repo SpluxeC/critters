@@ -4,7 +4,8 @@
 const key=(x,y)=>x+','+y,copy=v=>v==null?v:JSON.parse(JSON.stringify(v));
 const GROUND=Object.freeze(['grass','yard','path','road','plaza','stone']);
 const LIMIT=10000, HISTORY=100;
-function create({baseCell,assets,width,height}){
+const topology=typeof module==='object'&&module.exports?require('./construction.js'):root.CrittersConstruction;
+function create({baseCell,assets,width,height,nativeStructure=()=>null}){
  const catalog=new Map(assets.map(a=>[a.id,a])),overrides=new Map(),undo=[],redo=[];
  let serial=0,revision=0;
  const inBounds=(x,y)=>Number.isInteger(x)&&Number.isInteger(y)&&x>=0&&y>=0&&x<width&&y<height;
@@ -22,6 +23,11 @@ function create({baseCell,assets,width,height}){
   const get=(x,y)=>{const k=key(x,y);return changes.has(k)?changes.get(k).value:current(x,y)};
   const put=(x,y,value)=>{const b=baseline(x,y);if(!b||(!b.editable&&!(b.terrainEditable??b.editable)))throw Error('Protected or uninspected tile');if(!b.editable&&JSON.stringify(value.asset??null)!==JSON.stringify(b.asset??null))throw Error('Protected asset');if(!(b.terrainEditable??b.editable)&&value.terrain!==b.terrain)throw Error('Protected terrain');const k=key(x,y);changes.set(k,{base:b,value:copy(value)})};
   const result=fn(get,put);
+  const read=(x,y)=>topology.spec(get(x,y)?.asset?.assetId)||nativeStructure(x,y);
+  for(const {value} of changes.values()){
+   const a=topology.spec(value.asset?.assetId);if(!a)continue;
+   for(let i=0;i<4;i++){const [dx,dy]=topology.CARD[i],b=read(value.x+dx,value.y+dy);if(topology.conflicts(a,b,i))throw Error('Incompatible modular connection; no changes applied')}
+  }
   const edits=[];
   for(const [k,{base,value}] of changes){const before=overrides.get(k)||null,after=normalized(base,value);if(JSON.stringify(before)!==JSON.stringify(after))edits.push({k,before:copy(before),after:copy(after)})}
   const size=overrides.size+edits.reduce((n,e)=>n+Number(!!e.after)-Number(!!e.before),0);
@@ -38,6 +44,19 @@ function create({baseCell,assets,width,height}){
    const c=get(x,y);if(!c?.editable||c.asset||!a.terrain.includes(c.terrain)){skipped++;continue}
    put(x,y,{...c,asset:{id:'draft:'+ ++serial,assetId,origin:'draft'}});placed++;
   }return {placed,skipped}})
+ }
+ function construct(cells,assetId){
+  const a=definition(assetId),spec=topology.spec(assetId);if(!a?.placeable||!spec)throw Error('Choose a modular construction asset');
+  if(!Array.isArray(cells)||cells.some(p=>!inBounds(p.x,p.y)))throw Error('Construction outside world');
+  return transaction('Construct '+spec.family,(get,put)=>{
+   let placed=0,joined=0;
+   for(const {x,y} of points(cells)){
+    const c=get(x,y),existing=topology.spec(c?.asset?.assetId)||nativeStructure(x,y);
+    if(existing&&existing.family===spec.family&&existing.style===spec.style&&existing.level===spec.level&&existing.direction===spec.direction&&!spec.gate){joined++;continue}
+    if(!c?.editable||c.asset||existing||!a.terrain.includes(c.terrain))throw Error('Construction blocked; no cells changed');
+    put(x,y,{...c,asset:{id:'draft:'+ ++serial,assetId,origin:'draft'}});placed++;
+   }return {placed,joined}
+  })
  }
  function terrain(cells,kind){
   if(!GROUND.includes(kind))throw Error('Only compatible ground materials can be edited in this phase');
@@ -66,7 +85,7 @@ function create({baseCell,assets,width,height}){
  }
  function history(from,to,side){const item=from.pop();if(!item)return false;apply(item.edits,side);to.push(item);return true}
  function snapshot(){return {revision,cells:[...overrides.values()].map(copy).sort((a,b)=>a.y-b.y||a.x-b.x)}}
- return Object.freeze({current,original,paint,terrain,selectRect,erase,move,clipboard,paste,snapshot,undo:()=>history(undo,redo,'before'),redo:()=>history(redo,undo,'after'),status:()=>({cells:overrides.size,undo:undo.length,redo:redo.length,revision}),clear:()=>{if(!overrides.size)return false;const edits=[...overrides].map(([k,before])=>({k,before:copy(before),after:null}));apply(edits,'after');undo.push({label:'Clear draft',edits});if(undo.length>HISTORY)undo.shift();redo.length=0;return true}})
+ return Object.freeze({current,original,paint,construct,terrain,selectRect,erase,move,clipboard,paste,snapshot,undo:()=>history(undo,redo,'before'),redo:()=>history(redo,undo,'after'),status:()=>({cells:overrides.size,undo:undo.length,redo:redo.length,revision}),clear:()=>{if(!overrides.size)return false;const edits=[...overrides].map(([k,before])=>({k,before:copy(before),after:null}));apply(edits,'after');undo.push({label:'Clear draft',edits});if(undo.length>HISTORY)undo.shift();redo.length=0;return true}})
 }
 const api={create,GROUND,LIMIT};if(typeof module==='object'&&module.exports)module.exports=api;else root.CrittersDraft=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
