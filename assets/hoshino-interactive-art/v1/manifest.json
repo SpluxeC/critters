@@ -1,0 +1,27 @@
+{
+  "phase": "11.30.7",
+  "asset": "mechanisms.png",
+  "dimensions": [
+    128,
+    288
+  ],
+  "tileSize": 32,
+  "rows": {
+    "seal": 0,
+    "valve": 1,
+    "bridge": 2,
+    "weight": 3,
+    "regulator": 4,
+    "beacon": 5,
+    "vane": 6,
+    "glyph": 7,
+    "resonance": 8
+  },
+  "provenance": "original fixed pixel atlas authored for Critters; existing project decor atlas crops reused for signs, chest and outdoor props",
+  "chest": {
+    "source": "assets/hoshino-decoration/v1/atlas.png",
+    "frames": "closed, two compressed source-lid intermediate frames, open",
+    "fallback": "existing four wooden-chest sprites"
+  },
+  "approval": "implementation only; live visual review pending"
+}

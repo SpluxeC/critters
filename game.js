@@ -6902,7 +6902,9 @@ function drawHoshinoRock(x,y,seed,kind='rock',inside=false){
  p(x+4,y+27,24,3,'#575e55');p(x+6,y+14,20,13,'#565b58');p(x+10,y+10,12,4,'#565b58');
  p(x+8,y+15,16,10,'#858a81');p(x+11,y+11,10,5,'#b0b1a2');p(x+8,y+17,5,4,'#a3a599');p(x+20,y+19,4,6,'#70746e');if(a)p(x+15,y+21,3,4,'#666d65');
 }
-function drawHoshinoSign(x,y){
+function drawHoshinoSign(x,y,name=''){
+ const art=typeof window!=='undefined'?window.CRITTERS_INTERACTIVE_ART:null;
+ if(art?.decor(ctx,uploadedArt,art.signId(name),x,y,30,35))return;
  const p=hoshinoPixelBox;
  p(x+14,y+14,4,17,'#654b37');p(x+15,y+15,1,14,'#b18a5e');p(x+4,y+5,24,13,'#65513c');
  p(x+6,y+7,20,9,'#d6bc87');p(x+9,y+9,14,1,'#8b7253');p(x+9,y+12,10,1,'#8b7253');
@@ -6913,6 +6915,10 @@ function hoshinoChestFrame(o,now=performance.now()){
  return a?.id===o.id?Math.min(3,Math.max(0,Math.floor((now-a.start)/90))):3;
 }
 function drawHoshinoChest(x,y,frame){
+ const art=typeof window!=='undefined'?window.CRITTERS_INTERACTIVE_ART:null;
+ if(art?.chest(ctx,uploadedArt,x,y,frame))return;
+ const legacy=['closed','opening-1','opening-2','open'][Math.max(0,Math.min(3,Math.floor(Number(frame)||0)))];
+ if(typeof drawUploadedFit==='function'&&drawUploadedFit('assets2/interactive-animated/interactive-props/wooden-chest-'+legacy+'.png',x,y,32,32))return;
  const p=hoshinoPixelBox;
  p(x+3,y+15,26,15,'#554331');p(x+5,y+17,22,11,'#9b7149');p(x+6,y+18,20,3,'#bd905c');
  for(const dx of [8,22])p(x+dx,y+17,2,11,'#69563f');
@@ -7150,15 +7156,15 @@ function hoshinoFurnitureAsset(name,inside){
  if(/supply shelf/.test(n))return 'assets2/critter-center/critter-center-supply-shelf-005.png';
  const rules=[
  [/bed/,'assets/residential-furniture/bed-south.png'],[/desk/,'assets/residential-furniture/desk-front.png'],
- [/couch/,'assets/residential-furniture/sofa-front.png'],[/dining table/,'assets/residential-furniture/dining-table-horizontal-a.png'],
- [/map table|table/,'assets/residential-furniture/round-tea-table-a.png'],[/book|storage shelf/,'assets/residential-furniture/bookshelf-front.png'],
+ [/couch|sofa/,'assets/residential-furniture/sofa-front.png'],[/dining table/,'assets/residential-furniture/dining-table-horizontal-a.png'],
+ [/map table|table/,'assets/residential-furniture/round-tea-table-a.png'],[/book|shelf/,'assets/residential-furniture/bookshelf-front.png'],
  [/wardrobe/,'assets/residential-furniture/wardrobe-front.png'],[/kitchen counter/,'assets/residential-furniture/prep-counter-front.png'],
  [/cabinet|critter storage access/,'assets/low-cabinet.png'],[/research|console|storage terminal|home customization/,'assets/monitor-dna.png'],
  [/starter selection/,'assets2/interactive-animated/laboratory-animated/starter-display-station-idle.png'],
  [/planter|potted plant|community garden/,'assets/plant-terracotta.png'],[/basket/,'assets/residential-furniture/woven-basket.png'],
  [/lantern/,'assets/lantern-stone.png'],[/tablet|altar|dais/,'assets/ruin-inscription.png'],
  [/display|sculpture/,'assets/glass-display.png'],[/mooring post/,'assets/rope-coil.png'],
- [/notice board|survey board/,'assets/direction-sign.png'],[/service counter/,'assets/counter-straight.png']
+ [/notice board|survey board|survey marker|home plot|sanctuary surveys/,'assets/direction-sign.png'],[/counter/,'assets/counter-straight.png']
  ];
  for(const [pattern,asset] of rules)if(pattern.test(n))return asset;
  return null;
@@ -7887,7 +7893,7 @@ function drawHoshino(){
  for(const o of view.furniture){
   if(o.type!=='furniture')continue;const x=o.x*S-ox,y=o.y*S-oy;if(!visible(x,y-24,S,S+24))continue;
   const asset=hoshinoFurnitureAsset(o.name,inside);
-  depth.push({y:o.y+1,draw:()=>{const artId=!inside&&(settlementDecor?.prop(o)||window.CRITTERS_NPC_DECOR_SCENES.art(o));if(artId&&benchmark?.draw(ctx,artId,x,y,S,30,40))return;if(!(inside&&asset&&drawHoshinoInteriorFurniture(asset,o.name,x,y))&&!drawHoshinoProp(o.name,x,y,hoshinoLanternFrame(o.x,o.y,ambientNow,ambientStill))&&(!asset||!drawUploadedFit(asset,x,y,S,S))){box(x+3,y+4,S-6,S-6,'#816a51');box(x+5,y+6,S-10,5,'#c0a17b');}}});
+  depth.push({y:o.y+1,draw:()=>{const artId=!inside&&(settlementDecor?.prop(o)||window.CRITTERS_NPC_DECOR_SCENES.art(o));if(artId&&benchmark?.draw(ctx,artId,x,y,S,30,40))return;const art=window.CRITTERS_INTERACTIVE_ART;if(!inside&&art?.decor(ctx,uploadedArt,art.outdoorId(o.name),x,y,30,38))return;if(asset&&drawHoshinoInteriorFurniture(asset,o.name,x,y))return;if(!drawHoshinoProp(o.name,x,y,hoshinoLanternFrame(o.x,o.y,ambientNow,ambientStill))){box(x+3,y+4,S-6,S-6,'#816a51');box(x+5,y+6,S-10,5,'#c0a17b');}}});
  }
  for(const q of endpoints){
   if(q.kind==='settlement')continue;
@@ -7907,12 +7913,16 @@ function drawHoshino(){
   const x=o.x*S-ox,y=o.y*S-oy;if(!visible(x,y-24,S,S+24))continue;
   depth.push({y:o.y+1,draw:()=>{
   const frame=o.type==='container'?hoshinoChestFrame(o):0,artId=!inside&&(benchmark?.prop(o,frame)||settlementDecor?.prop(o,frame,!!s.discoveries?.[o.id])||routeDecor?.prop(o,view.sample(o.x,o.y)?.tile,frame)||biomeDecor?.prop(o,view.sample(o.x,o.y)?.tile,routeDecor,frame));
-  if(artId&&benchmark.draw(ctx,artId,x,y,S,30,o.type==='container'?35:40))return;
-  if(o.type==='sign')drawHoshinoSign(x,y);
-  else if(o.type==='container')drawHoshinoChest(x,y,frame);
+  const interactiveArt=window.CRITTERS_INTERACTIVE_ART;
+  // Every container uses the same four-frame source-art sequence, including
+  // the previously two-frame benchmark containers. Keep approved sign placements.
+  if(o.type==='container'){drawHoshinoChest(x,y,frame);return;}
+  if(artId&&benchmark?.draw(ctx,artId,x,y,S,30,40))return;
+  if((o.type==='switch'||o.type==='beacon')&&interactiveArt?.mechanism(ctx,uploadedArt,o,s,nav.mapDetail(o.sourceMap)?.hoshinoGym||{},o.name==='Resonance device terminal'&&storyFlag('eclipseDeviceShutdown'),x,y))return;
+  if(o.type==='sign')drawHoshinoSign(x,y,o.name);
   else if(o.type==='switch'){box(x+7,y+12,S-14,S-14,'#627f78');box(x+12,y+15,S-24,5,'#f1ca65');}
   else if(o.type==='resource'){if(o.item&&!s.discoveries?.[o.id]&&!window.CRITTERS_NATURAL_ART?.resource(ctx,uploadedArt,x,y,o))drawHoshinoGroundTuft(x,y,naturalSeed(o.x,o.y),true);}
-  else if(o.type==='other'){const art=hoshinoFurnitureAsset(o.name,inside);if(!drawHoshinoProp(o.name,x,y,hoshinoLanternFrame(o.x,o.y,ambientNow,ambientStill))&&(!art||!drawUploadedFit(art,x,y,S,S))){box(x+7,y+9,S-14,S-12,'#6d7475');box(x+10,y+12,S-20,6,'#d4c6a1');}}
+  else if(o.type==='other'){const asset=hoshinoFurnitureAsset(o.name,inside);if(!inside&&interactiveArt?.decor(ctx,uploadedArt,interactiveArt.outdoorId(o.name),x,y,30,36))return;if(asset&&drawHoshinoInteriorFurniture(asset,o.name,x,y))return;if(!drawHoshinoProp(o.name,x,y,hoshinoLanternFrame(o.x,o.y,ambientNow,ambientStill))){box(x+7,y+9,S-14,S-12,'#6d7475');box(x+10,y+12,S-20,6,'#d4c6a1');}}
   else if(o.type==='beacon'){box(x+4,y+4,S-8,S-8,'#668a9a');box(x+9,y+9,S-18,S-18,s.gymProgress?.snowBeacons?.[o.gymAction]?'#c6f5ff':'#456879');}
   }});
  }

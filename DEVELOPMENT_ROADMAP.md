@@ -78,6 +78,7 @@ The phase numbering is reconstructed from recent implementation commits and the 
 | 11.30.4 | Dedicated natural cave entrances | Already implemented on main (cave preload uses this phase label); live visual QA pending |
 | 11.30.5 | Modular bridges, shorelines, reefs and waterfalls | Implemented; [waterfront artwork](docs/phase-11.30.5-waterfront-art.md); focused source harness passed; live visual QA pending |
 | 11.30.6 | Natural scenery, minerals and vegetation | Implemented; [natural artwork](docs/phase-11.30.6-natural-art.md); focused source harness passed; live visual QA pending |
+| 11.30.7 | Interactive objects, mechanisms and furniture | Implemented; [interactive artwork](docs/phase-11.30.7-interactive-art.md); focused source harness passed; live visual QA pending |
 
 ## Broader proposed roadmap
 
