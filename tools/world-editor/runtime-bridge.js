@@ -560,7 +560,21 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
   c.save();c.translate(w/2,h/2);if(e.elevationFamily&&e.elevationFamily!=='cliff')c.rotate(({S:0,W:Math.PI/2,N:Math.PI,E:-Math.PI/2})[e.direction]||0);if(a?.kind==='sway'&&!still)c.rotate(Math.sin(now/400)*.035);
   c.drawImage(source,...r,-dw/2,-dh/2,dw,dh);c.restore();return true;
  }
+ // Offline recovery probes use only a conservative initial capability profile.
+ // Never transition maps, invoke story events or touch the adventure save.
+ function saveRecoveryReachable(p){
+  const cap=initialCap,session=()=>{const n=window.CRITTERS_HOSHINO_NAVIGATION.create(blueprint,terrain,settlements,p,{surface});n.setActorProvider(map=>population.actors(map));return n};
+  const start=session();if(!p||typeof p.map!=='string'||!Number.isInteger(p.x)||!Number.isInteger(p.y)||!start.valid(p,cap))throw Error('Saved position requires manual review or additional traversal capabilities');
+  const queue=[{p:{map:p.map,x:p.x,y:p.y},d:0}],seen=new Set([p.x+','+p.y]);
+  for(let i=0;i<queue.length;i++){const a=queue[i];if(a.d===4)continue;for(const [dx,dy] of [[0,-1],[1,0],[0,1],[-1,0]]){const n=session();if(!n.restore(a.p,cap)||!n.step(dx,dy,cap))continue;const q=n.position(),k=q.x+','+q.y;if(q.map!==p.map||Math.abs(q.x-a.p.x)+Math.abs(q.y-a.p.y)!==1||seen.has(k))continue;seen.add(k);queue.push({p:{map:q.map,x:q.x,y:q.y},d:a.d+1})}}
+  return clone(queue.map(a=>a.p));
+ }
+ function saveRecoveryAccepted(points){
+  if(!Array.isArray(points)||points.length>81)throw Error('Invalid recovery probe');
+  return points.map(p=>{const n=window.CRITTERS_HOSHINO_NAVIGATION.create(blueprint,terrain,settlements,p,{surface});n.setActorProvider(map=>population.actors(map));return !!(n.valid(p,initialCap)&&n.restore(p,initialCap)&&n.position().map===p.map&&n.position().x===p.x&&n.position().y===p.y)})
+ }
  return Object.freeze({
+  saveRecoveryReachable,saveRecoveryAccepted,
   metadata:()=>clone({width:terrain.width,height:terrain.height,cellSize:terrain.cellSize,tilePixels:S,charts:chartList,maps,connectors:layout.connections().length,seams:surface.seamLanes().length}),
   overview:()=>{const result=[];for(let y=0;y<blueprint.region.h;y++)for(let x=0;x<blueprint.region.w;x++){const c=terrain.cell(x,y);result.push(c?.terrain||blueprint.region.terrain[y*blueprint.region.w+x])}return clone({w:blueprint.region.w,h:blueprint.region.h,tiles:result})},
   entranceCompilePlan,verifyCompiledEntrances,gameplayCompilePlan,verifyCompiledGameplay,forestCompilePlan,verifyCompiledForest,constructionCompilePlan,compiledConstructionAt,verifyCompiledTraversal,assetCompilePlan,regionalCompilePlan,verifyCompiledRegional,terrainCompilePlan,auditSeams,editCell,prepareDraft,startWalk,stepWalk,stopWalk,gameplayCheck,gameplayFootprint,gameplayEntities:()=>clone(gameplayEntities),encounterProfiles:()=>clone(encounterProfiles),validateDraft,forestInfo:(x,y)=>clone(forestInfo(x,y)),nativeStructure:(x,y)=>clone(nativeStructure(x,y)),constructionInfo:(x,y)=>clone(constructionInfo(x,y)),setDraft,renderViewport,paintPreview,assetEntries:()=>clone(productionEntries),sample,sampleWindow,collisionWindow,detail,entities,project:p=>clone(surface.project(p)),locate:(x,y)=>clone(surface.locate(x,y)),assetRegistry:()=>clone(registry)

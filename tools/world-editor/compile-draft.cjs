@@ -71,4 +71,4 @@ async function stage(bundle,output,root=ROOT){
  return report;
 }
 if(require.main===module)(async()=>{const [input,output,...rest]=process.argv.slice(2);if(!input||!output||rest.length)throw Error('Usage: node tools/world-editor/compile-draft.cjs reviewed.json /absolute/new/output-folder');const stat=await fs.stat(input);if(stat.size> P.MAX_BYTES*2)throw Error('Review bundle too large');console.log(JSON.stringify(await stage(JSON.parse(await fs.readFile(input,'utf8')),output),null,2))})().catch(e=>{console.error(e.message);process.exitCode=1});
-module.exports={stage};
+module.exports={stage,browserSession};

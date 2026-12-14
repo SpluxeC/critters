@@ -55,6 +55,8 @@ Phase 11.31 [World Editor design](docs/phase-11.31-world-editor-design.md) is th
 
 [11.31.21 linked building footprint](docs/phase-11.31.21-world-editor-building-footprints.md): scoped detached building relocation with full-lot reservation and reciprocal links; new building creation, broader multi-tile coverage and CI pending. Three proposed closeout phases remain.
 
+[11.31.22 guarded local apply](docs/phase-11.31.22-world-editor-local-application.md): explicit fresh browser recompile, external backup journal, guarded local replacement/rollback and conservative offline save copy; no automatic browser save writes or deployment. Two proposed closeout phases remain.
+
 ## Maintenance
 
 Read these documents at the start of new development conversations; reconcile against current main. Update CURRENT_PROGRESS.md and other affected files alongside each meaningful development change. Preserve Git history. Do not equate committed code with live verification or owner approval. This requires repository access and active participation; no background monitoring or automatic cross-chat memory is implied.
