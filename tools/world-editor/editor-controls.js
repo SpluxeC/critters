@@ -44,7 +44,7 @@ root.createDraftControls=function({api,meta,canvas,ctx,cam,proof,getAsset,point,
   for(const p of selection)rect(p,'#9deaff');
   if(gesture?.tool==='box'){const a=gesture.start,b=gesture.last;ctx.strokeStyle='#9deaff';ctx.setLineDash([5,3]);ctx.strokeRect((Math.min(a.x,b.x)-cam.x)*cam.z,(Math.min(a.y,b.y)-cam.y)*cam.z,(Math.abs(a.x-b.x)+1)*cam.z,(Math.abs(a.y-b.y)+1)*cam.z)}
   else if(gesture?.tool==='move'){for(const p of selection)rect({x:p.x+gesture.last.x-gesture.start.x,y:p.y+gesture.last.y-gesture.start.y},'#f0d68c')}
-  else if(['paint','terrain','erase'].includes(tool())&&hover){let cells=gesture?.cells;if(!cells){const g={cells:new Map()};addBrush(g,hover);cells=g.cells}for(const p of cells.values()){const c=model.current(p.x,p.y),a=getAsset(),ok=c?.editable&&(tool()==='paint'?!c.asset&&a?.placeable&&a.terrain.includes(c.terrain):tool()==='erase'?!!c.asset:true);rect(p,ok?'#78d69c88':'#e76f6f77',true)}}
+  else if(['paint','terrain','erase'].includes(tool())&&hover){let cells=gesture?.cells;if(!cells){const g={cells:new Map()};addBrush(g,hover);cells=g.cells}for(const p of cells.values()){const c=model.current(p.x,p.y),a=getAsset(),ok=tool()==='terrain'?!!c?.terrainEditable&&!!a?.id.startsWith('terrain:')&&CrittersDraft.GROUND.includes(a.id.slice(8)):c?.editable&&(tool()==='paint'?!c.asset&&a?.placeable&&a.terrain.includes(c.terrain):!!c.asset);rect(p,ok?'#78d69c88':'#e76f6f77',true)}}
   ctx.restore();
  }
  el('editTool').disabled=false;update();return {draw,model};
