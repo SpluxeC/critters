@@ -117,12 +117,21 @@ function edgeDepth(along,line,hard=false){
  const a=hash(knot,line,31)%5,b=hash(knot+1,line,31)%5;
  return (hard?1:3)+Math.round((a+(b-a)*f)*(hard?.5:1.25));
 }
+// The receiving tile owns the fringe, so a shared edge is painted only once.
+// Grass extends into other natural land; dirt paths transition into paving.
+// Keep the dedicated water/bridge and indoor material renderers untouched.
+function ownsVerge(kind,adj){
+ if(alias(kind)===alias(adj))return false;
+ if(HARD.has(kind)&&LAND.has(adj))return true;
+ if(kind==='path'&&HARD.has(adj))return true;
+ return LAND.has(kind)&&alias(kind)!=='grass'&&alias(adj)==='grass';
+}
 function edgeMarks(kind,x,y,neighbor){
- if(!HARD.has(kind))return [];
- const out=[],hard=kind!=='path';
+ if(!HARD.has(kind)&&!LAND.has(kind))return [];
+ const out=[],hard=HARD.has(kind)&&kind!=='path';
  for(let side=0;side<4;side++){
   const [dx,dy]=CARD[side],adj=neighbor(dx,dy),colors=materialPalette(adj);
-  if(!LAND.has(adj)||!colors)continue;
+  if(!ownsVerge(kind,adj)||!colors)continue;
   const horiz=side%2===0,line=horiz?(y+(side===2?1:0))*32:(x+(side===1?1:0))*32;
   for(let t=0;t<32;t+=2){
    const depth=edgeDepth((horiz?x:y)*32+t,line,hard),u=side===1?32-depth:side===3?0:t,v=side===2?32-depth:side===0?0:t;
@@ -131,11 +140,12 @@ function edgeMarks(kind,x,y,neighbor){
    if(rim)out.push([side===1?u:side===3?depth-1:t,side===2?v:side===0?depth-1:t,horiz?2:1,horiz?1:2,colors[1]]);
   }
  }
- // Round inside corners where two connected path cells meet a diagonal land cell.
- // No decoration extends into the central walkable corridor or a non-land material.
+ // Soften diagonal notches in connected grass/terrain and path/paving
+ // junctions, retaining the existing dirt-to-land inside-corner behavior.
  if(!hard)for(const [dx,dy] of [[-1,-1],[1,-1],[1,1],[-1,1]]){
   const adj=neighbor(dx,dy),colors=materialPalette(adj);
-  if(!LAND.has(adj)||!colors||!HARD.has(neighbor(dx,0))||!HARD.has(neighbor(0,dy)))continue;
+  const connected=k=>kind==='path'&&LAND.has(adj)?HARD.has(k):alias(k)===alias(kind);
+  if(!ownsVerge(kind,adj)||!colors||!connected(neighbor(dx,0))||!connected(neighbor(0,dy)))continue;
   for(let j=0;j<3;j++){const w=6-j*2;out.push([dx<0?0:32-w,dy<0?j*2:30-j*2,w,2,colors[0]]);}
  }
  return out;
