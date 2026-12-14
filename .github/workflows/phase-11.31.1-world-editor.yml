@@ -11,52 +11,57 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: world-editor-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   foundation:
     runs-on: ubuntu-24.04
-    timeout-minutes: 140
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
       - run: node --test tools/world-editor/foundation.test.cjs tools/world-editor/draft-model.test.cjs tools/world-editor/construction.test.cjs tools/world-editor/forest.test.cjs tools/world-editor/validation.test.cjs tools/world-editor/persistence.test.cjs tools/world-editor/terrain-compiler.test.cjs tools/world-editor/asset-compiler.test.cjs tools/world-editor/construction-compiler.test.cjs tools/world-editor/traversal-compiler.test.cjs tools/world-editor/forest-compiler.test.cjs tools/world-editor/gameplay-compiler.test.cjs tools/world-editor/entrance-compiler.test.cjs tools/world-editor/unified-compiler.test.cjs tools/world-editor/layered-compiler.test.cjs tools/world-editor/regional-compiler.test.cjs tools/world-editor/regional-boundary.test.cjs tools/world-editor/regional-construction.test.cjs tools/world-editor/building-compiler.test.cjs tools/world-editor/application.test.cjs tools/world-editor/world-audit.test.cjs
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        include:
+          - group: core
+            scripts: compiler-browser asset-compiler-browser construction-compiler-browser traversal-compiler-browser forest-compiler-browser gameplay-compiler-browser
+          - group: linked
+            scripts: entrance-compiler-browser unified-compiler-browser layered-compiler-browser building-compiler-browser
+          - group: regional
+            scripts: regional-compiler-browser regional-forest-browser regional-construction-browser
+          - group: acceptance
+            scripts: world-audit-browser browser-smoke
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
       - run: npm install --no-save --package-lock=false playwright@1.56.1
-        if: success() || failure()
       - run: npx playwright install --with-deps chromium
-        if: success() || failure()
-      - run: node tools/world-editor/compiler-browser.cjs
-        if: success() || failure()
-      - run: node tools/world-editor/asset-compiler-browser.cjs
-        if: success() || failure()
-      - run: node tools/world-editor/construction-compiler-browser.cjs
-        if: success() || failure()
-      - run: node tools/world-editor/traversal-compiler-browser.cjs
-        if: success() || failure()
-      - run: node tools/world-editor/forest-compiler-browser.cjs
-        if: success() || failure()
-      - run: node tools/world-editor/gameplay-compiler-browser.cjs
-        if: success() || failure()
-      - run: node tools/world-editor/entrance-compiler-browser.cjs
-        if: success() || failure()
-      - run: node tools/world-editor/unified-compiler-browser.cjs
-        if: success() || failure()
-      - run: node tools/world-editor/layered-compiler-browser.cjs
-        if: success() || failure()
-      - run: node tools/world-editor/regional-compiler-browser.cjs
-        if: success() || failure()
-      - run: node tools/world-editor/regional-forest-browser.cjs
-        if: success() || failure()
-      - run: node tools/world-editor/regional-construction-browser.cjs
-        if: success() || failure()
-      - run: node tools/world-editor/building-compiler-browser.cjs
-        if: success() || failure()
-      - run: node tools/world-editor/browser-smoke.cjs
-        if: success() || failure()
+      - name: Native browser verification
         env:
+          SCRIPTS: ${{ matrix.scripts }}
           CRITTERS_EDITOR_QA_DIR: ${{ runner.temp }}/critters-editor-qa
+        shell: bash
+        run: |
+          failed=0
+          for script in $SCRIPTS; do
+            echo "::group::$script"
+            timeout 12m node "tools/world-editor/$script.cjs" || failed=1
+            echo "::endgroup::"
+          done
+          exit "$failed"
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: always() && matrix.group == 'acceptance'
         with:
           name: world-editor-benchmark
           path: ${{ runner.temp }}/critters-editor-qa
