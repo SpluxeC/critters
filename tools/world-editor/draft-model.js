@@ -140,8 +140,31 @@ function create({baseCell,assets,width,height,nativeStructure=()=>null,gameplayC
   })
  }
  function history(from,to,side){const item=from.pop();if(!item)return false;apply(item.edits,side);to.push(item);return true}
+ function restore(cells){
+  if(!Array.isArray(cells)||cells.length>LIMIT)throw Error('Invalid imported draft');
+  const next=new Map(),ids=new Set(),entities=new Set();let maxSerial=serial;
+  for(const d of cells){
+   const b=baseline(d.x,d.y),k=key(d.x,d.y);if(!b||b.map!==d.map||b.localX!==d.localX||b.localY!==d.localY||next.has(k))throw Error('Stale or duplicate draft coordinate');
+   const a=Object.hasOwn(d,'asset')?d.asset:b.asset,kind=d.terrain??b.terrain,def=a&&definition(a.assetId);
+   if(Object.hasOwn(d,'terrain')&&(!(b.terrainEditable??b.editable)||!GROUND.includes(kind)))throw Error('Protected terrain');
+   if(Object.hasOwn(d,'asset')){
+    if(!b.editable&&!(b.forestEditable&&a?.boundary&&def?.forestSolid))throw Error('Protected asset');
+    if(a&&(!def?.placeable||a.boundary&&!def.forestSolid||!b.forestEditable&&(!def.terrain.includes(kind)||def.forest&&!b.forestEligible)))throw Error('Incompatible imported asset');
+    if(a){if(ids.has(a.id))throw Error('Duplicate asset');ids.add(a.id);const match=/^draft:(\d+)$/.exec(a.id);if(a.origin==='draft'&&!match)throw Error('Invalid draft identity');if(match){const n=Number(match[1]);if(!Number.isSafeInteger(n))throw Error('Invalid asset serial');maxSerial=Math.max(maxSerial,n)}}
+   }
+   if(d.gameplay&&!gameplayCheck(b,d.gameplay,a))throw Error('Invalid gameplay record');
+   if(d.gameplay?.entity){if(entities.has(d.gameplay.entity.id))throw Error('Duplicate entity relocation');entities.add(d.gameplay.entity.id)}
+   next.set(k,copy(d));
+  }
+  const read=(x,y)=>{const d=next.get(key(x,y)),b=baseline(x,y);return topology.spec((d&&Object.hasOwn(d,'asset')?d.asset:b?.asset)?.assetId)||nativeStructure(x,y)};
+  for(const d of next.values()){const a=topology.spec(d.asset?.assetId);if(a)for(let i=0;i<4;i++){const [dx,dy]=topology.CARD[i],b=read(d.x+dx,d.y+dy);if((b?.native&&a.family!=='fence'&&a.family===b.family)||topology.conflicts(a,b,i))throw Error('Incompatible imported construction')}}
+  // A moved native identity must have its original coordinate explicitly cleared or replaced.
+  for(const d of next.values()){const a=d.asset;if(a?.origin!=='native')continue;const b=baseline(d.x,d.y);if(b?.asset?.id===a.id)continue;let found=false;for(const q of next.values()){if(baseline(q.x,q.y)?.asset?.id===a.id&&Object.hasOwn(q,'asset')&&q.asset?.id!==a.id){found=true;break}}if(!found)throw Error('Native asset original location is missing')}
+  const edits=[];for(const k of new Set([...overrides.keys(),...next.keys()])){const before=overrides.get(k)||null,after=next.get(k)||null;if(JSON.stringify(before)!==JSON.stringify(after))edits.push({k,before:copy(before),after:copy(after)})}
+  if(edits.length){apply(edits,'after');undo.push({label:'Restore draft',edits});if(undo.length>HISTORY)undo.shift();redo.length=0}serial=maxSerial;return {changed:edits.length};
+ }
  function snapshot(){return {revision,cells:[...overrides.values()].map(copy).sort((a,b)=>a.y-b.y||a.x-b.x)}}
- return Object.freeze({current,original,paint,construct,forestPaint,replantForest,thinForest,gameplay,terrain,selectRect,erase,move,clipboard,paste,snapshot,undo:()=>history(undo,redo,'before'),redo:()=>history(redo,undo,'after'),status:()=>({cells:overrides.size,undo:undo.length,redo:redo.length,revision}),clear:()=>{if(!overrides.size)return false;const edits=[...overrides].map(([k,before])=>({k,before:copy(before),after:null}));apply(edits,'after');undo.push({label:'Clear draft',edits});if(undo.length>HISTORY)undo.shift();redo.length=0;return true}})
+ return Object.freeze({current,original,paint,construct,forestPaint,replantForest,thinForest,gameplay,terrain,selectRect,erase,move,clipboard,paste,restore,snapshot,undo:()=>history(undo,redo,'before'),redo:()=>history(redo,undo,'after'),status:()=>({cells:overrides.size,undo:undo.length,redo:redo.length,revision}),clear:()=>{if(!overrides.size)return false;const edits=[...overrides].map(([k,before])=>({k,before:copy(before),after:null}));apply(edits,'after');undo.push({label:'Clear draft',edits});if(undo.length>HISTORY)undo.shift();redo.length=0;return true}})
 }
 const api={create,GROUND,LIMIT};if(typeof module==='object'&&module.exports)module.exports=api;else root.CrittersDraft=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
