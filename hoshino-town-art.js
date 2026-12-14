@@ -1,5 +1,5 @@
-// Original Hoshino settlement art. Presentation-only: the native world retains
-// its authored lots, navigation and door transition state. Asset paths are unique
+// Original Hoshino settlement art. Authored lots remain placement reservations;
+// navigation uses the visible facade mask when the original artwork is ready. Asset paths are unique
 // and the original procedural renderer is the loading/missing-image fallback.
 (function (root) {
  'use strict';
@@ -13,6 +13,7 @@
   canal:['Canal Walk',false], thermal:['Kiln Quarter',true],
   championship:['Training Courts',true], lakeside:['Garden Byways',false]
  }).map(([theme,[layout,civic]])=>[theme,Object.freeze({layout,civic})])));
+ const preparedArt=new Map();
  const roles=new Set(['home','shop','center','landmark','tree','doors','civic']);
  function asset(theme,role){return Object.hasOwn(themes,theme)&&roles.has(role)&&(role!=='civic'||themes[theme].civic)?BASE+theme+'/'+role+'.png':null;}
  function facadeAsset(theme,b){
@@ -69,8 +70,8 @@
  }
  // Match the authored collision lot: preserve the full-width base and use
  // the artwork's roof as an overhang above it, rather than shrinking the walls.
- function drawFacade(ctx,load,theme,b,x,y,w,h,door){
-  const im=loadArt(load,facadeAsset(theme,b));if(!im||!im.naturalWidth||!im.naturalHeight||w<=0||h<=0)return false;
+ function drawFacade(ctx,load,theme,b,x,y,w,h,door,maskOnly=false){
+  const path=facadeAsset(theme,b),im=preparedArt.has(path)?preparedArt.get(path):loadArt(load,path);if(!im||!im.naturalWidth||!im.naturalHeight||w<=0||h<=0)return false;
   const rect={x,y,w,h},socket=facadeDoorRect(im,rect);
   // A 15x26 frame is always drawn at a uniform scale. The opening is
   // one tile wide even on the largest civic buildings.
@@ -84,7 +85,7 @@
    door.artRect={x:x+destLeft,y:bottom-dh,w:dw,h:dh};
   }
   ctx.save();ctx.imageSmoothingEnabled=false;
-  ctx.fillStyle='rgba(44,48,38,.16)';ctx.fillRect(x,y+h-3,w,3);
+  if(!maskOnly){ctx.fillStyle='rgba(44,48,38,.16)';ctx.fillRect(x,y+h-3,w,3);}
   if(door&&w>2&&left>0&&right<w){
    const iw=im.naturalWidth,ih=im.naturalHeight,sl=Math.max(1,Math.min(iw-2,Math.round(left/w*iw))),sr=Math.max(sl+1,Math.min(iw-1,Math.round(right/w*iw)));
    ctx.drawImage(im,0,0,sl,ih,x,y,destLeft,h);
@@ -138,5 +139,67 @@
   for(let py=lot.y;py<lot.y+lot.h;py++){count(lot.x-1,py);count(lot.x+lot.w,py);}
   const material=detail.settlementTheme==='alpine'?'snow':[...counts].sort((a,b)=>b[1]-a[1])[0][0];cached.set(lot.id,material);return material;
  }
- root.CRITTERS_TOWN_ART=Object.freeze({themes,asset,facadeAsset,facadeRect,facadeDoorRect,drawFacade,drawDoor,drawTree,groundMaterial});
+ // Sample the exact rendered alpha around each tile's player-foot/body center.
+ // Keep thin/opaque walls solid, ignore low-alpha shadows, and expose only
+ // transparent cells connected to the exterior (never enclosed window holes).
+ function facadeOpenCells(data,tw,th){
+  const w=tw*32,h=th*32;if(!Number.isInteger(tw)||!Number.isInteger(th)||tw<1||th<1||data?.length!==w*h*4)return null;
+  const clear=new Set(),key=(x,y)=>x+','+y;
+  for(let y=0;y<th;y++)for(let x=0;x<tw;x++){
+   let body=0,feet=0;
+   for(let j=10;j<32;j++)for(let i=8;i<24;i++){
+    if(data[((y*32+j)*w+x*32+i)*4+3]<160)continue;
+    body++;if(j>=24&&i>=10&&i<22)feet++;
+   }
+   if(body<=28&&feet<=8)clear.add(key(x,y));
+  }
+  // Invalid/blank sprites must not make an entire building traversable.
+  if(clear.size===tw*th)return null;
+  const seen=new Set(),q=[];
+  const add=(x,y)=>{const k=key(x,y);if(clear.has(k)&&!seen.has(k)){seen.add(k);q.push([x,y]);}};
+  for(let x=0;x<tw;x++){add(x,0);add(x,th-1);}
+  for(let y=0;y<th;y++){add(0,y);add(tw-1,y);}
+  for(let i=0;i<q.length;i++){const [x,y]=q[i];add(x-1,y);add(x+1,y);add(x,y-1);add(x,y+1);}
+  return q;
+ }
+ // Load the unique facade assets before creating any navigation session.
+ // The same decoded image is used for mask generation and every live draw;
+ // a missing image keeps the original conservative lot collision and fallback.
+ async function prepareCollision(blueprint){
+  if(!root.document||typeof root.Image!=='function')return {buildings:0,openCells:0};
+  const jobs=[];
+  for(const m of Object.values(blueprint.details||{})){
+   if(!m.approvedLayout||!Object.hasOwn(themes,m.settlementTheme))continue;
+   m.facadeCollision={};
+   for(const b of m.places||[]){
+    if(!(b.interior||b.type==='gym'||b.name==='Player home'))continue;
+    const path=facadeAsset(m.settlementTheme,b);if(!path)continue;
+    const candidates=(m.interactive||[]).filter(o=>o.type==='door'&&o.x>=b.x&&o.x<b.x+b.w&&o.y>=b.y&&o.y<=b.y+b.h);
+    const exact=candidates.filter(o=>o.destination?.toLowerCase().startsWith(b.name.toLowerCase()));
+    const doors=exact.length?exact:candidates;
+    if(doors.length!==1)continue;
+    jobs.push({m,b,path,door:doors[0]});
+   }
+  }
+  await Promise.all([...new Set(jobs.map(j=>j.path))].map(async path=>{
+   try{const im=new root.Image();im.src=path;await im.decode();preparedArt.set(path,im.naturalWidth&&im.naturalHeight?im:null);}
+   catch(e){preparedArt.set(path,null);}
+  }));
+  let buildings=0,openCells=0;
+  for(const {m,b,path,door} of jobs){
+   if(!preparedArt.get(path))continue;
+   try{
+    const c=root.document.createElement('canvas');c.width=b.w*32;c.height=b.h*32;
+    const ctx=c.getContext('2d',{willReadFrequently:true});
+    const d={x:(door.x-b.x)*32,y:(door.y-b.y)*32,frame:0};
+    if(!drawFacade(ctx,()=>null,m.settlementTheme,b,0,0,c.width,c.height,d,true))continue;
+    const open=facadeOpenCells(ctx.getImageData(0,0,c.width,c.height).data,b.w,b.h);
+    if(!open?.length)continue;
+    m.facadeCollision[b.id]=Object.fromEntries(open.map(([x,y])=>[(b.x+x)+','+(b.y+y),true]));
+    buildings++;openCells+=open.length;
+   }catch(e){/* retain the original collision if canvas reads fail */}
+  }
+  return {buildings,openCells};
+ }
+ root.CRITTERS_TOWN_ART=Object.freeze({themes,asset,facadeAsset,facadeRect,facadeDoorRect,drawFacade,drawDoor,drawTree,groundMaterial,facadeOpenCells,prepareCollision});
 })(window);
