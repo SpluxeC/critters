@@ -11,9 +11,28 @@ const SOURCES = ['data/hoshino-world-design-09.critters.json','data/hoshino-worl
 const BOOT = 'let catalogLoadPromise=loadCritterMoveData();\nrequestAnimationFrame(loop);';
 const digest = b => crypto.createHash('sha256').update(b).digest('hex');
 
+// Local-only renderer adaptation: keep every native ground/scenery/depth pass,
+// replace only the camera and player-dependent presentation. Fail on source drift.
+function instrumentRenderer(source) {
+  const edits = [
+    ['function drawHoshino(){','function drawHoshino(editorView=null){'],
+    ['const v=hoshinoVisualPosition(hoshinoRuntime,p);','const v=editorView?{map:p.map,x:p.x,y:p.y,distance:0,moving:false}:hoshinoVisualPosition(hoshinoRuntime,p);'],
+    ['const camera=worldCamera.centered(C.width,C.height,v.x,v.y),{zoom,vw,vh,ox,oy}=camera;','const camera=editorView||worldCamera.centered(C.width,C.height,v.x,v.y),{zoom,vw,vh,ox,oy}=camera;'],
+    ['const ambientNow=performance.now(),ambientStill=reducedWorldMotion(),ambientArt=window.CRITTERS_ENVIRONMENT_ART,ambientDark=skyDarkness()>.25;','const ambientNow=editorView?.now??performance.now(),ambientStill=editorView?.still??reducedWorldMotion(),ambientArt=window.CRITTERS_ENVIRONMENT_ART,ambientDark=skyDarkness()>.25;'],
+    ["const grassContact=hoshinoGrassMotion(hoshinoRuntime,v,ambientNow,ambientStill,s.movementMode);","const grassContact=editorView?()=>null:hoshinoGrassMotion(hoshinoRuntime,v,ambientNow,ambientStill,s.movementMode);"],
+    ["const gait=window.CRITTERS_PLAYER_STYLES.stridePhase(v.distance,s.movementMode),playerMoving=v.moving||playerGaitContinues(hoshinoRuntime.motion,ambientNow);","if(!editorView){const gait=window.CRITTERS_PLAYER_STYLES.stridePhase(v.distance,s.movementMode),playerMoving=v.moving||playerGaitContinues(hoshinoRuntime.motion,ambientNow);"],
+    ["drawPlayerTravel(x,y-lift,gait,playerMoving,!!v.hop,lift);}});","drawPlayerTravel(x,y-lift,gait,playerMoving,!!v.hop,lift);}});}"],
+    ['drawHoshinoLight(inside,vw,vh);\n if(!inside)drawWeather(vw,vh,ambientNow);','drawHoshinoLight(inside,vw,vh);\n if(editorView)return;\n if(!inside)drawWeather(vw,vh,ambientNow);']
+  ];
+  for(const [before,after] of edits){
+    if(source.split(before).length!==2)throw Error('Native renderer anchor changed: '+before.slice(0,90));
+    source=source.replace(before,()=>after);
+  }
+  return source;
+}
 function instrumentGame(source, bridge) {
   if (source.split(BOOT).length !== 2) throw Error('Production bootstrap changed; audit the editor bridge before loading.');
-  return source.replace(BOOT, () => bridge + '\nreturn;');
+  return instrumentRenderer(source).replace(BOOT, () => bridge + '\nreturn;');
 }
 function instrumentIndex(source) {
   const re = /<script src="game\.js\?[^"]+" defer><\/script>/g;
