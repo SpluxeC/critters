@@ -51,12 +51,12 @@ const HINODE='0d5f6b6d-ae76-4f69-9a67-6d8bf2424a31';
 // A front-side enclosure at the player house and a kitchen-garden enclosure.
 // Both remain open at the approach, never enclose the entrance.
 function hinodeFence(h){
- if(h.name==='Player home')return ['4,5','4,6','4,7','4,8','4,9','4,10','5,10','6,10','7,10','8,10','9,10'];
+ if(h.name==='Player home')return ['4,6','4,7','4,8','4,9','4,10','5,10','6,10','7,10','8,10','9,10'];
  if(h.name==='Garden cottage')return ['23,20','23,21','24,20','25,20','26,20','27,20']; 
  return null;
 }
 const HINODE_ART=[
- ['hoshino-0648d223e338579386ab',[[13,10,'mailbox'],[14,10,'flower-cluster'],[15,10,'flower-cluster'],[16,9,'flower-cluster'],[16,8,'flower-cluster'],[16,7,'flower-cluster'],[6,8,'leafy-shrub'],[6,9,'flower-cluster'],[5,8,'flower-cluster'],[5,9,'flower-cluster']]],
+ ['hoshino-0648d223e338579386ab',[[13,10,'mailbox'],[14,10,'flower-cluster'],[15,10,'flower-cluster'],[16,9,'flower-cluster'],[16,8,'flower-cluster'],[16,7,'flower-cluster'],[16,6,'leafy-shrub'],[6,9,'flower-cluster'],[5,8,'flower-cluster'],[5,9,'flower-cluster']]],
  ['hoshino-f16708718edc5afd965c',[[7,17,'wood-bench'],[8,17,'flower-cluster'],[9,17,'flower-cluster'],[13,17,'flower-cluster'],[14,17,'flower-cluster'],[15,16,'leafy-shrub'],[15,14,'flower-cluster'],[15,15,'flower-cluster']]],
  ['hoshino-287ca59d800d55ff8190',[[25,22,'vegetable-bed'],[26,22,'vegetable-bed'],[27,22,'vegetable-bed'],[25,21,'crop-seedling'],[26,21,'crop-ripe'],[27,21,'crop-ripe'],[30,28,'water-barrel'],[31,28,'woodpile']]],
  ['hoshino-36b236d5476e5226a33d',[[34,24,'fern-cluster'],[34,25,'fern-cluster'],[34,23,'fern-cluster'],[41,26,'fern-cluster'],[42,26,'woodpile'],[41,27,'leafy-shrub'],[37,27,'flower-cluster'],[36,27,'flower-cluster']]],
@@ -70,7 +70,7 @@ const groundArt=new Set(['flower-cluster','fern-cluster','crop-seedling','crop-r
 const HINODE_MATERIALS=[
  [HINODE+':green:0','path',[[33,16],[34,16],[35,16],[35,17],[36,16],[36,17],[37,16],[37,17],[38,16],[38,17],[39,16],[39,17],[39,18],[36,15]]],
  ['hoshino-287ca59d800d55ff8190','path',[[24,21],[25,21],[26,21],[27,21],[24,22],[25,22],[26,22],[27,22]]],
- ['hoshino-f16708718edc5afd965c','path',[[7,17],[8,17],[9,17]]]
+ ['hoshino-f16708718edc5afd965c','path',[[6,17],[7,17]]]
 ];
 const landscapeIds=()=>[...new Set(HINODE_ART.flatMap(([,items])=>items.map(q=>q[2])))];
 function landscape(blueprint,nav,composition,{surface,connectors},artReady){
