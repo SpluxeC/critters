@@ -7336,7 +7336,7 @@ function hoshinoProjectedVisualTile(r,sample){
  if(!sample?.tile)return null;
  const q=sample.position;if(!q||q.map==='region')return sample.tile;
  const detail=r.nav.mapDetail(q.map),townArt=typeof window!=='undefined'?window.CRITTERS_TOWN_ART:null;
- return townArt?.groundMaterial(detail,q.x,q.y)||hoshinoSettlementRestrictionKind(detail,sample.tile,q.x,q.y);
+ return window.CRITTERS_RESIDENTIAL_YARDS?.landscapeMaterial(detail,q.x,q.y)||townArt?.groundMaterial(detail,q.x,q.y)||hoshinoSettlementRestrictionKind(detail,sample.tile,q.x,q.y);
 }
 function hoshinoOutdoorTile(r,p,x,y){
  return p.map==='outdoor'?r.surface.sample(x,y)?.tile||null:r.nav.tile(x,y);
@@ -7500,7 +7500,7 @@ function drawHoshino(){
   const biomeNeighbors=biomeScope?HOSHINO_CARDINALS.map(([dx,dy])=>view.sample(x+dx,y+dy)?.tile):null;
   const biomeBlocked=biomeScope&&benchmarkFree&&!nav.valid(q,cap)?biomeDecor.blocked(q,t,blueprint,routeDecor,biomeNeighbors,terrain.meets('Vegetation cutter learned',cap)):null;
   if(benchmarkScope==='village'&&benchmarkFree&&!hoshinoTallGrassTile(t,local,q.x,q.y)){
-   const decor=benchmark.localPlacement(local,q.x,q.y);
+   const decor=(!local?.hinodeLandscape||local.hinodeLandscape.legacyKeep[k])?benchmark.localPlacement(local,q.x,q.y):null;
    if(decor?.layer==='depth'&&kind==='forest'&&!nav.valid(q,cap)){
     const sx=x*S-ox,sy=y*S-oy;
     if(decor.id==='white-fence'){
@@ -7641,7 +7641,7 @@ function drawHoshino(){
   // Keep all encounter, path, elevation, interaction and navigation data untouched.
   if(benchmarkScope&&(['grass','yard'].includes(kind)||expandedScope&&['sand','snow','swamp'].includes(kind))){
    if(benchmarkGroundFree&&!hoshinoTallGrassTile(t,local,q.x,q.y)&&!local?.restrictions?.[k]&&!local?.elevation?.[k]&&!local?.encounters?.[k]&&!local?.encounterConfig?.[k]&&!t.restriction&&!t.elevationKind&&!t.level&&!t.cutter&&!t.encounter&&!t.encounterConfig&&!t.landGrass&&!t.connectorIds?.length&&nav.valid(q,cap,actorTiles.get(cellKey))){
-    const decor=benchmarkScope==='village'?benchmark.localPlacement(local,q.x,q.y):expandedScope?settlementDecor.placement(q.map,local,q.x,q.y):null;
+    const decor=benchmarkScope==='village'?(!local?.hinodeLandscape||local.hinodeLandscape.legacyKeep[k]?benchmark.localPlacement(local,q.x,q.y):null):expandedScope?settlementDecor.placement(q.map,local,q.x,q.y):null;
     const nearPath=HOSHINO_CARDINALS.some(([dx,dy])=>['path','road'].includes(hoshinoVisualKind(view.sample(x+dx,y+dy)?.tile)));
     const nearForest=HOSHINO_CARDINALS.some(([dx,dy])=>{const a=view.sample(x+dx,y+dy)?.tile;return a?.naturalBorder==='forest'||hoshinoVisualKind(a)==='forest';});
     const id=benchmarkScope==='route1'?benchmark.routeGround(t,nearPath,nearForest,h):(decor?.layer==='ground'?decor.id:null);

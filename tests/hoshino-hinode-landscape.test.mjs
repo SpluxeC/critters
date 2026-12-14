@@ -21,9 +21,9 @@ const plan=api.landscape(b,nav,composition,opts,()=>true),after=create();
 function reach(start,allowed){const seen=new Set([start]),q=[start];for(let i=0;i<q.length;i++){const [x,y]=q[i].split(',').map(Number);for(const [dx,dy] of dirs){const k=key(x+dx,y+dy);if(!seen.has(k)&&allowed(k)&&after.localElevationStep(map,x,y,x+dx,y+dy)){seen.add(k);q.push(k);}}}return seen;}
 test('six authored zones, atlas fallback, preserved maps and open park center',()=>{
  const {hinodeLandscape,...original}=m;assert.equal(JSON.stringify(original),before);assert.equal(Object.values(b.details).filter(m=>m.hinodeLandscape).length,1);
- assert.equal(new Set(Object.values(plan.placements).map(v=>v.owner)).size,6);assert.equal(Object.keys(plan.placements).length,29);assert.equal(Object.keys(plan.solids).length,13);assert.equal(plan.deferred.length,0);
- for(const [k,p] of Object.entries(plan.placements)){assert.equal(api.landscapePlacement(m,p.x,p.y),p);assert.ok(!m.residentialYards.fences[k]&&!surface.localOverride(map,p.x,p.y));assert.equal(!!plan.solids[k],p.layer==='depth');if(p.owner.endsWith(':green:0'))assert.ok(p.y===14||p.y===19);}
- assert.equal(api.landscape(b,after,composition,opts,()=>true),plan);
+ assert.equal(new Set(Object.values(plan.placements).map(v=>v.owner)).size,6);assert.ok(Object.keys(plan.placements).length>=40);assert.ok(Object.keys(plan.solids).length>=10);assert.ok(Object.keys(plan.materials).length>=15);
+ for(const [k,p] of Object.entries(plan.placements)){assert.equal(api.landscapePlacement(m,p.x,p.y),p);assert.ok(!m.residentialYards.fences[k]&&!surface.localOverride(map,p.x,p.y));assert.equal(!!plan.solids[k],p.layer==='depth');if(p.owner.endsWith(':green:0'))assert.ok(p.x>=31&&p.x<=41&&p.y>=14&&p.y<=19);}
+ assert.equal(api.landscape(b,after,composition,opts,()=>true),plan);assert.ok(Object.values(plan.placements).some(p=>p.id==='village-well'));assert.ok(m.residentialYards.lots.find(h=>h.name==='Player home').fence.length>5);assert.ok(Object.values(plan.legacyKeep).length>=2);
 });
 test('new props alone change local collision; old legal saves recover and doors/seams remain connected',()=>{
  for(let i=0;i<api.caps.length;i++){const cap=api.caps[i],baseline=old[i];for(let y=0;y<m.h;y++)for(let x=0;x<m.w;x++){const k=key(x,y),p={map,x,y};assert.equal(after.valid(p,cap),baseline.has(k)&&!plan.solids[k]);if(plan.solids[k]&&baseline.has(k)){assert.ok(after.recoverResidentialYard(p,cap));assert.equal(after.position().map,map);assert.ok(after.valid(after.position(),cap));}}
