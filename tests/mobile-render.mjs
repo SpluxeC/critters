@@ -45,15 +45,25 @@ try{
   await tapSurface.waitFor({state:'visible'});
   const viewport=page.viewportSize();
   const watchBox=await page.locator('#index2').boundingBox();
-  const firstLine=await page.locator('#dialogText').innerText();
-  await page.touchscreen.tap(24,Math.round(viewport.height/3));
-  assert.notEqual(await page.locator('#dialogText').innerText(),firstLine);
-  const secondLine=await page.locator('#dialogText').innerText();
-  await page.touchscreen.tap(Math.round(watchBox.x+watchBox.width/2),Math.round(watchBox.y+watchBox.height/2));
-  assert.notEqual(await page.locator('#dialogText').innerText(),secondLine);
-  assert.equal(await page.locator('#shade.show').count(),0);
-  await page.touchscreen.tap(Math.round(viewport.width/2),viewport.height-20);
-  await tapSurface.waitFor({state:'hidden'});
+  // A tap during typing reveals the current line, rather than advancing it.
+  const typed=()=>page.waitForFunction(()=>document.querySelector('#dialogHint')?.textContent.includes('Tap anywhere to continue'));
+  try{
+   await typed();
+   const firstLine=await page.locator('#dialogText').innerText();
+   await page.touchscreen.tap(24,Math.round(viewport.height/3));
+   await typed();
+   const secondLine=await page.locator('#dialogText').innerText();
+   assert.notEqual(secondLine,firstLine);
+   await page.touchscreen.tap(Math.round(watchBox.x+watchBox.width/2),Math.round(watchBox.y+watchBox.height/2));
+   await typed();
+   assert.notEqual(await page.locator('#dialogText').innerText(),secondLine);
+   assert.equal(await page.locator('#shade.show').count(),0);
+   await page.touchscreen.tap(Math.round(viewport.width/2),viewport.height-20);
+   await tapSurface.waitFor({state:'hidden'});
+  }catch(error){
+   await page.screenshot({path:output+'/'+label+'-narrator-failed.png'});
+   throw error;
+  }
   await page.waitForFunction(()=>getComputedStyle(document.querySelector('#dialog')).opacity==='0');
   assert.equal(await page.locator('#dialog').evaluate(el=>getComputedStyle(el).pointerEvents),'none');
   for(const [scene,x,y] of areas){

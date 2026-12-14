@@ -42,3 +42,5 @@ Selective proposed animation: flowers/reeds, banners, windmills, fountains, lant
 [11.28.8 selective motion](docs/phase-11.28.8-decoration-motion.md) animates original atlas pixels only, keeps sprite bases and masonry stationary, limits active draws and respects reduced motion. Do not animate solid structures as a whole or add unmatched legacy art; specialized rotor/fabric/boat artwork remains a separate gap. Live review pending.
 
 [11.28.9 resident scenes](docs/phase-11.28.9-npc-decoration-scenes.md) use existing original atlas scenery for job/rest anchors, retain HD NPCs and milestone dialogue, and forbid new solid props or unsafe occupied tiles. Unmatched specialty furniture retains its prior renderer, not newly drawn art. Live review pending.
+
+[11.28.10 QA gate](docs/phase-11.28.10-decoration-qa.md) separates original atlas review and focused source collision tests from actual portrait/landscape rendering, performance evidence and owner approval. Retain unresolved visual and compatibility issues until verified.

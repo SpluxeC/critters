@@ -1,0 +1,54 @@
+name: Hoshino decoration acceptance
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'game.js'
+      - 'index.html'
+      - 'hoshino-*.js'
+      - 'npc-*.js'
+      - 'assets/hoshino-decoration/**'
+      - 'assets/hoshino-fences/**'
+      - 'data/hoshino-*.json'
+      - 'tests/hoshino-*.test.js'
+      - 'tests/hoshino-npc-decoration-scenes.test.mjs'
+      - 'tests/hoshino-decoration-browser.mjs'
+      - '.github/workflows/hoshino-decoration-qa.yml'
+  workflow_dispatch:
+jobs:
+  source:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Targeted decoration and collision regression tests
+        run: node --test tests/hoshino-fences.test.js tests/hoshino-decoration-benchmark.test.js tests/hoshino-settlement-decoration.test.js tests/hoshino-route-decoration.test.js tests/hoshino-biome-decoration.test.js tests/hoshino-decoration-motion.test.js tests/hoshino-npc-decoration-scenes.test.mjs
+  mobile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Chromium mobile emulator
+        run: |
+          npm install --no-save --no-package-lock playwright
+          npx playwright install --with-deps chromium
+      - name: Serve exact checkout
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/decoration-qa-server.log 2>&1 &
+          for i in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:8765/ >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          exit 1
+      - name: Capture actual scenery draws and mobile frame pacing
+        run: node tests/hoshino-decoration-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hoshino-decoration-evidence
+          path: decoration-qa-evidence/

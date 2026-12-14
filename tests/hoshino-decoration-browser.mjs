@@ -1,0 +1,80 @@
+// Phase 11.28.10: exact-checkout decoration capture and rendering smoke QA.
+// Advanced fixture saves are not a playthrough. No production QA API is installed.
+import { chromium, devices } from 'playwright';
+import assert from 'node:assert/strict';
+import { readFile, mkdir, writeFile } from 'node:fs/promises';
+const url=process.env.CRITTERS_URL||'http://127.0.0.1:8765/';
+assert.equal(new URL(url).hostname,'127.0.0.1','Use exact checkout');
+const out='decoration-qa-evidence';await mkdir(out,{recursive:true});
+const source=await readFile(new URL('../game.js',import.meta.url),'utf8');
+const hook="\nwindow.decorationQA={\n ready:()=>hoshinoActive()&&speciesDataReady&&moveDataReady&&!worldTransitionBusy,\n scenes:()=>{\n  const {nav,blueprint}=hoshinoRuntime,cap=hoshinoCapabilities(),b=window.CRITTERS_DECOR_BENCHMARK,d=window.CRITTERS_SETTLEMENT_DECOR,scenes=[];\n  for(const p of blueprint.region.places.filter(p=>nav.mapDetail(p.id)?.approvedLayout)){\n   const m=nav.mapDetail(p.id),plan=p.id===b.VILLAGE?b.villagePlan(m):d.plan(p.id,m);\n   const items=[...plan.values()].sort((a,z)=>Number(!!a.style||a.id.includes('fence'))-Number(!!z.style||z.id.includes('fence')));\n   let selected=null;\n   for(const a of items){\n    if(a.layer==='depth'&&nav.valid({map:p.id,x:a.x,y:a.y},cap))continue;\n    if(a.layer==='ground'&&!nav.valid({map:p.id,x:a.x,y:a.y},cap))continue;\n    for(const [dx,dy] of [[0,1],[1,0],[-1,0],[0,-1],[0,2],[2,0],[-2,0],[0,-2]]){\n     const position={map:p.id,x:a.x+dx,y:a.y+dy};\n     if(nav.valid(position,cap)&&!nav.endpoints(p.id).some(e=>e.x===position.x&&e.y===position.y)){\n      selected={name:p.name.toLowerCase().replace(/[^a-z0-9]+/g,'-'),position,anchor:a.id,kind:'settlement'};break;\n     }\n    }\n    if(selected)break;\n   }\n   scenes.push(selected||{name:p.name,kind:'settlement',error:'No legal decoration fixture'});\n  }\n  if(scenes.length!==14)throw Error('Expected 14 settlements, got '+scenes.length);\n  for(const [name,x,y] of [['route-01',612,2287],['route-13-woodland',1637,3787],['route-23-wetland',3937,3187],['route-43-alpine',4287,1587]]){\n   const position={map:'region',x,y};\n   scenes.push({name,position,kind:'route',...(!nav.valid(position,cap)?{error:'Invalid regional fixture'}:{})});\n  }\n  return scenes;\n },\n restore:p=>{\n  const r=hoshinoRuntime;\n  if(!r.nav.restore(p,hoshinoCapabilities()))return false;\n  r.approach=null;r.motion=hoshinoMotionReset(hoshinoMotionPoint(r,p),performance.now());r.groundLayer=null;\n  s.hoshinoPosition=r.nav.position();return save();\n },\n sample:async()=>{\n  const times=[],costs=[],original=drawHoshino;\n  window.decorationDraws.reset();\n  drawHoshino=function(...args){const start=performance.now();try{return original.apply(this,args)}finally{times.push(start);costs.push(performance.now()-start)}};\n  const start=performance.now();\n  try{await new Promise(resolve=>setTimeout(resolve,2000))}finally{drawHoshino=original}\n  const duration=performance.now()-start,gaps=times.slice(1).map((t,i)=>t-times[i]);\n  const p95=a=>{const sorted=[...a].sort((x,y)=>x-y);return sorted.length?sorted[Math.ceil(sorted.length*.95)-1]:null;};\n  return {draws:times.length,drawsPerSecond:times.length*1000/duration,p95DrawMs:p95(costs),p95GapMs:p95(gaps),maxGapMs:gaps.length?Math.max(...gaps):null,...window.decorationDraws.stats(),position:hoshinoRuntime.nav.position(),reduced:reducedWorldMotion()};\n }\n};\n";
+const instrumented=source.replace(/\}\)\(\);\s*$/,()=>hook+'})();');
+assert.notEqual(instrumented,source,'Runtime closure not found');
+const profiles=[['iphone-portrait',devices['iPhone 13']],['pixel-landscape',{...devices['Pixel 5'],viewport:{width:851,height:393},screen:{width:851,height:393},isLandscape:true}]];
+const browser=await chromium.launch({headless:true}),results=[],failures=[];
+try{
+ for(const [label,profile] of profiles){
+  const context=await browser.newContext(profile),page=await context.newPage(),errors=[];
+  try{
+   await page.addInitScript(()=>{
+    const frames=new WeakSet(),native=CanvasRenderingContext2D.prototype.drawImage;
+    let atlas=0,fence=0,animated=0;
+    CanvasRenderingContext2D.prototype.drawImage=function(im,...args){
+     const src=im instanceof HTMLImageElement?im.src:'';
+     const decoration=src.includes('/assets/hoshino-decoration/');
+     if(decoration&&this.canvas.id!=='world')frames.add(this.canvas);
+     if(this.canvas.id==='world'){
+      if(decoration)atlas++;
+      if(src.includes('/assets/hoshino-fences/'))fence++;
+      if(frames.has(im))animated++;
+     }
+     return native.call(this,im,...args);
+    };
+    window.decorationDraws={reset:()=>{atlas=fence=animated=0;},stats:()=>({atlas,fence,animated})};
+   });
+   page.on('pageerror',e=>errors.push(e.message));
+   page.on('console',m=>{if(m.type()==='error'&&/Critters world frame failed|Hoshino navigation initialization failed/.test(m.text()))errors.push(m.text());});
+   page.on('response',r=>{if(r.status()>=400&&/\/assets\/hoshino-(decoration|fences)\//.test(r.url()))errors.push('HTTP '+r.status()+' '+r.url());});
+   await page.route(/\/game\.js(?:\?|$)/,r=>r.fulfill({contentType:'application/javascript',body:instrumented}));
+   await page.goto(url,{waitUntil:'domcontentloaded'});
+   await page.locator('#new').tap();await page.locator('#playerName').fill('Decoration QA');await page.locator('#begin').tap();
+   await page.waitForFunction(()=>window.decorationQA?.ready(),null,{timeout:30000});
+   const fresh=await page.evaluate(()=>JSON.parse(localStorage.getItem('critters-v1')));assert.ok(fresh);
+   const advanced={...fresh,badges:8,cut:true,starter:'Water',introComplete:true,hoshinoRivalCompleted:true,rivalPassed:true,inventory:{...fresh.inventory,Saddle:1},party:[{speciesId:'cr-001-starter-water-1',type:'Water',name:'Drizzlet',level:5,hp:30,maxHp:30}],homestead:{...fresh.homestead,owned:true}};
+   await page.reload({waitUntil:'domcontentloaded'});
+   await page.evaluate(v=>localStorage.setItem('critters-v1',JSON.stringify(v)),advanced);
+   await page.locator('#continue').tap();await page.waitForFunction(()=>window.decorationQA?.ready(),null,{timeout:30000});
+   await page.locator('#worldDialogueTap').waitFor({state:'hidden',timeout:15000});
+   const scenes=await page.evaluate(()=>window.decorationQA.scenes());
+   for(const scene of [...scenes,{...scenes[0],name:scenes[0].name+'-reduced',reduced:true}]){
+    const shot=label+'-'+scene.name+'.png';
+    try{
+     assert.ok(!scene.error,scene.error);
+     await page.emulateMedia({reducedMotion:scene.reduced?'reduce':'no-preference'});
+     assert.equal(await page.evaluate(p=>window.decorationQA.restore(p),scene.position),true,'restore');
+     await page.waitForTimeout(900);
+     const stats=await page.evaluate(()=>window.decorationQA.sample());
+     results.push({device:label,...scene,...stats,screenshot:shot});
+     await page.screenshot({path:out+'/'+shot});
+     console.log('Decoration QA',JSON.stringify(results.at(-1)));
+     assert.deepEqual(stats.position,scene.position,'fixture drift');
+     assert.ok(stats.drawsPerSecond>=20,'below 20 draws/s');
+     assert.ok(stats.p95DrawMs!==null&&stats.p95DrawMs<=50,'p95 draw >50 ms');
+     assert.ok(stats.p95GapMs!==null&&stats.p95GapMs<=100&&stats.maxGapMs<=500,'frame pacing exceeded');
+     const canvas=await page.locator('#world').evaluate(c=>{const p=c.getContext('2d').getImageData(0,0,c.width,c.height).data;const colors=new Set();for(let i=0;i<p.length;i+=400)colors.add(p.slice(i,i+3).join(','));return colors.size;});
+     assert.ok(canvas>3,'blank canvas');
+     if(scene.kind==='settlement')assert.ok(stats.atlas+stats.fence+stats.animated>0,'no actual decoration art drawn');
+     if(scene.reduced){assert.equal(stats.reduced,true);assert.equal(stats.animated,0,'animated atlas used with reduced motion');}
+    }catch(error){failures.push(label+' '+scene.name+': '+error.message);await page.screenshot({path:out+'/'+label+'-'+scene.name+'-failed.png'}).catch(()=>{});}
+   }
+   if(!results.some(r=>r.device===label&&r.animated>0))failures.push(label+': no actual animated decoration draws observed');
+   failures.push(...errors.map(e=>label+': '+e));
+  }catch(error){failures.push(label+': '+error.message);await page.screenshot({path:out+'/'+label+'-startup-failed.png'}).catch(()=>{});}
+  finally{await context.close();}
+ }
+}finally{
+ await browser.close();
+ await writeFile(out+'/report.json',JSON.stringify({environment:'Headless Chromium mobile emulation; not a physical device',budgets:{minDrawsPerSecond:20,maxP95DrawMs:50,maxP95GapMs:100,maxGapMs:500},results,failures},null,2)+'\n');
+}
+assert.deepEqual(failures,[]);
+assert.equal(results.length,38,'14 settlements, 4 routes, 1 reduced-motion revisit per profile');

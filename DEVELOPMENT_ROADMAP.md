@@ -31,7 +31,7 @@ Initial snapshot: 2026-12-13. See [CURRENT_PROGRESS.md](CURRENT_PROGRESS.md). St
 | 11.28.7 | Decorate remaining biome-specific routes | Implemented — [biome route pass](docs/phase-11.28.7-biome-routes.md); source checks passed; live QA pending |
 | 11.28.8 | Selective environmental decoration animations | Implemented — [source-art motion](docs/phase-11.28.8-decoration-motion.md); focused pure-function checks passed; live QA pending |
 | 11.28.9 | Purposeful NPC placement around props | Implemented — [guarded resident scenes](docs/phase-11.28.9-npc-decoration-scenes.md); transformed-map source checks passed; live QA pending |
-| 11.28.10 | Visual review, collision and mobile performance testing | Proposed / next |
+| 11.28.10 | Visual review, collision and mobile performance testing | Active — [QA report](docs/phase-11.28.10-decoration-qa.md); focused source checks passed; mobile evidence and owner visual review outstanding |
 
 ### Proposed coverage targets, not missing-asset counts
 
