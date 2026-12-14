@@ -11,8 +11,8 @@ test('stair and ledge direction follows the authored uphill and downhill axes',(
  for(const [d,[dx,dy]] of Object.entries(dirs)){
   for(const k of ['stairs','ledge']){
    const p=api.hoshinoTraversalSpritePlan(k,d,[true,true,true,true]),v=k==='stairs'?-1:1;
-   assert.equal(Math.round(-v*Math.sin(p.turn)),dx);
-   assert.equal(Math.round(v*Math.cos(p.turn)),dy);
+   assert.equal(Math.round(-v*Math.sin(p.turn))||0,dx);
+   assert.equal(Math.round(v*Math.cos(p.turn))||0,dy);
    assert.equal(p.w,32);assert.equal(p.left,0);assert.equal(p.right,0);
   }
  }

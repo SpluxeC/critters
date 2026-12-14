@@ -178,5 +178,5 @@ test('Hoshino map key distinguishes the three route styles, current position and
  assert.ok(index.includes('border-top:2px solid #f4e0a4'));
  assert.ok(index.includes('border-top:2px dashed #abe0eb'));
  assert.ok(index.includes('border-top:2px dashed #eedcaa'));
- assert.ok(index.includes('game.js?v=11.27.8-atlas-key'));
+ assert.match(index,/src="game\.js\?v=[^"]+"/);
 });

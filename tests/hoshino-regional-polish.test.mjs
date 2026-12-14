@@ -11,7 +11,7 @@ test('projected ground and water effects share the same visual material resolver
  assert.equal(c.hoshinoProjectedVisualTile(r,{tile:'grass',position:{map:'town',x:0,y:0}}),'water');
  assert.equal(c.hoshinoProjectedVisualTile(r,{tile:'grass',position:{map:'region',x:0,y:0}}),'grass');
  assert.equal(c.hoshinoProjectedVisualTile(r,null),null);
- assert.match(source,/return hoshinoProjectedVisualTile\(r,sample\)/);
+ assert.match(source,/const tile=sample\?hoshinoProjectedVisualTile\(r,sample\):hoshinoOutdoorTile/);
  assert.match(source,/hoshinoVisualKind\(hoshinoProjectedVisualTile\(hoshinoRuntime,sample\)\)==='water'/);
 });
 test('regional polish protects furniture, entrance buffers and occupied lots',()=>{
@@ -22,5 +22,5 @@ test('regional polish protects furniture, entrance buffers and occupied lots',()
 test('unified interface and final renderer are loaded',()=>{
  const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
  assert.match(html,/assets\/hoshino-interface\.css\?v=11\.26\.11/);
- assert.match(html,/game\.js\?v=11\.26\.12/);
+ assert.match(html,/src="game\.js\?v=[^"]+"/);
 });

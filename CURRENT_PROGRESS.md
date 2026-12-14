@@ -4,6 +4,8 @@ Updated 2026-12-13. Source snapshot before non-fence artwork handoff: [d52ed0c](
 
 ## Current focus
 
+2026-12-14 — [11.30.9 environmental cleanup](docs/phase-11.30.9-environment-cleanup.md): first remediation pass implemented (pending texture cache, ground cache recovery, grass preload/fallback, floor beacon layering, stale artwork test corrections). Baseline full suite 651 pass / 49 fail. Focused source harness passed; remaining full regression, mine mobile restore and map-wide visual QA are not cleared. No gameplay/map/save changes.
+
 2026-12-14 — [11.30.8 dedicated terrain textures](docs/phase-11.30.8-terrain-art.md): nineteen 240×240 world-space material textures, preserved irregular verges with neighboring texture samples, existing shoreline/bridge/cliff/lighting integration and cache retry. ${cases} source sample cases and ${wrap} double-wrap cases exercised. No map/navigation/save changes. Full CI/live acceptance pending; previous regression, mobile, decoration and 11.18 failures unresolved.
 
 2026-12-14 — [11.30.7 interactive objects and props](docs/phase-11.30.7-interactive-art.md): nine-row mechanism atlas, existing approved sign and four-stage chest artwork, sprite-first furniture/props. ${calls} bounded mock draws, read-only Gym state checks and ${refs.length} mapped file references verified. No gameplay/map/save changes. Full CI/live QA and owner approval pending; preceding natural-art workflows reported regression, mobile, decoration and 11.18 acceptance failures.

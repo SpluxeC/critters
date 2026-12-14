@@ -6315,7 +6315,12 @@ function drawHoshinoTallGrass(x,y,sx,sy,foreground=false,cold=false,dry=false,ef
  const images=drawHoshinoTallGrass.images||(drawHoshinoTallGrass.images=new Map());
  let im=images.get(biome);
  if(!im){im=new Image();images.set(biome,im);im.src='assets/tall-grass-hd/'+biome+'.png?v=11.27.23';}
- if(!im.complete||im.naturalWidth!==384||im.naturalHeight!==192)return false;
+ if(!im.complete||im.naturalWidth!==384||im.naturalHeight!==192){
+  if(biome==='green')return false;
+  let green=images.get('green');if(!green){green=new Image();images.set('green',green);green.src='assets/tall-grass-hd/green.png?v=11.27.23';}
+  if(!green.complete||green.naturalWidth!==384||green.naturalHeight!==192)return false;
+  im=green;
+ }
  const f=hoshinoGrassSpriteFrame(x,y,foreground,effect,sway);
  ctx.save();ctx.imageSmoothingEnabled=false;
  ctx.drawImage(im,f.sx,f.sy,f.sw,f.sh,sx,sy,32,32);ctx.restore();return true;
@@ -7439,10 +7444,11 @@ function drawHoshinoGround(nav,kind,x,y,sx,sy,colors,gymName='',target=ctx){
  // Normal terrain uses the dedicated raster atlas. Generate the old surface only
  // if art is loading, unavailable or dimensionally invalid.
  if(!texture?.draw(target,textureImage,kind,x*S,y*S,sx,sy,S,S)){
-  const surface=hoshinoGroundSurface(kind);
+  const waiting=!!texture?.slot(kind)&&!textureImage&&!failedUploadedArt.has(texture.ATLAS);
+  const surface=waiting?null:hoshinoGroundSurface(kind);
   target.fillStyle=hoshinoMaterialPalette(kind)?.[0]||colors[kind]||'#87977b';target.fillRect(sx,sy,S,S);
   if(surface)drawHoshinoSurface(surface,x,y,sx,sy,target);
-  else{
+  else if(!waiting){
    const asset=hoshinoGroundAsset(kind,x,y),im=asset&&uploadedArt(asset);
    if(im)target.drawImage(im,sx,sy,S,S);else if(asset&&!failedUploadedArt.has(asset))pending=true;
   }
@@ -7920,6 +7926,12 @@ function drawHoshino(){
  for(const o of props){
   if(o.type==='furniture'||o.type==='hidden')continue;
   const x=o.x*S-ox,y=o.y*S-oy;if(!visible(x,y-24,S,S+24))continue;
+  if(o.type==='beacon'){
+   if(!window.CRITTERS_INTERACTIVE_ART?.mechanism(ctx,uploadedArt,o,s,nav.mapDetail(o.sourceMap)?.hoshinoGym||{},false,x,y)){
+    box(x+4,y+4,S-8,S-8,'#668a9a');box(x+9,y+9,S-18,S-18,s.gymProgress?.snowBeacons?.[o.gymAction]?'#c6f5ff':'#456879');
+   }
+   continue;
+  }
   depth.push({y:o.y+1,draw:()=>{
   const frame=o.type==='container'?hoshinoChestFrame(o):0,artId=!inside&&(benchmark?.prop(o,frame)||settlementDecor?.prop(o,frame,!!s.discoveries?.[o.id])||routeDecor?.prop(o,view.sample(o.x,o.y)?.tile,frame)||biomeDecor?.prop(o,view.sample(o.x,o.y)?.tile,routeDecor,frame));
   const interactiveArt=window.CRITTERS_INTERACTIVE_ART;
@@ -7927,12 +7939,11 @@ function drawHoshino(){
   // the previously two-frame benchmark containers. Keep approved sign placements.
   if(o.type==='container'){drawHoshinoChest(x,y,frame);return;}
   if(artId&&benchmark?.draw(ctx,artId,x,y,S,30,40))return;
-  if((o.type==='switch'||o.type==='beacon')&&interactiveArt?.mechanism(ctx,uploadedArt,o,s,nav.mapDetail(o.sourceMap)?.hoshinoGym||{},o.name==='Resonance device terminal'&&storyFlag('eclipseDeviceShutdown'),x,y))return;
+  if(o.type==='switch'&&interactiveArt?.mechanism(ctx,uploadedArt,o,s,nav.mapDetail(o.sourceMap)?.hoshinoGym||{},o.name==='Resonance device terminal'&&storyFlag('eclipseDeviceShutdown'),x,y))return;
   if(o.type==='sign')drawHoshinoSign(x,y,o.name);
   else if(o.type==='switch'){box(x+7,y+12,S-14,S-14,'#627f78');box(x+12,y+15,S-24,5,'#f1ca65');}
   else if(o.type==='resource'){if(o.item&&!s.discoveries?.[o.id]&&!window.CRITTERS_NATURAL_ART?.resource(ctx,uploadedArt,x,y,o))drawHoshinoGroundTuft(x,y,naturalSeed(o.x,o.y),true);}
   else if(o.type==='other'){const asset=hoshinoFurnitureAsset(o.name,inside);if(!inside&&interactiveArt?.decor(ctx,uploadedArt,interactiveArt.outdoorId(o.name),x,y,30,36))return;if(asset&&drawHoshinoInteriorFurniture(asset,o.name,x,y))return;if(!drawHoshinoProp(o.name,x,y,hoshinoLanternFrame(o.x,o.y,ambientNow,ambientStill))){box(x+7,y+9,S-14,S-12,'#6d7475');box(x+10,y+12,S-20,6,'#d4c6a1');}}
-  else if(o.type==='beacon'){box(x+4,y+4,S-8,S-8,'#668a9a');box(x+9,y+9,S-18,S-18,s.gymProgress?.snowBeacons?.[o.gymAction]?'#c6f5ff':'#456879');}
   }});
  }
  const actors=view.actors.map(n=>{const m=actorVisuals.npcMotion(n.source||n,ambientNow);return {...n,x:n.x+m.x-n.localX,y:n.y+m.y-n.localY,walking:m.moving,gaitPhase:window.CRITTERS_PLAYER_STYLES.stridePhase(m.distance,'walk')};}).filter(n=>visible(n.x*S-ox,n.y*S-oy-48,S,S+48)).sort((a,b)=>a.y-b.y);
@@ -16292,6 +16303,7 @@ function loop(now=performance.now()){
   if(message!==lastWorldFrameError||now-lastWorldFrameErrorAt>=5000){console.error('Critters world frame failed:',error);lastWorldFrameError=message;lastWorldFrameErrorAt=now;}
   // Clear transient render caches so the next frame can draw a fresh scene.
   lastWorldRender=-Infinity;canvasSizeDirty=true;atmospherePreviousFrame=0;
+  if(typeof hoshinoRuntime!=='undefined'&&hoshinoRuntime)hoshinoRuntime.groundLayer=null;
  }finally{requestAnimationFrame(loop)}
 }
 // --- Temporary map editor bridge (remove UI separately from map patches) ---

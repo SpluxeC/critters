@@ -17,7 +17,7 @@ test('world-space water ripples continue across tile boundaries and remain clipp
   const cells=[...marks.map(([a,b,w])=>[x*32+a,y*32+b,w]),...c.hoshinoWaterRipples(x+1,y,n*180).map(([a,b,w])=>[(x+1)*32+a,y*32+b,w])];
   for(const [px,py,w] of cells)for(let j=0;j<w;j++){const row=(py-4)/12;const k=((px+j-((row%2+2)%2)*12-n)%24+24)%24;assert.ok(Number.isInteger(row)&&k<7);}
  }
- assert.match(game,/if\(kind==='water'\)drawHoshinoWaterRipples\(/);
+ assert.match(game,/if\(hoshinoVisualKind\(hoshinoProjectedVisualTile\(hoshinoRuntime,sample\)\)==='water'\)\{\s*drawHoshinoWaterRipples\(/);
 });
 test('native lantern flicker alters only the light and respects reduced motion',()=>{
  const calls=[],ctx={fillRect:(...v)=>calls.push([ctx.fillStyle,...v])};
