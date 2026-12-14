@@ -3,6 +3,10 @@
 Updated 2026-12-13. Source snapshot before non-fence artwork handoff: [d52ed0c](https://github.com/SpluxeC/critters/commit/d52ed0cb4d77cca139331057a1bfac18c10601e2). Reconcile current main before new development.
 
 ## Current focus
+
+2026-12-14 — [11.30.1 remaining environment artwork audit](docs/phase-11.30.1-environment-art-audit.md): source review at [f937e01](https://github.com/SpluxeC/critters/commit/f937e01032b00fe018b20191c4ccdd541bd41cb0) identifies 13 grouped replacement families, separates primary/conditional drawing from sprite fallback and dynamic effects, and records existing reuse candidates. Scope reconstructed because 11.30 was not yet recorded in the roadmap. No runtime changes in this audit. Cliff atlas (11.30.2), joined directional ledges/stairs (11.30.3), and cave entrance artwork (cave preload labeled 11.30.4) are already committed on main; image suitability, browser/mobile QA and owner acceptance remain outstanding.
+
+
 [11.29.3 Hinode spatial redesign](docs/phase-11.29.3-hinode-landscape.md) remains open for owner visual review. Fourth revision replaces 98 formerly open tiles with woodland (60 in southwest orchard), uses a 15-segment brown private garden enclosure with 9 interior/door tiles and a working second door in Garden cottage. Public paths, existing structures, gate conditions and facade masks preserved. All five new transformed-source spatial regressions passed using the authored map and navigation; 327 old-save recoveries, 14 private boundary edges checked and all 98 new woodland surface samples matched. Browser screenshots, real decoded facade-mask integration and full CI/mobile review remain pending. Hold 11.29.4.
 
 [11.29.2 residential yards](docs/phase-11.29.2-residential-yards.md) implemented: 23 fenced properties, 98 connected fence cells, shared navigation/render records and save recovery. All four new yard tests and three composition tests passed in CI; full suite 586 pass / 47 fail. Corrected residential mobile fixtures; new mobile evidence and visual acceptance pending. 11.29.3 Hinode benchmark implemented above.

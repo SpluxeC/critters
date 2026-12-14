@@ -66,6 +66,17 @@ Initial snapshot: 2026-12-13. See [CURRENT_PROGRESS.md](CURRENT_PROGRESS.md). St
 | 11.29.10 | All-settlement visual review | Proposed |
 | 11.29.11 | Navigation, mobile and final corrections | Proposed |
 
+## Phase 11.30 — Dedicated environment artwork
+
+The phase numbering is reconstructed from recent implementation commits and the remaining-drawn-art request; no earlier 11.30 roadmap entry was persisted.
+
+| Phase | Task | Status |
+| --- | --- | --- |
+| 11.30.1 | Audit remaining drawn-in environment art and identify reusable dedicated assets | Source audit and replacement register complete; [report](docs/phase-11.30.1-environment-art-audit.md); visual validation of candidates pending |
+| 11.30.2 | Modular biome cliff art | Already implemented on main; source integration and regression files present; live visual QA pending |
+| 11.30.3 | Directional ledges and joined stair artwork | Already implemented on main; source integration and regression files present; live visual QA pending |
+| 11.30.4 | Dedicated natural cave entrances | Already implemented on main (cave preload uses this phase label); live visual QA pending |
+
 ## Broader proposed roadmap
 
 | Group | Scope | Priority / status |
