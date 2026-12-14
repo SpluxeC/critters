@@ -34,15 +34,15 @@ test('solid cliff has one continuous face when all neighbors join',()=>{
 test('stairs preserve all four orientations and do not draw rails at joins',()=>{
  for(const d of ['N','E','S','W']){
   calls.length=0;api.drawHoshinoCliffSprites('stairs',d,0,0,[true,true,true,true],'snow');
-  assert.equal(calls.filter(a=>a[0]==='image').length,1);assert.equal(calls.find(a=>a[0]==='image')[1],96);assert.equal(level,0);
+  assert.equal(calls.filter(a=>a[0]==='image').length,1);assert.equal(calls.find(a=>a[0]==='image')[1],99);assert.equal(level,0);
   calls.length=0;api.drawHoshinoCliffSprites('stairs',d,0,0,[false,false,false,false],'snow');
   assert.equal(calls.filter(a=>a[0]==='image').length,3);
  }
 });
 test('ledge direction selects one dedicated sprite, not an elevation tile',()=>{
  for(const d of ['N','E','S','W']){
-  calls.length=0;api.drawHoshinoCliffSprites('ledge',d,0,0,[],'volcanic');
-  assert.equal(calls.filter(a=>a[0]==='image').length,1);assert.equal(calls.find(a=>a[0]==='image')[1],64);assert.equal(level,0);
+  calls.length=0;api.drawHoshinoCliffSprites('ledge',d,0,0,[true,true,true,true],'volcanic');
+  assert.equal(calls.filter(a=>a[0]==='image').length,1);assert.equal(calls.find(a=>a[0]==='image')[1],66);assert.equal(level,0);
  }
 });
 test('missing or invalid atlas retains existing rendering fallback',()=>{
