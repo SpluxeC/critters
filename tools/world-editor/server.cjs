@@ -55,7 +55,7 @@ function createServer(root = ROOT, port = PORT) {
   return http.createServer(async (req,res)=>{
     const send=(code,body,type='text/plain; charset=utf-8')=>{res.writeHead(code,{'Content-Type':type,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','X-Frame-Options':'SAMEORIGIN'});res.end(body)};
     try {
-      if(req.headers.host !== '127.0.0.1:'+port) return send(403,'Use the loopback address.');
+      if(req.headers.host !== '127.0.0.1:'+req.socket.localPort) return send(403,'Use the loopback address.');
       if(req.method!=='GET') return send(405,'Read-only server.');
       const u=new URL(req.url,'http://127.0.0.1:'+port);
       if(u.pathname===BASE+'baseline')return send(200,JSON.stringify(await baseline(root)),TYPES['.json']);
