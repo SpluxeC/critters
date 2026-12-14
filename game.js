@@ -6808,6 +6808,25 @@ function hoshinoCliffEdgePlan(joins=[]){
 function hoshinoBlitCliff(im,biome,piece,x,y,w,h){
  const f=hoshinoCliffFrame(biome,piece);ctx.drawImage(im,f.sx,f.sy,f.sw,f.sh,x,y,w,h);
 }
+// World-side indices at the local left/right edges after orienting a
+// north-facing stair or south-facing ledge. Only lateral joins remove trim.
+function hoshinoTraversalSpritePlan(kind,direction,joins=[]){
+ const d=['N','E','S','W'].includes(direction)?direction:'N';
+ const turn={N:0,E:Math.PI/2,S:Math.PI,W:-Math.PI/2}[d]+(kind==='ledge'?Math.PI:0);
+ const sides={N:[3,1],E:[0,2],S:[1,3],W:[2,0]}[d].slice();
+ if(kind==='ledge')sides.reverse();
+ const joined=sides.map(i=>!!joins[i]),inset=kind==='stairs'?3:2;
+ const left=joined[0]?0:inset,right=joined[1]?0:inset;
+ // Use the interior of the approved artwork for treads / ledge faces.
+ // Stretch across the shared edge rather than repeating a decorative end cap.
+ return {turn,sides,joined,sourceX:inset,sourceWidth:32-2*inset,x:-16+left,w:32-left-right,y:kind==='ledge'?-9:-16,h:kind==='ledge'?20:32,left,right};
+}
+function hoshinoLedgeJoins(tile,neighbors=[]){
+ return [0,1,2,3].map(i=>{
+  const n=neighbors[i],vertical=tile?.ledgeDirection==='N'||tile?.ledgeDirection==='S';
+  return !!tile?.ledgeDirection&&(vertical?i%2===1:i%2===0)&&n?.ledgeDirection===tile.ledgeDirection&&(n.level||0)===(tile.level||0)&&hoshinoCliffBiome(n.terrain)===hoshinoCliffBiome(tile.terrain);
+ });
+}
 function drawHoshinoCliffSprites(kind,direction,x,y,joins,biome){
  const im=hoshinoCliffImage();if(!im)return false;
  ctx.save();ctx.imageSmoothingEnabled=false;
@@ -6825,20 +6844,15 @@ function drawHoshinoCliffSprites(kind,direction,x,y,joins,biome){
    ctx.restore();
   }
  }else{
-  const turns={N:0,E:Math.PI/2,S:Math.PI,W:-Math.PI/2};
-  // Stair art looks uphill to the north. Ledge art faces downhill to the south.
-  const turn=turns[direction]??0;
-  ctx.translate(x+16,y+16);ctx.rotate(kind==='ledge'?turn+Math.PI:turn);
-  if(kind==='ledge')hoshinoBlitCliff(im,biome,'ledge',-16,-9,32,20);
-  else if(kind==='stairs'){
-   hoshinoBlitCliff(im,biome,'stairs',-16,-16,32,32);
-   const vertical=direction==='N'||direction==='S'||!direction;
-   let low=vertical?!!joins[3]:!!joins[0],high=vertical?!!joins[1]:!!joins[2];
-   // After rotating the art, the negative local x side is east for S
-   // and south for W. Keep the lateral join mapping in world space.
-   if(direction==='S'||direction==='W')[low,high]=[high,low];
-   if(!low)hoshinoBlitCliff(im,biome,'face',-16,-16,3,32);
-   if(!high)hoshinoBlitCliff(im,biome,'face',13,-16,3,32);
+  const p=hoshinoTraversalSpritePlan(kind,direction,joins),f=hoshinoCliffFrame(biome,kind);
+  ctx.translate(x+16,y+16);ctx.rotate(p.turn);
+  ctx.drawImage(im,f.sx+p.sourceX,f.sy,p.sourceWidth,32,p.x,p.y,p.w,p.h);
+  // Preserve the original ledge end trim; stairs use rock shoulders only
+  // at the outside of a stairway. No internal rails interrupt joined treads.
+  for(const [offset,width] of [[0,p.left],[32-p.right,p.right]]){
+   if(!width)continue;
+   if(kind==='stairs')hoshinoBlitCliff(im,biome,'face',offset-16,p.y,width,p.h);
+   else ctx.drawImage(im,f.sx+offset,f.sy,width,32,offset-16,p.y,width,p.h);
   }
  }
  ctx.restore();return true;
@@ -6861,8 +6875,8 @@ function drawHoshinoNaturalCliff(x,y,neighbors,biome,seed,wx=0,wy=0){
  }
 }
 // Low one-way drop, direction is downhill; rock face never extends beyond its authored tile.
-function drawHoshinoLedge(x,y,direction,seed,wx=0,wy=0,biome='grass'){
- if(typeof drawHoshinoCliffSprites==='function'&&drawHoshinoCliffSprites('ledge',direction,x,y,[],biome))return;
+function drawHoshinoLedge(x,y,direction,seed,wx=0,wy=0,biome='grass',joins=[]){
+ if(typeof drawHoshinoCliffSprites==='function'&&drawHoshinoCliffSprites('ledge',direction,x,y,joins,biome))return;
  const p=hoshinoPixelBox,vertical=direction==='N'||direction==='S',reverse=direction==='N'||direction==='W';
  const [base,mid,light,shadow,rim]=hoshinoElevationPalette(biome);
  const mark=(u,v,w,h,color)=>vertical?p(x+u,y+(reverse?32-v-h:v),w,h,color):p(x+(reverse?32-v-h:v),y+u,h,w,color);
@@ -7585,10 +7599,14 @@ function drawHoshino(){
  const seed=window.CRITTERS_HOSHINO_POPULATION.hash(view.outdoor?'outdoor':p.map);
  const decoration=(x,y)=>{let h=Math.imul(x+seed,374761393)^Math.imul(y+17,668265263);h=Math.imul(h^(h>>>13),1274126177);return (h^(h>>>16))>>>0;};
  for(let y=Math.floor(oy/S)-1;y<Math.ceil((oy+vh)/S)+4;y++)for(let x=Math.floor(ox/S)-1;x<Math.ceil((ox+vw)/S)+1;x++){
-  const sample=view.sample(x,y),t=sample?.tile;if(!t||typeof t==='object'&&t.overlay)continue;
+  const sample=view.sample(x,y),t=sample?.tile;if(!t)continue;
   const q=sample.position,local=nav.mapDetail(q.map),k=q.x+','+q.y;
   const kind=local?.approvedLayout?hoshinoSettlementRestrictionKind(local,t,q.x,q.y):typeof t==='string'?t:t.terrain,h=decoration(x,y);
-  if(t.ledgeDirection){drawHoshinoLedge(x*S-ox,y*S-oy,t.ledgeDirection,h,x,y,kind);continue;}
+  if(t.ledgeDirection){
+   const joins=hoshinoLedgeJoins(t,HOSHINO_CARDINALS.map(([dx,dy])=>view.sample(x+dx,y+dy)?.tile));
+   drawHoshinoLedge(x*S-ox,y*S-oy,t.ledgeDirection,h,x,y,kind,joins);continue;
+  }
+  if(typeof t==='object'&&t.overlay)continue;
   const expandedScope=!inside&&settlementDecor?.scope(q,local),routeScope=!inside&&routeDecor?.scope(q,t),biomeScope=!inside&&biomeDecor?.profile(q,t,routeDecor);
   const benchmarkScope=!inside&&(benchmark?.scope(q,t)||(expandedScope?'settlement':null)),cellKey=x+','+y;
   const benchmarkGroundFree=!entranceBuffer.has(cellKey)&&!propTiles.has(cellKey)&&!occupiedLots.has(cellKey);
