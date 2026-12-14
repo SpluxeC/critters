@@ -159,7 +159,8 @@ function create({baseCell,assets,width,height,nativeStructure=()=>null,gameplayC
   const read=(x,y)=>{const d=next.get(key(x,y)),b=baseline(x,y);return topology.spec((d&&Object.hasOwn(d,'asset')?d.asset:b?.asset)?.assetId)||nativeStructure(x,y)};
   for(const d of next.values()){const a=topology.spec(d.asset?.assetId);if(a)for(let i=0;i<4;i++){const [dx,dy]=topology.CARD[i],b=read(d.x+dx,d.y+dy);if((b?.native&&a.family!=='fence'&&a.family===b.family)||topology.conflicts(a,b,i))throw Error('Incompatible imported construction')}}
   // A moved native identity must have its original coordinate explicitly cleared or replaced.
-  for(const d of next.values()){const a=d.asset;if(a?.origin!=='native')continue;const b=baseline(d.x,d.y);if(b?.asset?.id===a.id)continue;let found=false;for(const q of next.values()){if(baseline(q.x,q.y)?.asset?.id===a.id&&Object.hasOwn(q,'asset')&&q.asset?.id!==a.id){found=true;break}}if(!found)throw Error('Native asset original location is missing')}
+  const removedNative=new Set();for(const q of next.values()){const b=baseline(q.x,q.y);if(b?.asset&&Object.hasOwn(q,'asset')&&q.asset?.id!==b.asset.id)removedNative.add(b.asset.id)}
+  for(const d of next.values()){const a=d.asset;if(a?.origin!=='native')continue;const b=baseline(d.x,d.y);if(b?.asset?.id!==a.id&&!removedNative.has(a.id))throw Error('Native asset original location is missing')}
   const edits=[];for(const k of new Set([...overrides.keys(),...next.keys()])){const before=overrides.get(k)||null,after=next.get(k)||null;if(JSON.stringify(before)!==JSON.stringify(after))edits.push({k,before:copy(before),after:copy(after)})}
   if(edits.length){apply(edits,'after');undo.push({label:'Restore draft',edits});if(undo.length>HISTORY)undo.shift();redo.length=0}serial=maxSerial;return {changed:edits.length};
  }
