@@ -5,3 +5,5 @@
 Only eligible detached ordinary buildings on inspected grass/yard lots, same settlement, with no rear doors, private property composition, linked actors/objects or progression restrictions, are candidates. Moving entire private yards, building duplication/new interiors/deletion, arbitrary multi-tile art placement, mixed building/nonbuilding batches and save migration remain unsupported. Three proposed closeout phases remain (11.31.22–24). Full Chromium and PC acceptance outstanding.
 
 Added focused linked building native navigation, footprint overlap, rollback, history and actual source compilation fixtures. Full CI remains required.
+
+All five focused tests passed in an isolated JavaScript harness, including actual native navigation on a synthetic chart and actual game candidate syntax. Added real settlement Chromium fixture; no claim of a usable live settlement lot until it passes. Earlier full verification 49420347674 was still in progress with no failed steps reported at check time.
