@@ -157,6 +157,20 @@ function forestPlan(x,y,neighbors,theme,biome){
  const tree=dense===0||mod(x+y,2)===0;
  return {tree,edge,theme:treeTheme(theme,biome,seed),width:edge?72+seed%9:78+seed%11,height:edge?94+((seed>>>5)%11):100+((seed>>>5)%13),dx:((seed>>>12)%9)-4,understory:!tree||edge&&seed%3===0,shrub:!tree,seed};
 }
+// A crown can cover a door even when the tree trunk is several tiles away.
+// Compare the conservative rendered crown rectangle with the front-facing
+// door (including its 15:26 sprite aspect ratio and a small breathing margin).
+// Only foreground trees can hide a doorway; rear-facing private doors are
+// intentionally occluded by their own roof. Coordinates are world tiles.
+function entranceCanopyClearance(x,y,p,entrances){
+ if(!p?.tree)return p;
+ const width=Math.max(80,p.width),height=Math.max(105,p.height);
+ const cx=x*32+16+(p.dx||0),left=cx-width/2,right=cx+width/2;
+ const bottom=(y+1)*32,top=bottom-height;
+ const blocked=entrances.some(e=>!e.rear&&['building','facility','cave'].includes(e.kind)&&y>e.y&&left<e.x*32+36&&right>e.x*32-4&&top<e.y*32+35&&bottom>e.y*32-25);
+ // Keep the original collision tile visibly solid, without a tall crown.
+ return blocked?{...p,tree:false,understory:true,shrub:true,entranceClearance:true}:p;
+}
 function drawUnderstory(target,sx,sy,p,biome,load){
  // Every omitted tree receives a low, visibly solid woodland shrub. Reuse
  // approved alpha art; do not add objects or change terrain/collision.
@@ -295,6 +309,6 @@ function ambientMarks(kind,x,y,now,still=false,dark=false){
  return marks;
 }
 function drawAmbient(target,sx,sy,kind,x,y,now,still,dark){for(const [u,v,w,h,c] of ambientMarks(kind,x,y,now,still,dark)){target.fillStyle=c;target.fillRect(sx+u,sy+v,w,h);}}
-const api=Object.freeze({PALETTES,materialPalette,THEME_ACCENTS,themeAccent,lightPalette,hash,edgeDepth,edgeMarks,drawVerge,treeTheme,forestPlan,drawUnderstory,drawTree,treeShadowMask,treeShadowProfile,treeShadowGeometry,treeDimensions,drawTreeShadow,forestFloor,detailPlan,detailMarks,drawDetail,windFrame,ambientMarks,drawAmbient});
+const api=Object.freeze({PALETTES,materialPalette,THEME_ACCENTS,themeAccent,lightPalette,hash,edgeDepth,edgeMarks,drawVerge,treeTheme,forestPlan,entranceCanopyClearance,drawUnderstory,drawTree,treeShadowMask,treeShadowProfile,treeShadowGeometry,treeDimensions,drawTreeShadow,forestFloor,detailPlan,detailMarks,drawDetail,windFrame,ambientMarks,drawAmbient});
 if(typeof module==='object'&&module.exports)module.exports=api;else root.CRITTERS_ENVIRONMENT_ART=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
