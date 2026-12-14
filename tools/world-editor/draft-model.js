@@ -74,6 +74,15 @@ function create({baseCell,assets,width,height,nativeStructure=()=>null}){
    }return {placed,skipped,joined}
   })
  }
+ function replantForest(cells,options){
+  const config=forest.normalize({...options,mode:'boundary'},catalog),pts=points(cells),keys=new Set(pts.map(p=>forest.key(p.x,p.y)));
+  return transaction('Replant forest canopy',(get,put)=>{let replanted=0,skipped=0;
+   for(const p of pts){const c=get(p.x,p.y);if(!c?.asset?.boundary||!definition(c.asset.assetId)?.forest||(!c.editable&&!c.forestEditable)){skipped++;continue}
+    const id=forest.choose(p,config,forest.edgeAt(p,keys));if(id===c.asset.assetId){skipped++;continue}
+    put(p.x,p.y,{...c,asset:{...c.asset,assetId:id,boundary:true}});replanted++;
+   }return {replanted,skipped}
+  })
+ }
  function thinForest(cells,options){
   const config=forest.normalize({...options,mode:'boundary'},catalog),pts=points(cells);
   return transaction('Thin forest',(get,put)=>{let thinned=0,skipped=0;
@@ -115,7 +124,7 @@ function create({baseCell,assets,width,height,nativeStructure=()=>null}){
  }
  function history(from,to,side){const item=from.pop();if(!item)return false;apply(item.edits,side);to.push(item);return true}
  function snapshot(){return {revision,cells:[...overrides.values()].map(copy).sort((a,b)=>a.y-b.y||a.x-b.x)}}
- return Object.freeze({current,original,paint,construct,forestPaint,thinForest,terrain,selectRect,erase,move,clipboard,paste,snapshot,undo:()=>history(undo,redo,'before'),redo:()=>history(redo,undo,'after'),status:()=>({cells:overrides.size,undo:undo.length,redo:redo.length,revision}),clear:()=>{if(!overrides.size)return false;const edits=[...overrides].map(([k,before])=>({k,before:copy(before),after:null}));apply(edits,'after');undo.push({label:'Clear draft',edits});if(undo.length>HISTORY)undo.shift();redo.length=0;return true}})
+ return Object.freeze({current,original,paint,construct,forestPaint,replantForest,thinForest,terrain,selectRect,erase,move,clipboard,paste,snapshot,undo:()=>history(undo,redo,'before'),redo:()=>history(redo,undo,'after'),status:()=>({cells:overrides.size,undo:undo.length,redo:redo.length,revision}),clear:()=>{if(!overrides.size)return false;const edits=[...overrides].map(([k,before])=>({k,before:copy(before),after:null}));apply(edits,'after');undo.push({label:'Clear draft',edits});if(undo.length>HISTORY)undo.shift();redo.length=0;return true}})
 }
 const api={create,GROUND,LIMIT};if(typeof module==='object'&&module.exports)module.exports=api;else root.CrittersDraft=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
