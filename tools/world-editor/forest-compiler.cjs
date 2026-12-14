@@ -79,7 +79,7 @@ function drawCompiledWoodland(o,x,y,sx,sy,depth,benchmark,original,biome){
  return true;
 }
 function compileForest(source,plan){
- if(typeof source!=='string'||/\/\* CRITTERS_EDITOR_(?:TERRAIN|ASSET|CONSTRUCTION|FOREST)_CANDIDATE \*\//.test(source))throw Error('Candidate already present');
+ if(typeof source!=='string'||/\/\* CRITTERS_EDITOR_(?:TERRAIN|ASSET|CONSTRUCTION|FOREST|GAMEPLAY)_CANDIDATE \*\//.test(source))throw Error('Candidate already present');
  for(const a of [ANCHOR,LOAD,GROUND,NATURAL,LOCAL])if(source.split(a).length!==2)throw Error('Native forest renderer/loader anchor changed');
  const operations=normalizeForestPlan(plan);
  const insertion='  '+MARK+'\n  await ('+applyNativeForest.toString()+')(blueprint,terrain,settlements,surface,layout,'+JSON.stringify(operations)+',window.CRITTERS_HOSHINO_NAVIGATION.create,hoshinoProjectedVisualTile,window.CRITTERS_DECOR_BENCHMARK,window.CRITTERS_SETTLEMENT_DECOR,window.CRITTERS_TOWN_ART,window.CRITTERS_NATURAL_ART,async paths=>{try{for(const p of paths){const im=new Image();im.src=p;await im.decode();if(!im.naturalWidth||!im.naturalHeight)return false;compiledForestImages.set(p,im)}return true}catch{return false}},'+forestSpec.toString()+','+chartConnectivity.toString()+','+compareChartConnectivity.toString()+');\n';

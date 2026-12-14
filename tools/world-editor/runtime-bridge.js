@@ -223,6 +223,40 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
  // A separate native navigation session, never the adventure state or save.
  let walkSession=null;
  // Re-capture real native cells and emit only late-bound, walkable chart ground changes.
+ async function gameplayCompilePlan(cells){
+  if(!Array.isArray(cells)||!cells.length||cells.length>10000||cells.some(c=>!c.gameplay||Object.hasOwn(c,'asset')||Object.hasOwn(c,'terrain')||c.map==='region'))throw Error('Use a gameplay-only outdoor chart draft');
+  if(!await prepareDraft(cells))throw Error('Cannot inspect gameplay occupancy');
+  const ops=[],seen=new Set(),ids=new Set();
+  for(const c of cells){
+   const b=editCell(c.x,c.y),p=surface.locate(c.x,c.y),m=nav.mapDetail(c.map),raw=surface.sample(c.x,c.y),k=c.localX+','+c.localY,g=c.gameplay;
+   if(!b?.gameplayEligible||!b.sceneryInspected||b.groundSource!=='settlement-ground'||!gameplayCheck(b,g,b.asset)||Object.keys(g).length!==1||seen.has(cellKey(c.x,c.y))||p?.map!==c.map||p.x!==c.localX||p.y!==c.localY||!chartIds.has(c.map)||raw.tile!==b.terrain||m.terrain[c.localY*m.w+c.localX]!==b.terrain||c.localX<2||c.localY<2||c.localX>=m.w-2||c.localY>=m.h-2||m.hinodeLandscape?.materials?.[k]||m.hinodeLandscape?.placements?.[k]||nav.endpoints(c.map).some(e=>Math.abs(e.x-c.localX)+Math.abs(e.y-c.localY)<=2)||(m.places||[]).some(o=>c.localX>=o.x-1&&c.localX<o.x+o.w+1&&c.localY>=o.y-1&&c.localY<o.y+o.h+1))throw Error('Unsupported or protected gameplay cell '+c.x+','+c.y);
+   let kind,source=null;
+   if(g.collision==='block')kind='block';
+   else if(g.encounter){kind='encounter';source=g.encounter.slice(c.map.length+1);if(!m.encounterConfig?.[source])throw Error('Local habitat source unavailable')}
+   else if(g.entity?.kind==='npc'){
+    const n=entityById.get(g.entity.id);if(!n?.eligible||ids.has(n.id))throw Error('Invalid resident identity');
+    ids.add(n.id);kind='npc';source={id:n.id,x:n.x,y:n.y};
+   }else throw Error('Entrance/warp relocation needs the facade and reciprocal-link compiler');
+   seen.add(cellKey(c.x,c.y));ops.push({map:c.map,x:c.localX,y:c.localY,terrain:b.terrain,kind,source});
+  }
+  return clone(ops);
+ }
+ function verifyCompiledGameplay(cells){
+  for(const c of cells){
+   const p=surface.locate(c.x,c.y),m=p&&nav.mapDetail(p.map),k=p?.x+','+p?.y,a=m?.editorGameplay?.[k],g=c.gameplay;
+   if(!a||p.map!==c.map||p.x!==c.localX||p.y!==c.localY||a.kind!==(g.collision?'block':g.encounter?'encounter':'npc'))throw Error('Candidate gameplay identity mismatch');
+   if(collisionWindow(c.x,c.y,1,1)[0]!== (a.kind!=='encounter'))throw Error('Candidate gameplay collision mismatch');
+   if(a.kind==='encounter'){
+    const config=m.encounterConfig?.[k],raw=surface.sample(c.x,c.y);
+    if(a.source!==g.encounter.slice(c.map.length+1)||!hoshinoTallGrassTile(raw.tile,m,p.x,p.y)||!config||JSON.stringify(config)!==JSON.stringify(m.encounterConfig[a.source]))throw Error('Candidate habitat or tall grass mismatch');
+   }
+   if(a.kind==='npc'){
+    const actors=population.actors(p.map).filter(n=>n.id===g.entity.id);
+    if(actors.length!==1||actors[0].x!==p.x||actors[0].y!==p.y||actors[0].home.x!==p.x||actors[0].home.y!==p.y)throw Error('Candidate native resident spawn mismatch');
+   }
+  }
+  return true;
+ }
  async function forestCompilePlan(cells){
   if(!Array.isArray(cells)||!cells.length||cells.length>10000||cells.some(c=>!c.asset||Object.hasOwn(c,'terrain')||Object.hasOwn(c,'gameplay')||!c.asset.assetId.startsWith('forest:')))throw Error('Use a forest-only draft');
   if(!await prepareDraft(cells))throw Error('Cannot inspect native woodland occupancy');
@@ -448,6 +482,6 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
  return Object.freeze({
   metadata:()=>clone({width:terrain.width,height:terrain.height,cellSize:terrain.cellSize,tilePixels:S,charts:chartList,maps,connectors:layout.connections().length,seams:surface.seamLanes().length}),
   overview:()=>{const result=[];for(let y=0;y<blueprint.region.h;y++)for(let x=0;x<blueprint.region.w;x++){const c=terrain.cell(x,y);result.push(c?.terrain||blueprint.region.terrain[y*blueprint.region.w+x])}return clone({w:blueprint.region.w,h:blueprint.region.h,tiles:result})},
-  forestCompilePlan,verifyCompiledForest,constructionCompilePlan,compiledConstructionAt,verifyCompiledTraversal,assetCompilePlan,terrainCompilePlan,auditSeams,editCell,prepareDraft,startWalk,stepWalk,stopWalk,gameplayCheck,gameplayEntities:()=>clone(gameplayEntities),encounterProfiles:()=>clone(encounterProfiles),validateDraft,forestInfo:(x,y)=>clone(forestInfo(x,y)),nativeStructure:(x,y)=>clone(nativeStructure(x,y)),constructionInfo:(x,y)=>clone(constructionInfo(x,y)),setDraft,renderViewport,paintPreview,assetEntries:()=>clone(productionEntries),sample,sampleWindow,collisionWindow,detail,entities,project:p=>clone(surface.project(p)),locate:(x,y)=>clone(surface.locate(x,y)),assetRegistry:()=>clone(registry)
+  gameplayCompilePlan,verifyCompiledGameplay,forestCompilePlan,verifyCompiledForest,constructionCompilePlan,compiledConstructionAt,verifyCompiledTraversal,assetCompilePlan,terrainCompilePlan,auditSeams,editCell,prepareDraft,startWalk,stepWalk,stopWalk,gameplayCheck,gameplayEntities:()=>clone(gameplayEntities),encounterProfiles:()=>clone(encounterProfiles),validateDraft,forestInfo:(x,y)=>clone(forestInfo(x,y)),nativeStructure:(x,y)=>clone(nativeStructure(x,y)),constructionInfo:(x,y)=>clone(constructionInfo(x,y)),setDraft,renderViewport,paintPreview,assetEntries:()=>clone(productionEntries),sample,sampleWindow,collisionWindow,detail,entities,project:p=>clone(surface.project(p)),locate:(x,y)=>clone(surface.locate(x,y)),assetRegistry:()=>clone(registry)
  });
 })();
