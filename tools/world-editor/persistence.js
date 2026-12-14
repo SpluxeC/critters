@@ -1,0 +1,36 @@
+/* Versioned drafts, bounded local revisions, and reviewed export. */
+(function(root){
+'use strict';
+const FORMAT='critters-hoshino-editor-draft',VERSION=2,MAX=10000,MAX_BYTES=3500000,KEY='critters-editor-drafts-v2';
+const clone=v=>JSON.parse(JSON.stringify(v));
+const canonical=v=>Array.isArray(v)?v.map(canonical):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canonical(v[k])])):v;
+const same=(a,b)=>JSON.stringify(canonical(a))===JSON.stringify(canonical(b));
+function pack(snapshot,proof){if(!proof?.revision)throw Error('Source fingerprint unavailable');return {format:FORMAT,version:VERSION,base:clone(proof.manifest),sourceRevision:proof.revision,cells:clone(snapshot.cells)}}
+function validate(p,proof,width,height){
+ if(!p||p.format!==FORMAT||p.version!==VERSION)throw Error('Unsupported draft version; older drafts need explicit migration');
+ if(!proof?.revision||p.sourceRevision!==proof.revision||!same(p.base,proof.manifest))throw Error('Draft source revision differs; no changes applied');
+ if(!Array.isArray(p.cells)||p.cells.length>MAX)throw Error('Invalid draft cell count');
+ const seen=new Set(),ids=new Set();
+ for(const c of p.cells){
+  if(!c||!['x','y','localX','localY'].every(k=>Number.isInteger(c[k]))||c.x<0||c.y<0||c.x>=width||c.y>=height||c.localX<0||c.localY<0||typeof c.map!=='string'||Object.keys(c).some(k=>!['x','y','map','localX','localY','terrain','asset','gameplay'].includes(k)))throw Error('Malformed draft cell');
+  const k=c.x+','+c.y;if(seen.has(k))throw Error('Duplicate draft coordinate');seen.add(k);
+  if(!['terrain','asset','gameplay'].some(k=>Object.hasOwn(c,k)))throw Error('Empty draft cell');
+  if(c.asset!==undefined&&c.asset!==null){const a=c.asset;if(typeof a.id!=='string'||typeof a.assetId!=='string'||!['draft','native'].includes(a.origin)||ids.has(a.id)||Object.keys(a).some(k=>!['id','assetId','origin','boundary','w','h'].includes(k))||a.boundary!==undefined&&typeof a.boundary!=='boolean'||['w','h'].some(k=>a[k]!==undefined&&(!Number.isFinite(a[k])||a[k]<=0||a[k]>128)))throw Error('Invalid or duplicate asset identity');ids.add(a.id)}
+  if(c.gameplay!==undefined&&(!c.gameplay||typeof c.gameplay!=='object'||Array.isArray(c.gameplay)))throw Error('Malformed gameplay record');
+ }
+ return clone(p.cells);
+}
+function parse(raw,proof,w,h){if(typeof raw!=='string'||raw.length>MAX_BYTES)throw Error('Draft exceeds import size limit');return validate(JSON.parse(raw),proof,w,h)}
+function createStore(storage,clock=()=>new Date().toISOString()){
+ function read(){const raw=storage.getItem(KEY);if(!raw)return {current:null,revisions:[]};const v=JSON.parse(raw);if(!v||!Array.isArray(v.revisions))throw Error('Saved history is corrupt; export or clear manually');return v}
+ function write(v){const raw=JSON.stringify(v);if(raw.length>MAX_BYTES)throw Error('Local storage limit; export draft to a file');storage.setItem(KEY,raw)}
+ function save(p){const v=read();v.current={at:clock(),draft:clone(p)};write(v);return v.current}
+ function checkpoint(p,label){const v=read(),r={at:clock(),label:String(label||'Checkpoint').slice(0,80),draft:clone(p)};v.revisions.unshift(r);v.revisions=v.revisions.slice(0,8);v.current={at:r.at,draft:clone(p)};while(JSON.stringify(v).length>MAX_BYTES&&v.revisions.length>1)v.revisions.pop();write(v);return r}
+ return {read,save,checkpoint};
+}
+function review(p,validation){const counts={terrain:0,assets:0,gameplay:0};for(const c of p.cells){if(Object.hasOwn(c,'terrain'))counts.terrain++;if(Object.hasOwn(c,'asset'))counts.assets++;if(c.gameplay)counts.gameplay++}
+ const errors=validation.issues.filter(i=>i.severity==='error').length;
+ return {format:'critters-hoshino-reviewed-local-draft',version:1,draft:clone(p),review:{counts,checkedTiles:validation.checkedTiles,checkedWindows:validation.checkedWindows,totalWindows:validation.totalWindows,totalIssues:validation.totalIssues,errors,scope:validation.scope},productionReady:false};
+}
+const api={pack,validate,parse,createStore,review,KEY,MAX_BYTES};if(typeof module==='object'&&module.exports)module.exports=api;else root.CrittersPersistence=api;
+})(typeof globalThis!=='undefined'?globalThis:this);
