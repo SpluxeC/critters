@@ -11,6 +11,7 @@ const {compileEntrances}=require('./entrance-compiler.cjs');
 const {partitionDraft,compileUnified,ORDER}=require('./unified-compiler.cjs');
 const {compileRegional}=require('./regional-compiler.cjs');
 const adapters={regional:compileRegional,terrain:compile,decoration:compileAssets,construction:compileConstruction,forest:compileForest,gameplay:compileGameplay,entrance:compileEntrances};
+const W=require('./world-audit.js');
 const ROOT=path.resolve(__dirname,'../..');
 async function browserSession(browser,root,candidateGame,callback,candidateNavigation=null){
  const server=createServer(root,0,{candidateGame,candidateNavigation});await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve)});
@@ -35,16 +36,18 @@ async function stage(bundle,output,root=ROOT){
  const traversalMode=!!groups.construction?.some(c=>c.map!=='region'&&['stairs','ledge','raised'].includes(topology.spec(c.asset.assetId)?.family));
  const original=await fs.readFile(path.join(root,'game.js'),'utf8');
  const {chromium}=require('playwright'),browser=await chromium.launch({headless:true});
- let compiled,navigation=null,originalNavigation=null;
+ let compiled,navigation=null,originalNavigation=null,worldAudit=null;
  try{
-  const plans=await browserSession(browser,root,null,page=>page.evaluate(async ({cells,groups})=>{
+  const inspected=await browserSession(browser,root,null,page=>page.evaluate(async ({cells,groups})=>{
    const api=await document.getElementById('runtime').contentWindow.CRITTERS_HOSHINO_EDITOR_READONLY,methods={regional:'regionalCompilePlan',terrain:'terrainCompilePlan',decoration:'assetCompilePlan',forest:'forestCompilePlan',construction:'constructionCompilePlan',gameplay:'gameplayCompilePlan',entrance:'entranceCompilePlan'},plans={};
    for(const [kind,group] of Object.entries(groups))plans[kind]=await api[methods[kind]](group);
-   api.setDraft({cells});try{const r=api.validateDraft({cells});if(r.totalErrors||r.checkedWindows!==r.totalWindows||r.totalIssues>r.issues.length||r.issues.some(i=>i.code==='local-disconnection'))throw Error('Native combined draft validation failed');return plans}finally{api.setDraft({cells:[]})}
+   api.setDraft({cells});try{const r=api.validateDraft({cells});if(r.totalErrors||r.checkedWindows!==r.totalWindows||r.totalIssues>r.issues.length||r.issues.some(i=>i.code==='local-disconnection'))throw Error('Native combined draft validation failed');}finally{api.setDraft({cells:[]})}
+   return {plans,audit:api.auditNativeWorld()};
   },{cells,groups}));
+  const {plans,audit:beforeAudit}=inspected;
   compiled=mixed?compileUnified(original,plans):adapters[categories[0]](original,plans[categories[0]]);
   if(traversalMode){originalNavigation=await fs.readFile(path.join(root,'hoshino-navigation.js'),'utf8');navigation=compileNavigation(originalNavigation)}
-  await browserSession(browser,root,compiled.candidate,page=>page.evaluate(async ({groups})=>{
+  const afterAudit=await browserSession(browser,root,compiled.candidate,page=>page.evaluate(async ({groups})=>{
    const api=await document.getElementById('runtime').contentWindow.CRITTERS_HOSHINO_EDITOR_READONLY;
    const overlays=new Map(Object.entries(groups).filter(([k])=>k!=='terrain').flatMap(([kind,list])=>list.map(c=>[c.x+','+c.y,{kind,c}])));
    for(const [kind,cells] of Object.entries(groups)){
@@ -60,11 +63,13 @@ async function stage(bundle,output,root=ROOT){
     else if(s.tile!==c.terrain||s.visual!==c.terrain)throw Error('Candidate terrain mismatch '+c.x+','+c.y);
    }
    }
+   return api.auditNativeWorld();
   },{groups}),navigation?.candidate||null);
+  worldAudit=W.compare(beforeAudit,afterAudit,W.expectedDoorMoves(compiled.operations,categories));
  }finally{await browser.close()}
  if((await baseline(root)).revision!==proof.revision||await fs.readFile(path.join(root,'game.js'),'utf8')!==original)throw Error('Checkout changed during compilation');
  if(navigation&&await fs.readFile(path.join(root,'hoshino-navigation.js'),'utf8')!==originalNavigation)throw Error('Navigation source changed during compilation');
- const report={format:mixed?'critters-unified-candidate':'critters-'+categories[0]+'-candidate',version:1,sourceRevision:proof.revision,sourceSha256:compiled.sourceSha256,candidateSha256:compiled.candidateSha256,operations:compiled.operations,categories,layers:compiled.layers||[],...(navigation?{navigationSourceSha256:navigation.sourceSha256,navigationCandidateSha256:navigation.candidateSha256}:{}),nativeCandidateBrowserVerified:true,productionReady:false};
+ const report={format:mixed?'critters-unified-candidate':'critters-'+categories[0]+'-candidate',version:1,sourceRevision:proof.revision,sourceSha256:compiled.sourceSha256,candidateSha256:compiled.candidateSha256,operations:compiled.operations,categories,layers:compiled.layers||[],...(navigation?{navigationSourceSha256:navigation.sourceSha256,navigationCandidateSha256:navigation.candidateSha256}:{}),nativeCandidateBrowserVerified:true,worldAudit,productionReady:false};
  await fs.mkdir(destination,{recursive:false});
  try{await fs.writeFile(path.join(destination,'game.js'),compiled.candidate,{flag:'wx'});if(navigation)await fs.writeFile(path.join(destination,'hoshino-navigation.js'),navigation.candidate,{flag:'wx'});await fs.writeFile(path.join(destination,'review.json'),JSON.stringify(report,null,2)+'\n',{flag:'wx'})}
  catch(e){await fs.rm(destination,{recursive:true,force:true});throw e}

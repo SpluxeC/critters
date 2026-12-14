@@ -57,6 +57,8 @@ Phase 11.31 [World Editor design](docs/phase-11.31-world-editor-design.md) is th
 
 [11.31.22 guarded local apply](docs/phase-11.31.22-world-editor-local-application.md): explicit fresh browser recompile, external backup journal, guarded local replacement/rollback and conservative offline save copy; no automatic browser save writes or deployment. Two proposed closeout phases remain.
 
+[11.31.23 candidate-wide validation](docs/phase-11.31.23-world-editor-global-validation.md): native detail-anchor and reciprocal transition comparison, all badge levels and seam audit, required before staged application; full CI and release acceptance remain outstanding.
+
 ## Maintenance
 
 Read these documents at the start of new development conversations; reconcile against current main. Update CURRENT_PROGRESS.md and other affected files alongside each meaningful development change. Preserve Git history. Do not equate committed code with live verification or owner approval. This requires repository access and active participation; no background monitoring or automatic cross-chat memory is implied.

@@ -573,8 +573,16 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
   if(!Array.isArray(points)||points.length>81)throw Error('Invalid recovery probe');
   return points.map(p=>{const n=window.CRITTERS_HOSHINO_NAVIGATION.create(blueprint,terrain,settlements,p,{surface});n.setActorProvider(map=>population.actors(map));return !!(n.valid(p,initialCap)&&n.restore(p,initialCap)&&n.position().map===p.map&&n.position().x===p.x&&n.position().y===p.y)})
  }
+ function auditNativeWorld(){
+  if(draft.size)throw Error('Clear draft before auditing native world');
+  const createSession=()=>{const n=window.CRITTERS_HOSHINO_NAVIGATION.create(blueprint,terrain,settlements,{map:'region',x:0,y:0},{surface});n.setActorProvider(map=>population.actors(map));return n};
+  // Include authored requirements, coarse routes and portal records rather than
+  // serializing millions of generated regional tile samples.
+  const r=blueprint.region,region=clone({w:r.w,h:r.h,routes:r.routes,places:r.places,gates:r.gates,portalLinks:r.portalLinks,cutterZones:r.cutterZones,connections:layout.connections(),seamLanes:surface.seamLanes()});
+  return window.CrittersWorldAudit.capture({nav,surface,maps,createSession,graph:editorAuditGraph,graphTopology:topology,seams:auditSeams(),region});
+ }
  return Object.freeze({
-  saveRecoveryReachable,saveRecoveryAccepted,
+  auditNativeWorld,saveRecoveryReachable,saveRecoveryAccepted,
   metadata:()=>clone({width:terrain.width,height:terrain.height,cellSize:terrain.cellSize,tilePixels:S,charts:chartList,maps,connectors:layout.connections().length,seams:surface.seamLanes().length}),
   overview:()=>{const result=[];for(let y=0;y<blueprint.region.h;y++)for(let x=0;x<blueprint.region.w;x++){const c=terrain.cell(x,y);result.push(c?.terrain||blueprint.region.terrain[y*blueprint.region.w+x])}return clone({w:blueprint.region.w,h:blueprint.region.h,tiles:result})},
   entranceCompilePlan,verifyCompiledEntrances,gameplayCompilePlan,verifyCompiledGameplay,forestCompilePlan,verifyCompiledForest,constructionCompilePlan,compiledConstructionAt,verifyCompiledTraversal,assetCompilePlan,regionalCompilePlan,verifyCompiledRegional,terrainCompilePlan,auditSeams,editCell,prepareDraft,startWalk,stepWalk,stopWalk,gameplayCheck,gameplayFootprint,gameplayEntities:()=>clone(gameplayEntities),encounterProfiles:()=>clone(encounterProfiles),validateDraft,forestInfo:(x,y)=>clone(forestInfo(x,y)),nativeStructure:(x,y)=>clone(nativeStructure(x,y)),constructionInfo:(x,y)=>clone(constructionInfo(x,y)),setDraft,renderViewport,paintPreview,assetEntries:()=>clone(productionEntries),sample,sampleWindow,collisionWindow,detail,entities,project:p=>clone(surface.project(p)),locate:(x,y)=>clone(surface.locate(x,y)),assetRegistry:()=>clone(registry)

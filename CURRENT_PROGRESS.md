@@ -3,6 +3,8 @@
 Updated 2026-12-13. Source snapshot before non-fence artwork handoff: [d52ed0c](https://github.com/SpluxeC/critters/commit/d52ed0cb4d77cca139331057a1bfac18c10601e2). Reconcile current main before new development.
 
 ## Current focus
+2026-12-14 — [11.31.23 candidate-wide validation](docs/phase-11.31.23-world-editor-global-validation.md): native links/anchor/seam progression comparison before every candidate application; actual prior Node and nine browser stages passed on earlier snapshots, remaining CI and new audit pending. Phase active; release not approved.
+
 2026-12-14 — [11.31.22 guarded local application](docs/phase-11.31.22-world-editor-local-application.md): explicit PC-only recompile/apply, external backup journal, guarded rollback and conservative offline save recovery; no production deployment, full CI pending. Two closeout phases remain.
 
 2026-12-14 — [11.31.21 linked building footprints](docs/phase-11.31.21-world-editor-building-footprints.md): scoped detached building relocation and footprint reservation, preserved door/interior links and collision; CI pending. Three closeout phases remain.

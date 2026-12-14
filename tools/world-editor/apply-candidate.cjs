@@ -91,6 +91,7 @@ async function applyReviewed(bundle,backup,{root=ROOT,savePath=null}={}){
  // Fresh native browser staging, never trust a user-edited review.json alone.
  // Failed staging leaves the external directory for inspection, no source writes.
  const report=await stage(bundle,path.join(dir,'candidate'),root);
+ if(report.worldAudit?.passed!==true)throw Error('Candidate-wide native progression audit is required');
  const recovery=raw===null?null:await prepareOfflineSave(root,dir,raw,report);
  const j=await createJournal(root,dir,report,proof);
  const result=await install(root,dir,j);
