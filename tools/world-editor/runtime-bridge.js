@@ -23,9 +23,80 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
  function detail(id){const m=nav.mapDetail(id);return m?clone({id,w:m.w,h:m.h,terrain:m.terrain,places:m.places,interactive:m.interactive,npcs:m.npcs,gates:m.gates,restrictions:m.restrictions,elevation:m.elevation,encounters:m.encounters,encounterConfig:m.encounterConfig,residentialYards:m.residentialYards,hinodeLandscape:m.hinodeLandscape,hinodeSpatial:m.hinodeSpatial}):null}
  function entities(id){return clone({footprints:nav.footprints(id),endpoints:nav.endpoints(id),props:population.props(id),actors:population.actors(id)})}
  const registry={legacyPaths:window.CRITTERS_EDITOR_ASSETS||[],legacyAnimations:window.CRITTERS_EDITOR_ANIMATIONS||[],production:{terrain:window.CRITTERS_TERRAIN_ART?.MATERIALS||[],terrainAtlas:window.CRITTERS_TERRAIN_ART?.ATLAS,waterfrontAtlas:window.CRITTERS_WATERFRONT_ART?.ATLAS,mechanismAtlas:window.CRITTERS_INTERACTIVE_ART?.ATLAS,naturalSprites:window.CRITTERS_NATURAL_ART?.SPRITES||{},townThemes:window.CRITTERS_TOWN_ART?.themes||{}}};
+ // Dedicated local rendering context. The player is never started, moved or saved.
+ const renderRuntime={...native,nav,population,approach:null};
+ const previewState={area:'village',x:0,y:0,face:'down',gender:'male',party:[],inventory:{},badges:0,starter:null,defeated:{},puzzles:{},story:{flags:{}},discoveries:{},gymProgress:{earned:[],puzzles:{}},movementMode:'walk',worldMinutes:720,worldDay:1};
+ function renderViewport(target,camera,options={}){
+  const {x,y,z}=camera,width=target.width,height=target.height;
+  if(![x,y,z,width,height].every(Number.isFinite)||z<12||z>64||width<1||height<1||width>4096||height>2160||width*height/(z*z)>18000)throw Error('Native viewport exceeds safe render bounds');
+  const oldS=s,oldRuntime=hoshinoRuntime,oldOwner=hoshinoOwner;
+  try{
+   s=previewState;s.worldMinutes=options.night?1320:720;hoshinoRuntime=renderRuntime;hoshinoOwner=null;
+   if(C.width!==width||C.height!==height){C.width=width;C.height=height;}
+   resetTerrainFrame();
+   drawHoshino({zoom:z/S,vw:width*S/z,vh:height*S/z,ox:x*S,oy:y*S,now:options.still?0:performance.now(),still:!!options.still});
+   const out=target.getContext('2d');out.setTransform(1,0,0,1,0,0);out.imageSmoothingEnabled=false;out.clearRect(0,0,width,height);out.drawImage(C,0,0);
+   return true;
+  }finally{s=oldS;hoshinoRuntime=oldRuntime;hoshinoOwner=oldOwner;}
+ }
+ // Native asset source registry, retaining the original catalog's provenance.
+ const productionEntries=[];
+ const entry=(id,label,category,art,extra={})=>productionEntries.push({id,label,category,art,status:'native-source',...extra});
+ const town=window.CRITTERS_TOWN_ART,terrainArt=window.CRITTERS_TERRAIN_ART,fences=window.HoshinoFences;
+ for(const [theme] of Object.entries(town.themes))for(const role of ['home','shop','center','landmark','tree','doors','civic']){
+  const art=town.asset(theme,role);if(art)entry('town:'+theme+':'+role,theme+' '+role,role==='tree'?'Forest':role==='doors'?'Doors':'Buildings',art,{theme,role,animated:role==='doors'});
+ }
+ for(const kind of terrainArt.MATERIALS){const p=terrainArt.slot(kind);entry('terrain:'+kind,kind,'Terrain',terrainArt.ATLAS,{rect:[p.x,p.y,terrainArt.SIZE,terrainArt.SIZE]});}
+ for(const [style,art] of Object.entries(fences.STYLES)){
+  for(const [mask,name] of Object.entries(fences.MASKS))entry('fence:'+style+':'+mask,style+' '+name,'Fences',art,{fenceStyle:style,mask:Number(mask)});
+  entry('fence:'+style+':0',style+' isolated post','Fences',art,{fenceStyle:style,mask:0});
+  for(const gate of fences.GATES)entry('fence:'+style+':'+gate,style+' '+gate,'Fences',art,{fenceStyle:style,mask:0,gate});
+ }
+ entry('cliff:atlas','Cliffs, ledges and stairs atlas','Elevation','assets/hoshino-cliff-art/v1/cliff-atlas.webp',{atlas:true});
+ entry('cave:atlas','Natural cave entrances','Elevation','assets/hoshino-cave-art/v1/cave-entrances.webp',{atlas:true});
+ entry('waterfront:atlas','Bridge, bank and reef atlas','Water',window.CRITTERS_WATERFRONT_ART.ATLAS,{atlas:true});
+ entry('waterfront:waterfall','Waterfall','Water',window.CRITTERS_WATERFRONT_ART.ATLAS,{animated:true,waterfall:true});
+ entry('mechanism:atlas','Interactive mechanisms atlas','Interactive',window.CRITTERS_INTERACTIVE_ART.ATLAS,{atlas:true});
+ const motion=window.CRITTERS_DECOR_MOTION;
+ const catalog=await fetch('assets/hoshino-decoration/catalog.json').then(r=>{if(!r.ok)throw Error('Decoration catalog unavailable');return r.json()});
+ const manifests=new Map();
+ for(const m of new Set(catalog.entries.map(e=>e.manifest)))manifests.set(m,await fetch('assets/hoshino-decoration/'+m).then(r=>{if(!r.ok)throw Error('Decoration manifest unavailable: '+m);return r.json()}));
+ for(const e of catalog.entries){
+  if(e.status?.includes('excluded')||e.id==='white-fence')continue;
+  const sprite=manifests.get(e.manifest)?.sprites?.[e.id];if(!sprite?.rect)continue;
+  entry('decor:'+e.id,e.id,'Decorations','assets/hoshino-decoration/'+e.atlas,{rect:sprite.rect,decorId:e.id,role:e.role,status:e.status,animated:!!motion.kinds[e.id],anchor:sprite.foot_anchor});
+ }
+ const oldAnimated=new Map(registry.legacyAnimations.map(a=>[a.frames[0],a]));
+ for(const art of registry.legacyPaths){
+  const a=oldAnimated.get(art);
+  productionEntries.push({id:'inventory:'+art,label:art.split('/').pop().replace(/\.[^.]+$/,''),category:'Legacy inventory',art,status:'unreviewed-inventory',animated:!!a,animation:a||null});
+ }
+ const previewImages=new Map(),motionCache=new Map();
+ function previewImage(path){
+  if(!previewImages.has(path)){
+   if(previewImages.size>=160)previewImages.delete(previewImages.keys().next().value);
+   const im=new Image();im.src=path;previewImages.set(path,im);
+  }
+  const im=previewImages.get(path);return im.complete&&im.naturalWidth?im:null;
+ }
+ const entriesById=new Map(productionEntries.map(e=>[e.id,e]));
+ function paintPreview(id,target,now,still=false){
+  const e=entriesById.get(id);if(!e)return false;
+  const c=target.getContext('2d'),w=target.width,h=target.height;c.clearRect(0,0,w,h);c.imageSmoothingEnabled=false;
+  if(e.fenceStyle)return fences.draw(c,(w-48)/2,(h-48)/2,48,e.fenceStyle,e.mask,e.gate||null);
+  const a=e.animation,im=previewImage(a?a.frames[editorAnimationFrame(a,now,0,true,false,null,still)]:e.art);
+  if(!im)return false;
+  if(e.waterfall)return window.CRITTERS_WATERFRONT_ART.drawWaterfall(c,im,(w-32)/2,(h-32)/2,0,now,still);
+  let r=e.rect||[0,0,im.naturalWidth,im.naturalHeight];
+  let source=im;
+  if(e.decorId&&e.animated){const phase=motion.pose(e.decorId,2,3,now,still,false),frame=motion.sourceFrame(window,motionCache,e.decorId,im,r,phase);if(frame){source=frame;r=[0,0,frame.width,frame.height];}}
+  const scale=Math.min((w-8)/r[2],(h-8)/r[3],3),dw=Math.max(1,Math.round(r[2]*scale)),dh=Math.max(1,Math.round(r[3]*scale));
+  c.save();c.translate(w/2,h/2);if(a?.kind==='sway'&&!still)c.rotate(Math.sin(now/400)*.035);
+  c.drawImage(source,...r,-dw/2,-dh/2,dw,dh);c.restore();return true;
+ }
  return Object.freeze({
   metadata:()=>clone({width:terrain.width,height:terrain.height,cellSize:terrain.cellSize,tilePixels:S,charts:chartList,maps,connectors:layout.connections().length,seams:surface.seamLanes().length}),
   overview:()=>{const result=[];for(let y=0;y<blueprint.region.h;y++)for(let x=0;x<blueprint.region.w;x++){const c=terrain.cell(x,y);result.push(c?.terrain||blueprint.region.terrain[y*blueprint.region.w+x])}return clone({w:blueprint.region.w,h:blueprint.region.h,tiles:result})},
-  sample,sampleWindow,detail,entities,project:p=>clone(surface.project(p)),locate:(x,y)=>clone(surface.locate(x,y)),assetRegistry:()=>clone(registry)
+  renderViewport,paintPreview,assetEntries:()=>clone(productionEntries),sample,sampleWindow,detail,entities,project:p=>clone(surface.project(p)),locate:(x,y)=>clone(surface.locate(x,y)),assetRegistry:()=>clone(registry)
  });
 })();
