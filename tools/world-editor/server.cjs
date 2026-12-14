@@ -15,6 +15,10 @@ const digest = b => crypto.createHash('sha256').update(b).digest('hex');
 // replace only the camera and player-dependent presentation. Fail on source drift.
 function instrumentRenderer(source) {
   const edits = [
+    ["if(landscape?.layer==='ground')benchmark.draw(ctx,landscape.id,x*S-ox,y*S-oy,S,30,24);\n    else if(id)benchmark.draw(ctx,id,x*S-ox,y*S-oy,S,25,17);","if(landscape?.layer==='ground'){if(editorView?.captureGround?.(x,y,landscape.id,30,24)!==true)benchmark.draw(ctx,landscape.id,x*S-ox,y*S-oy,S,30,24);}\n    else if(editorView?.captureGround?.(x,y,id||null,25,17)!==true&&id)benchmark.draw(ctx,id,x*S-ox,y*S-oy,S,25,17);"],
+    ["else if(!routeScope&&!biomeScope&&['grass','yard','rice','swamp'].includes(kind)&&h%23===0)drawHoshinoGroundTuft(x*S-ox,y*S-oy,h,h%3===0,kind);","else if(!routeScope&&!biomeScope&&['grass','yard','rice','swamp'].includes(kind)&&h%23===0)drawHoshinoGroundTuft(x*S-ox,y*S-oy,h,h%3===0,kind);\n  else if(editorView?.captureGround&&benchmarkGroundFree&&!actorTiles.has(cellKey))editorView.captureGround(x,y,null,25,17);"],
+    ["const tile=sample?hoshinoProjectedVisualTile(r,sample):hoshinoOutdoorTile(r,p,a,b);","const tile=r.editorTerrain?.(a,b)??(sample?hoshinoProjectedVisualTile(r,sample):hoshinoOutdoorTile(r,p,a,b));"],
+    ["depth.sort((a,b)=>a.y-b.y);for(const item of depth)item.draw();","editorView?.drawDraft?.(ox,oy,vw,vh);depth.sort((a,b)=>a.y-b.y);for(const item of depth)item.draw();"],
     ["for(let y=Math.floor(oy/S)-1;y<Math.ceil((oy+vh)/S)+4;y++)for(let x=Math.floor(ox/S)-1;x<Math.ceil((ox+vw)/S)+1;x++){","if(editorView?.layers?.scenery!==false)for(let y=Math.floor(oy/S)-1;y<Math.ceil((oy+vh)/S)+4;y++)for(let x=Math.floor(ox/S)-1;x<Math.ceil((ox+vw)/S)+1;x++){"],
     ["for(const b of places){\n  if(!(b.interior||b.type==='gym'||b.name==='Player home'))continue;","if(editorView?.layers?.buildings!==false)for(const b of places){\n  if(!(b.interior||b.type==='gym'||b.name==='Player home'))continue;"],
     ["for(const o of view.furniture){\n  if(o.type!=='furniture')continue;","if(editorView?.layers?.props!==false)for(const o of view.furniture){\n  if(o.type!=='furniture')continue;"],
@@ -33,7 +37,9 @@ function instrumentRenderer(source) {
     if(source.split(before).length!==2)throw Error('Native renderer anchor changed: '+before.slice(0,90));
     source=source.replace(before,()=>after);
   }
-  return source;
+  const groundBefore="if(id)benchmark?.draw(ctx,id,x*S-ox,y*S-oy,S,25,17);", groundAfter="if(editorView?.captureGround?.(x,y,id||null,25,17)!==true&&id)benchmark?.draw(ctx,id,x*S-ox,y*S-oy,S,25,17);";
+  if(source.split(groundBefore).length!==3)throw Error('Ground capture anchors changed');
+  return source.split(groundBefore).join(groundAfter);
 }
 function instrumentGame(source, bridge) {
   if (source.split(BOOT).length !== 2) throw Error('Production bootstrap changed; audit the editor bridge before loading.');
