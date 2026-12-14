@@ -58,7 +58,7 @@ test('11.22.7 blocked wetland pools share visual and collision classifications; 
  const settlements=root.CRITTERS_HOSHINO_SETTLEMENTS.create(b,m),layout=root.CRITTERS_HOSHINO_WORLD_LAYOUT.create(b,m,settlements);
  const baked=JSON.parse(read('data/hoshino-world-connectors.json')),surface=root.CRITTERS_HOSHINO_WORLD_SURFACE.create(m,layout,baked);
  const source=read('game.js'),ctx=vm.createContext({});
- vm.runInContext(source.slice(source.indexOf('function hoshinoHabitatRule('),source.indexOf('// Original native-pixel foliage:')),ctx);
+ vm.runInContext(source.slice(source.indexOf('function hoshinoHabitatRule('),source.indexOf('// Published layered sprite atlas:')),ctx);
  vm.runInContext(source.slice(source.indexOf('function hoshinoVisualKind('),source.indexOf('function hoshinoGroundAsset(')),ctx);
  let pools=0,candidate=null;
  for(const {x,y} of cells){

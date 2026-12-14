@@ -8,7 +8,7 @@ for(const file of ['hoshino-terrain.js','hoshino-settlements.js','hoshino-world-
 const create=root.CRITTERS_HOSHINO_TERRAIN.create;
 const blueprint=JSON.parse(read('data/hoshino-world-design-09.critters.json'));
 const source=read('game.js'),ctx=vm.createContext({});
-vm.runInContext(source.slice(source.indexOf('function hoshinoHabitatRule('),source.indexOf('// Original native-pixel foliage:')),ctx);
+vm.runInContext(source.slice(source.indexOf('function hoshinoHabitatRule('),source.indexOf('// Published layered sprite atlas:')),ctx);
 const fixture=()=>({format:'critters-region-blueprint',version:4,tileScale:25,region:{w:4,h:4,terrain:Array(16).fill('grass'),elevation:{},restrictions:{},progressionZones:{},routes:[],encounters:Object.fromEntries(Array.from({length:16},(_,i)=>[i%4+','+Math.floor(i/4),'land'])),encounterConfig:{}}});
 test('11.22.2 irregular clustered grass is deterministic, varied, and stable across chunk reloads',()=>{
  const b=fixture(),m=create(b,{maxChunks:1}),second=create(b);

@@ -9,7 +9,7 @@ const b=JSON.parse(read('data/hoshino-world-design-09.critters.json')),r=b.regio
 const m=root.CRITTERS_HOSHINO_TERRAIN.create(b),settlements=root.CRITTERS_HOSHINO_SETTLEMENTS.create(b,m),layout=root.CRITTERS_HOSHINO_WORLD_LAYOUT.create(b,m,settlements),baked=JSON.parse(read('data/hoshino-world-connectors.json')),surface=root.CRITTERS_HOSHINO_WORLD_SURFACE.create(m,layout,baked);
 const cap={badges:1,starterReceived:true,rivalBattleCompleted:true,vegetationCutter:true,waterCritter:false,saddle:false};
 const source=read('game.js'),ctx=vm.createContext({});
-vm.runInContext(source.slice(source.indexOf('function hoshinoHabitatRule('),source.indexOf('// Original native-pixel foliage:')),ctx);
+vm.runInContext(source.slice(source.indexOf('function hoshinoHabitatRule('),source.indexOf('// Published layered sprite atlas:')),ctx);
 test('11.22.5 opening routes have authored distinct motifs and preserved route centerlines',()=>{
  const motifs=new Set();let grass=0,forest=0,ledges=0;
  for(let y=90;y<=123;y++)for(let x=19;x<=37;x++){

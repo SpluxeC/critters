@@ -13,7 +13,7 @@ test('11.22.10 alpine routes retain road cores, stairs, habitats and Badge 6',()
  const counts={},baseline=JSON.parse(JSON.stringify(b));for(const q of baseline.region.routes)if(names.has(q.id)||/^Route (4[6-9]|5[0-2])$/.test(q.name))q.name='Baseline '+q.name;
  const old=root.CRITTERS_HOSHINO_TERRAIN.create(baseline);
  const source=read('game.js'),ctx=vm.createContext({});
- vm.runInContext(source.slice(source.indexOf('function hoshinoHabitatRule('),source.indexOf('// Original native-pixel foliage:')),ctx);
+ vm.runInContext(source.slice(source.indexOf('function hoshinoHabitatRule('),source.indexOf('// Published layered sprite atlas:')),ctx);
  vm.runInContext(source.slice(source.indexOf('function hoshinoVisualKind('),source.indexOf('function hoshinoGroundAsset(')),ctx);
  let forest=0,mountain=0,snow=0,pines=0,gate=0;
  for(const [x,y] of cells){

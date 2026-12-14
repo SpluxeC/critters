@@ -67,7 +67,7 @@ test('11.22.3 actual Hoshino connectors and protected route centers stay clear',
 });
 test('11.22.3 renderer and encounters consume the same natural border classification',()=>{
  const source=read('game.js'),ctx=vm.createContext({});
- vm.runInContext(source.slice(source.indexOf('function hoshinoHabitatRule('),source.indexOf('// Original native-pixel foliage:')),ctx);
+ vm.runInContext(source.slice(source.indexOf('function hoshinoHabitatRule('),source.indexOf('// Published layered sprite atlas:')),ctx);
  for(const naturalBorder of ['forest','cliff']){
   const t={terrain:'grass',encounter:'land',landGrass:true,naturalBorder};
   assert.equal(ctx.hoshinoHabitatRule(t,null,0,0),null);assert.equal(ctx.hoshinoTallGrassTile(t,null,0,0),false);

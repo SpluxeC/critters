@@ -12,7 +12,7 @@ const cells=[];
 for(let y=0;y<b.region.h;y++)for(let x=0;x<b.region.w;x++)if(m.cell(x,y).routeIds.some(id=>target(names.get(id))))cells.push([x,y]);
 const game=read('game.js');
 const ctx=vm.createContext({});
-vm.runInContext(game.slice(game.indexOf('function hoshinoHabitatRule('),game.indexOf('// Original native-pixel foliage:')),ctx);
+vm.runInContext(game.slice(game.indexOf('function hoshinoHabitatRule('),game.indexOf('// Published layered sprite atlas:')),ctx);
 test('11.22.13 sanctuary routes preserve authored cells, gates, swimming, stairs and bridge cores',()=>{
  const oldBlueprint=JSON.parse(JSON.stringify(b));
  for(const r of oldBlueprint.region.routes)if(target(r.name)||r.name==='Route 60 channel bridge')r.name='Baseline '+r.name;

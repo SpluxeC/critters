@@ -9,7 +9,7 @@ const b=JSON.parse(read('data/hoshino-world-design-09.critters.json')),baked=JSO
 const registry=new Map(JSON.parse(read('data/critters.json')).species.map(s=>[s.speciesId,s]));
 const source=read('game.js');
 const section=(first,next)=>{const a=source.indexOf('function '+first+'('),z=source.indexOf('function '+next+'(',a+1);assert.ok(a>=0&&z>a,first);return source.slice(a,z);};
-const runtime=vm.runInNewContext(section('hoshinoHabitatRule','hoshinoGrassBlades')+section('resolveHoshinoHabitat','hoshinoEncounterLocation')+source.match(/^function breedingLegendary\(sp\)\{[^\n]+\}$/m)[0]+';({rule:hoshinoHabitatRule,tall:hoshinoTallGrassTile,resolve:resolveHoshinoHabitat,add:addApprovedHoshinoEncounters,choose:chooseHoshinoEntry})');
+const runtime=vm.runInNewContext(section('hoshinoHabitatRule','hoshinoGrassSpriteFrame')+section('resolveHoshinoHabitat','hoshinoEncounterLocation')+source.match(/^function breedingLegendary\(sp\)\{[^\n]+\}$/m)[0]+';({rule:hoshinoHabitatRule,tall:hoshinoTallGrassTile,resolve:resolveHoshinoHabitat,add:addApprovedHoshinoEncounters,choose:chooseHoshinoEntry})');
 const t=root.CRITTERS_HOSHINO_TERRAIN.create(b),s=root.CRITTERS_HOSHINO_SETTLEMENTS.create(b,t),l=root.CRITTERS_HOSHINO_WORLD_LAYOUT.create(b,t,s),u=root.CRITTERS_HOSHINO_WORLD_SURFACE.create(t,l,baked);
 const cap={badges:8,starterReceived:true,rivalBattleCompleted:true,vegetationCutter:true,waterCritter:true,saddle:true,introComplete:true,homesteadOwned:true,storyFlags:{regionalHistoryRevealed:true}};
 const cells=[];for(let y=0;y<b.region.h;y++)for(let x=0;x<b.region.w;x++){const c=t.cell(x,y);if(c.routeIds.length)cells.push(c);}

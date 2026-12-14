@@ -75,7 +75,8 @@ test('11.22.4 ledges never affect protected seams, stairs or centerline',()=>{
  for(const t of all){assert.equal(t.cutter,false);assert.equal(t.restriction,null);assert.ok(!['stairs','cliff'].includes(t.elevationKind));}
 });
 test('11.22.4 jump motion rises and lands and does not change normal interpolation',()=>{
- const source=read('game.js'),ctx=vm.createContext({});
+ const actorRoot={};vm.runInNewContext(read('actor-visuals.js'),actorRoot);
+ const source=read('game.js'),ctx=vm.createContext({actorVisuals:actorRoot.CRITTERS_ACTOR_VISUALS});
  vm.runInContext(source.slice(source.indexOf('function hoshinoMotionSample('),source.indexOf('function hoshinoMotionPoint(')),ctx);
  const from={map:'outdoor',x:10,y:10},to={map:'outdoor',x:10,y:12};
  const motion=ctx.hoshinoMotionStart(null,from,to,0,260);

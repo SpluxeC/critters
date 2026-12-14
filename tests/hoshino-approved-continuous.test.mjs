@@ -12,7 +12,8 @@ const cap={badges:8,starterReceived:true,rivalBattleCompleted:true,vegetationCut
 const dry={...cap,waterCritter:false,saddle:false},json=JSON.stringify,key=(x,y)=>x+','+y;
 const nav=()=>root.CRITTERS_HOSHINO_NAVIGATION.create(b,t,s,{map:'region',x:0,y:0},{surface:u});
 const game=read('game.js'),section=(a,z)=>game.slice(game.indexOf('function '+a+'('),game.indexOf('function '+z+'('));
-const runtime=vm.runInNewContext(section('hoshinoMotionSample','hoshinoVisualPosition')+section('hoshinoHabitatRule','hoshinoGrassBlades')+';({point:hoshinoMotionPoint,reset:hoshinoMotionReset,start:hoshinoMotionStart,sample:hoshinoMotionSample,habitat:hoshinoHabitatRule,tall:hoshinoTallGrassTile})');
+const actorRoot={};vm.runInNewContext(read('actor-visuals.js'),actorRoot);
+const runtime=vm.runInNewContext(section('hoshinoMotionSample','hoshinoVisualPosition')+section('hoshinoHabitatRule','hoshinoGrassSpriteFrame')+';({point:hoshinoMotionPoint,reset:hoshinoMotionReset,start:hoshinoMotionStart,sample:hoshinoMotionSample,habitat:hoshinoHabitatRule,tall:hoshinoTallGrassTile})',{actorVisuals:actorRoot.CRITTERS_ACTOR_VISUALS});
 const path=c=>[...c.inside.map(({x,y})=>({map:c.placeId,x,y})),...baked.plans.find(p=>p.id===c.id).tiles.map(q=>({map:'region',...q}))];
 test('11.23.6 approved layouts: walk every connector in both directions with dry party and real actor collision',()=>{
  const n=nav();root.CRITTERS_HOSHINO_POPULATION.create(b,n,t);

@@ -14,7 +14,7 @@ test('11.22.12 desert and summit retain authored gates, road cores, stairs and h
  const baseline=JSON.parse(JSON.stringify(b));for(const q of baseline.region.routes)if(target(q.name.trim()))q.name='Baseline '+q.name;
  const old=root.CRITTERS_HOSHINO_TERRAIN.create(baseline),counts={};
  const source=read('game.js'),ctx=vm.createContext({});
- vm.runInContext(source.slice(source.indexOf('function hoshinoHabitatRule('),source.indexOf('// Original native-pixel foliage:')),ctx);
+ vm.runInContext(source.slice(source.indexOf('function hoshinoHabitatRule('),source.indexOf('// Published layered sprite atlas:')),ctx);
  vm.runInContext(source.slice(source.indexOf('function hoshinoVisualKind('),source.indexOf('function hoshinoGroundAsset(')),ctx);
  let rock=0,desert=0,cliffs=0,stairs=0;
  for(const [x,y] of cells){
