@@ -2,7 +2,7 @@
 (function(root){
 'use strict';
 root.createDraftControls=function({api,meta,canvas,ctx,cam,proof,getAsset,point,schedule,nativeMode}){
- const el=id=>document.getElementById(id),model=CrittersDraft.create({baseCell:api.editCell,assets:api.assetEntries(),width:meta.width,height:meta.height});
+ const el=id=>document.getElementById(id),model=CrittersDraft.create({baseCell:api.editCell,assets:api.assetEntries(),width:meta.width,height:meta.height,nativeStructure:api.nativeStructure});
  let selection=[],clip=[],gesture=null,hover=null,space=false;
  const tool=()=>el('editTool').value,canEdit=()=>nativeMode()&&el('showScenery').checked;
  const cell=p=>({x:Math.floor(cam.x+p.x/cam.z),y:Math.floor(cam.y+p.y/cam.z)});
@@ -14,13 +14,20 @@ root.createDraftControls=function({api,meta,canvas,ctx,cam,proof,getAsset,point,
  function selectAt(p,add=false){const c=model.current(p.x,p.y);const pick=model.selectRect(p.x,p.y,p.x,p.y);if(add){for(const v of pick){const i=selection.findIndex(o=>o.id===v.id);if(i>=0)selection.splice(i,1);else selection.push(v)}}else selection=pick;el('tile').textContent=JSON.stringify({world:p,sample:api.sample(p.x,p.y),editable:c?.editable||false,draft:c},null,2);update(pick.length?'Asset selected.':'No editable asset here; protected or empty cell.')}
  function addBrush(g,p){const n=brush(),offset=Math.floor((n-1)/2);for(let y=p.y-offset;y<p.y-offset+n;y++)for(let x=p.x-offset;x<p.x-offset+n;x++){if(g.cells.size>=CrittersDraft.LIMIT)break;g.cells.set(x+','+y,{x,y})}}
  function line(g,to){const a=g.last,dx=to.x-a.x,dy=to.y-a.y,n=Math.max(Math.abs(dx),Math.abs(dy),1);for(let i=1;i<=Math.min(n,10000);i++)addBrush(g,{x:Math.round(a.x+dx*i/n),y:Math.round(a.y+dy*i/n)});g.last=to}
+ function constructionCells(g,p,a){
+  if(!a)throw Error('Select a Construction asset');
+  if(a.gate)return [p];
+  if(g.tool==='outline'){if(a.axis)throw Error('Directional ledges and stairs require straight lines');return CrittersConstruction.rectangle(g.start,p)}
+  return CrittersConstruction.line(g.start,p,a.axis);
+ }
  function commit(g,p){const chosen=getAsset();
   if(g.tool==='select')return selectAt(p,g.add);
   if(g.tool==='box'){const list=model.selectRect(g.start.x,g.start.y,p.x,p.y);selection=g.add?[...new Map([...selection,...list].map(v=>[v.id,v])).values()]:list;return update(selection.length+' editable assets selected')}
   if(g.tool==='move'){const r=model.move(selection,p.x-g.start.x,p.y-g.start.y);selection=r.selection||selection;return sync((r.moved||0)+' assets moved')}
   if(g.tool==='paste'){const r=model.paste(clip,p.x,p.y);selection=r.selection;return sync(r.pasted+' assets pasted')}
+  if(g.tool==='line'||g.tool==='outline'){const a=CrittersConstruction.spec(chosen?.id),r=model.construct(constructionCells(g,p,a),chosen?.id);resetSelection();return sync(r.placed+' constructed; '+r.joined+' existing connections')}
   line(g,p);const cells=[...g.cells.values()];let r;
-  if(g.tool==='paint'){if(!chosen?.placeable)throw Error('Choose a supported decoration from the asset library');r=model.paint(cells,chosen.id);resetSelection();return sync(r.placed+' placed; '+r.skipped+' occupied or protected skipped')}
+  if(g.tool==='paint'){if(!chosen?.placeable)throw Error('Choose a supported decoration from the asset library');if(chosen.construction){const result=model.construct(cells,chosen.id);resetSelection();return sync(result.placed+' constructed; '+result.joined+' existing connections')}r=model.paint(cells,chosen.id);resetSelection();return sync(r.placed+' placed; '+r.skipped+' occupied or protected skipped')}
   if(g.tool==='terrain'){if(!chosen?.id.startsWith('terrain:'))throw Error('Choose a compatible ground material from Terrain');r=model.terrain(cells,chosen.id.slice(8));return sync(r.painted+' tiles changed; '+r.skipped+' protected or incompatible skipped')}
   if(g.tool==='erase'){const list=cells.flatMap(c=>model.selectRect(c.x,c.y,c.x,c.y));r=model.erase(list);resetSelection();return sync(r.deleted+' assets removed; terrain preserved')}
  }
@@ -44,6 +51,7 @@ root.createDraftControls=function({api,meta,canvas,ctx,cam,proof,getAsset,point,
   for(const p of selection)rect(p,'#9deaff');
   if(gesture?.tool==='box'){const a=gesture.start,b=gesture.last;ctx.strokeStyle='#9deaff';ctx.setLineDash([5,3]);ctx.strokeRect((Math.min(a.x,b.x)-cam.x)*cam.z,(Math.min(a.y,b.y)-cam.y)*cam.z,(Math.abs(a.x-b.x)+1)*cam.z,(Math.abs(a.y-b.y)+1)*cam.z)}
   else if(gesture?.tool==='move'){for(const p of selection)rect({x:p.x+gesture.last.x-gesture.start.x,y:p.y+gesture.last.y-gesture.start.y},'#f0d68c')}
+  else if(['line','outline'].includes(tool())&&hover){try{const a=CrittersConstruction.spec(getAsset()?.id),g=gesture||{tool:tool(),start:hover};for(const p of constructionCells(g,hover,a)){const c=model.current(p.x,p.y),b=CrittersConstruction.spec(c?.asset?.assetId)||api.nativeStructure(p.x,p.y);const ok=c?.editable&&!c.asset||b&&b.family===a.family&&b.style===a.style;rect(p,ok?'#78d69c88':'#e76f6f77',true)}}catch(_){rect(hover,'#e76f6f77',true)}}
   else if(['paint','terrain','erase'].includes(tool())&&hover){let cells=gesture?.cells;if(!cells){const g={cells:new Map()};addBrush(g,hover);cells=g.cells}for(const p of cells.values()){const c=model.current(p.x,p.y),a=getAsset(),ok=tool()==='terrain'?!!c?.terrainEditable&&!!a?.id.startsWith('terrain:')&&CrittersDraft.GROUND.includes(a.id.slice(8)):c?.editable&&(tool()==='paint'?!c.asset&&a?.placeable&&a.terrain.includes(c.terrain):!!c.asset);rect(p,ok?'#78d69c88':'#e76f6f77',true)}}
   ctx.restore();
  }
