@@ -6783,7 +6783,68 @@ function drawHoshinoSnowPine(x,y,seed){
  p(x+14+(seed%3),top+30,8,2,'#eff5f0');
 }
 // Solid rock masses share their ground material; only exposed faces are drawn.
+// Phase 11.30.2: 32px artwork sampled from the approved six-biome sheet.
+const HOSHINO_CLIFF_ATLAS='assets/hoshino-cliff-art/v1/cliff-atlas.webp';
+const HOSHINO_CLIFF_BIOMES=Object.freeze(['grass','forest','mountain','snow','volcanic','desert']);
+const HOSHINO_CLIFF_PIECES=Object.freeze(['rim','face','ledge','stairs']);
+function hoshinoCliffBiome(biome){
+ const b=({rock:'mountain',cavewall:'mountain',cavefloor:'mountain',default:'mountain',rice:'grass',swamp:'forest',yard:'grass',sand:'desert',beach:'desert'})[biome]||biome;
+ return HOSHINO_CLIFF_BIOMES.includes(b)?b:'grass';
+}
+function hoshinoCliffFrame(biome,piece){
+ return {sx:Math.max(0,HOSHINO_CLIFF_PIECES.indexOf(piece))*32,sy:HOSHINO_CLIFF_BIOMES.indexOf(hoshinoCliffBiome(biome))*32,sw:32,sh:32};
+}
+function hoshinoCliffImage(){
+ const im=uploadedArt(HOSHINO_CLIFF_ATLAS);return im?.naturalWidth===128&&im.naturalHeight===192?im:null;
+}
+function hoshinoCliffEdgePlan(joins=[]){
+ // Facing the camera, the south face is tall; rear and side lips are shallower.
+ // Adjacent exposed faces meet on the same diagonal at a 90-degree corner.
+ const d=[8,10,18,10].map((n,i)=>joins[i]?0:n),[n,e,s,w]=d;
+ const polys=[[[0,0],[32,0],[32-e,n],[w,n]],[[32,0],[32,32],[32-e,32-s],[32-e,n]],[[0,32],[32,32],[32-e,32-s],[w,32-s]],[[0,0],[0,32],[w,32-s],[w,n]]];
+ const turns=[Math.PI,-Math.PI/2,0,Math.PI/2];
+ return d.flatMap((depth,side)=>depth?[{side,depth,points:polys[side],turn:turns[side]}]:[]);
+}
+function hoshinoBlitCliff(im,biome,piece,x,y,w,h){
+ const f=hoshinoCliffFrame(biome,piece);ctx.drawImage(im,f.sx,f.sy,f.sw,f.sh,x,y,w,h);
+}
+function drawHoshinoCliffSprites(kind,direction,x,y,joins,biome){
+ const im=hoshinoCliffImage();if(!im)return false;
+ ctx.save();ctx.imageSmoothingEnabled=false;
+ if(kind==='natural'||kind==='cliff'){
+  if(kind==='cliff')hoshinoBlitCliff(im,biome,'face',x,y,32,32);
+  for(const edge of hoshinoCliffEdgePlan(joins)){
+   ctx.save();ctx.beginPath();
+   for(let i=0;i<edge.points.length;i++){const [u,v]=edge.points[i];if(!i)ctx.moveTo(x+u,y+v);else ctx.lineTo(x+u,y+v);}
+   ctx.closePath();ctx.clip();
+   ctx.translate(x+16,y+16);ctx.rotate(edge.turn);
+   // Underlay keeps the chamfered join opaque where the irregular rim has
+   // transparent pixels. The surface above the band is left untouched.
+   hoshinoBlitCliff(im,biome,'face',-16,16-edge.depth,32,edge.depth);
+   hoshinoBlitCliff(im,biome,'rim',-16,16-edge.depth,32,edge.depth);
+   ctx.restore();
+  }
+ }else{
+  const turns={N:0,E:Math.PI/2,S:Math.PI,W:-Math.PI/2};
+  // Stair art looks uphill to the north. Ledge art faces downhill to the south.
+  const turn=turns[direction]??0;
+  ctx.translate(x+16,y+16);ctx.rotate(kind==='ledge'?turn+Math.PI:turn);
+  if(kind==='ledge')hoshinoBlitCliff(im,biome,'ledge',-16,-9,32,20);
+  else if(kind==='stairs'){
+   hoshinoBlitCliff(im,biome,'stairs',-16,-16,32,32);
+   const vertical=direction==='N'||direction==='S'||!direction;
+   let low=vertical?!!joins[3]:!!joins[0],high=vertical?!!joins[1]:!!joins[2];
+   // After rotating the art, the negative local x side is east for S
+   // and south for W. Keep the lateral join mapping in world space.
+   if(direction==='S'||direction==='W')[low,high]=[high,low];
+   if(!low)hoshinoBlitCliff(im,biome,'face',-16,-16,3,32);
+   if(!high)hoshinoBlitCliff(im,biome,'face',13,-16,3,32);
+  }
+ }
+ ctx.restore();return true;
+}
 function drawHoshinoNaturalCliff(x,y,neighbors,biome,seed,wx=0,wy=0){
+ if(typeof drawHoshinoCliffSprites==='function'&&drawHoshinoCliffSprites('natural',null,x,y,neighbors,biome))return;
  const p=hoshinoPixelBox,[base,mid,light,shadow,rim]=hoshinoElevationPalette(biome);
  // Exposed faces only. Continuous world-space strata and irregular upper lips.
  for(let side=0;side<4;side++){
@@ -6801,6 +6862,7 @@ function drawHoshinoNaturalCliff(x,y,neighbors,biome,seed,wx=0,wy=0){
 }
 // Low one-way drop, direction is downhill; rock face never extends beyond its authored tile.
 function drawHoshinoLedge(x,y,direction,seed,wx=0,wy=0,biome='grass'){
+ if(typeof drawHoshinoCliffSprites==='function'&&drawHoshinoCliffSprites('ledge',direction,x,y,[],biome))return;
  const p=hoshinoPixelBox,vertical=direction==='N'||direction==='S',reverse=direction==='N'||direction==='W';
  const [base,mid,light,shadow,rim]=hoshinoElevationPalette(biome);
  const mark=(u,v,w,h,color)=>vertical?p(x+u,y+(reverse?32-v-h:v),w,h,color):p(x+(reverse?32-v-h:v),y+u,h,w,color);
@@ -6900,6 +6962,7 @@ function hoshinoElevationJoins(e,neighbors=[]){
  return [0,1,2,3].map(i=>{const n=neighbors[i];return hoshinoElevationKind(n)===kind&&(kind==='cliff'||(n.direction||'N')===(e.direction||'N')&&(n.level||0)===(e.level||0));});
 }
 function drawHoshinoElevationArt(kind,direction,x,y,joins=[false,false,false,false],wx=0,wy=0,biome='default'){
+ if(typeof drawHoshinoCliffSprites==='function'&&drawHoshinoCliffSprites(kind,direction,x,y,joins,biome))return;
  const p=hoshinoPixelBox,d=direction||'N',vertical=d==='N'||d==='S';
  const [base,mid,light,shadow,rim]=hoshinoElevationPalette(biome);
  if(kind==='stairs'){
