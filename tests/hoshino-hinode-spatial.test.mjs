@@ -37,15 +37,15 @@ test('garden cottage front door remains intact and second door can be walked thr
  const cap=api.caps[2],rear=report.rearLinks[0],front=after.buildingLinks().find(l=>l.name==='Garden cottage');
  assert.ok(after.restore({...front.a,y:front.a.y+1},cap));assert.ok(after.step(0,-1,cap));assert.ok(after.transition(front.id,cap));assert.equal(after.position().map,front.b.map);
  for(let y=front.b.y;y>0;y--)assert.ok(after.step(0,-1,cap),'interior aisle '+y);
- assert.ok(after.transition(rear.exitId,cap));assert.equal(after.position().map,map);assert.equal(after.position().x,27);assert.equal(after.position().y,22);
+ assert.ok(after.transition(rear.exitId,cap));assert.equal(after.position().map,map);assert.equal(after.position().x,27);assert.equal(after.position().y,24);
  assert.ok(after.step(0,-1,cap));assert.ok(after.step(0,1,cap));assert.ok(after.transition(rear.id,cap));assert.equal(after.position().map,rear.b.map);
  for(let y=0;y<front.b.y;y++)assert.ok(after.step(0,1,cap),'return aisle '+y);assert.ok(after.transition(front.exitId,cap));assert.equal(after.position().map,map);
 });
 test('enclosure uses connected fence masks and denies all public boundary crossings, including exposed roof cells',()=>{
- const lot=m.residentialYards.lots.find(l=>l.id===spatial.GARDEN),fences=m.residentialYards.fences,cap=api.caps[2];assert.equal(lot.fence.length,19);assert.equal(Object.keys(report.privateCells).length,13);
+ const lot=m.residentialYards.lots.find(l=>l.id===spatial.GARDEN),fences=m.residentialYards.fences,cap=api.caps[2];assert.equal(lot.fence.length,20);assert.equal(Object.keys(report.privateCells).length,30);
  for(const k of lot.fence){const [x,y]=k.split(',').map(Number);assert.equal(fences[k].mask,dirs.reduce((mask,[dx,dy],i)=>mask|(lot.fence.includes(key(x+dx,y+dy))?1<<i:0),0));assert.equal(after.valid({map,x,y},cap),false);}
  for(const k of Object.keys(report.privateCells)){const [x,y]=k.split(',').map(Number);assert.ok(after.valid({map,x,y},cap));for(const [dx,dy] of dirs)if(!report.privateCells[key(x+dx,y+dy)]){assert.equal(after.localElevationStep(map,x,y,x+dx,y+dy),false);assert.equal(after.localElevationStep(map,x+dx,y+dy,x,y),false);}}
- const saved=m.facadeCollision;try{m.facadeCollision={...saved,[spatial.GARDEN]:{'27,23':true}};assert.ok(after.valid({map,x:27,y:23},cap));assert.ok(after.restore({map,x:27,y:23},cap));assert.equal(after.step(0,-1,cap),false);}finally{if(saved===undefined)delete m.facadeCollision;else m.facadeCollision=saved;}
+ assert.ok(after.restore({map,x:27,y:23},cap));assert.ok(after.step(0,-1,cap));assert.ok(after.step(0,1,cap));assert.ok(after.step(0,1,cap));assert.equal(after.step(0,1,cap),false);assert.equal(after.valid({map,x:27,y:25},cap),false);
 });
 test('old saves on new woodland and fence cells recover to legal public tiles without crossing gates',()=>{
  const lot=m.residentialYards.lots.find(l=>l.id===spatial.GARDEN);
@@ -56,8 +56,11 @@ test('old saves on new woodland and fence cells recover to legal public tiles wi
 test('both backyard fences align with their houses and the shifted public lane remains open',()=>{
  const house=m.places.find(p=>p.id===spatial.GARDEN),yard=m.residentialYards.lots.find(l=>l.id===house.id),rear=report.rearLinks[0].a;
  assert.equal(Math.min(...yard.fence.map(k=>Number(k.split(',')[0]))),house.x);
- for(const k of [...yard.fence,...Object.keys(report.privateCells)]){const [x,y]=k.split(',').map(Number);assert.ok(x>=house.x&&x<house.x+house.w);assert.ok(y<house.y);}
- assert.equal(rear.y,house.y-1);assert.equal(rear.x,house.x+Math.floor((house.w-1)/2));
+ for(const k of [...yard.fence,...Object.keys(report.privateCells)]){const [x,y]=k.split(',').map(Number);assert.ok(x>=house.x&&x<house.x+house.w);assert.ok(y<=house.y+2);}
+ assert.equal(rear.y,house.y+1);
+ for(let y=house.y-1;y<=house.y+1;y++)for(let x=house.x+1;x<house.x+house.w-1;x++){assert.ok(report.privateCells[key(x,y)]);assert.ok(after.valid({map,x,y},api.caps[2]));assert.ok(!m.residentialYards.fences[key(x,y)]);}
+ for(let y=19;y<=house.y+2;y++)for(const x of [house.x,house.x+house.w-1])assert.ok(yard.fence.includes(key(x,y)));
+ assert.ok(game.includes('A rear-facing door belongs to the facade'));assert.equal(rear.x,house.x+Math.floor((house.w-1)/2));
  assert.equal(Math.max(...yard.fence.map(k=>Number(k.split(',')[0]))),house.x+house.w-1);
  for(let y=18;y<=22;y++)for(let x=32;x<=34;x++){assert.equal(m.terrain[y*m.w+x],'path');assert.ok(!m.residentialYards.fences[key(x,y)]);assert.ok(after.valid({map,x,y},api.caps[2]));const q=surface.project({map,x,y});assert.equal(surface.sample(q.x,q.y).tile,'path');}
  const home=m.places.find(p=>p.name==='Player home'),side=m.residentialYards.lots.find(l=>l.id===home.id);
