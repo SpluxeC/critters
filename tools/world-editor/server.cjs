@@ -15,6 +15,8 @@ const digest = b => crypto.createHash('sha256').update(b).digest('hex');
 // replace only the camera and player-dependent presentation. Fail on source drift.
 function instrumentRenderer(source) {
   const edits = [
+    ["const view=hoshinoRenderView(hoshinoRuntime,p,ox,oy,vw,vh);","const view=hoshinoRenderView(hoshinoRuntime,p,ox,oy,vw,vh);if(editorView?.previewActors)view.actors=editorView.previewActors(view.actors);"],
+    ["if(hoshinoTallGrassTile(t,local,q.x,q.y)&&!endpoints.some(e=>e.x===x&&e.y===y)","if((editorView?.encounterAt?.(x,y)||hoshinoTallGrassTile(t,local,q.x,q.y))&&!endpoints.some(e=>e.x===x&&e.y===y)"],
     ["if(plan.entranceClearance){art.drawUnderstory(ctx,x*S-ox,y*S-oy,plan,t.terrain,uploadedArt);continue;}","if(editorView?.captureForest?.(x,y,plan,t.terrain,endpoints))continue;\n    if(plan.entranceClearance){art.drawUnderstory(ctx,x*S-ox,y*S-oy,plan,t.terrain,uploadedArt);continue;}"],
     ["if(plan.entranceClearance){art.drawUnderstory(ctx,x*S-ox,y*S-oy,plan,biome,uploadedArt);continue;}","if(editorView?.captureForest?.(x,y,plan,biome,endpoints))continue;\n   if(plan.entranceClearance){art.drawUnderstory(ctx,x*S-ox,y*S-oy,plan,biome,uploadedArt);continue;}"],
     ["if(yardFence){const sx=x*S-ox,sy=y*S-oy;depth.push({y:y+1,draw:()=>window.HoshinoFences.draw(ctx,sx,sy,S,yardFence.style,yardFence.mask)});continue;}","if(yardFence){const sx=x*S-ox,sy=y*S-oy,mask=editorView?.nativeFenceMask?.(x,y,yardFence.style,yardFence.mask)??yardFence.mask;depth.push({y:y+1,draw:()=>window.HoshinoFences.draw(ctx,sx,sy,S,yardFence.style,mask)});continue;}"],
@@ -52,7 +54,7 @@ function instrumentGame(source, bridge) {
 function instrumentIndex(source) {
   const re = /<script src="game\.js\?[^"]+" defer><\/script>/g;
   if ([...source.matchAll(re)].length !== 1 || !source.includes('<head>')) throw Error('Production entry changed; audit the editor bridge.');
-  return source.replace('<head>', '<head><base href="/">').replace(re, '<script src="/tools/world-editor/construction.js" defer></script><script src="/tools/world-editor/forest.js" defer></script><script src="/__editor/game.js" defer></script>');
+  return source.replace('<head>', '<head><base href="/">').replace(re, '<script src="/tools/world-editor/construction.js" defer></script><script src="/tools/world-editor/forest.js" defer></script><script src="/tools/world-editor/validation.js" defer></script><script src="/__editor/game.js" defer></script>');
 }
 async function sourceBundle(root = ROOT) {
   const buffers = await Promise.all(SOURCES.map(p => fs.readFile(path.join(root,p))));
