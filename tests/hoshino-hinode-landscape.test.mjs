@@ -21,7 +21,7 @@ const plan=api.landscape(b,nav,composition,opts,()=>true),after=create();
 function reach(start,allowed){const seen=new Set([start]),q=[start];for(let i=0;i<q.length;i++){const [x,y]=q[i].split(',').map(Number);for(const [dx,dy] of dirs){const k=key(x+dx,y+dy);if(!seen.has(k)&&allowed(k)&&after.localElevationStep(map,x,y,x+dx,y+dy)){seen.add(k);q.push(k);}}}return seen;}
 test('six authored zones, atlas fallback, preserved maps and open park center',()=>{
  const {hinodeLandscape,...original}=m;assert.equal(JSON.stringify(original),before);assert.equal(Object.values(b.details).filter(m=>m.hinodeLandscape).length,1);
- assert.equal(new Set(Object.values(plan.placements).map(v=>v.owner)).size,6);assert.ok(Object.keys(plan.placements).length>=40);assert.ok(Object.keys(plan.solids).length>=10);assert.ok(Object.keys(plan.materials).length>=20);for(const k of ['33,16','34,16','35,16','36,16','37,16','38,16','39,16','36,17','37,17','38,17','39,17'])assert.equal(plan.materials[k],'path');
+ assert.equal(new Set(Object.values(plan.placements).map(v=>v.owner)).size,6);assert.ok(Object.keys(plan.placements).length>=40);assert.ok(Object.keys(plan.solids).length>=10);assert.ok(Object.keys(plan.materials).length>=65);for(const k of ['33,16','34,16','33,17','34,17'])assert.equal(plan.materials[k],'path');for(let y=15;y<=18;y++)for(let x=35;x<=39;x++)assert.equal(plan.materials[key(x,y)],'plaza');assert.equal(plan.placements['37,16'].id,'village-well');assert.ok(!plan.solids['37,17']);assert.equal(plan.deferred.length,0);
  for(const [k,p] of Object.entries(plan.placements)){assert.equal(api.landscapePlacement(m,p.x,p.y),p);assert.ok(!m.residentialYards.fences[k]&&!surface.localOverride(map,p.x,p.y));assert.equal(!!plan.solids[k],p.layer==='depth');if(p.owner.endsWith(':green:0'))assert.ok(p.x>=31&&p.x<=41&&p.y>=14&&p.y<=19);}
  assert.equal(api.landscape(b,after,composition,opts,()=>true),plan);assert.ok(Object.values(plan.placements).some(p=>p.id==='village-well'));assert.equal(m.residentialYards.lots.find(h=>h.name==='Player home').fence.length,10);assert.equal(m.residentialYards.lots.find(h=>h.name==='Garden cottage').fence.length,6);assert.equal(m.residentialYards.fences['4,10'].mask,3);assert.equal(m.residentialYards.fences['23,20'].mask,6);assert.ok(Object.values(plan.legacyKeep).length>=2);
 });
@@ -30,3 +30,21 @@ test('new props alone change local collision; old legal saves recover and doors/
  const ends=[...after.endpoints(map),...surface.seamLanes().filter(q=>q.placeId===map).map(q=>q.local)].map(q=>key(q.x,q.y)).filter(k=>baseline.has(k));for(const start of new Set(ends)){const a=reach(start,k=>baseline.has(k)),z=reach(start,k=>baseline.has(k)&&!plan.solids[k]);for(const end of ends)if(a.has(end))assert.ok(z.has(end));}}
 });
 test('runtime loads atlases and renders ground/depth records',()=>{assert.ok(game.includes('await decorArt.loadArt(yardArt.landscapeIds())'));assert.ok(game.includes("landscape?.layer==='depth'"));assert.ok(game.includes("landscape?.layer==='ground'"));});
+
+test('facade masks open only marked building tiles, preserving the other walls and door',()=>{
+ const house=m.places.find(p=>p.name==='Player home'),corner={map,x:house.x,y:house.y},wall={map,x:house.x+1,y:house.y},door=after.endpoints(map).find(e=>e.name===house.name);
+ assert.equal(after.valid(corner,api.caps[2]),false);
+ m.facadeCollision={[house.id]:{[key(corner.x,corner.y)]:true}};
+ try{assert.equal(after.valid(corner,api.caps[2]),true);assert.equal(after.valid(wall,api.caps[2]),false);assert.ok(after.valid({map,x:door.x,y:door.y},api.caps[2]));}finally{delete m.facadeCollision;}
+});
+test('facade alpha mask opens exterior transparent cells, not opaque walls or enclosed holes',()=>{
+ vm.runInContext(read('hoshino-town-art.js'),context);
+ const art=root.CRITTERS_TOWN_ART,rgba=new Uint8ClampedArray(96*96*4);
+ for(let y=0;y<96;y++)for(let x=32;x<64;x++)rgba[(y*96+x)*4+3]=255;
+ assert.equal(art.facadeOpenCells(rgba,3,3).length,6);
+ assert.ok(art.facadeOpenCells(rgba,3,3).every(([x])=>x!==1));
+ assert.equal(art.facadeOpenCells(new Uint8ClampedArray(96*96*4),3,3),null);
+ rgba.fill(255);for(let y=32;y<64;y++)for(let x=32;x<64;x++)rgba[(y*96+x)*4+3]=0;
+ assert.equal(art.facadeOpenCells(rgba,3,3).length,0);
+ assert.ok(game.includes('await window.CRITTERS_TOWN_ART.prepareCollision(blueprint)'));
+});
