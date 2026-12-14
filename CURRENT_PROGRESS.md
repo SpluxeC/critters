@@ -4,6 +4,8 @@ Updated 2026-12-13. Source snapshot before non-fence artwork handoff: [d52ed0c](
 
 ## Current focus
 
+2026-12-14 — [11.30.5 modular waterfront artwork](docs/phase-11.30.5-waterfront-art.md): dedicated 128×256 transparent atlas for bridge decks/edge trims, five bank materials, connected reef surfaces and four-frame directional waterfalls. Integrated into existing ground and environment passes; unchanged navigation, collision, authored water flags and saves. Focused source harness exercised 256 shore masks, 256 reef masks, 81 bridge configurations and 64 waterfall cases. Full Node/CI, browser/mobile visual checks and owner acceptance pending.
+
 2026-12-14 — [11.30.1 remaining environment artwork audit](docs/phase-11.30.1-environment-art-audit.md): source review at [f937e01](https://github.com/SpluxeC/critters/commit/f937e01032b00fe018b20191c4ccdd541bd41cb0) identifies 13 grouped replacement families, separates primary/conditional drawing from sprite fallback and dynamic effects, and records existing reuse candidates. Scope reconstructed because 11.30 was not yet recorded in the roadmap. No runtime changes in this audit. Cliff atlas (11.30.2), joined directional ledges/stairs (11.30.3), and cave entrance artwork (cave preload labeled 11.30.4) are already committed on main; image suitability, browser/mobile QA and owner acceptance remain outstanding.
 
 

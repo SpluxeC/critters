@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "asset": "waterfront-atlas.png",
+  "width": 128,
+  "height": 256,
+  "tileSize": 32,
+  "provenance": "Original Critters waterfront artwork authored for phase 11.30.5; no imported franchise artwork",
+  "approval": "implementation only; owner visual approval pending",
+  "slots": {
+    "bridgeDeck": {
+      "row": 0,
+      "cols": [
+        0,
+        1,
+        2
+      ]
+    },
+    "bridgeEdges": {
+      "row": 1,
+      "cols": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    "bankRows": {
+      "vegetated": 2,
+      "sand": 3,
+      "rock": 4,
+      "snow": 5,
+      "masonry": 6
+    },
+    "bankProfiles": [
+      0,
+      1
+    ],
+    "bankDiagonalCorner": 2,
+    "waterfall": {
+      "col": 3,
+      "rows": [
+        2,
+        3,
+        4,
+        5
+      ],
+      "frameMs": 120
+    },
+    "reef": {
+      "row": 7,
+      "body": [
+        0,
+        1
+      ],
+      "edge": 2,
+      "corner": 3
+    }
+  }
+}

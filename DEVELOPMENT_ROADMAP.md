@@ -76,6 +76,7 @@ The phase numbering is reconstructed from recent implementation commits and the 
 | 11.30.2 | Modular biome cliff art | Already implemented on main; source integration and regression files present; live visual QA pending |
 | 11.30.3 | Directional ledges and joined stair artwork | Already implemented on main; source integration and regression files present; live visual QA pending |
 | 11.30.4 | Dedicated natural cave entrances | Already implemented on main (cave preload uses this phase label); live visual QA pending |
+| 11.30.5 | Modular bridges, shorelines, reefs and waterfalls | Implemented; [waterfront artwork](docs/phase-11.30.5-waterfront-art.md); focused source harness passed; live visual QA pending |
 
 ## Broader proposed roadmap
 

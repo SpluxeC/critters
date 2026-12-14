@@ -7392,6 +7392,9 @@ function hoshinoWaterBankPalette(kind){
  return ['#809e79','#a1c8ae','#6daeb2','#4c91b0'];
 }
 function drawHoshinoWaterfall(target,sx,sy,wx,wy,side,now,still=false){
+ const waterfront=typeof window!=='undefined'?window.CRITTERS_WATERFRONT_ART:null;
+ if(waterfront&&waterfront.drawWaterfall(target,uploadedArt(waterfront.ATLAS),sx,sy,side,now,still))return;
+ // Legacy loading/error fallback; normal rendering uses the authored frames.
  const phase=still?0:Math.floor(now/120)%8;
  const mark=(u,v,w,h,c)=>{target.fillStyle=c;if(side===0)target.fillRect(sx+u,sy+v,w,h);else if(side===2)target.fillRect(sx+u,sy+32-v-h,w,h);else if(side===1)target.fillRect(sx+32-v-h,sy+u,h,w);else target.fillRect(sx+v,sy+u,h,w);};
  mark(8,0,16,14,'#659fb8');mark(10,0,12,13,'#9fd1d9');
@@ -7423,14 +7426,20 @@ function drawHoshinoGround(nav,kind,x,y,sx,sy,colors,gymName='',target=ctx){
  if(gym&&kind==='floor'){target.fillStyle=gym[0]+'18';target.fillRect(sx,sy,S,S);}
  if(gymName&&['floor','wood','plaza','stone'].includes(kind))for(const [dx,dy] of [[0,-1],[1,0],[0,1],[-1,0]]){const adjacent=hoshinoVisualKind(nav.tile(x+dx,y+dy));if(adjacent!=='wall')continue;target.fillStyle='rgba(65,53,43,.16)';target.fillRect(sx+(dx===1?29:0),sy+(dy===1?29:0),dx?3:32,dy?3:32);}
  if(gym&&kind==='wall'){target.fillStyle=gym[0];target.fillRect(sx,sy,S,S*.16);target.fillStyle=gym[2];target.fillRect(sx,sy+S*.16,S,2);}
+ // Dedicated waterfront art is drawn into the existing native-pixel ground cache.
+ // A pending image invalidates the cache; a permanently failed or invalid atlas uses legacy art.
+ const waterfront=typeof window!=='undefined'?window.CRITTERS_WATERFRONT_ART:null;
+ const waterfrontImage=waterfront&&['water','bridge'].includes(kind)?uploadedArt(waterfront.ATLAS):null;
+ if(waterfront&&['water','bridge'].includes(kind)&&!waterfrontImage&&!failedUploadedArt.has(waterfront.ATLAS))pending=true;
+ const waterfrontNeighbor=(dx,dy)=>hoshinoVisualKind(nav.tile(x+dx,y+dy));
  // Shared surface keys never receive internal borders.
- if(kind==='water'){
+ if(kind==='water'&&!waterfront?.drawBank(target,waterfrontImage,sx,sy,x,y,waterfrontNeighbor)){
   const edges=hoshinoGroundEdges(nav,kind,x,y);
   for(let i=0;i<4;i++)if(edges[i]){const [dx,dy]=HOSHINO_CARDINALS[i];hoshinoEdgeBand(target,i,x,y,sx,sy,hoshinoWaterBankPalette(hoshinoVisualKind(nav.tile(x+dx,y+dy))));}
  }
  // Apply shared verges to natural ground as well as route and paving tiles.
  if(['path','road','stone','plaza','grass','yard','forest','snow','rice','swamp','desert','sand','beach','rock','mountain','volcanic'].includes(kind))drawHoshinoPathVerge(nav,x,y,sx,sy,target,kind);
- if(kind==='bridge')drawHoshinoBridgeEdges(nav,x,y,sx,sy,target);
+ if(kind==='bridge'&&!waterfront?.drawBridge(target,waterfrontImage,sx,sy,waterfrontNeighbor))drawHoshinoBridgeEdges(nav,x,y,sx,sy,target);
  return pending;
 }
 // Rasterize at native world-pixel resolution, then scale the entire terrain as
@@ -7673,6 +7682,9 @@ function drawHoshino(){
   }
   if(t.naturalBorder==='reef'){
    const sx=x*S-ox,sy=y*S-oy,p=hoshinoPixelBox;
+   const waterfront=window.CRITTERS_WATERFRONT_ART;
+   if(waterfront?.drawReef(ctx,uploadedArt(waterfront.ATLAS),sx,sy,x,y,(dx,dy)=>view.sample(x+dx,y+dy)?.tile?.naturalBorder==='reef'))continue;
+   // Keep the authored blocked reef visible if the dedicated atlas cannot load.
    const neighbors=HOSHINO_CARDINALS.map(([dx,dy])=>view.sample(x+dx,y+dy)?.tile?.naturalBorder==='reef');
    // Shallow submerged shelves have a continuous silhouette and exposed
    // pale foam edges. Their solid collision covers the same tile footprint.
