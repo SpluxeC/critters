@@ -127,6 +127,7 @@ function compileUnified(source,plans){
  // in other families. Runtime checks and final graph remain authoritative.
  for(const o of operations.entrance||[])for(const [x,y] of [[o.source.x,o.source.y],[o.x,o.y+1],[o.source.x,o.source.y+1]])if(cells.has(o.map+':'+x+','+y))throw Error('Edit conflicts with native doorway or approach');
  for(const o of operations.construction||[]){const a=topology.spec(o.assetId);if(!['stairs','ledge'].includes(a.family))continue;const [dx,dy]=topology.CARD[['N','E','S','W'].indexOf(a.direction)];for(const sign of [-1,1]){const x=o.x+dx*sign,y=o.y+dy*sign;for(const kind of kinds.filter(k=>k!=='construction'))if(operations[kind].some(v=>v.map===o.map&&v.x===x&&v.y===y))throw Error('Edit conflicts with directional traversal approach')}}
+ for(const o of operations.forest||[])if(o.map==='region'&&o.mode==='plant')for(const p of operations.regional||[])if(Math.abs(o.x-p.x)<=2&&Math.abs(o.y-p.y)<=3)throw Error('Regional ground edit conflicts with forest safety buffer');
  const at=source.indexOf(ANCHOR),body=insertions.get(at);
  const fn='('+unifiedGraph.toString()+')',args='blueprint,terrain,settlements,surface,layout,unifiedPlans,window.CRITTERS_HOSHINO_NAVIGATION.create,'+chartConnectivity.toString()+','+compareChartConnectivity.toString()+','+E.remapEntranceGraph.toString();
  const start='  '+MARK+'\n  const unifiedPlans='+JSON.stringify(operations)+';\n  const unifiedBaseline='+fn+'('+args+',null);\n';

@@ -297,8 +297,11 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
    const native=b.asset?.origin==='native'&&b.asset?.boundary&&b.forestEditable;
    if(native){if(!c.asset.boundary||c.asset.origin!=='native'||c.asset.id!==b.asset.id||c.asset.assetId===b.asset.assetId||!b.forestPlan?.tree||b.forestPlan.entranceClearance||c.map==='region'&&raw.tile?.naturalBorder!=='forest'||c.map!=='region'&&raw.tile!=='forest')throw Error('Native boundary replacement must preserve the captured tree and collision');
     ops.push({map:c.map,x:c.localX,y:c.localY,mode:'replant',terrain:'forest',biome:b.biome,before:b.asset.assetId,assetId:c.asset.assetId,id:c.asset.id,boundary:true});
+   }else if(c.map==='region'){
+    if(!b.editable||!b.forestEligible||b.asset||!['regional-route','regional-biome','regional-benchmark'].includes(b.groundSource)||c.asset.origin!=='draft'||b.terrain!=='grass'||raw.tile?.terrain!=='grass')throw Error('New regional woodland requires inspected empty grass');
+    ops.push({map:'region',x:p.x,y:p.y,mode:'plant',terrain:'grass',biome:'grass',before:null,assetId:c.asset.assetId,id:c.asset.id,boundary:!!c.asset.boundary});
    }else{
-    if(c.map==='region'||!chartIds.has(c.map)||!b.editable||!b.forestEligible||b.asset||b.groundSource!=='settlement-ground'||c.asset.origin!=='draft'||!['grass','yard'].includes(b.terrain)||raw.tile!==b.terrain||m.terrain[c.localY*m.w+c.localX]!==b.terrain||c.localX<3||c.localY<3||c.localX>=m.w-3||c.localY>=m.h-4||m.hinodeLandscape?.materials?.[k])throw Error('New woodland requires inspected empty settlement ground');
+    if(!chartIds.has(c.map)||!b.editable||!b.forestEligible||b.asset||b.groundSource!=='settlement-ground'||c.asset.origin!=='draft'||!['grass','yard'].includes(b.terrain)||raw.tile!==b.terrain||m.terrain[c.localY*m.w+c.localX]!==b.terrain||c.localX<3||c.localY<3||c.localX>=m.w-3||c.localY>=m.h-4||m.hinodeLandscape?.materials?.[k])throw Error('New woodland requires inspected empty settlement ground');
     ops.push({map:c.map,x:c.localX,y:c.localY,mode:'plant',terrain:b.terrain,biome:b.terrain,before:null,assetId:c.asset.assetId,id:c.asset.id,boundary:!!c.asset.boundary});
    }
   }
