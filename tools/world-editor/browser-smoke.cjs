@@ -100,6 +100,21 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright'),{cre
   await page.click('#editUndo');assert.equal(await page.locator('#map').getAttribute('data-draft-cells'),'0');
   await page.click('#forestSave');await page.fill('#forestDensity','90');await page.click('#forestLoad');assert.equal(await page.locator('#forestDensity').inputValue(),'0');
   console.log('Native forest brush: protected blocking understory, undo and local preset passed');
+  // Gameplay draft: collision brush, native overlay, bounded validation, undo.
+  const gameplayTarget=await page.evaluate(async()=>{
+   const a=await document.getElementById('runtime').contentWindow.CRITTERS_HOSHINO_EDITOR_READONLY,c=document.getElementById('map'),r=c.getBoundingClientRect();
+   for(let y=Math.ceil(cam.y)+2;y<Math.floor(cam.y+c.height/cam.z)-2;y++)for(let x=Math.ceil(cam.x)+2;x<Math.floor(cam.x+c.width/cam.z)-2;x++){
+    const b=a.editCell(x,y);if(b?.gameplayEligible&&!b.asset)return {x:r.left+(x+.5-cam.x)*cam.z*r.width/c.width,y:r.top+(y+.5-cam.y)*cam.z*r.height/c.height,wx:x,wy:y};
+   }return null;
+  });
+  assert.ok(gameplayTarget);
+  await page.selectOption('#editTool','collisionEdit');await page.mouse.click(gameplayTarget.x,gameplayTarget.y);
+  await page.waitForFunction(()=>document.getElementById('map').dataset.draftCells==='1');
+  assert.equal(await page.evaluate(async p=>{const a=await document.getElementById('runtime').contentWindow.CRITTERS_HOSHINO_EDITOR_READONLY;return a.collisionWindow(p.wx,p.wy,1,1)[0]},gameplayTarget),true);
+  await page.click('#validateDraft');await page.waitForFunction(()=>document.getElementById('validationSummary').textContent.includes('sampled tiles'),{},{timeout:120000});
+  assert.match(await page.locator('#validationSummary').textContent(),/1\/1 windows/);
+  await page.click('#editUndo');assert.equal(await page.locator('#map').getAttribute('data-draft-cells'),'0');
+  console.log('Gameplay collision draft, native validation and undo passed');
   await page.selectOption('#editTool','pan');assert.equal(await page.evaluate(()=>localStorage.getItem('critters-v1')),null);
   console.log('Native draft UI: paint, occupied skip, selection, copy/paste, delete, history, export passed');
   await page.click('#fit');await page.waitForFunction(()=>document.getElementById('map').dataset.renderMode==='overview');
