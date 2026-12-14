@@ -16,7 +16,28 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright'),{cre
    return {width:m.width,height:m.height,cellSize:m.cellSize,charts,overview:o.tiles.length,isolated,assetCount:reg.legacyPaths.length,animations:reg.legacyAnimations.length,save:localStorage.getItem('critters-v1'),runtimeSave:win.localStorage.getItem('critters-v1'),oversized:(()=>{try{api.sampleWindow(0,0,1000,1000);return false}catch{return true}})()};
   });
   assert.equal(result.width,5000);assert.equal(result.height,5000);assert.equal(result.cellSize,25);assert.equal(result.overview,40000);assert.ok(result.charts.length>0);assert.ok(result.charts.every(c=>c.roundtrip&&c.tile&&c.detail&&c.entities),JSON.stringify(result.charts));assert.equal(result.isolated,true);assert.ok(result.assetCount>1000&&result.animations>0);assert.equal(result.save,null);assert.equal(result.runtimeSave,null);assert.equal(result.oversized,true);
-  await page.selectOption('#locations',{index:1});await page.waitForTimeout(350);await page.locator('#map').click({position:{x:300,y:250}});assert.match(await page.locator('#tile').textContent(),/"world"/);
+  await page.selectOption('#locations',{index:1});
+  await page.waitForFunction(()=>document.getElementById('map').dataset.renderMode==='native',{},{timeout:60000});
+  await page.waitForFunction(()=>Number(document.getElementById('map').dataset.frames)>3,{},{timeout:60000});
+  await page.locator('#map').click({position:{x:300,y:250}});assert.match(await page.locator('#tile').textContent(),/"world"/);
+  await page.check('#grid');await page.check('#collision');await page.click('#animation');await page.click('#lighting');
+  await page.selectOption('#assetCategory','Fences');await page.fill('#assetSearch','brown');
+  assert.equal(await page.locator('.asset-card').count(),20);
+  await page.locator('.asset-card').first().click();assert.match(await page.locator('#assetInfo').textContent(),/fence:brown:/);
+  await page.selectOption('#assetCategory','Doors');await page.fill('#assetSearch','orchard home');
+  assert.equal(await page.locator('.asset-card').count(),1);
+  await page.locator('.asset-card').first().click();
+  const assetProof=await page.evaluate(async()=>{
+   const api=await document.getElementById('runtime').contentWindow.CRITTERS_HOSHINO_EDITOR_READONLY,assets=api.assetEntries(),c=document.createElement('canvas');c.width=c.height=96;
+   const ids=['terrain:grass','fence:brown:3','fence:white:10','door:orchard:home','decor:flower-cluster','waterfront:waterfall'];const result={};
+   for(const id of ids){let ok=false;for(let i=0;i<40&&!ok;i++){ok=api.paintPreview(id,c,0,true);if(!ok)await new Promise(r=>setTimeout(r,50));}result[id]=ok&&c.getContext('2d').getImageData(0,0,96,96).data.some((v,i)=>i%4===3&&v>0)}
+   const door0=api.paintPreview('door:orchard:home',c,0,false)&&c.toDataURL();const door1=api.paintPreview('door:orchard:home',c,360,false)&&c.toDataURL();
+   return {result,doorAnimation:door0!==door1,nativeCount:assets.filter(a=>a.category!=='Legacy inventory').length,uniqueIds:new Set(assets.map(a=>a.id)).size===assets.length};
+  });
+  assert.ok(Object.values(assetProof.result).every(Boolean),JSON.stringify(assetProof));assert.equal(assetProof.doorAnimation,true);assert.equal(assetProof.uniqueIds,true);assert.ok(assetProof.nativeCount>200);
+  await page.click('#fit');await page.waitForFunction(()=>document.getElementById('map').dataset.renderMode==='overview');
+  await page.locator('#minimap').click({position:{x:120,y:100}});assert.equal(await page.locator('#map').getAttribute('data-render-mode'),'overview');
+  console.log('Asset previews:',JSON.stringify(assetProof));
   const [download]=await Promise.all([page.waitForEvent('download'),page.click('#export')]);assert.equal(download.suggestedFilename(),'hoshino-empty-editor-patch.json');
   assert.deepEqual(errors,[]);console.log(JSON.stringify(result,null,2));
  }finally{if(browser)await browser.close();await new Promise(resolve=>server.close(resolve))}
