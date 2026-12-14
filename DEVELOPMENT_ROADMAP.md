@@ -80,7 +80,7 @@ The phase numbering is reconstructed from recent implementation commits and the 
 | 11.30.6 | Natural scenery, minerals and vegetation | Implemented; [natural artwork](docs/phase-11.30.6-natural-art.md); focused source harness passed; live visual QA pending |
 | 11.30.7 | Interactive objects, mechanisms and furniture | Implemented; [interactive artwork](docs/phase-11.30.7-interactive-art.md); focused source harness passed; live visual QA pending |
 | 11.30.8 | Dedicated seamless terrain materials | Implemented; [terrain artwork](docs/phase-11.30.8-terrain-art.md); focused source harness passed; live visual QA pending |
-| 11.30.9 | Environmental cleanup and regression fixes | In progress; [first remediation pass and known blockers](docs/phase-11.30.9-environment-cleanup.md); full CI and visual acceptance not cleared |
+| 11.30.9 | Environmental cleanup and regression fixes | Implementation complete; [verification and closeout](docs/phase-11.30.9-environment-cleanup.md); 718/718 regression tests passed, decoration and sampled regional visual review passed; full mobile and separate 11.18 acceptance pending |
 
 ## Broader proposed roadmap
 
