@@ -6750,7 +6750,7 @@ function drawHoshinoFacade(b,x,y,w,h,door){
  drawHoshinoApprovedArchitecture(b,approved,x,y,w,h,eave,roof,shadow,light);
  }
  if(!door)return;
- if(hasTownArt&&townArt.drawDoor(ctx,uploadedArt,theme,door))return;
+ if(townArt&&townArt.drawDoor(ctx,uploadedArt,theme,door,b))return;
  const p=hoshinoPixelBox;
  if(hasTownArt&&door.artRect){
   const r=door.artRect,leaf=Math.round(r.w*(3-door.frame)/3);
@@ -7730,7 +7730,7 @@ function drawHoshino(){
   // A rear-facing door belongs to the facade and is occluded by its roof.
   const rear=!inside&&endpoints.find(q=>q.rear&&q.name===b.name+' rear door'&&q.x>=b.x&&q.x<b.x+b.w&&q.y>=b.y&&q.y<b.y+b.h);
   depth.push({y:Math.max(b.y+b.h,entrance?entrance.y+1:0),draw:()=>{
-   if(rear){const rx=rear.x*S-ox,ry=rear.y*S-oy;window.CRITTERS_TOWN_ART.drawDoor(ctx,uploadedArt,nav.mapDetail(b.sourceMap)?.settlementTheme,{x:rx,y:ry,frame:hoshinoFacadeDoorFrame(rear.sourceMap,rear.localX,rear.localY),artRect:{x:rx+7,y:ry,w:18,h:31}});}
+   if(rear){const rx=rear.x*S-ox,ry=rear.y*S-oy;window.CRITTERS_TOWN_ART.drawDoor(ctx,uploadedArt,nav.mapDetail(b.sourceMap)?.settlementTheme,{x:rx,y:ry,rear:true,frame:hoshinoFacadeDoorFrame(rear.sourceMap,rear.localX,rear.localY),artRect:{x:rx+7,y:ry,w:18,h:31}},b);}
    drawHoshinoFacade(b,x,y,w,h,door);
   }});
  }
@@ -7746,7 +7746,7 @@ function drawHoshino(){
   const facade=places.some(b=>q.kind==='building'&&q.name===b.name&&q.x>=b.x&&q.x<b.x+b.w&&q.y>=b.y&&q.y<=b.y+b.h);
   if(facade||(!inside&&q.rear&&places.some(b=>q.name===b.name+' rear door'&&q.x>=b.x&&q.x<b.x+b.w&&q.y>=b.y&&q.y<b.y+b.h)))continue;
   depth.push({y:q.y+1,draw:()=>{
-   if(q.rear&&window.CRITTERS_TOWN_ART.drawDoor(ctx,uploadedArt,'orchard',{x,y,frame:hoshinoFacadeDoorFrame(q.sourceMap,q.localX,q.localY),artRect:{x:x+7,y,w:18,h:31}}))return;
+   if(q.rear&&window.CRITTERS_TOWN_ART.drawDoor(ctx,uploadedArt,nav.mapDetail(q.sourceMap)?.settlementTheme||'orchard',{x,y,rear:true,frame:hoshinoFacadeDoorFrame(q.sourceMap,q.localX,q.localY),artRect:{x:x+7,y,w:18,h:31}}))return;
    if(q.kind==='cave'&&q.sourceMap==='region')drawHoshinoCaveMouth(x,y);
    else if(inside){box(x+3,y+21,26,10,'#655846');box(x+5,y+22,22,7,'#a48c69');box(x+5,y+22,22,2,'#e1c99d');box(x+8,y+26,16,2,'#c3a982');}
    else{box(x+5,y+2,S-10,S-4,'#534334');box(x+S-10,y+S/2,3,3,'#edce88');}
