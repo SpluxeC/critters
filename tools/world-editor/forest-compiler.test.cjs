@@ -1,0 +1,19 @@
+'use strict';
+const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const F=require('./forest-compiler.cjs'),G=require('./traversal-compiler.cjs');
+const plant=(x,y,id=1,boundary=true,assetId='forest:tree:woodland')=>({map:'v',x,y,mode:'plant',terrain:'grass',biome:'grass',before:null,assetId,id:'draft:'+id,boundary});
+const replant={map:'v',x:5,y:5,mode:'replant',terrain:'forest',biome:'grass',before:'forest:tree:woodland',assetId:'forest:understory:leafy-shrub',id:'native-forest:v:5,5',boundary:true};
+function fixture(){
+ const m={w:12,h:12,terrain:Array(144).fill('grass'),places:[],interactive:[],npcs:[],gates:[],elevation:{},restrictions:{}},blueprint={details:{v:m}};
+ const surface={project:p=>p,sample:(x,y)=>({position:{map:'v',x,y},tile:m.terrain[y*12+x]}),localOverride:()=>null};
+ const nav={valid:p=>m.terrain[p.y*12+p.x]!=='forest'&&m.restrictions[p.x+','+p.y]!=='land',endpoints:()=>[],localElevationStep:()=>true};
+ const benchmark={scope:()=> 'village',localPlacement:()=>null,loadArt:async()=>true},town={themes:{woodland:{},alpine:{}},asset:t=>'assets/'+t+'.png'},natural={source:()=>({})};
+ return {m,blueprint,benchmark,apply:ops=>F.applyNativeForest(blueprint,{},{},surface,{charts:()=>[{id:'v'}]},F.normalizeForestPlan(ops),()=>nav,(r,s)=>s.tile,benchmark,{scope:()=>false},town,natural,async()=>true,F.forestSpec,G.chartConnectivity,G.compareChartConnectivity)};
+}
+test('mixed vegetation sorts and preserves boundary intent',()=>{const p=F.normalizeForestPlan([plant(6,5,2,false,'forest:understory:fern-cluster'),plant(5,5)]);assert.equal(p[0].boundary,true);assert.equal(p[1].boundary,false)});
+test('forged native IDs, decorative gaps, new region planting and duplicate cells reject',()=>{for(const a of [[plant(5,5,1,true,'forest:understory:fern-cluster')],[{...replant,id:'draft:1'}],[{...replant,boundary:false}],[{...plant(5,5),map:'region'}],[plant(5,5),plant(5,5,2)]])assert.throws(()=>F.normalizeForestPlan(a))});
+test('mixed planting blocks only solid boundary cells',async()=>{const f=fixture();await f.apply([plant(5,5),plant(6,5,2,false,'forest:understory:fern-cluster')]);assert.equal(f.m.terrain[65],'forest');assert.equal(f.m.terrain[66],'grass');assert.equal(f.m.editorForest['5,5'].kind,'tree')});
+test('thinning preserves native forest terrain and identity',async()=>{const f=fixture();f.m.terrain[65]='forest';await f.apply([replant]);assert.equal(f.m.terrain[65],'forest');assert.equal(f.m.editorForest['5,5'].kind,'understory');assert.equal(f.m.editorForest['5,5'].id,replant.id)});
+test('protected or occupied cells and failed atlas load do not mutate terrain',async()=>{let f=fixture();f.m.restrictions['6,5']='land';await assert.rejects(f.apply([plant(5,5),plant(6,5,2)]));assert.equal(f.m.editorForest,undefined);assert.equal(f.m.terrain[65],'grass');f=fixture();f.benchmark.loadArt=async()=>false;await assert.rejects(f.apply([plant(5,5,1,true,'forest:understory:leafy-shrub')]));assert.equal(f.m.editorForest,undefined);assert.equal(f.m.terrain[65],'grass')});
+test('boundary splitting existing walkable ground rejects atomically',async()=>{const f=fixture();for(let y=0;y<12;y++)if(y!==5)f.m.terrain[y*12+5]='forest';await assert.rejects(f.apply([plant(5,5)]),/disconnects/);assert.equal(f.m.editorForest,undefined);assert.equal(f.m.terrain[65],'grass')});
+test('candidate source uses original forest renderer anchors and refuses repeated compilation',()=>{const g=fs.readFileSync(path.resolve(__dirname,'../../game.js'),'utf8'),out=F.compileForest(g,[plant(5,5)]);assert.notEqual(out.sourceSha256,out.candidateSha256);assert.match(out.candidate,/drawCompiledWoodland/);assert.throws(()=>F.compileForest(out.candidate,[plant(5,5)]));assert.throws(()=>F.compileForest('bad',[plant(5,5)]))});
