@@ -95,8 +95,9 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
    const id=plan.tree?'forest:tree:'+plan.theme:'forest:understory:'+(biome==='snow'?'snow-shrub':'leafy-shrub');
    captured.set(k,{x,y,map:p.map,localX:p.x,localY:p.y,terrain:'forest',editable:false,terrainEditable:false,forestEditable:!!plan.tree&&!plan.entranceClearance&&!!town.asset(plan.theme,'tree'),forestEligible:false,sceneryInspected:true,asset:{id:'native-forest:'+p.map+':'+p.x+','+p.y,assetId:id,origin:'native',boundary:true},forestPlan:clone(plan),biome});
   }
-  return !!captured.get(k)?.forestEditable&&Object.hasOwn(draft.get(k)||{},'asset');
+  const replacement=draft.get(k)?.asset;if(!captured.get(k)?.forestEditable||!replacement)return false;const source=entriesById.get(replacement.assetId);return !!source&&!!uploadedArt(source.art);
  }
+ function forestInfo(x,y){const k=cellKey(x,y),b=captured.get(k),d=draft.get(k),a=d&&Object.hasOwn(d,'asset')?d.asset:b?.asset;return a&&entriesById.get(a.assetId)?.forest?{...a,kind:entriesById.get(a.assetId).forestKind,blocking:!!a.boundary}:null}
  function setDraft(snapshot){
   if(!snapshot||!Array.isArray(snapshot.cells)||snapshot.cells.length>10000)throw Error('Invalid draft snapshot');
   const next=new Map();
@@ -218,6 +219,6 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
  return Object.freeze({
   metadata:()=>clone({width:terrain.width,height:terrain.height,cellSize:terrain.cellSize,tilePixels:S,charts:chartList,maps,connectors:layout.connections().length,seams:surface.seamLanes().length}),
   overview:()=>{const result=[];for(let y=0;y<blueprint.region.h;y++)for(let x=0;x<blueprint.region.w;x++){const c=terrain.cell(x,y);result.push(c?.terrain||blueprint.region.terrain[y*blueprint.region.w+x])}return clone({w:blueprint.region.w,h:blueprint.region.h,tiles:result})},
-  editCell,nativeStructure:(x,y)=>clone(nativeStructure(x,y)),constructionInfo:(x,y)=>clone(constructionInfo(x,y)),setDraft,renderViewport,paintPreview,assetEntries:()=>clone(productionEntries),sample,sampleWindow,collisionWindow,detail,entities,project:p=>clone(surface.project(p)),locate:(x,y)=>clone(surface.locate(x,y)),assetRegistry:()=>clone(registry)
+  editCell,forestInfo:(x,y)=>clone(forestInfo(x,y)),nativeStructure:(x,y)=>clone(nativeStructure(x,y)),constructionInfo:(x,y)=>clone(constructionInfo(x,y)),setDraft,renderViewport,paintPreview,assetEntries:()=>clone(productionEntries),sample,sampleWindow,collisionWindow,detail,entities,project:p=>clone(surface.project(p)),locate:(x,y)=>clone(surface.locate(x,y)),assetRegistry:()=>clone(registry)
  });
 })();
