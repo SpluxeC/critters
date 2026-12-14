@@ -1,0 +1,44 @@
+/* Local draft recovery and isolated walkthrough controls. */
+(function(root){
+'use strict';
+root.createEditorSession=function({api,model,meta,canvas,cam,proof,point,schedule,sync,update,resetSelection}){
+ const el=id=>document.getElementById(id),P=root.CrittersPersistence,store=P.createStore(localStorage);
+ let importing=false,walk=null,armed=false,saveFailed=false,started=false;
+ const packed=()=>P.pack(model.snapshot(),proof);
+ function refresh(){
+  const v=store.read(),list=el('revisionList');list.replaceChildren(new Option('Choose revision',''));
+  v.revisions.forEach((r,i)=>list.append(new Option(r.label+' · '+r.at,String(i))));
+  el('recoverDraft').disabled=!v.current;el('restoreRevision').disabled=!v.revisions.length;return v;
+ }
+ function save(){
+  try{const p=packed(),v=store.read();if(!started&&v.current?.draft?.cells?.length&&JSON.stringify(v.current.draft)!==JSON.stringify(p))store.checkpoint(v.current.draft,'Before new session');
+   const r=store.save(p);started=true;saveFailed=false;el('saveStatus').textContent='Autosaved '+r.at;refresh();
+  }catch(e){saveFailed=true;el('saveStatus').textContent='Autosave failed: '+e.message}
+ }
+ function download(p,name){const url=URL.createObjectURL(new Blob([JSON.stringify(p,null,2)+'\n'],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+ async function restore(p){
+  if(importing||walk||armed)return;importing=true;el('saveStatus').textContent='Checking native occupancy and revision…';
+  const old=model.snapshot();let applied=false;
+  try{const cells=P.validate(p,proof,meta.width,meta.height);if(!await api.prepareDraft(cells))throw Error('Could not recapture all native cells');model.restore(cells);applied=true;api.setDraft(model.snapshot());resetSelection();sync('Draft restored; '+cells.length+' cells');}
+  catch(e){if(applied&&model.status().revision!==old.revision){model.undo();api.setDraft(old)}el('saveStatus').textContent='Restore rejected: '+e.message;update(e.message)}
+  finally{importing=false}
+ }
+ el('saveCheckpoint').onclick=()=>{try{if(importing||walk||armed)return;const r=store.checkpoint(packed(),el('revisionName').value.trim()||'Checkpoint');started=true;saveFailed=false;el('saveStatus').textContent='Saved checkpoint '+r.at;refresh()}catch(e){el('saveStatus').textContent=e.message}};
+ el('recoverDraft').onclick=()=>{try{const v=store.read();if(v.current&&(!model.status().cells||confirm('Replace current draft with autosave?')))restore(v.current.draft)}catch(e){el('saveStatus').textContent=e.message}};
+ el('restoreRevision').onclick=()=>{try{const value=el('revisionList').value;if(value==='')return;const r=store.read().revisions[Number(value)];if(r&&(!model.status().cells||confirm('Replace current draft with saved revision?')))restore(r.draft)}catch(e){el('saveStatus').textContent=e.message}};
+ el('draftImport').onchange=async()=>{const file=el('draftImport').files[0];el('draftImport').value='';if(!file)return;try{if(file.size>P.MAX_BYTES)throw Error('Draft file too large');const raw=JSON.parse(await file.text());const p=raw.format==='critters-hoshino-reviewed-local-draft'?raw.draft:raw;if(model.status().cells&&!confirm('Replace the current draft?'))return;await restore(p)}catch(e){el('saveStatus').textContent=e.message}};
+ el('draftExport').onclick=()=>{try{download(packed(),'hoshino-editor-draft.json')}catch(e){update(e.message)}};
+ el('reviewExport').onclick=()=>{try{if(importing)return;const p=packed(),r=api.validateDraft(model.snapshot());if(r.issues.some(i=>i.severity==='error')||r.checkedWindows!==r.totalWindows)throw Error('Resolve validation errors and unchecked windows before review export');download(P.review(p,r),'hoshino-reviewed-local-draft.json');el('reviewStatus').textContent='Exported review bundle · '+r.totalIssues+' issues · not a production patch'}catch(e){el('reviewStatus').textContent=e.message}};
+ function center(p){cam.z=Math.max(20,cam.z);cam.x=Math.max(0,Math.min(meta.width-canvas.width/cam.z,p.x+.5-canvas.width/cam.z/2));cam.y=Math.max(0,Math.min(meta.height-canvas.height/cam.z,p.y+.5-canvas.height/cam.z/2));schedule()}
+ function stop(){api.stopWalk();walk=null;armed=false;el('walkStop').disabled=true;el('walkStart').disabled=false;el('walkStatus').textContent='Walk test stopped · draft unchanged';schedule()}
+ el('walkStart').onclick=()=>{if(importing)return;armed=true;el('walkStart').disabled=true;el('walkStop').disabled=false;el('walkStatus').textContent='Click a walkable tile to start';canvas.focus()};
+ el('walkStop').onclick=stop;
+ function advance(dx,dy){const r=api.stepWalk(dx,dy);if(!r)return;walk=r.position;el('walkStatus').textContent=r.moved?'Walk test · '+walk.x+', '+walk.y+(r.encounter?' · draft habitat':''):'Blocked by native or draft collision';center(walk)}
+ function pointer(e){if(!importing&&!armed&&!walk)return false;e.preventDefault();e.stopImmediatePropagation();if(armed&&e.button===0){try{const p=point(e);walk=api.startWalk(Math.floor(cam.x+p.x/cam.z),Math.floor(cam.y+p.y/cam.z));armed=false;el('walkStatus').textContent='Walk test active · arrows / WASD';center(walk);canvas.focus()}catch(err){el('walkStatus').textContent=err.message}}return true}
+ function keyboard(e){if(!importing&&!armed&&!walk)return false;if(e.key==='Escape'&&(walk||armed)){e.preventDefault();stop();return true}if(walk){const d=({ArrowUp:[0,-1],w:[0,-1],ArrowDown:[0,1],s:[0,1],ArrowLeft:[-1,0],a:[-1,0],ArrowRight:[1,0],d:[1,0]})[e.key];if(d){e.preventDefault();advance(...d)}}return true}
+ function draw(ctx){if(!walk)return;const x=(walk.x+.5-cam.x)*cam.z,y=(walk.y+.5-cam.y)*cam.z;ctx.save();ctx.fillStyle='#ffdd86';ctx.strokeStyle='#34291d';ctx.beginPath();ctx.arc(x,y,Math.max(5,cam.z*.32),0,Math.PI*2);ctx.fill();ctx.stroke();ctx.restore()}
+ try{const v=refresh();el('saveStatus').textContent=v.current?'Saved draft available · Recover autosave':'Autosave ready'}catch(e){el('saveStatus').textContent=e.message;saveFailed=true}
+ el('walkStart').disabled=false;
+ return {save,pointer,keyboard,draw,busy:()=>!!(importing||armed||walk),unsaved:()=>saveFailed&&model.status().cells>0};
+};
+})(window);
