@@ -162,6 +162,33 @@
   for(let i=0;i<q.length;i++){const [x,y]=q[i];add(x-1,y);add(x+1,y);add(x,y-1);add(x,y+1);}
   return q;
  }
+ // Roof pixels are elevated, not solid ground. Measure the lower wall band
+ // of the exact rendered sprite, then reserve a contiguous ground footprint.
+ // Rear depth is an explicit 3/4-view projection convention: the back third
+ // of a sufficiently tall facade is the space behind/under the roof.
+ // Do not infer holes in walls from windows or alpha details in the roof.
+ function facadeGroundFootprint(data,tw,th){
+  const w=tw*32,h=th*32;
+  if(!Number.isInteger(tw)||!Number.isInteger(th)||tw<1||th<1||data?.length!==w*h*4)return null;
+  const left=[],right=[],top=Math.floor(h*.75),bottom=Math.ceil(h*.94);
+  for(let y=top;y<bottom;y++){
+   let l=w,r=-1;
+   for(let x=0;x<w;x++)if(data[(y*w+x)*4+3]>=192){if(l===w)l=x;r=x;}
+   if(r-l+1>=Math.min(32,w/2)){left.push(l);right.push(r);}
+  }
+  if(left.length<Math.ceil((bottom-top)*.6))return null;
+  const median=values=>values.sort((a,b)=>a-b)[Math.floor(values.length/2)];
+  const wallLeft=median(left),wallRight=median(right);
+  let first=0,last=tw-1;
+  // Tile centers are the player's ground-contact coordinates. A roof lip
+  // can cover the sprite while its feet remain outside the wall.
+  while(first<tw&&first*32+16<wallLeft)first++;
+  while(last>=0&&last*32+16>wallRight)last--;
+  if(first>last)return null;
+  const rear=th>=3?Math.min(th-1,Math.max(1,Math.round(th/3))):0,open=[];
+  for(let y=0;y<th;y++)for(let x=0;x<tw;x++)if(y<rear||x<first||x>last)open.push([x,y]);
+  return {left:first,right:last,back:rear,front:th-1,open};
+ }
  // Load the unique facade assets before creating any navigation session.
  // The same decoded image is used for mask generation and every live draw;
  // a missing image keeps the original conservative lot collision and fallback.
@@ -193,7 +220,9 @@
     const ctx=c.getContext('2d',{willReadFrequently:true});
     const d={x:(door.x-b.x)*32,y:(door.y-b.y)*32,frame:0};
     if(!drawFacade(ctx,()=>null,m.settlementTheme,b,0,0,c.width,c.height,d,true))continue;
-    const open=facadeOpenCells(ctx.getImageData(0,0,c.width,c.height).data,b.w,b.h);
+    const rgba=ctx.getImageData(0,0,c.width,c.height).data;
+    const footprint=facadeGroundFootprint(rgba,b.w,b.h);
+    const open=footprint?footprint.open:facadeOpenCells(rgba,b.w,b.h);
     if(!open?.length)continue;
     m.facadeCollision[b.id]=Object.fromEntries(open.map(([x,y])=>[(b.x+x)+','+(b.y+y),true]));
     buildings++;openCells+=open.length;
@@ -201,5 +230,5 @@
   }
   return {buildings,openCells};
  }
- root.CRITTERS_TOWN_ART=Object.freeze({themes,asset,facadeAsset,facadeRect,facadeDoorRect,drawFacade,drawDoor,drawTree,groundMaterial,facadeOpenCells,prepareCollision});
+ root.CRITTERS_TOWN_ART=Object.freeze({themes,asset,facadeAsset,facadeRect,facadeDoorRect,drawFacade,drawDoor,drawTree,groundMaterial,facadeOpenCells,facadeGroundFootprint,prepareCollision});
 })(window);
