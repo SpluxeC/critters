@@ -86,5 +86,5 @@ test('11.22.4 jump motion rises and lands and does not change normal interpolati
  assert.equal(end.y,12);assert.ok(end.lift<.001);assert.equal(end.hop,false);
  assert.match(source,/if\(r\.ledgeLanding\)\{if\(now>=r\.ledgeLanding\.end\)\{r\.ledgeLanding=null;finishHoshinoWalkingStep/);
  assert.match(source,/if\(hop\)\{save\(\);return;\}/);
- assert.match(source,/if\(t\.ledgeDirection\)\{drawHoshinoLedge/);
+ assert.match(source,/drawHoshinoLedge\(x\*S-ox,y\*S-oy,t\.ledgeDirection/);
 });

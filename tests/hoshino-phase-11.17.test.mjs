@@ -4,10 +4,12 @@ import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const game=read('game.js'),assets=new Set(JSON.parse(read('data/map-editor-assets.js').match(/\[[\s\S]*?\];/)[0].slice(0,-1)));
+const actorRoot={};vm.runInNewContext(read('actor-visuals.js'),actorRoot);const actorVisuals=actorRoot.CRITTERS_ACTOR_VISUALS;
+const artRoot={};vm.runInNewContext(read('hoshino-environment-art.js'),artRoot);const environmentArt=artRoot.CRITTERS_ENVIRONMENT_ART;
 function harness(){
  const calls=[],ctx={fillRect:(...a)=>calls.push(['fill',...a]),drawImage:(...a)=>calls.push(['image',...a]),save(){},restore(){},createLinearGradient(){return {addColorStop(){}}}};
  const document={createElement(){return {getContext(){return {fillRect(){}}}}}};
- const c=vm.createContext({ctx,document,S:32,uploadedArt:path=>({path}),worldPhase:()=> 'Night',skyDarkness:()=>.52});
+ const c=vm.createContext({ctx,document,window:{CRITTERS_ENVIRONMENT_ART:environmentArt},S:32,uploadedArt:path=>({path}),worldPhase:()=> 'Night',skyDarkness:()=>.52});
  const start=game.indexOf('const HOSHINO_GROUND_ART='),end=game.indexOf('function drawHoshino(){',start);
  assert.ok(start>=0&&end>start);
  vm.runInContext(game.slice(start,end)+'\nglobalThis.api={HOSHINO_GROUND_ART,HOSHINO_GYM_STYLES,hoshinoElevationAsset,hoshinoFurnitureAsset,hoshinoGroundAsset,hoshinoVisualKind,drawHoshinoGround,drawHoshinoLight,hoshinoGroundSurface,hoshinoSurfaceKey,hoshinoSurfaceOffset,drawHoshinoSurface,hoshinoGroundEdges};',c);
@@ -77,7 +79,7 @@ test('no internal material borders at grass/yard or road/stone joins',()=>{
 test('Hoshino interpolates accepted moves and snaps only when navigation changes maps or teleports',()=>{
  const start=game.indexOf('function hoshinoMotionSample('),end=game.indexOf('function hoshinoMove(',start);
  assert.ok(start>=0&&end>start);
- const c=vm.createContext({});
+ const c=vm.createContext({actorVisuals});
  vm.runInContext(game.slice(start,end)+'\nglobalThis.motion={hoshinoMotionSample,hoshinoMotionStart,hoshinoMotionReset,hoshinoVisualPosition};',c);
  const a=c.motion,p={map:'region',x:12,y:15},q={map:'region',x:13,y:15},r={map:'region',x:14,y:15};
  let m=a.hoshinoMotionStart(null,p,q,0,135);
@@ -95,7 +97,7 @@ test('Hoshino interpolates accepted moves and snaps only when navigation changes
 });
 
 test('outdoor renderer samples both charts and interpolates across the seam without a transition',()=>{
- const c=vm.createContext({S:32});
+ const c=vm.createContext({S:32,actorVisuals});
  const load=(start,end)=>{const a=game.indexOf(start),b=game.indexOf(end,a);assert.ok(a>=0&&b>a);vm.runInContext(game.slice(a,b),c);};
  load('function hoshinoOutdoorTile(','function drawHoshinoGroundLayer(');
  load('function hoshinoMotionSample(','function hoshinoMove(');
@@ -130,27 +132,20 @@ test('six animated building families have all four existing facade frames',()=>{
  assert.equal(c.hoshinoDoorBase({type:'gym',name:'Water Gym'}),null);
 });
 
-test('review corrections render original encounter blades and small unbacked decorative tufts',()=>{
- const start=game.indexOf('function hoshinoGrassBlades('),end=game.indexOf('function hoshinoEncounterZone(',start);
+test('encounter grass uses bounded dedicated sprite frames and decorative tufts remain small',()=>{
+ const start=game.indexOf('function hoshinoGrassSpriteFrame('),end=game.indexOf('function hoshinoEncounterZone(',start);
  assert.ok(start>=0&&end>start);
- const calls=[],ctx={fillRect:(...a)=>calls.push(a)};
- const c=vm.createContext({ctx,naturalSeed:(x,y)=>(Math.imul(x+1,73856093)^Math.imul(y+1,19349663))>>>0});
+ const calls=[],fills=[],ctx={save(){},restore(){},drawImage:(...a)=>calls.push(a),fillRect:(...a)=>fills.push(a)};
+ class Image{complete=true;naturalWidth=384;naturalHeight=192;}
+ const c=vm.createContext({ctx,Image,naturalSeed:(x,y)=>(Math.imul(x+1,73856093)^Math.imul(y+1,19349663))>>>0});
  vm.runInContext(game.slice(start,end),c);
- for(const front of [false,true]){
-  const a=c.hoshinoGrassBlades(13,7,front);
-  assert.equal(a.length,front?5:7);
-  assert.equal(JSON.stringify(a),JSON.stringify(c.hoshinoGrassBlades(13,7,front)));
-  for(let x=-4;x<12;x++)for(let y=-4;y<12;y++){
-   calls.length=0;c.drawHoshinoTallGrass(x,y,0,0,front);
-   assert.ok(calls.length>0);
-   for(const [px,py,w,h] of calls)assert.ok(px>=0&&py>=0&&px+w<=32&&py+h<=32&&w<=4&&h<=16,[px,py,w,h]);
-  }
+ for(const front of [false,true])for(let x=-4;x<12;x++)for(let y=-4;y<12;y++){
+  calls.length=0;assert.ok(c.drawHoshinoTallGrass(x,y,0,0,front));assert.equal(calls.length,1);
+  const [,sx,sy,w,h,dx,dy,dw,dh]=calls[0];assert.ok(sx>=0&&sy>=0&&sx+w<=384&&sy+h<=192);assert.deepEqual([dx,dy,dw,dh],[0,0,32,32]);assert.equal(sy>=96,front);
  }
- calls.length=0;c.drawHoshinoGroundTuft(0,0,5,true);
- assert.ok(calls.every(([x,y,w,h])=>x>=0&&y>=10&&x+w<=32&&y+h<=32&&w<=4));
+ c.drawHoshinoGroundTuft(0,0,5,true);assert.ok(fills.length>0);assert.ok(fills.every(([x,y,w,h])=>x>=0&&y>=10&&x+w<=32&&y+h<=32&&w<=4));
  const body=game.slice(game.indexOf('function drawHoshino(){'),game.indexOf('\nfunction draw(){',game.indexOf('function drawHoshino(){')));
- assert.match(body,/drawHoshinoGroundTuft\(/);
- assert.doesNotMatch(body,/outdoor-grass-1-001/);
+ assert.match(body,/drawHoshinoGroundTuft\(/);assert.doesNotMatch(body,/outdoor-grass-1-001/);
 });
 test('review corrections use seamless repeating wall and cavewall surfaces',()=>{
  const {api,calls}=harness();

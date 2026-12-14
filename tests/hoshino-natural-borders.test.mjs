@@ -73,6 +73,6 @@ test('11.22.3 renderer and encounters consume the same natural border classifica
   assert.equal(ctx.hoshinoHabitatRule(t,null,0,0),null);assert.equal(ctx.hoshinoTallGrassTile(t,null,0,0),false);
  }
  const forest=source.slice(source.indexOf("if(t.naturalBorder==='forest'){",source.indexOf('function drawHoshino(){')),source.indexOf("if(t.naturalBorder==='pond'){",source.indexOf('function drawHoshino(){')));
- assert.match(forest,/!nav\.valid\(q,cap\)/);assert.match(forest,/art\.forestPlan/);assert.match(forest,/if\(plan\.tree\)depth\.push/);
+ assert.match(forest,/!nav\.valid\(q,cap\)/);assert.match(forest,/art\.forestPlan/);assert.match(forest,/if\(plan\.tree\)\{[\s\S]*?depth\.push/);
  assert.match(source,/if\(t\.naturalBorder==='cliff'\)\{[\s\S]*?drawHoshinoNaturalCliff/);
 });

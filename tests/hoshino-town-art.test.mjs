@@ -14,7 +14,7 @@ const settlements=b.region.places.filter(p=>b.details[p.id]?.approvedLayout);
 const png=p=>readFileSync(new URL('../'+p,import.meta.url));
 function dimensions(path){const a=png(path);assert.equal(a.subarray(1,4).toString(),'PNG');return [a.readUInt32BE(16),a.readUInt32BE(20)];}
 function ctx(){const calls=[];return {calls,save(){},restore(){},drawImage(...args){calls.push(args);},imageSmoothingEnabled:true};}
-function load(path){const [width,height]=dimensions(path);return {path,naturalWidth:width,naturalHeight:height};}
+function load(path){if(path.endsWith('.svg')){const svg=png(path).toString();assert.match(svg,/<svg\b/);const m=svg.match(/<svg[^>]*width="(\d+)"[^>]*height="(\d+)"/);assert.ok(m,path);return {path,naturalWidth:Number(m[1]),naturalHeight:Number(m[2])};}const [width,height]=dimensions(path);return {path,naturalWidth:width,naturalHeight:height};}
 
 test('original assets cover all 14 selected towns and every native building',()=>{
  assert.ok(art,'town art module loaded');assert.equal(settlements.length,14);assert.equal(Object.keys(art.themes).length,14);
@@ -37,7 +37,7 @@ test('four native door frames use identical threshold rectangles for all 109 lot
   for(const q of m.places.filter(q=>q.interior||q.type==='gym'||q.name==='Player home')){
    const ds=m.interactive.filter(o=>o.type==='door'&&o.x>=q.x&&o.x<q.x+q.w&&o.y>=q.y&&o.y<=q.y+q.h),d=ds.find(o=>o.destination?.toLowerCase().startsWith(q.name.toLowerCase()))||(ds.length===1?ds[0]:null);assert.ok(d,q.name);
    const x=d.x*32,y=d.y*32;
-   for(let frame=0;frame<4;frame++){const c=ctx();assert.equal(art.drawDoor(c,load,theme,{x,y,frame}),true);assert.equal(c.calls.length,1);assert.deepEqual(c.calls[0].slice(1),[frame*15,0,15,26,x+1,y-21,30,52]);count++;}
+   for(let frame=0;frame<4;frame++){const c=ctx();assert.equal(art.drawDoor(c,load,theme,{x,y,frame},q),true);assert.equal(c.calls.length,1);const f=art.doorAtlasFrame(theme,art.doorRole(q,{x,y,frame}),frame);assert.deepEqual(c.calls[0].slice(1),[f.x,f.y,f.w,f.h,x+1,y-21,30,52]);count++;}
   }
  }
  assert.equal(count,436);
@@ -45,7 +45,7 @@ test('four native door frames use identical threshold rectangles for all 109 lot
 
 test('unloaded or unknown art falls back without drawing; tree uses native foot anchor',()=>{
  assert.ok(art);const c=ctx();assert.equal(art.drawFacade(c,()=>null,'orchard',{type:'home',name:'Player home'},0,0,256,160),false);assert.equal(art.drawDoor(c,()=>null,'orchard',{x:32,y:64,frame:0}),false);assert.equal(art.drawTree(c,()=>null,'orchard',32,64),false);assert.equal(art.facadeAsset('unknown',{type:'home',name:'x'}),null);assert.equal(c.calls.length,0);
- assert.equal(art.drawTree(c,load,'orchard',32,64),true);const [x,y,w,h]=c.calls[0].slice(-4);assert.ok(w<=48&&h<=58);assert.equal(x+w/2,48);assert.equal(y+h,96);
+ assert.equal(art.drawTree(c,load,'orchard',32,64),true);const [x,y,w,h]=c.calls[0].slice(-4);assert.ok(w<=88&&h<=108);assert.equal(x+w/2,48);assert.equal(y+h,96);
 });
 
 test('production uses new art without changing native layout or thresholds',()=>{

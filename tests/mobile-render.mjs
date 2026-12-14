@@ -549,6 +549,7 @@ try{
   assert.ok(await page.locator('#indexScene').evaluate(el=>getComputedStyle(el).display!=='none'));
   await page.screenshot({path:output+'/'+label+'-index.png'});
   await page.locator('[data-index-section="tools"]').tap();
+  await page.locator('[data-index-tool="designs"]').tap();
   await page.locator('[data-index-style="classic"]').waitFor();
   for(const key of ['player','encyclopedia','settings','clock']){
    await page.locator('[data-watch-tab="'+key+'"]').tap();
