@@ -23,7 +23,7 @@ function create({baseCell,assets,width,height,nativeStructure=()=>null,gameplayC
  function transaction(label,fn){
   const changes=new Map();
   const get=(x,y)=>{const k=key(x,y);return changes.has(k)?changes.get(k).value:current(x,y)};
-  const put=(x,y,value)=>{const b=baseline(x,y);if(!b||(!b.editable&&!b.forestEditable&&!b.gameplayEligible&&!(b.terrainEditable??b.editable)))throw Error('Protected or uninspected tile');if(!b.editable&&JSON.stringify(value.asset??null)!==JSON.stringify(b.asset??null)&&!(b.forestEditable&&value.asset?.boundary&&definition(value.asset.assetId)?.forestSolid))throw Error('Protected asset');if(!(b.terrainEditable??b.editable)&&value.terrain!==b.terrain)throw Error('Protected terrain');if(value.gameplay&&!gameplayCheck(b,value.gameplay,value.asset))throw Error('Unsafe gameplay edit');const k=key(x,y);changes.set(k,{base:b,value:copy(value)})};
+  const put=(x,y,value)=>{const b=baseline(x,y);if(!b||(!b.editable&&!b.forestEditable&&!b.gameplayEligible&&!(b.terrainEditable??b.editable)))throw Error('Protected or uninspected tile');if(!b.editable&&JSON.stringify(value.asset??null)!==JSON.stringify(b.asset??null)&&!(b.forestEditable&&value.asset?.boundary&&definition(value.asset.assetId)?.forestSolid))throw Error('Protected asset');if(!(b.terrainEditable??b.editable)&&value.terrain!==b.terrain)throw Error('Protected terrain');if(value.gameplay&&!gameplayCheck({...b,terrain:value.terrain},value.gameplay,value.asset))throw Error('Unsafe gameplay edit');const k=key(x,y);changes.set(k,{base:b,value:copy(value)})};
   const result=fn(get,put);
   const read=(x,y)=>topology.spec(get(x,y)?.asset?.assetId)||nativeStructure(x,y);
   for(const {value} of changes.values()){
@@ -118,7 +118,7 @@ function create({baseCell,assets,width,height,nativeStructure=()=>null,gameplayC
   if(!GROUND.includes(kind))throw Error('Only compatible ground materials can be edited in this phase');
   return transaction('Paint terrain',(get,put)=>{let painted=0,skipped=0;for(const {x,y} of points(cells)){
    const c=get(x,y),a=c?.asset&&definition(c.asset.assetId);
-   if(!c||c.gameplay||c.asset?.boundary||!(c.terrainEditable??c.editable)||!GROUND.includes(c.terrain)||a?.placeable&&!a.terrain.includes(kind)){skipped++;continue}
+   if(!c||c.gameplay&&!(c.gameplay.entity?.kind==='npc'||c.gameplay.encounter&&['grass','yard'].includes(kind))||c.asset?.boundary||!(c.terrainEditable??c.editable)||!GROUND.includes(c.terrain)||a?.placeable&&!a.terrain.includes(kind)){skipped++;continue}
    if(c.terrain!==kind){put(x,y,{...c,terrain:kind});painted++}
   }return {painted,skipped}})
  }

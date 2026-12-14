@@ -2,23 +2,64 @@
 const crypto=require('node:crypto'),T=require('./terrain-compiler.cjs'),A=require('./asset-compiler.cjs'),C=require('./construction-compiler.cjs'),F=require('./forest-compiler.cjs'),G=require('./gameplay-compiler.cjs'),E=require('./entrance-compiler.cjs'),topology=require('./construction.js'),{chartConnectivity,compareChartConnectivity}=require('./traversal-compiler.cjs');
 const ORDER=['terrain','decoration','forest','construction','gameplay','entrance'],MARK='/* CRITTERS_EDITOR_UNIFIED_CANDIDATE */',ANCHOR=T.ANCHOR;
 const hash=s=>crypto.createHash('sha256').update(s).digest('hex');
+const ground=new Set(['grass','yard','path','road','plaza','stone']);
+function assetCategory(a){
+ if(a===null||a?.assetId?.startsWith('decor:'))return 'decoration';
+ if(a?.assetId?.startsWith('forest:'))return 'forest';
+ if(topology.spec(a?.assetId))return 'construction';
+ throw Error('Unsupported asset family');
+}
+function compatibleLayer(terrain,kind,other){
+ if(!ground.has(terrain))throw Error('Unsupported layered ground material');
+ if(kind==='decoration'||kind==='forest'||kind==='construction'){
+  if(!['grass','yard'].includes(terrain))throw Error('Layered scenery requires grass or yard');
+  if(kind==='decoration'&&!other.after)throw Error('Layered native decoration deletion is not supported');
+  if(kind==='forest'&&(other.mode!=='plant'||other.boundary))throw Error('Solid or native forest overrides the ground layer');
+  if(kind==='construction'&&topology.spec(other.assetId)?.family!=='fence')throw Error('Directional or cliff elevation needs its own ground cell');
+ }else if(kind==='gameplay'){
+  if(other.kind==='encounter'&&!['grass','yard'].includes(terrain))throw Error('Land habitat requires grass or yard');
+  if(!['encounter','npc'].includes(other.kind))throw Error('Collision restriction overrides ground appearance');
+ }else throw Error('Entrance thresholds cannot share a ground edit');
+}
 function partitionDraft(cells){
  if(!Array.isArray(cells)||!cells.length||cells.length>10000)throw Error('Expected 1–10000 reviewed draft cells');
  const groups=Object.fromEntries(ORDER.map(k=>[k,[]])),seen=new Set();
  for(const c of cells){
   const key=c.map+':'+c.localX+','+c.localY,world=c.x+','+c.y;
   if(seen.has('l:'+key)||seen.has('w:'+world))throw Error('Duplicate draft cell');seen.add('l:'+key);seen.add('w:'+world);
-  if(['terrain','asset','gameplay'].filter(k=>Object.hasOwn(c,k)).length!==1)throw Error('Overlapping terrain, asset or gameplay edits require separate resolution at '+world);
-  let kind;
-  if(Object.hasOwn(c,'terrain'))kind='terrain';
-  else if(Object.hasOwn(c,'gameplay'))kind=c.gameplay?.entity?.kind==='entrance'?'entrance':'gameplay';
-  else if(c.asset===null||c.asset?.assetId?.startsWith('decor:'))kind='decoration';
-  else if(c.asset?.assetId?.startsWith('forest:'))kind='forest';
-  else if(topology.spec(c.asset?.assetId))kind='construction';
-  else throw Error('Unsupported asset family at '+world);
-  groups[kind].push(c);
+  const {terrain,asset,gameplay,...coords}=c,hasTerrain=Object.hasOwn(c,'terrain'),hasAsset=Object.hasOwn(c,'asset'),hasGameplay=Object.hasOwn(c,'gameplay');
+  if(!hasTerrain&&!hasAsset&&!hasGameplay||hasAsset&&hasGameplay)throw Error('Incompatible scenery and gameplay layers at '+world);
+  if(hasTerrain)groups.terrain.push({...coords,terrain});
+  if(hasAsset){
+   const kind=assetCategory(asset);
+   if(hasTerrain)compatibleLayer(terrain,kind,kind==='decoration'?{after:asset}:kind==='forest'?{mode:asset?.origin==='draft'?'plant':'replant',boundary:asset?.boundary}:asset);
+   groups[kind].push({...coords,asset});
+  }
+  if(hasGameplay){
+   const kind=gameplay?.entity?.kind==='entrance'?'entrance':'gameplay';
+   if(hasTerrain)compatibleLayer(terrain,kind,{kind:gameplay?.encounter?'encounter':gameplay?.entity?.kind==='npc'?'npc':'block'});
+   groups[kind].push({...coords,gameplay});
+  }
  }
  return Object.fromEntries(ORDER.filter(k=>groups[k].length).map(k=>[k,groups[k]]));
+}
+// Resolve only explicitly compatible same-cell layers. Original native plans
+// retain their pre-edit materials in the report; adapters receive rebased records.
+function resolveLayers(plans){
+ const targets=new Map(),effective={},layers=[];
+ for(const kind of ORDER){if(!Object.hasOwn(plans,kind))continue;effective[kind]=plans[kind].map(o=>({...o}));
+  for(const o of effective[kind]){
+   const k=o.map+':'+o.x+','+o.y,prior=targets.get(k);
+   if(!prior){targets.set(k,{kind,o});continue}
+   if(prior.kind!=='terrain'||prior.layered)throw Error('Compiler operations overlap at '+k);
+   compatibleLayer(prior.o.after,kind,o);
+   if(o.terrain!==prior.o.before)throw Error('Layer baseline material mismatch at '+k);
+   if(kind==='decoration'&&o.before)throw Error('Layered terrain cannot overwrite native decoration at '+k);
+   prior.layered=true;layers.push({map:o.map,x:o.x,y:o.y,groundBefore:prior.o.before,groundAfter:prior.o.after,overlay:kind});
+   o.terrain=prior.o.after;if(kind==='forest')o.biome=prior.o.after;
+  }
+ }
+ return {effective,layers};
 }
 const adapters={
  terrain:{compile:T.compile,anchors:[ANCHOR]},
@@ -70,10 +111,12 @@ function compileUnified(source,plans){
  if(!plans||typeof plans!=='object'||Object.keys(plans).some(k=>!ORDER.includes(k)))throw Error('Unknown compiler category');
  const kinds=ORDER.filter(k=>Object.hasOwn(plans,k));if(kinds.length<2)throw Error('Unified compilation requires at least two edit categories');
  const operations={},insertions=new Map(),cells=new Set(),assetIds=new Set();
+ const normalized={};for(const kind of kinds)normalized[kind]=adapters[kind].compile(source,plans[kind]).operations;
+ const {effective,layers}=resolveLayers(normalized);
  for(const kind of kinds){
-  const adapter=adapters[kind],out=adapter.compile(source,plans[kind]);
-  operations[kind]=out.operations;
-  for(const o of out.operations){const key=o.map+':'+o.x+','+o.y;if(cells.has(key))throw Error('Compiler operations overlap at '+key);cells.add(key);const id=kind==='decoration'?o.after?.id:kind==='forest'||kind==='construction'?o.id:null;if(id){if(assetIds.has(id))throw Error('Duplicate cross-category asset identity');assetIds.add(id)}}
+  const adapter=adapters[kind],out=adapter.compile(source,effective[kind]);
+  operations[kind]=normalized[kind];
+  for(const o of out.operations){const key=o.map+':'+o.x+','+o.y;cells.add(key);const id=kind==='decoration'?o.after?.id:kind==='forest'||kind==='construction'?o.id:null;if(id){if(assetIds.has(id))throw Error('Duplicate cross-category asset identity');assetIds.add(id)}}
   for(const {at,insert} of extractInsertions(source,out.candidate,adapter.anchors)){const v=insertions.get(at)||[];v.push(insert);insertions.set(at,v)}
  }
  if(cells.size>10000)throw Error('Unified operation budget exceeded');
@@ -89,6 +132,6 @@ function compileUnified(source,plans){
  insertions.set(at,[start,...body,finish]);
  let candidate=source;for(const [offset,parts] of [...insertions].sort((a,b)=>b[0]-a[0]))candidate=candidate.slice(0,offset)+parts.join('')+candidate.slice(offset);
  new(require('node:vm').Script)(candidate);
- return {candidate,operations,sourceSha256:hash(source),candidateSha256:hash(candidate),categories:kinds};
+ return {candidate,operations,sourceSha256:hash(source),candidateSha256:hash(candidate),categories:kinds,layers};
 }
-module.exports={ORDER,MARK,partitionDraft,extractInsertions,compileUnified,unifiedGraph};
+module.exports={ORDER,MARK,partitionDraft,resolveLayers,extractInsertions,compileUnified,unifiedGraph};

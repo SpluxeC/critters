@@ -76,7 +76,7 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
    return nav.localElevationStep(a.position.map,a.position.x,a.position.y,b.position.x,b.position.y)
   };
   for(const w of checked){const r=V.compareWindow({...w,basePass,draftPass,canStep:step,anchors});tiles+=r.checked;issues.push(...r.issues.map(i=>({...i,message:stage.name+': '+i.message})))} }
-  const moves=new Set();for(const c of snapshot.cells){const g=c.gameplay;if(g&&!gameplayCheck(captured.get(cellKey(c.x,c.y)),g,Object.hasOwn(c,'asset')?c.asset:captured.get(cellKey(c.x,c.y))?.asset))issues.push({severity:'error',code:'unsafe-gameplay',message:'Protected or invalid gameplay record',point:c});
+  const moves=new Set();for(const c of snapshot.cells){const g=c.gameplay;if(g&&!gameplayCheck({...captured.get(cellKey(c.x,c.y)),terrain:c.terrain??captured.get(cellKey(c.x,c.y))?.terrain},g,Object.hasOwn(c,'asset')?c.asset:captured.get(cellKey(c.x,c.y))?.asset))issues.push({severity:'error',code:'unsafe-gameplay',message:'Protected or invalid gameplay record',point:c});
    if(g?.entity){if(moves.has(g.entity.id))issues.push({severity:'error',code:'duplicate-move',message:'Entity has multiple destinations',point:c});moves.add(g.entity.id);
     if(g.entity.kind!=='npc')issues.push({severity:'warning',code:'facade-review',message:'Proposed door threshold requires facade and reciprocal transition verification',point:c})}
    const a=topology.spec(c.asset?.assetId);if(a?.family==='ledge'||a?.family==='stairs'||a?.family==='raised')issues.push({severity:'warning',code:'elevation-review',message:'Directional elevation requires live traversal verification',point:c});
@@ -394,7 +394,7 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
    const k=cellKey(c.x,c.y),b=captured.get(k);if(!b||(Object.hasOwn(c,'asset')&&!b.editable&&!(b.forestEditable&&c.asset?.boundary&&entriesById.get(c.asset.assetId)?.forestSolid))||(Object.hasOwn(c,'terrain')&&!b.terrainEditable)||b.map!==c.map||b.localX!==c.localX||b.localY!==c.localY||next.has(k))throw Error('Draft targets protected or stale coordinates');
    if(Object.hasOwn(c,'terrain')&&!safeGround.includes(c.terrain))throw Error('Unsupported terrain');
    if(c.asset&&!entriesById.get(c.asset.assetId)?.placeable)throw Error('Unsupported asset');
-   if(c.gameplay&&!gameplayCheck(b,c.gameplay,Object.hasOwn(c,'asset')?c.asset:b.asset))throw Error('Invalid gameplay record');
+   if(c.gameplay&&!gameplayCheck({...b,terrain:c.terrain??b.terrain},c.gameplay,Object.hasOwn(c,'asset')?c.asset:b.asset))throw Error('Invalid gameplay record');
    if(c.asset?.boundary&&!entriesById.get(c.asset.assetId)?.forestSolid)throw Error('Boundary needs solid woodland art');
    next.set(k,clone(c));
   }

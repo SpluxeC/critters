@@ -3,6 +3,8 @@
 Updated 2026-12-13. Source snapshot before non-fence artwork handoff: [d52ed0c](https://github.com/SpluxeC/critters/commit/d52ed0cb4d77cca139331057a1bfac18c10601e2). Reconcile current main before new development.
 
 ## Current focus
+2026-12-14 — [11.31.17 layered compiler](docs/phase-11.31.17-world-editor-layered-compiler.md): compatible ground+scenery/gameplay pairs, deterministic rebasing, layer conflict checks and report; scoped implementation, CI pending. No live changes.
+
 2026-12-14 — [11.31.16 unified compiler](docs/phase-11.31.16-world-editor-unified-compiler.md): multi-category reviewed drafts at distinct cells, strict native source insertion composition, combined chart/link checks and candidate per-category verification; CI pending. No live changes.
 
 2026-12-14 — [11.31.15 staged entrances](docs/phase-11.31.15-world-editor-entrance-compiler.md): scoped same-facade front door relocation, actual facade collision and reciprocal native transition checks; arbitrary warps, save recovery and CI pending. No live changes.

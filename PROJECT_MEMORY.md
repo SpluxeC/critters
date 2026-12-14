@@ -45,6 +45,8 @@ Phase 11.31 [World Editor design](docs/phase-11.31-world-editor-design.md) is th
 
 [11.31.16 unified compiler](docs/phase-11.31.16-world-editor-unified-compiler.md): one reviewed mixed draft composes supported adapters at distinct cells, verifies combined chart connectivity and reciprocal building links; overlapping cell edits and unsupported prior operations remain gated. No live changes.
 
+[11.31.17 layered compiler](docs/phase-11.31.17-world-editor-layered-compiler.md): compatible terrain with one scenery or gameplay layer on inspected empty native cells, ground-first rebasing and conflict guards; unsupported overlapping pairs and CI/global/PC acceptance remain gated. No live changes.
+
 ## Maintenance
 
 Read these documents at the start of new development conversations; reconcile against current main. Update CURRENT_PROGRESS.md and other affected files alongside each meaningful development change. Preserve Git history. Do not equate committed code with live verification or owner approval. This requires repository access and active participation; no background monitoring or automatic cross-chat memory is implied.

@@ -84,7 +84,7 @@ The phase numbering is reconstructed from recent implementation commits and the 
 
 ## Phase 11.31 — PC World Editor (proposed)
 
-Owner authorized continuation through 11.31.16 (scoped staged native compilers). See [World Editor design](docs/phase-11.31-world-editor-design.md).
+Owner authorized continuation through 11.31.17 (scoped staged native compilers). See [World Editor design](docs/phase-11.31-world-editor-design.md).
 
 | Phase | Scope | Status |
 | --- | --- | --- |
@@ -112,6 +112,8 @@ Owner authorized continuation through 11.31.16 (scoped staged native compilers).
 | 11.31.15 | Staged front entrance and reciprocal transition compilation | [Scoped implementation](docs/phase-11.31.15-world-editor-entrance-compiler.md); general warps and acceptance pending |
 
 | 11.31.16 | Unified staged native compilation | [Scoped implementation](docs/phase-11.31.16-world-editor-unified-compiler.md); distinct-cell mixed drafts; CI/global acceptance pending |
+
+| 11.31.17 | Layered native tile compilation | [Scoped implementation](docs/phase-11.31.17-world-editor-layered-compiler.md); compatible pairs, CI pending |
 
 ## Broader proposed roadmap
 
