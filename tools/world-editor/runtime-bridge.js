@@ -44,8 +44,9 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
  const entry=(id,label,category,art,extra={})=>productionEntries.push({id,label,category,art,status:'native-source',...extra});
  const town=window.CRITTERS_TOWN_ART,terrainArt=window.CRITTERS_TERRAIN_ART,fences=window.HoshinoFences;
  for(const [theme] of Object.entries(town.themes))for(const role of ['home','shop','center','landmark','tree','doors','civic']){
-  const art=town.asset(theme,role);if(art)entry('town:'+theme+':'+role,theme+' '+role,role==='tree'?'Forest':role==='doors'?'Doors':'Buildings',art,{theme,role,animated:role==='doors'});
+  const art=town.asset(theme,role);if(art&&role!=='doors')entry('town:'+theme+':'+role,theme+' '+role,role==='tree'?'Forest':'Buildings',art,{theme,role});
  }
+ for(const theme of Object.keys(town.themes))for(const role of ['home','shop','center','lab','gym','civic','rear'])entry('door:'+theme+':'+role,theme+' '+role+' door','Doors','assets/hoshino-town-art/v2/exterior-doors.svg',{theme,role,door:true,animated:true});
  for(const kind of terrainArt.MATERIALS){const p=terrainArt.slot(kind);entry('terrain:'+kind,kind,'Terrain',terrainArt.ATLAS,{rect:[p.x,p.y,terrainArt.SIZE,terrainArt.SIZE]});}
  for(const [style,art] of Object.entries(fences.STYLES)){
   for(const [mask,name] of Object.entries(fences.MASKS))entry('fence:'+style+':'+mask,style+' '+name,'Fences',art,{fenceStyle:style,mask:Number(mask)});
@@ -88,6 +89,7 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
   if(!im)return false;
   if(e.waterfall)return window.CRITTERS_WATERFRONT_ART.drawWaterfall(c,im,(w-32)/2,(h-32)/2,0,now,still);
   let r=e.rect||[0,0,im.naturalWidth,im.naturalHeight];
+  if(e.door){const f=town.doorAtlasFrame(e.theme,e.role,still?0:[0,0,1,2,3,3,2,1][Math.floor(now/90)%8]);r=[f.x,f.y,f.w,f.h];}
   let source=im;
   if(e.decorId&&e.animated){const phase=motion.pose(e.decorId,2,3,now,still,false),frame=motion.sourceFrame(window,motionCache,e.decorId,im,r,phase);if(frame){source=frame;r=[0,0,frame.width,frame.height];}}
   const scale=Math.min((w-8)/r[2],(h-8)/r[3],3),dw=Math.max(1,Math.round(r[2]*scale)),dh=Math.max(1,Math.round(r[3]*scale));
