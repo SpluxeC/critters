@@ -22,7 +22,7 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
  }
  for(const l of links)for(const side of ['a','b']){
   const p=l[side];if(!surface.project(p))continue;
-  const kind=l.kind==='building'?'entrance':'warp',eligible=kind==='entrance'&&!l.requirement&&!l.rear&&side==='a';
+  const kind=l.kind==='building'?'entrance':'warp',eligible=!l.requirement&&!l.rear&&side==='a'&&['building','facility'].includes(l.kind);
   gameplayEntities.push({id:l.id+':'+side,kind,name:l.name||l.kind,map:p.map,x:p.x,y:p.y,eligible,reason:eligible?'Proposed exterior threshold; facade verification required':'Protected reciprocal/progression endpoint',linkId:l.id,side,requirement:l.requirement||''});
  }
  const entityById=new Map(gameplayEntities.map(e=>[e.id,e]));
@@ -41,7 +41,7 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
   if(g.collision!==undefined&&g.collision!=='block')return false;
   if(g.encounter!==undefined){const p=profileById.get(g.encounter);if(!p||p.map!==b.map||!['grass','yard'].includes(b.terrain)||g.collision||g.entity)return false}
   if(g.entity){const e=entityById.get(g.entity.id);if(!e?.eligible||e.kind!==g.entity.kind||e.map!==b.map||g.collision||g.encounter)return false;
-   if(e.kind==='entrance'&&(Math.abs(e.x-b.localX)+Math.abs(e.y-b.localY)!==1))return false;
+   if(e.kind!=='npc'&&(Math.abs(e.x-b.localX)+Math.abs(e.y-b.localY)!==1))return false;
   }
   return true;
  }
@@ -61,9 +61,9 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
    return nav.localElevationStep(a.position.map,a.position.x,a.position.y,b.position.x,b.position.y)
   };
   let tiles=0;for(const w of checked){const r=V.compareWindow({...w,basePass,draftPass,canStep:step,anchors});tiles+=r.checked;issues.push(...r.issues)}
-  const moves=new Set();for(const c of snapshot.cells){const g=c.gameplay;if(g&&!gameplayCheck(captured.get(cellKey(c.x,c.y)),g,c.asset??captured.get(cellKey(c.x,c.y))?.asset))issues.push({severity:'error',code:'unsafe-gameplay',message:'Protected or invalid gameplay record',point:c});
+  const moves=new Set();for(const c of snapshot.cells){const g=c.gameplay;if(g&&!gameplayCheck(captured.get(cellKey(c.x,c.y)),g,Object.hasOwn(c,'asset')?c.asset:captured.get(cellKey(c.x,c.y))?.asset))issues.push({severity:'error',code:'unsafe-gameplay',message:'Protected or invalid gameplay record',point:c});
    if(g?.entity){if(moves.has(g.entity.id))issues.push({severity:'error',code:'duplicate-move',message:'Entity has multiple destinations',point:c});moves.add(g.entity.id);
-    if(g.entity.kind==='entrance')issues.push({severity:'warning',code:'facade-review',message:'Proposed door threshold requires facade and reciprocal transition verification',point:c})}
+    if(g.entity.kind!=='npc')issues.push({severity:'warning',code:'facade-review',message:'Proposed door threshold requires facade and reciprocal transition verification',point:c})}
    const a=topology.spec(c.asset?.assetId);if(a?.family==='ledge'||a?.family==='stairs')issues.push({severity:'warning',code:'elevation-review',message:'Directional elevation requires live traversal verification',point:c});
   }
   if(regions.length>checked.length)issues.push({severity:'warning',code:'budget',message:'Only '+checked.length+' of '+regions.length+' local validation windows checked'});
@@ -100,7 +100,7 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
    s=previewState;s.worldMinutes=options.night?1320:720;hoshinoRuntime=renderRuntime;hoshinoOwner=null;
    if(C.width!==width||C.height!==height){C.width=width;C.height=height;}
    resetTerrainFrame();
-   drawHoshino({zoom:z/S,vw:width*S/z,vh:height*S/z,ox:x*S,oy:y*S,now:options.still?0:performance.now(),still:!!options.still,layers:options.layers||{},captureTerrain,captureGround,captureForest,nativeFenceMask,previewActors,drawDraft:(ox,oy,vw,vh,depth)=>drawDraft(ox,oy,vw,vh,!!options.still,!!options.night,options.layers,depth)});
+   drawHoshino({zoom:z/S,vw:width*S/z,vh:height*S/z,ox:x*S,oy:y*S,now:options.still?0:performance.now(),still:!!options.still,layers:options.layers||{},captureTerrain,captureGround,captureForest,nativeFenceMask,previewActors,encounterAt:(x,y)=>!!draft.get(cellKey(x,y))?.gameplay?.encounter,drawDraft:(ox,oy,vw,vh,depth)=>drawDraft(ox,oy,vw,vh,!!options.still,!!options.night,options.layers,depth)});
    const out=target.getContext('2d');out.setTransform(1,0,0,1,0,0);out.imageSmoothingEnabled=false;out.clearRect(0,0,width,height);out.drawImage(C,0,0);
    return true;
   }finally{s=oldS;hoshinoRuntime=oldRuntime;hoshinoOwner=oldOwner;}
