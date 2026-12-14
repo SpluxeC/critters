@@ -6835,7 +6835,40 @@ function drawHoshinoChest(x,y,frame){
  else{p(x+4,y+10,24,9,'#614a34');p(x+6,y+11,20,6,'#bd905c');p(x+8,y+11,2,6,'#786344');p(x+22,y+11,2,6,'#786344');}
  p(x+14,y+18,4,5,'#e2c17a');
 }
-function drawHoshinoCaveMouth(x,y){
+// Six approved transparent cave sprites. Their artwork is presentation-only;
+// the navigation session still owns every authored mouth, lock and return link.
+const HOSHINO_CAVE_ATLAS='assets/hoshino-cave-art/v1/cave-entrances.webp';
+const HOSHINO_CAVE_VARIANTS=Object.freeze(['grass','forest','mountain','snow','volcanic','desert']);
+function hoshinoCaveVariant(tile,endpoint){
+ const kind=typeof tile==='string'?tile:tile?.terrain;
+ const motif=tile?.routeDesign||'';
+ // Ash and glacier tunnel names are represented by their existing authored
+ // regional entrance coordinates, including mountain cells near those biomes.
+ const cx=tile?.cellX??Math.floor((endpoint?.localX??endpoint?.x??-1)/25);
+ const cy=tile?.cellY??Math.floor((endpoint?.localY??endpoint?.y??-1)/25);
+ const key=cx+','+cy;
+ if(kind==='volcanic'||key==='68,21'||key==='71,35'||/^(ash|fire)/i.test(motif))return 'volcanic';
+ if(kind==='snow'||key==='155,68'||tile?.alpineTrail||/^(alpine|snow|yukimine)/i.test(motif))return 'snow';
+ if(kind==='desert'||kind==='sand')return 'desert';
+ if(kind==='forest'||tile?.naturalBorder==='forest')return 'forest';
+ if(kind==='mountain'||kind==='rock'||kind==='cavewall')return 'mountain';
+ // Coastal island mouths remain mossy, rather than adding desert cacti.
+ return 'grass';
+}
+function hoshinoCaveSpriteRect(kind,x,y){
+ const i=Math.max(0,HOSHINO_CAVE_VARIANTS.indexOf(kind));
+ // Two world tiles wide, with the opening centered on the same single
+ // authored threshold. The decorative roof rises above its entrance tile.
+ return {sx:i%3*64,sy:Math.floor(i/3)*64,sw:64,sh:64,x:x-16,y:y-32,w:64,h:64};
+}
+function drawHoshinoCaveMouth(x,y,tile,endpoint){
+ const im=uploadedArt(HOSHINO_CAVE_ATLAS);
+ if(!im||im.naturalWidth!==192||im.naturalHeight!==128){drawHoshinoCaveMouthFallback(x,y);return false;}
+ const q=hoshinoCaveSpriteRect(hoshinoCaveVariant(tile,endpoint),x,y);
+ ctx.save();ctx.imageSmoothingEnabled=false;
+ ctx.drawImage(im,q.sx,q.sy,q.sw,q.sh,q.x,q.y,q.w,q.h);ctx.restore();return true;
+}
+function drawHoshinoCaveMouthFallback(x,y){
  const p=hoshinoPixelBox;
  p(x-4,y-9,40,41,'#595b54');p(x+1,y-19,30,10,'#595b54');p(x+7,y-24,18,5,'#777970');
  p(x+3,y-8,26,40,'#363b3c');p(x+7,y-15,18,10,'#363b3c');p(x+6,y+2,20,30,'#242a2c');
@@ -7741,13 +7774,13 @@ function drawHoshino(){
  }
  for(const q of endpoints){
   if(q.kind==='settlement')continue;
-  const x=q.x*S-ox,y=q.y*S-oy;if(!visible(x-4,y-24,S+8,S+24))continue;
+  const x=q.x*S-ox,y=q.y*S-oy;if(!(q.kind==='cave'&&!inside?visible(x-16,y-32,64,64):visible(x-4,y-24,S+8,S+24)))continue;
   // Exterior door is part of the facade, not a second detached sprite.
   const facade=places.some(b=>q.kind==='building'&&q.name===b.name&&q.x>=b.x&&q.x<b.x+b.w&&q.y>=b.y&&q.y<=b.y+b.h);
   if(facade||(!inside&&q.rear&&places.some(b=>q.name===b.name+' rear door'&&q.x>=b.x&&q.x<b.x+b.w&&q.y>=b.y&&q.y<b.y+b.h)))continue;
   depth.push({y:q.y+1,draw:()=>{
    if(q.rear&&window.CRITTERS_TOWN_ART.drawDoor(ctx,uploadedArt,nav.mapDetail(q.sourceMap)?.settlementTheme||'orchard',{x,y,rear:true,frame:hoshinoFacadeDoorFrame(q.sourceMap,q.localX,q.localY),artRect:{x:x+7,y,w:18,h:31}}))return;
-   if(q.kind==='cave'&&q.sourceMap==='region')drawHoshinoCaveMouth(x,y);
+   if(q.kind==='cave'&&!inside)drawHoshinoCaveMouth(x,y,view.sample(q.x,q.y)?.tile,q);
    else if(inside){box(x+3,y+21,26,10,'#655846');box(x+5,y+22,22,7,'#a48c69');box(x+5,y+22,22,2,'#e1c99d');box(x+8,y+26,16,2,'#c3a982');}
    else{box(x+5,y+2,S-10,S-4,'#534334');box(x+S-10,y+S/2,3,3,'#edce88');}
   }});
