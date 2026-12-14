@@ -63,6 +63,11 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
  entry('waterfront:atlas','Bridge, bank and reef atlas','Water',window.CRITTERS_WATERFRONT_ART.ATLAS,{atlas:true});
  entry('waterfront:waterfall','Waterfall','Water',window.CRITTERS_WATERFRONT_ART.ATLAS,{animated:true,waterfall:true});
  entry('mechanism:atlas','Interactive mechanisms atlas','Interactive',window.CRITTERS_INTERACTIVE_ART.ATLAS,{atlas:true});
+ for(const [name,row] of Object.entries(window.CRITTERS_INTERACTIVE_ART.ROWS))entry('mechanism:'+name,name+' mechanism','Interactive',window.CRITTERS_INTERACTIVE_ART.ATLAS,{rect:[0,row*32,32,32],mechanismState:true,animated:false});
+ entry('interactive:chest','Chest opening preview','Interactive','assets/hoshino-decoration/v1/atlas.png',{chest:true,animated:true});
+ for(const biome of ['green','cold','dry'])entry('grass:'+biome,biome+' tall encounter grass','Vegetation','assets/tall-grass-hd/'+biome+'.png',{grass:true,animated:true});
+ for(const a of window.CRITTERS_PLAYER_STYLES.CATALOG)entry('player:'+a.id,a.name+' '+a.gender,'Characters',a.src,{player:true,animated:true,status:'reference-only-player'});
+ for(const a of window.CRITTERS_NPC_STYLES_HD.catalog.filter(a=>a.named))entry('npc:'+a.id,a.id.replace(/^npc-/,'').replace(/-/g,' '),'NPCs','assets/npc-styles-hd/'+a.id+'.png',{npc:true,animated:true});
  const motion=window.CRITTERS_DECOR_MOTION;
  const catalog=await fetch('assets/hoshino-decoration/catalog.json').then(r=>{if(!r.ok)throw Error('Decoration catalog unavailable');return r.json()});
  const manifests=new Map();
@@ -92,8 +97,12 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
   if(e.fenceStyle)return fences.draw(c,(w-48)/2,(h-48)/2,48,e.fenceStyle,e.mask,e.gate||null);
   const a=e.animation,im=previewImage(a?a.frames[editorAnimationFrame(a,now,0,true,false,null,still)]:e.art);
   if(!im)return false;
+  if(e.chest)return window.CRITTERS_INTERACTIVE_ART.chest(c,previewImage,(w-32)/2,(h-32)/2,still?0:[0,0,1,2,3,3,2,1][Math.floor(now/90)%8]);
   if(e.waterfall)return window.CRITTERS_WATERFRONT_ART.drawWaterfall(c,im,(w-32)/2,(h-32)/2,0,now,still);
   let r=e.rect||[0,0,im.naturalWidth,im.naturalHeight];
+  if(e.grass){const sway=still?0:[0,-1,0,1][Math.floor(now/180)%4],f=hoshinoGrassSpriteFrame(0,0,false,null,sway);r=[f.sx,f.sy,f.sw,f.sh];}
+  if(e.npc){const f=window.CRITTERS_NPC_STYLES_HD.frameRect('down',still?0:1+Math.floor(now/120)%4);r=[f.sx,f.sy,f.sw,f.sh];}
+  if(e.player){const f=window.CRITTERS_PLAYER_STYLES.frameRect('down',still?'idle':'walk',Math.floor(now/120)%4,true);r=[f.sx,f.sy,f.sw,f.sh];}
   if(e.door){const f=town.doorAtlasFrame(e.theme,e.role,still?0:[0,0,1,2,3,3,2,1][Math.floor(now/90)%8]);r=[f.x,f.y,f.w,f.h];}
   let source=im;
   if(e.decorId&&e.animated){const phase=motion.pose(e.decorId,2,3,now,still,false),frame=motion.sourceFrame(window,motionCache,e.decorId,im,r,phase);if(frame){source=frame;r=[0,0,frame.width,frame.height];}}
