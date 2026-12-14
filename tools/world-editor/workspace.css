@@ -2,3 +2,5 @@
 .viewport{display:flex;flex-direction:column}.editbar{flex:0 0 auto;display:flex;flex-wrap:wrap;gap:4px;align-items:center;padding:6px;background:#1f3029;border-bottom:1px solid #43564d}.editbar button,.editbar select,.editbar label{font-size:11px}.editbar button,.editbar select{padding:5px}.editbar input{width:47px;padding:4px}.editbar label{display:flex;align-items:center;gap:3px}#map{flex:1 1 0;min-height:0;height:0}#editMessage{font-size:12px;line-height:1.4;color:#d6e0d3}#selectSame{display:block;margin-top:7px;font-size:11px}
 
 .forestWeight{display:flex;justify-content:space-between;align-items:center;font-size:11px;gap:6px;margin:4px 0}.forestWeight input{width:56px;padding:4px}.panel label>input[type=number]{max-width:110px;margin:4px 0}.panel #forestWeights{max-height:280px;overflow:auto}
+
+#validationSummary{display:block;margin:7px 0}#validationIssues{max-height:260px;overflow:auto}.issue{display:block;text-align:left;width:100%;font-size:11px;margin:4px 0;white-space:normal}
