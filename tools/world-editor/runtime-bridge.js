@@ -172,7 +172,7 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
  function nativeStructure(x,y){
   if(!Number.isInteger(x)||!Number.isInteger(y)||x<0||y<0||x>=terrain.width||y>=terrain.height)return null;
   const raw=surface.sample(x,y);if(!raw)return null;const p=raw.position,m=nav.mapDetail(p.map),t=raw.tile,k=p.x+','+p.y;
-  const compiled=m?.editorConstruction?.[k];if(compiled)return {...topology.spec(compiled.assetId),native:true,mask:compiled.mask};
+  const compiled=p.map==='region'?blueprint.editorRegionalConstruction?.[k]:m?.editorConstruction?.[k];if(compiled)return {...topology.spec(compiled.assetId),native:true,mask:compiled.mask};
   const fence=window.CRITTERS_RESIDENTIAL_YARDS.placement(m,p.x,p.y);
   if(fence)return {...topology.spec('build:fence:'+fence.style),native:true,mask:fence.mask};
   const e=m?.elevation?.[k]||t,kind=e?.elevationKind||e?.kind;
@@ -319,11 +319,15 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
   return true;
  }
  async function constructionCompilePlan(cells){
-  if(!Array.isArray(cells)||!cells.length||cells.length>10000||cells.some(c=>!c.asset||Object.hasOwn(c,'terrain')||Object.hasOwn(c,'gameplay')||c.map==='region'))throw Error('Use a construction-only outdoor chart draft');
+  if(!Array.isArray(cells)||!cells.length||cells.length>10000||cells.some(c=>!c.asset||Object.hasOwn(c,'terrain')||Object.hasOwn(c,'gameplay')))throw Error('Use a construction-only outdoor draft');
   if(!await prepareDraft(cells))throw Error('Cannot inspect construction occupancy');
   const ops=[],seen=new Set();
   for(const c of cells){
    const a=topology.spec(c.asset.assetId),b=editCell(c.x,c.y),p=surface.locate(c.x,c.y),m=nav.mapDetail(c.map),k=c.localX+','+c.localY,raw=surface.sample(c.x,c.y);
+   if(c.map==='region'){
+    if(!a||a.family==='ledge'&&a.level!==1||c.asset.origin!=='draft'||c.asset.boundary||seen.has(cellKey(c.x,c.y))||!b?.editable||b.asset||!b.groundSource?.startsWith('regional-')||!b.sceneryInspected||!b.terrainEditable||p?.map!=='region'||p.x!==c.localX||p.y!==c.localY||b.terrain!=='grass'||raw.tile?.terrain!=='grass')throw Error('Protected regional construction target');
+    seen.add(cellKey(c.x,c.y));ops.push({map:'region',x:p.x,y:p.y,terrain:'grass',assetId:c.asset.assetId,id:c.asset.id});continue;
+   }
    if(!a||!['fence','cliff','ledge','stairs','raised'].includes(a.family)||a.family==='fence'&&!m?.residentialYards||c.asset.origin!=='draft'||c.asset.boundary||seen.has(cellKey(c.x,c.y))||!b?.editable||b.asset||b.groundSource!=='settlement-ground'||!b.sceneryInspected||!b.terrainEditable||p?.map!==c.map||p.x!==c.localX||p.y!==c.localY||!chartIds.has(c.map)||!['grass','yard'].includes(b.terrain)||c.localX<2||c.localY<2||c.localX>=m.w-2||c.localY>=m.h-2||raw.tile!==b.terrain||m.terrain[c.localY*m.w+c.localX]!==b.terrain||m.hinodeLandscape?.placements?.[k]||m.hinodeLandscape?.materials?.[k]||nav.endpoints(c.map).some(e=>Math.abs(e.x-c.localX)+Math.abs(e.y-c.localY)<=2)||(m.places||[]).some(o=>c.localX>=o.x-1&&c.localX<o.x+o.w+1&&c.localY>=o.y-1&&c.localY<o.y+o.h+1)||[...(m.interactive||[]),...(m.gates||[]),...(m.npcs||[]),...(m.npcs||[]).flatMap(n=>n.patrol||[])].some(n=>Math.abs(n.x-c.localX)+Math.abs(n.y-c.localY)<=1))throw Error('Unsupported or protected construction cell '+c.x+','+c.y);
    seen.add(cellKey(c.x,c.y));ops.push({map:c.map,x:c.localX,y:c.localY,terrain:b.terrain,assetId:c.asset.assetId,id:c.asset.id});
   }
@@ -334,18 +338,18 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
   return clone(ops);
  }
  function verifyCompiledTraversal(x,y){
-  const p=surface.locate(x,y),m=p&&nav.mapDetail(p.map),a=m?.editorConstruction?.[p.x+','+p.y];
+  const p=surface.locate(x,y),m=p&&nav.mapDetail(p.map),a=p?.map==='region'?blueprint.editorRegionalConstruction?.[p.x+','+p.y]:m?.editorConstruction?.[p.x+','+p.y];
   if(!a||!['raised','stairs','ledge'].includes(a.family))throw Error('Missing compiled traversal');
   const cap=initialCap,session=window.CRITTERS_HOSHINO_NAVIGATION.create(blueprint,terrain,settlements,p,{surface});
   session.setActorProvider(map=>population.actors(map));
   const pos=(x,y)=>({map:p.map,x,y}),attempt=(from,dx,dy,to)=>{if(!session.restore(from,cap))throw Error('Traversal approach blocked');const moved=session.step(dx,dy,cap,q=>population.props(q.map).some(o=>o.x===q.x&&o.y===q.y));const end=session.position();if(moved!==!!to||end.map!==from.map||end.x!==(to||from).x||end.y!==(to||from).y)throw Error('Native directional traversal mismatch')};
-  if(a.family==='raised'){if(m.elevation[p.x+','+p.y]?.level!==a.level||!session.valid(p,cap))throw Error('Raised terrain collision/level mismatch');return true}
+  if(a.family==='raised'){if((p.map==='region'?surface.regionalTile(p.x,p.y)?.level:m.elevation[p.x+','+p.y]?.level)!==a.level||!session.valid(p,cap))throw Error('Raised terrain collision/level mismatch');return true}
   const [dx,dy]=topology.CARD[topology.DIRS.indexOf(a.direction)],up=a.family==='stairs'?pos(p.x+dx,p.y+dy):pos(p.x-dx,p.y-dy),down=a.family==='stairs'?pos(p.x-dx,p.y-dy):pos(p.x+dx,p.y+dy);
   if(a.family==='ledge'){attempt(up,dx,dy,down);attempt(down,-dx,-dy,null);if(session.valid(p,cap))throw Error('Ledge must not be a standing tile');for(const [sx,sy] of [[-dy,dx],[dy,-dx]]){const side=pos(p.x-sx,p.y-sy);if(session.valid(side,cap))attempt(side,sx,sy,null)}}
-  else {attempt(down,dx,dy,p);attempt(p,dx,dy,up);attempt(up,-dx,-dy,p);attempt(p,-dx,-dy,down);for(const [sx,sy] of [[-dy,dx],[dy,-dx]]){const side=pos(p.x-sx,p.y-sy),b=m.editorConstruction?.[side.x+','+side.y];if(session.valid(side,cap)&&!(b?.family==='stairs'&&b.direction===a.direction&&b.level===a.level))attempt(side,sx,sy,null)}}
+  else {attempt(down,dx,dy,p);attempt(p,dx,dy,up);attempt(up,-dx,-dy,p);attempt(p,-dx,-dy,down);for(const [sx,sy] of [[-dy,dx],[dy,-dx]]){const side=pos(p.x-sx,p.y-sy),b=p.map==='region'?blueprint.editorRegionalConstruction?.[side.x+','+side.y]:m.editorConstruction?.[side.x+','+side.y];if(session.valid(side,cap)&&p.map!=='region'&&!(b?.family==='stairs'&&b.direction===a.direction&&b.level===a.level))attempt(side,sx,sy,null)}}
   return true;
  }
- function compiledConstructionAt(x,y){const p=surface.locate(x,y);return clone(p&&nav.mapDetail(p.map)?.editorConstruction?.[p.x+','+p.y]||null)}
+ function compiledConstructionAt(x,y){const p=surface.locate(x,y);return clone(p&&(p.map==='region'?blueprint.editorRegionalConstruction?.[p.x+','+p.y]:nav.mapDetail(p.map)?.editorConstruction?.[p.x+','+p.y])||null)}
  async function assetCompilePlan(cells){
   if(!Array.isArray(cells)||!cells.length||cells.length>10000||cells.some(c=>!Object.hasOwn(c,'asset')||Object.hasOwn(c,'terrain')||Object.hasOwn(c,'gameplay')||c.map==='region'))throw Error('Compiler supports only decoration-only outdoor chart drafts');
   if(!await prepareDraft(cells))throw Error('Cannot inspect native decoration occupancy');
@@ -451,6 +455,7 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
    const mask=topology.maskAt(c.x,c.y,a,structureAt),joins=topology.joinArray(mask);
    if(a.family==='fence'){depth.push({y:c.y+1,draw:()=>fences.draw(ctx,x,y,S,a.style,mask,a.gate)});continue;}
    const biome=c.terrain||captured.get(cellKey(c.x,c.y))?.terrain||'grass';
+   if(a.family==='pond'){ctx.fillStyle='#468fb2';ctx.fillRect(x,y,S,S);drawHoshinoWaterRipples(c.x,c.y,x,y,performance.now(),still);continue;}
    if(a.family==='raised'){drawHoshinoElevation({kind:'high',level:a.level},null,false,x,y);continue;}
    drawHoshinoCliffSprites(a.family,a.direction,x,y,joins,biome);
    // Direction and elevation are semantic draft records, not live movement changes.
@@ -479,6 +484,7 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
   entry('build:fence:'+style,style+' auto-connect fence','Construction',art,{fenceStyle:style,mask:10,placeable:true,terrain:safeGround,footprint:{w:1,h:1},construction:true});
   for(const gate of fences.GATES){const [axis,state]=gate.split('-');entry('build:fence:'+style+':gate:'+axis+':'+state,style+' '+gate+' gate','Construction',art,{fenceStyle:style,mask:0,gate,placeable:true,terrain:safeGround,footprint:{w:1,h:1},construction:true})}
  }
+ {const p=terrainArt.slot('water');entry('build:pond','Decorative pond (regional, blocked)','Construction',terrainArt.ATLAS,{construction:true,placeable:true,terrain:['grass'],footprint:{w:1,h:1},rect:[p.x,p.y,terrainArt.SIZE,terrainArt.SIZE]});}
  for(const level of [1,2,3]){const p=terrainArt.slot('grass');entry('build:raised:'+level,'Raised ground level '+level,'Construction',terrainArt.ATLAS,{construction:true,placeable:true,terrain:['grass','yard'],footprint:{w:1,h:1},rect:[p.x,p.y,terrainArt.SIZE,terrainArt.SIZE],level});}
  for(const family of ['cliff','ledge','stairs'])for(const direction of topology.DIRS)for(const level of [1,2,3])entry('build:'+family+':'+direction+':'+level,family+' '+direction+' level '+level,'Construction','assets/hoshino-cliff-art/v1/cliff-atlas.webp',{construction:true,placeable:true,terrain:safeGround,footprint:{w:1,h:1},elevationFamily:family,direction,level});
  entry('cliff:atlas','Cliffs, ledges and stairs atlas','Elevation','assets/hoshino-cliff-art/v1/cliff-atlas.webp',{atlas:true});

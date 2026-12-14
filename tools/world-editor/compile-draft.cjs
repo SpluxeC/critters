@@ -32,7 +32,7 @@ async function stage(bundle,output,root=ROOT){
  try{await fs.lstat(destination);throw Error('Output folder already exists')}catch(e){if(e.code!=='ENOENT')throw e}
  const proof=await baseline(root),cells=P.validate(bundle.draft,proof,proof.region.w*proof.region.scale,proof.region.h*proof.region.scale);
  const groups=partitionDraft(cells),categories=ORDER.filter(k=>groups[k]),mixed=categories.length>1;
- const traversalMode=!!groups.construction?.some(c=>['stairs','ledge','raised'].includes(topology.spec(c.asset.assetId)?.family));
+ const traversalMode=!!groups.construction?.some(c=>c.map!=='region'&&['stairs','ledge','raised'].includes(topology.spec(c.asset.assetId)?.family));
  const original=await fs.readFile(path.join(root,'game.js'),'utf8');
  const {chromium}=require('playwright'),browser=await chromium.launch({headless:true});
  let compiled,navigation=null,originalNavigation=null;

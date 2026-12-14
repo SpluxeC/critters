@@ -6,7 +6,7 @@ function regionalForestGuard(blueprint,terrain,surface,nav,plants,caps){
  const markers=new Set([...(blueprint.region.places||[]),...(blueprint.region.gates||[]),...(blueprint.region.interactive||[]),...(blueprint.region.npcs||[]),...(blueprint.region.npcs||[]).flatMap(n=>n.patrol||[])].map(o=>key(o.x,o.y)));
  const endpoints=nav.endpoints('region'),cache=new Map();
  const read=(x,y)=>{const k=key(x,y);if(!cache.has(k)){if(cache.size>=200000)throw Error('Regional forest proof exceeds sample budget; split the draft');cache.set(k,surface.sample(x,y))}return cache.get(k)};
- const safe=t=>t&&t.terrain==='grass'&&!t.overlay&&!t.path&&!t.bridge&&!t.waterRoute&&!t.naturalBorder&&!t.restriction&&!t.cutter&&!t.elevationKind&&!t.level&&!t.ledgeDirection&&!t.encounter&&!t.encounterConfig&&!t.landGrass&&!t.connectorIds?.length&&!t.settlementBoundaryTheme&&!markers.has(key(t.cellX,t.cellY));
+ const safe=t=>t&&t.terrain==='grass'&&!t.overlay&&!t.path&&!t.bridge&&!t.waterRoute&&!t.naturalBorder&&!t.restriction&&!t.cutter&&!t.elevationKind&&!t.level&&!t.ledgeDirection&&!t.encounter&&!t.encounterConfig&&!t.landGrass&&!t.connectorIds?.length&&!t.settlementBoundaryTheme&&!t.editorConstruction&&!t.editorGroundMaterial&&!markers.has(key(t.cellX,t.cellY));
  for(const o of plants){
   const p={map:'region',x:o.x,y:o.y},r=read(o.x,o.y);
   if(r?.position.map!=='region'||!safe(r.tile)||!caps.every(c=>nav.valid(p,c))||endpoints.some(e=>Math.abs(e.x-o.x)<=3&&Math.abs(e.y-o.y)<=4))throw Error('Protected regional forest target '+key(o.x,o.y));

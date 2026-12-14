@@ -51,6 +51,8 @@ Phase 11.31 [World Editor design](docs/phase-11.31-world-editor-design.md) is th
 
 [11.31.19 regional forest](docs/phase-11.31.19-world-editor-regional-forest.md): new regional vegetation and solid collision with bounded detour guard. Five proposed closeout phases 11.31.20–24; full CI and owner acceptance outstanding. No live changes.
 
+[11.31.20 regional construction](docs/phase-11.31.20-world-editor-regional-construction.md): sparse native regional fence, elevation and blocked pond records; actual traversal and conservative detour guards. Four proposed closeout phases remain; CI/PC pending.
+
 ## Maintenance
 
 Read these documents at the start of new development conversations; reconcile against current main. Update CURRENT_PROGRESS.md and other affected files alongside each meaningful development change. Preserve Git history. Do not equate committed code with live verification or owner approval. This requires repository access and active participation; no background monitoring or automatic cross-chat memory is implied.

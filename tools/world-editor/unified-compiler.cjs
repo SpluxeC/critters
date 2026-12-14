@@ -31,6 +31,7 @@ function partitionDraft(cells){
   const {terrain,asset,gameplay,...coords}=c,hasTerrain=Object.hasOwn(c,'terrain'),hasAsset=Object.hasOwn(c,'asset'),hasGameplay=Object.hasOwn(c,'gameplay');
   if(c.map==='region'&&(!hasAsset||asset===null||asset?.assetId?.startsWith('decor:'))){if(hasGameplay||!hasTerrain&&!hasAsset)throw Error('Regional gameplay is protected');groups.regional.push(c);continue;}
   if(!hasTerrain&&!hasAsset&&!hasGameplay||hasAsset&&hasGameplay)throw Error('Incompatible scenery and gameplay layers at '+world);
+  if(c.map==='region'&&hasTerrain)throw Error('Regional construction and forest require separate ground cells');
   if(hasTerrain)groups.terrain.push({...coords,terrain});
   if(hasAsset){
    const kind=assetCategory(asset);

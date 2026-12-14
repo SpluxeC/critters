@@ -3,6 +3,7 @@
 'use strict';
 const CARD=[[0,-1],[1,0],[0,1],[-1,0]],DIRS=['N','E','S','W'],key=(x,y)=>x+','+y;
 function spec(id){
+ if(id==='build:pond')return {family:'pond',axis:null,blocking:true};
  let m=/^build:fence:(brown|white)(?::gate:(horizontal|vertical):(open|closed))?$/.exec(id||'');
  if(m)return {family:'fence',style:m[1],gate:m[2]?m[2]+'-'+m[3]:null,axis:m[2]||null,blocking:m[3]!=='open'};
  m=/^build:raised:([1-3])$/.exec(id||'');
