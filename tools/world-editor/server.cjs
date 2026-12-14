@@ -15,6 +15,11 @@ const digest = b => crypto.createHash('sha256').update(b).digest('hex');
 // replace only the camera and player-dependent presentation. Fail on source drift.
 function instrumentRenderer(source) {
   const edits = [
+    ["for(let y=Math.floor(oy/S)-1;y<Math.ceil((oy+vh)/S)+4;y++)for(let x=Math.floor(ox/S)-1;x<Math.ceil((ox+vw)/S)+1;x++){","if(editorView?.layers?.scenery!==false)for(let y=Math.floor(oy/S)-1;y<Math.ceil((oy+vh)/S)+4;y++)for(let x=Math.floor(ox/S)-1;x<Math.ceil((ox+vw)/S)+1;x++){"],
+    ["for(const b of places){\n  if(!(b.interior||b.type==='gym'||b.name==='Player home'))continue;","if(editorView?.layers?.buildings!==false)for(const b of places){\n  if(!(b.interior||b.type==='gym'||b.name==='Player home'))continue;"],
+    ["for(const o of view.furniture){\n  if(o.type!=='furniture')continue;","if(editorView?.layers?.props!==false)for(const o of view.furniture){\n  if(o.type!=='furniture')continue;"],
+    ["for(const o of props){\n  if(o.type==='furniture'||o.type==='hidden')continue;","if(editorView?.layers?.props!==false)for(const o of props){\n  if(o.type==='furniture'||o.type==='hidden')continue;"],
+    ["for(const n of actors)depth.push({y:n.y+1,draw:()=>drawActor(n)});","if(editorView?.layers?.actors!==false)for(const n of actors)depth.push({y:n.y+1,draw:()=>drawActor(n)});"],
     ['function drawHoshino(){','function drawHoshino(editorView=null){'],
     ['const v=hoshinoVisualPosition(hoshinoRuntime,p);','const v=editorView?{map:p.map,x:p.x,y:p.y,distance:0,moving:false}:hoshinoVisualPosition(hoshinoRuntime,p);'],
     ['const camera=worldCamera.centered(C.width,C.height,v.x,v.y),{zoom,vw,vh,ox,oy}=camera;','const camera=editorView||worldCamera.centered(C.width,C.height,v.x,v.y),{zoom,vw,vh,ox,oy}=camera;'],
