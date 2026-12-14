@@ -41,6 +41,8 @@ Phase 11.31 [World Editor design](docs/phase-11.31-world-editor-design.md) is th
 
 [11.31.14 gameplay compiler](docs/phase-11.31.14-world-editor-gameplay-compiler.md): scoped native stationary resident moves, local encounter profile painting and additive collision, candidate-only; facade/warp and global acceptance pending.
 
+[11.31.15 entrance compiler](docs/phase-11.31.15-world-editor-entrance-compiler.md): same-facade front entrance relocation with preserved IDs and reciprocal return, recomputed native facade collision. Arbitrary warps, saved threshold migration and global/CI/PC acceptance pending.
+
 ## Maintenance
 
 Read these documents at the start of new development conversations; reconcile against current main. Update CURRENT_PROGRESS.md and other affected files alongside each meaningful development change. Preserve Git history. Do not equate committed code with live verification or owner approval. This requires repository access and active participation; no background monitoring or automatic cross-chat memory is implied.
