@@ -102,7 +102,7 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
   const art=town.asset(theme,role);if(art&&role!=='doors')entry('town:'+theme+':'+role,theme+' '+role,role==='tree'?'Forest':'Buildings',art,{theme,role});
  }
  for(const theme of Object.keys(town.themes))for(const role of ['home','shop','center','lab','gym','civic','rear'])entry('door:'+theme+':'+role,theme+' '+role+' door','Doors','assets/hoshino-town-art/v2/exterior-doors.svg',{theme,role,door:true,animated:true});
- for(const kind of terrainArt.MATERIALS){const p=terrainArt.slot(kind);entry('terrain:'+kind,kind,'Terrain',terrainArt.ATLAS,{rect:[p.x,p.y,terrainArt.SIZE,terrainArt.SIZE]});}
+ for(const kind of [...terrainArt.MATERIALS,'yard','stone']){const p=terrainArt.slot(kind);entry('terrain:'+kind,kind,'Terrain',terrainArt.ATLAS,{rect:[p.x,p.y,terrainArt.SIZE,terrainArt.SIZE]});}
  for(const [style,art] of Object.entries(fences.STYLES)){
   for(const [mask,name] of Object.entries(fences.MASKS))entry('fence:'+style+':'+mask,style+' '+name,'Fences',art,{fenceStyle:style,mask:Number(mask)});
   entry('fence:'+style+':0',style+' isolated post','Fences',art,{fenceStyle:style,mask:0});
