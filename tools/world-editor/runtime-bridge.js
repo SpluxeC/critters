@@ -122,7 +122,7 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
     const art=window.CRITTERS_ENVIRONMENT_ART,natural=window.CRITTERS_NATURAL_ART,seed=window.CrittersForest.hash(c.x,c.y,17);
     const base=captured.get(cellKey(c.x,c.y)),biome=base?.biome||'grass';
     if(woodland.forestKind==='tree'){
-     const plan={tree:true,theme:woodland.theme,width:woodland.small?54:80+seed%8,height:woodland.small?70:98+seed%10,dx:seed%7-3,seed};
+     const original=base?.forestPlan,plan={tree:true,theme:woodland.theme,width:Math.min(original?.width||88,woodland.small?54:80+seed%8),height:Math.min(original?.height||108,woodland.small?70:98+seed%10),dx:original?.dx??seed%7-3,seed};
      if(uploadedArt(woodland.art)){art.drawTreeShadow(ctx,uploadedArt,plan,x,y,town,biome);depth.push({y:c.y+1,draw:()=>art.drawTree(ctx,uploadedArt,plan,x,y,town)});}
     }else{
      const id=woodland.naturalId==='leafy-shrub'&&biome==='snow'?'snow-shrub':woodland.naturalId;
