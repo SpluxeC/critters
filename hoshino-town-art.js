@@ -170,11 +170,35 @@
   ctx.restore();return true;
  }
 
- function drawDoor(ctx,load,theme,door){
-  if(!door)return false;const im=loadArt(load,asset(theme,'doors'));if(!im||im.naturalWidth!==60||im.naturalHeight!==26)return false;
-  const frame=Math.max(0,Math.min(3,Math.trunc(door.frame)||0)),r=door.artRect||{x:door.x+1,y:door.y-21,w:30,h:52};
-  ctx.save();ctx.imageSmoothingEnabled=false;ctx.fillStyle='#302c29';ctx.fillRect(r.x,r.y,r.w,r.h);
-  ctx.drawImage(im,frame*15,0,15,26,r.x,r.y,r.w,r.h);ctx.restore();return true;
+ // The atlas uses one row per settlement and four frames per building role.
+ const DOOR_ATLAS='assets/hoshino-town-art/v2/exterior-doors.svg';
+ const DOOR_ROLES=Object.freeze(['home','shop','center','lab','gym','civic','rear']);
+ const DOOR_THEMES=Object.freeze(Object.keys(themes));
+ function doorRole(b,door){
+  if(door?.rear)return 'rear';
+  if(['home','shop','center','lab','gym'].includes(b?.type))return b.type;
+  if(/research|laboratory|observatory|survey station/i.test(b?.name||''))return 'lab';
+  return b?'civic':'home';
+ }
+ function doorAtlasFrame(theme,role,frame){
+  const row=Math.max(0,DOOR_THEMES.indexOf(theme)),col=Math.max(0,DOOR_ROLES.indexOf(role));
+  const f=Math.max(0,Math.min(3,Math.trunc(frame)||0));
+  return {x:(col*4+f)*30,y:row*52,w:30,h:52};
+ }
+ function drawDoor(ctx,load,theme,door,b){
+  if(!door)return false;
+  const f=doorAtlasFrame(theme,doorRole(b,door),door.frame),r=door.artRect||{x:door.x+1,y:door.y-21,w:30,h:52};
+  const im=loadArt(load,DOOR_ATLAS);
+  if(im?.naturalWidth===840&&im.naturalHeight===728){
+   ctx.save();ctx.imageSmoothingEnabled=false;
+   // The sprite supplies its own frame, recess and threshold; no opaque
+   // rectangle is painted behind its transparent trim.
+   ctx.drawImage(im,f.x,f.y,f.w,f.h,r.x,r.y,r.w,r.h);ctx.restore();return true;
+  }
+  // Preserve a visible door during asynchronous atlas loading or a failed asset.
+  const old=loadArt(load,asset(theme,'doors'));if(!old||old.naturalWidth!==60||old.naturalHeight!==26)return false;
+  ctx.save();ctx.imageSmoothingEnabled=false;
+  ctx.drawImage(old,(f.x/30%4)*15,0,15,26,r.x,r.y,r.w,r.h);ctx.restore();return true;
  }
 
  function drawTree(ctx,load,theme,x,y){
@@ -295,5 +319,5 @@
   }
   return {buildings,openCells};
  }
- root.CRITTERS_TOWN_ART=Object.freeze({themes,asset,facadeAsset,facadeRect,facadeDoorRect,facadeShadowProfile,facadeShadowGeometry,drawFacadeShadow,drawFacade,drawDoor,drawTree,groundMaterial,facadeOpenCells,facadeGroundFootprint,prepareCollision});
+ root.CRITTERS_TOWN_ART=Object.freeze({themes,asset,facadeAsset,facadeRect,facadeDoorRect,facadeShadowProfile,facadeShadowGeometry,drawFacadeShadow,drawFacade,doorRole,doorAtlasFrame,drawDoor,drawTree,groundMaterial,facadeOpenCells,facadeGroundFootprint,prepareCollision});
 })(window);
