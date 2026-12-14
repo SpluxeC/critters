@@ -1,0 +1,71 @@
+'use strict';
+// Read-only PC development server. Never writes repository files or player saves.
+const http = require('node:http');
+const fs = require('node:fs/promises');
+const path = require('node:path');
+const crypto = require('node:crypto');
+const ROOT = path.resolve(__dirname, '../..');
+const PORT = 4179;
+const BASE = '/__editor/';
+const SOURCES = ['data/hoshino-world-design-09.critters.json','data/hoshino-world-connectors.json'];
+const BOOT = 'let catalogLoadPromise=loadCritterMoveData();\nrequestAnimationFrame(loop);';
+const digest = b => crypto.createHash('sha256').update(b).digest('hex');
+
+function instrumentGame(source, bridge) {
+  if (source.split(BOOT).length !== 2) throw Error('Production bootstrap changed; audit the editor bridge before loading.');
+  return source.replace(BOOT, () => bridge + '\nreturn;');
+}
+function instrumentIndex(source) {
+  const re = /<script src="game\.js\?[^"]+" defer><\/script>/g;
+  if ([...source.matchAll(re)].length !== 1 || !source.includes('<head>')) throw Error('Production entry changed; audit the editor bridge.');
+  return source.replace('<head>', '<head><base href="/">').replace(re, '<script src="/__editor/game.js" defer></script>');
+}
+async function sourceBundle(root = ROOT) {
+  const buffers = await Promise.all(SOURCES.map(p => fs.readFile(path.join(root,p))));
+  const manifest = SOURCES.map((p,i) => ({path:p,bytes:buffers[i].length,sha256:digest(buffers[i])}));
+  const patch = {format:'critters-hoshino-editor-patch',version:1,base:manifest,operations:[]};
+  return {buffers,manifest,patch};
+}
+function applyNoop(bundle, patch) {
+  if (!patch || patch.format !== 'critters-hoshino-editor-patch' || patch.version !== 1 ||
+      !Array.isArray(patch.operations) || patch.operations.length ||
+      JSON.stringify(patch.base) !== JSON.stringify(bundle.manifest)) throw Error('Only a matching empty patch is supported in 11.31.1.');
+  return bundle.buffers.map((b,i) => {
+    if (digest(b) !== bundle.manifest[i].sha256) throw Error('Source revision mismatch.');
+    return Buffer.from(b);
+  });
+}
+async function baseline(root = ROOT) {
+  const bundle = await sourceBundle(root);
+  const imported = JSON.parse(JSON.stringify(bundle.patch));
+  const result = applyNoop(bundle, imported);
+  if (!result.every((b,i) => b.equals(bundle.buffers[i]))) throw Error('No-op export changed source bytes.');
+  const world = JSON.parse(result[0]), connectors = JSON.parse(result[1]);
+  return {manifest:bundle.manifest,patch:imported,byteExact:true,region:{w:world.region.w,h:world.region.h,scale:world.tileScale},details:Object.keys(world.details).length,connectors:connectors.plans.length};
+}
+const TYPES = {'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml','.jpg':'image/jpeg','.jpeg':'image/jpeg','.ogg':'audio/ogg','.mp3':'audio/mpeg','.wav':'audio/wav','.woff2':'font/woff2'};
+async function safeFile(root, pathname) {
+  const relative = decodeURIComponent(pathname).replace(/^\/+/, '');
+  if (!relative || relative.split('/').some(p=>!p||p==='..'||p.startsWith('.')) || relative.includes('\\') || relative.includes('\0')) throw Error('Invalid path');
+  const file = await fs.realpath(path.join(root,relative)), realRoot=await fs.realpath(root);
+  if (!file.startsWith(realRoot+path.sep) || !(await fs.stat(file)).isFile()) throw Error('Not a file');
+  return file;
+}
+function createServer(root = ROOT, port = PORT) {
+  return http.createServer(async (req,res)=>{
+    const send=(code,body,type='text/plain; charset=utf-8')=>{res.writeHead(code,{'Content-Type':type,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','X-Frame-Options':'SAMEORIGIN'});res.end(body)};
+    try {
+      if(req.headers.host !== '127.0.0.1:'+port) return send(403,'Use the loopback address.');
+      if(req.method!=='GET') return send(405,'Read-only server.');
+      const u=new URL(req.url,'http://127.0.0.1:'+port);
+      if(u.pathname===BASE+'baseline')return send(200,JSON.stringify(await baseline(root)),TYPES['.json']);
+      if(u.pathname===BASE+'runtime')return send(200,instrumentIndex(await fs.readFile(path.join(root,'index.html'),'utf8')),TYPES['.html']);
+      if(u.pathname===BASE+'game.js')return send(200,instrumentGame(await fs.readFile(path.join(root,'game.js'),'utf8'),await fs.readFile(path.join(root,'tools/world-editor/runtime-bridge.js'),'utf8')),TYPES['.js']);
+      const name=u.pathname==='/'?'/tools/world-editor/index.html':u.pathname;
+      let file;try{file=await safeFile(root,name)}catch{return send(404,'Not found')}
+      return send(200,await fs.readFile(file),TYPES[path.extname(file)]||'application/octet-stream');
+    }catch(e){console.error(e);send(500,'Editor initialization failed: '+e.message)}
+  });
+}
+if(require.main===module)createServer().listen(PORT,'127.0.0.1',()=>console.log('Critters read-only editor: http://127.0.0.1:'+PORT+'/'));
+module.exports={instrumentGame,instrumentIndex,sourceBundle,applyNoop,baseline,safeFile,createServer};
