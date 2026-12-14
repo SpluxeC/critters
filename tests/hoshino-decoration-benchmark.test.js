@@ -6,6 +6,7 @@ const api=require('../hoshino-decoration-benchmark.js');
  for(const [x,y] of [[5,7],[17,8],[16,15],[13,26],[14,29],[15,29],[16,29],[17,29],[18,29],[18,28],[18,27]])m.terrain[y*46+x]='forest';
  const before=JSON.stringify(m),plan=api.villagePlan(m);assert(plan.size===29,'placement count '+plan.size);assert(JSON.stringify(m)===before,'map mutation');
  assert(api.fenceMask(m,18,29)===9,'corner');assert(api.fenceMask(m,15,29)===10,'horizontal');assert(api.fenceMask(m,18,28)===5,'vertical');
+ const live=(x,y)=>!(x===18&&y===28);assert(api.fenceMask(m,18,28,live)===0,'blocked center cannot draw');assert(api.fenceMask(m,18,29,live)===8,'no arm into blocked neighbor');assert(api.fenceMask(m,18,27,live)===0,'isolated end has no connection');assert(api.fenceMask(m,12,12)===0,'non-fence center');
  m.interactive.push({x:5,y:5});assert(!api.villagePlan(m).has('5,5'),'interaction protection');m.interactive=[];
  m.encounters['8,23']='wild';assert(!api.villagePlan(m).has('8,23'),'encounter protection');
  m.restrictions['14,29']='land';assert(!api.villagePlan(m).has('14,29'),'restriction protection');

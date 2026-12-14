@@ -43,7 +43,7 @@
  }
  const cache=new WeakMap();
  function localPlacement(m,x,y){if(!m)return null;if(!cache.has(m))cache.set(m,villagePlan(m));return cache.get(m).get(key(x,y))||null;}
- function fenceMask(m,x,y,allowed=()=>true){return CARD.reduce((mask,[dx,dy],i)=>mask|(localPlacement(m,x+dx,y+dy)?.id==='white-fence'&&allowed(x+dx,y+dy)?1<<i:0),0);}
+ function fenceMask(m,x,y,allowed=()=>true){if(localPlacement(m,x,y)?.id!=='white-fence'||!allowed(x,y))return 0;return CARD.reduce((mask,[dx,dy],i)=>mask|(localPlacement(m,x+dx,y+dy)?.id==='white-fence'&&allowed(x+dx,y+dy)?1<<i:0),0);}
  function routeGround(t,nearPath,nearForest,h){
   if(!t||t.terrain!=='grass'||t.overlay||t.path||t.bridge||t.waterRoute||t.naturalBorder||t.restriction||t.cutter||t.elevationKind||t.level||t.ledgeDirection||t.encounter||t.encounterConfig||t.landGrass||t.connectorIds?.length)return null;
   if(!nearPath&&!nearForest)return null;

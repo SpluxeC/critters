@@ -17,7 +17,7 @@
  function plan(map,m){const out=new Map();if(!ids.has(map)||!m?.approvedLayout)return out;for(const p of plans[map].placements)if(allowed(m,p.x,p.y,p.layer)&&(!p.style||terrainAt(m,p.x,p.y)==='forest'))out.set(key(p.x,p.y),p);return out;}
  function placement(map,m,x,y){if(!m||!ids.has(map))return null;let record=cache.get(m);if(!record||record.map!==map){record={map,plan:plan(map,m)};cache.set(m,record);}return record.plan.get(key(x,y))||null;}
  function scope(q,m){return ids.has(q?.map)&&!!m?.approvedLayout;}
- function fenceMask(map,m,x,y,ok=()=>true){const p=placement(map,m,x,y);return !p?.style?0:CARD.reduce((a,[dx,dy],i)=>a|(placement(map,m,x+dx,y+dy)?.style===p.style&&ok(x+dx,y+dy)?1<<i:0),0);}
+ function fenceMask(map,m,x,y,ok=()=>true){const p=placement(map,m,x,y);return !p?.style||!ok(x,y)?0:CARD.reduce((a,[dx,dy],i)=>a|(placement(map,m,x+dx,y+dy)?.style===p.style&&ok(x+dx,y+dy)?1<<i:0),0);}
  function prop(o,frame=0,found=false){if(!o||!ids.has(o.sourceMap)||o.type==='hidden')return null;if(o.type==='sign')return 'neutral-signboard';if(o.type==='container')return frame>=2?'chest-open':'chest-closed';if(o.type==='resource')return !found&&o.item==='Bloom Berry'?'crop-ripe':null;return propMap[o.sourceMap]?.[o.id]||null;}
  const api=Object.freeze({scope,allowed,plan,placement,fenceMask,prop,plans,propMap});if(typeof module==='object'&&module.exports)module.exports=api;root.CRITTERS_SETTLEMENT_DECOR=api;
 })(typeof globalThis!=='undefined'?globalThis:this,{

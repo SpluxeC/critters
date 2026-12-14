@@ -19,3 +19,6 @@ The new decoration acceptance workflow runs the six .test.js suites (omitted by 
 - Previously deferred unmatched specialist art and unsafe candidate placements are not newly implemented by this QA pass.
 
 No phase is marked visually complete based on source checks alone.
+
+## Follow-up evidence from 11.28.11
+[Dedicated source and mobile-emulation workflow](https://github.com/SpluxeC/critters/actions/runs/49197435508) passed both jobs and produced 38 scene captures. Route 13 and Route 43 had zero atlas/fence/animated draws on both profiles; the original route gate did not assert that art was visible. All other route captures and 14 settlements reported artwork on both profiles; reduced-motion revisits reported zero animated draws. [Evidence archive](https://github.com/SpluxeC/critters/actions/runs/49197435508/artifacts/16711267035). Broader [mobile run](https://github.com/SpluxeC/critters/actions/runs/49197435517) failed at Route 47 restored position (2867,2987 rather than 2873,2987); broader [regressions](https://github.com/SpluxeC/critters/actions/runs/49197435456) remained 579 pass, 47 fail. See 11.28.11 for corrections; no owner acceptance or physical-device results claimed.

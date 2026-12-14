@@ -7470,6 +7470,8 @@ function drawHoshino(){
  const {endpoints,props,places}=view,depth=[],propTiles=new Set([...props,...view.furniture].map(o=>o.x+','+o.y)),actorTiles=new Map(view.actors.map(o=>[o.x+','+o.y,o.id]));
  const entranceBuffer=new Set();for(const e of endpoints){entranceBuffer.add(e.x+','+e.y);for(const [dx,dy] of HOSHINO_CARDINALS)entranceBuffer.add((e.x+dx)+','+(e.y+dy));}
  const occupiedLots=new Set();for(const b of places)for(let ly=b.y;ly<b.y+b.h;ly++)for(let lx=b.x;lx<b.x+b.w;lx++)occupiedLots.add(lx+','+ly);
+ // Both ends of every decorative fence connection must pass the same live guard.
+ const fenceCellAllowed=(q,local,x,y,nx,ny)=>{const ax=x+nx-q.x,ay=y+ny-q.y,a=view.sample(ax,ay),ak=ax+','+ay;return a?.position?.map===q.map&&a.tile==='forest'&&!nav.valid(a.position,cap)&&!entranceBuffer.has(ak)&&!propTiles.has(ak)&&!occupiedLots.has(ak)&&!actorTiles.has(ak)&&!hoshinoTallGrassTile(a.tile,local,nx,ny);};
  // Stable, sparse biome decoration; tall objects only on obstructed terrain.
  // Render the visible area only and preserve the authored walkable network.
  const seed=window.CRITTERS_HOSHINO_POPULATION.hash(view.outdoor?'outdoor':p.map);
@@ -7492,8 +7494,8 @@ function drawHoshino(){
     if(decor.id==='white-fence'){
      const kit=window.HoshinoFences;
      if(kit?.ready('white')){
-      const mask=benchmark.fenceMask(local,q.x,q.y,(nx,ny)=>{const a=view.sample(x+nx-q.x,y+ny-q.y);return a?.position?.map===q.map&&!nav.valid(a.position,cap)&&!entranceBuffer.has((x+nx-q.x)+','+(y+ny-q.y))&&!propTiles.has((x+nx-q.x)+','+(y+ny-q.y))&&!occupiedLots.has((x+nx-q.x)+','+(y+ny-q.y));});
-      depth.push({y:y+1,draw:()=>kit.draw(ctx,sx,sy,S,'white',mask)});continue;
+      const mask=benchmark.fenceMask(local,q.x,q.y,(nx,ny)=>fenceCellAllowed(q,local,x,y,nx,ny));
+      if(mask){depth.push({y:y+1,draw:()=>kit.draw(ctx,sx,sy,S,'white',mask)});continue;}
      }
     }else if(benchmark.ready(decor.id)){depth.push({y:y+1,draw:()=>benchmark.draw(ctx,decor.id,sx,sy,S,30,38)});continue;}
    }
@@ -7505,7 +7507,7 @@ function drawHoshino(){
     if(decor.style){
      const kit=window.HoshinoFences;
      if(kit?.ready(decor.style)){
-      const mask=settlementDecor.fenceMask(q.map,local,q.x,q.y,(nx,ny)=>{const ax=x+nx-q.x,ay=y+ny-q.y,a=view.sample(ax,ay),ak=ax+','+ay;return a?.position?.map===q.map&&a.tile==='forest'&&!nav.valid(a.position,cap)&&!entranceBuffer.has(ak)&&!propTiles.has(ak)&&!occupiedLots.has(ak)&&!actorTiles.has(ak);});
+      const mask=settlementDecor.fenceMask(q.map,local,q.x,q.y,(nx,ny)=>fenceCellAllowed(q,local,x,y,nx,ny));
       if(mask){depth.push({y:y+1,draw:()=>kit.draw(ctx,sx,sy,S,decor.style,mask)});continue;}
      }
     }else if(benchmark?.ready(decor.id)){
