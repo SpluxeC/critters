@@ -47,6 +47,7 @@ root.createDraftControls=function({api,meta,canvas,ctx,cam,proof,getAsset,point,
   else if(['paint','terrain','erase'].includes(tool())&&hover){let cells=gesture?.cells;if(!cells){const g={cells:new Map()};addBrush(g,hover);cells=g.cells}for(const p of cells.values()){const c=model.current(p.x,p.y),a=getAsset(),ok=tool()==='terrain'?!!c?.terrainEditable&&!!a?.id.startsWith('terrain:')&&CrittersDraft.GROUND.includes(a.id.slice(8)):c?.editable&&(tool()==='paint'?!c.asset&&a?.placeable&&a.terrain.includes(c.terrain):!!c.asset);rect(p,ok?'#78d69c88':'#e76f6f77',true)}}
   ctx.restore();
  }
+ window.addEventListener('beforeunload',e=>{if(model.status().cells){e.preventDefault();e.returnValue='';}});
  el('editTool').disabled=false;update();return {draw,model};
 };
 })(window);
