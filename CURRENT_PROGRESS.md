@@ -4,6 +4,8 @@ Updated 2026-12-13. Source snapshot before non-fence artwork handoff: [d52ed0c](
 
 ## Current focus
 
+2026-12-14 — Phase 11.31 [World Editor design](docs/phase-11.31-world-editor-design.md): proposed PC-only whole-world editing workflow documented at owner request; empty-only asset placement, animated assets, bulk editing, tile painting, modular connected lines and multi-asset forest brushes. No editor code or runtime changes yet; source adapter audit and implementation pending authorization.
+
 2026-12-14 — [11.30.9 environmental cleanup](docs/phase-11.30.9-environment-cleanup.md): implementation complete; mine restore fixed in production and browser-verified through route screenshots; full regression 718/718 passed, zero skipped; decoration and representative regional visual review passed. Full mobile and separate 11.18 acceptance workflows still pending at closeout. No additional gameplay changes in test reconciliation.
 
 2026-12-14 — [11.30.8 dedicated terrain textures](docs/phase-11.30.8-terrain-art.md): nineteen 240×240 world-space material textures, preserved irregular verges with neighboring texture samples, existing shoreline/bridge/cliff/lighting integration and cache retry. ${cases} source sample cases and ${wrap} double-wrap cases exercised. No map/navigation/save changes. Full CI/live acceptance pending; previous regression, mobile, decoration and 11.18 failures unresolved.
