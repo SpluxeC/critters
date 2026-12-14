@@ -51,23 +51,27 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
   return actors.map(a=>{const c=moved.get(a.id);return c?{...a,x:c.x,y:c.y,localX:c.localX,localY:c.localY,source:{...a.source,x:c.localX,y:c.localY,home:{x:c.localX,y:c.localY}}}:a});
  }
  function validateDraft(snapshot,{maxWindows=24}={}){
-  const V=window.CrittersValidation,issues=V.issuesForLinks(links,p=>{const m=nav.mapDetail(p.map);return Number.isInteger(p.x)&&Number.isInteger(p.y)&&p.x>=0&&p.y>=0&&(p.map==='region'?p.x<terrain.width&&p.y<terrain.height:!!m&&p.x<m.w&&p.y<m.h)});
+  const V=window.CrittersValidation,proposed=clone(links),issues=[];
+  for(const l of links){for(const side of ['a','b']){const p=l[side],id=side==='a'?l.id:l.exitId;if(!nav.endpoints(p.map).some(e=>e.id===id&&e.x===p.x&&e.y===p.y))issues.push({severity:'error',code:'missing-reciprocal',message:'Native reciprocal endpoint missing for '+l.id,point:p})}}
+  for(const c of snapshot.cells){const e=entityById.get(c.gameplay?.entity?.id);if(e?.linkId){const l=proposed.find(l=>l.id===e.linkId);if(l)l[e.side]={map:c.map,x:c.localX,y:c.localY}}}
+  issues.push(...V.issuesForLinks(proposed,p=>{const m=nav.mapDetail(p.map);return Number.isInteger(p.x)&&Number.isInteger(p.y)&&p.x>=0&&p.y>=0&&(p.map==='region'?p.x<terrain.width&&p.y<terrain.height:!!m&&p.x<m.w&&p.y<m.h)}));
   const regions=V.windows(snapshot.cells,terrain.width,terrain.height),checked=regions.slice(0,maxWindows);
   const anchors=[...chartMaps.flatMap(map=>nav.endpoints(map).map(e=>{const q=surface.project({map,x:e.x,y:e.y});return q?{...q,name:e.name||e.kind}:null}).filter(Boolean)),...surface.seamLanes().flatMap(l=>{const q=surface.project({map:l.placeId,...l.local});return [q&&{...q,name:'Route connector'}, {...l.exterior,name:'Route connector'}].filter(Boolean)})];
-  const cache=new Map(),read=(x,y)=>{const k=x+','+y;if(!cache.has(k)){const r=surface.sample(x,y);cache.set(k,r?{...r,pass:nav.valid(r.position,initialCap)}:null)}return cache.get(k)};
+  const stages=[{name:'Initial',cap:initialCap},{name:'Post-tutorial',cap:{...initialCap,starterReceived:true,rivalBattleCompleted:true,introComplete:true,badges:1,vegetationCutter:true}},{name:'Late-game sample',cap:{badges:8,starterReceived:true,rivalBattleCompleted:true,introComplete:true,vegetationCutter:true,waterCritter:true,saddle:true,homesteadOwned:true,paragonRegistered:true,paragonCleared:['paragon-1','paragon-2','paragon-3','paragon-4'],storyFlags:Object.fromEntries(['eclipseIntroduced','eclipseOperationsComplete','dragonStoryComplete','primordialStoryComplete','beastStoryComplete','storyResolved','regionalHistoryRevealed'].map(k=>[k,true])),puzzles:{ruinsOpened:true,archiveOpened:true},defeated:{'eclipse-hq-guard':true,'eclipse-hq-research':true,'eclipse-hq-commander':true}}}];
+  let tiles=0;for(const stage of stages){const cap=stage.cap,cache=new Map(),read=(x,y)=>{const k=x+','+y;if(!cache.has(k)){const r=surface.sample(x,y);cache.set(k,r?{...r,pass:nav.valid(r.position,cap)}:null)}return cache.get(k)};
   const basePass=(x,y)=>!!read(x,y)?.pass,draftPass=(x,y)=>basePass(x,y)&&!draftBlocked(x,y);
-  const step=(x,y,nx,ny,mode)=>{const a=read(x,y),b=read(nx,ny);if(!a||!b)return false;if(a.position.map!==b.position.map)return !!surface.crossing(a.position,b.position,initialCap);
+  const step=(x,y,nx,ny,mode)=>{const a=read(x,y),b=read(nx,ny);if(!a||!b)return false;if(a.position.map!==b.position.map)return !!surface.crossing(a.position,b.position,cap);
    if(a.position.map==='region')return terrain.elevationStep(a.tile,b.tile,nx-x,ny-y)&&!a.tile?.ledgeDirection&&!b.tile?.ledgeDirection;
    return nav.localElevationStep(a.position.map,a.position.x,a.position.y,b.position.x,b.position.y)
   };
-  let tiles=0;for(const w of checked){const r=V.compareWindow({...w,basePass,draftPass,canStep:step,anchors});tiles+=r.checked;issues.push(...r.issues)}
+  for(const w of checked){const r=V.compareWindow({...w,basePass,draftPass,canStep:step,anchors});tiles+=r.checked;issues.push(...r.issues.map(i=>({...i,message:stage.name+': '+i.message})))} }
   const moves=new Set();for(const c of snapshot.cells){const g=c.gameplay;if(g&&!gameplayCheck(captured.get(cellKey(c.x,c.y)),g,Object.hasOwn(c,'asset')?c.asset:captured.get(cellKey(c.x,c.y))?.asset))issues.push({severity:'error',code:'unsafe-gameplay',message:'Protected or invalid gameplay record',point:c});
    if(g?.entity){if(moves.has(g.entity.id))issues.push({severity:'error',code:'duplicate-move',message:'Entity has multiple destinations',point:c});moves.add(g.entity.id);
     if(g.entity.kind!=='npc')issues.push({severity:'warning',code:'facade-review',message:'Proposed door threshold requires facade and reciprocal transition verification',point:c})}
    const a=topology.spec(c.asset?.assetId);if(a?.family==='ledge'||a?.family==='stairs')issues.push({severity:'warning',code:'elevation-review',message:'Directional elevation requires live traversal verification',point:c});
   }
   if(regions.length>checked.length)issues.push({severity:'warning',code:'budget',message:'Only '+checked.length+' of '+regions.length+' local validation windows checked'});
-  return clone({issues:issues.slice(0,300),totalIssues:issues.length,checkedTiles:tiles,checkedWindows:checked.length,totalWindows:regions.length,linkCount:links.length,scope:'Initial-progression, bounded two-way connectivity; not full world or one-way traversal proof'});
+  return clone({issues:issues.slice(0,300),totalIssues:issues.length,checkedTiles:tiles,checkedWindows:checked.length,totalWindows:regions.length,linkCount:links.length,scope:'Three progression snapshots, bounded two-way connectivity; not full-world or one-way traversal proof'});
  }
  
  function sample(x,y){
