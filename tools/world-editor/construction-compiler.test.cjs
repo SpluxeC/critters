@@ -2,7 +2,7 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),{normalizeConstructionPlan,applyNativeConstruction,compileConstruction,DRAW}=require('./construction-compiler.cjs'),T=require('./construction.js'),{ANCHOR}=require('./terrain-compiler.cjs');
 const cell=(x,id,assetId='build:fence:brown',y=3)=>({map:'v',x,y,terrain:'grass',id:'draft:'+id,assetId});
 function fixture(){
- const m={w:12,h:12,terrain:Array(144).fill('grass'),elevation:{},places:[]},surface={project:p=>p,sample:(x,y)=>({position:{map:'v',x,y},tile:'grass'}),localOverride:()=>null},benchmark={scope:()=> 'village',localPlacement:()=>null},fences={load:async()=>true},nav={valid:p=>!m.residentialYards?.fences?.[p.x+','+p.y]&&m.elevation[p.x+','+p.y]?.kind!=='cliff',endpoints:()=>[]};
+ const m={w:12,h:12,terrain:Array(144).fill('grass'),elevation:{},residentialYards:{fences:{}},places:[]},surface={project:p=>p,sample:(x,y)=>({position:{map:'v',x,y},tile:'grass'}),localOverride:()=>null},benchmark={scope:()=> 'village',localPlacement:()=>null},fences={load:async()=>true},nav={valid:p=>!m.residentialYards?.fences?.[p.x+','+p.y]&&m.elevation[p.x+','+p.y]?.kind!=='cliff',endpoints:()=>[]};
  return {m,fences,apply:ops=>applyNativeConstruction({details:{v:m}},{},{},surface,{charts:()=>[{id:'v'}]},normalizeConstructionPlan(ops),()=>nav,(r,s)=>s.tile,benchmark,{scope:()=>false},fences,async()=>true,T)};
 }
 test('line and open gate use correct masks and native collision',async()=>{const f=fixture();await f.apply([cell(3,1),cell(4,2,'build:fence:brown:gate:horizontal:open'),cell(5,3)]);assert.deepEqual(Object.values(f.m.editorConstruction).map(a=>a.mask),[2,10,8]);assert.equal(f.m.residentialYards.fences['4,3'],undefined);assert.ok(f.m.residentialYards.fences['3,3'])});

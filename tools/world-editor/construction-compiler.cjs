@@ -19,6 +19,7 @@ async function applyNativeConstruction(blueprint,terrain,settlements,surface,lay
  for(const o of ops){
   const m=blueprint.details[o.map],k=key(o.x,o.y),p={map:o.map,x:o.x,y:o.y},w=surface.project(p),raw=w&&surface.sample(w.x,w.y),a=topology.spec(o.assetId);
   if(!charts.has(o.map)||!m||!a||!['fence','cliff'].includes(a.family)||o.x<2||o.y<2||o.x>=m.w-2||o.y>=m.h-2||!['grass','yard'].includes(o.terrain)||raw?.position.map!==o.map||raw.position.x!==o.x||raw.position.y!==o.y||raw.tile!==o.terrain||visualTile({nav,surface},raw)!==o.terrain||m.terrain[o.y*m.w+o.x]!==o.terrain||!nav.valid(p,cap)||surface.localOverride(o.map,o.x,o.y)||m.editorConstruction||m.restrictions?.[k]||m.elevation?.[k]||m.encounters?.[k]||m.encounterConfig?.[k]||m.residentialYards?.fences?.[k]||m.hinodeLandscape?.solids?.[k]||m.hinodeLandscape?.placements?.[k]||m.hinodeLandscape?.materials?.[k]||m.hinodeSpatial?.privateCells?.[k]||nav.endpoints(o.map).some(e=>Math.abs(e.x-o.x)+Math.abs(e.y-o.y)<=2)||(m.places||[]).some(b=>o.x>=b.x-1&&o.x<b.x+b.w+1&&o.y>=b.y-1&&o.y<b.y+b.h+1)||[...(m.interactive||[]),...(m.gates||[]),...(m.npcs||[]),...(m.npcs||[]).flatMap(n=>n.patrol||[])].some(n=>Math.abs(n.x-o.x)+Math.abs(n.y-o.y)<=1))throw Error('Protected construction target '+o.map+':'+k);
+  if(a.family==='fence'&&!m.residentialYards)throw Error('Native yard collision adapter unavailable for this chart');
   const scope=benchmark.scope(p,raw.tile),expanded=settlementDecor.scope(p,m);
   if(scope!=='village'&&!expanded)throw Error('Unsupported native ground scope');
   const decor=scope==='village'?(!m.hinodeLandscape||m.hinodeLandscape.legacyKeep[k]?benchmark.localPlacement(m,o.x,o.y):null):settlementDecor.placement(o.map,m,o.x,o.y);
@@ -49,7 +50,7 @@ async function applyNativeConstruction(blueprint,terrain,settlements,surface,lay
  if(ops.some(o=>topology.spec(o.assetId).family==='fence')&&!await fences.load())throw Error('Native fence atlases unavailable');
  if(ops.some(o=>topology.spec(o.assetId).family==='cliff')&&!await loadCliff())throw Error('Native cliff atlas unavailable');
  try{
-  for(const u of updates){u.m.editorConstruction=u.compiled;u.m.residentialYards={...(u.oldYards||{}),fences:u.nextFences};u.m.elevation=u.nextElevation}
+  for(const u of updates){u.m.editorConstruction=u.compiled;if(u.oldYards)u.m.residentialYards={...u.oldYards,fences:u.nextFences};u.m.elevation=u.nextElevation}
   for(const o of ops){const a=topology.spec(o.assetId);if(nav.valid({map:o.map,x:o.x,y:o.y},cap)===a.blocking)throw Error('Construction collision postcondition failed')}
  }catch(e){for(const u of updates){delete u.m.editorConstruction;if(u.oldYards===undefined)delete u.m.residentialYards;else u.m.residentialYards=u.oldYards;u.m.elevation=u.oldElevation}throw e}
 }

@@ -38,7 +38,7 @@ async function stage(bundle,output,root=ROOT){
    api.setDraft({cells});try{const r=api.validateDraft({cells});if(r.totalErrors||r.checkedWindows!==r.totalWindows||constructionMode&&r.totalIssues>r.issues.length||constructionMode&&r.issues.some(i=>i.code==='local-disconnection'))throw Error('Native draft validation failed');return plan}finally{api.setDraft({cells:[]})}
   },{cells,assetMode,constructionMode}));
   compiled=(constructionMode?compileConstruction:assetMode?compileAssets:compile)(original,operations);
-  await browserSession(browser,root,compiled.candidate,page=>page.evaluate(async ({cells,assetMode})=>{
+  await browserSession(browser,root,compiled.candidate,page=>page.evaluate(async ({cells,assetMode,constructionMode})=>{
    const api=await document.getElementById('runtime').contentWindow.CRITTERS_HOSHINO_EDITOR_READONLY;
    if(assetMode&&!constructionMode&&!await api.prepareDraft(cells))throw Error('Cannot inspect candidate decoration');
    for(const c of cells){const s=api.sample(c.x,c.y);if(s?.position.map!==c.map||s.position.x!==c.localX||s.position.y!==c.localY||!constructionMode&&api.collisionWindow(c.x,c.y,1,1)[0]!==false)throw Error('Candidate native coordinate/collision mismatch '+c.x+','+c.y);
