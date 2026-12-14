@@ -20,7 +20,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test tools/world-editor/foundation.test.cjs tools/world-editor/draft-model.test.cjs tools/world-editor/construction.test.cjs
+      - run: node --test tools/world-editor/foundation.test.cjs tools/world-editor/draft-model.test.cjs tools/world-editor/construction.test.cjs tools/world-editor/forest.test.cjs
       - run: npm install --no-save --package-lock=false playwright@1.56.1
       - run: npx playwright install --with-deps chromium
       - run: node tools/world-editor/browser-smoke.cjs
