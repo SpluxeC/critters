@@ -7720,9 +7720,14 @@ function drawHoshino(){
  for(const b of places){
   if(!(b.interior||b.type==='gym'||b.name==='Player home'))continue;
   const x=b.x*S-ox,y=b.y*S-oy,w=b.w*S,h=b.h*S;if(!visible(x,y-24,w,h+56))continue;
-  const entrance=endpoints.find(q=>q.kind==='building'&&q.name===b.name&&q.x>=b.x&&q.x<b.x+b.w&&q.y>=b.y&&q.y<=b.y+b.h);
+  const entrance=endpoints.find(q=>!q.rear&&q.kind==='building'&&q.name===b.name&&q.x>=b.x&&q.x<b.x+b.w&&q.y>=b.y&&q.y<=b.y+b.h);
   const door=entrance?{x:entrance.x*S-ox,y:entrance.y*S-oy,frame:hoshinoFacadeDoorFrame(entrance.sourceMap,entrance.localX,entrance.localY)}:null;
-  depth.push({y:Math.max(b.y+b.h,entrance?entrance.y+1:0),draw:()=>drawHoshinoFacade(b,x,y,w,h,door)});
+  // A rear-facing door belongs to the facade and is occluded by its roof.
+  const rear=!inside&&endpoints.find(q=>q.rear&&q.name===b.name+' rear door'&&q.x>=b.x&&q.x<b.x+b.w&&q.y>=b.y&&q.y<b.y+b.h);
+  depth.push({y:Math.max(b.y+b.h,entrance?entrance.y+1:0),draw:()=>{
+   if(rear){const rx=rear.x*S-ox,ry=rear.y*S-oy;window.CRITTERS_TOWN_ART.drawDoor(ctx,uploadedArt,nav.mapDetail(b.sourceMap)?.settlementTheme,{x:rx,y:ry,frame:hoshinoFacadeDoorFrame(rear.sourceMap,rear.localX,rear.localY),artRect:{x:rx+7,y:ry,w:18,h:31}});}
+   drawHoshinoFacade(b,x,y,w,h,door);
+  }});
  }
  for(const o of view.furniture){
   if(o.type!=='furniture')continue;const x=o.x*S-ox,y=o.y*S-oy;if(!visible(x,y-24,S,S+24))continue;
@@ -7734,7 +7739,7 @@ function drawHoshino(){
   const x=q.x*S-ox,y=q.y*S-oy;if(!visible(x-4,y-24,S+8,S+24))continue;
   // Exterior door is part of the facade, not a second detached sprite.
   const facade=places.some(b=>q.kind==='building'&&q.name===b.name&&q.x>=b.x&&q.x<b.x+b.w&&q.y>=b.y&&q.y<=b.y+b.h);
-  if(facade)continue;
+  if(facade||(!inside&&q.rear&&places.some(b=>q.name===b.name+' rear door'&&q.x>=b.x&&q.x<b.x+b.w&&q.y>=b.y&&q.y<b.y+b.h)))continue;
   depth.push({y:q.y+1,draw:()=>{
    if(q.rear&&window.CRITTERS_TOWN_ART.drawDoor(ctx,uploadedArt,'orchard',{x,y,frame:hoshinoFacadeDoorFrame(q.sourceMap,q.localX,q.localY),artRect:{x:x+7,y,w:18,h:31}}))return;
    if(q.kind==='cave'&&q.sourceMap==='region')drawHoshinoCaveMouth(x,y);
