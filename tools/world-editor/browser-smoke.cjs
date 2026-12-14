@@ -37,8 +37,8 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright'),{cre
   });
   assert.ok(Object.values(assetProof.result).every(Boolean),JSON.stringify(assetProof));assert.equal(assetProof.doorAnimation,true);assert.equal(assetProof.uniqueIds,true);assert.ok(assetProof.nativeCount>300);assert.ok(assetProof.npcCount>60);
   // Exercise editing through the actual desktop UI on the current native map.
-  await page.selectOption('#locations','0d5f6b6d-ae76-4f69-9a67-6d8bf2424a31');
-  await page.waitForFunction(()=>document.getElementById('map').dataset.renderMode==='native');
+  const framesBeforeHinode=Number(await page.locator('#map').getAttribute('data-frames'));await page.selectOption('#locations','0d5f6b6d-ae76-4f69-9a67-6d8bf2424a31');
+  await page.waitForFunction(n=>document.getElementById('map').dataset.renderMode==='native'&&Number(document.getElementById('map').dataset.frames)>n,framesBeforeHinode);
   await page.selectOption('#assetCategory','Decorations');await page.fill('#assetSearch','flower-cluster');
   await page.locator('[data-asset-id="decor:flower-cluster"]').click();
   const positions=await page.evaluate(async()=>{
@@ -63,7 +63,9 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright'),{cre
   await page.click('#editUndo');assert.equal(await page.locator('#map').getAttribute('data-draft-cells'),'2');
   const [draftDownload]=await Promise.all([page.waitForEvent('download'),page.click('#draftExport')]);assert.equal(draftDownload.suggestedFilename(),'hoshino-editor-draft.json');
   await page.click('#editRedo');await page.click('#editUndo');await page.click('#editUndo');await page.click('#editUndo');assert.equal(await page.locator('#map').getAttribute('data-draft-cells'),'0');
-  assert.equal(await page.evaluate(()=>localStorage.getItem('critters-v1')),null);
+  await page.selectOption('#assetCategory','Terrain');await page.fill('#assetSearch','road');await page.locator('[data-asset-id="terrain:road"]').click();await page.selectOption('#editTool','terrain');
+  const terrainTarget=await page.evaluate(async()=>{const a=await document.getElementById('runtime').contentWindow.CRITTERS_HOSHINO_EDITOR_READONLY,c=document.getElementById('map'),r=c.getBoundingClientRect();for(let y=Math.ceil(cam.y)+2;y<Math.floor(cam.y+c.height/cam.z)-2;y++)for(let x=Math.ceil(cam.x)+2;x<Math.floor(cam.x+c.width/cam.z)-2;x++){const b=a.editCell(x,y);if(b?.terrainEditable&&b.terrain!=='road')return {x:(x+.5-cam.x)*cam.z*r.width/c.width,y:(y+.5-cam.y)*cam.z*r.height/c.height}}return null});assert.ok(terrainTarget);await page.locator('#map').click({position:terrainTarget});assert.equal(await page.locator('#map').getAttribute('data-draft-cells'),'1');await page.click('#editUndo');assert.equal(await page.locator('#map').getAttribute('data-draft-cells'),'0');
+  await page.selectOption('#editTool','pan');assert.equal(await page.evaluate(()=>localStorage.getItem('critters-v1')),null);
   console.log('Native draft UI: paint, occupied skip, selection, copy/paste, delete, history, export passed');
   await page.click('#fit');await page.waitForFunction(()=>document.getElementById('map').dataset.renderMode==='overview');
   await page.locator('#minimap').click({position:{x:120,y:100}});assert.equal(await page.locator('#map').getAttribute('data-render-mode'),'overview');
