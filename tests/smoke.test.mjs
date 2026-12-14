@@ -230,13 +230,13 @@ test('battle environments use the actual map area, nearby tile and time',()=>{
  assert.ok(start>=0&&end>start);
  const s={area:'route1',x:8,y:9},T={rice:6,tall:11,stone:16,flower:7,path:1,water:13};
  const tiles=Array.from({length:26},()=>Array(34).fill(0));tiles[9][8]=T.rice;
- const ctx=vm.createContext({s,tiles,T,SECRET_AREAS:{},REGIONAL_EXPANSION:{},TOWN_ROOMS:{},hoshinoActive:()=>false,worldPhase:()=> 'Dusk'});
+ const ctx=vm.createContext({s,tiles,T,SECRET_AREAS:{},REGIONAL_EXPANSION:{},TOWN_ROOMS:{},GYM_CHALLENGES:[],hoshinoActive:()=>false,worldPhase:()=> 'Dusk'});
  vm.runInContext(game.slice(start,end),ctx);
  const first=ctx.battleEnvironment();
  assert.equal(first.area,'route1');assert.equal(first.terrain,'rice');assert.equal(first.phase,'Dusk');
  s.area='lab';tiles[9][8]=T.path;
  const indoor=ctx.battleEnvironment();
- assert.equal(indoor.area,'lab');assert.equal(indoor.terrain,'path');
+ assert.equal(indoor.area,'lab');assert.equal(indoor.terrain,'field');assert.equal(indoor.backdrop,'laboratory');assert.equal(indoor.phase,'Day');assert.equal(indoor.enclosed,true);
  // An earlier battle snapshot must not change when the player enters a building.
  assert.equal(first.area,'route1');assert.equal(first.terrain,'rice');
  s.area='cave';tiles[9][8]=T.stone;
@@ -247,39 +247,23 @@ test('all overworld and interior arenas have specific visual variants',()=>{
  for(const area of ['village','route1','town','route2','forest','route3','cave','garden','gym','lab','home','neighbor']){
   assert.ok(html.includes('.arena-'+area),area+' is missing battle scenery CSS');
  }
- assert.match(game,/environment:battleEnvironment\(\)/);
+ assert.match(game,/environment:battleEnvironment\(data\)/);
  assert.match(game,/battleEnvironmentClass\(\)/);
 });
 
-test('all eight approved cinematic battle scenes are self-contained and assigned to the right areas',()=>{
- const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
- const files=['rice-fields','bamboo-forest','hidden-forest','mountain-foothills','mountain-cave','town-garden','grass-gym','research-lab'];
- const classes=['rice','bamboo','hidden-forest','foothills','cave','town','gym','laboratory'];
- for(let i=0;i<files.length;i++){
-  const path=new URL('../assets/battle-scenes/'+files[i]+'.svg',import.meta.url);
-  const asset=readFileSync(path,'utf8');
-  assert.match(asset,/<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg"/);
-  assert.match(asset,/href="data:image\/(?:jpeg|png);base64,/);
-  assert.ok(asset.length>50000,files[i]+' should contain an actual painted scene');
-  assert.ok(html.includes('assets/battle-scenes/'+files[i]+'.svg'),files[i]+' CSS reference missing');
-  assert.ok(html.includes('.scene-'+classes[i]),classes[i]+' CSS class missing');
+test('approved painted battle scenes have lighting variants and correct outdoor/interior assignments',()=>{
+ const start=game.indexOf('const HOSHINO_BATTLE_BACKDROPS='),end=game.indexOf('function startBattle(data,msg){',start);assert.ok(start>=0&&end>start);
+ const s={area:'route1',x:0,y:0},T={rice:6,path:1,stone:16,water:13,tall:11,flower:7},tiles=[[6]];
+ const c=vm.createContext({s,T,tiles,GYM_CHALLENGES:[],REGIONAL_EXPANSION:{},TOWN_ROOMS:{},SECRET_AREAS:{},hoshinoActive:()=>false,worldPhase:()=> 'Dusk',battle:null});
+ vm.runInContext(game.slice(start,end)+';globalThis.outdoor=HOSHINO_BATTLE_BACKDROPS;globalThis.enclosed=HOSHINO_ENCLOSED_BACKDROPS;',c);
+ const a=game.indexOf('const BATTLE_SCENE_ART='),z=game.indexOf('function battleHeader(',a);assert.ok(a>=0&&z>a);vm.runInContext(game.slice(a,z),c);
+ for(const scene of [...c.outdoor,...c.enclosed])for(const phase of ['Dawn','Day','Dusk','Night']){
+  const path=c.battleLightingPath({backdrop:scene,phase});assert.ok(path);const file=readFileSync(new URL('../'+path,import.meta.url));assert.equal(file.subarray(0,4).toString(),'RIFF');assert.equal(file.subarray(8,12).toString(),'WEBP');assert.ok(file.length>1000,path);
+  assert.match(c.battleEnvironmentClass({area:'route1',terrain:'field',phase,backdrop:scene}),/scene-hoshino/);
  }
- const start=game.indexOf('const BATTLE_SCENE_ART=');
- const end=game.indexOf('function battleHeader(',start);
- assert.ok(start>=0&&end>start);
- const battle={environment:{area:'route1',terrain:'rice',phase:'Day'}};
- const ctx=vm.createContext({battle});
- vm.runInContext(game.slice(start,end),ctx);
- const mapping={village:'rice',route1:'rice',route2:'bamboo',forest:'hidden-forest',route3:'foothills',
-  cave:'cave',town:'town',garden:'town',gym:'gym',lab:'laboratory'};
- for(const [area,art] of Object.entries(mapping)){
-  battle.environment.area=area;
-  assert.ok(ctx.battleEnvironmentClass().includes('scene-image scene-'+art),area+' mapped incorrectly');
+ for(const [area,backdrop] of Object.entries({route1:'rice',route2:'bamboo',forest:'woodland',route3:'mountains',cave:'cave',town:'town',garden:'town',lab:'laboratory',home:'training-hall'})){
+  s.area=area;tiles[0][0]=area==='route1'?T.rice:T.path;const env=c.battleEnvironment();assert.equal(env.backdrop,backdrop,area);assert.equal(env.phase,['cave','lab','home'].includes(area)?'Day':'Dusk');
  }
- battle.environment.area='home';
- assert.ok(!ctx.battleEnvironmentClass().includes('scene-image'),'unillustrated home keeps existing indoor fallback');
- assert.ok(html.includes('background-size:113% auto'),'rice field gets requested closer framing');
- assert.ok(html.includes('background-size:112% auto'),'bamboo gets requested closer framing');
 });
 
 test('opening and closing the full-screen Index preserves the current battle turn',()=>{
@@ -288,7 +272,7 @@ test('opening and closing the full-screen Index preserves the current battle tur
  assert.ok(start>=0&&end>start);
  const battle={phase:'choose',turn:3,pending:[{actor:0,kind:'move'}],acting:1,uiMenu:'root',indexOpen:false};
  let indexRenders=0,battleRenders=0;
- const context=vm.createContext({battle,renderIndex:()=>{indexRenders++},renderBattle:()=>{battleRenders++}});
+ const context=vm.createContext({battle,indexPageMemory:new Map(),renderIndex:()=>{indexRenders++},renderBattle:()=>{battleRenders++}});
  vm.runInContext("let indexTab='clock',indexSelection=0;"+game.slice(start,end),context);
  context.openBattleIndex();
  assert.equal(battle.indexOpen,true);
@@ -2434,7 +2418,7 @@ test('Phase 16.12 clock stat display distinguishes temporary modifiers and handl
   combatStat:()=>100,combatSpeed:()=>220,stageMultiplier:(_key,n)=>n===2?2:1,abilitySpeedFactor:()=>1.1,
   MAX_CRITTER_LEVEL:100,experienceToNextLevel:q=>q.level*12
  });
- assert.match(ctx.indexCurrentStatsHTML(p),/Nature, IV and EV effects activate/);
+ assert.match(ctx.indexCurrentStatsHTML(p),/Before temporary battle modifiers/);assert.doesNotMatch(ctx.indexCurrentStatsHTML(p),/\b(?:IV|EV)\b/);
  assert.match(ctx.indexCurrentStatsHTML(p,true),/HP 50 · Speed 100/);
  assert.match(ctx.indexBattleStagesHTML(p,0),/Speed \+2 · Attack -1 · Effective Speed 220/);
  assert.equal(ctx.indexBattleStagesHTML(p,1),'');
@@ -2794,7 +2778,7 @@ test('overworld narrator fades without discarding the outgoing text or clearing 
   const classes=new Set();const attributes={};
   elements[id]={textContent:'',attributes,classList:{add:(...names)=>names.forEach(n=>classes.add(n)),remove:(...names)=>names.forEach(n=>classes.delete(n)),contains:n=>classes.has(n),toggle:(n,v)=>v?classes.add(n):classes.delete(n)},setAttribute:(k,v)=>attributes[k]=v,removeAttribute:k=>delete attributes[k]};
  }
- const ctx=extract('const worldNarratorQueue=','// Extract each sprite',{$:id=>elements[id],screen:'game',modal:false,releaseMovement:()=>{},setTimeout:(fn,ms)=>{timers.set(++next,{fn,ms});return next},clearTimeout:id=>timers.delete(id)});
+ const ctx=extract('const NARRATOR_CHAR_MS=','// Extract each sprite',{window:{matchMedia:()=>({matches:true})},$:id=>elements[id],screen:'game',modal:false,releaseMovement:()=>{},setTimeout:(fn,ms)=>{timers.set(++next,{fn,ms});return next},clearTimeout:id=>timers.delete(id)});
  ctx.say(['First','Second']);
  assert.equal(elements.dialog.classList.contains('idle'),false);
  ctx.advance();assert.equal(elements.dialogText.textContent,'Second');
@@ -3079,7 +3063,7 @@ test('v2.33 atlas uses exact tile coordinates and scaled area footprints',()=>{
  const data=vm.runInContext(`(()=>{const b=atlasBounds(),a=atlasPoint('route1',0,0),z=atlasPoint('route1',outdoorSize('route1').w,0),next=atlasPoint('town',0,0),c=atlasPlacePoint('cave');return {b,a,z,next,c,areas:Object.keys(OUTDOOR_GRID).length}})()`,ctx);
  assert.equal(data.areas,33);assert.ok(Math.abs(data.z.x-data.next.x)<1e-10);assert.ok(data.a.x<data.z.x);assert.ok(data.c.y>0);assert.ok(data.c.y<data.a.y);
  assert.match(game,/outdoorChunk\(area\)/);assert.match(game,/chunk\.tiles\[y\]\[x\]/);assert.match(game,/if\(s\.discoveredAreas\[area\]\)/);assert.match(game,/atlasPoint\(state\.area,state\.x\+\.5,state\.y\+\.5\)/);
- assert.match(game,/id="atlasLocate"/);assert.doesNotMatch(game,/id="atlas(?:ZoomIn|ZoomOut|Overview)"/);assert.match(game,/function atlasZoomAnchor/);assert.match(game,/id="regionMapConfirm"/);
+ assert.doesNotMatch(game,/id="atlasLocate"/);assert.doesNotMatch(game,/id="atlas(?:ZoomIn|ZoomOut|Overview)"/);assert.match(game,/function atlasZoomAnchor/);assert.match(game,/id="regionMapConfirm"/);
 });
 
 
@@ -3191,7 +3175,7 @@ test('Tufto branch selection consumes only matching stone, no auto-evolution, an
   refreshSpeciesMetadata:p=>{const sp=registry.get(p.speciesId);p.name=sp.name;p.type=sp.types[0];p.types=sp.types;},
   recalculateCritterHP:(p,v,proportional,hp,max)=>{assert.equal(proportional,true);p.maxHp=max+30;p.hp=Math.floor(hp/max*p.maxHp);},
   normalizeMoves:()=>{},registerEvolution:()=>{},validCollectionSpecies:()=>false,save:()=>{},STAT_FORMULA_VERSION:2,
-  escapeHtml:v=>String(v),critterIndexNumber:sp=>Number(sp.speciesId.slice(3,6))
+  escapeHtml:v=>String(v),critterTypeLabels:p=>p.types?.join(' / ')||p.type||'',critterIndexNumber:sp=>Number(sp.speciesId.slice(3,6))
  });
  const fresh=(lv=18)=>({speciesId:base.speciesId,name:base.name,level:lv,hp:40,maxHp:80,nature:'jolly',individualValues:{speed:31},effortValues:{speed:10},moves:['quick-nudge'],movePP:{'quick-nudge':5}});
  for(const rule of base.evolutionBranches.filter(r=>r.stone)){

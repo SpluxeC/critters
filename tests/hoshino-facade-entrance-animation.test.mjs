@@ -5,6 +5,7 @@ import {readFileSync} from 'node:fs';
 
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8'), source=read('game.js'), root={};
 for(const file of ['hoshino-settlement-design.js','hoshino-opening-design.js','hoshino-terrain.js','hoshino-settlements.js','hoshino-world-layout.js','hoshino-world-surface.js','hoshino-navigation.js','hoshino-population.js']) vm.runInNewContext(read(file),{window:root});
+const actorRoot={};vm.runInNewContext(read('actor-visuals.js'),actorRoot);
 const blueprint=JSON.parse(read('data/hoshino-world-design-09.critters.json'));
 root.CRITTERS_HOSHINO_SETTLEMENT_DESIGN.apply(blueprint);
 const approved=root.CRITTERS_HOSHINO_OPENING_DESIGN.applyApproved(blueprint);
@@ -25,7 +26,7 @@ function instantiate(){
  const runtime={nav,population,terrain,surface,atlas:{record:(s,to,from)=>journeys.push({to,from})}};
  const c=vm.createContext({
   s:state,hoshinoRuntime:runtime,dirs,performance:{now:()=>time},screen:'game',modal:false,worldTransitionBusy:false,
-  doorTransition:null,save:()=>saved.push(JSON.parse(JSON.stringify(state.hoshinoPosition))),
+  doorTransition:null,battle:null,watchLastStep:0,actorVisuals:actorRoot.CRITTERS_ACTOR_VISUALS,narratorBlocking:()=>false,currentHoshinoGym:()=>null,canSwim:()=>true,movementStepInterval:()=>100,setWatchHUDMoving(){},recordWalkingStep(){},save:()=>saved.push(JSON.parse(JSON.stringify(state.hoshinoPosition))),
   // Isolate presentation side effects: navigation, endpoints, facing interaction, and
   // animation timing are real production functions; audio/UI and save IO are not.
   releaseMovement(){},markPlayerInteraction(){},hoshinoCapabilities:()=>cap,hoshinoActive:()=>true,
@@ -39,19 +40,24 @@ function instantiate(){
  };
  load('function beginDoorAnimation(', 'function buildingAnimationArt(');
  load('function finishDoorAnimation(', 'let s=null,screen=');
- load('function hoshinoMotionReset(', 'function hoshinoMotionStart(');
+ load('function hoshinoMotionSample(', 'function hoshinoInteraction(');
+ load('function tickHoshinoPopulation(', '// Phase 11.15:');
  load('function hoshinoInteraction(', '// Phase 11.20:');
  load('function hoshinoFacadeDoorBase(', '// Original opening-town facade palettes');
  return {c,nav,state,runtime,saved,journeys,messages,clock:n=>{time=n;}};
 }
-function standFacing(h,at,id,adjacent=true){
+function walkThrough(h,at,id,elapsed){
  for(const [face,[dx,dy]] of Object.entries(dirs)){
-  const p=adjacent?{map:at.map,x:at.x-dx,y:at.y-dy}:at;
-  if(!h.nav.restore(p,cap))continue;
-  if(adjacent&&!h.nav.localElevationStep(at.map,p.x,p.y,at.x,at.y))continue;
+  const p={map:at.map,x:at.x-dx,y:at.y-dy};
+  if(!h.nav.restore(p,cap)||!h.nav.localElevationStep(at.map,p.x,p.y,at.x,at.y))continue;
   h.state.face=face;h.state.hoshinoPosition=h.nav.position();
-  const target=h.c.hoshinoInteraction();
-  if(target?.id===id&&target.step===adjacent)return true;
+  assert.notEqual(h.c.hoshinoInteraction()?.id,id,'adjacent interaction cannot activate a building');
+  h.clock(elapsed);h.c.hoshinoMove(face);
+  if(h.runtime.walkEntrance?.target.id!==id)continue;
+  same(h.nav.position(),at,'walking reaches actual doorway');
+  h.clock(elapsed+99);h.c.tickHoshinoPopulation(elapsed+99);assert.ok(h.runtime.walkEntrance);
+  h.clock(elapsed+100);h.c.tickHoshinoPopulation(elapsed+100);assert.equal(h.runtime.walkEntrance,null);
+  return true;
  }
  return false;
 }
@@ -64,9 +70,7 @@ test('every approved town building opens all four frames before entering its exa
  for(const link of links){
   const label=nav.mapDetail(link.a.map).settlementTheme+' '+link.name;
   h.clock(elapsed);
-  if(standFacing(h,link.a,link.id))adjacentEntries++;
-  else assert.ok(standFacing(h,link.a,link.id,false),label+' exterior interaction');
-  c.hoshinoInteract();
+  assert.ok(walkThrough(h,link.a,link.id,elapsed),label+' walk into exterior threshold');adjacentEntries++;elapsed+=100;
   assert.ok(c.doorTransition,label+' starts opening');
   same(nav.position(),link.a,label+' remains exterior during opening');
   same(saved.at(-1),link.a,label+' saves exterior threshold before transition');
@@ -83,9 +87,7 @@ test('every approved town building opens all four frames before entering its exa
   same(journeys.at(-1).to,link.b,label+' records actual interior arrival');
   assert.equal(runtime.closingDoor,null,label+' not closing before exit');
   elapsed+=1000;h.clock(elapsed);
-  if(standFacing(h,link.b,link.exitId))adjacentExits++;
-  else assert.ok(standFacing(h,link.b,link.exitId,false),label+' interior exit interaction');
-  c.hoshinoInteract();
+  assert.ok(walkThrough(h,link.b,link.exitId,elapsed),label+' walk into interior threshold');adjacentExits++;elapsed+=100;
   same(nav.position(),link.a,label+' exact exterior return');
   same(saved.at(-1),link.a,label+' saves exact exterior return');
   assert.equal(c.doorTransition,null,label+' no opening lock when exiting');
@@ -96,8 +98,8 @@ test('every approved town building opens all four frames before entering its exa
   }
   elapsed+=1000;
  }
- assert.equal(adjacentEntries,109,'all entries work from a legal adjacent tile');
- assert.equal(adjacentExits,109,'all exits work from a legal adjacent tile');
+ assert.equal(adjacentEntries,109,'all entries require walking onto a doorway');
+ assert.equal(adjacentExits,109,'all exits require walking onto a doorway');
  assert.equal(journeys.length,218);
  assert.deepEqual(h.messages,[]);
 });
