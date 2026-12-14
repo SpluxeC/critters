@@ -36,6 +36,35 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright'),{cre
    return {result,doorAnimation:door0!==door1,nativeCount:assets.filter(a=>a.category!=='Legacy inventory').length,npcCount:assets.filter(a=>a.category==='NPCs').length,uniqueIds:new Set(assets.map(a=>a.id)).size===assets.length};
   });
   assert.ok(Object.values(assetProof.result).every(Boolean),JSON.stringify(assetProof));assert.equal(assetProof.doorAnimation,true);assert.equal(assetProof.uniqueIds,true);assert.ok(assetProof.nativeCount>300);assert.ok(assetProof.npcCount>60);
+  // Exercise editing through the actual desktop UI on the current native map.
+  await page.selectOption('#locations','0d5f6b6d-ae76-4f69-9a67-6d8bf2424a31');
+  await page.waitForFunction(()=>document.getElementById('map').dataset.renderMode==='native');
+  await page.selectOption('#assetCategory','Decorations');await page.fill('#assetSearch','flower-cluster');
+  await page.locator('[data-asset-id="decor:flower-cluster"]').click();
+  const positions=await page.evaluate(async()=>{
+   const a=await document.getElementById('runtime').contentWindow.CRITTERS_HOSHINO_EDITOR_READONLY,c=document.getElementById('map'),r=c.getBoundingClientRect();
+   const empty=[],existing=[];
+   for(let y=Math.ceil(cam.y)+2;y<Math.floor(cam.y+c.height/cam.z)-2;y++)for(let x=Math.ceil(cam.x)+2;x<Math.floor(cam.x+c.width/cam.z)-2;x++){
+    const b=a.editCell(x,y);if(!b?.editable)continue;const p={x:(x+.5-cam.x)*cam.z*r.width/c.width,y:(y+.5-cam.y)*cam.z*r.height/c.height,world:{x,y}};
+    (b.asset?existing:empty).push(p);
+   }return {empty,existing};
+  });
+  assert.ok(positions.empty.length>=3,JSON.stringify(positions));
+  const [first,second]=positions.empty;
+  await page.selectOption('#editTool','paint');await page.locator('#map').click({position:{x:first.x,y:first.y}});
+  await page.waitForFunction(()=>document.getElementById('map').dataset.draftCells==='1');
+  await page.locator('#map').click({position:{x:first.x,y:first.y}});
+  assert.match(await page.locator('#editMessage').textContent(),/0 placed; 1 occupied/);
+  await page.selectOption('#editTool','select');await page.locator('#map').click({position:{x:first.x,y:first.y}});
+  assert.equal(await page.locator('#map').getAttribute('data-selection-count'),'1');
+  await page.click('#editCopy');await page.selectOption('#editTool','paste');await page.locator('#map').click({position:{x:second.x,y:second.y}});
+  assert.equal(await page.locator('#map').getAttribute('data-draft-cells'),'2');
+  await page.click('#editDelete');assert.equal(await page.locator('#map').getAttribute('data-draft-cells'),'1');
+  await page.click('#editUndo');assert.equal(await page.locator('#map').getAttribute('data-draft-cells'),'2');
+  const [draftDownload]=await Promise.all([page.waitForEvent('download'),page.click('#draftExport')]);assert.equal(draftDownload.suggestedFilename(),'hoshino-editor-draft.json');
+  await page.click('#editRedo');await page.click('#editUndo');await page.click('#editUndo');await page.click('#editUndo');assert.equal(await page.locator('#map').getAttribute('data-draft-cells'),'0');
+  assert.equal(await page.evaluate(()=>localStorage.getItem('critters-v1')),null);
+  console.log('Native draft UI: paint, occupied skip, selection, copy/paste, delete, history, export passed');
   await page.click('#fit');await page.waitForFunction(()=>document.getElementById('map').dataset.renderMode==='overview');
   await page.locator('#minimap').click({position:{x:120,y:100}});assert.equal(await page.locator('#map').getAttribute('data-render-mode'),'overview');
   console.log('Asset previews:',JSON.stringify(assetProof));
