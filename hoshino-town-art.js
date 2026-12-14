@@ -68,6 +68,72 @@
   const s=facadeSocket(im),kx=rect.w/im.naturalWidth,ky=rect.h/im.naturalHeight;
   return {x:rect.x+Math.round(s.x*kx),y:rect.y+Math.round(s.y*ky),w:Math.max(1,Math.round(s.w*kx)),h:Math.max(1,Math.round(s.h*ky))};
  }
+ // Shadows use the opaque lower wall, never the roof silhouette or lot width.
+ // Cache per decoded sprite; door remapping is applied to the resulting bounds.
+ const shadowProfiles=new WeakMap();
+ function facadeShadowProfile(data,w,h){
+  if(!Number.isInteger(w)||!Number.isInteger(h)||w<1||h<1||data?.length!==w*h*4)return null;
+  const left=[],right=[],base=[],top=Math.floor(h*.75),bottom=Math.ceil(h*.94);
+  for(let y=top;y<bottom;y++){
+   let l=w,r=-1;
+   for(let x=0;x<w;x++)if(data[(y*w+x)*4+3]>=192){if(l===w)l=x;r=x;}
+   if(r-l+1>=Math.max(1,w*.25)){left.push(l);right.push(r+1);}
+  }
+  if(left.length<Math.max(1,Math.ceil((bottom-top)*.6)))return null;
+  const median=a=>a.sort((x,y)=>x-y)[Math.floor(a.length/2)];
+  const l=median(left),r=median(right);
+  for(let x=Math.floor(l+(r-l)*.2);x<Math.ceil(r-(r-l)*.2);x++){
+   for(let y=h-1;y>=top;y--)if(data[(y*w+x)*4+3]>=192){base.push(y+1);break;}
+  }
+  if(!base.length)return null;
+  return {left:l/w,right:r/w,front:median(base)/h};
+ }
+ function spriteShadowProfile(im){
+  if(!im?.naturalWidth||!im?.naturalHeight)return null;
+  if(shadowProfiles.has(im))return shadowProfiles.get(im);
+  let profile=null;
+  try{
+   const c=root.document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;
+   const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);
+   profile=facadeShadowProfile(g.getImageData(0,0,c.width,c.height).data,c.width,c.height);
+  }catch(e){/* use a conservative contact shadow while art is unavailable */}
+  shadowProfiles.set(im,profile);return profile;
+ }
+ function facadeShadowGeometry(x,y,w,h,profile,door,socket){
+  if(!(w>0&&h>0))return null;
+  const p=profile||{left:.08,right:.92,front:1};
+  const remap=u=>{
+   if(!door||!socket||w<=2)return u*w;
+   const dw=Math.max(1,Math.min(w-2,30)),dl=Math.max(1,Math.min(w-dw-1,Math.round(door.x+16-x-dw/2)));
+   const l=socket.x-x,r=l+socket.w;
+   if(l<=0||r>=w||r<=l)return u*w;
+   // Follow the same three source strips as drawFacade.
+   const v=u*w;
+   return v<l?v/l*dl:v<r?dl+(v-l)/(r-l)*dw:dl+dw+(v-r)/(w-r)*(w-dl-dw);
+  };
+  const left=x+remap(p.left),right=x+remap(p.right),front=y+h*p.front;
+  // Compact 3/4-view contact/cast footprint, not a full-height facade shadow.
+  const width=right-left,depth=Math.min(h*.25,Math.max(8,width*.20),36);
+  const back=Math.max(y,front-depth),spread=Math.max(2,Math.min(5,width*.035));
+  const cast=Math.min(15,Math.max(5,width*.08)),drop=Math.min(7,Math.max(3,depth*.20));
+  return {left,right,front,back,spread,cast,drop};
+ }
+ function drawFacadeShadow(ctx,load,theme,b,x,y,w,h,door){
+  const path=facadeAsset(theme,b),im=preparedArt.has(path)?preparedArt.get(path):loadArt(load,path);
+  const q=facadeShadowGeometry(x,y,w,h,spriteShadowProfile(im),door,im?.naturalWidth?facadeDoorRect(im,{x,y,w,h}):null);
+  if(!q)return false;
+  const {left:l,right:r,front:f,back:bck,spread:s,cast:c,drop:d}=q;
+  const poly=(points,alpha)=>{
+   ctx.beginPath();for(let i=0;i<points.length;i++){const [px,py]=points[i];if(i===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);}
+   ctx.closePath();ctx.fillStyle='rgba(28,51,43,'+alpha+')';ctx.fill();
+  };
+  ctx.save();
+  // The upper-left light in the approved sprites produces a short lower-right
+  // cast shadow. Chamfered corners and low opacity keep walkable ground visible.
+  poly([[l,bck],[r,bck],[r+c,bck+d],[r+c,f+d-2],[r+c-3,f+d],[l+3,f+d],[l,f]],.13);
+  poly([[l-s,bck+s],[r+s,bck+s],[r+s,f],[r,f+s],[l,f+s],[l-s,f]],.11);
+  ctx.restore();return true;
+ }
  // Match the authored collision lot: preserve the full-width base and use
  // the artwork's roof as an overhang above it, rather than shrinking the walls.
  function drawFacade(ctx,load,theme,b,x,y,w,h,door,maskOnly=false){
@@ -85,7 +151,6 @@
    door.artRect={x:x+destLeft,y:bottom-dh,w:dw,h:dh};
   }
   ctx.save();ctx.imageSmoothingEnabled=false;
-  if(!maskOnly){ctx.fillStyle='rgba(44,48,38,.16)';ctx.fillRect(x,y+h-3,w,3);}
   if(door&&w>2&&left>0&&right<w){
    const iw=im.naturalWidth,ih=im.naturalHeight,sl=Math.max(1,Math.min(iw-2,Math.round(left/w*iw))),sr=Math.max(sl+1,Math.min(iw-1,Math.round(right/w*iw)));
    ctx.drawImage(im,0,0,sl,ih,x,y,destLeft,h);
@@ -230,5 +295,5 @@
   }
   return {buildings,openCells};
  }
- root.CRITTERS_TOWN_ART=Object.freeze({themes,asset,facadeAsset,facadeRect,facadeDoorRect,drawFacade,drawDoor,drawTree,groundMaterial,facadeOpenCells,facadeGroundFootprint,prepareCollision});
+ root.CRITTERS_TOWN_ART=Object.freeze({themes,asset,facadeAsset,facadeRect,facadeDoorRect,facadeShadowProfile,facadeShadowGeometry,drawFacadeShadow,drawFacade,drawDoor,drawTree,groundMaterial,facadeOpenCells,facadeGroundFootprint,prepareCollision});
 })(window);
