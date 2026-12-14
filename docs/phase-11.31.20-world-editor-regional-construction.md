@@ -5,3 +5,5 @@
 Four proposed closeout phases remain: 11.31.21–24. Current implementation scope is not production approval.
 
 Prior CI 49419646397 passed 108/108 Node tests; browser startup failed at fingerprinting untracked dependency paths. Separate Git path hashing from HTTP path authorization, exclude untracked node_modules, and retain checkout containment checks. Added six focused regional tests and actual pond Chromium fixture. New CI pending.
+
+Synthetic native movement passed for fence/gate, cliff/pond, stairs/ledge and route closure; corrected asynchronous rejection fixture for invalid operations. Full CI remains the release gate.
