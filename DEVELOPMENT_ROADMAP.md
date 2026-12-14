@@ -55,7 +55,7 @@ Initial snapshot: 2026-12-13. See [CURRENT_PROGRESS.md](CURRENT_PROGRESS.md). St
 | Phase | Task | Status |
 | --- | --- | --- |
 | 11.29.1 | Property plans and placement engine | Implemented; [source verification](docs/phase-11.29.1-settlement-composition.md); no live placements |
-| 11.29.2 | Residential yard footprints, modular fences and collision | Implemented; [source checks](docs/phase-11.29.2-residential-yards.md); visual and CI pending |
+| 11.29.2 | Residential yard footprints, modular fences and collision | Implemented; [source and CI checks](docs/phase-11.29.2-residential-yards.md); new focused tests passed, mobile/visual pending |
 | 11.29.3 | Hinode Village benchmark | Proposed / next |
 | 11.29.4 | Komorebi Town and Reedbank Village | Proposed |
 | 11.29.5 | Mizuhama, Kirisawa and Aonagi | Proposed |

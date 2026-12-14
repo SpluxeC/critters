@@ -3,7 +3,7 @@
 Updated 2026-12-13. Source snapshot before non-fence artwork handoff: [d52ed0c](https://github.com/SpluxeC/critters/commit/d52ed0cb4d77cca139331057a1bfac18c10601e2). Reconcile current main before new development.
 
 ## Current focus
-[11.29.2 residential yards](docs/phase-11.29.2-residential-yards.md) implemented: 23 fenced properties, 98 connected fence cells, shared navigation/render records and save recovery. Source checks passed; visual and CI pending. 11.29.3 Hinode benchmark next.
+[11.29.2 residential yards](docs/phase-11.29.2-residential-yards.md) implemented: 23 fenced properties, 98 connected fence cells, shared navigation/render records and save recovery. All four new yard tests and three composition tests passed in CI; full suite 586 pass / 47 fail. Corrected residential mobile fixtures; new mobile evidence and visual acceptance pending. 11.29.3 Hinode benchmark next.
 
 [11.29.1 settlement composition](docs/phase-11.29.1-settlement-composition.md) implemented: 62 named residences, 14 approved maps, 27 green zones and deterministic read-only candidate planner. 11.29.2 is next; no live yard, fence or collision changes yet. Earlier 11.28 visual and regression blockers retained.
 
