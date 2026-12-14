@@ -96,18 +96,21 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
   const hinode='0d5f6b6d-ae76-4f69-9a67-6d8bf2424a31',south=[];
   for(const stage of stages){
    const counts={stage:stage.name,edges:edges.length,registered:0,open:0,closed:0,unregistered:0,attempts:0};
+   const session=window.CRITTERS_HOSHINO_NAVIGATION.create(blueprint,terrain,settlements,{map:'region',x:0,y:0},{surface});
+   session.setActorProvider(map=>population.actors(map));
+   const pass=new Map(),valid=p=>{const k=p.map+':'+p.x+','+p.y;if(!pass.has(k))pass.set(k,session.valid(p,stage.cap));return pass.get(k)};
    for(const edge of edges){
     const {a,b,lane}=edge,p=surface.locate(a.x,a.y),q=surface.locate(b.x,b.y);
     const forward=surface.crossing(p,q,stage.cap),back=surface.crossing(q,p,stage.cap);
     if(lane){counts.registered++;if(forward?.id!==back?.id||forward&&forward.id!==lane.id)issues.push({code:'asymmetric-or-wrong-link',stage:stage.name,edge})}
     else {counts.unregistered++;if(forward||back)issues.push({code:'unauthored-crossing',stage:stage.name,edge})}
     const privateCell=!!nav.mapDetail(p.map)?.hinodeSpatial?.privateCells?.[p.x+','+p.y];
-    const expected=!!(lane&&forward&&back&&!privateCell&&nav.valid(p,stage.cap)&&nav.valid(q,stage.cap));
+    const expected=!!(lane&&forward&&back&&!privateCell&&valid(p)&&valid(q));
     if(lane){counts[expected?'open':'closed']++}
-    // Use a fresh native session, without the editor's draft or the player's saves.
+    // Reuse a detached session; restore each origin independently of prior steps.
     for(const [from,to,wa,wb] of [[p,q,a,b],[q,p,b,a]]){
-     if(!nav.valid(from,stage.cap))continue;
-     const session=window.CRITTERS_HOSHINO_NAVIGATION.create(blueprint,terrain,settlements,from,{surface});
+     if(!valid(from))continue;
+     if(!session.restore(from,stage.cap)){issues.push({code:'native-restore-mismatch',stage:stage.name,from});continue;}
      const moved=session.step(wb.x-wa.x,wb.y-wa.y,stage.cap),end=session.position();
      counts.attempts++;
      if(moved!==expected||end.map!==(expected?to:from).map||end.x!==(expected?to:from).x||end.y!==(expected?to:from).y)issues.push({code:'native-step-mismatch',stage:stage.name,edge,from,moved,expected});
