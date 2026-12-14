@@ -14,6 +14,7 @@
   }
  }
  function ready(style){const im=images[style];return !!(im&&im.complete&&im.naturalWidth===48&&im.naturalHeight===36);}
+ async function load(){preload();const styles=Object.keys(STYLES);if(styles.some(s=>!images[s]))return false;await Promise.all(styles.map(s=>{const im=images[s];if(im.complete)return Promise.resolve();return new Promise(resolve=>{im.addEventListener('load',resolve,{once:true});im.addEventListener('error',resolve,{once:true});});}));return styles.every(ready);}
  // All destinations fit a single 32-unit tile. Adjacent half spans use consecutive
  // source pixels, with a common anchor and one shared center post per normal node.
  // North/south uses separately sourced side-view art, never a rotated front view.
@@ -44,7 +45,7 @@
   for(const [sx,sy,sw,sh,dx,dy,dw,dh] of plan)ctx.drawImage(im,sx,sy,sw,sh,x+dx*scale,y+dy*scale,dw*scale,dh*scale);
   ctx.restore();return true;
  }
- const api=Object.freeze({STYLES,MASKS,GATES,commands,maskAt,styleForArea,styleForCosmetic,preload,ready,draw});
+ const api=Object.freeze({STYLES,MASKS,GATES,commands,maskAt,styleForArea,styleForCosmetic,preload,load,ready,draw});
  if(typeof module!=='undefined'&&module.exports)module.exports=api;
  root.HoshinoFences=api;preload();
 })(typeof globalThis!=='undefined'?globalThis:this);

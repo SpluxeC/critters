@@ -6021,6 +6021,11 @@ async function loadHoshino(){
   window.CRITTERS_HOSHINO_SETTLEMENT_DESIGN.refineBoundaries(blueprint,layout.connections(),surface);
   window.CRITTERS_NPC_SCENES.apply(blueprint,surface);
   window.CRITTERS_NPC_DECOR_SCENES.apply(blueprint,surface,window.CRITTERS_DECOR_BENCHMARK,window.CRITTERS_SETTLEMENT_DECOR);
+  // Only activate new obstacles when the original fence atlases are ready.
+  if(await window.HoshinoFences.load()){
+   const baseNav=window.CRITTERS_HOSHINO_NAVIGATION.create(blueprint,terrain,settlements,{map:'region',x:0,y:0},{surface});
+   window.CRITTERS_RESIDENTIAL_YARDS.apply(blueprint,baseNav,window.CRITTERS_SETTLEMENT_COMPOSITION,{surface,connectors:layout.connections(),legacyCells:(map,m)=>[...(map==='0d5f6b6d-ae76-4f69-9a67-6d8bf2424a31'?window.CRITTERS_DECOR_BENCHMARK.villagePlan(m):window.CRITTERS_SETTLEMENT_DECOR.plan(map,m)).keys()]});
+  }
   return {blueprint,terrain,settlements,overlay,layout,surface};
  })().catch(e=>{hoshinoLoading=null;throw e});
  return hoshinoLoading;
@@ -6053,6 +6058,7 @@ function hoshinoArrival(blueprint,nav,cap,state,fresh=false){
  if(!nav.valid(initial,cap))throw Error('Invalid authored home spawn');
  if(fresh)return initial;
  if(state.hoshinoPosition&&nav.restore(state.hoshinoPosition,cap))return nav.position();
+ if(nav.recoverResidentialYard(state.hoshinoPosition,cap))return nav.position();
  const relocated=window.CRITTERS_HOSHINO_OPENING_DESIGN.recover(nav,state.hoshinoPosition,cap);
  if(relocated&&nav.restore(relocated,cap))return nav.position();
  // A pre-border save can occupy a newly blocked corner. Recover within the
@@ -7485,6 +7491,8 @@ function drawHoshino(){
   const benchmarkScope=!inside&&(benchmark?.scope(q,t)||(expandedScope?'settlement':null)),cellKey=x+','+y;
   const benchmarkGroundFree=!entranceBuffer.has(cellKey)&&!propTiles.has(cellKey)&&!occupiedLots.has(cellKey);
   const benchmarkFree=benchmarkGroundFree&&!actorTiles.has(cellKey);
+  const yardFence=!inside&&window.CRITTERS_RESIDENTIAL_YARDS.placement(local,q.x,q.y);
+  if(yardFence){const sx=x*S-ox,sy=y*S-oy;depth.push({y:y+1,draw:()=>window.HoshinoFences.draw(ctx,sx,sy,S,yardFence.style,yardFence.mask)});continue;}
   const biomeNeighbors=biomeScope?HOSHINO_CARDINALS.map(([dx,dy])=>view.sample(x+dx,y+dy)?.tile):null;
   const biomeBlocked=biomeScope&&benchmarkFree&&!nav.valid(q,cap)?biomeDecor.blocked(q,t,blueprint,routeDecor,biomeNeighbors,terrain.meets('Vegetation cutter learned',cap)):null;
   if(benchmarkScope==='village'&&benchmarkFree&&!hoshinoTallGrassTile(t,local,q.x,q.y)){
@@ -7493,7 +7501,7 @@ function drawHoshino(){
     const sx=x*S-ox,sy=y*S-oy;
     if(decor.id==='white-fence'){
      const kit=window.HoshinoFences;
-     if(kit?.ready('white')){
+     if(!local?.residentialYards&&kit?.ready('white')){
       const mask=benchmark.fenceMask(local,q.x,q.y,(nx,ny)=>fenceCellAllowed(q,local,x,y,nx,ny));
       if(mask){depth.push({y:y+1,draw:()=>kit.draw(ctx,sx,sy,S,'white',mask)});continue;}
      }
@@ -7506,7 +7514,7 @@ function drawHoshino(){
     const sx=x*S-ox,sy=y*S-oy;
     if(decor.style){
      const kit=window.HoshinoFences;
-     if(kit?.ready(decor.style)){
+     if(!local?.residentialYards&&kit?.ready(decor.style)){
       const mask=settlementDecor.fenceMask(q.map,local,q.x,q.y,(nx,ny)=>fenceCellAllowed(q,local,x,y,nx,ny));
       if(mask){depth.push({y:y+1,draw:()=>kit.draw(ctx,sx,sy,S,decor.style,mask)});continue;}
      }

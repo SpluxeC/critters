@@ -56,7 +56,7 @@ function create(blueprint,terrain,settlements,initial,{surface=null}={}){
  let actorProvider=null;
  const actors=id=>actorProvider?actorProvider(id):(localMap(id)?.npcs||[]);
  const occupiedByActor=(id,x,y,ignore)=>actors(id).some(o=>o.id!==ignore&&o.x===x&&o.y===y);
- const localPassable=(id,x,y,cap,ignore)=>{
+ const localPassable=(id,x,y,cap,ignore,ignoreYard=false)=>{
   const m=localMap(id);if(!m||!Number.isInteger(x)||!Number.isInteger(y)||x<0||y<0||x>=m.w||y>=m.h)return false;
   const override=surface?.localOverride(id,x,y),t=override?.kind||m.terrain[y*m.w+x],k=x+','+y;
   if(override&&!override.requirements.every(r=>terrain.meets(r,cap)))return false;
@@ -64,6 +64,7 @@ function create(blueprint,terrain,settlements,initial,{surface=null}={}){
   if(t==='water'&&!(cap.waterCritter&&cap.saddle))return false;
   if(!endpoints(id).some(p=>p.x===x&&p.y===y)&&(footprints.get(id)||[]).some(b=>!['gate','landmark'].includes(b.type)&&x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h))return false;
   if((m.interactive||[]).some(o=>o.type==='furniture'&&o.x===x&&o.y===y))return false;
+  if(!ignoreYard&&m.residentialYards?.fences?.[k])return false;
   if(occupiedByActor(id,x,y,ignore))return false;
   return !m.gates.some(g=>g.x===x&&g.y===y&&!terrain.meets(g.requirement,cap));
  };
@@ -149,12 +150,23 @@ function create(blueprint,terrain,settlements,initial,{surface=null}={}){
   }
   return false;
  }
+ function recoverResidentialYard(candidate,cap={}){
+  if(candidate?.map==='region'&&surface){const q=surface.locate(candidate.x,candidate.y);if(q&&q.map!=='region')candidate=q;}
+  if(!candidate||!Number.isInteger(candidate.x)||!Number.isInteger(candidate.y))return false;
+  const {map,x,y}=candidate,m=localMap(map),k=x+','+y;
+  if(!m?.residentialYards?.fences?.[k]||!localPassable(map,x,y,cap,undefined,true))return false;
+  for(const [dx,dy] of [[0,1],[1,0],[-1,0],[0,-1]]){
+   const q={map,x:x+dx,y:y+dy};
+   if(endpoints(map).some(e=>e.x===q.x&&e.y===q.y)||m.gates.some(g=>g.x===q.x&&g.y===q.y)||!valid(q,cap)||!localElevationStep(map,x,y,q.x,q.y))continue;
+   return restore(q,cap);
+  }return false;
+ }
  function tile(x,y){
   const world=surface?.project({map:pos.map,x,y});
   if(world)return surface.sample(world.x,world.y)?.tile||null;
   return pos.map==='region'?terrain.tile(x,y):localTile(pos.map,x,y);
  }
- return {position:()=>({...pos}),surface,restore,recoverNaturalBorder,step,localElevationStep,options,transition,tile,valid,links:()=>JSON.parse(JSON.stringify(links)),endpoints:(map=pos.map)=>endpoints(map),detail:()=>localMap(pos.map)||null,mapName:()=>pos.map==='region'?'Hoshino Region':mapNames.get(pos.map)||'Hoshino',mapKind:()=>mapKinds.get(pos.map)||'region',buildingLinks:()=>JSON.parse(JSON.stringify(buildingLinks)),setActorProvider:fn=>{actorProvider=fn},actorStep,mapDetail:id=>localMap(id)||null,footprints:id=>(footprints.get(id)||[]).map(({id,type,name,x,y,w,h})=>({id,type,name,x,y,w,h,solid:!['gate','landmark'].includes(type)}))};
+ return {position:()=>({...pos}),surface,restore,recoverResidentialYard,recoverNaturalBorder,step,localElevationStep,options,transition,tile,valid,links:()=>JSON.parse(JSON.stringify(links)),endpoints:(map=pos.map)=>endpoints(map),detail:()=>localMap(pos.map)||null,mapName:()=>pos.map==='region'?'Hoshino Region':mapNames.get(pos.map)||'Hoshino',mapKind:()=>mapKinds.get(pos.map)||'region',buildingLinks:()=>JSON.parse(JSON.stringify(buildingLinks)),setActorProvider:fn=>{actorProvider=fn},actorStep,mapDetail:id=>localMap(id)||null,footprints:id=>(footprints.get(id)||[]).map(({id,type,name,x,y,w,h})=>({id,type,name,x,y,w,h,solid:!['gate','landmark'].includes(type)}))};
 }
 root.CRITTERS_HOSHINO_NAVIGATION={create,placeName};
 })(typeof window==='undefined'?globalThis:window);
