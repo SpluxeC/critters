@@ -5,3 +5,5 @@
 Prior verification run 49419056758: 101/103 Node cases passed; two synthetic renderer fixtures had invalid continue statements outside loops. Corrected both fixtures and made browser dependency setup run after failed Node tests. Full CI/browser acceptance remains outstanding. Regional solid-boundary deletion and arbitrary collision removal remain gated.
 
 Proposed finite closeout after this phase (five phases, not previously fixed): 11.31.20 remaining regional construction/elevation and water transitions; 11.31.21 larger asset footprints, linked objects and remaining editing coverage; 11.31.22 safe candidate application, backups/revert and save migration; 11.31.23 global progression, route/warp and full regression/playtest; 11.31.24 PC packaging, performance, usability and owner acceptance. Scope may be narrowed to safe supported operations for release; failures must be resolved before production approval.
+
+Five new boundary cases and 38 related existing cases passed in an isolated JavaScript harness. Added a synthetic native-shaped regional loader test and a real regional Chromium staging fixture; actual CI and PC acceptance remain pending.

@@ -14,7 +14,7 @@ permissions:
 jobs:
   foundation:
     runs-on: ubuntu-24.04
-    timeout-minutes: 110
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -26,6 +26,7 @@ jobs:
       - run: npx playwright install --with-deps chromium
         if: success() || failure()
       - run: node tools/world-editor/compiler-browser.cjs
+        if: success() || failure()
       - run: node tools/world-editor/asset-compiler-browser.cjs
         if: success() || failure()
       - run: node tools/world-editor/construction-compiler-browser.cjs
@@ -43,6 +44,8 @@ jobs:
       - run: node tools/world-editor/layered-compiler-browser.cjs
         if: success() || failure()
       - run: node tools/world-editor/regional-compiler-browser.cjs
+        if: success() || failure()
+      - run: node tools/world-editor/regional-forest-browser.cjs
         if: success() || failure()
       - run: node tools/world-editor/browser-smoke.cjs
         if: success() || failure()
