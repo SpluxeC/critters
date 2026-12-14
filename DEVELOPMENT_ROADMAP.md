@@ -56,7 +56,7 @@ Initial snapshot: 2026-12-13. See [CURRENT_PROGRESS.md](CURRENT_PROGRESS.md). St
 | --- | --- | --- |
 | 11.29.1 | Property plans and placement engine | Implemented; [source verification](docs/phase-11.29.1-settlement-composition.md); no live placements |
 | 11.29.2 | Residential yard footprints, modular fences and collision | Implemented; [source and CI checks](docs/phase-11.29.2-residential-yards.md); new focused tests passed, mobile/visual pending |
-| 11.29.3 | Hinode Village benchmark and building collision correction | Third revision after owner feedback; [source checks](docs/phase-11.29.3-hinode-landscape.md); actual browser and visual acceptance pending |
+| 11.29.3 | Hinode Village spatial redesign, private yards and facade collision | Fourth revision: 98 woodland tiles and working rear-door garden; [tile brief and source verification](docs/phase-11.29.3-hinode-landscape.md); live visual acceptance pending |
 | 11.29.4 | Komorebi Town and Reedbank Village | Proposed / next |
 | 11.29.5 | Mizuhama, Kirisawa and Aonagi | Proposed |
 | 11.29.6 | Yukimine, Ishimine and Akebana | Proposed |
