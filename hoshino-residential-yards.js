@@ -51,7 +51,7 @@ const HINODE='0d5f6b6d-ae76-4f69-9a67-6d8bf2424a31';
 // A front-side enclosure at the player house and a kitchen-garden enclosure.
 // Both remain open at the approach, never enclose the entrance.
 function hinodeFence(h){
- if(h.name==='Player home')return ['4,6','4,7','4,8','4,9','4,10','5,10','6,10','7,10','8,10','9,10'];
+ if(h.name==='Player home')return ['4,6','4,7','4,8','4,9','4,10','5,10','6,10','7,10'];
  if(h.name==='Garden cottage')return ['23,20','23,21','24,20','25,20','26,20','27,20']; 
  return null;
 }
