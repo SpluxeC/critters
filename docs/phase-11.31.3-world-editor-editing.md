@@ -1,0 +1,18 @@
+# Phase 11.31.3 — Transactional editing foundation
+
+Source implementation committed. Six focused draft-model assertions passed in a lightweight JavaScript harness using the fetched repository source; the native instrumented renderer and viewer scripts parsed successfully. The full Node/Chromium workflow for the latest revision is queued (run 49393601882). Do not claim browser acceptance or complete all-asset editing until verified.
+
+## Scope
+- Local-only sparse in-memory draft, separate from adventure saves and production world data; no production game.js or index changes.
+- Single selection, shift-add/toggle, rectangle selection, select same in view, tile-snapped atomic move, copy/paste, deletion, asset/terrain brushes, undo/redo, clear and explicit draft JSON export. Middle-button or space pan; Home fits world; Escape clears selection.
+- Empty-only painting is the default and only asset placement mode. Native renderer capture must certify empty space; unknown/protected cells are not treated as empty. Existing eligible low-profile decor has stable source identity, native dimensions, chart-local and world coordinates. Group move/paste rejects the whole transaction on collision; undo preserves native asset IDs and original terrain.
+- Supported asset placement/editing is intentionally restricted to catalog-backed low-profile nonblocking decorations (flower-cluster, wildflower-grass, fern-cluster, leafy-shrub, cattails, lily-cluster, shore-debris, rope-coil, snow-shrub, moss-rock where registered and safely captured). Placed decor uses native benchmark artwork and supported ambient motion; no invented sprites. Other native, legacy and atlas references are not silently enabled.
+- Native scenery capture and terrain eligibility are independent. Compatible walkable ground materials grass, yard, path, road, plaza, stone can change without removing scenery. Regional authored route overlays, connectors, gates, building lots, encounters, blocked/elevated terrain, private cells, actors/patrols and unknown asset occupancy stay protected. Terrain appearance is a local renderer override, not a production map compiler.
+- Brush width 1–32, up to 10,000 draft cells and 100 history operations; bounded capture cache. Preview marks candidate and blocked cells. Native close zoom and visible scenery required for asset editing.
+- Draft export format: critters-hoshino-editor-draft v1, baseline source manifest, sparse cells. It is not the production patch format. Import/autosave/application and complete source revision handling are later work; current session is in memory and closing may lose changes. Browser unload warning is enabled when changed cells remain.
+
+## Verification
+Previous 11.31.2 final visibility and HD-preview Chromium workflow 49391628559 passed. Phase 11.31.3 model tests cover empty-only placement, protected/uninspected cells, terrain preservation, incompatible ground, atomic group move, clipboard, undo/redo, stale selection and independent terrain eligibility. New actual-browser smoke covers paint/occupied skip, selection, copy/paste, deletion, history, terrain change and draft download. Current browser run is pending; no physical PC review has been performed.
+
+## Remaining / phase gates
+This is a scoped implementation of the editing core, not unrestricted editing of every existing world asset. Multi-tile placement, existing boundary-tree manipulation, full solid scenery/buildings/NPC adapters and collision changes remain gated. Phase 11.31.4 will implement modular fence/cliff/ledge connections; 11.31.5 forest assets; 11.31.6 linked gameplay objects and validation; 11.31.7 durable drafts, reviewed source application and playtest. Full regression and PC visual/performance acceptance remain open.
