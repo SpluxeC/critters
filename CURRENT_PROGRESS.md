@@ -4,6 +4,8 @@ Updated 2026-12-13. Source snapshot before non-fence artwork handoff: [d52ed0c](
 
 ## Current focus
 
+2026-12-14 — [11.31.1 World Editor foundation](docs/phase-11.31.1-world-editor-foundation.md): source implementation committed. Authoritative Hoshino loader (legacy editor intentionally disabled), read-only local loopback viewer, native projection and diagnostic tile inspection, exact-byte empty-patch codec for two source JSON files. Repository audit checked 200×200 regional grid, 34 details, 102 nested interiors, 30 unique connectors and source terrain array lengths; dedicated Node/Chromium CI added, execution/PC review pending. No production gameplay/map/save changes.
+
 2026-12-14 — Phase 11.31 [World Editor design](docs/phase-11.31-world-editor-design.md): proposed PC-only whole-world editing workflow documented at owner request; empty-only asset placement, animated assets, bulk editing, tile painting, modular connected lines and multi-asset forest brushes. No editor code or runtime changes yet; source adapter audit and implementation pending authorization.
 
 2026-12-14 — [11.30.9 environmental cleanup](docs/phase-11.30.9-environment-cleanup.md): implementation complete; mine restore fixed in production and browser-verified through route screenshots; full regression 718/718 passed, zero skipped; decoration and representative regional visual review passed. Full mobile and separate 11.18 acceptance workflows still pending at closeout. No additional gameplay changes in test reconciliation.
