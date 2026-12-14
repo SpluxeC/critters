@@ -7465,6 +7465,7 @@ function drawHoshino(){
   const gym=currentHoshinoGym();if(gym&&!hoshinoGymOpen(gym)&&y===detail.hoshinoGym.sealY&&['floor','yard','plaza','stone','wood'].includes(kind)&&!detail.restrictions[x+','+y]){ctx.fillStyle='#5d6664';ctx.fillRect(x*S-ox,y*S-oy+S*.45,S+1,S*.2);ctx.fillStyle='#c5a56b';ctx.fillRect(x*S-ox+S*.44,y*S-oy+S*.28,S*.12,S*.54);}
  }
  const benchmark=window.CRITTERS_DECOR_BENCHMARK,settlementDecor=window.CRITTERS_SETTLEMENT_DECOR,routeDecor=window.CRITTERS_ROUTE_DECOR,biomeDecor=window.CRITTERS_BIOME_DECOR;
+ benchmark?.beginMotionFrame(ox,oy,ambientNow,inside||ambientStill,ambientDark);
  const {endpoints,props,places}=view,depth=[],propTiles=new Set([...props,...view.furniture].map(o=>o.x+','+o.y)),actorTiles=new Map(view.actors.map(o=>[o.x+','+o.y,o.id]));
  const entranceBuffer=new Set();for(const e of endpoints){entranceBuffer.add(e.x+','+e.y);for(const [dx,dy] of HOSHINO_CARDINALS)entranceBuffer.add((e.x+dx)+','+(e.y+dy));}
  const occupiedLots=new Set();for(const b of places)for(let ly=b.y;ly<b.y+b.h;ly++)for(let lx=b.x;lx<b.x+b.w;lx++)occupiedLots.add(lx+','+ly);

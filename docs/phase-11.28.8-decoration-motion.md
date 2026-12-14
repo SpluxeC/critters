@@ -1,0 +1,12 @@
+# Phase 11.28.8 — Selective environmental decoration animation
+Date: 2026-12-13. Base 618b9adf67e44960247010abf6107ec95b664f2f. Source implementation; visual acceptance pending.
+
+The four existing original decoration atlases are unchanged. The shared atlas renderer uses a per-world-frame motion controller, stable projected coordinates and the existing reduced-motion/night flags. No new decoration placement, procedural silhouettes, collision, saved state, encounters, geometry or depth keys.
+
+- Flowers, wildflowers, ferns, shrubs and cattails: eight-step, staggered integer source-pixel bends, with the lower five source rows fixed and no clipped opaque pixels; one third remain static by stable coordinate hash.
+- Flower planters (wood, stone, basalt): only upper 49% of the sprite bends. Containers and their bases remain fixed.
+- Civic banners: limited color ripple in existing teal fabric pixels; posts do not move. Fountain: existing blue-green water pixels shimmer; masonry and alpha stay fixed. Stone lantern: subtle variation only in existing amber aperture pixels at night; if no qualifying pixels the art remains unchanged. Existing water ripples, authored waterfall and lantern effects are retained.
+- All fixed fences, signs, containers, furniture, rocks, doors and architecture remain static through this module. Rotor rotation needs separately authored blade/backplate art; clotheslines and butterflies need matching placements/art; dry-stored rowboats must not bob. Those specialized effects are deferred rather than moving whole solid props or using unreviewed old images.
+- At most 40 non-neutral atlas draws per rendered world frame. Per-ID/phase tiny canvases are lazily cached, at most 77 entries (11 IDs × 7 nonzero phases). One normal image blit per sprite; no extra animation loop. Neutral/reduced-motion/indoor/no-canvas paths use original atlas crops. Existing adaptive pacing retained.
+
+Verification: 24 pure-function assertions executed on the exact functions used to generate the module (neutral, anchored roots, alpha count, planter base, reduced motion, daytime lantern, static fence, cap, camera stability, water-only color change, no-canvas fallback). Added standalone Node regression test. Full browser/device, real atlas animation appearance, actual frame pacing, CI and owner approval not verified. Specialized moving props remain static until suitable art. Next: 11.28.9 purposeful NPC placement around props.

@@ -29,8 +29,8 @@ Initial snapshot: 2026-12-13. See [CURRENT_PROGRESS.md](CURRENT_PROGRESS.md). St
 | 11.28.5 | Decorate remaining settlements | Implemented — [13-settlement decoration](docs/phase-11.28.5-settlement-decoration.md); 120 source placements, 67 mapped anchors; live QA pending |
 | 11.28.6 | Decorate woodland and grassland routes | Implemented — [woodland route decoration](docs/phase-11.28.6-woodland-routes.md); 16 scoped routes, source checks passed; live QA pending |
 | 11.28.7 | Decorate remaining biome-specific routes | Implemented — [biome route pass](docs/phase-11.28.7-biome-routes.md); source checks passed; live QA pending |
-| 11.28.8 | Selective environmental decoration animations | Proposed / next |
-| 11.28.9 | Purposeful NPC placement around props | Proposed |
+| 11.28.8 | Selective environmental decoration animations | Implemented — [source-art motion](docs/phase-11.28.8-decoration-motion.md); focused pure-function checks passed; live QA pending |
+| 11.28.9 | Purposeful NPC placement around props | Proposed / next |
 | 11.28.10 | Visual review, collision and mobile performance testing | Proposed |
 
 ### Proposed coverage targets, not missing-asset counts
