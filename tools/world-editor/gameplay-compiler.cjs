@@ -61,7 +61,7 @@ function applyNativeGameplay(blueprint,terrain,settlements,surface,layout,ops,cr
  }catch(e){for(const u of updates){Object.assign(u.m,u.original);delete u.m.editorGameplay}throw e}
 }
 function compileGameplay(source,plan){
- if(typeof source!=='string'||/\/\* CRITTERS_EDITOR_(?:TERRAIN|ASSET|CONSTRUCTION|FOREST|GAMEPLAY|ENTRANCE)_CANDIDATE \*\//.test(source)||source.split(ANCHOR).length!==2)throw Error('Native loader anchor changed or candidate already present');
+ if(typeof source!=='string'||/\/\* CRITTERS_EDITOR_(?:TERRAIN|ASSET|CONSTRUCTION|FOREST|GAMEPLAY|ENTRANCE|UNIFIED)_CANDIDATE \*\//.test(source)||source.split(ANCHOR).length!==2)throw Error('Native loader anchor changed or candidate already present');
  const operations=normalizeGameplayPlan(plan),insertion='  '+MARK+'\n  ('+applyNativeGameplay.toString()+')(blueprint,terrain,settlements,surface,layout,'+JSON.stringify(operations)+',window.CRITTERS_HOSHINO_NAVIGATION.create,hoshinoProjectedVisualTile,hoshinoHabitatRule,window.CRITTERS_DECOR_BENCHMARK,window.CRITTERS_SETTLEMENT_DECOR,'+chartConnectivity.toString()+','+compareChartConnectivity.toString()+');\n';
  const candidate=source.replace(ANCHOR,()=>insertion+ANCHOR);new(require('node:vm').Script)(candidate);
  return {candidate,operations,sourceSha256:hash(source),candidateSha256:hash(candidate)};
