@@ -23,7 +23,7 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
  function collisionWindow(x,y,w,h){
   if(![x,y,w,h].every(Number.isInteger)||w<1||h<1||w*h>18000)throw Error('Invalid collision viewport');
   const result=[];const cap={badges:0,storyFlags:{},puzzles:{},defeated:{}};
-  for(let yy=y;yy<y+h;yy++)for(let xx=x;xx<x+w;xx++){const q=surface.locate(xx,yy);result.push(q?!nav.valid(q,cap):null)}return result;
+  for(let yy=y;yy<y+h;yy++)for(let xx=x;xx<x+w;xx++){const q=surface.locate(xx,yy);const structure=draftStructure(xx,yy);result.push(q?!!structure?.blocking||!nav.valid(q,cap):null)}return result;
  }
  function detail(id){const m=nav.mapDetail(id);return m?clone({id,w:m.w,h:m.h,terrain:m.terrain,places:m.places,interactive:m.interactive,npcs:m.npcs,gates:m.gates,restrictions:m.restrictions,elevation:m.elevation,encounters:m.encounters,encounterConfig:m.encounterConfig,residentialYards:m.residentialYards,hinodeLandscape:m.hinodeLandscape,hinodeSpatial:m.hinodeSpatial}):null}
  function entities(id){return clone({footprints:nav.footprints(id),endpoints:nav.endpoints(id),props:population.props(id),actors:population.actors(id)})}
@@ -40,12 +40,25 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
    s=previewState;s.worldMinutes=options.night?1320:720;hoshinoRuntime=renderRuntime;hoshinoOwner=null;
    if(C.width!==width||C.height!==height){C.width=width;C.height=height;}
    resetTerrainFrame();
-   drawHoshino({zoom:z/S,vw:width*S/z,vh:height*S/z,ox:x*S,oy:y*S,now:options.still?0:performance.now(),still:!!options.still,layers:options.layers||{},captureTerrain,captureGround,drawDraft:(ox,oy,vw,vh)=>drawDraft(ox,oy,vw,vh,!!options.still,!!options.night,options.layers)});
+   drawHoshino({zoom:z/S,vw:width*S/z,vh:height*S/z,ox:x*S,oy:y*S,now:options.still?0:performance.now(),still:!!options.still,layers:options.layers||{},captureTerrain,captureGround,nativeFenceMask,drawDraft:(ox,oy,vw,vh,depth)=>drawDraft(ox,oy,vw,vh,!!options.still,!!options.night,options.layers,depth)});
    const out=target.getContext('2d');out.setTransform(1,0,0,1,0,0);out.imageSmoothingEnabled=false;out.clearRect(0,0,width,height);out.drawImage(C,0,0);
    return true;
   }finally{s=oldS;hoshinoRuntime=oldRuntime;hoshinoOwner=oldOwner;}
  }
  // Only explicitly supported nonblocking ground-cover sprites are editable.
+ const topology=window.CrittersConstruction;
+ function nativeStructure(x,y){
+  const raw=surface.sample(x,y);if(!raw)return null;const p=raw.position,m=nav.mapDetail(p.map),t=raw.tile,k=p.x+','+p.y;
+  const fence=window.CRITTERS_RESIDENTIAL_YARDS.placement(m,p.x,p.y);
+  if(fence)return {...topology.spec('build:fence:'+fence.style),native:true,mask:fence.mask};
+  const e=m?.elevation?.[k]||t,kind=e?.elevationKind||e?.kind;
+  if(t?.ledgeDirection)return {...topology.spec('build:ledge:'+t.ledgeDirection+':'+Math.max(1,Math.min(3,t.level||1))),native:true};
+  if(kind==='cliff'||kind==='stairs'||t?.naturalBorder==='cliff')return {...topology.spec('build:'+(kind==='stairs'?'stairs':'cliff')+':'+(e.direction||'N')+':'+Math.max(1,Math.min(3,e.level||1))),native:true};
+  return null;
+ }
+ function draftStructure(x,y){return topology.spec(draft.get(cellKey(x,y))?.asset?.assetId)}
+ function structureAt(x,y){return draftStructure(x,y)||nativeStructure(x,y)}
+ function nativeFenceMask(x,y,style,mask){const a=topology.spec('build:fence:'+style);return mask|topology.maskAt(x,y,a,draftStructure)}
  const groundIds=new Set(['flower-cluster','wildflower-grass','fern-cluster','leafy-shrub','cattails','lily-cluster','shore-debris','rope-coil','snow-shrub','moss-rock']);
  const safeGround=['grass','yard','path','road','plaza','stone'];
  const captured=new Map(),draft=new Map(),cellKey=(x,y)=>x+','+y;
@@ -85,13 +98,20 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
   draft.clear();for(const [k,v] of next)draft.set(k,v);
   renderRuntime.groundLayer=null;
  }
- function drawDraft(ox,oy,vw,vh,still,night,layers){
+ function drawDraft(ox,oy,vw,vh,still,night,layers,depth){
   if(layers?.scenery===false)return;
   const b=window.CRITTERS_DECOR_BENCHMARK;
   b.beginMotionFrame(ox,oy,still?0:performance.now(),still,night);
   for(const c of draft.values()){
    if(!c.asset)continue;const x=c.x*S-ox,y=c.y*S-oy;if(x<-S||y<-S||x>vw+S||y>vh+S)continue;
-   b.draw(ctx,c.asset.assetId.slice(6),x,y,S,c.asset.w||25,c.asset.h||17);
+   const a=topology.spec(c.asset.assetId);
+   if(!a){b.draw(ctx,c.asset.assetId.slice(6),x,y,S,c.asset.w||25,c.asset.h||17);continue;}
+   const mask=topology.maskAt(c.x,c.y,a,structureAt),joins=topology.joinArray(mask);
+   if(a.family==='fence'){depth.push({y:c.y+1,draw:()=>fences.draw(ctx,x,y,S,a.style,mask,a.gate)});continue;}
+   const biome=c.terrain||captured.get(cellKey(c.x,c.y))?.terrain||'grass';
+   drawHoshinoCliffSprites(a.family,a.direction,x,y,joins,biome);
+   // Direction and elevation are semantic draft records, not live movement changes.
+ 
   }
  }
  // Native asset source registry, retaining the original catalog's provenance.
@@ -108,6 +128,11 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
   entry('fence:'+style+':0',style+' isolated post','Fences',art,{fenceStyle:style,mask:0});
   for(const gate of fences.GATES)entry('fence:'+style+':'+gate,style+' '+gate,'Fences',art,{fenceStyle:style,mask:0,gate});
  }
+ for(const [style,art] of Object.entries(fences.STYLES)){
+  entry('build:fence:'+style,style+' auto-connect fence','Construction',art,{fenceStyle:style,mask:10,placeable:true,terrain:safeGround,footprint:{w:1,h:1},construction:true});
+  for(const gate of fences.GATES){const [axis,state]=gate.split('-');entry('build:fence:'+style+':gate:'+axis+':'+state,style+' '+gate+' gate','Construction',art,{fenceStyle:style,mask:0,gate,placeable:true,terrain:safeGround,footprint:{w:1,h:1},construction:true})}
+ }
+ for(const family of ['cliff','ledge','stairs'])for(const direction of topology.DIRS)for(const level of [1,2,3])entry('build:'+family+':'+direction+':'+level,family+' '+direction+' level '+level,'Construction','assets/hoshino-cliff-art/v1/cliff-atlas.webp',{construction:true,placeable:true,terrain:safeGround,footprint:{w:1,h:1},elevationFamily:family,direction,level});
  entry('cliff:atlas','Cliffs, ledges and stairs atlas','Elevation','assets/hoshino-cliff-art/v1/cliff-atlas.webp',{atlas:true});
  entry('cave:atlas','Natural cave entrances','Elevation','assets/hoshino-cave-art/v1/cave-entrances.webp',{atlas:true});
  entry('waterfront:atlas','Bridge, bank and reef atlas','Water',window.CRITTERS_WATERFRONT_ART.ATLAS,{atlas:true});
@@ -163,6 +188,6 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
  return Object.freeze({
   metadata:()=>clone({width:terrain.width,height:terrain.height,cellSize:terrain.cellSize,tilePixels:S,charts:chartList,maps,connectors:layout.connections().length,seams:surface.seamLanes().length}),
   overview:()=>{const result=[];for(let y=0;y<blueprint.region.h;y++)for(let x=0;x<blueprint.region.w;x++){const c=terrain.cell(x,y);result.push(c?.terrain||blueprint.region.terrain[y*blueprint.region.w+x])}return clone({w:blueprint.region.w,h:blueprint.region.h,tiles:result})},
-  editCell,setDraft,renderViewport,paintPreview,assetEntries:()=>clone(productionEntries),sample,sampleWindow,collisionWindow,detail,entities,project:p=>clone(surface.project(p)),locate:(x,y)=>clone(surface.locate(x,y)),assetRegistry:()=>clone(registry)
+  editCell,nativeStructure:(x,y)=>clone(nativeStructure(x,y)),setDraft,renderViewport,paintPreview,assetEntries:()=>clone(productionEntries),sample,sampleWindow,collisionWindow,detail,entities,project:p=>clone(surface.project(p)),locate:(x,y)=>clone(surface.locate(x,y)),assetRegistry:()=>clone(registry)
  });
 })();
