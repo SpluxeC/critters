@@ -52,6 +52,11 @@ function instrumentRenderer(source) {
     if(source.split(DRAW_LINE).length!==2)throw Error('Compiled decoration renderer anchor changed');
     source=source.replace(DRAW_LINE,()=> "    if(compiledGround){const a=compiledGround.after;if(editorView?.captureGround?.(x,y,a?a.assetId.slice(6):null,a?.w||25,a?.h||17,'compiled-ground',a?.id,a?.origin)!==true&&a)benchmark.draw(ctx,a.assetId.slice(6),x*S-ox,y*S-oy,S,a.w,a.h);continue;}");
   }
+  const forest=require('./forest-compiler.cjs');
+  if(source.includes(forest.MARK))for(const a of [forest.DRAW_NEW,forest.DRAW_NATURAL,forest.DRAW_LOCAL]){
+    if(source.split(a).length!==2)throw Error('Compiled forest renderer anchor changed');
+    source=source.replace(a,()=>a.replace('))continue;', ')){editorView?.captureCompiledForest?.(x,y,compiledWoodland);continue;}'));
+  }
   const groundBefore="if(id)benchmark?.draw(ctx,id,x*S-ox,y*S-oy,S,25,17);", groundAfter="if(editorView?.captureGround?.(x,y,id||null,25,17)!==true&&id)benchmark?.draw(ctx,id,x*S-ox,y*S-oy,S,25,17);";
   if(source.split(groundBefore).length!==3)throw Error('Ground capture anchors changed');
   return source.split(groundBefore).join(groundAfter);

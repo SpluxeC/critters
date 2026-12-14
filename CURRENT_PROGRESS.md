@@ -3,6 +3,8 @@
 Updated 2026-12-13. Source snapshot before non-fence artwork handoff: [d52ed0c](https://github.com/SpluxeC/critters/commit/d52ed0cb4d77cca139331057a1bfac18c10601e2). Reconcile current main before new development.
 
 ## Current focus
+2026-12-14 — [11.31.13 staged woodland compiler](docs/phase-11.31.13-world-editor-forest-compiler.md): native mixed vegetation, new settlement woodland boundaries, native canopy replant/thinning with collision preserved, chart connectivity and candidate rendering checks; CI pending. No live changes.
+
 2026-12-14 — [11.31.12 traversal compiler](docs/phase-11.31.12-world-editor-traversal-compiler.md): raised ground palette, staged native stair/ledge movement adapter, landing and return-stair guards, dual-file candidate verification. CI/global progression and physical PC review pending; no live changes.
 
 2026-12-14 — [11.31.11 staged modular construction](docs/phase-11.31.11-world-editor-construction-compiler.md): scoped native fence, gate and solid cliff compilation, native collision and topology guards, candidate walk verification; ledge/stair traversal and broader adapters remain gated. Six focused tests added; CI pending. No production game/map/save changes.

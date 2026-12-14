@@ -60,7 +60,7 @@ async function applyNativeConstruction(blueprint,terrain,settlements,surface,lay
  }catch(e){for(const u of updates){delete u.m.editorConstruction;if(u.oldYards===undefined)delete u.m.residentialYards;else u.m.residentialYards=u.oldYards;u.m.elevation=u.oldElevation}throw e}
 }
 function compileConstruction(source,plan){
- if(typeof source!=='string'||/\/\* CRITTERS_EDITOR_(?:TERRAIN|ASSET|CONSTRUCTION)_CANDIDATE \*\//.test(source)||source.split(ANCHOR).length!==2||source.split(DRAW).length!==2)throw Error('Native construction anchors changed or candidate already present');
+ if(typeof source!=='string'||/\/\* CRITTERS_EDITOR_(?:TERRAIN|ASSET|CONSTRUCTION|FOREST)_CANDIDATE \*\//.test(source)||source.split(ANCHOR).length!==2||source.split(DRAW).length!==2)throw Error('Native construction anchors changed or candidate already present');
  const operations=normalizeConstructionPlan(plan);
  const topo='(()=>{const CARD='+JSON.stringify(T.CARD)+';const spec='+T.spec.toString()+';const compatible='+T.compatible.toString()+';const maskAt='+T.maskAt.toString()+';const conflicts='+T.conflicts.toString()+';return {CARD,spec,compatible,maskAt,conflicts}})()';
  const injection='  '+MARK+'\n  await ('+applyNativeConstruction.toString()+')(blueprint,terrain,settlements,surface,layout,'+JSON.stringify(operations)+',window.CRITTERS_HOSHINO_NAVIGATION.create,hoshinoProjectedVisualTile,window.CRITTERS_DECOR_BENCHMARK,window.CRITTERS_SETTLEMENT_DECOR,window.HoshinoFences,async()=>{const im=new Image();im.src=HOSHINO_CLIFF_ATLAS;try{await im.decode();return im.naturalWidth===128&&im.naturalHeight===192}catch{return false}},'+topo+','+validateElevationPlan.toString()+','+chartConnectivity.toString()+','+compareChartConnectivity.toString()+');\n';

@@ -84,7 +84,7 @@ The phase numbering is reconstructed from recent implementation commits and the 
 
 ## Phase 11.31 — PC World Editor (proposed)
 
-Owner authorized continuation through 11.31.12 (scoped staged native compilers). See [World Editor design](docs/phase-11.31-world-editor-design.md).
+Owner authorized continuation through 11.31.13 (scoped staged native compilers). See [World Editor design](docs/phase-11.31-world-editor-design.md).
 
 | Phase | Scope | Status |
 | --- | --- | --- |
@@ -104,6 +104,8 @@ Owner authorized continuation through 11.31.12 (scoped staged native compilers).
 | 11.31.11 | Staged native modular construction | [Scoped implementation](docs/phase-11.31.11-world-editor-construction-compiler.md); fences, gates, solid cliffs; directional traversal and CI pending |
 
 | 11.31.12 | Staged raised terrain and directional traversal | [Scoped implementation](docs/phase-11.31.12-world-editor-traversal-compiler.md); native candidate checks and global acceptance pending |
+
+| 11.31.13 | Staged native forest compilation | [Scoped implementation](docs/phase-11.31.13-world-editor-forest-compiler.md); regional replant and settlement planting; CI/global acceptance pending |
 
 ## Broader proposed roadmap
 

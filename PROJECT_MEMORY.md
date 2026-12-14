@@ -37,6 +37,8 @@ Phase 11.31 [World Editor design](docs/phase-11.31-world-editor-design.md) is th
 
 [11.31.12 traversal compiler](docs/phase-11.31.12-world-editor-traversal-compiler.md): raised-ground levels 1–3, explicit stair and ledge approaches, separately staged candidate navigation and game loader. Existing live source untouched; global/CI/PC gates remain.
 
+[11.31.13 forest compiler](docs/phase-11.31.13-world-editor-forest-compiler.md): staged native canopy replacement/thinning and empty settlement ground planting, preserves existing blocked boundaries and checks affected-chart connectivity. No live changes; broader regional and mixed compilation, CI and PC acceptance pending.
+
 ## Maintenance
 
 Read these documents at the start of new development conversations; reconcile against current main. Update CURRENT_PROGRESS.md and other affected files alongside each meaningful development change. Preserve Git history. Do not equate committed code with live verification or owner approval. This requires repository access and active participation; no background monitoring or automatic cross-chat memory is implied.
