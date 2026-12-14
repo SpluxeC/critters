@@ -107,7 +107,7 @@ function create({baseCell,assets,width,height,nativeStructure=()=>null,gameplayC
     for(const d of overrides.values())if(d.gameplay?.entity?.id===operation.value?.id&&d.gameplay.entity.kind===operation.value.kind){const old=get(d.x,d.y),g={...old.gameplay};delete g.entity;put(d.x,d.y,{...old,gameplay:Object.keys(g).length?g:null})}
    }
    for(const p of pts){const c=get(p.x,p.y);if(!c?.gameplayEligible){if(operation.kind==='entity')throw Error('Destination is protected');skipped++;continue}
-    const g={...c.gameplay};if(operation.value===null)delete g[operation.kind];else g[operation.kind]=copy(operation.value);
+    const g={...c.gameplay};if(operation.kind==='entity'&&operation.value&&g.entity&&g.entity.id!==operation.value.id)throw Error('Destination already has a gameplay object');if(operation.value===null)delete g[operation.kind];else g[operation.kind]=copy(operation.value);
     const next=Object.keys(g).length?g:null;
     if(next&&!gameplayCheck(c,next,c.asset)){if(operation.kind==='entity')throw Error('Invalid linked destination');skipped++;continue}
     if(JSON.stringify(c.gameplay)!==JSON.stringify(next)){put(p.x,p.y,{...c,gameplay:next});changed++}
