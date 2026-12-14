@@ -29,7 +29,7 @@ function createStore(storage,clock=()=>new Date().toISOString()){
  return {read,save,checkpoint};
 }
 function review(p,validation){const counts={terrain:0,assets:0,gameplay:0};for(const c of p.cells){if(Object.hasOwn(c,'terrain'))counts.terrain++;if(Object.hasOwn(c,'asset'))counts.assets++;if(c.gameplay)counts.gameplay++}
- const errors=validation.issues.filter(i=>i.severity==='error').length;
+ const errors=validation.totalErrors??validation.issues.filter(i=>i.severity==='error').length;
  return {format:'critters-hoshino-reviewed-local-draft',version:1,draft:clone(p),review:{counts,checkedTiles:validation.checkedTiles,checkedWindows:validation.checkedWindows,totalWindows:validation.totalWindows,totalIssues:validation.totalIssues,errors,scope:validation.scope},productionReady:false};
 }
 const api={pack,validate,parse,createStore,review,KEY,MAX_BYTES};if(typeof module==='object'&&module.exports)module.exports=api;else root.CrittersPersistence=api;
