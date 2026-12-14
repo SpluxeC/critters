@@ -1,0 +1,12 @@
+# Phase 11.31.4 — Intelligent modular construction
+
+2026-12-14. Core draft implementation committed. Seven construction tests and six earlier model tests passed in an isolated JS harness, native script syntax passed. Latest Node/Chromium workflow 49397687022 queued. 11.31.3 full editor CI 49393601882 passed 10 Node tests and Chromium editing/export smoke.
+
+## Implementation
+- Construction palette: brown and white auto-connect fences, horizontal/vertical gate open/closed states, cardinal cliff/ledge/stairs records with levels 1–3. Native source sprites, not generated geometry. Connected line uses cardinal Manhattan segments; rectangular outline; lateral straight lines for directional ledges/stairs. Gate selection places one cell or explicitly converts a same-style draft fence. No automatic replacement of unrelated occupied assets.
+- Connections derived dynamically from same-style adjacent fence nodes and compatible cliff levels, ledge directions and levels. Gate axis constraints; incompatible adjacent styles, directional joins, and level joins reject the entire transaction. Deletion/move/paste/undo/redo recompute masks; same-style native residential-yard fence extensions can join and update native neighbor artwork in preview.
+- Draft rendering uses existing HoshinoFences.draw and drawHoshinoCliffSprites; elevation tile records carry direction/level, collision overlay marks blocking fence/cliff drafts, open gates are nonblocking, selected ledges show downhill arrows. Native actual gameplay movement, full stair/elevation transition verification, and source compiler are not changed. Existing native elevation assets remain protected; unsupported joins with them are rejected. Other legacy fence types and existing derived structures remain outside this scoped adapter.
+- Existing terrain brush remains independent; native ground renderer recomputes supported material transitions. Full water/bridge editing, raised area topology, navigation validation and persistence are pending. Drafts use the same 10,000-cell/100-history model; no repository or player-save writes.
+- Added real-browser smoke for fence line, mask 2/10/8, gate conversion and undo. No physical PC review or final visual seam approval. Production game.js unchanged.
+
+Next: 11.31.5 advanced forest brush, native asset mixture, boundary preservation, density, presets and thinning. Do not treat draft-only elevation intent as verified gameplay traversal.
