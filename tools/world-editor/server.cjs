@@ -4,6 +4,9 @@ const http = require('node:http');
 const fs = require('node:fs/promises');
 const path = require('node:path');
 const crypto = require('node:crypto');
+const {execFile}=require('node:child_process');
+const {promisify}=require('node:util');
+const exec=promisify(execFile);
 const ROOT = path.resolve(__dirname, '../..');
 const PORT = 4179;
 const BASE = '/__editor/';
@@ -71,13 +74,27 @@ function applyNoop(bundle, patch) {
     return Buffer.from(b);
   });
 }
+// Conservative source fingerprint: exact checkout commit, tracked working-tree
+// changes (including staged changes) and nonignored untracked input contents.
+// Never treat a different checkout or a failed fingerprint as compatible.
+async function sourceRevision(root=ROOT){
+ const git=async args=>(await exec('git',['-C',root,...args],{encoding:'buffer',maxBuffer:64*1024*1024})).stdout;
+ const head=(await git(['rev-parse','HEAD'])).toString().trim();
+ const diff=await git(['diff','--binary','HEAD','--']);
+ const names=(await git(['ls-files','--others','--exclude-standard','-z'])).toString().split('\0').filter(Boolean).sort();
+ const h=crypto.createHash('sha256');h.update(head);h.update(diff);
+ for(const name of names){
+  const file=await safeFile(root,'/'+name),b=await fs.readFile(file);h.update(name+'\0'+digest(b)+'\0');
+ }
+ return h.digest('hex');
+}
 async function baseline(root = ROOT) {
   const bundle = await sourceBundle(root);
   const imported = JSON.parse(JSON.stringify(bundle.patch));
   const result = applyNoop(bundle, imported);
   if (!result.every((b,i) => b.equals(bundle.buffers[i]))) throw Error('No-op export changed source bytes.');
   const world = JSON.parse(result[0]), connectors = JSON.parse(result[1]);
-  return {manifest:bundle.manifest,patch:imported,byteExact:true,region:{w:world.region.w,h:world.region.h,scale:world.tileScale},details:Object.keys(world.details).length,connectors:connectors.plans.length};
+  return {manifest:bundle.manifest,revision:await sourceRevision(root),patch:imported,byteExact:true,region:{w:world.region.w,h:world.region.h,scale:world.tileScale},details:Object.keys(world.details).length,connectors:connectors.plans.length};
 }
 const TYPES = {'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml','.jpg':'image/jpeg','.jpeg':'image/jpeg','.ogg':'audio/ogg','.mp3':'audio/mpeg','.wav':'audio/wav','.woff2':'font/woff2'};
 async function safeFile(root, pathname) {
@@ -104,4 +121,4 @@ function createServer(root = ROOT, port = PORT) {
   });
 }
 if(require.main===module)createServer().listen(PORT,'127.0.0.1',()=>console.log('Critters read-only editor: http://127.0.0.1:'+PORT+'/'));
-module.exports={instrumentGame,instrumentIndex,sourceBundle,applyNoop,baseline,safeFile,createServer};
+module.exports={instrumentGame,instrumentIndex,sourceBundle,applyNoop,baseline,sourceRevision,safeFile,createServer};
