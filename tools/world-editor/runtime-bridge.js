@@ -71,7 +71,7 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
    const a=topology.spec(c.asset?.assetId);if(a?.family==='ledge'||a?.family==='stairs')issues.push({severity:'warning',code:'elevation-review',message:'Directional elevation requires live traversal verification',point:c});
   }
   if(regions.length>checked.length)issues.push({severity:'warning',code:'budget',message:'Only '+checked.length+' of '+regions.length+' local validation windows checked'});
-  return clone({issues:issues.slice(0,300),totalIssues:issues.length,checkedTiles:tiles,checkedWindows:checked.length,totalWindows:regions.length,linkCount:links.length,scope:'Three progression snapshots, bounded two-way connectivity; not full-world or one-way traversal proof'});
+  return clone({issues:issues.slice(0,300),totalIssues:issues.length,totalErrors:issues.filter(i=>i.severity==='error').length,checkedTiles:tiles,checkedWindows:checked.length,totalWindows:regions.length,linkCount:links.length,scope:'Three progression snapshots, bounded two-way connectivity; not full-world or one-way traversal proof'});
  }
  
  function sample(x,y){
@@ -164,7 +164,7 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
  function forestInfo(x,y){const k=cellKey(x,y),b=captured.get(k),d=draft.get(k),a=d&&Object.hasOwn(d,'asset')?d.asset:b?.asset;return a&&entriesById.get(a.assetId)?.forest?{...a,kind:entriesById.get(a.assetId).forestKind,blocking:!!a.boundary}:null}
  async function prepareDraft(cells){
   if(!Array.isArray(cells)||cells.length>10000)throw Error('Invalid import');
-  const blocks=new Map();for(const c of cells){if(!Number.isInteger(c.x)||!Number.isInteger(c.y)||c.x<0||c.y<0||c.x>=terrain.width||c.y>=terrain.height)throw Error('Invalid import coordinate');if(!captured.has(cellKey(c.x,c.y))||(!captured.get(cellKey(c.x,c.y)).sceneryInspected&&Object.hasOwn(c,'asset'))){const x=Math.floor(c.x/16)*16,y=Math.floor(c.y/16)*16;blocks.set(cellKey(x,y),{x,y})}}
+  const blocks=new Map();for(const c of cells){if(!Number.isInteger(c.x)||!Number.isInteger(c.y)||c.x<0||c.y<0||c.x>=terrain.width||c.y>=terrain.height)throw Error('Invalid import coordinate');if(!captured.has(cellKey(c.x,c.y))||(!captured.get(cellKey(c.x,c.y)).sceneryInspected&&(Object.hasOwn(c,'asset')||Object.hasOwn(c,'gameplay')))){const x=Math.floor(c.x/16)*16,y=Math.floor(c.y/16)*16;blocks.set(cellKey(x,y),{x,y})}}
   if(blocks.size>256)throw Error('Import exceeds 256 recapture blocks; split draft into smaller regions');
   const saved=[...draft];draft.clear();renderRuntime.groundLayer=null;
   try{const target=document.createElement('canvas');target.width=target.height=16*20;
