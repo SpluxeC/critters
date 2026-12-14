@@ -115,6 +115,30 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright'),{cre
   assert.match(await page.locator('#validationSummary').textContent(),/1\/1 windows/);
   await page.click('#editUndo');assert.equal(await page.locator('#map').getAttribute('data-draft-cells'),'0');
   console.log('Gameplay collision draft, native validation and undo passed');
+  // Persistent draft: save, checkpoint, undo, restore, import and walk test.
+  await page.selectOption('#editTool','collisionEdit');await page.mouse.click(gameplayTarget.x,gameplayTarget.y);
+  await page.waitForFunction(()=>document.getElementById('map').dataset.draftCells==='1');
+  await page.fill('#revisionName','QA checkpoint');await page.click('#saveCheckpoint');
+  const [savedDraft]=await Promise.all([page.waitForEvent('download'),page.click('#draftExport')]);
+  const file=await savedDraft.path();assert.ok(file);
+  const data=JSON.parse(require('node:fs').readFileSync(file,'utf8'));assert.equal(data.version,2);assert.ok(data.sourceRevision);
+  await page.click('#editUndo');assert.equal(await page.locator('#map').getAttribute('data-draft-cells'),'0');
+  await page.selectOption('#revisionList','0');await page.click('#restoreRevision');
+  await page.waitForFunction(()=>document.getElementById('map').dataset.draftCells==='1');
+  await page.click('#editUndo');await page.locator('#draftImport').setInputFiles(file);
+  await page.waitForFunction(()=>document.getElementById('map').dataset.draftCells==='1');
+  const walkProof=await page.evaluate(async p=>{
+   const a=await document.getElementById('runtime').contentWindow.CRITTERS_HOSHINO_EDITOR_READONLY;
+   for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
+    try{a.startWalk(p.wx-dx,p.wy-dy);const r=a.stepWalk(dx,dy);a.stopWalk();return {moved:r.moved,position:r.position}}catch(_){}
+   }return null;
+  },gameplayTarget);assert.ok(walkProof);assert.equal(walkProof.moved,false);
+  await page.reload({waitUntil:'domcontentloaded'});
+  await page.waitForFunction(()=>!document.getElementById('editTool').disabled,{},{timeout:120000});
+  await page.click('#recoverDraft');await page.waitForFunction(()=>document.getElementById('map').dataset.draftCells==='1',{},{timeout:120000});
+  await page.click('#editUndo');assert.equal(await page.locator('#map').getAttribute('data-draft-cells'),'0');
+  console.log('Persistent draft: revision fingerprint, checkpoint, import, reload recovery and native collision walkthrough passed');
+
   await page.selectOption('#editTool','pan');assert.equal(await page.evaluate(()=>localStorage.getItem('critters-v1')),null);
   console.log('Native draft UI: paint, occupied skip, selection, copy/paste, delete, history, export passed');
   await page.click('#fit');await page.waitForFunction(()=>document.getElementById('map').dataset.renderMode==='overview');
