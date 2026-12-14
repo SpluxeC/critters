@@ -42,6 +42,8 @@ function create(blueprint,terrain,settlements,initial,{surface=null}={}){
    buildingLinks.push({id:entrance.id,exitId:exit.id,kind:'building',name:b.name,buildingType:b.type,a:{map,...point(entrance)},b:{map:target,...point(exit)},requirement:b.name==='Personal Home'?'Badge 4 + homestead owned':entrance.requirement||''});
   }
  }
+ // Explicit second doors are indexed separately, never replacing a building's original front door.
+ for(const m of Object.values(blueprint.details))for(const link of m.hinodeSpatial?.rearLinks||[]){if(!maps[link.a.map]||!maps[link.b.map]||occupied.has(link.id)||occupied.has(link.exitId))throw Error('Invalid private yard doorway');occupied.add(link.id);occupied.add(link.exitId);buildingLinks.push(link);}
  // Authored special facilities with independent regional entrances.
  for(const p of blueprint.region.places.filter(p=>['secret','league','landmark'].includes(p.type)&&maps[p.id])){
   const exit=doors(maps[p.id]).find(d=>!occupied.has(d.id));if(!exit)continue;
@@ -50,7 +52,7 @@ function create(blueprint,terrain,settlements,initial,{surface=null}={}){
  }
  const endpoints=map=>[
   ...links.flatMap(l=>map==='region'?[{id:l.id,kind:l.kind,...l.regional}]:map===l.detailId?[{id:l.id,kind:l.kind,...l.local}]:[]),
-  ...buildingLinks.flatMap(l=>map===l.a.map?[{id:l.id,kind:l.kind,name:l.name,...point(l.a)}]:map===l.b.map?[{id:l.exitId,kind:l.kind,name:l.name,...point(l.b)}]:[])
+  ...buildingLinks.flatMap(l=>map===l.a.map?[{id:l.id,kind:l.kind,name:l.name,...(l.rear?{rear:true}:{}),...point(l.a)}]:map===l.b.map?[{id:l.exitId,kind:l.kind,name:l.name,...(l.rear?{rear:true}:{}),...point(l.b)}]:[])
  ];
  const localMap=id=>maps[id];
  let actorProvider=null;
@@ -58,7 +60,7 @@ function create(blueprint,terrain,settlements,initial,{surface=null}={}){
  const occupiedByActor=(id,x,y,ignore)=>actors(id).some(o=>o.id!==ignore&&o.x===x&&o.y===y);
  const localPassable=(id,x,y,cap,ignore,ignoreYard=false)=>{
   const m=localMap(id);if(!m||!Number.isInteger(x)||!Number.isInteger(y)||x<0||y<0||x>=m.w||y>=m.h)return false;
-  const override=surface?.localOverride(id,x,y),t=override?.kind||m.terrain[y*m.w+x],k=x+','+y;
+  const override=surface?.localOverride(id,x,y),k=x+','+y,t=override?.kind||(ignoreYard&&m.hinodeSpatial?.woods?.[k])||m.terrain[y*m.w+x];
   if(override&&!override.requirements.every(r=>terrain.meets(r,cap)))return false;
   if(['wall','cavewall','forest','rock','counter'].includes(t)||(!override?.pier&&!override?.openBoundary&&['boundary','land','water'].includes(m.restrictions[k]))||m.elevation[k]?.kind==='cliff')return false;
   if(t==='water'&&!(cap.waterCritter&&cap.saddle))return false;
@@ -74,7 +76,7 @@ function create(blueprint,terrain,settlements,initial,{surface=null}={}){
  const regionalStep=(x,y,nx,ny,cap)=>surface?regionalPassable(x,y,cap)&&regionalPassable(nx,ny,cap)&&terrain.elevationStep(regionalTile(x,y),regionalTile(nx,ny),nx-x,ny-y):terrain.canStep(x,y,nx,ny,cap);
  let pos={...initial};
  function valid(p,cap,ignore){return p&&Number.isInteger(p.x)&&Number.isInteger(p.y)&&(p.map==='region'?regionalPassable(p.x,p.y,cap)&&!occupiedByActor(p.map,p.x,p.y,ignore):localPassable(p.map,p.x,p.y,cap,ignore));}
- function localElevationStep(map,x,y,nx,ny){const e=localMap(map).elevation;return terrain.elevationStep(e[x+','+y],e[nx+','+ny],nx-x,ny-y);}
+ function localElevationStep(map,x,y,nx,ny){const m=localMap(map),e=m.elevation,privateCells=m.hinodeSpatial?.privateCells;if(!!privateCells?.[x+','+y]!==!!privateCells?.[nx+','+ny])return false;return terrain.elevationStep(e[x+','+y],e[nx+','+ny],nx-x,ny-y);}
  function actorStep(map,x,y,nx,ny,cap,ignore){return Math.abs(nx-x)+Math.abs(ny-y)===1&&!endpoints(map).some(p=>p.x===nx&&p.y===ny)&&!(pos.map===map&&pos.x===nx&&pos.y===ny)&&valid({map,x:nx,y:ny},cap,ignore)&&(map==='region'?regionalStep(x,y,nx,ny,cap):localElevationStep(map,x,y,nx,ny));}
  function step(dx,dy,cap={},blocked=()=>false){
   if(!Number.isInteger(dx)||!Number.isInteger(dy)||Math.abs(dx)+Math.abs(dy)!==1)return false;
@@ -84,7 +86,7 @@ function create(blueprint,terrain,settlements,initial,{surface=null}={}){
    next=surface.locate(global.x+dx,global.y+dy);
    if(!next)return false;
    if(next.map!==pos.map){
-    if(!surface.crossing(pos,next,cap)||!valid(pos,cap)||!valid(next,cap))return false;
+    if(localMap(pos.map)?.hinodeSpatial?.privateCells?.[pos.x+','+pos.y]||localMap(next.map)?.hinodeSpatial?.privateCells?.[next.x+','+next.y]||!surface.crossing(pos,next,cap)||!valid(pos,cap)||!valid(next,cap))return false;
     pos=next;return true;
    }
   }
@@ -161,12 +163,21 @@ function create(blueprint,terrain,settlements,initial,{surface=null}={}){
    return restore(q,cap);
   }return false;
  }
+ function recoverHinodeSpatial(candidate,cap={}){
+  if(candidate?.map==='region'&&surface){const q=surface.locate(candidate.x,candidate.y);if(q&&q.map!=='region')candidate=q;}
+  if(!candidate||!Number.isInteger(candidate.x)||!Number.isInteger(candidate.y))return false;
+  const {map,x,y}=candidate,m=localMap(map),k=x+','+y,sp=m?.hinodeSpatial;
+  if(!sp||!(sp.woods[k]||m.residentialYards?.fences?.[k])||!localPassable(map,x,y,cap,undefined,true))return false;
+  const seen=new Set([k]),queue=[candidate];
+  for(let i=0;i<queue.length;i++){const p=queue[i];for(const [dx,dy] of [[0,1],[1,0],[-1,0],[0,-1]]){const nx=p.x+dx,ny=p.y+dy,n=nx+','+ny,q={map,x:nx,y:ny};if(seen.has(n)||sp.privateCells[n]||endpoints(map).some(e=>e.x===nx&&e.y===ny)||m.gates.some(g=>g.x===nx&&g.y===ny)||!localElevationStep(map,p.x,p.y,nx,ny))continue;seen.add(n);if(valid(q,cap))return restore(q,cap);if((sp.woods[n]||m.residentialYards?.fences?.[n])&&localPassable(map,nx,ny,cap,undefined,true))queue.push(q);}}
+  return false;
+ }
  function tile(x,y){
   const world=surface?.project({map:pos.map,x,y});
   if(world)return surface.sample(world.x,world.y)?.tile||null;
   return pos.map==='region'?terrain.tile(x,y):localTile(pos.map,x,y);
  }
- return {position:()=>({...pos}),surface,restore,recoverResidentialYard,recoverNaturalBorder,step,localElevationStep,options,transition,tile,valid,links:()=>JSON.parse(JSON.stringify(links)),endpoints:(map=pos.map)=>endpoints(map),detail:()=>localMap(pos.map)||null,mapName:()=>pos.map==='region'?'Hoshino Region':mapNames.get(pos.map)||'Hoshino',mapKind:()=>mapKinds.get(pos.map)||'region',buildingLinks:()=>JSON.parse(JSON.stringify(buildingLinks)),setActorProvider:fn=>{actorProvider=fn},actorStep,mapDetail:id=>localMap(id)||null,footprints:id=>(footprints.get(id)||[]).map(({id,type,name,x,y,w,h})=>({id,type,name,x,y,w,h,solid:!['gate','landmark'].includes(type)}))};
+ return {position:()=>({...pos}),surface,restore,recoverResidentialYard,recoverHinodeSpatial,recoverNaturalBorder,step,localElevationStep,options,transition,tile,valid,links:()=>JSON.parse(JSON.stringify(links)),endpoints:(map=pos.map)=>endpoints(map),detail:()=>localMap(pos.map)||null,mapName:()=>pos.map==='region'?'Hoshino Region':mapNames.get(pos.map)||'Hoshino',mapKind:()=>mapKinds.get(pos.map)||'region',buildingLinks:()=>JSON.parse(JSON.stringify(buildingLinks)),setActorProvider:fn=>{actorProvider=fn},actorStep,mapDetail:id=>localMap(id)||null,footprints:id=>(footprints.get(id)||[]).map(({id,type,name,x,y,w,h})=>({id,type,name,x,y,w,h,solid:!['gate','landmark'].includes(type)}))};
 }
 root.CRITTERS_HOSHINO_NAVIGATION={create,placeName};
 })(typeof window==='undefined'?globalThis:window);
