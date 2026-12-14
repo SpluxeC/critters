@@ -104,7 +104,7 @@ async function safeFile(root, pathname) {
   if (!file.startsWith(realRoot+path.sep) || !(await fs.stat(file)).isFile()) throw Error('Not a file');
   return file;
 }
-function createServer(root = ROOT, port = PORT) {
+function createServer(root = ROOT, port = PORT, {candidateGame=null}={}) {
   return http.createServer(async (req,res)=>{
     const send=(code,body,type='text/plain; charset=utf-8')=>{res.writeHead(code,{'Content-Type':type,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','X-Frame-Options':'SAMEORIGIN'});res.end(body)};
     try {
@@ -113,7 +113,7 @@ function createServer(root = ROOT, port = PORT) {
       const u=new URL(req.url,'http://127.0.0.1:'+port);
       if(u.pathname===BASE+'baseline')return send(200,JSON.stringify(await baseline(root)),TYPES['.json']);
       if(u.pathname===BASE+'runtime')return send(200,instrumentIndex(await fs.readFile(path.join(root,'index.html'),'utf8')),TYPES['.html']);
-      if(u.pathname===BASE+'game.js')return send(200,instrumentGame(await fs.readFile(path.join(root,'game.js'),'utf8'),await fs.readFile(path.join(root,'tools/world-editor/runtime-bridge.js'),'utf8')),TYPES['.js']);
+      if(u.pathname===BASE+'game.js')return send(200,instrumentGame(candidateGame??await fs.readFile(path.join(root,'game.js'),'utf8'),await fs.readFile(path.join(root,'tools/world-editor/runtime-bridge.js'),'utf8')),TYPES['.js']);
       const name=u.pathname==='/'?'/tools/world-editor/index.html':u.pathname;
       let file;try{file=await safeFile(root,name)}catch{return send(404,'Not found')}
       return send(200,await fs.readFile(file),TYPES[path.extname(file)]||'application/octet-stream');

@@ -84,7 +84,7 @@ The phase numbering is reconstructed from recent implementation commits and the 
 
 ## Phase 11.31 — PC World Editor (proposed)
 
-Owner authorized 11.31.1–11.31.8. See [World Editor design](docs/phase-11.31-world-editor-design.md).
+Owner authorized continuation through 11.31.9 (scoped staged terrain compiler). See [World Editor design](docs/phase-11.31-world-editor-design.md).
 
 | Phase | Scope | Status |
 | --- | --- | --- |
@@ -96,6 +96,8 @@ Owner authorized 11.31.1–11.31.8. See [World Editor design](docs/phase-11.31-w
 | 11.31.6 | Linked objects, collision, warp and progression validation | Scoped gameplay draft and bounded validation implemented; [details](docs/phase-11.31.6-world-editor-gameplay-validation.md); eight new checks passed; Chromium and global/live validation pending |
 | 11.31.7 | Local drafts, reviewed export and isolated playtest | Scoped persistence and native walkthrough implemented; [details](docs/phase-11.31.7-world-editor-persistence.md); seven new checks passed; production compiler/full playtest and Chromium pending |
 | 11.31.8 | Hinode/Route 1 benchmark, regression and PC owner review | [Benchmark source implemented](docs/phase-11.31.8-world-editor-benchmark.md); CI, visual/physical PC review and production gates pending |
+
+| 11.31.9 | Staged native terrain compiler and candidate verification | [Scoped implementation](docs/phase-11.31.9-world-editor-terrain-compiler.md); only empty outdoor chart ground, full compiler and acceptance pending |
 
 ## Broader proposed roadmap
 

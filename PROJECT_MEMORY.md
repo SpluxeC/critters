@@ -29,6 +29,8 @@ Phase 11.31 [World Editor design](docs/phase-11.31-world-editor-design.md) is th
 
 [11.31.8 benchmark](docs/phase-11.31.8-world-editor-benchmark.md): chart perimeter and native step audit, Hinode south approach, two desktop screenshot sets, pan/zoom checks and CI evidence added; actual CI, physical PC and owner review pending. No production write authorization.
 
+[11.31.9 staged terrain compiler](docs/phase-11.31.9-world-editor-terrain-compiler.md): local command compiles terrain-only outdoor settlement drafts into separately staged candidate game.js; strict revision/occupancy guard and independent Chromium candidate recheck. Never applies automatically; asset/region/gameplay compilation and PC acceptance still gated.
+
 ## Maintenance
 
 Read these documents at the start of new development conversations; reconcile against current main. Update CURRENT_PROGRESS.md and other affected files alongside each meaningful development change. Preserve Git history. Do not equate committed code with live verification or owner approval. This requires repository access and active participation; no background monitoring or automatic cross-chat memory is implied.

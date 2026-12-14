@@ -221,6 +221,21 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
  }
  // A separate native navigation session, never the adventure state or save.
  let walkSession=null;
+ // Re-capture real native cells and emit only late-bound, walkable chart ground changes.
+ async function terrainCompilePlan(cells){
+  if(!Array.isArray(cells)||!cells.length||cells.length>10000||cells.some(c=>!Object.hasOwn(c,'terrain')||Object.hasOwn(c,'asset')||Object.hasOwn(c,'gameplay')||c.map==='region'))throw Error('Compiler supports only terrain-only outdoor chart drafts');
+  if(!await prepareDraft(cells.map(c=>({...c,asset:null}))))throw Error('Cannot inspect native ground occupancy');
+  const seen=new Set(),ops=[];
+  for(const c of cells){
+   const b=editCell(c.x,c.y),p=surface.locate(c.x,c.y),m=nav.mapDetail(c.map),k=c.localX+','+c.localY,raw=surface.sample(c.x,c.y);
+   if(seen.has(cellKey(c.x,c.y))||!b?.editable||!b.sceneryInspected||b.asset||!b.terrainEditable||p?.map!==c.map||p.x!==c.localX||p.y!==c.localY||!chartIds.has(c.map)||!safeGround.includes(c.terrain)||!safeGround.includes(b.terrain)||c.terrain===b.terrain||
+    c.localX<2||c.localY<2||c.localX>=m.w-2||c.localY>=m.h-2||raw.tile!==b.terrain||m.terrain[c.localY*m.w+c.localX]!==b.terrain||
+    m.hinodeLandscape?.placements?.[k]||m.hinodeLandscape?.materials?.[k]||nav.endpoints(c.map).some(e=>Math.abs(e.x-c.localX)+Math.abs(e.y-c.localY)<=2)||
+    (m.places||[]).some(o=>c.localX>=o.x-1&&c.localX<o.x+o.w+1&&c.localY>=o.y-1&&c.localY<o.y+o.h+1))throw Error('Unsupported, occupied or protected compiler cell '+c.x+','+c.y);
+   seen.add(cellKey(c.x,c.y));ops.push({map:c.map,x:c.localX,y:c.localY,before:b.terrain,after:c.terrain});
+  }
+  return clone(ops);
+ }
  function walkPosition(){if(!walkSession)return null;const p=walkSession.position();return surface.project(p)}
  function testBlocked(x,y){const a=draftStructure(x,y);return draftBlocked(x,y)||a?.family==='ledge'||a?.family==='stairs'}
  function startWalk(x,y){
@@ -360,6 +375,6 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
  return Object.freeze({
   metadata:()=>clone({width:terrain.width,height:terrain.height,cellSize:terrain.cellSize,tilePixels:S,charts:chartList,maps,connectors:layout.connections().length,seams:surface.seamLanes().length}),
   overview:()=>{const result=[];for(let y=0;y<blueprint.region.h;y++)for(let x=0;x<blueprint.region.w;x++){const c=terrain.cell(x,y);result.push(c?.terrain||blueprint.region.terrain[y*blueprint.region.w+x])}return clone({w:blueprint.region.w,h:blueprint.region.h,tiles:result})},
-  auditSeams,editCell,prepareDraft,startWalk,stepWalk,stopWalk,gameplayCheck,gameplayEntities:()=>clone(gameplayEntities),encounterProfiles:()=>clone(encounterProfiles),validateDraft,forestInfo:(x,y)=>clone(forestInfo(x,y)),nativeStructure:(x,y)=>clone(nativeStructure(x,y)),constructionInfo:(x,y)=>clone(constructionInfo(x,y)),setDraft,renderViewport,paintPreview,assetEntries:()=>clone(productionEntries),sample,sampleWindow,collisionWindow,detail,entities,project:p=>clone(surface.project(p)),locate:(x,y)=>clone(surface.locate(x,y)),assetRegistry:()=>clone(registry)
+  terrainCompilePlan,auditSeams,editCell,prepareDraft,startWalk,stepWalk,stopWalk,gameplayCheck,gameplayEntities:()=>clone(gameplayEntities),encounterProfiles:()=>clone(encounterProfiles),validateDraft,forestInfo:(x,y)=>clone(forestInfo(x,y)),nativeStructure:(x,y)=>clone(nativeStructure(x,y)),constructionInfo:(x,y)=>clone(constructionInfo(x,y)),setDraft,renderViewport,paintPreview,assetEntries:()=>clone(productionEntries),sample,sampleWindow,collisionWindow,detail,entities,project:p=>clone(surface.project(p)),locate:(x,y)=>clone(surface.locate(x,y)),assetRegistry:()=>clone(registry)
  });
 })();
