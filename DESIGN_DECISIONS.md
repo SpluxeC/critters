@@ -10,6 +10,9 @@ Preserve these established decisions; latest explicit owner instructions superse
 - Door entry by moving into actual door threshold, not adjacent tile; correct aspect ratio and collision. Keep reactive tall grass, natural ledges and encounter semantics.
 - Green perimeter trees in starting village; some pink trees inside. Tree shadows canopy-shaped, sized to widest canopy, not dark squares.
 
+## World editing tools
+- 2026-12-14: Owner requested a PC-only world editor with whole-map panning, single/bulk selection, placement, moves and deletion, independent ground tile changes, empty-only asset painting by default, native animation, seamless fence/cliff/ledge line tools and forest painting from selectable constituent assets. See [World Editor design](docs/phase-11.31-world-editor-design.md). Additional architecture and tools remain proposed, not approved implementation.
+
 ## Characters and scenery
 - 2026-12-13: Owner approved the brown post and white picket modular fence concept sheets for implementation. Both share cardinal connection geometry; no diagonal corners. Existing farm fence cosmetic selection is preserved; initial native fence style is white in the village and brown elsewhere, review during placement. See [11.28.F](docs/phase-11.28.F-modular-fences.md).
 - 2026-12-13: Finish 11.28.3 without fences. Dedicated fence task follows: true vertical and horizontal sections, seamless cardinal 90-degree corners, end pieces, junctions and matching open/closed gates. No diagonal corner or horizontal-only fake corner. Reject isolated draft fence pieces for new placements; preserve existing game geometry until verified.
