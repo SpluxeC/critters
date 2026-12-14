@@ -26,7 +26,7 @@ function create({baseCell,assets,width,height,nativeStructure=()=>null}){
   const read=(x,y)=>topology.spec(get(x,y)?.asset?.assetId)||nativeStructure(x,y);
   for(const {value} of changes.values()){
    const a=topology.spec(value.asset?.assetId);if(!a)continue;
-   for(let i=0;i<4;i++){const [dx,dy]=topology.CARD[i],b=read(value.x+dx,value.y+dy);if(topology.conflicts(a,b,i))throw Error('Incompatible modular connection; no changes applied')}
+   for(let i=0;i<4;i++){const [dx,dy]=topology.CARD[i],b=read(value.x+dx,value.y+dy);if((b?.native&&a.family!=='fence'&&a.family===b.family)||topology.conflicts(a,b,i))throw Error('Incompatible modular connection; no changes applied')}
   }
   const edits=[];
   for(const [k,{base,value}] of changes){const before=overrides.get(k)||null,after=normalized(base,value);if(JSON.stringify(before)!==JSON.stringify(after))edits.push({k,before:copy(before),after:copy(after)})}
@@ -52,7 +52,8 @@ function create({baseCell,assets,width,height,nativeStructure=()=>null}){
    let placed=0,joined=0;
    for(const {x,y} of points(cells)){
     const c=get(x,y),existing=topology.spec(c?.asset?.assetId)||nativeStructure(x,y);
-    if(existing&&existing.family===spec.family&&existing.style===spec.style&&existing.level===spec.level&&existing.direction===spec.direction&&!spec.gate){joined++;continue}
+    if(existing&&spec.gate&&c?.editable&&c.asset&&existing.family==='fence'&&existing.style===spec.style){put(x,y,{...c,asset:{...c.asset,assetId}});placed++;continue}
+    if(existing&&(!existing.native||spec.family==='fence')&&existing.family===spec.family&&existing.style===spec.style&&existing.level===spec.level&&existing.direction===spec.direction&&!spec.gate){joined++;continue}
     if(!c?.editable||c.asset||existing||!a.terrain.includes(c.terrain))throw Error('Construction blocked; no cells changed');
     put(x,y,{...c,asset:{id:'draft:'+ ++serial,assetId,origin:'draft'}});placed++;
    }return {placed,joined}
