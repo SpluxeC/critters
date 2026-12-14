@@ -84,6 +84,22 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright'),{cre
   await page.fill('#assetSearch','brown horizontal-closed');await page.locator('[data-asset-id="build:fence:brown:gate:horizontal:closed"]').click();await page.mouse.click(buildRun[1].x,buildRun[1].y);assert.equal((await readBuild())[1].gate,'horizontal-closed');
   await page.click('#editUndo');assert.equal((await readBuild())[1].gate,null);await page.click('#editUndo');assert.equal(await page.locator('#map').getAttribute('data-draft-cells'),'0');
   console.log('Native modular construction: line masks, gate conversion and undo passed');
+  // Forest brush on native inspected woodland-compatible ground.
+  const forestTarget=await page.evaluate(async()=>{
+   const a=await document.getElementById('runtime').contentWindow.CRITTERS_HOSHINO_EDITOR_READONLY,c=document.getElementById('map'),r=c.getBoundingClientRect();
+   for(let y=Math.ceil(cam.y)+2;y<Math.floor(cam.y+c.height/cam.z)-2;y++)for(let x=Math.ceil(cam.x)+2;x<Math.floor(cam.x+c.width/cam.z)-2;x++){
+    const b=a.editCell(x,y);if(b?.editable&&b.forestEligible&&!b.asset)return {x:r.left+(x+.5-cam.x)*cam.z*r.width/c.width,y:r.top+(y+.5-cam.y)*cam.z*r.height/c.height,wx:x,wy:y};
+   }return null;
+  });
+  assert.ok(forestTarget,'Expected eligible empty woodland cell');
+  await page.selectOption('#forestPreset','woodland');await page.selectOption('#forestMode','boundary');await page.fill('#forestDensity','0');
+  await page.selectOption('#editTool','forest');await page.mouse.click(forestTarget.x,forestTarget.y);
+  await page.waitForFunction(()=>document.getElementById('map').dataset.draftCells==='1');
+  const forestProof=await page.evaluate(async p=>{const a=await document.getElementById('runtime').contentWindow.CRITTERS_HOSHINO_EDITOR_READONLY;return {forest:a.forestInfo(p.wx,p.wy),blocked:a.collisionWindow(p.wx,p.wy,1,1)[0]}},forestTarget);
+  assert.equal(forestProof.forest.kind,'understory');assert.equal(forestProof.forest.boundary,true);assert.equal(forestProof.blocked,true);
+  await page.click('#editUndo');assert.equal(await page.locator('#map').getAttribute('data-draft-cells'),'0');
+  await page.click('#forestSave');await page.fill('#forestDensity','90');await page.click('#forestLoad');assert.equal(await page.locator('#forestDensity').inputValue(),'0');
+  console.log('Native forest brush: protected blocking understory, undo and local preset passed');
   await page.selectOption('#editTool','pan');assert.equal(await page.evaluate(()=>localStorage.getItem('critters-v1')),null);
   console.log('Native draft UI: paint, occupied skip, selection, copy/paste, delete, history, export passed');
   await page.click('#fit');await page.waitForFunction(()=>document.getElementById('map').dataset.renderMode==='overview');
