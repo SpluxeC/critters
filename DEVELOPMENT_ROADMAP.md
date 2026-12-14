@@ -82,6 +82,21 @@ The phase numbering is reconstructed from recent implementation commits and the 
 | 11.30.8 | Dedicated seamless terrain materials | Implemented; [terrain artwork](docs/phase-11.30.8-terrain-art.md); focused source harness passed; live visual QA pending |
 | 11.30.9 | Environmental cleanup and regression fixes | Implementation complete; [verification and closeout](docs/phase-11.30.9-environment-cleanup.md); 718/718 regression tests passed, decoration and sampled regional visual review passed; full mobile and separate 11.18 acceptance pending |
 
+## Phase 11.31 — PC World Editor (proposed)
+
+Owner requested editor design; implementation not yet authorized. See [World Editor design](docs/phase-11.31-world-editor-design.md).
+
+| Phase | Scope | Status |
+| --- | --- | --- |
+| 11.31.1 | Native world and asset audit, read-only world and exact roundtrip | Proposed |
+| 11.31.2 | Desktop workspace, world navigation, asset catalog and animation | Proposed |
+| 11.31.3 | Selection, bulk editing, empty-only asset brush, terrain brush, undo | Proposed |
+| 11.31.4 | Connected lines, fences, cliffs, ledges, elevation and terrain transitions | Proposed |
+| 11.31.5 | Mixed forest brush, presets, thinning and boundary validation | Proposed |
+| 11.31.6 | Linked objects, collision, warp and progression validation | Proposed |
+| 11.31.7 | Local drafts, reviewed export and isolated playtest | Proposed |
+| 11.31.8 | Hinode/Route 1 benchmark, regression and PC owner review | Proposed |
+
 ## Broader proposed roadmap
 
 | Group | Scope | Priority / status |
