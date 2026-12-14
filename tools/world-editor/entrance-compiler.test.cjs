@@ -1,0 +1,20 @@
+'use strict';
+const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+const F=require('./entrance-compiler.cjs'),G=require('./traversal-compiler.cjs');
+const root=path.resolve(__dirname,'../..'),window={};vm.runInNewContext(fs.readFileSync(path.join(root,'hoshino-navigation.js'),'utf8'),{window});
+const createNav=window.CRITTERS_HOSHINO_NAVIGATION.create;
+const op={map:'v',x:6,y:6,terrain:'grass',source:{id:'front',exitId:'return',buildingId:'house',map:'interior:house',x:5,y:6}};
+function fixture(){
+ const interior={w:5,h:5,terrain:Array(25).fill('floor'),interactive:[{id:'return',type:'door',x:2,y:4,destination:'Village'}],places:[],npcs:[],gates:[],restrictions:{},elevation:{}};
+ const house={id:'house',name:'House',type:'home',x:3,y:3,w:5,h:4,interior};
+ const m={approvedLayout:true,w:12,h:12,terrain:Array(144).fill('grass'),places:[house],interactive:[{id:'front',type:'door',x:5,y:6,destination:'House',requirement:''}],npcs:[],gates:[],restrictions:{},elevation:{},facadeCollision:{house:{'3,3':true}}};m.terrain[77]='door';
+ const bp={region:{places:[]},details:{v:m}},terrain={caves:()=>[],meets:()=>true,elevationStep:()=>true},settlements={portals:()=>[]},surface={project:p=>p.map==='v'?{x:p.x,y:p.y}:null,locate:(x,y)=>x>=0&&y>=0&&x<12&&y<12?{map:'v',x,y}:null,localOverride:()=>null};
+ const town={prepareCollision:async()=>{m.facadeCollision={house:{'3,3':true}}}};
+ return {m,bp,town,create:()=>createNav(bp,terrain,settlements,{map:'v',x:6,y:7},{surface}),apply:ops=>F.applyNativeEntrances(bp,terrain,settlements,surface,{charts:()=>[{id:'v'}]},F.normalizeEntrancePlan(ops),createNav,town,G.chartConnectivity,G.compareChartConnectivity,F.remapEntranceGraph)};
+}
+test('same-facade one-cell relocation plan accepted; arbitrary and duplicate moves rejected',()=>{assert.equal(F.normalizeEntrancePlan([op])[0].x,6);for(const a of [[{...op,x:7}],[{...op,y:7}],[{...op,map:'region'}],[op,op],[{...op,source:{...op.source,exitId:'front'}}]])assert.throws(()=>F.normalizeEntrancePlan(a))});
+test('native door and reciprocal transition move without changing the interior ID',async()=>{const f=fixture();await f.apply([op]);assert.equal(f.m.terrain[77],'grass');assert.equal(f.m.terrain[78],'door');const n=f.create();assert.equal(n.step(0,-1,{}),true);assert.equal(n.transition('front',{}),true);assert.equal(n.position().map,'interior:house');assert.equal(n.transition('return',{}),true);assert.equal(n.position().x,6);assert.equal(n.position().y,6);assert.equal(n.valid({map:'v',x:5,y:6},{}),false)});
+test('gated and stale door records fail before mutation',async()=>{let f=fixture();f.m.interactive[0].requirement='Badge 2';await assert.rejects(f.apply([op]));assert.equal(f.m.terrain[77],'door');f=fixture();await assert.rejects(f.apply([{...op,source:{...op.source,exitId:'wrong'}}]));assert.equal(f.m.editorEntrances,undefined)});
+test('missing facade artwork and changed unrelated passability roll back',async()=>{let f=fixture();f.town.prepareCollision=async()=>{f.m.facadeCollision={}};await assert.rejects(f.apply([op]));assert.equal(f.m.interactive[0].x,5);assert.equal(f.m.terrain[77],'door');assert.equal(f.m.editorEntrances,undefined);f=fixture();f.town.prepareCollision=async()=>{f.m.facadeCollision={house:{'3,3':true,'4,4':true}}};await assert.rejects(f.apply([op]));assert.equal(f.m.terrain[78],'grass');assert.equal(f.m.facadeCollision.house['4,4'],undefined)});
+test('graph remapping preserves identity and rejects ambiguous aliases',()=>{const g={labels:new Map([[5,1],[6,1]]),edges:new Map([[5,[6]],[6,[5]]])};assert.throws(()=>F.remapEntranceGraph(g,new Map([[6,5]])));assert.equal(F.remapEntranceGraph(g,new Map([[6,7]])).edges.get(5)[0],7)});
+test('actual native game candidate parses and repeated compilation fails',()=>{const s=fs.readFileSync(path.join(root,'game.js'),'utf8'),a=F.compileEntrances(s,[op]);assert.notEqual(a.sourceSha256,a.candidateSha256);assert.throws(()=>F.compileEntrances(a.candidate,[op]));assert.throws(()=>F.compileEntrances('changed',[op]))});

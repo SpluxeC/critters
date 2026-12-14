@@ -39,16 +39,16 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
  function entranceTarget(p){
   if(!p||!chartIds.has(p.map))return null;
   const m=nav.mapDetail(p.map),k=p.x+','+p.y;
-  if(!m?.approvedLayout||surface.localOverride(p.map,p.x,p.y)||m.restrictions?.[k]||m.elevation?.[k]||m.encounters?.[k]||m.encounterConfig?.[k]||m.residentialYards?.fences?.[k]||m.hinodeLandscape?.solids?.[k]||m.hinodeLandscape?.placements?.[k]||m.hinodeLandscape?.materials?.[k]||m.hinodeSpatial?.privateCells?.[k]||[...(m.interactive||[]),...(m.gates||[]),...(m.npcs||[]),...(m.npcs||[]).flatMap(n=>n.patrol||[])].some(n=>n.x===p.x&&n.y===p.y))return null;
+  if(!m?.approvedLayout||nav.valid(p,initialCap)||surface.localOverride(p.map,p.x,p.y)||m.restrictions?.[k]||m.elevation?.[k]||m.encounters?.[k]||m.encounterConfig?.[k]||m.residentialYards?.fences?.[k]||m.hinodeLandscape?.solids?.[k]||m.hinodeLandscape?.placements?.[k]||m.hinodeLandscape?.materials?.[k]||m.hinodeSpatial?.privateCells?.[k]||[...(m.interactive||[]),...(m.gates||[]),...(m.npcs||[]),...(m.npcs||[]).flatMap(n=>n.patrol||[])].some(n=>n.x===p.x&&n.y===p.y))return null;
   const link=links.find(l=>l.kind==='building'&&!l.rear&&!l.requirement&&l.a.map===p.map&&l.a.y===p.y&&Math.abs(l.a.x-p.x)===1);
   const b=link&&m.places.find(b=>b.interior&&link.b.map==='interior:'+b.id&&['home','shop','center','public'].includes(b.type)&&!['Player home','Personal Home'].includes(b.name)&&p.x>=b.x+1&&p.x<b.x+b.w-1&&p.y===b.y+b.h-1);
-  if(!b||!m.facadeCollision?.[b.id]||nav.valid(p,initialCap)||!nav.valid({map:p.map,x:p.x,y:p.y+1},initialCap)||!nav.valid({map:p.map,x:link.a.x,y:p.y+1},initialCap))return null;
+  if(!b||!m.facadeCollision?.[b.id]||!nav.valid({map:p.map,x:p.x,y:p.y+1},initialCap)||!nav.valid({map:p.map,x:link.a.x,y:p.y+1},initialCap))return null;
   const t=m.terrain[p.y*m.w+p.x];if(!['grass','yard','path','road','plaza','stone','wall','floor'].includes(t))return null;
   return {id:link.id+':a',source:{id:link.id,exitId:link.exitId,buildingId:b.id,map:link.b.map,x:link.a.x,y:link.a.y},terrain:t};
  }
  function gameplayCheck(b,g,asset){
   if(g?.entity?.kind==='entrance')return !asset&&Object.keys(g).length===1&&b?.entranceTarget?.id===g.entity.id;
-  if(!b?.gameplayEligible||asset||!g||Object.keys(g).some(k=>!['collision','encounter','entity'].includes(k)))return false;
+  if(!b?.gameplayEligible||b.entranceTarget||asset||!g||Object.keys(g).some(k=>!['collision','encounter','entity'].includes(k)))return false;
   if(g.collision!==undefined&&g.collision!=='block')return false;
   if(g.encounter!==undefined){const p=profileById.get(g.encounter);if(!p||p.map!==b.map||!['grass','yard'].includes(b.terrain)||g.collision||g.entity)return false}
   if(g.entity){const e=entityById.get(g.entity.id);if(!e?.eligible||e.kind!==g.entity.kind||e.map!==b.map||g.collision||g.encounter)return false;
