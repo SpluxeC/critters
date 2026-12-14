@@ -1,0 +1,82 @@
+/* 11.29.3 — Hinode spatial composition: public streets, woodland and private garden. */
+(function(root){
+'use strict';
+const MAP='0d5f6b6d-ae76-4f69-9a67-6d8bf2424a31',GARDEN='hoshino-287ca59d800d55ff8190';
+const key=(x,y)=>x+','+y,xy=k=>k.split(',').map(Number),D=[[0,-1],[1,0],[0,1],[-1,0]];
+const rect=(x0,y0,x1,y1)=>Array.from({length:(x1-x0+1)*(y1-y0+1)},(_,i)=>[x0+i%(x1-x0+1),y0+Math.floor(i/(x1-x0+1))]);
+const ring=rect(23,19,28,22).filter(([x,y])=>x===23||x===28||y===19||y===22);
+const rear=[26,22],rearKey=key(...rear),privateCells=[...rect(24,20,27,21),rear];
+const groups=[
+ {name:'Southwest orchard',rows:[[22,7,16],[23,6,17],[24,6,18],[25,7,17],[26,6,16],[27,7,17],[28,7,16],[29,8,12]]},
+ {name:'Laboratory woodland buffer',rows:[[4,23,26],[5,23,26],[6,24,26],[7,24,26],[8,24,25],[9,24,26],[10,24,25],[11,25,26],[12,25,26]]},
+ {name:'Southern wooded edge',rows:[[29,27,31],[29,34,40],[30,27,40]]},
+ {name:'West neighborhood buffer',rows:[[11,4,6],[12,5,6],[14,4,5],[15,4,5],[16,4,5]]},
+ {name:'North residential edge',rows:[[4,7,9],[4,13,16],[5,17,19],[6,18,19]]},
+ {name:'Eastern park edge',rows:[[19,41,42],[20,41,43],[21,43,43],[22,43,43]]}
+];
+function flood(nav,allowed,start){
+ const seen=new Set([start]),q=[start];for(let i=0;i<q.length;i++){const [x,y]=xy(q[i]);for(const [dx,dy] of D){const nx=x+dx,ny=y+dy,k=key(nx,ny);if(!seen.has(k)&&allowed.has(k)&&nav.localElevationStep(MAP,x,y,nx,ny)){seen.add(k);q.push(k);}}}return seen;
+}
+function validSet(nav,m,cap){const set=new Set();for(let y=0;y<m.h;y++)for(let x=0;x<m.w;x++)if(nav.valid({map:MAP,x,y},cap))set.add(key(x,y));return set;}
+function apply(blueprint,createNav,surface,caps){
+ const m=blueprint.details[MAP],garden=m?.places.find(p=>p.id===GARDEN);
+ if(!m?.hinodeLandscape||!garden?.interior||m.hinodeSpatial)return m?.hinodeSpatial||null;
+ if(garden.x!==24||garden.y!==23||garden.w!==8||garden.h!==5)return null;
+ const landscape=m.hinodeLandscape, yards=m.residentialYards,interior=garden.interior,lot=yards.lots.find(q=>q.id===GARDEN);
+ if(!lot||interior.terrain[7]!=='wall'||interior.terrain[interior.w+7]!=='floor')return null;
+ const oldNav=createNav(),before=caps.map(cap=>validSet(oldNav,m,cap));
+ const reserved=new Set([...m.interactive,...m.gates,...m.npcs,...m.npcs.flatMap(n=>n.patrol||[])].map(o=>key(o.x,o.y)));
+ for(const n of m.npcs)if(n.sceneDecoration)reserved.add(key(n.sceneDecoration.x,n.sceneDecoration.y));
+ const inLot=(x,y)=>m.places.some(b=>b.type!=='gate'&&x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h);
+ const eligible=(x,y)=>{const k=key(x,y);return !reserved.has(k)&&!inLot(x,y)&&!m.restrictions[k]&&!m.elevation[k]&&!m.encounters[k]&&!m.encounterConfig[k]&&!surface.localOverride(MAP,x,y)&&['grass','yard'].includes(m.terrain[y*m.w+x]);};
+ if([...ring,...privateCells].some(([x,y])=>!eligible(x,y)))return null;
+ const snapshot={terrain:m.terrain.slice(),fences:{...yards.fences},lotFence:lot.fence.slice(),lotCells:lot.cells.slice(),placements:{...landscape.placements},solids:{...landscape.solids},materials:{...landscape.materials},interiorTerrain:interior.terrain.slice(),interiorInteractive:interior.interactive.slice(),blossoms:m.interiorBlossomTrees?.slice()};
+ const restore=()=>{m.terrain.splice(0,m.terrain.length,...snapshot.terrain);yards.fences=snapshot.fences;lot.fence=snapshot.lotFence;lot.cells=snapshot.lotCells;landscape.placements=snapshot.placements;landscape.solids=snapshot.solids;landscape.materials=snapshot.materials;interior.terrain.splice(0,interior.terrain.length,...snapshot.interiorTerrain);interior.interactive=snapshot.interiorInteractive;if(snapshot.blossoms)m.interiorBlossomTrees=snapshot.blossoms;else delete m.interiorBlossomTrees;delete m.hinodeSpatial;};
+ try{
+  const privateSet=new Set(privateCells.map(p=>key(...p))),fenceSet=new Set(ring.map(p=>key(...p)).filter(k=>k!==rearKey)),oldFences=new Set(lot.fence);
+  for(const k of oldFences)delete yards.fences[k];
+  for(const k of [...fenceSet,...privateSet]){delete landscape.placements[k];delete landscape.solids[k];delete landscape.materials[k];}
+  for(const k of fenceSet){const [x,y]=xy(k),mask=D.reduce((n,[dx,dy],i)=>n|(fenceSet.has(key(x+dx,y+dy))?1<<i:0),0);yards.fences[k]={x,y,property:GARDEN,style:'brown',mask};}
+  lot.fence=[...fenceSet];lot.cells=privateCells.map(([x,y])=>({x,y}));
+  // Keep two accessible crop rows and a clear route from the rear door.
+  for(const [x,y,id] of [[24,20,'crop-seedling'],[25,20,'crop-ripe'],[27,20,'crop-ripe'],[24,21,'crop-ripe'],[25,21,'crop-seedling'],[27,21,'crop-seedling']]){const k=key(x,y);landscape.placements[k]={owner:GARDEN,x,y,id,layer:'ground'};landscape.materials[k]='path';}
+  for(const k of ['26,20','26,21',rearKey])landscape.materials[k]='stone';
+  const backId='hinode-garden-rear-exterior',insideId='hinode-garden-rear-interior';
+  interior.terrain[7]='door';
+  interior.interactive.push({id:insideId,type:'door',name:'Rear garden door',x:7,y:0,destination:'Private kitchen garden',requirement:'',interaction:'Enter the private garden.'});
+  m.hinodeSpatial={privateCells:Object.fromEntries([...privateSet].map(k=>[k,true])),woods:{},rearLinks:[{id:backId,exitId:insideId,kind:'building',name:'Garden cottage rear door',buildingType:'home',rear:true,a:{map:MAP,x:rear[0],y:rear[1]},b:{map:'interior:'+GARDEN,x:7,y:0},requirement:''}],groups:[]};
+  const report=m.hinodeSpatial,exclude=new Set([...privateSet,...fenceSet,...Object.keys(yards.fences),...Object.keys(landscape.placements),...Object.keys(landscape.materials)]);
+  function connected(nav){
+   for(let i=0;i<caps.length;i++){
+    const now=validSet(nav,m,caps[i]),prior=before[i],publicNow=new Set([...now].filter(k=>!privateSet.has(k)));
+    const ends=[...oldNav.endpoints(MAP),...surface.seamLanes().filter(q=>q.placeId===MAP).map(q=>q.local)].map(q=>key(q.x,q.y)).filter(k=>prior.has(k));
+    for(const start of new Set(ends)){
+     if(!publicNow.has(start))return false;
+     // Compare the old connected public area with every remaining public tile.
+     // The deliberate private enclosure is excluded from public reachability.
+     const a=flood(oldNav,prior,start),z=flood(nav,publicNow,start);
+     for(const k of a)if(publicNow.has(k)&&!z.has(k))return false;
+    }
+   }return true;
+  }
+  // oldNav references the same map, so private separation already applies to it.
+  // The complete enclosure is independently verified against old endpoint pairs.
+  let nav=createNav();if(!connected(nav)){restore();return null;}
+  for(const group of groups){
+   const changed=[];
+   for(const [y,x0,x1] of group.rows)for(let x=x0;x<=x1;x++){
+    const k=key(x,y);if(exclude.has(k)||!eligible(x,y)||reserved.has(k))continue;
+    report.woods[k]=m.terrain[y*m.w+x];m.terrain[y*m.w+x]='forest';changed.push(k);
+   }
+   nav=createNav();
+   if(!connected(nav)){for(const k of changed){const [x,y]=xy(k);m.terrain[y*m.w+x]=report.woods[k];delete report.woods[k];}continue;}
+   if(changed.length)report.groups.push({name:group.name,cells:changed});
+  }
+  // Scattered blossom canopy in the orchard; the rest uses green woodland art.
+  m.interiorBlossomTrees=[...new Set([...(m.interiorBlossomTrees||[]),...Object.keys(report.woods).filter(k=>{const [x,y]=xy(k);return y>=22&&y<=29&&x<=18&&(x*3+y*5)%11===0;})])];
+  return report;
+ }catch(e){restore();throw e;}
+}
+const api=Object.freeze({MAP,GARDEN,apply,groups,ring,privateCells,rear});
+root.CRITTERS_HINODE_SPATIAL=api;if(typeof module==='object'&&module.exports)module.exports=api;
+})(typeof globalThis!=='undefined'?globalThis:this);
