@@ -145,6 +145,7 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright'),{cre
   await page.locator('#minimap').click({position:{x:120,y:100}});assert.equal(await page.locator('#map').getAttribute('data-render-mode'),'overview');
   console.log('Asset previews:',JSON.stringify(assetProof));
   const [download]=await Promise.all([page.waitForEvent('download'),page.click('#export')]);assert.equal(download.suggestedFilename(),'hoshino-empty-editor-patch.json');
+  await require('./benchmark.cjs')(page);
   assert.deepEqual(errors,[]);console.log(JSON.stringify(result,null,2));
  }finally{if(browser)await browser.close();await new Promise(resolve=>server.close(resolve))}
 })().catch(e=>{console.error(e);process.exitCode=1});

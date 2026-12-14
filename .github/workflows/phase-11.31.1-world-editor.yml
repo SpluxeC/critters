@@ -24,3 +24,11 @@ jobs:
       - run: npm install --no-save --package-lock=false playwright@1.56.1
       - run: npx playwright install --with-deps chromium
       - run: node tools/world-editor/browser-smoke.cjs
+        env:
+          CRITTERS_EDITOR_QA_DIR: ${{ runner.temp }}/critters-editor-qa
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: world-editor-benchmark
+          path: ${{ runner.temp }}/critters-editor-qa
+          if-no-files-found: warn

@@ -3,6 +3,8 @@
 Updated 2026-12-13. Source snapshot before non-fence artwork handoff: [d52ed0c](https://github.com/SpluxeC/critters/commit/d52ed0cb4d77cca139331057a1bfac18c10601e2). Reconcile current main before new development.
 
 ## Current focus
+2026-12-14 — [11.31.8 editor benchmark](docs/phase-11.31.8-world-editor-benchmark.md): native chart perimeter/connector audit, Hinode south approach, two desktop viewport screenshot and navigation checks, JSON evidence and CI artifact upload added. Source implementation only; browser/full regression execution and physical PC/owner acceptance pending. Production compiler, full adventure playtest and global directed traversal remain gated; no production map or save changes.
+
 
 2026-12-14 — [11.31.7 persistence and walkthrough](docs/phase-11.31.7-world-editor-persistence.md): browser-local autosave, eight named checkpoint revisions, v2 strict source fingerprint, import/native recapture, undoable recovery, reviewed local bundle, isolated native navigation walkthrough. 36 focused checks and syntax passed; latest Chromium 49404766107 queued. 11.31.5 CI 49400566834 passed; 11.31.6 CI 49403136667 queued. Production source compiler/full adventure playtest and global/PC acceptance remain outstanding; no production data/save writes.
 

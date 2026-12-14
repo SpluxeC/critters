@@ -74,6 +74,50 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
   return clone({issues:issues.slice(0,300),totalIssues:issues.length,totalErrors:issues.filter(i=>i.severity==='error').length,checkedTiles:tiles,checkedWindows:checked.length,totalWindows:regions.length,linkCount:links.length,scope:'Three progression snapshots, bounded two-way connectivity; not full-world or one-way traversal proof'});
  }
  
+ // Read-only benchmark: exercise native step on both sides of every outdoor chart edge.
+ function auditSeams(){
+  const stages=[{name:'Initial',cap:initialCap},{name:'Post-tutorial',cap:{...initialCap,starterReceived:true,rivalBattleCompleted:true,introComplete:true,badges:1,vegetationCutter:true}},{name:'Late-game sample',cap:{...initialCap,badges:8,starterReceived:true,rivalBattleCompleted:true,introComplete:true,vegetationCutter:true,waterCritter:true,saddle:true,homesteadOwned:true,paragonRegistered:true,paragonCleared:['paragon-1','paragon-2','paragon-3','paragon-4'],storyFlags:Object.fromEntries(['eclipseIntroduced','eclipseOperationsComplete','dragonStoryComplete','primordialStoryComplete','beastStoryComplete','storyResolved','regionalHistoryRevealed'].map(k=>[k,true])),puzzles:{ruinsOpened:true,archiveOpened:true},defeated:{'eclipse-hq-guard':true,'eclipse-hq-research':true,'eclipse-hq-commander':true}}}];
+  const connections=new Map(layout.connections().map(c=>[c.id,c])),lanes=surface.seamLanes(),key=(a,b)=>a.x+','+a.y+'>'+b.x+','+b.y;
+  const registered=new Map(),issues=[],reports=[];
+  for(const l of lanes){
+   const a=surface.project({map:l.placeId,...l.local}),b=l.exterior,c=connections.get(l.id);
+   if(!a||!c||Math.abs(a.x-b.x)+Math.abs(a.y-b.y)!==1||surface.locate(a.x,a.y)?.map!==l.placeId||surface.locate(b.x,b.y)?.map!=='region'){
+    issues.push({code:'invalid-lane',lane:l});continue;
+   }
+   const k=key(a,b);if(registered.has(k))issues.push({code:'duplicate-lane',lane:l});registered.set(k,l);
+  }
+  const edges=[];
+  for(const c of chartList){
+   const add=(x,y,dx,dy)=>{const a={x,y},b={x:x+dx,y:y+dy};if(surface.locate(b.x,b.y)?.map==='region')edges.push({a,b,chart:c.id,lane:registered.get(key(a,b))||null})};
+   for(let x=c.x;x<c.x+c.w;x++){add(x,c.y,0,-1);add(x,c.y+c.h-1,0,1)}
+   for(let y=c.y;y<c.y+c.h;y++){add(c.x,y,-1,0);add(c.x+c.w-1,y,1,0)}
+  }
+  for(const k of registered.keys())if(!edges.some(e=>key(e.a,e.b)===k))issues.push({code:'lane-not-on-perimeter',edge:k});
+  const hinode='0d5f6b6d-ae76-4f69-9a67-6d8bf2424a31',south=[];
+  for(const stage of stages){
+   const counts={stage:stage.name,edges:edges.length,registered:0,open:0,closed:0,unregistered:0,attempts:0};
+   for(const edge of edges){
+    const {a,b,lane}=edge,p=surface.locate(a.x,a.y),q=surface.locate(b.x,b.y);
+    const forward=surface.crossing(p,q,stage.cap),back=surface.crossing(q,p,stage.cap);
+    if(lane){counts.registered++;if(forward?.id!==back?.id||forward&&forward.id!==lane.id)issues.push({code:'asymmetric-or-wrong-link',stage:stage.name,edge})}
+    else {counts.unregistered++;if(forward||back)issues.push({code:'unauthored-crossing',stage:stage.name,edge})}
+    const privateCell=!!nav.mapDetail(p.map)?.hinodeSpatial?.privateCells?.[p.x+','+p.y];
+    const expected=!!(lane&&forward&&back&&!privateCell&&nav.valid(p,stage.cap)&&nav.valid(q,stage.cap));
+    if(lane){counts[expected?'open':'closed']++}
+    // Use a fresh native session, without the editor's draft or the player's saves.
+    for(const [from,to,wa,wb] of [[p,q,a,b],[q,p,b,a]]){
+     if(!nav.valid(from,stage.cap))continue;
+     const session=window.CRITTERS_HOSHINO_NAVIGATION.create(blueprint,terrain,settlements,from,{surface});
+     const moved=session.step(wb.x-wa.x,wb.y-wa.y,stage.cap),end=session.position();
+     counts.attempts++;
+     if(moved!==expected||end.map!==(expected?to:from).map||end.x!==(expected?to:from).x||end.y!==(expected?to:from).y)issues.push({code:'native-step-mismatch',stage:stage.name,edge,from,moved,expected});
+    }
+    if(lane&&edge.chart===hinode&&connections.get(lane.id)?.outward.dy===1&&expected)south.push({stage:stage.name,routeId:connections.get(lane.id).routeId,inside:a,outside:b});
+   }
+   reports.push(counts);
+  }
+  return clone({chartCount:chartList.length,laneCount:lanes.length,stages:reports,hinodeSouth:south,issues});
+ }
  function sample(x,y){
   if(!Number.isInteger(x)||!Number.isInteger(y)||x<0||y<0||x>=terrain.width||y>=terrain.height)return null;
   const raw=surface.sample(x,y);if(!raw)return null;
@@ -313,6 +357,6 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
  return Object.freeze({
   metadata:()=>clone({width:terrain.width,height:terrain.height,cellSize:terrain.cellSize,tilePixels:S,charts:chartList,maps,connectors:layout.connections().length,seams:surface.seamLanes().length}),
   overview:()=>{const result=[];for(let y=0;y<blueprint.region.h;y++)for(let x=0;x<blueprint.region.w;x++){const c=terrain.cell(x,y);result.push(c?.terrain||blueprint.region.terrain[y*blueprint.region.w+x])}return clone({w:blueprint.region.w,h:blueprint.region.h,tiles:result})},
-  editCell,prepareDraft,startWalk,stepWalk,stopWalk,gameplayCheck,gameplayEntities:()=>clone(gameplayEntities),encounterProfiles:()=>clone(encounterProfiles),validateDraft,forestInfo:(x,y)=>clone(forestInfo(x,y)),nativeStructure:(x,y)=>clone(nativeStructure(x,y)),constructionInfo:(x,y)=>clone(constructionInfo(x,y)),setDraft,renderViewport,paintPreview,assetEntries:()=>clone(productionEntries),sample,sampleWindow,collisionWindow,detail,entities,project:p=>clone(surface.project(p)),locate:(x,y)=>clone(surface.locate(x,y)),assetRegistry:()=>clone(registry)
+  auditSeams,editCell,prepareDraft,startWalk,stepWalk,stopWalk,gameplayCheck,gameplayEntities:()=>clone(gameplayEntities),encounterProfiles:()=>clone(encounterProfiles),validateDraft,forestInfo:(x,y)=>clone(forestInfo(x,y)),nativeStructure:(x,y)=>clone(nativeStructure(x,y)),constructionInfo:(x,y)=>clone(constructionInfo(x,y)),setDraft,renderViewport,paintPreview,assetEntries:()=>clone(productionEntries),sample,sampleWindow,collisionWindow,detail,entities,project:p=>clone(surface.project(p)),locate:(x,y)=>clone(surface.locate(x,y)),assetRegistry:()=>clone(registry)
  });
 })();

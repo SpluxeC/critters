@@ -84,7 +84,7 @@ The phase numbering is reconstructed from recent implementation commits and the 
 
 ## Phase 11.31 — PC World Editor (proposed)
 
-Owner authorized 11.31.1–11.31.7; subsequent phases remain proposed. See [World Editor design](docs/phase-11.31-world-editor-design.md).
+Owner authorized 11.31.1–11.31.8. See [World Editor design](docs/phase-11.31-world-editor-design.md).
 
 | Phase | Scope | Status |
 | --- | --- | --- |
@@ -95,7 +95,7 @@ Owner authorized 11.31.1–11.31.7; subsequent phases remain proposed. See [Worl
 | 11.31.5 | Mixed forest brush, presets, thinning and boundary validation | Scoped forest draft implemented; [details](docs/phase-11.31.5-world-editor-forest.md); eight forest checks and Chromium 49400566834 passed; global escape validation pending |
 | 11.31.6 | Linked objects, collision, warp and progression validation | Scoped gameplay draft and bounded validation implemented; [details](docs/phase-11.31.6-world-editor-gameplay-validation.md); eight new checks passed; Chromium and global/live validation pending |
 | 11.31.7 | Local drafts, reviewed export and isolated playtest | Scoped persistence and native walkthrough implemented; [details](docs/phase-11.31.7-world-editor-persistence.md); seven new checks passed; production compiler/full playtest and Chromium pending |
-| 11.31.8 | Hinode/Route 1 benchmark, regression and PC owner review | Proposed |
+| 11.31.8 | Hinode/Route 1 benchmark, regression and PC owner review | [Benchmark source implemented](docs/phase-11.31.8-world-editor-benchmark.md); CI, visual/physical PC review and production gates pending |
 
 ## Broader proposed roadmap
 
