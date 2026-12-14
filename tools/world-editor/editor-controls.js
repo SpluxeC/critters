@@ -1,0 +1,52 @@
+/* Desktop editing gestures, separate from viewer navigation. */
+(function(root){
+'use strict';
+root.createDraftControls=function({api,meta,canvas,ctx,cam,proof,getAsset,point,schedule,nativeMode}){
+ const el=id=>document.getElementById(id),model=CrittersDraft.create({baseCell:api.editCell,assets:api.assetEntries(),width:meta.width,height:meta.height});
+ let selection=[],clip=[],gesture=null,hover=null,space=false;
+ const tool=()=>el('editTool').value,canEdit=()=>nativeMode()&&el('showScenery').checked;
+ const cell=p=>({x:Math.floor(cam.x+p.x/cam.z),y:Math.floor(cam.y+p.y/cam.z)});
+ const key=p=>p.x+','+p.y,brush=()=>Math.max(1,Math.min(32,Math.trunc(Number(el('brushSize').value)||1)));
+ function update(message){const st=model.status();el('editCount').textContent=selection.length+' selected · '+st.cells+' changed cells';el('editUndo').disabled=!st.undo;el('editRedo').disabled=!st.redo;el('editCopy').disabled=el('editDelete').disabled=el('selectSame').disabled=!selection.length;el('editClear').disabled=!st.cells;el('draftExport').disabled=!st.cells;canvas.dataset.draftCells=String(st.cells);canvas.dataset.selectionCount=String(selection.length);if(message)el('editMessage').textContent=message;schedule()}
+ function sync(message){api.setDraft(model.snapshot());update(message)}
+ function execute(fn){try{fn()}catch(e){update(e.message)}}
+ function resetSelection(){selection=[]}
+ function selectAt(p,add=false){const c=model.current(p.x,p.y);const pick=model.selectRect(p.x,p.y,p.x,p.y);if(add){for(const v of pick){const i=selection.findIndex(o=>o.id===v.id);if(i>=0)selection.splice(i,1);else selection.push(v)}}else selection=pick;el('tile').textContent=JSON.stringify({world:p,sample:api.sample(p.x,p.y),editable:c?.editable||false,draft:c},null,2);update(pick.length?'Asset selected.':'No editable asset here; protected or empty cell.')}
+ function addBrush(g,p){const n=brush(),offset=Math.floor((n-1)/2);for(let y=p.y-offset;y<p.y-offset+n;y++)for(let x=p.x-offset;x<p.x-offset+n;x++){if(g.cells.size>=CrittersDraft.LIMIT)break;g.cells.set(x+','+y,{x,y})}}
+ function line(g,to){const a=g.last,dx=to.x-a.x,dy=to.y-a.y,n=Math.max(Math.abs(dx),Math.abs(dy),1);for(let i=1;i<=Math.min(n,10000);i++)addBrush(g,{x:Math.round(a.x+dx*i/n),y:Math.round(a.y+dy*i/n)});g.last=to}
+ function commit(g,p){const chosen=getAsset();
+  if(g.tool==='select')return selectAt(p,g.add);
+  if(g.tool==='box'){const list=model.selectRect(g.start.x,g.start.y,p.x,p.y);selection=g.add?[...new Map([...selection,...list].map(v=>[v.id,v])).values()]:list;return update(selection.length+' editable assets selected')}
+  if(g.tool==='move'){const r=model.move(selection,p.x-g.start.x,p.y-g.start.y);selection=r.selection||selection;return sync((r.moved||0)+' assets moved')}
+  if(g.tool==='paste'){const r=model.paste(clip,p.x,p.y);selection=r.selection;return sync(r.pasted+' assets pasted')}
+  line(g,p);const cells=[...g.cells.values()];let r;
+  if(g.tool==='paint'){if(!chosen?.placeable)throw Error('Choose a supported decoration from the asset library');r=model.paint(cells,chosen.id);resetSelection();return sync(r.placed+' placed; '+r.skipped+' occupied or protected skipped')}
+  if(g.tool==='terrain'){if(!chosen?.id.startsWith('terrain:'))throw Error('Choose a compatible ground material from Terrain');r=model.terrain(cells,chosen.id.slice(8));return sync(r.painted+' tiles changed; '+r.skipped+' protected or incompatible skipped')}
+  if(g.tool==='erase'){const list=cells.flatMap(c=>model.selectRect(c.x,c.y,c.x,c.y));r=model.erase(list);resetSelection();return sync(r.deleted+' assets removed; terrain preserved')}
+ }
+ function stop(e){e.preventDefault();e.stopImmediatePropagation()}
+ canvas.addEventListener('pointerdown',e=>{if(e.button!==0||space||tool()==='pan')return;stop(e);if(!canEdit())return update('Zoom to native artwork and show scenery before editing.');canvas.focus();canvas.setPointerCapture(e.pointerId);const p=cell(point(e));gesture={tool:tool(),start:p,last:p,add:e.shiftKey,id:e.pointerId,cells:new Map()};if(['paint','terrain','erase'].includes(tool()))addBrush(gesture,p);schedule()},{capture:true});
+ canvas.addEventListener('pointermove',e=>{hover=cell(point(e));if(!gesture||gesture.id!==e.pointerId){if(tool()!=='pan')schedule();return}stop(e);if(['paint','terrain','erase'].includes(gesture.tool))line(gesture,hover);gesture.last=hover;schedule()},{capture:true});
+ canvas.addEventListener('pointerup',e=>{if(!gesture||gesture.id!==e.pointerId)return;stop(e);const g=gesture;gesture=null;execute(()=>commit(g,cell(point(e))));schedule()},{capture:true});
+ canvas.addEventListener('pointercancel',e=>{if(gesture){stop(e);gesture=null;schedule()}},{capture:true});
+ canvas.addEventListener('pointerleave',()=>{hover=null;schedule()});
+ function history(dir){if(model[dir]()){resetSelection();sync(dir==='undo'?'Last operation undone':'Operation restored')}}
+ function remove(){execute(()=>{const r=model.erase(selection);resetSelection();sync(r.deleted+' assets deleted')})}
+ function copy(){execute(()=>{clip=model.clipboard(selection);update(clip.length+' copied. Select Paste or Ctrl+V, then click a destination.')})}
+ el('editUndo').onclick=()=>history('undo');el('editRedo').onclick=()=>history('redo');el('editDelete').onclick=remove;el('editCopy').onclick=copy;
+ el('editClear').onclick=()=>{if(confirm('Clear all draft edits? This can be undone.')){model.clear();resetSelection();sync('Draft cleared')}};
+ el('editTool').onchange=()=>{gesture=null;update(tool()==='pan'?'Drag to navigate.':'Empty-only placement; protected cells cannot be edited.')};
+ el('selectSame').onclick=()=>execute(()=>{const first=selection[0],id=model.current(first.x,first.y)?.asset?.assetId;if(!id)return;const x=Math.max(0,Math.floor(cam.x)),y=Math.max(0,Math.floor(cam.y)),xx=Math.min(meta.width-1,Math.ceil(cam.x+canvas.width/cam.z)),yy=Math.min(meta.height-1,Math.ceil(cam.y+canvas.height/cam.z));selection=model.selectRect(x,y,xx,yy).filter(p=>model.current(p.x,p.y).asset.assetId===id);update(selection.length+' matching assets selected in view')});
+ el('draftExport').onclick=()=>{const snap=model.snapshot(),patch={format:'critters-hoshino-editor-draft',version:1,base:proof.manifest,cells:snap.cells};const url=URL.createObjectURL(new Blob([JSON.stringify(patch,null,2)+'\n'],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='hoshino-editor-draft.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+ document.addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA|BUTTON/.test(e.target.tagName))return;if(e.code==='Space'&&e.target===canvas){e.preventDefault();space=true;return}if(e.key==='Escape'){gesture=null;resetSelection();update('Selection cleared');return}if(e.key==='Delete'){e.preventDefault();remove();return}if(e.ctrlKey||e.metaKey){const k=e.key.toLowerCase();if(k==='z'){e.preventDefault();history(e.shiftKey?'redo':'undo')}else if(k==='y'){e.preventDefault();history('redo')}else if(k==='c'){e.preventDefault();copy()}else if(k==='v'){e.preventDefault();if(clip.length){el('editTool').value='paste';update('Click to paste at destination')}}}});
+ document.addEventListener('keyup',e=>{if(e.code==='Space')space=false});window.addEventListener('blur',()=>{space=false;gesture=null;schedule()});
+ function draw(){if(!nativeMode())return;ctx.save();ctx.lineWidth=2;const rect=(p,color,fill=false)=>{const x=(p.x-cam.x)*cam.z,y=(p.y-cam.y)*cam.z;ctx.strokeStyle=color;if(fill){ctx.fillStyle=color;ctx.fillRect(x,y,cam.z,cam.z)}else ctx.strokeRect(x+.5,y+.5,cam.z-1,cam.z-1)};
+  for(const p of selection)rect(p,'#9deaff');
+  if(gesture?.tool==='box'){const a=gesture.start,b=gesture.last;ctx.strokeStyle='#9deaff';ctx.setLineDash([5,3]);ctx.strokeRect((Math.min(a.x,b.x)-cam.x)*cam.z,(Math.min(a.y,b.y)-cam.y)*cam.z,(Math.abs(a.x-b.x)+1)*cam.z,(Math.abs(a.y-b.y)+1)*cam.z)}
+  else if(gesture?.tool==='move'){for(const p of selection)rect({x:p.x+gesture.last.x-gesture.start.x,y:p.y+gesture.last.y-gesture.start.y},'#f0d68c')}
+  else if(['paint','terrain','erase'].includes(tool())&&hover){let cells=gesture?.cells;if(!cells){const g={cells:new Map()};addBrush(g,hover);cells=g.cells}for(const p of cells.values()){const c=model.current(p.x,p.y),a=getAsset(),ok=c?.editable&&(tool()==='paint'?!c.asset&&a?.placeable&&a.terrain.includes(c.terrain):tool()==='erase'?!!c.asset:true);rect(p,ok?'#78d69c88':'#e76f6f77',true)}}
+  ctx.restore();
+ }
+ el('editTool').disabled=false;update();return {draw,model};
+};
+})(window);
