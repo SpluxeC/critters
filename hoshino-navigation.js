@@ -62,7 +62,7 @@ function create(blueprint,terrain,settlements,initial,{surface=null}={}){
   if(override&&!override.requirements.every(r=>terrain.meets(r,cap)))return false;
   if(['wall','cavewall','forest','rock','counter'].includes(t)||(!override?.pier&&!override?.openBoundary&&['boundary','land','water'].includes(m.restrictions[k]))||m.elevation[k]?.kind==='cliff')return false;
   if(t==='water'&&!(cap.waterCritter&&cap.saddle))return false;
-  if(!endpoints(id).some(p=>p.x===x&&p.y===y)&&(footprints.get(id)||[]).some(b=>!['gate','landmark'].includes(b.type)&&x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h))return false;
+  if(!endpoints(id).some(p=>p.x===x&&p.y===y)&&(footprints.get(id)||[]).some(b=>!['gate','landmark'].includes(b.type)&&x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h&&!m.facadeCollision?.[b.id]?.[k]))return false;
   if((m.interactive||[]).some(o=>o.type==='furniture'&&o.x===x&&o.y===y))return false;
   if(!ignoreYard&&(m.residentialYards?.fences?.[k]||m.hinodeLandscape?.solids?.[k]))return false;
   if(occupiedByActor(id,x,y,ignore))return false;
