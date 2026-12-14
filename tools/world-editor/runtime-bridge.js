@@ -192,10 +192,10 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
   const record={forestEligible,gameplayEligible:false,x,y,map:p.map,localX:p.x,localY:p.y,terrain:kind,asset:null,editable:false,terrainEditable:!protectedCell,sceneryInspected:false};
   captured.set(k,record);return record;
  }
- function captureGround(x,y,id,w,h){
+ function captureGround(x,y,id,w,h,groundSource=null,stableId=null){
   const k=cellKey(x,y),b=captureTerrain(x,y);if(!b)return false;
   if(!b.sceneryInspected){
-   b.sceneryInspected=true;b.asset=id?{id:'native:'+b.map+':'+b.localX+','+b.localY+':'+id,assetId:'decor:'+id,origin:'native',w,h}:null;
+   b.sceneryInspected=true;b.groundSource=groundSource;b.asset=id?{id:stableId||'native:'+b.map+':'+b.localX+','+b.localY+':'+id,assetId:'decor:'+id,origin:'native',w,h}:null;
    b.editable=b.terrainEditable&&(!id||groundIds.has(id));b.gameplayEligible=b.editable&&!id;
   }
   return !!b.editable&&Object.hasOwn(draft.get(k)||{},'asset');
@@ -222,6 +222,19 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
  // A separate native navigation session, never the adventure state or save.
  let walkSession=null;
  // Re-capture real native cells and emit only late-bound, walkable chart ground changes.
+ async function assetCompilePlan(cells){
+  if(!Array.isArray(cells)||!cells.length||cells.length>10000||cells.some(c=>!Object.hasOwn(c,'asset')||Object.hasOwn(c,'terrain')||Object.hasOwn(c,'gameplay')||c.map==='region'))throw Error('Compiler supports only decoration-only outdoor chart drafts');
+  if(!await prepareDraft(cells))throw Error('Cannot inspect native decoration occupancy');
+  const ops=[],seen=new Set();
+  const record=a=>a?{id:a.id,assetId:a.assetId,origin:a.origin,w:a.w??25,h:a.h??17}:null;
+  for(const c of cells){
+   const b=editCell(c.x,c.y),p=surface.locate(c.x,c.y),m=nav.mapDetail(c.map),k=c.localX+','+c.localY,raw=surface.sample(c.x,c.y);
+   if(seen.has(cellKey(c.x,c.y))||!b?.editable||b.groundSource!=='settlement-ground'||!b.sceneryInspected||!b.terrainEditable||p?.map!==c.map||p.x!==c.localX||p.y!==c.localY||!chartIds.has(c.map)||!['grass','yard'].includes(b.terrain)||c.localX<2||c.localY<2||c.localX>=m.w-2||c.localY>=m.h-2||raw.tile!==b.terrain||m.terrain[c.localY*m.w+c.localX]!==b.terrain||m.hinodeLandscape?.placements?.[k]||m.hinodeLandscape?.materials?.[k]||nav.endpoints(c.map).some(e=>Math.abs(e.x-c.localX)+Math.abs(e.y-c.localY)<=2)||(m.places||[]).some(o=>c.localX>=o.x-1&&c.localX<o.x+o.w+1&&c.localY>=o.y-1&&c.localY<o.y+o.h+1))throw Error('Unsupported or protected decoration compiler cell '+c.x+','+c.y);
+   if(c.asset&&(!c.asset.assetId.startsWith('decor:')||!groundIds.has(c.asset.assetId.slice(6))||c.asset.boundary||!entriesById.get(c.asset.assetId)?.terrain.includes(b.terrain)))throw Error('Unsupported decoration asset');
+   seen.add(cellKey(c.x,c.y));ops.push({map:c.map,x:c.localX,y:c.localY,terrain:b.terrain,before:record(b.asset),after:record(c.asset)});
+  }
+  return clone(ops);
+ }
  async function terrainCompilePlan(cells){
   if(!Array.isArray(cells)||!cells.length||cells.length>10000||cells.some(c=>!Object.hasOwn(c,'terrain')||Object.hasOwn(c,'asset')||Object.hasOwn(c,'gameplay')||c.map==='region'))throw Error('Compiler supports only terrain-only outdoor chart drafts');
   if(!await prepareDraft(cells.map(c=>({...c,asset:null}))))throw Error('Cannot inspect native ground occupancy');
@@ -375,6 +388,6 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
  return Object.freeze({
   metadata:()=>clone({width:terrain.width,height:terrain.height,cellSize:terrain.cellSize,tilePixels:S,charts:chartList,maps,connectors:layout.connections().length,seams:surface.seamLanes().length}),
   overview:()=>{const result=[];for(let y=0;y<blueprint.region.h;y++)for(let x=0;x<blueprint.region.w;x++){const c=terrain.cell(x,y);result.push(c?.terrain||blueprint.region.terrain[y*blueprint.region.w+x])}return clone({w:blueprint.region.w,h:blueprint.region.h,tiles:result})},
-  terrainCompilePlan,auditSeams,editCell,prepareDraft,startWalk,stepWalk,stopWalk,gameplayCheck,gameplayEntities:()=>clone(gameplayEntities),encounterProfiles:()=>clone(encounterProfiles),validateDraft,forestInfo:(x,y)=>clone(forestInfo(x,y)),nativeStructure:(x,y)=>clone(nativeStructure(x,y)),constructionInfo:(x,y)=>clone(constructionInfo(x,y)),setDraft,renderViewport,paintPreview,assetEntries:()=>clone(productionEntries),sample,sampleWindow,collisionWindow,detail,entities,project:p=>clone(surface.project(p)),locate:(x,y)=>clone(surface.locate(x,y)),assetRegistry:()=>clone(registry)
+  assetCompilePlan,terrainCompilePlan,auditSeams,editCell,prepareDraft,startWalk,stepWalk,stopWalk,gameplayCheck,gameplayEntities:()=>clone(gameplayEntities),encounterProfiles:()=>clone(encounterProfiles),validateDraft,forestInfo:(x,y)=>clone(forestInfo(x,y)),nativeStructure:(x,y)=>clone(nativeStructure(x,y)),constructionInfo:(x,y)=>clone(constructionInfo(x,y)),setDraft,renderViewport,paintPreview,assetEntries:()=>clone(productionEntries),sample,sampleWindow,collisionWindow,detail,entities,project:p=>clone(surface.project(p)),locate:(x,y)=>clone(surface.locate(x,y)),assetRegistry:()=>clone(registry)
  });
 })();

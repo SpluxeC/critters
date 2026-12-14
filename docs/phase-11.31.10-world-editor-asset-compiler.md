@@ -1,0 +1,9 @@
+# Phase 11.31.10 — Staged native decoration compiler
+
+2026-12-14. Scoped implementation following the terrain compiler. No live map changes.
+
+The same compile-draft.cjs CLI accepts a decoration-only reviewed draft. It independently recaptures actual native settlement ground-decoration cells, checks eligibility and source identity, normalizes sorted atomic before/after records and stages a candidate game.js and review.json outside the checkout. Candidate loader checks the authored native plan again, loads original atlases, then registers overrides only after all checks pass. Native render branch draws through the original benchmark.draw atlas/animation/anchor/motion-budget path, or suppresses the original decoration for explicit deletion. Candidate Chromium checks compiled renderer capture, identity, art and dimensions plus unchanged walkable collision. New placement, deletion and bulk moves of supported native ground decorations are supported; new assets must use empty ground. Moving a native asset requires its original record to be cleared and its original artwork/size retained.
+
+Scope: ten existing nonblocking ground decoration IDs on inspected grass/yard settlement chart cells in the native benchmark/settlement decoration branch. Existing landscaped yard placements, regional terrain, solid objects, forest, fences, buildings, mixed terrain/asset batches and gameplay edits are deliberately rejected. Repeated candidate application is not supported. Native selective motion rules remain unchanged (including static poses and reduced motion); not every instance continuously animates. Candidate output is not production-approved. The actual game runtime/map and player saves remain unchanged.
+
+Five focused tests added; source and browser verification status must be recorded separately. Previous 11.31.8/9 CI was still queued at preflight. Full asset adapters, global validation, production regression and physical PC review remain gated.

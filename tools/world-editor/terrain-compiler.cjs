@@ -36,7 +36,7 @@ function applyNativeTerrain(blueprint,terrain,settlements,surface,layout,ops,cre
  }catch(e){for(const q of pending)q.m.terrain[q.i]=q.o.before;throw e}
 }
 function compile(source,plan){
- if(typeof source!=='string'||source.includes('/* CRITTERS_EDITOR_TERRAIN_CANDIDATE */')||source.split(ANCHOR).length!==2)throw Error('Native loader anchor changed or candidate already present');
+ if(typeof source!=='string'||(source.includes('/* CRITTERS_EDITOR_TERRAIN_CANDIDATE */')||source.includes('/* CRITTERS_EDITOR_ASSET_CANDIDATE */'))||source.split(ANCHOR).length!==2)throw Error('Native loader anchor changed or candidate already present');
  const operations=normalizePlan(plan);
  const injection='  /* CRITTERS_EDITOR_TERRAIN_CANDIDATE */\n  ('+applyNativeTerrain.toString()+')(blueprint,terrain,settlements,surface,layout,'+JSON.stringify(operations)+',window.CRITTERS_HOSHINO_NAVIGATION.create,hoshinoProjectedVisualTile);\n';
  const candidate=source.replace(ANCHOR,()=>injection+ANCHOR);
