@@ -4,9 +4,11 @@
 const MAP='0d5f6b6d-ae76-4f69-9a67-6d8bf2424a31',GARDEN='hoshino-287ca59d800d55ff8190';
 const key=(x,y)=>x+','+y,xy=k=>k.split(',').map(Number),D=[[0,-1],[1,0],[0,1],[-1,0]];
 const rect=(x0,y0,x1,y1)=>Array.from({length:(x1-x0+1)*(y1-y0+1)},(_,i)=>[x0+i%(x1-x0+1),y0+Math.floor(i/(x1-x0+1))]);
-// Align the west fence to the cottage's x=24 wall; x=29 is a public path.
-const ring=rect(24,19,28,22).filter(([x,y])=>x===24||x===28||y===19||y===22);
-const rear=[27,22],rearKey=key(...rear),privateCells=[...rect(25,20,27,21),rear];
+// Align the kitchen garden with the full rear facade; bend the public lane east.
+const ring=rect(24,19,31,22).filter(([x,y])=>x===24||x===31||y===19||y===22);
+const rear=[27,22],rearKey=key(...rear),privateCells=[...rect(25,20,30,21),rear];
+const playerRear=rect(7,4,15,4),playerRail=[...rect(6,3,16,3),[16,4]];
+const lane=rect(32,18,34,22),gardenReclaim=rect(29,19,31,22);
 const groups=[
  {name:'Southwest orchard',rows:[[22,7,16],[23,6,17],[24,6,18],[25,7,17],[26,6,16],[27,7,17],[28,7,16],[29,8,12]]},
  {name:'Laboratory woodland buffer',rows:[[4,23,26],[5,23,26],[6,24,26],[7,24,26],[8,24,25],[9,24,26],[10,24,25],[11,25,26],[12,25,26]]},
@@ -24,30 +26,45 @@ function apply(blueprint,createNav,surface,caps){
  if(!m?.hinodeLandscape||!garden?.interior||m.hinodeSpatial)return m?.hinodeSpatial||null;
  if(garden.x!==24||garden.y!==23||garden.w!==8||garden.h!==5)return null;
  const landscape=m.hinodeLandscape, yards=m.residentialYards,interior=garden.interior,lot=yards.lots.find(q=>q.id===GARDEN);
+ const player=m.places.find(q=>q.name==='Player home'),playerLot=yards.lots.find(q=>q.id===player?.id);
+ if(!playerLot||player.x!==7||player.y!==5||player.w!==9||player.h!==5)return null;
  if(!lot||interior.terrain[7]!=='wall'||interior.terrain[interior.w+7]!=='floor')return null;
  const oldNav=createNav(),before=caps.map(cap=>validSet(oldNav,m,cap));
  const baseline=before.map(prior=>{const ends=[...new Set([...oldNav.endpoints(MAP),...surface.seamLanes().filter(q=>q.placeId===MAP).map(q=>q.local)].map(q=>key(q.x,q.y)).filter(k=>prior.has(k)))],components=[];for(const start of ends)if(!components.some(c=>c.reach.has(start)))components.push({start,reach:flood(oldNav,prior,start)});return components.map(c=>({...c,ends:ends.filter(k=>c.reach.has(k))}));});
  const reserved=new Set([...m.interactive,...m.gates,...m.npcs,...m.npcs.flatMap(n=>n.patrol||[])].map(o=>key(o.x,o.y)));
  for(const n of m.npcs)if(n.sceneDecoration)reserved.add(key(n.sceneDecoration.x,n.sceneDecoration.y));
  const inLot=(x,y)=>m.places.some(b=>b.type!=='gate'&&x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h);
- const eligible=(x,y)=>{const k=key(x,y);return !reserved.has(k)&&!inLot(x,y)&&!m.restrictions[k]&&!m.elevation[k]&&!m.encounters[k]&&!m.encounterConfig[k]&&!surface.localOverride(MAP,x,y)&&['grass','yard'].includes(m.terrain[y*m.w+x]);};
- if([...ring,...privateCells].some(([x,y])=>!eligible(x,y)))return null;
- const snapshot={terrain:m.terrain.slice(),fences:{...yards.fences},lotFence:lot.fence.slice(),lotCells:lot.cells.slice(),placements:{...landscape.placements},solids:{...landscape.solids},materials:{...landscape.materials},interiorTerrain:interior.terrain.slice(),interiorInteractive:interior.interactive.slice(),blossoms:m.interiorBlossomTrees?.slice()};
- const restore=()=>{m.terrain.splice(0,m.terrain.length,...snapshot.terrain);yards.fences=snapshot.fences;lot.fence=snapshot.lotFence;lot.cells=snapshot.lotCells;landscape.placements=snapshot.placements;landscape.solids=snapshot.solids;landscape.materials=snapshot.materials;interior.terrain.splice(0,interior.terrain.length,...snapshot.interiorTerrain);interior.interactive=snapshot.interiorInteractive;if(snapshot.blossoms)m.interiorBlossomTrees=snapshot.blossoms;else delete m.interiorBlossomTrees;delete m.hinodeSpatial;};
+ const canEdit=(x,y)=>{const k=key(x,y);return !reserved.has(k)&&!inLot(x,y)&&!m.restrictions[k]&&!m.elevation[k]&&!m.encounters[k]&&!m.encounterConfig[k]&&!surface.localOverride(MAP,x,y);};
+ const eligible=(x,y)=>canEdit(x,y)&&['grass','yard'].includes(m.terrain[y*m.w+x]);
+ const reclaim=new Set(gardenReclaim.map(q=>key(...q)));
+ if([...ring,...privateCells].some(([x,y])=>!eligible(x,y)&&!(reclaim.has(key(x,y))&&canEdit(x,y)&&m.terrain[y*m.w+x]==='path')))return null;
+ if([...playerRail,...playerRear,...lane].some(([x,y])=>!canEdit(x,y)||!['grass','yard','forest','path'].includes(m.terrain[y*m.w+x])||landscape.solids[key(x,y)]||yards.fences[key(x,y)]))return null;
+ const snapshot={terrain:m.terrain.slice(),fences:{...yards.fences},lotFence:lot.fence.slice(),lotCells:lot.cells.slice(),playerFence:playerLot.fence.slice(),playerCells:playerLot.cells.slice(),placements:{...landscape.placements},solids:{...landscape.solids},materials:{...landscape.materials},interiorTerrain:interior.terrain.slice(),interiorInteractive:interior.interactive.slice(),blossoms:m.interiorBlossomTrees?.slice()};
+ const restore=()=>{m.terrain.splice(0,m.terrain.length,...snapshot.terrain);yards.fences=snapshot.fences;lot.fence=snapshot.lotFence;lot.cells=snapshot.lotCells;playerLot.fence=snapshot.playerFence;playerLot.cells=snapshot.playerCells;landscape.placements=snapshot.placements;landscape.solids=snapshot.solids;landscape.materials=snapshot.materials;interior.terrain.splice(0,interior.terrain.length,...snapshot.interiorTerrain);interior.interactive=snapshot.interiorInteractive;if(snapshot.blossoms)m.interiorBlossomTrees=snapshot.blossoms;else delete m.interiorBlossomTrees;delete m.hinodeSpatial;};
  try{
   const privateSet=new Set(privateCells.map(p=>key(...p))),fenceSet=new Set(ring.map(p=>key(...p)).filter(k=>k!==rearKey)),oldFences=new Set(lot.fence);
   for(const k of oldFences)delete yards.fences[k];
+  for(const [x,y] of gardenReclaim)m.terrain[y*m.w+x]='yard';
+  for(const [x,y] of lane){const k=key(x,y);m.terrain[y*m.w+x]='path';delete landscape.materials[k];delete landscape.placements[k];}
+  // Move the white fence and its planting behind the house. Keep the west
+  // end open for walking around the building, even without the facade mask.
+  for(const k of playerLot.fence)delete yards.fences[k];
+  for(const k of ['6,7','6,8','6,9','5,8','5,9','6,8','6,9']){delete landscape.placements[k];delete landscape.solids[k];delete landscape.materials[k];}
+  const playerFence=new Set(playerRail.map(q=>key(...q)));
+  for(const [x,y] of playerRail){const k=key(x,y);m.terrain[y*m.w+x]='yard';const mask=D.reduce((n,[dx,dy],i)=>n|(playerFence.has(key(x+dx,y+dy))?1<<i:0),0);yards.fences[k]={x,y,property:player.id,style:playerLot.style,mask};}
+  playerLot.fence=[...playerFence];playerLot.cells=playerRear.map(([x,y])=>({x,y}));
+  for(const [x,y] of playerRear){m.terrain[y*m.w+x]='yard';if([8,10,12,14].includes(x))landscape.placements[key(x,y)]={owner:player.id,x,y,id:'flower-cluster',layer:'ground'};}
   for(const k of [...fenceSet,...privateSet]){delete landscape.placements[k];delete landscape.solids[k];delete landscape.materials[k];}
   for(const k of fenceSet){const [x,y]=xy(k),mask=D.reduce((n,[dx,dy],i)=>n|(fenceSet.has(key(x+dx,y+dy))?1<<i:0),0);yards.fences[k]={x,y,property:GARDEN,style:'brown',mask};}
   lot.fence=[...fenceSet];lot.cells=privateCells.map(([x,y])=>({x,y}));
   // Keep two accessible crop rows and a clear route from the rear door.
-  for(const [x,y,id] of [[25,20,'crop-seedling'],[26,20,'crop-ripe'],[25,21,'crop-ripe'],[26,21,'crop-seedling']]){const k=key(x,y);landscape.placements[k]={owner:GARDEN,x,y,id,layer:'ground'};landscape.materials[k]='path';}
-  for(const k of ['27,20','27,21',rearKey])landscape.materials[k]='stone';
+  for(const [x,y,id] of [[25,20,'crop-seedling'],[26,20,'crop-ripe'],[25,21,'crop-ripe'],[26,21,'crop-seedling'],[29,20,'crop-ripe'],[30,20,'crop-seedling'],[29,21,'crop-seedling'],[30,21,'crop-ripe']]){const k=key(x,y);landscape.placements[k]={owner:GARDEN,x,y,id,layer:'ground'};landscape.materials[k]='path';}
+  for(const k of ['27,20','27,21','28,20','28,21',rearKey])landscape.materials[k]='stone';
   const backId='hinode-garden-rear-exterior',insideId='hinode-garden-rear-interior';
   interior.terrain[7]='door';
   interior.interactive.push({id:insideId,type:'door',name:'Rear garden door',x:7,y:0,destination:'Private kitchen garden',requirement:'',interaction:'Enter the private garden.'});
   m.hinodeSpatial={privateCells:Object.fromEntries([...privateSet].map(k=>[k,true])),woods:{},rearLinks:[{id:backId,exitId:insideId,kind:'building',name:'Garden cottage rear door',buildingType:'home',rear:true,a:{map:MAP,x:rear[0],y:rear[1]},b:{map:'interior:'+GARDEN,x:7,y:0},requirement:''}],groups:[]};
-  const report=m.hinodeSpatial,exclude=new Set([...privateSet,...fenceSet,...Object.keys(yards.fences),...Object.keys(landscape.placements),...Object.keys(landscape.materials)]);
+  const report=m.hinodeSpatial,exclude=new Set([...privateSet,...fenceSet,...playerRear.map(q=>key(...q)),...lane.map(q=>key(...q)),...Object.keys(yards.fences),...Object.keys(landscape.placements),...Object.keys(landscape.materials)]);
   function connected(nav){
    for(let i=0;i<caps.length;i++){
     const now=validSet(nav,m,caps[i]),prior=before[i],publicNow=new Set([...now].filter(k=>!privateSet.has(k)));
