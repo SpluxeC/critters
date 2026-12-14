@@ -3,6 +3,8 @@
 Updated 2026-12-13. Source snapshot before non-fence artwork handoff: [d52ed0c](https://github.com/SpluxeC/critters/commit/d52ed0cb4d77cca139331057a1bfac18c10601e2). Reconcile current main before new development.
 
 ## Current focus
+2026-12-14 — [11.31.11 staged modular construction](docs/phase-11.31.11-world-editor-construction-compiler.md): scoped native fence, gate and solid cliff compilation, native collision and topology guards, candidate walk verification; ledge/stair traversal and broader adapters remain gated. Six focused tests added; CI pending. No production game/map/save changes.
+
 2026-12-14 — [11.31.10 staged decoration compiler](docs/phase-11.31.10-world-editor-asset-compiler.md): scoped native ground decoration placement/deletion/bulk move, original atlas/motion renderer, stable identity checks and independent candidate recapture; five focused tests added, CI pending. No production map/game/save changes.
 
 2026-12-14 — [11.31.9 staged terrain compiler](docs/phase-11.31.9-world-editor-terrain-compiler.md): scoped outdoor-chart ground compiler, strict source/occupancy checks, candidate loader with atomic runtime guard, separate output and native candidate Chromium verification command; five new focused tests added. Runtime/CI acceptance pending; full asset compiler and playtest remain gated. No production game/map/save changes.

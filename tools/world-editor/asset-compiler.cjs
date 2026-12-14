@@ -49,7 +49,7 @@ async function applyNativeDecor(blueprint,terrain,settlements,surface,layout,ops
  for(const p of pending){if(!p.m.editorGroundDecor)p.m.editorGroundDecor=Object.create(null);p.m.editorGroundDecor[p.k]=Object.freeze({after:p.after&&Object.freeze({...p.after})});}
 }
 function compileAssets(source,plan){
- if(typeof source!=='string'||source.includes(MARK)||source.includes('/* CRITTERS_EDITOR_TERRAIN_CANDIDATE */')||source.split(ANCHOR).length!==2||source.split(DRAW_ANCHOR).length!==2)throw Error('Native renderer/loader anchor changed or candidate already present');
+ if(typeof source!=='string'||source.includes(MARK)||(source.includes('/* CRITTERS_EDITOR_TERRAIN_CANDIDATE */')||source.includes('/* CRITTERS_EDITOR_CONSTRUCTION_CANDIDATE */'))||source.split(ANCHOR).length!==2||source.split(DRAW_ANCHOR).length!==2)throw Error('Native renderer/loader anchor changed or candidate already present');
  const operations=normalizeAssetPlan(plan);
  const injection='  '+MARK+'\n  await ('+applyNativeDecor.toString()+')(blueprint,terrain,settlements,surface,layout,'+JSON.stringify(operations)+',window.CRITTERS_HOSHINO_NAVIGATION.create,window.CRITTERS_DECOR_BENCHMARK,window.CRITTERS_SETTLEMENT_DECOR,hoshinoProjectedVisualTile);\n';
  const draw="    const compiledGround=local?.editorGroundDecor?.[k];\n"+DRAW_LINE+"\n";

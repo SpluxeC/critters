@@ -33,6 +33,8 @@ Phase 11.31 [World Editor design](docs/phase-11.31-world-editor-design.md) is th
 
 [11.31.10 staged decoration compiler](docs/phase-11.31.10-world-editor-asset-compiler.md): separate candidate supports ten native nonblocking ground decoration IDs, empty placement, deletion and native bulk moves with stable identity and original motion renderer. No live changes; CI, broader asset/region/gameplay compilers and owner acceptance pending.
 
+[11.31.11 modular construction compiler](docs/phase-11.31.11-world-editor-construction-compiler.md): staged native brown/white fence, open/closed gate and solid cliff compilation with native collision and adjacency; ledge/stair traversal, broader adapters, CI and PC acceptance remain gated. No production writes.
+
 ## Maintenance
 
 Read these documents at the start of new development conversations; reconcile against current main. Update CURRENT_PROGRESS.md and other affected files alongside each meaningful development change. Preserve Git history. Do not equate committed code with live verification or owner approval. This requires repository access and active participation; no background monitoring or automatic cross-chat memory is implied.
