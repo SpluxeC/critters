@@ -14,7 +14,7 @@ function draw(){
  const native=nativeMode();ctx.fillStyle='#142c34';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.imageSmoothingEnabled=false;
  const x=Math.max(0,Math.floor(cam.x)),y=Math.max(0,Math.floor(cam.y)),w=Math.min(meta.width-x,Math.ceil(canvas.width/cam.z)+2),h=Math.min(meta.height-y,Math.ceil(canvas.height/cam.z)+2);
  if(native){
-  api.renderViewport(canvas,cam,{still:!animation,night});renderError=null;el('mode').textContent='Native game artwork';canvas.dataset.renderMode='native';
+  api.renderViewport(canvas,cam,{still:!animation,night,layers:{scenery:el('showScenery').checked,buildings:el('showBuildings').checked,props:el('showProps').checked,actors:el('showActors').checked}});renderError=null;el('mode').textContent='Native game artwork';canvas.dataset.renderMode='native';
  }else if(cam.z<.7){
   ctx.drawImage(overview,-cam.x*cam.z,-cam.y*cam.z,meta.width*cam.z,meta.height*cam.z);
   el('mode').textContent='Regional overview';canvas.dataset.renderMode='overview';
@@ -40,7 +40,7 @@ canvas.addEventListener('contextmenu',e=>e.preventDefault());
 el('minimap').addEventListener('pointerdown',e=>{if(!meta)return;const r=el('minimap').getBoundingClientRect();cam.x=(e.clientX-r.left)/r.width*meta.width-canvas.width/cam.z/2;cam.y=(e.clientY-r.top)/r.height*meta.height-canvas.height/cam.z/2;limit();schedule()});
 el('fit').onclick=fit;el('zoomIn').onclick=()=>zoom(1.5);el('zoomOut').onclick=()=>zoom(1/1.5);
 el('locations').onchange=()=>{const c=meta.charts.find(c=>c.id===el('locations').value);if(!c)return fit();cam.z=Math.max(16,Math.min(40,canvas.width/(c.w+8),canvas.height/(c.h+8)));cam.x=c.x+c.w/2-canvas.width/cam.z/2;cam.y=c.y+c.h/2-canvas.height/cam.z/2;limit();schedule()};
-for(const id of ['grid','chartBounds','collision'])el(id).onchange=schedule;
+for(const id of ['grid','chartBounds','collision','showScenery','showBuildings','showProps','showActors'])el(id).onchange=schedule;
 function motionLabel(){el('animation').textContent=animation?'Motion on':'Motion paused';el('animation').setAttribute('aria-pressed',String(animation))}
 motionLabel();el('animation').onclick=()=>{animation=!animation;motionLabel();paintAssets();schedule()};el('lighting').onclick=()=>{night=!night;el('lighting').textContent=night?'Night':'Day';el('lighting').setAttribute('aria-pressed',String(night));schedule()};
 el('fullscreen').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch(e){el('status').textContent='Fullscreen unavailable'}};
