@@ -7318,7 +7318,8 @@ function drawHoshinoGround(nav,kind,x,y,sx,sy,colors,gymName='',target=ctx){
   const edges=hoshinoGroundEdges(nav,kind,x,y);
   for(let i=0;i<4;i++)if(edges[i]){const [dx,dy]=HOSHINO_CARDINALS[i];hoshinoEdgeBand(target,i,x,y,sx,sy,hoshinoWaterBankPalette(hoshinoVisualKind(nav.tile(x+dx,y+dy))));}
  }
- if(['path','road','stone','plaza'].includes(kind))drawHoshinoPathVerge(nav,x,y,sx,sy,target,kind);
+ // Apply shared verges to natural ground as well as route and paving tiles.
+ if(['path','road','stone','plaza','grass','yard','forest','snow','rice','swamp','desert','sand','beach','rock','mountain','volcanic'].includes(kind))drawHoshinoPathVerge(nav,x,y,sx,sy,target,kind);
  if(kind==='bridge')drawHoshinoBridgeEdges(nav,x,y,sx,sy,target);
  return pending;
 }
