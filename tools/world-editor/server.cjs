@@ -102,7 +102,11 @@ async function sourceRevision(root=ROOT){
  const names=(await git(['ls-files','--others','--exclude-standard','-z'])).toString().split('\0').filter(Boolean).sort();
  const h=crypto.createHash('sha256');h.update(head);h.update(diff);
  for(const name of names){
-  const file=await safeFile(root,'/'+name),b=await fs.readFile(file);h.update(name+'\0'+digest(b)+'\0');
+  if(name.split('/').includes('node_modules'))continue; // dependency installation is not an authored world edit
+  if(path.isAbsolute(name)||name.split('/').some(p=>!p||p==='..'||p==='.git')||name.includes('\\')||name.includes('\0'))throw Error('Invalid Git fingerprint path');
+  const file=await fs.realpath(path.join(root,name)),realRoot=await fs.realpath(root);
+  if(!file.startsWith(realRoot+path.sep)||!(await fs.stat(file)).isFile())throw Error('Unsafe Git fingerprint path');
+  const b=await fs.readFile(file);h.update(name+'\0'+digest(b)+'\0');
  }
  return h.digest('hex');
 }
