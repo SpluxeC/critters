@@ -56,28 +56,44 @@ function hinodeFence(h){
  return null;
 }
 const HINODE_ART=[
- ['hoshino-0648d223e338579386ab',[[13,10,'mailbox'],[14,10,'flower-cluster'],[15,10,'flower-cluster'],[16,9,'flower-cluster'],[16,8,'flower-cluster'],[16,7,'flower-cluster'],[16,6,'leafy-shrub'],[6,9,'flower-cluster'],[5,8,'flower-cluster'],[5,9,'flower-cluster']]],
- ['hoshino-f16708718edc5afd965c',[[7,17,'wood-bench'],[8,17,'flower-cluster'],[9,17,'flower-cluster'],[13,17,'flower-cluster'],[14,17,'flower-cluster'],[15,16,'leafy-shrub'],[15,14,'flower-cluster'],[15,15,'flower-cluster']]],
- ['hoshino-287ca59d800d55ff8190',[[25,22,'vegetable-bed'],[26,22,'vegetable-bed'],[27,22,'vegetable-bed'],[25,21,'crop-seedling'],[26,21,'crop-ripe'],[27,21,'crop-ripe'],[30,28,'water-barrel'],[31,28,'woodpile']]],
+ // The white-fenced west garden is a planted bed; the mailbox belongs at the entry.
+ ['hoshino-0648d223e338579386ab',[[13,10,'mailbox'],[14,10,'flower-cluster'],[15,10,'flower-cluster'],[16,9,'flower-cluster'],[16,8,'flower-cluster'],[16,7,'flower-cluster'],[6,7,'flower-cluster'],[6,8,'flower-cluster'],[6,9,'flower-cluster'],[5,8,'flower-cluster'],[5,9,'flower-cluster']]],
+ // Unfenced cottage sitting terrace, planted edges instead of another fence.
+ ['hoshino-f16708718edc5afd965c',[[7,17,'wood-bench'],[9,17,'flower-cluster'],[13,17,'flower-cluster'],[14,17,'flower-cluster'],[15,16,'leafy-shrub'],[15,14,'flower-cluster'],[15,15,'flower-cluster']]],
+ // A kitchen garden behind the cottage: parallel planted rows and open east aisle.
+ ['hoshino-287ca59d800d55ff8190',[[24,21,'crop-seedling'],[25,21,'crop-seedling'],[26,21,'crop-ripe'],[27,21,'crop-ripe'],[25,22,'vegetable-bed'],[26,22,'vegetable-bed'],[27,22,'vegetable-bed'],[30,28,'water-barrel'],[31,28,'woodpile']]],
+ // Woodland cottage: low native planting along the side and a separate service pad.
  ['hoshino-36b236d5476e5226a33d',[[34,24,'fern-cluster'],[34,25,'fern-cluster'],[34,23,'fern-cluster'],[41,26,'fern-cluster'],[42,26,'woodpile'],[41,27,'leafy-shrub'],[37,27,'flower-cluster'],[36,27,'flower-cluster']]],
- [HINODE+':green:0',[[38,16,'village-well'],[36,15,'wood-bench'],[39,18,'wood-bench'],[35,14,'leafy-shrub'],[39,14,'leafy-shrub'],[36,14,'flower-cluster'],[37,14,'flower-cluster'],[38,14,'flower-cluster'],[35,19,'leafy-shrub'],[40,19,'leafy-shrub'],[36,19,'flower-cluster'],[37,19,'flower-cluster'],[38,19,'flower-cluster'],[40,17,'flower-cluster'],[40,18,'flower-cluster']]],
+ // Public green: well centered in the paved court, seating off the through-route,
+ // and a planted north/south perimeter. The middle row remains a pedestrian aisle.
+ [HINODE+':green:0',[[37,16,'village-well'],[35,15,'wood-bench'],[39,18,'wood-bench'],[35,14,'leafy-shrub'],[39,14,'leafy-shrub'],[36,14,'flower-cluster'],[37,14,'flower-cluster'],[38,14,'flower-cluster'],[35,19,'leafy-shrub'],[40,19,'leafy-shrub'],[36,19,'flower-cluster'],[37,19,'flower-cluster'],[38,19,'flower-cluster'],[40,17,'flower-cluster'],[40,18,'flower-cluster']]],
+ // Two paved civic frontage pads flank, but never cover, the lab entrance.
  ['hoshino-e56523f09f6152ae8496',[[31,12,'noticeboard'],[32,12,'flower-planter'],[36,12,'flower-planter'],[37,12,'flower-cluster'],[38,12,'flower-cluster'],[30,12,'flower-cluster'],[29,12,'flower-cluster']]]
 ];
-// The original atlas provides low growing crops and flowers; beds and large props are solid.
 const groundArt=new Set(['flower-cluster','fern-cluster','crop-seedling','crop-ripe']);
-// Connected park promenade and garden soil use existing seamless ground materials.
-// Coordinates are chart-local; no terrain or encounter changes.
+const rect=(x0,y0,x1,y1)=>Array.from({length:(x1-x0+1)*(y1-y0+1)},(_,i)=>[x0+i%(x1-x0+1),y0+Math.floor(i/(x1-x0+1))]);
+// Larger contiguous changes to existing seamless materials, not individual
+// decoration scatter. These are presentation-only and respect reserved cells.
 const HINODE_MATERIALS=[
- [HINODE+':green:0','path',[[33,16],[34,16],[35,16],[35,17],[36,16],[36,17],[37,16],[37,17],[38,16],[38,17],[39,16],[39,17],[39,18],[36,15]]],
- ['hoshino-287ca59d800d55ff8190','path',[[24,21],[25,21],[26,21],[27,21],[24,22],[25,22],[26,22],[27,22]]],
- ['hoshino-f16708718edc5afd965c','path',[[6,17],[7,17]]]
+ ['hoshino-0648d223e338579386ab','path',rect(5,8,6,9)],
+ ['hoshino-0648d223e338579386ab','stone',rect(13,10,15,10)],
+ ['hoshino-f16708718edc5afd965c','stone',rect(6,17,8,17)],
+ ['hoshino-287ca59d800d55ff8190','path',rect(24,21,28,22)],
+ ['hoshino-287ca59d800d55ff8190','stone',rect(30,28,31,29)],
+ ['hoshino-36b236d5476e5226a33d','stone',[[41,26],[42,26],[41,27]]],
+ [HINODE+':green:0','path',[[32,17],[32,18],[33,16],[33,17],[33,18],[34,16],[34,17],[34,18]]],
+ [HINODE+':green:0','plaza',rect(35,15,39,18)],
+ ['hoshino-e56523f09f6152ae8496','plaza',rect(28,12,32,13)],
+ ['hoshino-e56523f09f6152ae8496','plaza',[[36,12],[37,12],[38,12],[39,12],[36,13],[37,13],[38,13]]]
 ];
 const landscapeIds=()=>[...new Set(HINODE_ART.flatMap(([,items])=>items.map(q=>q[2])))];
 function landscape(blueprint,nav,composition,{surface,connectors},artReady){
  const m=blueprint.details[HINODE];if(!m?.residentialYards||!landscapeIds().every(artReady))return null;
  if(m.hinodeLandscape)return m.hinodeLandscape;
- const fences=m.residentialYards.fences,legacy=[...root.CRITTERS_DECOR_BENCHMARK.villagePlan(m).keys()];
- const plan=composition.compile(HINODE,m,{surface,connectors,reservedCells:[...legacy,...Object.keys(fences)]});if(!plan)return null;
+ const fences=m.residentialYards.fences;
+ const legacyKeep=Object.fromEntries((m.npcs||[]).filter(n=>n.sceneDecoration).map(n=>[key(n.sceneDecoration.x,n.sceneDecoration.y),true]));
+ // Superseded decorative records no longer reserve empty ground in an active composition.
+ const plan=composition.compile(HINODE,m,{surface,connectors,reservedCells:[...Object.keys(legacyKeep),...Object.keys(fences)]});if(!plan)return null;
  const zones=new Map([...plan.homes,...plan.parks,...plan.frontages].map(z=>[z.id,z]));
  const graphs=caps.map(c=>graph(nav,HINODE,m,c)),solid=new Set(),placements={},deferred=[],materials={};
  for(const [owner,items] of HINODE_ART){const zone=zones.get(owner),eligible=new Set(zone?.cells.filter(c=>['grass','yard'].includes(c.terrain)).map(c=>key(c.x,c.y)));
@@ -95,7 +111,6 @@ function landscape(blueprint,nav,composition,{surface,connectors},artReady){
  }
  // Keep legacy NPC scene anchors only. Other decorative props are superseded
  // by the authored compositions; the original atlas fallback remains if inactive.
- const legacyKeep=Object.fromEntries((m.npcs||[]).filter(n=>n.sceneDecoration).map(n=>[key(n.sceneDecoration.x,n.sceneDecoration.y),true]));
  m.hinodeLandscape={map:HINODE,placements,materials,legacyKeep,solids:Object.fromEntries([...solid].map(k=>[k,true])),deferred};
  return m.hinodeLandscape;
 }
