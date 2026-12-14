@@ -25,6 +25,7 @@ function apply(blueprint,createNav,surface,caps){
  const landscape=m.hinodeLandscape, yards=m.residentialYards,interior=garden.interior,lot=yards.lots.find(q=>q.id===GARDEN);
  if(!lot||interior.terrain[7]!=='wall'||interior.terrain[interior.w+7]!=='floor')return null;
  const oldNav=createNav(),before=caps.map(cap=>validSet(oldNav,m,cap));
+ const baseline=before.map(prior=>[...new Set([...oldNav.endpoints(MAP),...surface.seamLanes().filter(q=>q.placeId===MAP).map(q=>q.local)].map(q=>key(q.x,q.y)).filter(k=>prior.has(k)))].map(start=>({start,reach:flood(oldNav,prior,start)})));
  const reserved=new Set([...m.interactive,...m.gates,...m.npcs,...m.npcs.flatMap(n=>n.patrol||[])].map(o=>key(o.x,o.y)));
  for(const n of m.npcs)if(n.sceneDecoration)reserved.add(key(n.sceneDecoration.x,n.sceneDecoration.y));
  const inLot=(x,y)=>m.places.some(b=>b.type!=='gate'&&x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h);
@@ -49,18 +50,16 @@ function apply(blueprint,createNav,surface,caps){
   function connected(nav){
    for(let i=0;i<caps.length;i++){
     const now=validSet(nav,m,caps[i]),prior=before[i],publicNow=new Set([...now].filter(k=>!privateSet.has(k)));
-    const ends=[...oldNav.endpoints(MAP),...surface.seamLanes().filter(q=>q.placeId===MAP).map(q=>q.local)].map(q=>key(q.x,q.y)).filter(k=>prior.has(k));
-    for(const start of new Set(ends)){
+    for(const {start,reach:a} of baseline[i]){
      if(!publicNow.has(start))return false;
      // Compare the old connected public area with every remaining public tile.
      // The deliberate private enclosure is excluded from public reachability.
-     const a=flood(oldNav,prior,start),z=flood(nav,publicNow,start);
+     const z=flood(nav,publicNow,start);
      for(const k of a)if(publicNow.has(k)&&!z.has(k))return false;
     }
    }return true;
   }
-  // oldNav references the same map, so private separation already applies to it.
-  // The complete enclosure is independently verified against old endpoint pairs.
+  // Compare against frozen pre-change reachability, not the mutable source map.
   let nav=createNav();if(!connected(nav)){restore();return null;}
   for(const group of groups){
    const changed=[];
