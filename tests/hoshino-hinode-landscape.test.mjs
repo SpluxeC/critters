@@ -48,3 +48,26 @@ test('facade alpha mask opens exterior transparent cells, not opaque walls or en
  assert.equal(art.facadeOpenCells(rgba,3,3).length,0);
  assert.ok(game.includes('await window.CRITTERS_TOWN_ART.prepareCollision(blueprint)'));
 });
+
+test('ground footprint allows walking behind and under roof overhangs but keeps walls solid',()=>{
+ vm.runInContext(read('hoshino-town-art.js'),context);
+ const art=root.CRITTERS_TOWN_ART,tw=8,th=5,w=tw*32,h=th*32,rgba=new Uint8ClampedArray(w*h*4);
+ // Wide roof, inset opaque lower wall, transparent window and faint shadow.
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(y<90||(x>=32&&x<224))rgba[(y*w+x)*4+3]=255;
+ for(let y=110;y<122;y++)for(let x=100;x<115;x++)rgba[(y*w+x)*4+3]=0;
+ for(let y=150;y<160;y++)for(let x=0;x<32;x++)rgba[(y*w+x)*4+3]=80;
+ const fp=art.facadeGroundFootprint(rgba,tw,th),open=new Set(fp.open.map(([x,y])=>key(x,y)));
+ assert.equal(fp.back,2);assert.equal(fp.left,1);assert.equal(fp.right,6);assert.equal(open.size,22);
+ assert.ok(open.has('3,0')&&open.has('3,1')&&open.has('0,2')&&open.has('7,2'));
+ assert.ok(!open.has('3,2')&&!open.has('3,3')&&!open.has('3,4'));
+ assert.equal(art.facadeGroundFootprint(new Uint8Array(w*h*4),tw,th),null);
+ const house=m.places.find(p=>p.name==='Garden cottage'),saved=m.facadeCollision,cap=api.caps[2];
+ try{
+  m.facadeCollision={...saved,[house.id]:Object.fromEntries(fp.open.map(([x,y])=>[key(house.x+x,house.y+y),true]))};
+  const p=(x,y)=>({map,x:house.x+x,y:house.y+y});
+  assert.ok(after.valid(p(3,0),cap));assert.ok(after.restore(p(3,0),cap));assert.ok(after.step(0,1,cap));assert.equal(after.step(0,1,cap),false);
+  assert.ok(after.valid(p(0,2),cap));assert.ok(after.restore(p(0,2),cap));assert.ok(after.step(0,1,cap));assert.equal(after.step(1,0,cap),false);
+  assert.ok(after.valid(p(7,2),cap));assert.equal(after.valid(p(3,3),cap),false);
+  const door=after.endpoints(map).find(e=>e.name===house.name);assert.ok(after.valid({map,x:door.x,y:door.y},cap));
+ }finally{if(saved===undefined)delete m.facadeCollision;else m.facadeCollision=saved;}
+});
