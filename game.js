@@ -6020,6 +6020,7 @@ async function loadHoshino(){
   const layout=window.CRITTERS_HOSHINO_WORLD_LAYOUT.create(blueprint,terrain,settlements),surface=window.CRITTERS_HOSHINO_WORLD_SURFACE.create(terrain,layout,await connectorResponse.json());
   window.CRITTERS_HOSHINO_SETTLEMENT_DESIGN.refineBoundaries(blueprint,layout.connections(),surface);
   window.CRITTERS_NPC_SCENES.apply(blueprint,surface);
+  window.CRITTERS_NPC_DECOR_SCENES.apply(blueprint,surface,window.CRITTERS_DECOR_BENCHMARK,window.CRITTERS_SETTLEMENT_DECOR);
   return {blueprint,terrain,settlements,overlay,layout,surface};
  })().catch(e=>{hoshinoLoading=null;throw e});
  return hoshinoLoading;
@@ -7708,7 +7709,7 @@ function drawHoshino(){
  for(const o of view.furniture){
   if(o.type!=='furniture')continue;const x=o.x*S-ox,y=o.y*S-oy;if(!visible(x,y-24,S,S+24))continue;
   const asset=hoshinoFurnitureAsset(o.name,inside);
-  depth.push({y:o.y+1,draw:()=>{const artId=!inside&&settlementDecor?.prop(o);if(artId&&benchmark?.draw(ctx,artId,x,y,S,30,40))return;if(!(inside&&asset&&drawHoshinoInteriorFurniture(asset,o.name,x,y))&&!drawHoshinoProp(o.name,x,y,hoshinoLanternFrame(o.x,o.y,ambientNow,ambientStill))&&(!asset||!drawUploadedFit(asset,x,y,S,S))){box(x+3,y+4,S-6,S-6,'#816a51');box(x+5,y+6,S-10,5,'#c0a17b');}}});
+  depth.push({y:o.y+1,draw:()=>{const artId=!inside&&(settlementDecor?.prop(o)||window.CRITTERS_NPC_DECOR_SCENES.art(o));if(artId&&benchmark?.draw(ctx,artId,x,y,S,30,40))return;if(!(inside&&asset&&drawHoshinoInteriorFurniture(asset,o.name,x,y))&&!drawHoshinoProp(o.name,x,y,hoshinoLanternFrame(o.x,o.y,ambientNow,ambientStill))&&(!asset||!drawUploadedFit(asset,x,y,S,S))){box(x+3,y+4,S-6,S-6,'#816a51');box(x+5,y+6,S-10,5,'#c0a17b');}}});
  }
  for(const q of endpoints){
   if(q.kind==='settlement')continue;

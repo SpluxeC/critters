@@ -8,7 +8,7 @@
   const k=key(x,y),t=terrainAt(m,x,y);
   if(m.elevation?.[k]||m.encounters?.[k]||m.encounterConfig?.[k]||m.restrictions?.[k])return false;
   if((m.places||[]).some(b=>x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h))return false;
-  const reserved=[...(m.interactive||[]),...(m.gates||[]),...(m.npcs||[]),...(m.npcs||[]).flatMap(n=>n.patrol||[])];
+  const reserved=[...(m.interactive||[]),...(m.gates||[]),...(m.npcs||[]).filter(n=>!root.CRITTERS_NPC_DECOR_SCENES?.exception(n,x,y)),...(m.npcs||[]).flatMap(n=>n.patrol||[])];
   if(reserved.some(o=>Math.abs(o.x-x)+Math.abs(o.y-y)<=2))return false;
   if(layer==='ground')return ['yard','grass','sand'].includes(t);
   if(layer!=='depth'||!['forest','rock'].includes(t))return false;

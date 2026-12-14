@@ -29,7 +29,7 @@
   const k=key(x,y);
   if(m.elevation?.[k]||m.encounters?.[k]||m.encounterConfig?.[k]||m.restrictions?.[k])return true;
   if((m.places||[]).some(b=>x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h))return true;
-  const reserved=[...(m.interactive||[]),...(m.gates||[]),...(m.npcs||[]),...(m.npcs||[]).flatMap(n=>n.patrol||[])];
+  const reserved=[...(m.interactive||[]),...(m.gates||[]),...(m.npcs||[]).filter(n=>!root.CRITTERS_NPC_DECOR_SCENES?.exception(n,x,y)),...(m.npcs||[]).flatMap(n=>n.patrol||[])];
   return reserved.some(o=>Math.abs(o.x-x)+Math.abs(o.y-y)<=2);
  }
  function villagePlan(m){

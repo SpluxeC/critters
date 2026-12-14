@@ -1,0 +1,14 @@
+# Phase 11.28.9 — Purposeful NPC placement around props
+Date: 2026-12-13. Base ff31f31d23fe95b969ff3f5de1d45c128358c4f3. Source implementation; live QA pending.
+
+Extend the earlier 11.27.15 object-anchored resident scenes, not replace the story/routine system. Across all fourteen transformed outdoor settlements, 34 of 38 ordinary residents have a source scene anchor (existing and new combined; not a live draw count). Two resident assignments now use the actual 11.28 decoration plan. Thirteen existing synthetic ambient furniture objects have a matching original atlas ID, of which one was not previously covered by the settlement prop map. No new furniture, props, quests, items, NPC sprites, doors, collisions or maps added. Existing runtime-generated scene furniture is preserved even when a resident moves to a different matching work area.
+
+| Settlement | Resident | Previous tile | New stand | Decoration |
+| --- | --- | --- | --- | --- |
+| Hinode Village | Garden resident | 17,18 | 18,10 | wildflower-grass @ 18,9 |
+| Hinode Village | Evening walker | 23,25 | 33,27 | flower-cluster @ 33,28 |
+
+Only ordinary named residents without quest/requirement/team/editor-art/legendary bindings are eligible. Stable IDs, original dialogue, milestone thresholds and after-dialogue preserved; already-appropriate authored objects take priority. Existing unrelated residents, regional trainers, Gym leaders, quests, service counters and interiors are unchanged by this pass. Ordinary visitors receive a rest/garden line only if safely assigned. No full job simulation. A stand must be on dry suitable terrain, clear of all authored footprints/props, gates, entrances, encounter/elevation/restriction cells, seam overrides and other actors/patrols, reachable from the old stand and locally non-blocking. Actor faces the cardinally adjacent art; targeted exclusion exception applies only to that named resident's exact chosen art cell while stationary and facing it. All preceding accepted decoration-plan cells remain present. Missing/unsafe candidates retain previous scenes and patrols. Reed weaving table, water-level display, kite work table and basalt bench remain unmatched and retain their prior appearance; no generated shapes added. Existing narrative interaction and save recovery are unchanged.
+
+## Verification
+Executed actual settlement/opening layout transforms, threshold alignment, terrain and connector surface, boundary refinement, old resident scenes and new pass using the repository modules; 587 assertions passed (geometry, all original interactions, actor metadata, valid dry stands and adjacent interaction, facing, preserved plan cells, original art catalog, idempotence). Parsed changed JavaScript with the JS engine and added a standalone Node regression. This source audit does not run the full game configuration, CI, browser or device visual QA. Next: 11.28.10 visual review, collision and mobile performance testing.

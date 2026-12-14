@@ -40,3 +40,5 @@ Selective proposed animation: flowers/reeds, banners, windmills, fountains, lant
 [11.28.7 biome route pass](docs/phase-11.28.7-biome-routes.md) applies matching original atlas art to guarded dry verges and already blocked margins; preserve open water, bridges, rice terrain, structural cliffs, encounter masks and navigation. Unmatched dry scenery remains deferred; live visual review pending.
 
 [11.28.8 selective motion](docs/phase-11.28.8-decoration-motion.md) animates original atlas pixels only, keeps sprite bases and masonry stationary, limits active draws and respects reduced motion. Do not animate solid structures as a whole or add unmatched legacy art; specialized rotor/fabric/boat artwork remains a separate gap. Live review pending.
+
+[11.28.9 resident scenes](docs/phase-11.28.9-npc-decoration-scenes.md) use existing original atlas scenery for job/rest anchors, retain HD NPCs and milestone dialogue, and forbid new solid props or unsafe occupied tiles. Unmatched specialty furniture retains its prior renderer, not newly drawn art. Live review pending.
