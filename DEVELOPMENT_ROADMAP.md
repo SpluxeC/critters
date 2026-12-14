@@ -32,7 +32,7 @@ Initial snapshot: 2026-12-13. See [CURRENT_PROGRESS.md](CURRENT_PROGRESS.md). St
 | 11.28.8 | Selective environmental decoration animations | Implemented — [source-art motion](docs/phase-11.28.8-decoration-motion.md); focused pure-function checks passed; live QA pending |
 | 11.28.9 | Purposeful NPC placement around props | Implemented — [guarded resident scenes](docs/phase-11.28.9-npc-decoration-scenes.md); transformed-map source checks passed; live QA pending |
 | 11.28.10 | Visual review, collision and mobile performance testing | Verified focused source and exact-checkout mobile-emulation jobs; [QA report](docs/phase-11.28.10-decoration-qa.md); visual/physical-device approval and 47 broader regressions remain |
-| 11.28.11 | Final environmental polish and corrections | Active — [correction report](docs/phase-11.28.11-environment-polish.md); reciprocal fence guard, route/fence acceptance coverage and basin fixture correction implemented; fresh CI and visual review pending |
+| 11.28.11 | Final environmental polish and corrections | Implementation and focused automation complete — [correction report](docs/phase-11.28.11-environment-polish.md); 8 source tests and 44 emulated captures passed; visual/physical-device and owner acceptance pending; broader mobile Route 30 and 47 regression failures open |
 
 ### Proposed coverage targets, not missing-asset counts
 
