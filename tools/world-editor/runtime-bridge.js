@@ -40,7 +40,7 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
    s=previewState;s.worldMinutes=options.night?1320:720;hoshinoRuntime=renderRuntime;hoshinoOwner=null;
    if(C.width!==width||C.height!==height){C.width=width;C.height=height;}
    resetTerrainFrame();
-   drawHoshino({zoom:z/S,vw:width*S/z,vh:height*S/z,ox:x*S,oy:y*S,now:options.still?0:performance.now(),still:!!options.still,layers:options.layers||{},captureGround,drawDraft:(ox,oy,vw,vh)=>drawDraft(ox,oy,vw,vh,!!options.still,!!options.night,options.layers)});
+   drawHoshino({zoom:z/S,vw:width*S/z,vh:height*S/z,ox:x*S,oy:y*S,now:options.still?0:performance.now(),still:!!options.still,layers:options.layers||{},captureTerrain,captureGround,drawDraft:(ox,oy,vw,vh)=>drawDraft(ox,oy,vw,vh,!!options.still,!!options.night,options.layers)});
    const out=target.getContext('2d');out.setTransform(1,0,0,1,0,0);out.imageSmoothingEnabled=false;out.clearRect(0,0,width,height);out.drawImage(C,0,0);
    return true;
   }finally{s=oldS;hoshinoRuntime=oldRuntime;hoshinoOwner=oldOwner;}
@@ -50,25 +50,34 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
  const safeGround=['grass','yard','path','road','plaza','stone'];
  const captured=new Map(),draft=new Map(),cellKey=(x,y)=>x+','+y;
  function editCell(x,y){return clone(captured.get(cellKey(x,y))||null)}
- function captureGround(x,y,id,w,h){
-  const k=cellKey(x,y),raw=surface.sample(x,y);if(!raw)return false;
+ // Terrain and asset eligibility are independent. Only the native scenery pass
+ // can certify that a tile is empty; terrain inspection alone never does so.
+ function captureTerrain(x,y){
+  const k=cellKey(x,y);if(captured.has(k))return captured.get(k);
+  const raw=surface.sample(x,y);if(!raw||captured.size>=150000)return null;
   const p=raw.position,t=raw.tile,m=nav.mapDetail(p.map),lk=p.x+','+p.y,kind=hoshinoVisualKind(hoshinoProjectedVisualTile(context,raw));
-  if(!captured.has(k)&&captured.size<150000){
-   const cap={badges:0,storyFlags:{},puzzles:{},defeated:{}};
-   const protectedCell= !safeGround.includes(kind)||!nav.valid(p,cap)||!!(t.overlay||t.naturalBorder||t.restriction||t.elevationKind||t.level||t.cutter||t.encounter||t.encounterConfig||t.landGrass||t.connectorIds?.length||t.ledgeDirection||m?.restrictions?.[lk]||m?.elevation?.[lk]||m?.encounters?.[lk]||m?.encounterConfig?.[lk]||m?.residentialYards?.fences?.[lk]||m?.hinodeLandscape?.solids?.[lk]||m?.hinodeSpatial?.privateCells?.[lk])||
-     nav.endpoints(p.map).some(o=>Math.abs(o.x-p.x)+Math.abs(o.y-p.y)<=1)||
-     (m?.places||[]).some(o=>p.x>=o.x&&p.x<o.x+o.w&&p.y>=o.y&&p.y<o.y+o.h)||
-     [...(m?.interactive||[]),...(m?.gates||[]),...(m?.npcs||[]),...(m?.npcs||[]).flatMap(o=>o.patrol||[])].some(o=>o.x===p.x&&o.y===p.y);
-   const asset=id?{id:'native:'+p.map+':'+p.x+','+p.y+':'+id,assetId:'decor:'+id,origin:'native',w,h}:null;
-   captured.set(k,{x,y,map:p.map,localX:p.x,localY:p.y,terrain:kind,asset,editable:!protectedCell&&(!id||groundIds.has(id))});
+  if(!safeGround.includes(kind))return null;
+  const cap={badges:0,storyFlags:{},puzzles:{},defeated:{}};
+  const protectedCell= !nav.valid(p,cap)||!!(t.overlay||t.naturalBorder||t.restriction||t.elevationKind||t.level||t.cutter||t.encounter||t.encounterConfig||t.landGrass||t.connectorIds?.length||t.ledgeDirection||surface.localOverride(p.map,p.x,p.y)||m?.restrictions?.[lk]||m?.elevation?.[lk]||m?.encounters?.[lk]||m?.encounterConfig?.[lk]||m?.residentialYards?.fences?.[lk]||m?.hinodeLandscape?.solids?.[lk]||m?.hinodeSpatial?.privateCells?.[lk])||
+   nav.endpoints(p.map).some(o=>Math.abs(o.x-p.x)+Math.abs(o.y-p.y)<=1)||
+   (m?.places||[]).some(o=>p.x>=o.x&&p.x<o.x+o.w&&p.y>=o.y&&p.y<o.y+o.h)||
+   [...(m?.interactive||[]),...(m?.gates||[]),...(m?.npcs||[]),...(m?.npcs||[]).flatMap(o=>o.patrol||[])].some(o=>o.x===p.x&&o.y===p.y);
+  const record={x,y,map:p.map,localX:p.x,localY:p.y,terrain:kind,asset:null,editable:false,terrainEditable:!protectedCell,sceneryInspected:false};
+  captured.set(k,record);return record;
+ }
+ function captureGround(x,y,id,w,h){
+  const k=cellKey(x,y),b=captureTerrain(x,y);if(!b)return false;
+  if(!b.sceneryInspected){
+   b.sceneryInspected=true;b.asset=id?{id:'native:'+b.map+':'+b.localX+','+b.localY+':'+id,assetId:'decor:'+id,origin:'native',w,h}:null;
+   b.editable=b.terrainEditable&&(!id||groundIds.has(id));
   }
-  return !!captured.get(k)?.editable&&Object.hasOwn(draft.get(k)||{},'asset');
+  return !!b.editable&&Object.hasOwn(draft.get(k)||{},'asset');
  }
  function setDraft(snapshot){
   if(!snapshot||!Array.isArray(snapshot.cells)||snapshot.cells.length>10000)throw Error('Invalid draft snapshot');
   const next=new Map();
   for(const c of snapshot.cells){
-   const k=cellKey(c.x,c.y),b=captured.get(k);if(!b?.editable||b.map!==c.map||b.localX!==c.localX||b.localY!==c.localY||next.has(k))throw Error('Draft targets protected or stale coordinates');
+   const k=cellKey(c.x,c.y),b=captured.get(k);if(!b||(Object.hasOwn(c,'asset')&&!b.editable)||(Object.hasOwn(c,'terrain')&&!b.terrainEditable)||b.map!==c.map||b.localX!==c.localX||b.localY!==c.localY||next.has(k))throw Error('Draft targets protected or stale coordinates');
    if(Object.hasOwn(c,'terrain')&&!safeGround.includes(c.terrain))throw Error('Unsupported terrain');
    if(c.asset&&!entriesById.get(c.asset.assetId)?.placeable)throw Error('Unsupported asset');
    next.set(k,clone(c));
