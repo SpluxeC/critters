@@ -84,16 +84,16 @@ The phase numbering is reconstructed from recent implementation commits and the 
 
 ## Phase 11.31 — PC World Editor (proposed)
 
-Owner authorized 11.31.1–11.31.5; subsequent phases remain proposed. See [World Editor design](docs/phase-11.31-world-editor-design.md).
+Owner authorized 11.31.1–11.31.6; subsequent phases remain proposed. See [World Editor design](docs/phase-11.31-world-editor-design.md).
 
 | Phase | Scope | Status |
 | --- | --- | --- |
 | 11.31.1 | Native world and asset audit, read-only world and exact roundtrip | Implemented; 4/4 Node tests and native browser smoke passed in 49391273355; PC review pending |
 | 11.31.2 | Desktop workspace, world navigation, asset catalog and animation | Implemented; [workspace](docs/phase-11.31.2-world-editor-workspace.md); core and final visibility/HD browser smoke passed; PC review pending |
 | 11.31.3 | Selection, bulk editing, empty-only asset brush, terrain brush, undo | Scoped core implemented; [editing](docs/phase-11.31.3-world-editor-editing.md); 10 Node tests and Chromium passed in 49393601882; broader asset coverage pending |
-| 11.31.4 | Connected lines, fences, cliffs, ledges, elevation and terrain transitions | Scoped draft construction implemented; [details](docs/phase-11.31.4-world-editor-construction.md); seven model checks passed; browser and live elevation validation pending |
+| 11.31.4 | Connected lines, fences, cliffs, ledges, elevation and terrain transitions | Scoped draft construction implemented; [details](docs/phase-11.31.4-world-editor-construction.md); seven model checks and Chromium 49397687022 passed; live elevation validation pending |
 | 11.31.5 | Mixed forest brush, presets, thinning and boundary validation | Scoped forest draft implemented; [details](docs/phase-11.31.5-world-editor-forest.md); eight forest checks passed; browser and global escape validation pending |
-| 11.31.6 | Linked objects, collision, warp and progression validation | Proposed |
+| 11.31.6 | Linked objects, collision, warp and progression validation | Scoped gameplay draft and bounded validation implemented; [details](docs/phase-11.31.6-world-editor-gameplay-validation.md); eight new checks passed; Chromium and global/live validation pending |
 | 11.31.7 | Local drafts, reviewed export and isolated playtest | Proposed |
 | 11.31.8 | Hinode/Route 1 benchmark, regression and PC owner review | Proposed |
 
