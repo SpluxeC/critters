@@ -48,6 +48,7 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
  // Only explicitly supported nonblocking ground-cover sprites are editable.
  const topology=window.CrittersConstruction;
  function nativeStructure(x,y){
+  if(!Number.isInteger(x)||!Number.isInteger(y)||x<0||y<0||x>=terrain.width||y>=terrain.height)return null;
   const raw=surface.sample(x,y);if(!raw)return null;const p=raw.position,m=nav.mapDetail(p.map),t=raw.tile,k=p.x+','+p.y;
   const fence=window.CRITTERS_RESIDENTIAL_YARDS.placement(m,p.x,p.y);
   if(fence)return {...topology.spec('build:fence:'+fence.style),native:true,mask:fence.mask};
@@ -58,6 +59,7 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
  }
  function draftStructure(x,y){return topology.spec(draft.get(cellKey(x,y))?.asset?.assetId)}
  function structureAt(x,y){return draftStructure(x,y)||nativeStructure(x,y)}
+ function constructionInfo(x,y){const a=structureAt(x,y);return a?{...a,mask:topology.maskAt(x,y,a,structureAt)}:null}
  function nativeFenceMask(x,y,style,mask){const a=topology.spec('build:fence:'+style);return mask|topology.maskAt(x,y,a,draftStructure)}
  const groundIds=new Set(['flower-cluster','wildflower-grass','fern-cluster','leafy-shrub','cattails','lily-cluster','shore-debris','rope-coil','snow-shrub','moss-rock']);
  const safeGround=['grass','yard','path','road','plaza','stone'];
@@ -175,6 +177,7 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
   if(e.chest)return window.CRITTERS_INTERACTIVE_ART.chest(c,previewImage,(w-32)/2,(h-32)/2,still?0:[0,0,1,2,3,3,2,1][Math.floor(now/90)%8]);
   if(e.waterfall)return window.CRITTERS_WATERFRONT_ART.drawWaterfall(c,im,(w-32)/2,(h-32)/2,0,now,still);
   let r=e.rect||[0,0,im.naturalWidth,im.naturalHeight];
+  if(e.elevationFamily){const f=hoshinoCliffFrame('grass',e.elevationFamily==='cliff'?'face':e.elevationFamily);r=[f.sx,f.sy,f.sw,f.sh];}
   if(e.grass){const sway=still?0:[0,-1,0,1][Math.floor(now/180)%4],f=hoshinoGrassSpriteFrame(0,0,false,null,sway);r=[f.sx,f.sy,f.sw,f.sh];}
   if(e.npc){const f=window.CRITTERS_NPC_STYLES_HD.frameRect('down',still?0:1+Math.floor(now/120)%4);r=[f.sx,f.sy,f.sw,f.sh];}
   if(e.player){const f=window.CRITTERS_PLAYER_STYLES.frameRect('down',still?'idle':'walk',Math.floor(now/120)%4,true);r=[f.sx,f.sy,f.sw,f.sh];}
@@ -182,12 +185,12 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
   let source=im;
   if(e.decorId&&e.animated){const phase=motion.pose(e.decorId,2,3,now,still,false),frame=motion.sourceFrame(window,motionCache,e.decorId,im,r,phase);if(frame){source=frame;r=[0,0,frame.width,frame.height];}}
   const scale=Math.min((w-8)/r[2],(h-8)/r[3],3),dw=Math.max(1,Math.round(r[2]*scale)),dh=Math.max(1,Math.round(r[3]*scale));
-  c.save();c.translate(w/2,h/2);if(a?.kind==='sway'&&!still)c.rotate(Math.sin(now/400)*.035);
+  c.save();c.translate(w/2,h/2);if(e.elevationFamily&&e.elevationFamily!=='cliff')c.rotate(({S:0,W:Math.PI/2,N:Math.PI,E:-Math.PI/2})[e.direction]||0);if(a?.kind==='sway'&&!still)c.rotate(Math.sin(now/400)*.035);
   c.drawImage(source,...r,-dw/2,-dh/2,dw,dh);c.restore();return true;
  }
  return Object.freeze({
   metadata:()=>clone({width:terrain.width,height:terrain.height,cellSize:terrain.cellSize,tilePixels:S,charts:chartList,maps,connectors:layout.connections().length,seams:surface.seamLanes().length}),
   overview:()=>{const result=[];for(let y=0;y<blueprint.region.h;y++)for(let x=0;x<blueprint.region.w;x++){const c=terrain.cell(x,y);result.push(c?.terrain||blueprint.region.terrain[y*blueprint.region.w+x])}return clone({w:blueprint.region.w,h:blueprint.region.h,tiles:result})},
-  editCell,nativeStructure:(x,y)=>clone(nativeStructure(x,y)),setDraft,renderViewport,paintPreview,assetEntries:()=>clone(productionEntries),sample,sampleWindow,collisionWindow,detail,entities,project:p=>clone(surface.project(p)),locate:(x,y)=>clone(surface.locate(x,y)),assetRegistry:()=>clone(registry)
+  editCell,nativeStructure:(x,y)=>clone(nativeStructure(x,y)),constructionInfo:(x,y)=>clone(constructionInfo(x,y)),setDraft,renderViewport,paintPreview,assetEntries:()=>clone(productionEntries),sample,sampleWindow,collisionWindow,detail,entities,project:p=>clone(surface.project(p)),locate:(x,y)=>clone(surface.locate(x,y)),assetRegistry:()=>clone(registry)
  });
 })();
