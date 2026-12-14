@@ -50,6 +50,22 @@ Initial snapshot: 2026-12-13. See [CURRENT_PROGRESS.md](CURRENT_PROGRESS.md). St
 | 10 | Japanese cultural decorations | 16 |
 | Total | Audit and reuse existing art first | 176 |
 
+## Phase 11.29 — Settlement composition and landscaping
+
+| Phase | Task | Status |
+| --- | --- | --- |
+| 11.29.1 | Property plans and placement engine | Implemented; [source verification](docs/phase-11.29.1-settlement-composition.md); no live placements |
+| 11.29.2 | Residential yard footprints, modular fences and collision | Proposed / next |
+| 11.29.3 | Hinode Village benchmark | Proposed |
+| 11.29.4 | Komorebi Town and Reedbank Village | Proposed |
+| 11.29.5 | Mizuhama, Kirisawa and Aonagi | Proposed |
+| 11.29.6 | Yukimine, Ishimine and Akebana | Proposed |
+| 11.29.7 | Kazehara, Inaho and Kawanami | Proposed |
+| 11.29.8 | Kagehara and Takamine | Proposed |
+| 11.29.9 | NPC activity, commercial frontages and street refinement | Proposed |
+| 11.29.10 | All-settlement visual review | Proposed |
+| 11.29.11 | Navigation, mobile and final corrections | Proposed |
+
 ## Broader proposed roadmap
 
 | Group | Scope | Priority / status |
