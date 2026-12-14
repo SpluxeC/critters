@@ -25,7 +25,7 @@ function apply(blueprint,createNav,surface,caps){
  const landscape=m.hinodeLandscape, yards=m.residentialYards,interior=garden.interior,lot=yards.lots.find(q=>q.id===GARDEN);
  if(!lot||interior.terrain[7]!=='wall'||interior.terrain[interior.w+7]!=='floor')return null;
  const oldNav=createNav(),before=caps.map(cap=>validSet(oldNav,m,cap));
- const baseline=before.map(prior=>[...new Set([...oldNav.endpoints(MAP),...surface.seamLanes().filter(q=>q.placeId===MAP).map(q=>q.local)].map(q=>key(q.x,q.y)).filter(k=>prior.has(k)))].map(start=>({start,reach:flood(oldNav,prior,start)})));
+ const baseline=before.map(prior=>{const ends=[...new Set([...oldNav.endpoints(MAP),...surface.seamLanes().filter(q=>q.placeId===MAP).map(q=>q.local)].map(q=>key(q.x,q.y)).filter(k=>prior.has(k)))],components=[];for(const start of ends)if(!components.some(c=>c.reach.has(start)))components.push({start,reach:flood(oldNav,prior,start)});return components.map(c=>({...c,ends:ends.filter(k=>c.reach.has(k))}));});
  const reserved=new Set([...m.interactive,...m.gates,...m.npcs,...m.npcs.flatMap(n=>n.patrol||[])].map(o=>key(o.x,o.y)));
  for(const n of m.npcs)if(n.sceneDecoration)reserved.add(key(n.sceneDecoration.x,n.sceneDecoration.y));
  const inLot=(x,y)=>m.places.some(b=>b.type!=='gate'&&x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h);
@@ -50,8 +50,8 @@ function apply(blueprint,createNav,surface,caps){
   function connected(nav){
    for(let i=0;i<caps.length;i++){
     const now=validSet(nav,m,caps[i]),prior=before[i],publicNow=new Set([...now].filter(k=>!privateSet.has(k)));
-    for(const {start,reach:a} of baseline[i]){
-     if(!publicNow.has(start))return false;
+    for(const {start,reach:a,ends} of baseline[i]){
+     if(ends.some(k=>!publicNow.has(k)))return false;
      // Compare the old connected public area with every remaining public tile.
      // The deliberate private enclosure is excluded from public reachability.
      const z=flood(nav,publicNow,start);
@@ -62,13 +62,16 @@ function apply(blueprint,createNav,surface,caps){
   // Compare against frozen pre-change reachability, not the mutable source map.
   let nav=createNav();if(!connected(nav)){restore();return null;}
   for(const group of groups){
-   const changed=[];
-   for(const [y,x0,x1] of group.rows)for(let x=x0;x<=x1;x++){
-    const k=key(x,y);if(exclude.has(k)||!eligible(x,y)||reserved.has(k))continue;
-    report.woods[k]=m.terrain[y*m.w+x];m.terrain[y*m.w+x]='forest';changed.push(k);
-   }
-   nav=createNav();
-   if(!connected(nav)){for(const k of changed){const [x,y]=xy(k);m.terrain[y*m.w+x]=report.woods[k];delete report.woods[k];}continue;}
+   const changed=[],candidates=[];
+   for(const [y,x0,x1] of group.rows)for(let x=x0;x<=x1;x++){const k=key(x,y);if(!exclude.has(k)&&eligible(x,y)&&!reserved.has(k))candidates.push(k);}
+   const plant=ks=>{for(const k of ks){const [x,y]=xy(k);report.woods[k]=m.terrain[y*m.w+x];m.terrain[y*m.w+x]='forest';}};
+   const unplant=ks=>{for(const k of ks){const [x,y]=xy(k);m.terrain[y*m.w+x]=report.woods[k];delete report.woods[k];}};
+   const tryPlant=ks=>{if(!ks.length)return;plant(ks);if(connected(nav))changed.push(...ks);else{unplant(ks);if(ks.length>1){const mid=Math.ceil(ks.length/2);tryPlant(ks.slice(0,mid));tryPlant(ks.slice(mid));}}};
+   // Expand existing tree edges first. A rejected large group is split into
+   // progressively smaller patches instead of abandoning the entire grove.
+   const edgeScore=k=>{const [x,y]=xy(k);return D.reduce((n,[dx,dy])=>n+(m.terrain[(y+dy)*m.w+x+dx]==='forest'?1:0),0);};
+   candidates.sort((a,b)=>edgeScore(b)-edgeScore(a));
+   tryPlant(candidates);
    if(changed.length)report.groups.push({name:group.name,cells:changed});
   }
   // Scattered blossom canopy in the orchard; the rest uses green woodland art.
