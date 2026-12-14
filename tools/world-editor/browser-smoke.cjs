@@ -21,6 +21,7 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright'),{cre
   await page.waitForFunction(()=>Number(document.getElementById('map').dataset.frames)>3,{},{timeout:60000});
   await page.locator('#map').click({position:{x:300,y:250}});assert.match(await page.locator('#tile').textContent(),/"world"/);
   await page.check('#grid');await page.check('#collision');await page.click('#animation');await page.click('#lighting');
+  const before=Number(await page.locator('#map').getAttribute('data-frames'));await page.uncheck('#showBuildings');await page.uncheck('#showScenery');await page.uncheck('#showProps');await page.uncheck('#showActors');await page.waitForFunction(n=>Number(document.getElementById('map').dataset.frames)>n,before);assert.equal(await page.locator('#map').getAttribute('data-render-mode'),'native');for(const id of ['showBuildings','showScenery','showProps','showActors'])await page.check('#'+id);
   await page.selectOption('#assetCategory','Fences');await page.fill('#assetSearch','brown');
   assert.equal(await page.locator('.asset-card').count(),20);
   await page.locator('.asset-card').first().click();assert.match(await page.locator('#assetInfo').textContent(),/fence:brown:/);
@@ -29,12 +30,12 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright'),{cre
   await page.locator('.asset-card').first().click();
   const assetProof=await page.evaluate(async()=>{
    const api=await document.getElementById('runtime').contentWindow.CRITTERS_HOSHINO_EDITOR_READONLY,assets=api.assetEntries(),c=document.createElement('canvas');c.width=c.height=96;
-   const ids=['terrain:grass','fence:brown:3','fence:white:10','door:orchard:home','decor:flower-cluster','waterfront:waterfall'];const result={};
+   const ids=['terrain:grass','fence:brown:3','fence:white:10','door:orchard:home','decor:flower-cluster','waterfront:waterfall','grass:green','player:male-a','interactive:chest'];const result={};
    for(const id of ids){let ok=false;for(let i=0;i<40&&!ok;i++){ok=api.paintPreview(id,c,0,true);if(!ok)await new Promise(r=>setTimeout(r,50));}result[id]=ok&&c.getContext('2d').getImageData(0,0,96,96).data.some((v,i)=>i%4===3&&v>0)}
    const door0=api.paintPreview('door:orchard:home',c,0,false)&&c.toDataURL();const door1=api.paintPreview('door:orchard:home',c,360,false)&&c.toDataURL();
-   return {result,doorAnimation:door0!==door1,nativeCount:assets.filter(a=>a.category!=='Legacy inventory').length,uniqueIds:new Set(assets.map(a=>a.id)).size===assets.length};
+   return {result,doorAnimation:door0!==door1,nativeCount:assets.filter(a=>a.category!=='Legacy inventory').length,npcCount:assets.filter(a=>a.category==='NPCs').length,uniqueIds:new Set(assets.map(a=>a.id)).size===assets.length};
   });
-  assert.ok(Object.values(assetProof.result).every(Boolean),JSON.stringify(assetProof));assert.equal(assetProof.doorAnimation,true);assert.equal(assetProof.uniqueIds,true);assert.ok(assetProof.nativeCount>200);
+  assert.ok(Object.values(assetProof.result).every(Boolean),JSON.stringify(assetProof));assert.equal(assetProof.doorAnimation,true);assert.equal(assetProof.uniqueIds,true);assert.ok(assetProof.nativeCount>300);assert.ok(assetProof.npcCount>60);
   await page.click('#fit');await page.waitForFunction(()=>document.getElementById('map').dataset.renderMode==='overview');
   await page.locator('#minimap').click({position:{x:120,y:100}});assert.equal(await page.locator('#map').getAttribute('data-render-mode'),'overview');
   console.log('Asset previews:',JSON.stringify(assetProof));
