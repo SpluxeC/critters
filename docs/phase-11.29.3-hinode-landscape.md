@@ -32,3 +32,31 @@ Owner reports landscaping still does not read naturally and collision exceeds th
 Hinode uses a connected 5-by-4 plaza around a centered well, an approach path, planted margins, sitting terrace, garden rows and service pads, and separate laboratory frontage paving. Existing approved artwork is reused; well, benches and planters receive modest scale adjustments. Superseded legacy decoration reservations are removed only for the active composition; NPC scene reservations remain. No approved lot relocation.
 
 Source evaluation on the transformed map (without browser-decoded facade masks): 57 accepted placements (20 solid, 37 walkable), 72 ground material cells, 16 fence cells, no deferred placements. 4,692 tile/capability comparisons, 60 same-map recoveries, and preservation of previously connected doors/seams passed. Synthetic alpha-mask and navigation integration checks passed. Updated regression tests are committed; full CI, actual decoded-image collision measurements, live screenshots and owner acceptance are not yet verified. Phase remains open; do not expand 11.29.4.
+
+## Fourth revision — spatial organization and private backyards (owner-approved direction)
+
+The owner clarified that the issue was surplus uninterrupted green space rather than a lack of decorations. Hinode remains a 46×34 map; the five existing buildings stay in their approved positions and the previously improved facade collision is unchanged. This revision organizes public routes, semi-private home frontage, a truly private yard and natural woodland. Coordinates are zero-based chart-local tiles with origin in the northwest; ranges are inclusive.
+
+| Zone | Exact target / footprint | Treatment |
+| --- | --- | --- |
+| Player home | building x7–15, y5–9; white fence x4 y6–10 and y10 x5–9 | Open front access and planted side garden; retained. |
+| Neighbor cottage | building x7–14, y13–16 | Unfenced sitting terrace and garden; retained. |
+| Laboratory | building x28–39, y5–11; west woodland target x23–26, y4–12 | Campus frontage retained; irregular wooded buffer narrows the unused north space. |
+| Orchard Green | x31–41, y14–19; central paved court x35–39, y15–18 | Public well, seating and plant borders; retained. |
+| Garden cottage | building x24–31, y23–27; rear enclosure x23–28, y19–22 | Brown fence around perimeter except rear threshold (26,22); private planting x24–27, y20–21. |
+| Riverside cottage | building x35–42, y21–25 | Open/semi-private service yard; retained. |
+| Southwest orchard | target x6–18, y22–29 | 60 added forest tiles; existing green/blossom tree art, irregular edge. |
+| Southern wooded edge | target x27–40, y29–30 | 5 added forest tiles. |
+| West neighborhood buffer | target x4–6, y11–16 | 5 added forest tiles. |
+| North residential edge | target x7–19, y4–6 | 4 added forest tiles. |
+| Laboratory buffer | target x23–26, y4–12 | 24 added forest tiles. |
+
+The exact accepted woodland coordinates are computed by `hoshino-hinode-spatial.js` from authored row ranges, existing terrain and frozen pre-change connectivity. Large candidate groves are subdivided when needed; remaining public tiles reachable before the change must remain reachable after it. No new forest is placed on roads, buildings, existing landscaping, NPC/interaction/gate cells, restrictions, elevations, encounters or connector overrides. The proposed eastern park edge was rejected by these checks and remains unchanged. The existing terrain renderer and green/blossom tree assets render the new forest; no new art or changes outside Hinode.
+
+### Private garden door and navigation
+
+The Garden cottage keeps its original public front threshold (28,27) and original interior front door (7,10). A second interior door at (7,0) leads directly to the rear exterior threshold (26,22). The nine private garden cells are x24–27/y20–21 plus (26,22); the 15 connected brown fence segments fill the remaining perimeter. The second door is rendered using the existing orchard door atlas. The player walks onto doors to transition, never by tapping an adjacent tile. Private/public cardinal crossing is denied even if a facade edge is transparent. The existing front door remains usable in both directions. Old saves inside the newly private yard remain loadable; old saves on newly solid woodland or fence tiles recover on the public side. No public gate or new quest lock is added.
+
+### Verification and status
+
+Executed the five new regression cases from `tests/hoshino-hinode-spatial.test.mjs` against transformed authored source using a JS harness: all passed. 98 new woodland cells matched the projected world surface; 327 pre-change legal forest/fence save locations recovered across three capability profiles; all 14 private boundary edges rejected crossing; original door/seam connectivity and all surviving previously connected public tiles preserved. Full front-to-rear-to-front walking and transition round trip passed, including a synthetic exposed facade-edge bypass check. Existing lot locations, NPCs and gates unchanged. This evaluation did not decode the actual browser images, run the full Node/CI suite or capture the live game. Phase 11.29.3 remains open pending visual owner acceptance; do not expand to 11.29.4 yet.
