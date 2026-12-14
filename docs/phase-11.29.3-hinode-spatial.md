@@ -1,0 +1,42 @@
+# 11.29.3 — Hinode spatial redesign, fourth revision
+
+Owner direction: reduce unstructured empty green space, create purposeful neighborhoods and natural boundaries, and give selected homes private backyards accessible only from an interior second door. Keep the improved facade collision unchanged.
+
+## Tile-level design brief
+
+Coordinates are zero-based, inclusive, on the existing 46 × 34 approved Hinode grid.
+
+| Zone | Coordinates | Treatment |
+| --- | --- | --- |
+| Player home | Building x7–15 y5–9; fence x4 y6–10 and y10 x5–9 | White-fenced side garden and front entrance at (11,9); no repeated rear enclosure. |
+| Neighbor cottage | Building x7–14 y13–16 | Open sitting terrace at y17, planted edges and woodland buffer on west. |
+| Laboratory | Building x28–39 y5–11 | Preserve civic frontage and door (34,11); woodland buffer to west, x23–26 y4–12. |
+| Orchard Green | x31–41 y14–19 | Retain public landscaped square, well and benches; preserve walk-through public connections. |
+| Garden cottage | Building x24–31 y23–27 | Front entrance (28,27) unchanged; private brown-fenced kitchen garden x23–28 y19–22. |
+| Riverside cottage | Building x35–42 y21–25 | Open/semi-private service yard and natural planting, no identical full fence. |
+| Southwest orchard | Candidate rows x6–18 y22–29 | Replace redundant grass with irregular woodland; retain all safe public connections. |
+| Southern edge | x27–40 y29–30 | Woodland pockets without narrowing the southern tutorial exit. |
+| West/north neighborhood | x4–6 y11–16; x7–19 y4–6 | Small tree buffers separating open residential space. |
+
+### Private kitchen garden
+
+The 6 × 4 outer rectangle (23,19)–(28,22) has 15 brown modular fence tiles. The only gap is (26,22), the rear doorway threshold adjoining the cottage. The eight garden tiles x24–27 y20–21 plus threshold (26,22) form a private navigation zone. Crop rows are at x24,25,27; x26 is a clear aisle. The existing interior front door (7,10) remains unchanged. The new rear interior door (7,0) connects to (26,22) in the village. Both directions use the existing walk-on doorway transition. Movement across the private/public boundary is rejected even if a facade alpha mask opens an adjoining roof tile. Fences use existing cardinal connectivity masks and approved brown artwork. No public gate is added.
+
+### Actual accepted woodland cells (transformed-source baseline)
+
+- Southwest orchard: 60.
+- Laboratory buffer: 24.
+- Southern edge: 5.
+- West neighborhood buffer: 5.
+- North residential edge: 4.
+- Eastern park edge: 0; candidates retained as walkable/unchanged when protected or needed for connectivity.
+
+The exact accepted coordinate sets are computed by the deterministic guarded patch planner in `hoshino-hinode-spatial.js`. It reserves existing lots, paths, props, NPCs, encounter tiles, gates, elevation and connector overrides, and compares public reachability against the frozen pre-change components across all three capability profiles. Failed broad patches are split into smaller groups. No other settlement is changed by this layer.
+
+## Implementation and verification
+
+Runtime loads this layer after the existing yard and landscape assets are ready. Existing facade alpha collision code and approved building positions are unchanged. A missing atlas leaves the previous layout in place. Existing saves on newly solid woods/fences can recover on legal public tiles in the same map without crossing gates or the private boundary.
+
+Executed transformed-source checks: 98 new forest tiles; 15 brown enclosure segments replacing the old six; nine private tiles; public valid tiles 676→563 (early) and 696→583 (later profiles). All previously connected public endpoints and surviving public tiles remained reachable. All 98 new forest cells matched projected surface samples. Fourteen private boundary edges were blocked; front/rear transitions and both return directions passed; 327 old-save recovery checks passed. Five focused regression cases in `tests/hoshino-hinode-spatial.test.mjs` were evaluated against fetched repository source and passed.
+
+Limitations: these checks used the approved map transforms and source navigation, not actual decoded browser facade masks, live rendering or the full CI suite. The exact accepted forest cells can differ if browser/runtime conditions alter the eligible graph. The rear door is rendered with existing door artwork and needs visual review in context. Phase remains open for owner acceptance; do not expand the design to other settlements yet.
