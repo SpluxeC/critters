@@ -21,3 +21,16 @@ test('chart graph finds strong components in a walkable grid',()=>{
  const m={w:3,h:2,elevation:{}},nav={valid:()=>true,localElevationStep:()=>true};
  const r=chartConnectivity(m,'v',nav,{},T);assert.equal(r.labels.size,6);assert.equal(new Set(r.labels.values()).size,1);
 });
+
+test('candidate native session uses uphill stairs and a downhill two-tile hop',()=>{
+ const source=fs.readFileSync(path.resolve(__dirname,'../../hoshino-navigation.js'),'utf8'),vm=require('node:vm'),window={};
+ vm.runInNewContext(compileNavigation(source).candidate,{window});
+ const terrainSource=fs.readFileSync(path.resolve(__dirname,'../../hoshino-terrain.js'),'utf8'),start=terrainSource.indexOf(' function elevationStep'),end=terrainSource.indexOf(' // Coarse elevation',start);
+ assert.ok(start>=0&&end>start);
+ const elevationStep=new Function('DIR','authoredRouteEdges','edgeKey',terrainSource.slice(start,end)+';return elevationStep')({N:[0,-1],E:[1,0],S:[0,1],W:[-1,0]},new Set(),()=>null);
+ const m={w:12,h:12,terrain:Array(144).fill('grass'),places:[],interactive:[],npcs:[],gates:[],restrictions:{},elevation:{'5,5':{kind:'high',level:1},'5,6':{kind:'stairs',level:1,direction:'N'}},editorConstruction:{'5,5':raised,'5,6':stair,'6,5':ledge}};
+ const blueprint={region:{places:[]},details:{v:m}},terrain={caves:()=>[],elevationStep,meets:()=>true},settlements={portals:()=>[]};
+ const run=(x,y,dx,dy,expected)=>{const n=window.CRITTERS_HOSHINO_NAVIGATION.create(blueprint,terrain,settlements,{map:'v',x,y});assert.equal(n.step(dx,dy,{}),!!expected);const p=n.position();assert.deepEqual([p.x,p.y],expected||[x,y])};
+ run(5,7,0,-1,[5,6]);run(5,6,0,-1,[5,5]);run(5,5,0,1,[5,6]);run(5,6,0,1,[5,7]);run(5,5,1,0,[7,5]);run(7,5,-1,0,null);run(6,4,0,1,null);run(4,6,1,0,null);
+ const n=window.CRITTERS_HOSHINO_NAVIGATION.create(blueprint,terrain,settlements,{map:'v',x:5,y:5});assert.equal(n.step(1,0,{},p=>p.x===7&&p.y===5),false);
+});

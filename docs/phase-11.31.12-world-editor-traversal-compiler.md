@@ -9,3 +9,5 @@ A traversal candidate stages both game.js and hoshino-navigation.js, with indivi
 Only empty verified outdoor settlement grass/yard construction batches are supported; regional ledge/height changes, mixed compiler batches and repeated application remain gated. No live game, map, art or save modifications. Focused tests added; CI and physical PC approval pending.
 
 Added a bounded full-settlement graph comparison (up to 20,000 cells per affected chart, three capability samples). It rejects splitting or merging original two-way components or creating new directed edges between them. This is a conservative local chart proof, not global adventure progression verification. Candidate native step checks are separate.
+
+Verification: seven isolated validation/graph/source checks, eight actual patched-native navigation movements on a synthetic chart, and actual game candidate syntax passed in a JS harness. Added native movement Node fixture and real settlement Chromium staged candidate test with both original source files checked byte-exact. Full Node/Chromium and regression execution remain pending.
