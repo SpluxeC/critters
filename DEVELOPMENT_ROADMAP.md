@@ -84,12 +84,12 @@ The phase numbering is reconstructed from recent implementation commits and the 
 
 ## Phase 11.31 — PC World Editor (proposed)
 
-Owner authorized 11.31.1; subsequent phases remain proposed. See [World Editor design](docs/phase-11.31-world-editor-design.md).
+Owner authorized 11.31.1 and 11.31.2; subsequent phases remain proposed. See [World Editor design](docs/phase-11.31-world-editor-design.md).
 
 | Phase | Scope | Status |
 | --- | --- | --- |
-| 11.31.1 | Native world and asset audit, read-only world and exact roundtrip | Implemented source; [audit/foundation](docs/phase-11.31.1-world-editor-foundation.md); CI/runtime verification and PC review pending |
-| 11.31.2 | Desktop workspace, world navigation, asset catalog and animation | Proposed |
+| 11.31.1 | Native world and asset audit, read-only world and exact roundtrip | Implemented; 4/4 Node tests and native browser smoke passed in 49391273355; PC review pending |
+| 11.31.2 | Desktop workspace, world navigation, asset catalog and animation | Implemented; [workspace](docs/phase-11.31.2-world-editor-workspace.md); core browser smoke passed; final visibility/HD regression and PC review pending |
 | 11.31.3 | Selection, bulk editing, empty-only asset brush, terrain brush, undo | Proposed |
 | 11.31.4 | Connected lines, fences, cliffs, ledges, elevation and terrain transitions | Proposed |
 | 11.31.5 | Mixed forest brush, presets, thinning and boundary validation | Proposed |
