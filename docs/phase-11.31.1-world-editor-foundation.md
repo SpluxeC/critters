@@ -20,3 +20,6 @@
 - Source audit executed against repository: regional grid/scale, detail/interior counts, exact terrain lengths, 30 unique connectors, asset registry counts, production bootstrap/index replacement anchors each matched exactly once. Production game source unchanged in these commits.
 - Added Node tests for actual source byte-exact no-op, fail-closed instrumentation, local path and HTTP guards. Added optional Chromium smoke for native loader, chart roundtrip, map inspector, empty patch download, registry and save isolation; dedicated Actions workflow. No actual local clone was possible in assistant runtime (GitHub DNS unavailable). Await CI outcome and browser review; do not mark tests or PC visual acceptance passed yet.
 - Next: confirm browser smoke and runtime loader, then 11.31.2 actual production-art renderer and full editor UI. Existing full mobile and 11.18 acceptance remain pending.
+
+## Verification follow-up (11.31.2)
+The first job passed four Node tests but skipped browser smoke because Ubuntu 26.04 was unsupported. After pinning Ubuntu 24.04, run 49391273355 passed the same four tests and native Chromium smoke, including all 14 outdoor chart roundtrips, source-byte proof and save isolation. See [11.31.2 workspace](phase-11.31.2-world-editor-workspace.md). Physical PC and visual acceptance remain separate.
