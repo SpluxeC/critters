@@ -3,7 +3,7 @@
 Updated 2026-12-13. Source snapshot before non-fence artwork handoff: [d52ed0c](https://github.com/SpluxeC/critters/commit/d52ed0cb4d77cca139331057a1bfac18c10601e2). Reconcile current main before new development.
 
 ## Current focus
-[11.29.3 Hinode landscaping benchmark](docs/phase-11.29.3-hinode-landscape.md) reopened for owner feedback; composition correction implemented with longer wrapping fences, a connected village green walkway and well, kitchen garden rows, grouped cottage planting and reduced old scatter. Source navigation verification in progress; new visual acceptance pending. Do not expand the revised design until the Hinode result is reviewed.
+[11.29.3 Hinode landscaping benchmark](docs/phase-11.29.3-hinode-landscape.md) reopened for owner feedback; composition correction implemented with longer wrapping fences, a connected village green walkway and well, kitchen garden rows, grouped cottage planting and reduced old scatter. Final transformed-source checks passed: 55 accepted props, 24 remapped ground cells, 16 fence cells, 4,692 collision comparisons and 108 save recoveries. One shrub deferred; new visual acceptance pending. Do not expand the revised design until the Hinode result is reviewed.
 
 [11.29.2 residential yards](docs/phase-11.29.2-residential-yards.md) implemented: 23 fenced properties, 98 connected fence cells, shared navigation/render records and save recovery. All four new yard tests and three composition tests passed in CI; full suite 586 pass / 47 fail. Corrected residential mobile fixtures; new mobile evidence and visual acceptance pending. 11.29.3 Hinode benchmark implemented above.
 
