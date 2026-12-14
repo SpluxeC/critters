@@ -30,7 +30,7 @@ el('export').onclick=()=>{const blob=new Blob([JSON.stringify(proof.patch,null,2
 new ResizeObserver(resize).observe(canvas);
 async function start(){
  try{
-  const frame=el('runtime');if(frame.contentDocument?.readyState!=='complete'||!frame.contentWindow.CRITTERS_HOSHINO_EDITOR_READONLY)await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(Error('Native loader did not initialize')),30000);frame.addEventListener('load',()=>{clearTimeout(timer);resolve()},{once:true})});
+  const frame=el('runtime');if(!frame.contentWindow.CRITTERS_HOSHINO_EDITOR_READONLY)await new Promise((resolve,reject)=>{let attempts=0;const timer=setInterval(()=>{if(frame.contentWindow.CRITTERS_HOSHINO_EDITOR_READONLY){clearInterval(timer);resolve()}else if(++attempts>=300){clearInterval(timer);reject(Error('Native loader did not initialize'))}},100)});
   if(!frame.contentWindow.CRITTERS_HOSHINO_EDITOR_READONLY)throw Error('Native loader bridge unavailable');
   api=await frame.contentWindow.CRITTERS_HOSHINO_EDITOR_READONLY;meta=api.metadata();
   const o=api.overview();overview=document.createElement('canvas');overview.width=o.w;overview.height=o.h;const g=overview.getContext('2d');o.tiles.forEach((t,i)=>{g.fillStyle=colors[t]||'#4b5952';g.fillRect(i%o.w,Math.floor(i/o.w),1,1)});
