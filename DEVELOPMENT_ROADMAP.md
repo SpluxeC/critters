@@ -84,7 +84,7 @@ The phase numbering is reconstructed from recent implementation commits and the 
 
 ## Phase 11.31 — PC World Editor (proposed)
 
-Owner authorized continuation through 11.31.20 (scoped staged native compilers). See [World Editor design](docs/phase-11.31-world-editor-design.md).
+Owner authorized continuation through 11.31.21 (scoped staged native compilers). See [World Editor design](docs/phase-11.31-world-editor-design.md).
 
 | Phase | Scope | Status |
 | --- | --- | --- |
@@ -119,12 +119,12 @@ Owner authorized continuation through 11.31.20 (scoped staged native compilers).
 
 | 11.31.19 | Regional forest and boundary compilation | [Scoped implementation](docs/phase-11.31.19-world-editor-regional-forest.md); CI/global acceptance pending |
 | 11.31.20 | Regional construction, elevation and water transitions | [Scoped implementation](docs/phase-11.31.20-world-editor-regional-construction.md); CI and broader water traversal pending |
-| 11.31.21 | Multi-tile assets, linked objects and editing coverage | Proposed |
+| 11.31.21 | Multi-tile assets, linked objects and editing coverage | [Scoped implementation](docs/phase-11.31.21-world-editor-building-footprints.md); new buildings and broader asset coverage pending |
 | 11.31.22 | Candidate application, backups, rollback and save recovery | Proposed |
 | 11.31.23 | Global progression validation and full regression/playtest | Proposed |
 | 11.31.24 | PC packaging, performance, usability and owner acceptance | Proposed |
 
-Four proposed closeout phases remain after 11.31.20. Release requires actual regression and PC acceptance; scope may need adjustment based on results.
+Three proposed closeout phases remain after 11.31.21. Release requires actual regression and PC acceptance; scope may need adjustment based on results.
 
 ## Broader proposed roadmap
 

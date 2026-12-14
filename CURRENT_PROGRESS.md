@@ -3,6 +3,8 @@
 Updated 2026-12-13. Source snapshot before non-fence artwork handoff: [d52ed0c](https://github.com/SpluxeC/critters/commit/d52ed0cb4d77cca139331057a1bfac18c10601e2). Reconcile current main before new development.
 
 ## Current focus
+2026-12-14 — [11.31.21 linked building footprints](docs/phase-11.31.21-world-editor-building-footprints.md): scoped detached building relocation and footprint reservation, preserved door/interior links and collision; CI pending. Three closeout phases remain.
+
 2026-12-14 — [11.31.20 regional construction](docs/phase-11.31.20-world-editor-regional-construction.md): scoped native regional fences, cliffs, raised terrain, stairs, low-drop ledges and blocked ponds; bounded detour and native movement guards. Four proposed closeout phases remain; CI pending. No live changes.
 
 2026-12-14 — [11.31.19 regional forest](docs/phase-11.31.19-world-editor-regional-forest.md): scoped mixed regional planting and native solid collision with bounded detour certificate; fixed two failing CI fixtures, full CI pending. Five proposed closeout phases remain; no live changes.

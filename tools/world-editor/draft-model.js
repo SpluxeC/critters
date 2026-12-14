@@ -6,7 +6,7 @@ const GROUND=Object.freeze(['grass','yard','path','road','plaza','stone']);
 const LIMIT=10000, HISTORY=100;
 const topology=typeof module==='object'&&module.exports?require('./construction.js'):root.CrittersConstruction;
 const forest=typeof module==='object'&&module.exports?require('./forest.js'):root.CrittersForest;
-function create({baseCell,assets,width,height,nativeStructure=()=>null,gameplayCheck=()=>false}){
+function create({baseCell,assets,width,height,nativeStructure=()=>null,gameplayCheck=()=>false,gameplayFootprint=()=>null}){
  const catalog=new Map(assets.map(a=>[a.id,a])),overrides=new Map(),undo=[],redo=[];
  let serial=0,revision=0;
  const inBounds=(x,y)=>Number.isInteger(x)&&Number.isInteger(y)&&x>=0&&y>=0&&x<width&&y<height;
@@ -20,6 +20,7 @@ function create({baseCell,assets,width,height,nativeStructure=()=>null,gameplayC
   if(JSON.stringify(v.asset??null)!==JSON.stringify(b.asset??null))d.asset=copy(v.asset??null);
   return Object.hasOwn(d,'terrain')||Object.hasOwn(d,'asset')||Object.hasOwn(d,'gameplay')?d:null;
  }
+ function checkReservations(records){const edits=new Map(records.map(c=>[key(c.x,c.y),c])),used=new Set();for(const c of records){if(c.gameplay?.entity?.kind!=='building')continue;const area=gameplayFootprint(c,c.gameplay.entity);if(!area?.length)throw Error('Building footprint unavailable');for(const p of area){const k=key(p.x,p.y);if(used.has(k)||edits.has(k)&&edits.get(k)!==c)throw Error('Building footprint overlaps another edit');used.add(k)}}}
  function transaction(label,fn){
   const changes=new Map();
   const get=(x,y)=>{const k=key(x,y);return changes.has(k)?changes.get(k).value:current(x,y)};
@@ -32,6 +33,7 @@ function create({baseCell,assets,width,height,nativeStructure=()=>null,gameplayC
   }
   const edits=[];
   for(const [k,{base,value}] of changes){const before=overrides.get(k)||null,after=normalized(base,value);if(JSON.stringify(before)!==JSON.stringify(after))edits.push({k,before:copy(before),after:copy(after)})}
+  const proposed=new Map(overrides);for(const e of edits){if(e.after)proposed.set(e.k,e.after);else proposed.delete(e.k)}checkReservations([...proposed.values()]);
   const size=overrides.size+edits.reduce((n,e)=>n+Number(!!e.after)-Number(!!e.before),0);
   if(size>LIMIT)throw Error('Draft exceeds '+LIMIT+' changed cells');
   if(edits.length){apply(edits,'after');undo.push({label,edits});if(undo.length>HISTORY)undo.shift();redo.length=0}
@@ -161,6 +163,7 @@ function create({baseCell,assets,width,height,nativeStructure=()=>null,gameplayC
   // A moved native identity must have its original coordinate explicitly cleared or replaced.
   const removedNative=new Set();for(const q of next.values()){const b=baseline(q.x,q.y);if(b?.asset&&Object.hasOwn(q,'asset')&&q.asset?.id!==b.asset.id)removedNative.add(b.asset.id)}
   for(const d of next.values()){const a=d.asset;if(a?.origin!=='native')continue;const b=baseline(d.x,d.y);if(b?.asset?.id!==a.id&&!removedNative.has(a.id))throw Error('Native asset original location is missing')}
+  checkReservations([...next.values()]);
   const edits=[];for(const k of new Set([...overrides.keys(),...next.keys()])){const before=overrides.get(k)||null,after=next.get(k)||null;if(JSON.stringify(before)!==JSON.stringify(after))edits.push({k,before:copy(before),after:copy(after)})}
   if(edits.length){apply(edits,'after');undo.push({label:'Restore draft',edits});if(undo.length>HISTORY)undo.shift();redo.length=0}serial=maxSerial;return {changed:edits.length};
  }

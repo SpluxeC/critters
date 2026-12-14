@@ -39,11 +39,12 @@ function partitionDraft(cells){
    groups[kind].push({...coords,asset});
   }
   if(hasGameplay){
-   const kind=gameplay?.entity?.kind==='entrance'?'entrance':'gameplay';
+   const kind=['entrance','building'].includes(gameplay?.entity?.kind)?'entrance':'gameplay';
    if(hasTerrain)compatibleLayer(terrain,kind,{kind:gameplay?.encounter?'encounter':gameplay?.entity?.kind==='npc'?'npc':'block'});
    groups[kind].push({...coords,gameplay});
   }
  }
+ if(cells.some(c=>c.gameplay?.entity?.kind==='building')&&!cells.every(c=>c.gameplay?.entity?.kind==='building'&&Object.keys(c.gameplay).length===1&&!Object.hasOwn(c,'asset')&&!Object.hasOwn(c,'terrain')))throw Error('Use a separate building-only reviewed draft');
  return Object.fromEntries(ORDER.filter(k=>groups[k].length).map(k=>[k,groups[k]]));
 }
 // Resolve only explicitly compatible same-cell layers. Original native plans
@@ -114,6 +115,7 @@ function compileUnified(source,plans){
  if(typeof source!=='string'||/\/\* CRITTERS_EDITOR_[A-Z_]+_CANDIDATE \*\//.test(source)||source.split(ANCHOR).length!==2)throw Error('Unified compilation requires pristine native source');
  if(!plans||typeof plans!=='object'||Object.keys(plans).some(k=>!ORDER.includes(k)))throw Error('Unknown compiler category');
  const kinds=ORDER.filter(k=>Object.hasOwn(plans,k));if(kinds.length<2)throw Error('Unified compilation requires at least two edit categories');
+ if(plans.entrance?.some(o=>Number.isInteger(o.source?.w)))throw Error('Linked building moves require a separate candidate');
  const operations={},insertions=new Map(),cells=new Set(),assetIds=new Set();
  const normalized={};for(const kind of kinds)normalized[kind]=adapters[kind].compile(source,plans[kind]).operations;
  const {effective,layers}=resolveLayers(normalized);

@@ -68,6 +68,7 @@ async function applyNativeEntrances(blueprint,terrain,settlements,surface,layout
  }catch(e){for(const u of groups.values()){Object.assign(u.m,u.original);delete u.m.editorEntrances}throw e}
 }
 function compileEntrances(source,plan){
+ if(Array.isArray(plan)&&plan.length&&plan.every(o=>Number.isInteger(o.source?.w)))return require('./building-compiler.cjs').compileBuildings(source,plan);
  if(typeof source!=='string'||/\/\* CRITTERS_EDITOR_(?:TERRAIN|ASSET|CONSTRUCTION|FOREST|GAMEPLAY|ENTRANCE|UNIFIED|REGIONAL)_CANDIDATE \*\//.test(source)||source.split(ANCHOR).length!==2)throw Error('Native loader anchor changed or candidate already present');
  const operations=normalizeEntrancePlan(plan),insertion='  '+MARK+'\n  await ('+applyNativeEntrances.toString()+')(blueprint,terrain,settlements,surface,layout,'+JSON.stringify(operations)+',window.CRITTERS_HOSHINO_NAVIGATION.create,window.CRITTERS_TOWN_ART,'+chartConnectivity.toString()+','+compareChartConnectivity.toString()+','+remapEntranceGraph.toString()+');\n';
  const candidate=source.replace(ANCHOR,()=>insertion+ANCHOR);new(require('node:vm').Script)(candidate);

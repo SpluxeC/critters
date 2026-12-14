@@ -25,7 +25,16 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
   const kind=l.kind==='building'?'entrance':'warp',eligible=!l.requirement&&!l.rear&&side==='a'&&['building','facility'].includes(l.kind);
   gameplayEntities.push({id:l.id+':'+side,kind,name:l.name||l.kind,map:p.map,x:p.x,y:p.y,eligible,reason:eligible?'Proposed exterior threshold; facade verification required':'Protected reciprocal/progression endpoint',linkId:l.id,side,requirement:l.requirement||''});
  }
+ const buildingTools=window.CrittersBuilding;
+ for(const map of chartMaps.filter(m=>m!=='region')){const m=nav.mapDetail(map);for(const b of m?.places||[]){const l=links.find(l=>l.a.map===map&&l.b.map==='interior:'+b.id);if(!b.interior)continue;const eligible=buildingTools.detachedBuilding(m,b,l,links);
+  gameplayEntities.push({id:'building:'+b.id,kind:'building',name:b.name,map,x:b.x,y:b.y,w:b.w,h:b.h,doorX:l?.a.x,doorY:l?.a.y,doorId:l?.id,exitId:l?.exitId,buildingId:b.id,eligible,reason:eligible?'Detached building relocation (click new upper-left tile)':'Protected linked property'});}}
  const entityById=new Map(gameplayEntities.map(e=>[e.id,e]));
+ function gameplayFootprint(c,e){const a=entityById.get(e?.id);if(!a?.eligible||a.kind!=='building'||a.map!==c.map)return null;return buildingTools.footprint(c.x,c.y,a.w,a.h,1);}
+ function buildingTarget(b,e){
+  const a=entityById.get(e.id);if(!b||!a?.eligible||a.kind!=='building'||a.map!==b.map||buildingTools.overlaps({x:a.x,y:a.y,w:a.w,h:a.h},{x:b.localX,y:b.localY,w:a.w,h:a.h}))return false;
+  const cells=gameplayFootprint(b,e);return cells.every(p=>{const t=captured.get(cellKey(p.x,p.y));return t?.map===b.map&&t.editable&&t.sceneryInspected&&!t.asset&&t.groundSource==='settlement-ground'&&['grass','yard'].includes(t.terrain)});
+ }
+
  const encounterProfiles=[];
  for(const map of chartMaps.filter(m=>m!=='region')){
   const m=nav.mapDetail(map),seen=new Set();
@@ -47,6 +56,7 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
   return {id:link.id+':a',source:{id:link.id,exitId:link.exitId,buildingId:b.id,map:link.b.map,x:link.a.x,y:link.a.y},terrain:t};
  }
  function gameplayCheck(b,g,asset){
+  if(g?.entity?.kind==='building')return !asset&&Object.keys(g).length===1&&buildingTarget(b,g.entity);
   if(g?.entity?.kind==='entrance')return !asset&&Object.keys(g).length===1&&b?.entranceTarget?.id===g.entity.id;
   if(!b?.gameplayEligible||b.entranceTarget||asset||!g||Object.keys(g).some(k=>!['collision','encounter','entity'].includes(k)))return false;
   if(g.collision!==undefined&&g.collision!=='block')return false;
@@ -224,7 +234,8 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
  function forestInfo(x,y){const k=cellKey(x,y),b=captured.get(k),d=draft.get(k),a=d&&Object.hasOwn(d,'asset')?d.asset:b?.asset;return a&&entriesById.get(a.assetId)?.forest?{...a,kind:entriesById.get(a.assetId).forestKind,blocking:!!a.boundary}:null}
  async function prepareDraft(cells){
   if(!Array.isArray(cells)||cells.length>10000)throw Error('Invalid import');
-  const blocks=new Map();for(const c of cells){if(!Number.isInteger(c.x)||!Number.isInteger(c.y)||c.x<0||c.y<0||c.x>=terrain.width||c.y>=terrain.height)throw Error('Invalid import coordinate');if(!captured.has(cellKey(c.x,c.y))||(!captured.get(cellKey(c.x,c.y)).sceneryInspected&&(Object.hasOwn(c,'asset')||Object.hasOwn(c,'gameplay')))){const x=Math.floor(c.x/16)*16,y=Math.floor(c.y/16)*16;blocks.set(cellKey(x,y),{x,y})}}
+  const expanded=cells.flatMap(c=>c.gameplay?.entity?.kind==='building'?[c,...(gameplayFootprint(c,c.gameplay.entity)||[]).map(p=>({...p,asset:null}))]:[c]);
+  const blocks=new Map();for(const c of expanded){if(!Number.isInteger(c.x)||!Number.isInteger(c.y)||c.x<0||c.y<0||c.x>=terrain.width||c.y>=terrain.height)throw Error('Invalid import coordinate');if(!captured.has(cellKey(c.x,c.y))||(!captured.get(cellKey(c.x,c.y)).sceneryInspected&&(Object.hasOwn(c,'asset')||Object.hasOwn(c,'gameplay')))){const x=Math.floor(c.x/16)*16,y=Math.floor(c.y/16)*16;blocks.set(cellKey(x,y),{x,y})}}
   if(blocks.size>256)throw Error('Import exceeds 256 recapture blocks; split draft into smaller regions');
   const saved=[...draft];draft.clear();renderRuntime.groundLayer=null;
   try{const target=document.createElement('canvas');target.width=target.height=16*20;
@@ -235,7 +246,14 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
  // A separate native navigation session, never the adventure state or save.
  let walkSession=null;
  // Re-capture real native cells and emit only late-bound, walkable chart ground changes.
+ async function buildingCompilePlan(cells){
+  if(!await prepareDraft(cells))throw Error('Cannot inspect complete building footprint');
+  buildingTools.reservationConflict(cells,gameplayFootprint);
+  return clone(cells.map(c=>{const b=editCell(c.x,c.y),e=entityById.get(c.gameplay?.entity?.id);if(!e||!buildingTarget(b,c.gameplay.entity)||c.map!==b.map||c.localX!==b.localX||c.localY!==b.localY||Object.keys(c.gameplay).length!==1||Object.hasOwn(c,'terrain')||Object.hasOwn(c,'asset'))throw Error('Protected building footprint');return {map:c.map,x:c.localX,y:c.localY,source:{buildingId:e.buildingId,id:e.doorId,exitId:e.exitId,x:e.x,y:e.y,w:e.w,h:e.h,doorX:e.doorX,doorY:e.doorY}}}));
+ }
+ function verifyCompiledBuildings(cells){for(const c of cells){const p=surface.locate(c.x,c.y),m=p&&nav.mapDetail(p.map),id=c.gameplay.entity.id.slice(9),a=m?.editorBuildings?.[id],b=m?.places.find(b=>b.id===id);if(!a||!b||b.x!==c.localX||b.y!==c.localY||p.map!==c.map)throw Error('Candidate building position mismatch');const l=nav.buildingLinks().find(l=>l.id===a.source.id);if(!l||l.a.x!==a.door.x||l.a.y!==a.door.y||l.exitId!==a.source.exitId)throw Error('Candidate building link mismatch');const session=window.CRITTERS_HOSHINO_NAVIGATION.create(blueprint,terrain,settlements,{...l.a,y:l.a.y+1},{surface});session.setActorProvider(map=>population.actors(map));if(!session.step(0,-1,initialCap)||!session.transition(l.id,initialCap)||!session.transition(l.exitId,initialCap)||session.position().x!==l.a.x||session.position().y!==l.a.y||session.position().map!==l.a.map)throw Error('Candidate building return failed')}return true}
  async function entranceCompilePlan(cells){
+  if(cells.length&&cells.every(c=>c.gameplay?.entity?.kind==='building'))return buildingCompilePlan(cells);
   if(!Array.isArray(cells)||!cells.length||cells.length>1000||cells.some(c=>c.gameplay?.entity?.kind!=='entrance'||Object.keys(c.gameplay).length!==1||Object.hasOwn(c,'terrain')||Object.hasOwn(c,'asset')))throw Error('Use an entrance-only reviewed draft');
   if(!await prepareDraft(cells))throw Error('Cannot inspect native facade');
   const ops=[],seen=new Set();
@@ -244,6 +262,7 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
   return clone(ops);
  }
  function verifyCompiledEntrances(cells){
+  if(cells.length&&cells.every(c=>c.gameplay?.entity?.kind==='building'))return verifyCompiledBuildings(cells);
   for(const c of cells){const p=surface.locate(c.x,c.y),m=p&&nav.mapDetail(p.map),a=m?.editorEntrances?.[p.x+','+p.y],l=a&&nav.buildingLinks().find(l=>l.id===a.source.id);
    if(!a||p.map!==c.map||p.x!==c.localX||p.y!==c.localY||c.gameplay.entity.id!==a.source.id+':a'||!l||l.a.x!==p.x||l.a.y!==p.y||l.a.map!==p.map||l.exitId!==a.source.exitId||l.b.map!==a.returnPoint.map||l.b.x!==a.returnPoint.x||l.b.y!==a.returnPoint.y||nav.valid({map:p.map,x:a.source.x,y:a.source.y},initialCap)||!nav.valid(p,initialCap)||m.terrain[p.y*m.w+p.x]!=='door')throw Error('Candidate entrance identity/collision mismatch');
    const session=window.CRITTERS_HOSHINO_NAVIGATION.create(blueprint,terrain,settlements,{map:p.map,x:p.x,y:p.y+1},{surface});
@@ -428,6 +447,7 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
    if(c.asset?.boundary&&!entriesById.get(c.asset.assetId)?.forestSolid)throw Error('Boundary needs solid woodland art');
    next.set(k,clone(c));
   }
+  buildingTools.reservationConflict([...next.values()],gameplayFootprint);
   draft.clear();for(const [k,v] of next)draft.set(k,v);
   renderRuntime.groundLayer=null;
  }
@@ -543,6 +563,6 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
  return Object.freeze({
   metadata:()=>clone({width:terrain.width,height:terrain.height,cellSize:terrain.cellSize,tilePixels:S,charts:chartList,maps,connectors:layout.connections().length,seams:surface.seamLanes().length}),
   overview:()=>{const result=[];for(let y=0;y<blueprint.region.h;y++)for(let x=0;x<blueprint.region.w;x++){const c=terrain.cell(x,y);result.push(c?.terrain||blueprint.region.terrain[y*blueprint.region.w+x])}return clone({w:blueprint.region.w,h:blueprint.region.h,tiles:result})},
-  entranceCompilePlan,verifyCompiledEntrances,gameplayCompilePlan,verifyCompiledGameplay,forestCompilePlan,verifyCompiledForest,constructionCompilePlan,compiledConstructionAt,verifyCompiledTraversal,assetCompilePlan,regionalCompilePlan,verifyCompiledRegional,terrainCompilePlan,auditSeams,editCell,prepareDraft,startWalk,stepWalk,stopWalk,gameplayCheck,gameplayEntities:()=>clone(gameplayEntities),encounterProfiles:()=>clone(encounterProfiles),validateDraft,forestInfo:(x,y)=>clone(forestInfo(x,y)),nativeStructure:(x,y)=>clone(nativeStructure(x,y)),constructionInfo:(x,y)=>clone(constructionInfo(x,y)),setDraft,renderViewport,paintPreview,assetEntries:()=>clone(productionEntries),sample,sampleWindow,collisionWindow,detail,entities,project:p=>clone(surface.project(p)),locate:(x,y)=>clone(surface.locate(x,y)),assetRegistry:()=>clone(registry)
+  entranceCompilePlan,verifyCompiledEntrances,gameplayCompilePlan,verifyCompiledGameplay,forestCompilePlan,verifyCompiledForest,constructionCompilePlan,compiledConstructionAt,verifyCompiledTraversal,assetCompilePlan,regionalCompilePlan,verifyCompiledRegional,terrainCompilePlan,auditSeams,editCell,prepareDraft,startWalk,stepWalk,stopWalk,gameplayCheck,gameplayFootprint,gameplayEntities:()=>clone(gameplayEntities),encounterProfiles:()=>clone(encounterProfiles),validateDraft,forestInfo:(x,y)=>clone(forestInfo(x,y)),nativeStructure:(x,y)=>clone(nativeStructure(x,y)),constructionInfo:(x,y)=>clone(constructionInfo(x,y)),setDraft,renderViewport,paintPreview,assetEntries:()=>clone(productionEntries),sample,sampleWindow,collisionWindow,detail,entities,project:p=>clone(surface.project(p)),locate:(x,y)=>clone(surface.locate(x,y)),assetRegistry:()=>clone(registry)
  });
 })();
