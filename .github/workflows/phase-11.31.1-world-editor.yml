@@ -14,7 +14,7 @@ permissions:
 jobs:
   foundation:
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 100
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -37,6 +37,8 @@ jobs:
       - run: node tools/world-editor/entrance-compiler-browser.cjs
         if: success() || failure()
       - run: node tools/world-editor/unified-compiler-browser.cjs
+        if: success() || failure()
+      - run: node tools/world-editor/layered-compiler-browser.cjs
         if: success() || failure()
       - run: node tools/world-editor/browser-smoke.cjs
         if: success() || failure()

@@ -11,3 +11,16 @@ test('incompatible scenery/gameplay, hard ground, forest boundary, directional e
 test('stale layer baseline and occupied native asset reject',()=>{assert.throws(()=>U.resolveLayers({terrain:[ground(4)],decoration:[{...decor(4),terrain:'yard'}]}),/baseline/);assert.throws(()=>U.resolveLayers({terrain:[ground(4)],decoration:[{...decor(4),before:{id:'native'}}]}),/overwrite/);assert.throws(()=>U.resolveLayers({terrain:[ground(4)],decoration:[decor(4)],gameplay:[{map:'v',x:4,y:5,terrain:'grass',kind:'npc'}]}),/overlap/)});
 test('actual candidate preserves reported before material and stages rebased adapter',()=>{const p={terrain:[ground(4)],decoration:[decor(4)]},s=source(),r=U.compileUnified(s,p);assert.equal(r.operations.decoration[0].terrain,'grass');assert.equal(r.layers[0].groundAfter,'yard');assert.ok(r.candidate.includes(JSON.stringify([{...decor(4),terrain:'yard'}])));assert.equal(r.candidate,U.compileUnified(s,{decoration:p.decoration,terrain:p.terrain}).candidate)});
 test('compatible NPC on path and land habitat on yard partition correctly',()=>{const p=U.partitionDraft([cell(4,{terrain:'path',gameplay:{entity:{kind:'npc',id:'r'}}}),cell(5,{terrain:'yard',gameplay:{encounter:'v:2,2'}})]);assert.equal(p.gameplay.length,2);assert.equal(p.terrain.length,2)});
+
+test('native loader executes ground before decoration on one cell',async()=>{
+ const T=require('./terrain-compiler.cjs'),A=require('./asset-compiler.cjs');
+ const s='async function load(blueprint,terrain,settlements,surface,layout){\n'+T.ANCHOR+'\n}\nfunction draw(){\n'+A.DRAW_ANCHOR+'\n}';
+ const m={w:10,h:10,terrain:Array(100).fill('grass'),npcs:[],places:[],interactive:[],gates:[],restrictions:{},elevation:{}},blueprint={details:{v:m}};
+ const surface={project:p=>p,sample:(x,y)=>({position:{map:'v',x,y},tile:m.terrain[y*10+x]}),localOverride:()=>null};
+ const nav=()=>({valid:()=>true,localElevationStep:()=>true,endpoints:()=>[],buildingLinks:()=>[],setActorProvider:()=>{}});
+ const window={CRITTERS_HOSHINO_NAVIGATION:{create:nav},CRITTERS_DECOR_BENCHMARK:{scope:()=> 'village',localPlacement:()=>null,loadArt:async()=>true},CRITTERS_SETTLEMENT_DECOR:{scope:()=>false}};
+ const candidate=U.compileUnified(s,{terrain:[ground(4)],decoration:[decor(4)]}).candidate;
+ const run=new Function('window','hoshinoProjectedVisualTile','const overlay={};'+candidate+';return load;')(window,(r,s)=>s.tile);
+ await run(blueprint,{},{},surface,{charts:()=>[{id:'v'}]});
+ assert.equal(m.terrain[54],'yard');assert.deepEqual(m.editorGroundDecor['4,5'].after,asset);
+});
