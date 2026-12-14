@@ -6,23 +6,24 @@ const GROUND=Object.freeze(['grass','yard','path','road','plaza','stone']);
 const LIMIT=10000, HISTORY=100;
 const topology=typeof module==='object'&&module.exports?require('./construction.js'):root.CrittersConstruction;
 const forest=typeof module==='object'&&module.exports?require('./forest.js'):root.CrittersForest;
-function create({baseCell,assets,width,height,nativeStructure=()=>null}){
+function create({baseCell,assets,width,height,nativeStructure=()=>null,gameplayCheck=()=>false}){
  const catalog=new Map(assets.map(a=>[a.id,a])),overrides=new Map(),undo=[],redo=[];
  let serial=0,revision=0;
  const inBounds=(x,y)=>Number.isInteger(x)&&Number.isInteger(y)&&x>=0&&y>=0&&x<width&&y<height;
  const baseline=(x,y)=>inBounds(x,y)?baseCell(x,y):null;
- function current(x,y){const b=baseline(x,y);if(!b)return null;const d=overrides.get(key(x,y));return {...copy(b),terrain:d?.terrain??b.terrain,asset:d&&Object.hasOwn(d,'asset')?copy(d.asset):copy(b.asset)}}
+ function current(x,y){const b=baseline(x,y);if(!b)return null;const d=overrides.get(key(x,y));return {...copy(b),terrain:d?.terrain??b.terrain,asset:d&&Object.hasOwn(d,'asset')?copy(d.asset):copy(b.asset),gameplay:copy(d?.gameplay||null)}}
  function original(x,y){return baseline(x,y)}
  function normalized(b,v){
   const d={x:b.x,y:b.y,map:b.map,localX:b.localX,localY:b.localY};
   if(v.terrain!==b.terrain)d.terrain=v.terrain;
+  if(v.gameplay&&Object.keys(v.gameplay).length)d.gameplay=copy(v.gameplay);
   if(JSON.stringify(v.asset??null)!==JSON.stringify(b.asset??null))d.asset=copy(v.asset??null);
-  return Object.hasOwn(d,'terrain')||Object.hasOwn(d,'asset')?d:null;
+  return Object.hasOwn(d,'terrain')||Object.hasOwn(d,'asset')||Object.hasOwn(d,'gameplay')?d:null;
  }
  function transaction(label,fn){
   const changes=new Map();
   const get=(x,y)=>{const k=key(x,y);return changes.has(k)?changes.get(k).value:current(x,y)};
-  const put=(x,y,value)=>{const b=baseline(x,y);if(!b||(!b.editable&&!b.forestEditable&&!(b.terrainEditable??b.editable)))throw Error('Protected or uninspected tile');if(!b.editable&&JSON.stringify(value.asset??null)!==JSON.stringify(b.asset??null)&&!(b.forestEditable&&value.asset?.boundary&&definition(value.asset.assetId)?.forestSolid))throw Error('Protected asset');if(!(b.terrainEditable??b.editable)&&value.terrain!==b.terrain)throw Error('Protected terrain');const k=key(x,y);changes.set(k,{base:b,value:copy(value)})};
+  const put=(x,y,value)=>{const b=baseline(x,y);if(!b||(!b.editable&&!b.forestEditable&&!b.gameplayEligible&&!(b.terrainEditable??b.editable)))throw Error('Protected or uninspected tile');if(!b.editable&&JSON.stringify(value.asset??null)!==JSON.stringify(b.asset??null)&&!(b.forestEditable&&value.asset?.boundary&&definition(value.asset.assetId)?.forestSolid))throw Error('Protected asset');if(!(b.terrainEditable??b.editable)&&value.terrain!==b.terrain)throw Error('Protected terrain');if(value.gameplay&&!gameplayCheck(b,value.gameplay,value.asset))throw Error('Unsafe gameplay edit');const k=key(x,y);changes.set(k,{base:b,value:copy(value)})};
   const result=fn(get,put);
   const read=(x,y)=>topology.spec(get(x,y)?.asset?.assetId)||nativeStructure(x,y);
   for(const {value} of changes.values()){
@@ -42,7 +43,7 @@ function create({baseCell,assets,width,height,nativeStructure=()=>null}){
  function paint(cells,assetId){
   const a=definition(assetId);if(!a?.placeable)throw Error('This source has no safe placement adapter yet');
   return transaction('Paint asset',(get,put)=>{let placed=0,skipped=0;for(const {x,y} of points(cells)){
-   const c=get(x,y);if(!c?.editable||c.asset||!a.terrain.includes(c.terrain)||a.forest&&!c.forestEligible){skipped++;continue}
+   const c=get(x,y);if(!c?.editable||c.asset||c.gameplay||!a.terrain.includes(c.terrain)||a.forest&&!c.forestEligible){skipped++;continue}
    put(x,y,{...c,asset:{id:'draft:'+ ++serial,assetId,origin:'draft'}});placed++;
   }return {placed,skipped}})
  }
@@ -55,7 +56,7 @@ function create({baseCell,assets,width,height,nativeStructure=()=>null}){
     const c=get(x,y),existing=topology.spec(c?.asset?.assetId)||nativeStructure(x,y);
     if(existing&&spec.gate&&c?.editable&&c.asset&&existing.family==='fence'&&existing.style===spec.style){put(x,y,{...c,asset:{...c.asset,assetId}});placed++;continue}
     if(existing&&(!existing.native||spec.family==='fence')&&existing.family===spec.family&&existing.style===spec.style&&existing.level===spec.level&&existing.direction===spec.direction&&!spec.gate){joined++;continue}
-    if(!c?.editable||c.asset||existing||!a.terrain.includes(c.terrain))throw Error('Construction blocked; no cells changed');
+    if(!c?.editable||c.asset||c.gameplay||existing||!a.terrain.includes(c.terrain))throw Error('Construction blocked; no cells changed');
     put(x,y,{...c,asset:{id:'draft:'+ ++serial,assetId,origin:'draft'}});placed++;
    }return {placed,joined}
   })
@@ -68,7 +69,7 @@ function create({baseCell,assets,width,height,nativeStructure=()=>null}){
     if(config.mode==='boundary'&&c?.asset?.boundary){joined++;continue}
     const id=forest.choose(p,config,forest.edgeAt(p,keys)),a=definition(id);
     if(!id){skipped++;continue}
-    if(!c?.editable||!c.forestEligible||c.asset||!a.terrain.includes(c.terrain)){
+    if(!c?.editable||!c.forestEligible||c.asset||c.gameplay||!a.terrain.includes(c.terrain)){
      if(config.mode==='boundary')throw Error('Boundary obstructed; no cells changed');skipped++;continue}
     put(p.x,p.y,{...c,asset:{id:'draft:'+ ++serial,assetId:id,origin:'draft',boundary:config.mode==='boundary'}});placed++;
    }return {placed,skipped,joined}
@@ -97,11 +98,27 @@ function create({baseCell,assets,width,height,nativeStructure=()=>null}){
    }return {thinned,skipped}
   })
  }
+ function gameplay(cells,operation){
+  if(!operation||!['collision','encounter','entity'].includes(operation.kind))throw Error('Unknown gameplay edit');
+  const pts=points(cells);
+  if(operation.kind==='entity'&&pts.length!==1)throw Error('Choose exactly one destination');
+  return transaction('Gameplay '+operation.kind,(get,put)=>{let changed=0,skipped=0;
+   if(operation.kind==='entity'){
+    for(const d of overrides.values())if(d.gameplay?.entity?.id===operation.value?.id&&d.gameplay.entity.kind===operation.value.kind){const old=get(d.x,d.y),g={...old.gameplay};delete g.entity;put(d.x,d.y,{...old,gameplay:Object.keys(g).length?g:null})}
+   }
+   for(const p of pts){const c=get(p.x,p.y);if(!c?.gameplayEligible){if(operation.kind==='entity')throw Error('Destination is protected');skipped++;continue}
+    const g={...c.gameplay};if(operation.value===null)delete g[operation.kind];else g[operation.kind]=copy(operation.value);
+    const next=Object.keys(g).length?g:null;
+    if(next&&!gameplayCheck(c,next,c.asset)){if(operation.kind==='entity')throw Error('Invalid linked destination');skipped++;continue}
+    if(JSON.stringify(c.gameplay)!==JSON.stringify(next)){put(p.x,p.y,{...c,gameplay:next});changed++}
+   }return {edited:changed,skipped}
+  })
+ }
  function terrain(cells,kind){
   if(!GROUND.includes(kind))throw Error('Only compatible ground materials can be edited in this phase');
   return transaction('Paint terrain',(get,put)=>{let painted=0,skipped=0;for(const {x,y} of points(cells)){
    const c=get(x,y),a=c?.asset&&definition(c.asset.assetId);
-   if(!c||c.asset?.boundary||!(c.terrainEditable??c.editable)||!GROUND.includes(c.terrain)||a?.placeable&&!a.terrain.includes(kind)){skipped++;continue}
+   if(!c||c.gameplay||c.asset?.boundary||!(c.terrainEditable??c.editable)||!GROUND.includes(c.terrain)||a?.placeable&&!a.terrain.includes(kind)){skipped++;continue}
    if(c.terrain!==kind){put(x,y,{...c,terrain:kind});painted++}
   }return {painted,skipped}})
  }
@@ -111,20 +128,20 @@ function create({baseCell,assets,width,height,nativeStructure=()=>null}){
  function move(selection,dx,dy){
   if(!Number.isInteger(dx)||!Number.isInteger(dy))throw Error('Move must snap to tiles');if(!dx&&!dy)return {changed:0,selection:copy(selection)};
   return transaction('Move assets',(get,put)=>{const group=getSelection(selection,get),source=new Set(group.map(c=>key(c.x,c.y)));
-   for(const c of group){const t=get(c.x+dx,c.y+dy),a=definition(c.asset.assetId);if(!t?.editable||!a.terrain.includes(t.terrain)||a.forest&&!t.forestEligible||t.asset&&!source.has(key(t.x,t.y)))throw Error('Move blocked; no assets changed')}
+   for(const c of group){const t=get(c.x+dx,c.y+dy),a=definition(c.asset.assetId);if(!t?.editable||t.gameplay||!a.terrain.includes(t.terrain)||a.forest&&!t.forestEligible||t.asset&&!source.has(key(t.x,t.y)))throw Error('Move blocked; no assets changed')}
    for(const c of group)put(c.x,c.y,{...c,asset:null});
    const result=[];for(const c of group){const x=c.x+dx,y=c.y+dy,t=get(x,y);put(x,y,{...t,asset:c.asset});result.push({x,y,id:c.asset.id})}return {selection:result,moved:group.length}
   })
  }
  function clipboard(selection){const group=getSelection(selection,current);if(!group.length)return [];const x=Math.min(...group.map(c=>c.x)),y=Math.min(...group.map(c=>c.y));return group.map(c=>({dx:c.x-x,dy:c.y-y,assetId:c.asset.assetId,w:c.asset.w,h:c.asset.h}))}
  function paste(clip,x,y){if(!Array.isArray(clip)||clip.length>LIMIT)throw Error('Invalid clipboard');
-  return transaction('Paste assets',(get,put)=>{const occupied=new Set(),targets=clip.map(p=>{const a=definition(p.assetId),tx=x+p.dx,ty=y+p.dy,t=get(tx,ty),k=key(tx,ty);if(!a?.placeable||!t?.editable||t.asset||!a.terrain.includes(t.terrain)||a.forest&&!t.forestEligible||occupied.has(k))throw Error('Paste blocked; no assets changed');occupied.add(k);return {t,a,p}});
+  return transaction('Paste assets',(get,put)=>{const occupied=new Set(),targets=clip.map(p=>{const a=definition(p.assetId),tx=x+p.dx,ty=y+p.dy,t=get(tx,ty),k=key(tx,ty);if(!a?.placeable||!t?.editable||t.asset||t.gameplay||!a.terrain.includes(t.terrain)||a.forest&&!t.forestEligible||occupied.has(k))throw Error('Paste blocked; no assets changed');occupied.add(k);return {t,a,p}});
    const selection=[];for(const {t,a,p} of targets){const asset={id:'draft:'+ ++serial,assetId:a.id,origin:'draft',...(p.w&&p.h?{w:p.w,h:p.h}:{})};put(t.x,t.y,{...t,asset});selection.push({x:t.x,y:t.y,id:asset.id})}return {pasted:selection.length,selection}
   })
  }
  function history(from,to,side){const item=from.pop();if(!item)return false;apply(item.edits,side);to.push(item);return true}
  function snapshot(){return {revision,cells:[...overrides.values()].map(copy).sort((a,b)=>a.y-b.y||a.x-b.x)}}
- return Object.freeze({current,original,paint,construct,forestPaint,replantForest,thinForest,terrain,selectRect,erase,move,clipboard,paste,snapshot,undo:()=>history(undo,redo,'before'),redo:()=>history(redo,undo,'after'),status:()=>({cells:overrides.size,undo:undo.length,redo:redo.length,revision}),clear:()=>{if(!overrides.size)return false;const edits=[...overrides].map(([k,before])=>({k,before:copy(before),after:null}));apply(edits,'after');undo.push({label:'Clear draft',edits});if(undo.length>HISTORY)undo.shift();redo.length=0;return true}})
+ return Object.freeze({current,original,paint,construct,forestPaint,replantForest,thinForest,gameplay,terrain,selectRect,erase,move,clipboard,paste,snapshot,undo:()=>history(undo,redo,'before'),redo:()=>history(redo,undo,'after'),status:()=>({cells:overrides.size,undo:undo.length,redo:redo.length,revision}),clear:()=>{if(!overrides.size)return false;const edits=[...overrides].map(([k,before])=>({k,before:copy(before),after:null}));apply(edits,'after');undo.push({label:'Clear draft',edits});if(undo.length>HISTORY)undo.shift();redo.length=0;return true}})
 }
 const api={create,GROUND,LIMIT};if(typeof module==='object'&&module.exports)module.exports=api;else root.CrittersDraft=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
