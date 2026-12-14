@@ -5,3 +5,5 @@
 New regional solid boundaries, elevations, water, habitat changes, arbitrary warps, regional NPCs and uninspected terrain remain unsupported. Material painting does not create an authored route or alter travel rules. Prior CI queued; full browser/global acceptance pending.
 
 Six focused tests cover regional identity, unchanged movement methods, protected buffers, mixed source composition and collision metadata. Full CI pending.
+
+All six regional, seven unified and seven layered focused checks passed in an isolated JavaScript harness. Added real regional Chromium fixture; full CI execution pending. The fixture may reject unsuitable candidates rather than relaxing connector buffers.
