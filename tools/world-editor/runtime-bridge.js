@@ -162,6 +162,35 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
   const replacement=draft.get(k)?.asset;if(!captured.get(k)?.forestEditable||!replacement)return false;const source=entriesById.get(replacement.assetId);return !!source&&!!uploadedArt(source.art);
  }
  function forestInfo(x,y){const k=cellKey(x,y),b=captured.get(k),d=draft.get(k),a=d&&Object.hasOwn(d,'asset')?d.asset:b?.asset;return a&&entriesById.get(a.assetId)?.forest?{...a,kind:entriesById.get(a.assetId).forestKind,blocking:!!a.boundary}:null}
+ async function prepareDraft(cells){
+  if(!Array.isArray(cells)||cells.length>10000)throw Error('Invalid import');
+  const blocks=new Map();for(const c of cells){if(!Number.isInteger(c.x)||!Number.isInteger(c.y)||c.x<0||c.y<0||c.x>=terrain.width||c.y>=terrain.height)throw Error('Invalid import coordinate');if(!captured.has(cellKey(c.x,c.y))||(!captured.get(cellKey(c.x,c.y)).sceneryInspected&&Object.hasOwn(c,'asset'))){const x=Math.floor(c.x/16)*16,y=Math.floor(c.y/16)*16;blocks.set(cellKey(x,y),{x,y})}}
+  if(blocks.size>256)throw Error('Import exceeds 256 recapture blocks; split draft into smaller regions');
+  const saved=[...draft];draft.clear();renderRuntime.groundLayer=null;
+  try{const target=document.createElement('canvas');target.width=target.height=16*20;
+   for(const b of blocks.values()){renderViewport(target,{...b,z:20},{still:true,layers:{}});await new Promise(resolve=>setTimeout(resolve,0))}
+  }finally{draft.clear();for(const [k,v] of saved)draft.set(k,v);renderRuntime.groundLayer=null}
+  return cells.every(c=>captured.has(cellKey(c.x,c.y)));
+ }
+ // A separate native navigation session, never the adventure state or save.
+ let walkSession=null;
+ function walkPosition(){if(!walkSession)return null;const p=walkSession.position();return surface.project(p)}
+ function testBlocked(x,y){const a=draftStructure(x,y);return draftBlocked(x,y)||a?.family==='ledge'||a?.family==='stairs'}
+ function startWalk(x,y){
+  const p=surface.locate(x,y);if(!p||testBlocked(x,y)||!nav.valid(p,initialCap))throw Error('Choose a walkable starting tile');
+  const session=window.CRITTERS_HOSHINO_NAVIGATION.create(blueprint,terrain,settlements,p,{surface});
+  session.setActorProvider(map=>population.actors(map));if(!session.restore(p,initialCap))throw Error('Native navigation rejected starting point');
+  walkSession=session;return clone(walkPosition());
+ }
+ function stepWalk(dx,dy){
+  if(!walkSession)return null;const old=walkSession.position(),a=surface.project(old);
+  if(![dx,dy].every(Number.isInteger)||Math.abs(dx)+Math.abs(dy)!==1)return {moved:false,position:a};
+  if(testBlocked(a.x+dx,a.y+dy))return {moved:false,position:a};
+  const moved=walkSession.step(dx,dy,initialCap,p=>{const q=surface.project(p);return !q||testBlocked(q.x,q.y)});
+  const b=walkPosition();if(!moved||!b||testBlocked(b.x,b.y)){walkSession.restore(old,initialCap);return {moved:false,position:a}}
+  const d=draft.get(cellKey(b.x,b.y));return {moved:true,position:b,encounter:d?.gameplay?.encounter||null};
+ }
+ function stopWalk(){walkSession=null}
  function setDraft(snapshot){
   if(!snapshot||!Array.isArray(snapshot.cells)||snapshot.cells.length>10000)throw Error('Invalid draft snapshot');
   const next=new Map();
@@ -284,6 +313,6 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
  return Object.freeze({
   metadata:()=>clone({width:terrain.width,height:terrain.height,cellSize:terrain.cellSize,tilePixels:S,charts:chartList,maps,connectors:layout.connections().length,seams:surface.seamLanes().length}),
   overview:()=>{const result=[];for(let y=0;y<blueprint.region.h;y++)for(let x=0;x<blueprint.region.w;x++){const c=terrain.cell(x,y);result.push(c?.terrain||blueprint.region.terrain[y*blueprint.region.w+x])}return clone({w:blueprint.region.w,h:blueprint.region.h,tiles:result})},
-  editCell,gameplayCheck,gameplayEntities:()=>clone(gameplayEntities),encounterProfiles:()=>clone(encounterProfiles),validateDraft,forestInfo:(x,y)=>clone(forestInfo(x,y)),nativeStructure:(x,y)=>clone(nativeStructure(x,y)),constructionInfo:(x,y)=>clone(constructionInfo(x,y)),setDraft,renderViewport,paintPreview,assetEntries:()=>clone(productionEntries),sample,sampleWindow,collisionWindow,detail,entities,project:p=>clone(surface.project(p)),locate:(x,y)=>clone(surface.locate(x,y)),assetRegistry:()=>clone(registry)
+  editCell,prepareDraft,startWalk,stepWalk,stopWalk,gameplayCheck,gameplayEntities:()=>clone(gameplayEntities),encounterProfiles:()=>clone(encounterProfiles),validateDraft,forestInfo:(x,y)=>clone(forestInfo(x,y)),nativeStructure:(x,y)=>clone(nativeStructure(x,y)),constructionInfo:(x,y)=>clone(constructionInfo(x,y)),setDraft,renderViewport,paintPreview,assetEntries:()=>clone(productionEntries),sample,sampleWindow,collisionWindow,detail,entities,project:p=>clone(surface.project(p)),locate:(x,y)=>clone(surface.locate(x,y)),assetRegistry:()=>clone(registry)
  });
 })();
