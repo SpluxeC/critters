@@ -89,6 +89,8 @@ function apply(bp,surface=null){
     }
     for(const stand of stands){
      const candidates=D.map(([dx,dy,face])=>({x:stand.x+dx,y:stand.y+dy,face})).filter(q=>soft.has(tile(q.x,q.y))&&safe(q.x,q.y,a,stand)&&safe(stand.x,stand.y,a,q));
+     // Cave survey furnishings belong against a wall, not on the middle walking lane.
+     if(tile(stand.x,stand.y)==='cavefloor')candidates.sort((u,v)=>Number(!D.some(([dx,dy])=>tile(u.x+dx,u.y+dy)==='cavewall'))-Number(!D.some(([dx,dy])=>tile(v.x+dx,v.y+dy)==='cavewall')));
      const q=candidates[0];if(!q)continue;
      const o={id:'ambient-scene:'+a.id,type:'furniture',name:row[0],x:q.x,y:q.y,ambientScene:true,requirement:'',interaction:''};
      objects.push(o);selected={x:stand.x,y:stand.y,face:q.face,anchor:o};break;
