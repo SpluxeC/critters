@@ -68,7 +68,7 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
   const moves=new Set();for(const c of snapshot.cells){const g=c.gameplay;if(g&&!gameplayCheck(captured.get(cellKey(c.x,c.y)),g,Object.hasOwn(c,'asset')?c.asset:captured.get(cellKey(c.x,c.y))?.asset))issues.push({severity:'error',code:'unsafe-gameplay',message:'Protected or invalid gameplay record',point:c});
    if(g?.entity){if(moves.has(g.entity.id))issues.push({severity:'error',code:'duplicate-move',message:'Entity has multiple destinations',point:c});moves.add(g.entity.id);
     if(g.entity.kind!=='npc')issues.push({severity:'warning',code:'facade-review',message:'Proposed door threshold requires facade and reciprocal transition verification',point:c})}
-   const a=topology.spec(c.asset?.assetId);if(a?.family==='ledge'||a?.family==='stairs')issues.push({severity:'warning',code:'elevation-review',message:'Directional elevation requires live traversal verification',point:c});
+   const a=topology.spec(c.asset?.assetId);if(a?.family==='ledge'||a?.family==='stairs'||a?.family==='raised')issues.push({severity:'warning',code:'elevation-review',message:'Directional elevation requires live traversal verification',point:c});
   }
   if(regions.length>checked.length)issues.push({severity:'warning',code:'budget',message:'Only '+checked.length+' of '+regions.length+' local validation windows checked'});
   return clone({issues:issues.slice(0,300),totalIssues:issues.length,totalErrors:issues.filter(i=>i.severity==='error').length,checkedTiles:tiles,checkedWindows:checked.length,totalWindows:regions.length,linkCount:links.length,scope:'Three progression snapshots, bounded two-way connectivity; not full-world or one-way traversal proof'});
@@ -229,7 +229,7 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
   const ops=[],seen=new Set();
   for(const c of cells){
    const a=topology.spec(c.asset.assetId),b=editCell(c.x,c.y),p=surface.locate(c.x,c.y),m=nav.mapDetail(c.map),k=c.localX+','+c.localY,raw=surface.sample(c.x,c.y);
-   if(!a||!['fence','cliff'].includes(a.family)||a.family==='fence'&&!m?.residentialYards||c.asset.origin!=='draft'||c.asset.boundary||seen.has(cellKey(c.x,c.y))||!b?.editable||b.asset||b.groundSource!=='settlement-ground'||!b.sceneryInspected||!b.terrainEditable||p?.map!==c.map||p.x!==c.localX||p.y!==c.localY||!chartIds.has(c.map)||!['grass','yard'].includes(b.terrain)||c.localX<2||c.localY<2||c.localX>=m.w-2||c.localY>=m.h-2||raw.tile!==b.terrain||m.terrain[c.localY*m.w+c.localX]!==b.terrain||m.hinodeLandscape?.placements?.[k]||m.hinodeLandscape?.materials?.[k]||nav.endpoints(c.map).some(e=>Math.abs(e.x-c.localX)+Math.abs(e.y-c.localY)<=2)||(m.places||[]).some(o=>c.localX>=o.x-1&&c.localX<o.x+o.w+1&&c.localY>=o.y-1&&c.localY<o.y+o.h+1)||[...(m.interactive||[]),...(m.gates||[]),...(m.npcs||[]),...(m.npcs||[]).flatMap(n=>n.patrol||[])].some(n=>Math.abs(n.x-c.localX)+Math.abs(n.y-c.localY)<=1))throw Error('Unsupported or protected construction cell '+c.x+','+c.y);
+   if(!a||!['fence','cliff','ledge','stairs','raised'].includes(a.family)||a.family==='fence'&&!m?.residentialYards||c.asset.origin!=='draft'||c.asset.boundary||seen.has(cellKey(c.x,c.y))||!b?.editable||b.asset||b.groundSource!=='settlement-ground'||!b.sceneryInspected||!b.terrainEditable||p?.map!==c.map||p.x!==c.localX||p.y!==c.localY||!chartIds.has(c.map)||!['grass','yard'].includes(b.terrain)||c.localX<2||c.localY<2||c.localX>=m.w-2||c.localY>=m.h-2||raw.tile!==b.terrain||m.terrain[c.localY*m.w+c.localX]!==b.terrain||m.hinodeLandscape?.placements?.[k]||m.hinodeLandscape?.materials?.[k]||nav.endpoints(c.map).some(e=>Math.abs(e.x-c.localX)+Math.abs(e.y-c.localY)<=2)||(m.places||[]).some(o=>c.localX>=o.x-1&&c.localX<o.x+o.w+1&&c.localY>=o.y-1&&c.localY<o.y+o.h+1)||[...(m.interactive||[]),...(m.gates||[]),...(m.npcs||[]),...(m.npcs||[]).flatMap(n=>n.patrol||[])].some(n=>Math.abs(n.x-c.localX)+Math.abs(n.y-c.localY)<=1))throw Error('Unsupported or protected construction cell '+c.x+','+c.y);
    seen.add(cellKey(c.x,c.y));ops.push({map:c.map,x:c.localX,y:c.localY,terrain:b.terrain,assetId:c.asset.assetId,id:c.asset.id});
   }
   const local=new Map(cells.map(c=>[cellKey(c.x,c.y),topology.spec(c.asset.assetId)])),read=(x,y)=>local.get(cellKey(x,y))||nativeStructure(x,y);
@@ -237,6 +237,18 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
    if(a.gate&&topology.maskAt(c.x,c.y,a,read)!==(a.axis==='horizontal'?10:5))throw Error('Gate requires both fence ends');
   }
   return clone(ops);
+ }
+ function verifyCompiledTraversal(x,y){
+  const p=surface.locate(x,y),m=p&&nav.mapDetail(p.map),a=m?.editorConstruction?.[p.x+','+p.y];
+  if(!a||!['raised','stairs','ledge'].includes(a.family))throw Error('Missing compiled traversal');
+  const cap=initialCap,session=window.CRITTERS_HOSHINO_NAVIGATION.create(blueprint,terrain,settlements,p,{surface});
+  session.setActorProvider(map=>population.actors(map));
+  const pos=(x,y)=>({map:p.map,x,y}),attempt=(from,dx,dy,to)=>{if(!session.restore(from,cap))throw Error('Traversal approach blocked');const moved=session.step(dx,dy,cap,q=>population.props(q.map).some(o=>o.x===q.x&&o.y===q.y));const end=session.position();if(moved!==!!to||end.map!==from.map||end.x!==(to||from).x||end.y!==(to||from).y)throw Error('Native directional traversal mismatch')};
+  if(a.family==='raised'){if(m.elevation[p.x+','+p.y]?.level!==a.level||!session.valid(p,cap))throw Error('Raised terrain collision/level mismatch');return true}
+  const [dx,dy]=topology.CARD[topology.DIRS.indexOf(a.direction)],up=a.family==='stairs'?pos(p.x+dx,p.y+dy):pos(p.x-dx,p.y-dy),down=a.family==='stairs'?pos(p.x-dx,p.y-dy):pos(p.x+dx,p.y+dy);
+  if(a.family==='ledge'){attempt(up,dx,dy,down);attempt(down,-dx,-dy,null);if(session.valid(p,cap))throw Error('Ledge must not be a standing tile');for(const [sx,sy] of [[-dy,dx],[dy,-dx]]){const side=pos(p.x-sx,p.y-sy);if(session.valid(side,cap))attempt(side,sx,sy,null)}}
+  else {attempt(down,dx,dy,p);attempt(p,dx,dy,up);attempt(up,-dx,-dy,p);attempt(p,-dx,-dy,down);for(const [sx,sy] of [[-dy,dx],[dy,-dx]]){const side=pos(p.x-sx,p.y-sy),b=m.editorConstruction?.[side.x+','+side.y];if(session.valid(side,cap)&&!(b?.family==='stairs'&&b.direction===a.direction&&b.level===a.level))attempt(side,sx,sy,null)}}
+  return true;
  }
  function compiledConstructionAt(x,y){const p=surface.locate(x,y);return clone(p&&nav.mapDetail(p.map)?.editorConstruction?.[p.x+','+p.y]||null)}
  async function assetCompilePlan(cells){
@@ -267,7 +279,7 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
   return clone(ops);
  }
  function walkPosition(){if(!walkSession)return null;const p=walkSession.position();return surface.project(p)}
- function testBlocked(x,y){const a=draftStructure(x,y);return draftBlocked(x,y)||a?.family==='ledge'||a?.family==='stairs'}
+ function testBlocked(x,y){const a=draftStructure(x,y);return draftBlocked(x,y)||['ledge','stairs','raised'].includes(a?.family)}
  function startWalk(x,y){
   const p=surface.locate(x,y);if(!p||testBlocked(x,y)||!nav.valid(p,initialCap))throw Error('Choose a walkable starting tile');
   const session=window.CRITTERS_HOSHINO_NAVIGATION.create(blueprint,terrain,settlements,p,{surface});
@@ -321,6 +333,7 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
    const mask=topology.maskAt(c.x,c.y,a,structureAt),joins=topology.joinArray(mask);
    if(a.family==='fence'){depth.push({y:c.y+1,draw:()=>fences.draw(ctx,x,y,S,a.style,mask,a.gate)});continue;}
    const biome=c.terrain||captured.get(cellKey(c.x,c.y))?.terrain||'grass';
+   if(a.family==='raised'){drawHoshinoElevation({kind:'high',level:a.level},null,false,x,y);continue;}
    drawHoshinoCliffSprites(a.family,a.direction,x,y,joins,biome);
    // Direction and elevation are semantic draft records, not live movement changes.
  
@@ -348,6 +361,7 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
   entry('build:fence:'+style,style+' auto-connect fence','Construction',art,{fenceStyle:style,mask:10,placeable:true,terrain:safeGround,footprint:{w:1,h:1},construction:true});
   for(const gate of fences.GATES){const [axis,state]=gate.split('-');entry('build:fence:'+style+':gate:'+axis+':'+state,style+' '+gate+' gate','Construction',art,{fenceStyle:style,mask:0,gate,placeable:true,terrain:safeGround,footprint:{w:1,h:1},construction:true})}
  }
+ for(const level of [1,2,3]){const p=terrainArt.slot('grass');entry('build:raised:'+level,'Raised ground level '+level,'Construction',terrainArt.ATLAS,{construction:true,placeable:true,terrain:['grass','yard'],footprint:{w:1,h:1},rect:[p.x,p.y,terrainArt.SIZE,terrainArt.SIZE],level});}
  for(const family of ['cliff','ledge','stairs'])for(const direction of topology.DIRS)for(const level of [1,2,3])entry('build:'+family+':'+direction+':'+level,family+' '+direction+' level '+level,'Construction','assets/hoshino-cliff-art/v1/cliff-atlas.webp',{construction:true,placeable:true,terrain:safeGround,footprint:{w:1,h:1},elevationFamily:family,direction,level});
  entry('cliff:atlas','Cliffs, ledges and stairs atlas','Elevation','assets/hoshino-cliff-art/v1/cliff-atlas.webp',{atlas:true});
  entry('cave:atlas','Natural cave entrances','Elevation','assets/hoshino-cave-art/v1/cave-entrances.webp',{atlas:true});
@@ -405,6 +419,6 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
  return Object.freeze({
   metadata:()=>clone({width:terrain.width,height:terrain.height,cellSize:terrain.cellSize,tilePixels:S,charts:chartList,maps,connectors:layout.connections().length,seams:surface.seamLanes().length}),
   overview:()=>{const result=[];for(let y=0;y<blueprint.region.h;y++)for(let x=0;x<blueprint.region.w;x++){const c=terrain.cell(x,y);result.push(c?.terrain||blueprint.region.terrain[y*blueprint.region.w+x])}return clone({w:blueprint.region.w,h:blueprint.region.h,tiles:result})},
-  constructionCompilePlan,compiledConstructionAt,assetCompilePlan,terrainCompilePlan,auditSeams,editCell,prepareDraft,startWalk,stepWalk,stopWalk,gameplayCheck,gameplayEntities:()=>clone(gameplayEntities),encounterProfiles:()=>clone(encounterProfiles),validateDraft,forestInfo:(x,y)=>clone(forestInfo(x,y)),nativeStructure:(x,y)=>clone(nativeStructure(x,y)),constructionInfo:(x,y)=>clone(constructionInfo(x,y)),setDraft,renderViewport,paintPreview,assetEntries:()=>clone(productionEntries),sample,sampleWindow,collisionWindow,detail,entities,project:p=>clone(surface.project(p)),locate:(x,y)=>clone(surface.locate(x,y)),assetRegistry:()=>clone(registry)
+  constructionCompilePlan,compiledConstructionAt,verifyCompiledTraversal,assetCompilePlan,terrainCompilePlan,auditSeams,editCell,prepareDraft,startWalk,stepWalk,stopWalk,gameplayCheck,gameplayEntities:()=>clone(gameplayEntities),encounterProfiles:()=>clone(encounterProfiles),validateDraft,forestInfo:(x,y)=>clone(forestInfo(x,y)),nativeStructure:(x,y)=>clone(nativeStructure(x,y)),constructionInfo:(x,y)=>clone(constructionInfo(x,y)),setDraft,renderViewport,paintPreview,assetEntries:()=>clone(productionEntries),sample,sampleWindow,collisionWindow,detail,entities,project:p=>clone(surface.project(p)),locate:(x,y)=>clone(surface.locate(x,y)),assetRegistry:()=>clone(registry)
  });
 })();

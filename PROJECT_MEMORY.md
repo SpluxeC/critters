@@ -35,6 +35,8 @@ Phase 11.31 [World Editor design](docs/phase-11.31-world-editor-design.md) is th
 
 [11.31.11 modular construction compiler](docs/phase-11.31.11-world-editor-construction-compiler.md): staged native brown/white fence, open/closed gate and solid cliff compilation with native collision and adjacency; ledge/stair traversal, broader adapters, CI and PC acceptance remain gated. No production writes.
 
+[11.31.12 traversal compiler](docs/phase-11.31.12-world-editor-traversal-compiler.md): raised-ground levels 1–3, explicit stair and ledge approaches, separately staged candidate navigation and game loader. Existing live source untouched; global/CI/PC gates remain.
+
 ## Maintenance
 
 Read these documents at the start of new development conversations; reconcile against current main. Update CURRENT_PROGRESS.md and other affected files alongside each meaningful development change. Preserve Git history. Do not equate committed code with live verification or owner approval. This requires repository access and active participation; no background monitoring or automatic cross-chat memory is implied.
