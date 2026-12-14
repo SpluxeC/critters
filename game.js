@@ -7416,9 +7416,11 @@ function drawHoshinoWaterfall(target,sx,sy,wx,wy,side,now,still=false){
  for(let u=10;u<22;u+=4){const v=((phase+u+wx+wy)%8+8)%8;mark(u,v,2,6,'#e1efeb');}
  mark(5,13,22,2,'#8fc5cc');mark(8,15,16,2,'#d2e7e4');mark(12,18,8,1,'#a4d5d9');
 }
-function drawHoshinoPathVerge(nav,x,y,sx,sy,target,kind='path'){
- const art=window.CRITTERS_ENVIRONMENT_ART;
- art.drawVerge(target,kind,x,y,sx,sy,(dx,dy)=>hoshinoVisualKind(nav.tile(x+dx,y+dy)));
+function drawHoshinoPathVerge(nav,x,y,sx,sy,target,kind='path',textureImage=null){
+ const art=window.CRITTERS_ENVIRONMENT_ART,texture=window.CRITTERS_TERRAIN_ART;
+ const neighbor=(dx,dy)=>hoshinoVisualKind(nav.tile(x+dx,y+dy));
+ if(texture?.valid(textureImage)&&texture.verge(target,textureImage,art.edgeMarks(kind,x,y,neighbor),x*S,y*S,sx,sy))return;
+ art.drawVerge(target,kind,x,y,sx,sy,neighbor);
 }
 function drawHoshinoBridgeEdges(nav,x,y,sx,sy,target){
  // Low deck edging, not a rail or a new collision boundary. Approaches and
@@ -7431,12 +7433,19 @@ function drawHoshinoBridgeEdges(nav,x,y,sx,sy,target){
  }
 }
 function drawHoshinoGround(nav,kind,x,y,sx,sy,colors,gymName='',target=ctx){
- const gym=HOSHINO_GYM_STYLES[gymName],surface=hoshinoGroundSurface(kind);let pending=false;
- target.fillStyle=hoshinoMaterialPalette(kind)?.[0]||colors[kind]||'#87977b';target.fillRect(sx,sy,S,S);
- if(surface)drawHoshinoSurface(surface,x,y,sx,sy,target);
- else{
-  const asset=hoshinoGroundAsset(kind,x,y),im=asset&&uploadedArt(asset);
-  if(im)target.drawImage(im,sx,sy,S,S);else if(asset&&!failedUploadedArt.has(asset))pending=true;
+ const gym=HOSHINO_GYM_STYLES[gymName],texture=typeof window!=='undefined'?window.CRITTERS_TERRAIN_ART:null;let pending=false;
+ const textureImage=texture?.slot(kind)?uploadedArt(texture.ATLAS):null;
+ if(texture?.slot(kind)&&!textureImage&&!failedUploadedArt.has(texture.ATLAS))pending=true;
+ // Normal terrain uses the dedicated raster atlas. Generate the old surface only
+ // if art is loading, unavailable or dimensionally invalid.
+ if(!texture?.draw(target,textureImage,kind,x*S,y*S,sx,sy,S,S)){
+  const surface=hoshinoGroundSurface(kind);
+  target.fillStyle=hoshinoMaterialPalette(kind)?.[0]||colors[kind]||'#87977b';target.fillRect(sx,sy,S,S);
+  if(surface)drawHoshinoSurface(surface,x,y,sx,sy,target);
+  else{
+   const asset=hoshinoGroundAsset(kind,x,y),im=asset&&uploadedArt(asset);
+   if(im)target.drawImage(im,sx,sy,S,S);else if(asset&&!failedUploadedArt.has(asset))pending=true;
+  }
  }
  if(gym&&kind==='floor'){target.fillStyle=gym[0]+'18';target.fillRect(sx,sy,S,S);}
  if(gymName&&['floor','wood','plaza','stone'].includes(kind))for(const [dx,dy] of [[0,-1],[1,0],[0,1],[-1,0]]){const adjacent=hoshinoVisualKind(nav.tile(x+dx,y+dy));if(adjacent!=='wall')continue;target.fillStyle='rgba(65,53,43,.16)';target.fillRect(sx+(dx===1?29:0),sy+(dy===1?29:0),dx?3:32,dy?3:32);}
@@ -7453,7 +7462,7 @@ function drawHoshinoGround(nav,kind,x,y,sx,sy,colors,gymName='',target=ctx){
   for(let i=0;i<4;i++)if(edges[i]){const [dx,dy]=HOSHINO_CARDINALS[i];hoshinoEdgeBand(target,i,x,y,sx,sy,hoshinoWaterBankPalette(hoshinoVisualKind(nav.tile(x+dx,y+dy))));}
  }
  // Apply shared verges to natural ground as well as route and paving tiles.
- if(['path','road','stone','plaza','grass','yard','forest','snow','rice','swamp','desert','sand','beach','rock','mountain','volcanic'].includes(kind))drawHoshinoPathVerge(nav,x,y,sx,sy,target,kind);
+ if(['path','road','stone','plaza','grass','yard','forest','snow','rice','swamp','desert','sand','beach','rock','mountain','volcanic'].includes(kind))drawHoshinoPathVerge(nav,x,y,sx,sy,target,kind,textureImage);
  if(kind==='bridge'&&!waterfront?.drawBridge(target,waterfrontImage,sx,sy,waterfrontNeighbor))drawHoshinoBridgeEdges(nav,x,y,sx,sy,target);
  return pending;
 }

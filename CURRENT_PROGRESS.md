@@ -4,6 +4,8 @@ Updated 2026-12-13. Source snapshot before non-fence artwork handoff: [d52ed0c](
 
 ## Current focus
 
+2026-12-14 — [11.30.8 dedicated terrain textures](docs/phase-11.30.8-terrain-art.md): nineteen 240×240 world-space material textures, preserved irregular verges with neighboring texture samples, existing shoreline/bridge/cliff/lighting integration and cache retry. ${cases} source sample cases and ${wrap} double-wrap cases exercised. No map/navigation/save changes. Full CI/live acceptance pending; previous regression, mobile, decoration and 11.18 failures unresolved.
+
 2026-12-14 — [11.30.7 interactive objects and props](docs/phase-11.30.7-interactive-art.md): nine-row mechanism atlas, existing approved sign and four-stage chest artwork, sprite-first furniture/props. ${calls} bounded mock draws, read-only Gym state checks and ${refs.length} mapped file references verified. No gameplay/map/save changes. Full CI/live QA and owner approval pending; preceding natural-art workflows reported regression, mobile, decoration and 11.18 acceptance failures.
 
 2026-12-14 — [11.30.6 natural scenery and vegetation](docs/phase-11.30.6-natural-art.md): reused matching production decoration atlas sprites for rocks, minerals, flowers, ferns, shrubs, reeds and crops; dedicated transparent rice overlay derived from existing art; cave mineral accents on blocked exposed walls only, distinct existing resource pickup visuals. ${calls} bounded source-harness draws and 130 cave guard seeds exercised; no map/navigation/save changes. Full Node/CI and live visual acceptance pending. Prior waterfront regression and phase 11.18 acceptance workflows reported failure, unresolved.

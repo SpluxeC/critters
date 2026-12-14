@@ -1,0 +1,61 @@
+{
+  "phase": "11.30.8",
+  "asset": "material-atlas.png",
+  "dimensions": [
+    960,
+    1200
+  ],
+  "period": 240,
+  "columns": 4,
+  "materials": [
+    "grass",
+    "forest",
+    "path",
+    "road",
+    "plaza",
+    "sand",
+    "desert",
+    "snow",
+    "swamp",
+    "rice",
+    "rock",
+    "mountain",
+    "volcanic",
+    "water",
+    "floor",
+    "wood",
+    "wall",
+    "cavefloor",
+    "cavewall"
+  ],
+  "aliases": {
+    "yard": "grass",
+    "stone": "road",
+    "beach": "sand",
+    "bridge": "wood",
+    "door": "wood"
+  },
+  "baseColors": {
+    "grass": "#80ad65",
+    "forest": "#426d46",
+    "path": "#d0b487",
+    "road": "#aaa69a",
+    "plaza": "#beb8a5",
+    "sand": "#dec68d",
+    "desert": "#cba36a",
+    "snow": "#dce9e8",
+    "swamp": "#63866b",
+    "rice": "#9bb36b",
+    "rock": "#7c8278",
+    "mountain": "#847f77",
+    "volcanic": "#815548",
+    "water": "#468fb2",
+    "floor": "#b4a58d",
+    "wood": "#b38b60",
+    "wall": "#9c9280",
+    "cavefloor": "#827d70",
+    "cavewall": "#565650"
+  },
+  "provenance": "original offline raster artwork matching current Hoshino material palettes; no runtime texture generation or imported assets",
+  "approval": "live visual acceptance pending"
+}
