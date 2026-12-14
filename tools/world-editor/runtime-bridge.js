@@ -192,10 +192,10 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
   const record={forestEligible,gameplayEligible:false,x,y,map:p.map,localX:p.x,localY:p.y,terrain:kind,asset:null,editable:false,terrainEditable:!protectedCell,sceneryInspected:false};
   captured.set(k,record);return record;
  }
- function captureGround(x,y,id,w,h,groundSource=null,stableId=null){
+ function captureGround(x,y,id,w,h,groundSource=null,stableId=null,stableOrigin=null){
   const k=cellKey(x,y),b=captureTerrain(x,y);if(!b)return false;
   if(!b.sceneryInspected){
-   b.sceneryInspected=true;b.groundSource=groundSource;b.asset=id?{id:stableId||'native:'+b.map+':'+b.localX+','+b.localY+':'+id,assetId:'decor:'+id,origin:'native',w,h}:null;
+   b.sceneryInspected=true;b.groundSource=groundSource;b.asset=id?{id:stableId||'native:'+b.map+':'+b.localX+','+b.localY+':'+id,assetId:'decor:'+id,origin:stableOrigin||'native',w,h}:null;
    b.editable=b.terrainEditable&&(!id||groundIds.has(id));b.gameplayEligible=b.editable&&!id;
   }
   return !!b.editable&&Object.hasOwn(draft.get(k)||{},'asset');

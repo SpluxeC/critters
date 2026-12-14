@@ -36,11 +36,11 @@ async function stage(bundle,output,root=ROOT){
    api.setDraft({cells});try{const r=api.validateDraft({cells});if(r.totalErrors||r.checkedWindows!==r.totalWindows)throw Error('Native draft validation failed');return plan}finally{api.setDraft({cells:[]})}
   },{cells,assetMode}));
   compiled=(assetMode?compileAssets:compile)(original,operations);
-  await browserSession(browser,root,compiled.candidate,page=>page.evaluate(async cells=>{
+  await browserSession(browser,root,compiled.candidate,page=>page.evaluate(async ({cells,assetMode})=>{
    const api=await document.getElementById('runtime').contentWindow.CRITTERS_HOSHINO_EDITOR_READONLY;
    if(assetMode&&!await api.prepareDraft(cells))throw Error('Cannot inspect candidate decoration');
    for(const c of cells){const s=api.sample(c.x,c.y);if(s?.position.map!==c.map||s.position.x!==c.localX||s.position.y!==c.localY||api.collisionWindow(c.x,c.y,1,1)[0]!==false)throw Error('Candidate native coordinate/collision mismatch '+c.x+','+c.y);
-    if(assetMode){const b=api.editCell(c.x,c.y),a=b?.asset;if(b?.groundSource!=='compiled-ground'||(a?.assetId||null)!==(c.asset?.assetId||null)||(a?.id||null)!==(c.asset?.id||null)||a&&(a.w!==(c.asset.w??25)||a.h!==(c.asset.h??17)))throw Error('Candidate decoration mismatch '+c.x+','+c.y)}
+    if(assetMode){const b=api.editCell(c.x,c.y),a=b?.asset;if(b?.groundSource!=='compiled-ground'||(a?.assetId||null)!==(c.asset?.assetId||null)||(a?.id||null)!==(c.asset?.id||null)||a&&(a.origin!==c.asset.origin||a.w!==(c.asset.w??25)||a.h!==(c.asset.h??17)))throw Error('Candidate decoration mismatch '+c.x+','+c.y)}
     else if(s.tile!==c.terrain||s.visual!==c.terrain)throw Error('Candidate terrain mismatch '+c.x+','+c.y);
    }
   },{cells,assetMode}));

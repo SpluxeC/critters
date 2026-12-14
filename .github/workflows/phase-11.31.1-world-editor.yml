@@ -14,7 +14,7 @@ permissions:
 jobs:
   foundation:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -24,6 +24,8 @@ jobs:
       - run: npm install --no-save --package-lock=false playwright@1.56.1
       - run: npx playwright install --with-deps chromium
       - run: node tools/world-editor/compiler-browser.cjs
+      - run: node tools/world-editor/asset-compiler-browser.cjs
+        if: success() || failure()
       - run: node tools/world-editor/browser-smoke.cjs
         if: success() || failure()
         env:
