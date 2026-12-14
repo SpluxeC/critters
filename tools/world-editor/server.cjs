@@ -15,11 +15,12 @@ const digest = b => crypto.createHash('sha256').update(b).digest('hex');
 // replace only the camera and player-dependent presentation. Fail on source drift.
 function instrumentRenderer(source) {
   const edits = [
+    ["if(yardFence){const sx=x*S-ox,sy=y*S-oy;depth.push({y:y+1,draw:()=>window.HoshinoFences.draw(ctx,sx,sy,S,yardFence.style,yardFence.mask)});continue;}","if(yardFence){const sx=x*S-ox,sy=y*S-oy,mask=editorView?.nativeFenceMask?.(x,y,yardFence.style,yardFence.mask)??yardFence.mask;depth.push({y:y+1,draw:()=>window.HoshinoFences.draw(ctx,sx,sy,S,yardFence.style,mask)});continue;}"],
     ["const sample=view.sample(x,y),t=sample?.tile;if(!t)continue;const kind=typeof t==='string'?t:t.overlay||t.terrain;","const sample=view.sample(x,y),t=sample?.tile;if(!t)continue;const kind=typeof t==='string'?t:t.overlay||t.terrain;\n  editorView?.captureTerrain?.(x,y);"],
     ["if(landscape?.layer==='ground')benchmark.draw(ctx,landscape.id,x*S-ox,y*S-oy,S,30,24);\n    else if(id)benchmark.draw(ctx,id,x*S-ox,y*S-oy,S,25,17);","if(landscape?.layer==='ground'){if(editorView?.captureGround?.(x,y,landscape.id,30,24)!==true)benchmark.draw(ctx,landscape.id,x*S-ox,y*S-oy,S,30,24);}\n    else if(editorView?.captureGround?.(x,y,id||null,25,17)!==true&&id)benchmark.draw(ctx,id,x*S-ox,y*S-oy,S,25,17);"],
     ["else if(!routeScope&&!biomeScope&&['grass','yard','rice','swamp'].includes(kind)&&h%23===0)drawHoshinoGroundTuft(x*S-ox,y*S-oy,h,h%3===0,kind);","else if(!routeScope&&!biomeScope&&['grass','yard','rice','swamp'].includes(kind)&&h%23===0)drawHoshinoGroundTuft(x*S-ox,y*S-oy,h,h%3===0,kind);\n  else if(editorView?.captureGround&&benchmarkGroundFree&&!actorTiles.has(cellKey))editorView.captureGround(x,y,null,25,17);"],
     ["const tile=sample?hoshinoProjectedVisualTile(r,sample):hoshinoOutdoorTile(r,p,a,b);","const tile=r.editorTerrain?.(a,b)??(sample?hoshinoProjectedVisualTile(r,sample):hoshinoOutdoorTile(r,p,a,b));"],
-    ["depth.sort((a,b)=>a.y-b.y);for(const item of depth)item.draw();","editorView?.drawDraft?.(ox,oy,vw,vh);depth.sort((a,b)=>a.y-b.y);for(const item of depth)item.draw();"],
+    ["depth.sort((a,b)=>a.y-b.y);for(const item of depth)item.draw();","editorView?.drawDraft?.(ox,oy,vw,vh,depth);depth.sort((a,b)=>a.y-b.y);for(const item of depth)item.draw();"],
     ["for(let y=Math.floor(oy/S)-1;y<Math.ceil((oy+vh)/S)+4;y++)for(let x=Math.floor(ox/S)-1;x<Math.ceil((ox+vw)/S)+1;x++){","if(editorView?.layers?.scenery!==false)for(let y=Math.floor(oy/S)-1;y<Math.ceil((oy+vh)/S)+4;y++)for(let x=Math.floor(ox/S)-1;x<Math.ceil((ox+vw)/S)+1;x++){"],
     ["for(const b of places){\n  if(!(b.interior||b.type==='gym'||b.name==='Player home'))continue;","if(editorView?.layers?.buildings!==false)for(const b of places){\n  if(!(b.interior||b.type==='gym'||b.name==='Player home'))continue;"],
     ["for(const o of view.furniture){\n  if(o.type!=='furniture')continue;","if(editorView?.layers?.props!==false)for(const o of view.furniture){\n  if(o.type!=='furniture')continue;"],
@@ -49,7 +50,7 @@ function instrumentGame(source, bridge) {
 function instrumentIndex(source) {
   const re = /<script src="game\.js\?[^"]+" defer><\/script>/g;
   if ([...source.matchAll(re)].length !== 1 || !source.includes('<head>')) throw Error('Production entry changed; audit the editor bridge.');
-  return source.replace('<head>', '<head><base href="/">').replace(re, '<script src="/__editor/game.js" defer></script>');
+  return source.replace('<head>', '<head><base href="/">').replace(re, '<script src="/tools/world-editor/construction.js" defer></script><script src="/__editor/game.js" defer></script>');
 }
 async function sourceBundle(root = ROOT) {
   const buffers = await Promise.all(SOURCES.map(p => fs.readFile(path.join(root,p))));
