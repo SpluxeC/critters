@@ -43,4 +43,35 @@ function validateElevationPlan(m,records,topology,nav,map){
   if(!stair)throw Error('Raised ground requires a connected staircase at level '+a.level);
  }
 }
-module.exports={compileNavigation,validateElevationPlan,MARK};
+
+// Compare all retained walkable cells in a settlement at each sampled capability.
+// Strong components preserve two-way access; every new directed edge must stay
+// inside its original component or match a previously existing directed edge.
+function chartConnectivity(m,map,nav,cap,topology){
+ const w=m.w,h=m.h;if(w*h>20000)throw Error('Chart exceeds traversal verification budget');
+ const nodes=new Set(),edges=new Map(),reverse=new Map(),k=(x,y)=>y*w+x;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(nav.valid({map,x,y},cap)){const id=k(x,y);nodes.add(id);edges.set(id,[]);reverse.set(id,[])}
+ for(const id of nodes){const x=id%w,y=Math.floor(id/w);
+  for(const [dx,dy] of topology.CARD){
+   let nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=w||ny>=h)continue;
+   const a=m.editorConstruction?.[nx+','+ny];
+   if(a?.family==='ledge'){
+    if(topology.CARD[['N','E','S','W'].indexOf(a.direction)]?.join(',')!==[dx,dy].join(',')||(m.elevation?.[x+','+y]?.level||0)!==a.level)continue;
+    nx+=dx;ny+=dy;if(nx<0||ny<0||nx>=w||ny>=h||(m.elevation?.[nx+','+ny]?.level||0)!==a.level-1)continue;
+   }else if(!nav.localElevationStep(map,x,y,nx,ny))continue;
+   const n=k(nx,ny);if(!nodes.has(n))continue;edges.get(id).push(n);reverse.get(n).push(id);
+  }
+ }
+ const seen=new Set(),order=[];
+ for(const root of nodes){if(seen.has(root))continue;seen.add(root);const stack=[[root,0]];while(stack.length){const top=stack[stack.length-1],out=edges.get(top[0]);if(top[1]<out.length){const next=out[top[1]++];if(!seen.has(next)){seen.add(next);stack.push([next,0])}}else{order.push(top[0]);stack.pop()}}}
+ const labels=new Map();let serial=0;
+ for(const root of order.reverse()){if(labels.has(root))continue;serial++;const queue=[root];labels.set(root,serial);for(let i=0;i<queue.length;i++)for(const n of reverse.get(queue[i]))if(!labels.has(n)){labels.set(n,serial);queue.push(n)}}
+ return {labels,edges};
+}
+function compareChartConnectivity(before,after){
+ const forward=new Map(),reverse=new Map();
+ for(const [id,b] of after.labels){const a=before.labels.get(id);if(!a)throw Error('Traversal opens a previously blocked tile');if(forward.has(a)&&forward.get(a)!==b)throw Error('Traversal disconnects previously connected settlement ground');if(reverse.has(b)&&reverse.get(b)!==a)throw Error('Traversal merges previously separated settlement ground');forward.set(a,b);reverse.set(b,a)}
+ for(const [id,targets] of after.edges)for(const n of targets){const a=before.labels.get(id),b=before.labels.get(n);if(a!==b&&!before.edges.get(id)?.includes(n))throw Error('Traversal creates a new directed crossing between native components')}
+ return true;
+}
+module.exports={compileNavigation,validateElevationPlan,chartConnectivity,compareChartConnectivity,MARK};

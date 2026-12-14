@@ -1,5 +1,5 @@
 'use strict';
-const crypto=require('node:crypto'),{ANCHOR}=require('./terrain-compiler.cjs'),T=require('./construction.js'),{validateElevationPlan}=require('./traversal-compiler.cjs');
+const crypto=require('node:crypto'),{ANCHOR}=require('./terrain-compiler.cjs'),T=require('./construction.js'),{validateElevationPlan,chartConnectivity,compareChartConnectivity}=require('./traversal-compiler.cjs');
 const MARK='/* CRITTERS_EDITOR_CONSTRUCTION_CANDIDATE */', DRAW="  const yardFence=!inside&&window.CRITTERS_RESIDENTIAL_YARDS.placement(local,q.x,q.y);";
 const digest=s=>crypto.createHash('sha256').update(s).digest('hex');
 function normalizeConstructionPlan(plan){
@@ -13,7 +13,7 @@ function normalizeConstructionPlan(plan){
  }).sort((a,b)=>a.map.localeCompare(b.map)||a.y-b.y||a.x-b.x);
 }
 // Self-contained native loader insertion, sharing the editor's cardinal topology.
-async function applyNativeConstruction(blueprint,terrain,settlements,surface,layout,ops,createNav,visualTile,benchmark,settlementDecor,fences,loadCliff,topology,validateElevation){
+async function applyNativeConstruction(blueprint,terrain,settlements,surface,layout,ops,createNav,visualTile,benchmark,settlementDecor,fences,loadCliff,topology,validateElevation,chartGraph,compareGraph){
  const nav=createNav(blueprint,terrain,settlements,{map:'region',x:0,y:0},{surface}),charts=new Set(layout.charts().map(c=>c.id)),cap={badges:0,storyFlags:{},puzzles:{},defeated:{}},plans=new Map(),updates=[];
  const key=(x,y)=>x+','+y;
  for(const o of ops){
@@ -46,12 +46,16 @@ async function applyNativeConstruction(blueprint,terrain,settlements,surface,lay
    const [x,y]=k.split(',').map(Number),mask=f.mask|topology.CARD.reduce((n,[dx,dy],i)=>{const a=records.get(key(x+dx,y+dy));return n|(a&&topology.compatible({family:'fence',style:f.style},a,i)?1<<i:0)},0);
    if(mask!==f.mask)nextFences[k]={...f,mask};
   }
-  updates.push({m,compiled,nextFences,nextElevation,oldYards:m.residentialYards,oldElevation:m.elevation});
+  const directional=[...records.values()].some(a=>['stairs','ledge','raised'].includes(a.family));
+  const caps=directional?[cap,{...cap,starterReceived:true,rivalBattleCompleted:true,introComplete:true,badges:1,vegetationCutter:true},{...cap,starterReceived:true,rivalBattleCompleted:true,introComplete:true,badges:8,vegetationCutter:true,waterCritter:true,saddle:true,homesteadOwned:true}]:[];
+  const baseline=caps.map(c=>chartGraph(m,map,nav,c,topology));
+  updates.push({m,map,compiled,nextFences,nextElevation,oldYards:m.residentialYards,oldElevation:m.elevation,caps,baseline});
  }
  if(ops.some(o=>topology.spec(o.assetId).family==='fence')&&!await fences.load())throw Error('Native fence atlases unavailable');
  if(ops.some(o=>['cliff','stairs','ledge'].includes(topology.spec(o.assetId).family))&&!await loadCliff())throw Error('Native cliff atlas unavailable');
  try{
   for(const u of updates){u.m.editorConstruction=u.compiled;if(u.oldYards)u.m.residentialYards={...u.oldYards,fences:u.nextFences};u.m.elevation=u.nextElevation}
+  for(const u of updates)u.caps.forEach((c,i)=>compareGraph(u.baseline[i],chartGraph(u.m,u.map,nav,c,topology)));
   for(const o of ops){const a=topology.spec(o.assetId);if(nav.valid({map:o.map,x:o.x,y:o.y},cap)===(a.blocking||a.family==='ledge'))throw Error('Construction collision postcondition failed')}
  }catch(e){for(const u of updates){delete u.m.editorConstruction;if(u.oldYards===undefined)delete u.m.residentialYards;else u.m.residentialYards=u.oldYards;u.m.elevation=u.oldElevation}throw e}
 }
@@ -59,7 +63,7 @@ function compileConstruction(source,plan){
  if(typeof source!=='string'||/\/\* CRITTERS_EDITOR_(?:TERRAIN|ASSET|CONSTRUCTION)_CANDIDATE \*\//.test(source)||source.split(ANCHOR).length!==2||source.split(DRAW).length!==2)throw Error('Native construction anchors changed or candidate already present');
  const operations=normalizeConstructionPlan(plan);
  const topo='(()=>{const CARD='+JSON.stringify(T.CARD)+';const spec='+T.spec.toString()+';const compatible='+T.compatible.toString()+';const maskAt='+T.maskAt.toString()+';const conflicts='+T.conflicts.toString()+';return {CARD,spec,compatible,maskAt,conflicts}})()';
- const injection='  '+MARK+'\n  await ('+applyNativeConstruction.toString()+')(blueprint,terrain,settlements,surface,layout,'+JSON.stringify(operations)+',window.CRITTERS_HOSHINO_NAVIGATION.create,hoshinoProjectedVisualTile,window.CRITTERS_DECOR_BENCHMARK,window.CRITTERS_SETTLEMENT_DECOR,window.HoshinoFences,async()=>{const im=new Image();im.src=HOSHINO_CLIFF_ATLAS;try{await im.decode();return im.naturalWidth===128&&im.naturalHeight===192}catch{return false}},'+topo+','+validateElevationPlan.toString()+');\n';
+ const injection='  '+MARK+'\n  await ('+applyNativeConstruction.toString()+')(blueprint,terrain,settlements,surface,layout,'+JSON.stringify(operations)+',window.CRITTERS_HOSHINO_NAVIGATION.create,hoshinoProjectedVisualTile,window.CRITTERS_DECOR_BENCHMARK,window.CRITTERS_SETTLEMENT_DECOR,window.HoshinoFences,async()=>{const im=new Image();im.src=HOSHINO_CLIFF_ATLAS;try{await im.decode();return im.naturalWidth===128&&im.naturalHeight===192}catch{return false}},'+topo+','+validateElevationPlan.toString()+','+chartConnectivity.toString()+','+compareChartConnectivity.toString()+');\n';
  const draw="  const compiledConstruction=!inside&&local?.editorConstruction?.[k];\n  if(compiledConstruction?.family==='fence'){const sx=x*S-ox,sy=y*S-oy;depth.push({y:y+1,draw:()=>window.HoshinoFences.draw(ctx,sx,sy,S,compiledConstruction.style,compiledConstruction.mask,compiledConstruction.gate)});continue;}\n  if(compiledConstruction?.family==='ledge'){drawHoshinoLedge(x*S-ox,y*S-oy,compiledConstruction.direction,h,x,y,kind,[0,1,2,3].map(i=>!!(compiledConstruction.mask&1<<i)));continue;}\n  if(compiledConstruction?.family==='raised'||compiledConstruction?.family==='stairs'||compiledConstruction?.family==='cliff')continue;\n";
  const candidate=source.replace(ANCHOR,()=>injection+ANCHOR).replace(DRAW,()=>draw+DRAW);new(require('node:vm').Script)(candidate);
  return {candidate,operations,sourceSha256:digest(source),candidateSha256:digest(candidate)};
