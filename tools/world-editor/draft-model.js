@@ -1,0 +1,72 @@
+/* Phase 11.31.3 — sparse, transactional, in-memory map draft. No game/source writes. */
+(function(root){
+'use strict';
+const key=(x,y)=>x+','+y,copy=v=>v==null?v:JSON.parse(JSON.stringify(v));
+const GROUND=Object.freeze(['grass','yard','path','road','plaza','stone']);
+const LIMIT=10000, HISTORY=100;
+function create({baseCell,assets,width,height}){
+ const catalog=new Map(assets.map(a=>[a.id,a])),overrides=new Map(),undo=[],redo=[];
+ let serial=0,revision=0;
+ const inBounds=(x,y)=>Number.isInteger(x)&&Number.isInteger(y)&&x>=0&&y>=0&&x<width&&y<height;
+ const baseline=(x,y)=>inBounds(x,y)?baseCell(x,y):null;
+ function current(x,y){const b=baseline(x,y);if(!b)return null;const d=overrides.get(key(x,y));return {...copy(b),terrain:d?.terrain??b.terrain,asset:d&&Object.hasOwn(d,'asset')?copy(d.asset):copy(b.asset)}}
+ function original(x,y){return baseline(x,y)}
+ function normalized(b,v){
+  const d={x:b.x,y:b.y,map:b.map,localX:b.localX,localY:b.localY};
+  if(v.terrain!==b.terrain)d.terrain=v.terrain;
+  if(JSON.stringify(v.asset??null)!==JSON.stringify(b.asset??null))d.asset=copy(v.asset??null);
+  return Object.hasOwn(d,'terrain')||Object.hasOwn(d,'asset')?d:null;
+ }
+ function transaction(label,fn){
+  const changes=new Map();
+  const get=(x,y)=>{const k=key(x,y);return changes.has(k)?changes.get(k).value:current(x,y)};
+  const put=(x,y,value)=>{const b=baseline(x,y);if(!b?.editable)throw Error('Protected or uninspected tile');const k=key(x,y);changes.set(k,{base:b,value:copy(value)})};
+  const result=fn(get,put);
+  const edits=[];
+  for(const [k,{base,value}] of changes){const before=overrides.get(k)||null,after=normalized(base,value);if(JSON.stringify(before)!==JSON.stringify(after))edits.push({k,before:copy(before),after:copy(after)})}
+  const size=overrides.size+edits.reduce((n,e)=>n+Number(!!e.after)-Number(!!e.before),0);
+  if(size>LIMIT)throw Error('Draft exceeds '+LIMIT+' changed cells');
+  if(edits.length){apply(edits,'after');undo.push({label,edits});if(undo.length>HISTORY)undo.shift();redo.length=0}
+  return {...result,changed:edits.length};
+ }
+ function apply(edits,side){for(const e of edits){if(e[side])overrides.set(e.k,copy(e[side]));else overrides.delete(e.k)}revision++}
+ const points=cells=>{if(!Array.isArray(cells)||cells.length>LIMIT)throw Error('Brush exceeds '+LIMIT+' cells');return [...new Map(cells.filter(p=>inBounds(p.x,p.y)).map(p=>[key(p.x,p.y),p])).values()]};
+ const definition=id=>catalog.get(id);
+ function paint(cells,assetId){
+  const a=definition(assetId);if(!a?.placeable)throw Error('This source has no safe placement adapter yet');
+  return transaction('Paint asset',(get,put)=>{let placed=0,skipped=0;for(const {x,y} of points(cells)){
+   const c=get(x,y);if(!c?.editable||c.asset||!a.terrain.includes(c.terrain)){skipped++;continue}
+   put(x,y,{...c,asset:{id:'draft:'+ ++serial,assetId,origin:'draft'}});placed++;
+  }return {placed,skipped}})
+ }
+ function terrain(cells,kind){
+  if(!GROUND.includes(kind))throw Error('Only compatible ground materials can be edited in this phase');
+  return transaction('Paint terrain',(get,put)=>{let painted=0,skipped=0;for(const {x,y} of points(cells)){
+   const c=get(x,y),a=c?.asset&&definition(c.asset.assetId);
+   if(!c?.editable||!GROUND.includes(c.terrain)||c.asset&&(!a?.placeable||!a.terrain.includes(kind))){skipped++;continue}
+   if(c.terrain!==kind){put(x,y,{...c,terrain:kind});painted++}
+  }return {painted,skipped}})
+ }
+ function selectRect(x1,y1,x2,y2){const minX=Math.min(x1,x2),maxX=Math.max(x1,x2),minY=Math.min(y1,y2),maxY=Math.max(y1,y2);if((maxX-minX+1)*(maxY-minY+1)>LIMIT)throw Error('Selection exceeds '+LIMIT+' tiles');const out=[];for(let y=minY;y<=maxY;y++)for(let x=minX;x<=maxX;x++){const c=current(x,y);if(c?.editable&&c.asset&&definition(c.asset.assetId)?.placeable)out.push({x,y,id:c.asset.id})}return out}
+ function getSelection(selection,get){return points(selection).map(p=>{const c=get(p.x,p.y);if(!c?.editable||!c.asset||c.asset.id!==p.id||!definition(c.asset.assetId)?.placeable)throw Error('Selection changed or contains protected asset');return c})}
+ function erase(selection){return transaction('Delete assets',(get,put)=>{const group=getSelection(selection,get);for(const c of group)put(c.x,c.y,{...c,asset:null});return {deleted:group.length}})}
+ function move(selection,dx,dy){
+  if(!Number.isInteger(dx)||!Number.isInteger(dy))throw Error('Move must snap to tiles');if(!dx&&!dy)return {changed:0,selection:copy(selection)};
+  return transaction('Move assets',(get,put)=>{const group=getSelection(selection,get),source=new Set(group.map(c=>key(c.x,c.y)));
+   for(const c of group){const t=get(c.x+dx,c.y+dy),a=definition(c.asset.assetId);if(!t?.editable||!a.terrain.includes(t.terrain)||t.asset&&!source.has(key(t.x,t.y)))throw Error('Move blocked; no assets changed')}
+   for(const c of group)put(c.x,c.y,{...c,asset:null});
+   const result=[];for(const c of group){const x=c.x+dx,y=c.y+dy,t=get(x,y);put(x,y,{...t,asset:c.asset});result.push({x,y,id:c.asset.id})}return {selection:result,moved:group.length}
+  })
+ }
+ function clipboard(selection){const group=getSelection(selection,current);if(!group.length)return [];const x=Math.min(...group.map(c=>c.x)),y=Math.min(...group.map(c=>c.y));return group.map(c=>({dx:c.x-x,dy:c.y-y,assetId:c.asset.assetId}))}
+ function paste(clip,x,y){if(!Array.isArray(clip)||clip.length>LIMIT)throw Error('Invalid clipboard');
+  return transaction('Paste assets',(get,put)=>{const occupied=new Set(),targets=clip.map(p=>{const a=definition(p.assetId),tx=x+p.dx,ty=y+p.dy,t=get(tx,ty),k=key(tx,ty);if(!a?.placeable||!t?.editable||t.asset||!a.terrain.includes(t.terrain)||occupied.has(k))throw Error('Paste blocked; no assets changed');occupied.add(k);return {t,a}});
+   const selection=[];for(const {t,a} of targets){const asset={id:'draft:'+ ++serial,assetId:a.id,origin:'draft'};put(t.x,t.y,{...t,asset});selection.push({x:t.x,y:t.y,id:asset.id})}return {pasted:selection.length,selection}
+  })
+ }
+ function history(from,to,side){const item=from.pop();if(!item)return false;apply(item.edits,side);to.push(item);return true}
+ function snapshot(){return {revision,cells:[...overrides.values()].map(copy).sort((a,b)=>a.y-b.y||a.x-b.x)}}
+ return Object.freeze({current,original,paint,terrain,selectRect,erase,move,clipboard,paste,snapshot,undo:()=>history(undo,redo,'before'),redo:()=>history(redo,undo,'after'),status:()=>({cells:overrides.size,undo:undo.length,redo:redo.length,revision}),clear:()=>{if(!overrides.size)return false;const edits=[...overrides].map(([k,before])=>({k,before:copy(before),after:null}));apply(edits,'after');undo.push({label:'Clear draft',edits});if(undo.length>HISTORY)undo.shift();redo.length=0;return true}})
+}
+const api={create,GROUND,LIMIT};if(typeof module==='object'&&module.exports)module.exports=api;else root.CrittersDraft=api;
+})(typeof globalThis!=='undefined'?globalThis:this);
