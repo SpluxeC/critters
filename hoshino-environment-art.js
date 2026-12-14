@@ -182,6 +182,7 @@ function entranceCanopyClearance(x,y,p,entrances){
  return blocked?{...p,tree:false,understory:true,shrub:true,entranceClearance:true}:p;
 }
 function drawUnderstory(target,sx,sy,p,biome,load){
+ if(root.CRITTERS_NATURAL_ART?.understory(target,load,sx,sy,p,biome))return;
  // Every omitted tree receives a low, visibly solid woodland shrub. Reuse
  // approved alpha art; do not add objects or change terrain/collision.
  if(p.shrub&&load&&biome!=='snow'){
@@ -301,7 +302,7 @@ function detailMarks(p,sway=0){
  else {const palette=type==='mineral'?['#666a75','#b8b0c8']:type==='emberstone'?['#674a42','#bd8866']:['#777e71','#b0ad96'];r(-2,1,6,3,palette[0]);r(-1,0,4,2,palette[1]);if(seed%2===0)r(5,4,2,1,palette[0]);}
  return m;
 }
-function drawDetail(target,sx,sy,p,sway=0){if(!p)return false;for(const [x,y,w,h,c] of detailMarks(p,sway)){target.fillStyle=c;target.fillRect(sx+x,sy+y,w,h);}return true;}
+function drawDetail(target,sx,sy,p,sway=0,load){if(!p)return false;if(root.CRITTERS_NATURAL_ART?.detail(target,load,sx,sy,p,sway))return true;for(const [x,y,w,h,c] of detailMarks(p,sway)){target.fillStyle=c;target.fillRect(sx+x,sy+y,w,h);}return true;}
 // Phase 11.26.9: integer-pixel ambient motion, stable in projected world space.
 const WIND_STEPS=Object.freeze([0,1,1,0,-1,-1,0,0]);
 function windFrame(x,y,now,still=false){

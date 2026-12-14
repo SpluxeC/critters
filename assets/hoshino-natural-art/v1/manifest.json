@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "phase": "11.30.6",
+  "rice": {
+    "path": "rice-plants.png",
+    "source": "assets/rice-gold-01.png",
+    "sourceSha": "bb3381694d6fa3216f2ddbf18e766c60db0eb9a8",
+    "operation": "preserve indexed pixel data and make only ground palette indices 0,1,2 transparent",
+    "dimensions": [
+      32,
+      32
+    ]
+  },
+  "reused": {
+    "decorationAtlasVersions": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "crystal": "assets/item-icons/v1/materials-treasures/blue-crystal.png",
+    "crystalSourceRect": [
+      28,
+      25,
+      68,
+      78
+    ]
+  },
+  "approval": "existing production art reused; new placement and derived rice sprite pending live visual review"
+}
