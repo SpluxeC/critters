@@ -60,3 +60,7 @@ The Garden cottage keeps its original public front threshold (28,27) and origina
 ### Verification and status
 
 Executed the five new regression cases from `tests/hoshino-hinode-spatial.test.mjs` against transformed authored source using a JS harness: all passed. 98 new woodland cells matched the projected world surface; 327 pre-change legal forest/fence save locations recovered across three capability profiles; all 14 private boundary edges rejected crossing; original door/seam connectivity and all surviving previously connected public tiles preserved. Full front-to-rear-to-front walking and transition round trip passed, including a synthetic exposed facade-edge bypass check. Existing lot locations, NPCs and gates unchanged. This evaluation did not decode the actual browser images, run the full Node/CI suite or capture the live game. Phase 11.29.3 remains open pending visual owner acceptance; do not expand to 11.29.4 yet.
+
+## Fourth revision — spatial design rather than decoration
+
+Superseded by the [Hinode tile-level spatial brief and implementation](phase-11.29.3-hinode-spatial.md). Existing facade collision unchanged. 98 woodland tiles and rear-door-only kitchen garden implemented; owner visual review and full browser/CI verification remain pending.
