@@ -4,6 +4,8 @@ Updated 2026-12-13. Source snapshot before non-fence artwork handoff: [d52ed0c](
 
 ## Current focus
 
+2026-12-14 — [11.31.2 desktop World Editor](docs/phase-11.31.2-world-editor-workspace.md): source implemented (native game renderer in local-only bridge, full-world navigation/minimap, search and animated asset palette, visibility/grid/collision controls). Run 49391273355 passed 4 Node tests and real Chromium smoke including 14 chart roundtrips, 300 native source entries at tested revision, six real sprite previews, door frame animation and save isolation. Ubuntu runner compatibility blocker resolved. Extended visibility/HD asset smoke pending; PC visual/performance review and native editing remain open. No production runtime/map/save changes.
+
 2026-12-14 — [11.31.1 World Editor foundation](docs/phase-11.31.1-world-editor-foundation.md): source implementation committed. Authoritative Hoshino loader (legacy editor intentionally disabled), read-only local loopback viewer, native projection and diagnostic tile inspection, exact-byte empty-patch codec for two source JSON files. Repository audit checked 200×200 regional grid, 34 details, 102 nested interiors, 30 unique connectors and source terrain array lengths; dedicated Node/Chromium CI added, execution/PC review pending. No production gameplay/map/save changes.
 
 2026-12-14 — Phase 11.31 [World Editor design](docs/phase-11.31-world-editor-design.md): proposed PC-only whole-world editing workflow documented at owner request; empty-only asset placement, animated assets, bulk editing, tile painting, modular connected lines and multi-asset forest brushes. No editor code or runtime changes yet; source adapter audit and implementation pending authorization.
