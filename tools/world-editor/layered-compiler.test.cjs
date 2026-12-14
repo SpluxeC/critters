@@ -14,7 +14,7 @@ test('compatible NPC on path and land habitat on yard partition correctly',()=>{
 
 test('native loader executes ground before decoration on one cell',async()=>{
  const T=require('./terrain-compiler.cjs'),A=require('./asset-compiler.cjs');
- const s='async function load(blueprint,terrain,settlements,surface,layout){\n'+T.ANCHOR+'\n}\nfunction draw(){\n'+A.DRAW_ANCHOR+'\n}';
+ const s='async function load(blueprint,terrain,settlements,surface,layout){\n'+T.ANCHOR+'\n}\nfunction draw(){for(;;){\n'+A.DRAW_ANCHOR+'\nbreak;}}';
  const m={w:10,h:10,terrain:Array(100).fill('grass'),npcs:[],places:[],interactive:[],gates:[],restrictions:{},elevation:{}},blueprint={details:{v:m}};
  const surface={project:p=>p,sample:(x,y)=>({position:{map:'v',x,y},tile:m.terrain[y*10+x]}),localOverride:()=>null};
  const nav=()=>({valid:()=>true,localElevationStep:()=>true,endpoints:()=>[],buildingLinks:()=>[],setActorProvider:()=>{}});
