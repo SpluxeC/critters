@@ -6014,7 +6014,7 @@ async function loadHoshino(){
  if(!hoshinoLoading)hoshinoLoading=(async()=>{
   const response=await fetch('data/hoshino-world-design-09.critters.json');
   if(!response.ok)throw Error('Hoshino map unavailable');
-  const {blueprint,overlay}=configureHoshinoRuntime(await response.json());window.CRITTERS_HOSHINO_SETTLEMENT_DESIGN.apply(blueprint);window.CRITTERS_HOSHINO_OPENING_DESIGN.applyApproved(blueprint);alignHoshinoBuildingThresholds(blueprint);const terrain=window.CRITTERS_HOSHINO_TERRAIN.create(blueprint),settlements=window.CRITTERS_HOSHINO_SETTLEMENTS.create(blueprint,terrain);
+  const {blueprint,overlay}=configureHoshinoRuntime(await response.json());window.CRITTERS_HOSHINO_SETTLEMENT_DESIGN.apply(blueprint);window.CRITTERS_HOSHINO_OPENING_DESIGN.applyApproved(blueprint);alignHoshinoBuildingThresholds(blueprint);await window.CRITTERS_TOWN_ART.prepareCollision(blueprint);const terrain=window.CRITTERS_HOSHINO_TERRAIN.create(blueprint),settlements=window.CRITTERS_HOSHINO_SETTLEMENTS.create(blueprint,terrain);
   const connectorResponse=await fetch('data/hoshino-world-connectors.json');
   if(!connectorResponse.ok)throw Error('Hoshino connector data unavailable');
   const layout=window.CRITTERS_HOSHINO_WORLD_LAYOUT.create(blueprint,terrain,settlements),surface=window.CRITTERS_HOSHINO_WORLD_SURFACE.create(terrain,layout,await connectorResponse.json());
@@ -7496,7 +7496,7 @@ function drawHoshino(){
   const yardFence=!inside&&window.CRITTERS_RESIDENTIAL_YARDS.placement(local,q.x,q.y);
   if(yardFence){const sx=x*S-ox,sy=y*S-oy;depth.push({y:y+1,draw:()=>window.HoshinoFences.draw(ctx,sx,sy,S,yardFence.style,yardFence.mask)});continue;}
   const landscape=!inside&&window.CRITTERS_RESIDENTIAL_YARDS.landscapePlacement(local,q.x,q.y);
-  if(landscape?.layer==='depth'){const sx=x*S-ox,sy=y*S-oy;depth.push({y:y+1,draw:()=>benchmark.draw(ctx,landscape.id,sx,sy,S,30,38)});continue;}
+  if(landscape?.layer==='depth'){const sx=x*S-ox,sy=y*S-oy,limits=landscape.id==='village-well'?[46,48]:landscape.id==='wood-bench'?[38,30]:landscape.id==='flower-planter'?[34,34]:[30,38];depth.push({y:y+1,draw:()=>benchmark.draw(ctx,landscape.id,sx,sy,S,...limits)});continue;}
   const biomeNeighbors=biomeScope?HOSHINO_CARDINALS.map(([dx,dy])=>view.sample(x+dx,y+dy)?.tile):null;
   const biomeBlocked=biomeScope&&benchmarkFree&&!nav.valid(q,cap)?biomeDecor.blocked(q,t,blueprint,routeDecor,biomeNeighbors,terrain.meets('Vegetation cutter learned',cap)):null;
   if(benchmarkScope==='village'&&benchmarkFree&&!hoshinoTallGrassTile(t,local,q.x,q.y)){
@@ -7645,7 +7645,7 @@ function drawHoshino(){
     const nearPath=HOSHINO_CARDINALS.some(([dx,dy])=>['path','road'].includes(hoshinoVisualKind(view.sample(x+dx,y+dy)?.tile)));
     const nearForest=HOSHINO_CARDINALS.some(([dx,dy])=>{const a=view.sample(x+dx,y+dy)?.tile;return a?.naturalBorder==='forest'||hoshinoVisualKind(a)==='forest';});
     const id=benchmarkScope==='route1'?benchmark.routeGround(t,nearPath,nearForest,h):(decor?.layer==='ground'?decor.id:null);
-    if(landscape?.layer==='ground')benchmark.draw(ctx,landscape.id,x*S-ox,y*S-oy,S,27,19);
+    if(landscape?.layer==='ground')benchmark.draw(ctx,landscape.id,x*S-ox,y*S-oy,S,30,24);
     else if(id)benchmark.draw(ctx,id,x*S-ox,y*S-oy,S,25,17);
    }
    continue;
