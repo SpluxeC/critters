@@ -6026,7 +6026,10 @@ async function loadHoshino(){
    const baseNav=window.CRITTERS_HOSHINO_NAVIGATION.create(blueprint,terrain,settlements,{map:'region',x:0,y:0},{surface});
    window.CRITTERS_RESIDENTIAL_YARDS.apply(blueprint,baseNav,window.CRITTERS_SETTLEMENT_COMPOSITION,{surface,connectors:layout.connections(),legacyCells:(map,m)=>[...(map==='0d5f6b6d-ae76-4f69-9a67-6d8bf2424a31'?window.CRITTERS_DECOR_BENCHMARK.villagePlan(m):window.CRITTERS_SETTLEMENT_DECOR.plan(map,m)).keys()]});
    const yardArt=window.CRITTERS_RESIDENTIAL_YARDS,decorArt=window.CRITTERS_DECOR_BENCHMARK;
-   if(await decorArt.loadArt(yardArt.landscapeIds()))yardArt.landscape(blueprint,baseNav,window.CRITTERS_SETTLEMENT_COMPOSITION,{surface,connectors:layout.connections()},decorArt.ready);
+   if(await decorArt.loadArt(yardArt.landscapeIds())){
+    yardArt.landscape(blueprint,baseNav,window.CRITTERS_SETTLEMENT_COMPOSITION,{surface,connectors:layout.connections()},decorArt.ready);
+    window.CRITTERS_HINODE_SPATIAL.apply(blueprint,()=>window.CRITTERS_HOSHINO_NAVIGATION.create(blueprint,terrain,settlements,{map:'region',x:0,y:0},{surface}),surface,yardArt.caps);
+   }
   }
   return {blueprint,terrain,settlements,overlay,layout,surface};
  })().catch(e=>{hoshinoLoading=null;throw e});
@@ -6060,7 +6063,7 @@ function hoshinoArrival(blueprint,nav,cap,state,fresh=false){
  if(!nav.valid(initial,cap))throw Error('Invalid authored home spawn');
  if(fresh)return initial;
  if(state.hoshinoPosition&&nav.restore(state.hoshinoPosition,cap))return nav.position();
- if(nav.recoverResidentialYard(state.hoshinoPosition,cap))return nav.position();
+ if(nav.recoverResidentialYard(state.hoshinoPosition,cap)||nav.recoverHinodeSpatial?.(state.hoshinoPosition,cap))return nav.position();
  const relocated=window.CRITTERS_HOSHINO_OPENING_DESIGN.recover(nav,state.hoshinoPosition,cap);
  if(relocated&&nav.restore(relocated,cap))return nav.position();
  // A pre-border save can occupy a newly blocked corner. Recover within the
@@ -6073,7 +6076,7 @@ function hoshinoArrival(blueprint,nav,cap,state,fresh=false){
  if(!cap.rivalBattleCompleted){
   if(state.area==='lab'&&lab){const p=near(lab.b);if(p)return p;}
   if(state.area==='neighbor'&&cottage){const p=near(cottage.b);if(p)return p;}
-  if(state.area==='village'&&state.starter)return {map:village.id,x:23,y:20};
+  if(state.area==='village'&&state.starter){const p={map:village.id,x:23,y:20};if(nav.valid(p,cap))return p;if(nav.recoverHinodeSpatial?.(p,cap))return nav.position();return {map:village.id,x:22,y:18};}
   return initial;
  }
  // Old route geography has no exact counterpart; migrate to a safe authored
@@ -7733,6 +7736,7 @@ function drawHoshino(){
   const facade=places.some(b=>q.kind==='building'&&q.name===b.name&&q.x>=b.x&&q.x<b.x+b.w&&q.y>=b.y&&q.y<=b.y+b.h);
   if(facade)continue;
   depth.push({y:q.y+1,draw:()=>{
+   if(q.rear&&window.CRITTERS_TOWN_ART.drawDoor(ctx,uploadedArt,'orchard',{x,y,frame:hoshinoFacadeDoorFrame(q.sourceMap,q.localX,q.localY),artRect:{x:x+7,y,w:18,h:31}}))return;
    if(q.kind==='cave'&&q.sourceMap==='region')drawHoshinoCaveMouth(x,y);
    else if(inside){box(x+3,y+21,26,10,'#655846');box(x+5,y+22,22,7,'#a48c69');box(x+5,y+22,22,2,'#e1c99d');box(x+8,y+26,16,2,'#c3a982');}
    else{box(x+5,y+2,S-10,S-4,'#534334');box(x+S-10,y+S/2,3,3,'#edce88');}
