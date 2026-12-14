@@ -20,7 +20,7 @@ function create({baseCell,assets,width,height}){
  function transaction(label,fn){
   const changes=new Map();
   const get=(x,y)=>{const k=key(x,y);return changes.has(k)?changes.get(k).value:current(x,y)};
-  const put=(x,y,value)=>{const b=baseline(x,y);if(!b?.editable)throw Error('Protected or uninspected tile');const k=key(x,y);changes.set(k,{base:b,value:copy(value)})};
+  const put=(x,y,value)=>{const b=baseline(x,y);if(!b||(!b.editable&&!(b.terrainEditable??b.editable)))throw Error('Protected or uninspected tile');if(!b.editable&&JSON.stringify(value.asset??null)!==JSON.stringify(b.asset??null))throw Error('Protected asset');if(!(b.terrainEditable??b.editable)&&value.terrain!==b.terrain)throw Error('Protected terrain');const k=key(x,y);changes.set(k,{base:b,value:copy(value)})};
   const result=fn(get,put);
   const edits=[];
   for(const [k,{base,value}] of changes){const before=overrides.get(k)||null,after=normalized(base,value);if(JSON.stringify(before)!==JSON.stringify(after))edits.push({k,before:copy(before),after:copy(after)})}
@@ -43,12 +43,12 @@ function create({baseCell,assets,width,height}){
   if(!GROUND.includes(kind))throw Error('Only compatible ground materials can be edited in this phase');
   return transaction('Paint terrain',(get,put)=>{let painted=0,skipped=0;for(const {x,y} of points(cells)){
    const c=get(x,y),a=c?.asset&&definition(c.asset.assetId);
-   if(!c?.editable||!GROUND.includes(c.terrain)||c.asset&&(!a?.placeable||!a.terrain.includes(kind))){skipped++;continue}
+   if(!c||!(c.terrainEditable??c.editable)||!GROUND.includes(c.terrain)||a?.placeable&&!a.terrain.includes(kind)){skipped++;continue}
    if(c.terrain!==kind){put(x,y,{...c,terrain:kind});painted++}
   }return {painted,skipped}})
  }
  function selectRect(x1,y1,x2,y2){const minX=Math.min(x1,x2),maxX=Math.max(x1,x2),minY=Math.min(y1,y2),maxY=Math.max(y1,y2);if((maxX-minX+1)*(maxY-minY+1)>LIMIT)throw Error('Selection exceeds '+LIMIT+' tiles');const out=[];for(let y=minY;y<=maxY;y++)for(let x=minX;x<=maxX;x++){const c=current(x,y);if(c?.editable&&c.asset&&definition(c.asset.assetId)?.placeable)out.push({x,y,id:c.asset.id})}return out}
- function getSelection(selection,get){return points(selection).map(p=>{const c=get(p.x,p.y);if(!c?.editable||!c.asset||c.asset.id!==p.id||!definition(c.asset.assetId)?.placeable)throw Error('Selection changed or contains protected asset');return c})}
+ function getSelection(selection,get){if(selection.some(p=>!inBounds(p.x,p.y)))throw Error('Selection outside world');return points(selection).map(p=>{const c=get(p.x,p.y);if(!c?.editable||!c.asset||c.asset.id!==p.id||!definition(c.asset.assetId)?.placeable)throw Error('Selection changed or contains protected asset');return c})}
  function erase(selection){return transaction('Delete assets',(get,put)=>{const group=getSelection(selection,get);for(const c of group)put(c.x,c.y,{...c,asset:null});return {deleted:group.length}})}
  function move(selection,dx,dy){
   if(!Number.isInteger(dx)||!Number.isInteger(dy))throw Error('Move must snap to tiles');if(!dx&&!dy)return {changed:0,selection:copy(selection)};
@@ -58,10 +58,10 @@ function create({baseCell,assets,width,height}){
    const result=[];for(const c of group){const x=c.x+dx,y=c.y+dy,t=get(x,y);put(x,y,{...t,asset:c.asset});result.push({x,y,id:c.asset.id})}return {selection:result,moved:group.length}
   })
  }
- function clipboard(selection){const group=getSelection(selection,current);if(!group.length)return [];const x=Math.min(...group.map(c=>c.x)),y=Math.min(...group.map(c=>c.y));return group.map(c=>({dx:c.x-x,dy:c.y-y,assetId:c.asset.assetId}))}
+ function clipboard(selection){const group=getSelection(selection,current);if(!group.length)return [];const x=Math.min(...group.map(c=>c.x)),y=Math.min(...group.map(c=>c.y));return group.map(c=>({dx:c.x-x,dy:c.y-y,assetId:c.asset.assetId,w:c.asset.w,h:c.asset.h}))}
  function paste(clip,x,y){if(!Array.isArray(clip)||clip.length>LIMIT)throw Error('Invalid clipboard');
-  return transaction('Paste assets',(get,put)=>{const occupied=new Set(),targets=clip.map(p=>{const a=definition(p.assetId),tx=x+p.dx,ty=y+p.dy,t=get(tx,ty),k=key(tx,ty);if(!a?.placeable||!t?.editable||t.asset||!a.terrain.includes(t.terrain)||occupied.has(k))throw Error('Paste blocked; no assets changed');occupied.add(k);return {t,a}});
-   const selection=[];for(const {t,a} of targets){const asset={id:'draft:'+ ++serial,assetId:a.id,origin:'draft'};put(t.x,t.y,{...t,asset});selection.push({x:t.x,y:t.y,id:asset.id})}return {pasted:selection.length,selection}
+  return transaction('Paste assets',(get,put)=>{const occupied=new Set(),targets=clip.map(p=>{const a=definition(p.assetId),tx=x+p.dx,ty=y+p.dy,t=get(tx,ty),k=key(tx,ty);if(!a?.placeable||!t?.editable||t.asset||!a.terrain.includes(t.terrain)||occupied.has(k))throw Error('Paste blocked; no assets changed');occupied.add(k);return {t,a,p}});
+   const selection=[];for(const {t,a,p} of targets){const asset={id:'draft:'+ ++serial,assetId:a.id,origin:'draft',...(p.w&&p.h?{w:p.w,h:p.h}:{})};put(t.x,t.y,{...t,asset});selection.push({x:t.x,y:t.y,id:asset.id})}return {pasted:selection.length,selection}
   })
  }
  function history(from,to,side){const item=from.pop();if(!item)return false;apply(item.edits,side);to.push(item);return true}
