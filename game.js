@@ -7722,9 +7722,11 @@ function drawHoshino(){
  const visible=(x,y,w,h)=>x+w>=0&&y+h>=0&&x<=vw&&y<=vh;
  for(const b of places){
   if(!(b.interior||b.type==='gym'||b.name==='Player home'))continue;
-  const x=b.x*S-ox,y=b.y*S-oy,w=b.w*S,h=b.h*S;if(!visible(x,y-24,w,h+56))continue;
+  const x=b.x*S-ox,y=b.y*S-oy,w=b.w*S,h=b.h*S;if(!visible(x-5,y-24,w+21,h+56))continue;
   const entrance=endpoints.find(q=>!q.rear&&q.kind==='building'&&q.name===b.name&&q.x>=b.x&&q.x<b.x+b.w&&q.y>=b.y&&q.y<=b.y+b.h);
   const door=entrance?{x:entrance.x*S-ox,y:entrance.y*S-oy,frame:hoshinoFacadeDoorFrame(entrance.sourceMap,entrance.localX,entrance.localY)}:null;
+  // Paint footprint shadows on the ground before any depth-sorted actors or facades.
+  if(!inside)window.CRITTERS_TOWN_ART.drawFacadeShadow(ctx,uploadedArt,nav.mapDetail(b.sourceMap)?.settlementTheme,b,x,y,w,h,door);
   // A rear-facing door belongs to the facade and is occluded by its roof.
   const rear=!inside&&endpoints.find(q=>q.rear&&q.name===b.name+' rear door'&&q.x>=b.x&&q.x<b.x+b.w&&q.y>=b.y&&q.y<b.y+b.h);
   depth.push({y:Math.max(b.y+b.h,entrance?entrance.y+1:0),draw:()=>{
