@@ -121,10 +121,10 @@ Owner authorized continuation through 11.31.22 (scoped staged native compilers).
 | 11.31.20 | Regional construction, elevation and water transitions | [Scoped implementation](docs/phase-11.31.20-world-editor-regional-construction.md); CI and broader water traversal pending |
 | 11.31.21 | Multi-tile assets, linked objects and editing coverage | [Scoped implementation](docs/phase-11.31.21-world-editor-building-footprints.md); new buildings and broader asset coverage pending |
 | 11.31.22 | Candidate application, backups, rollback and save recovery | [Scoped implementation](docs/phase-11.31.22-world-editor-local-application.md); conservative offline recovery, CI pending |
-| 11.31.23 | Global progression validation and full regression/playtest | [Active; audit implemented](docs/phase-11.31.23-world-editor-global-validation.md); full regression/playtest pending |
-| 11.31.24 | PC packaging, performance, usability and owner acceptance | [Launcher and PC verification implemented](docs/phase-11.31.24-world-editor-pc.md); Windows CI, physical PC and owner acceptance pending |
+| 11.31.23 | Global progression validation and full regression/playtest | [Editor suite verified](docs/phase-11.31.23-world-editor-global-validation.md); broader game regression and full playthrough pending |
+| 11.31.24 | PC packaging, performance, usability and owner acceptance | [Windows automated acceptance verified](docs/phase-11.31.24-world-editor-pc.md); physical PC and owner acceptance pending |
 
-All 24 numbered phases now have scoped implementations. 11.31.23 and 11.31.24 remain active pending full regression, Windows verification and physical PC owner acceptance. Release is not approved.
+All 24 numbered phases have scoped implementations. The editor suite passed at 421032d and Windows acceptance at 865344e. Broader regression, latest exact-checkout editor rerun and physical PC owner acceptance remain pending. Release is not approved.
 
 ## Broader proposed roadmap
 

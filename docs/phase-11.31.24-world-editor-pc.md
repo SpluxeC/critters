@@ -17,4 +17,16 @@ Owner checklist (not yet performed): double-click launch on the intended PC; che
 
 ## Release gate
 
-No remaining numbered 11.31 phases are planned, but 11.31.23 regression and 11.31.24 Windows CI, physical-PC usability and owner signoff remain open. Existing scoped compiler limitations (not every asset, warp, elevation or water operation is supported) remain in force. No installer bundling or public editor deployment was authorized. No game/map data or player save changes.
+No remaining numbered 11.31 phases are planned. Editor suite and Windows CI passed on the respective tested revisions; broader game checks, latest exact-checkout editor rerun, physical-PC usability and owner signoff remain open. Existing scoped compiler limitations (not every asset, warp, elevation or water operation is supported) remain in force. No installer bundling or public editor deployment was authorized. No game/map data or player save changes.
+
+## Windows CI results — 2026-12-14 (Eastern time)
+
+[Run 49425331666](https://github.com/SpluxeC/critters/actions/runs/49425331666) at 865344edf5af190a3d747c07f04cc6b578131195: all steps passed, including actual CMD preflight, real Windows Chromium launcher smoke and artifact upload. Native preflight: 5,000 × 5,000 tiles, 34 authored detail maps. Browser startup 3,360 ms. Measurements are one hosted Windows run, not physical-PC FPS or guarantees.
+
+| Viewport | Overview wait | Native view wait | Map canvas |
+| --- | ---: | ---: | --- |
+| 1920×1080 | 75 ms | 307 ms | 1390×976 |
+| 1440×900 | 64 ms | 134 ms | 910×796 |
+| 1280×720 | 70 ms | 47 ms | 750×616 |
+
+[Windows screenshots and metrics](https://github.com/SpluxeC/critters/actions/runs/49425331666/artifacts/16826313351). Captures generated, not visually reviewed here. Pan/zoom, viewport bounds, read-only HTTP, zero draft changes, no adventure save and no page exceptions passed. Automatic default-browser opening and real monitor/display scaling still need manual confirmation; CI used --no-open. Use the owner checklist above on a disposable checkout. The broader regression run 49425331591, mobile 49425331548, Hoshino 11.18 49425331644 and latest editor 49425331705 were queued at the time of this report. Do not infer release approval.
