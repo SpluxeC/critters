@@ -59,6 +59,8 @@ Phase 11.31 [World Editor design](docs/phase-11.31-world-editor-design.md) is th
 
 [11.31.23 candidate-wide validation](docs/phase-11.31.23-world-editor-global-validation.md): native detail-anchor and reciprocal transition comparison, all badge levels and seam audit, required before staged application; full CI and release acceptance remain outstanding.
 
+[11.31.24 PC launcher](docs/phase-11.31.24-world-editor-pc.md): use Start-World-Editor.cmd from the Git checkout; fixed local browser origin, native preflight, Windows acceptance job. All numbered phases have scoped implementation; regression and owner acceptance remain open.
+
 ## Maintenance
 
 Read these documents at the start of new development conversations; reconcile against current main. Update CURRENT_PROGRESS.md and other affected files alongside each meaningful development change. Preserve Git history. Do not equate committed code with live verification or owner approval. This requires repository access and active participation; no background monitoring or automatic cross-chat memory is implied.

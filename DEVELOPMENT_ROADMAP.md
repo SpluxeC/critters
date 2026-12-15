@@ -122,9 +122,9 @@ Owner authorized continuation through 11.31.22 (scoped staged native compilers).
 | 11.31.21 | Multi-tile assets, linked objects and editing coverage | [Scoped implementation](docs/phase-11.31.21-world-editor-building-footprints.md); new buildings and broader asset coverage pending |
 | 11.31.22 | Candidate application, backups, rollback and save recovery | [Scoped implementation](docs/phase-11.31.22-world-editor-local-application.md); conservative offline recovery, CI pending |
 | 11.31.23 | Global progression validation and full regression/playtest | [Active; audit implemented](docs/phase-11.31.23-world-editor-global-validation.md); full regression/playtest pending |
-| 11.31.24 | PC packaging, performance, usability and owner acceptance | Proposed |
+| 11.31.24 | PC packaging, performance, usability and owner acceptance | [Launcher and PC verification implemented](docs/phase-11.31.24-world-editor-pc.md); Windows CI, physical PC and owner acceptance pending |
 
-One planned phase follows 11.31.23, which remains active pending full validation. Release requires actual regression and PC acceptance; scope may need adjustment based on results.
+All 24 numbered phases now have scoped implementations. 11.31.23 and 11.31.24 remain active pending full regression, Windows verification and physical PC owner acceptance. Release is not approved.
 
 ## Broader proposed roadmap
 

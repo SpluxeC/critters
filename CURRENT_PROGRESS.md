@@ -3,6 +3,8 @@
 Updated 2026-12-13. Source snapshot before non-fence artwork handoff: [d52ed0c](https://github.com/SpluxeC/critters/commit/d52ed0cb4d77cca139331057a1bfac18c10601e2). Reconcile current main before new development.
 
 ## Current focus
+2026-12-14 — [11.31.24 PC launcher and acceptance](docs/phase-11.31.24-world-editor-pc.md): double-click Windows launcher, native preflight, fixed loopback address, Windows Chromium viewport and responsiveness evidence job. Implementation only; 11.31.23 regression, Windows CI and owner PC signoff outstanding. No map/save changes.
+
 2026-12-14 — [11.31.23 candidate-wide validation](docs/phase-11.31.23-world-editor-global-validation.md): native links/anchor/seam progression comparison before every candidate application; actual prior Node and nine browser stages passed on earlier snapshots, remaining CI and new audit pending. Phase active; release not approved.
 
 2026-12-14 — [11.31.22 guarded local application](docs/phase-11.31.22-world-editor-local-application.md): explicit PC-only recompile/apply, external backup journal, guarded rollback and conservative offline save recovery; no production deployment, full CI pending. Two closeout phases remain.
