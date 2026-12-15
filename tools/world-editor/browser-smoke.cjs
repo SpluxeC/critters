@@ -164,7 +164,6 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright'),{cre
    // Simulate a valid prior editor revision with the exact same world manifest.
    const previous={...data,sourceRevision:'hosted-'+'a'.repeat(64)};
    await page.click('#editUndo');assert.equal(await page.locator('#map').getAttribute('data-draft-cells'),'0');
-   page.once('dialog',d=>d.accept());
    await page.locator('#draftImport').setInputFiles({name:'previous-draft.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(previous))});
    await page.waitForFunction(()=>document.getElementById('editMessage').textContent.includes('Earlier draft imported'),{},{timeout:120000});
    assert.equal(await page.locator('#map').getAttribute('data-draft-cells'),'1');

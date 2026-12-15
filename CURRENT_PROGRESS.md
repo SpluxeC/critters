@@ -3,6 +3,8 @@
 Updated 2026-12-13. Source snapshot before non-fence artwork handoff: [d52ed0c](https://github.com/SpluxeC/critters/commit/d52ed0cb4d77cca139331057a1bfac18c10601e2). Reconcile current main before new development.
 
 ## Current focus
+2026-12-15 — Hosted draft recovery hardening: verify unchanged world manifests, avoid redundant revision dialog, preserve all supported visual records through explicit recovery markers when ordinary restore rejects, retain original backup, block compiler/validation publication. Focused tests pending CI; no native map changes.
+
 2026-12-15 — Earlier hosted draft import: explicit recovery for version-2 hosted drafts with matching world manifests, native recapture and validation, original revision checkpoint, clear mismatch errors. Strict compiler guard unchanged. Browser verification pending; no live map changes.
 
 2026-12-15 — Editor usability pass: common tools, draft-first header, saved-backup download, focus map, zoom to edit, panel navigation, context hints and optional review outlines. Prior tree/border/fence shortcut editor and hosted CI passed at fd5e204. New browser and PC checks pending. No native map changes.

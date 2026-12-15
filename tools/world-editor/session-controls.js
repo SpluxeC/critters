@@ -21,15 +21,25 @@ root.createEditorSession=function({api,model,meta,canvas,cam,proof,point,schedul
   if(importing||walk||armed)return;importing=true;el('saveStatus').textContent='Checking native occupancy and revision…';
   const old=model.snapshot();let applied=false;
   try{await checkRevision();const {cells,migrated}=proof.hosted?P.prepareHostedImport(p,proof,meta.width,meta.height):{cells:P.validate(p,proof,meta.width,meta.height),migrated:false};
-   if(migrated&&!confirm('This draft is from an earlier editor version, but the world data matches. Recheck all '+cells.length+' edited cells against the current map? Keep your original JSON backup; review-only edits still need native adapters.')){el('saveStatus').textContent='Import cancelled; original draft unchanged';return}
+   // Choosing a file already authorizes import into an empty workspace. Avoid a
+   // second native confirmation dialog (some embedded browsers suppress it).
    el('saveStatus').textContent='Checking '+cells.length+' edited cells…';if(!await api.prepareDraft(cells))throw Error('Could not recapture all native cells');
-   if(old.cells.length)store.checkpoint(packed(),'Before restore');
-   // Preserve the unmodified earlier envelope before committing a migrated autosave.
-   if(migrated)store.checkpoint(p,'Original draft before editor upgrade');
-   model.restore(cells);applied=true;api.setDraft(model.snapshot());
-   let note='';if(migrated){const r=api.validateDraft(model.snapshot());note=' · '+r.totalIssues+' review issues (use Review panel)';}
-   resetSelection();sync((migrated?'Earlier draft imported':'Draft restored')+'; '+cells.length+' cells'+note);
-   if(migrated&&cells.length)center(cells[0]);}
+   let recovered=false,normalError='';
+   // Try the normal atomic path first, including the independent runtime checks.
+   try{model.restore(cells);applied=true;api.setDraft(model.snapshot());}
+   catch(err){
+    normalError=err.message;if(applied){if(model.status().revision!==old.revision)model.undo();api.setDraft(old);applied=false;}
+    if(!proof.hosted||cells.some(c=>Object.hasOwn(c,'gameplay')))throw err;
+    const visual=P.visualRecovery(cells);
+    model.restore(visual);applied=true;api.setDraft(model.snapshot());recovered=true;
+   }
+   // Back up original envelopes only after all import checks succeeded; never
+   // overwrite autosave with a rejected file.
+   if(old.cells.length)store.checkpoint(P.pack(old,proof),'Before restore');
+   if(migrated||recovered)store.checkpoint(p,'Original draft before recovery');
+   let note='';if(migrated||recovered){const r=api.validateDraft(model.snapshot());note=' · '+r.totalIssues+' review issues (use Review panel)';}
+   resetSelection();sync((recovered?'Visual draft recovered':migrated?'Earlier draft imported':'Draft restored')+'; '+cells.length+' cells'+note+(recovered?' · Native collision unchanged. Original check: '+normalError:''));
+   if((migrated||recovered)&&cells.length)center(cells[0]);}
   catch(e){if(applied&&model.status().revision!==old.revision){model.undo();api.setDraft(old)}el('saveStatus').textContent='Restore rejected: '+e.message;update('Import failed: '+e.message+' · Original file unchanged.')}
   finally{importing=false}
  }

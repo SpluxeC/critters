@@ -12,8 +12,9 @@ function validate(p,proof,width,height){
  if(!Array.isArray(p.cells)||p.cells.length>MAX)throw Error('Invalid draft cell count');
  const seen=new Set(),ids=new Set();
  for(const c of p.cells){
-  if(!c||!['x','y','localX','localY'].every(k=>Number.isInteger(c[k]))||c.x<0||c.y<0||c.x>=width||c.y>=height||c.localX<0||c.localY<0||typeof c.map!=='string'||Object.keys(c).some(k=>!['x','y','map','localX','localY','terrain','asset','gameplay','structuralProposal','terrainProposal','objectProposal'].includes(k)))throw Error('Malformed draft cell');
+  if(!c||!['x','y','localX','localY'].every(k=>Number.isInteger(c[k]))||c.x<0||c.y<0||c.x>=width||c.y>=height||c.localX<0||c.localY<0||typeof c.map!=='string'||Object.keys(c).some(k=>!['x','y','map','localX','localY','terrain','asset','gameplay','structuralProposal','terrainProposal','objectProposal','recoveryProposal'].includes(k)))throw Error('Malformed draft cell');
   const k=c.x+','+c.y;if(seen.has(k))throw Error('Duplicate draft coordinate');seen.add(k);
+  if(c.recoveryProposal!==undefined&&(c.recoveryProposal!==true||Object.hasOwn(c,'gameplay')))throw Error('Invalid visual recovery marker');
   if(c.structuralProposal!==undefined&&(c.structuralProposal!==true||!Object.hasOwn(c,'asset')))throw Error('Invalid structural proposal marker');
   if(c.terrainProposal!==undefined&&(c.terrainProposal!==true||!Object.hasOwn(c,'terrain')))throw Error('Invalid ground proposal marker');
   if(c.objectProposal!==undefined){const o=c.objectProposal;if(!o||typeof o.id!=='string'||o.id.length>500||!['delete','move'].includes(o.action)||Object.keys(o).sort().join(',')!==(o.action==='move'?'action,id,x,y':'action,id')||o.action==='move'&&(!Number.isInteger(o.x)||!Number.isInteger(o.y)||o.x<0||o.y<0||o.x>=width||o.y>=height))throw Error('Invalid object proposal')}
@@ -35,6 +36,12 @@ function prepareHostedImport(p,proof,w,h){
  // Validate the original envelope and every cell, not a file with a forged current revision.
  return {cells:validate(p,{...proof,revision:p.sourceRevision},w,h),migrated:true};
 }
+// A recovery draft is never a compiled patch. Preserve every original value,
+// but visibly gate the records when current occupancy no longer certifies them.
+function visualRecovery(cells){
+ if(!Array.isArray(cells)||cells.some(c=>Object.hasOwn(c,'gameplay')))throw Error('Gameplay drafts need manual reconciliation');
+ return clone(cells).map(c=>({...c,recoveryProposal:true,...(Object.hasOwn(c,'terrain')?{terrainProposal:true}:{}),...(Object.hasOwn(c,'asset')?{structuralProposal:true}:{})}));
+}
 function parse(raw,proof,w,h){if(typeof raw!=='string'||raw.length>MAX_BYTES)throw Error('Draft exceeds import size limit');return validate(JSON.parse(raw),proof,w,h)}
 function createStore(storage,clock=()=>new Date().toISOString()){
  function read(){const raw=storage.getItem(KEY);if(!raw)return {current:null,revisions:[]};const v=JSON.parse(raw);if(!v||!Array.isArray(v.revisions))throw Error('Saved history is corrupt; export or clear manually');return v}
@@ -47,5 +54,5 @@ function review(p,validation){const counts={terrain:0,assets:0,gameplay:0};for(c
  const errors=validation.totalErrors??validation.issues.filter(i=>i.severity==='error').length;
  return {format:'critters-hoshino-reviewed-local-draft',version:1,draft:clone(p),review:{counts,checkedTiles:validation.checkedTiles,checkedWindows:validation.checkedWindows,totalWindows:validation.totalWindows,totalIssues:validation.totalIssues,errors,scope:validation.scope},productionReady:false};
 }
-const api={pack,validate,prepareHostedImport,parse,createStore,review,KEY,MAX_BYTES};if(typeof module==='object'&&module.exports)module.exports=api;else root.CrittersPersistence=api;
+const api={pack,validate,prepareHostedImport,visualRecovery,parse,createStore,review,KEY,MAX_BYTES};if(typeof module==='object'&&module.exports)module.exports=api;else root.CrittersPersistence=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

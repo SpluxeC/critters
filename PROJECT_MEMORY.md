@@ -79,6 +79,8 @@ Desktop usability: tool strip, draft export/import and backup, focus map, zoom-t
 
 Earlier hosted editor drafts may be explicitly recovered when world/connector manifest matches, after native recapture and validation. Keep original envelope checkpoint; never bypass local compiler source guards or accept changed world data silently.
 
+Hosted visual recovery is restricted to matching-world draft imports with no gameplay records; recoveries preserve original visual fields and are explicitly blocked from native compilation. Original source envelope retained; unknown assets or coordinates reject. Do not publish user draft contents.
+
 ## Maintenance
 
 Read these documents at the start of new development conversations; reconcile against current main. Update CURRENT_PROGRESS.md and other affected files alongside each meaningful development change. Preserve Git history. Do not equate committed code with live verification or owner approval. This requires repository access and active participation; no background monitoring or automatic cross-chat memory is implied.

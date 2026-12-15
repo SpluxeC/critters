@@ -26,6 +26,7 @@ function partitionDraft(cells){
  if(!Array.isArray(cells)||!cells.length||cells.length>10000)throw Error('Expected 1–10000 reviewed draft cells');
  const groups=Object.fromEntries(ORDER.map(k=>[k,[]])),seen=new Set();
  for(const c of cells){
+  if(c.structuralProposal||c.terrainProposal||c.objectProposal||c.recoveryProposal)throw Error('Visual layout proposals cannot be compiled');
   const key=c.map+':'+c.localX+','+c.localY,world=c.x+','+c.y;
   if(seen.has('l:'+key)||seen.has('w:'+world))throw Error('Duplicate draft cell');seen.add('l:'+key);seen.add('w:'+world);
   const {terrain,asset,gameplay,...coords}=c,hasTerrain=Object.hasOwn(c,'terrain'),hasAsset=Object.hasOwn(c,'asset'),hasGameplay=Object.hasOwn(c,'gameplay');
