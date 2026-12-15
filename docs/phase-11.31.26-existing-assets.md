@@ -51,3 +51,5 @@ Browser regression now checks the actual brush hover state (green/allowed) and c
 ## Forest flowers and progression gate drafts
 
 Forest brush explicitly replaces ground flower clusters/wildflower grass without deleting other objects, with native replacement staged as structural proposals. Dedicated progression gate list and marker view supports local gates and regional non-admission checkpoints, names and recognized requirements, add/move/delete, draft storage and undo. Regional checkpoints use coarse planner cell semantics; one-way sources and nonprojected interiors remain read-only/outside scope. Gate proposals are not native navigation or route requirement changes and are blocked by existing object-proposal validation/compiler gates. No live map changes.
+
+Added checkpoint overlap rejection, source-anchor location recovery, strict native requirement grammar, and browser acceptance for add/requirement/delete. Hosted browser verification pending.

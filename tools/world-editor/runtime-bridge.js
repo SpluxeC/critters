@@ -14,7 +14,7 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
  const chartMaps=['region',...chartList.map(c=>c.id)];
  const links=[...nav.buildingLinks().map(l=>({...l})),...nav.links().filter(l=>l.kind==='cave').map(l=>({id:l.id,exitId:l.id,kind:'cave',a:{map:'region',...l.regional},b:{map:l.detailId,...l.local},requirement:'Native cave progression'}))];
  const gateRequirements=['First Critter received','Starter received and rival battle completed',...Array.from({length:8},(_,i)=>'Badge '+(i+1)),'Vegetation cutter learned','Water Critter + saddle','Paragon registered','homestead owned','ruinsOpened','archiveOpened','eclipseIntroduced','eclipseOperationsComplete','dragonStoryComplete','primordialStoryComplete','beastStoryComplete','storyResolved','Tutorial complete; Badge 1; regionalHistoryRevealed (both ancient tablets)',...Array.from({length:4},(_,i)=>'Paragon trial '+(i+1)+' completed'),'eclipse-hq-guard defeated','eclipse-hq-research defeated','eclipse-hq-commander defeated'];
- const knownGateRequirement=v=>typeof v==='string'&&v.length<=300&&!!v&&(gateRequirements.includes(v)||v.replaceAll('Water Critter + saddle','Water Critter + saddle'.replace(' + ',' / ')).split(' + ').every(q=>gateRequirements.includes(q.replace(' / ',' + '))));
+ const knownGateRequirement=v=>typeof v==='string'&&v.length<=300&&!!v&&(gateRequirements.includes(v)||v.split(' + ').every(q=>gateRequirements.includes(q)));
  const gateSources=[];
  for(const map of chartMaps){
   const source=map==='region'?blueprint.region:nav.mapDetail(map);
@@ -87,7 +87,8 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
  function objectId(kind,o){return kind+':'+o.sourceMap+':'+(o.id||[o.name,o.localX,o.localY].join(':'))}
  function gateTarget(x,y,map){
   const q=surface.locate(x,y),raw=surface.sample(x,y),t=raw?.tile;if(q?.map!==map||!t||nativeSceneOccupied(x,y)||nativeStructure(x,y))return false;
-  const k=hoshinoVisualKind(hoshinoProjectedVisualTile(context,raw));
+  const k=hoshinoVisualKind(hoshinoProjectedVisualTile(context,raw)),m=nav.mapDetail(map),lk=q.x+','+q.y;
+  if(m?.hinodeLandscape?.solids?.[lk]||m?.hinodeSpatial?.privateCells?.[lk]||m?.residentialYards?.fences?.[lk]||(map!=='region'&&(m?.places||[]).some(o=>q.x>=o.x&&q.x<o.x+o.w&&q.y>=o.y&&q.y<o.y+o.h))||[...(m?.interactive||[]),...(m?.npcs||[]),...population.props(map),...population.actors(map)].some(o=>o.x===q.x&&o.y===q.y))return false;
   return ['grass','yard','path','road','stone','plaza'].includes(k)&&!t.bridge&&!t.waterRoute&&!t.naturalBorder&&!t.ledgeDirection&&!t.elevationKind&&!t.level&&!nav.endpoints(map).some(e=>e.x===q.x&&e.y===q.y&&e.kind!=='settlement');
  }
  function gateCheck(b,p){
@@ -98,8 +99,8 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
   if(Object.keys(p).sort().join(',')!=='action,id,name,requirement,x,y'||typeof p.name!=='string'||!p.name.trim()||p.name.length>100||!knownGateRequirement(p.requirement)||!Number.isInteger(p.x)||!Number.isInteger(p.y))return false;
   return (!add&&p.x===old.x&&p.y===old.y)||gateTarget(p.x,p.y,b.map);
  }
- function gateList(){
-  const edits=new Map([...draft.values()].filter(c=>c.objectProposal?.action.startsWith('gate-')).map(c=>[c.objectProposal.id,c]));
+ function gateList(records=draft){
+  const edits=new Map([...records.values()].filter(c=>c.objectProposal?.action.startsWith('gate-')).map(c=>[c.objectProposal.id,c]));
   const out=gateSources.flatMap(g=>{const p=edits.get(g.id)?.objectProposal;return p?.action==='gate-delete'?[]:[p?{...g,name:p.name,requirement:p.requirement,x:p.x,y:p.y,edited:true}:g]});
   for(const c of edits.values()){const p=c.objectProposal;if(p.action==='gate-add')out.push({id:p.id,map:c.map,name:p.name,requirement:p.requirement,x:p.x,y:p.y,anchorX:c.x,anchorY:c.y,span:c.map==='region'?terrain.cellSize:1,edited:true,added:true})}
   return clone(out);
@@ -561,6 +562,7 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
    next.set(k,clone(c));
   }
   buildingTools.reservationConflict([...next.values()],gameplayFootprint);
+  const gates=gateList(next);for(const g of gates.filter(g=>g.edited)){if(gates.some(o=>o.id!==g.id&&o.map===g.map&&Math.floor(o.x/g.span)===Math.floor(g.x/g.span)&&Math.floor(o.y/g.span)===Math.floor(g.y/g.span)))throw Error('Checkpoint overlaps an existing gate');}
   draft.clear();for(const [k,v] of next)draft.set(k,v);
   renderRuntime.groundLayer=null;
  }
