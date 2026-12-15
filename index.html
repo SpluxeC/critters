@@ -1348,6 +1348,16 @@ button,.btn,[role="button"],a,#world,.joystick{
 @keyframes targetPulse{0%,20%{opacity:0;scale:.45}45%{opacity:1;scale:1}100%{opacity:0;scale:1.7}}
 @media(prefers-reduced-motion:reduce){#shade .combatArena .combatFigure.actingFx .combatSprite,#shade .combatArena .combatFigure.actingFx .combatSymbol,#shade .combatArena .combatFigure.receivingFx .combatSprite,#shade .combatArena .combatFigure.receivingFx .combatSymbol,#shade .combatArena .combatFigure.faintFx,.targetImpact,.battleVfxParticles{animation:none!important}.targetImpact,.battleVfxParticles{display:none}}
 
+/* Whitefire Drakoryn reads as a landmark-sized opponent in singles.
+   Anchor the art toward the field edge and ground, not the status cards.
+   Scope enlargement to 1v1; doubles keep their existing space budget. */
+#shade:has(.combatTop) .combatArena:not(.arena-doubles) .combatFigure.enemy .combatSprite[src="assets/critters/drakoryn/drakoryn-whitefire-front.png"]{
+ scale:1.65;transform-origin:72% 74%;
+}
+#shade:has(.combatTop) .combatArena:not(.arena-doubles) .combatFigure.ally .combatSprite[src="assets/critters/drakoryn/drakoryn-whitefire-back.png"]{
+ scale:1.40;transform-origin:10% 77%;
+}
+
 /* v1.21 collectible watch finishes */
 #shade .watchShell.index-finish-jade{border-color:#7eb5a0;box-shadow:inset 0 0 0 2px #365d51}
 #shade .watchShell.index-finish-jade .watchDialInner{background:#284e43}
