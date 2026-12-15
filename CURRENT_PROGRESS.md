@@ -84,16 +84,15 @@ Phase 11.28.1 source audit completed; [audit report](docs/phase-11.28.1-outdoor-
 | Metric | Count |
 | --- | ---: |
 | Total species | 211 |
-| Ready, both front and rear files present | 203 |
-| Awaiting upload/integration | 8 |
-| Remaining front/rear assignments | 16 |
+| Ready, both front and rear files present | 204 |
+| Awaiting upload/integration | 7 |
+| Remaining front/rear assignments | 14 |
 
-Both roster files agree on counts. The approved [ivory-and-red Whitefire Drakoryn](data/approved-drakoryn-mapping.json) now has its original 96×96 front and rear battle sprites mapped to the existing Dragon/Fire species. Its Route 61 encounter, moves, stats, and save IDs are unchanged. Pending artwork may already exist outside the repository.
+Both roster files agree on counts. The approved [ivory-and-red Whitefire Drakoryn](data/approved-drakoryn-mapping.json) now has its original 96×96 front and rear battle sprites mapped to the existing Dragon/Fire species. Its Route 61 encounter, moves, stats, and save IDs are unchanged. The approved [Reef Crown Eonolith](data/approved-eonolith-mapping.json) uses its exact original 96×96 front and rear art; the Route 65 island sanctuary encounter and save IDs are unchanged. Pending artwork may already exist outside the repository.
 
 | Stable ID | Name | Types |
 | --- | --- | --- |
 | cr-085-veiloo | Veiloo | Ghost |
-| cr-101-eonolith | Eonolith | Primordial / Rock |
 | cr-119-rimesnout | Rimesnout | Ice / Ground |
 | cr-120-snowwhisk | Snowwhisk | Ice / Normal |
 | cr-148-sootsprite | Cinderwisp | Fire / Ice |
@@ -101,7 +100,7 @@ Both roster files agree on counts. The approved [ivory-and-red Whitefire Drakory
 | cr-191-polarip | Polarip | Ice / Ghost |
 | cr-206-kickquill | Kickquill | Fighting / Ghost |
 
-Rimesnout → Snowwhisk is an existing draft evolution family. Keep stable IDs and legacy aliases. Eonolith remains a pending legendary art slot.
+Rimesnout → Snowwhisk is an existing draft evolution family. Keep stable IDs and legacy aliases.
 
 ## Recent milestones
 
