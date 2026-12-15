@@ -52,6 +52,14 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright'),{cre
   });
   assert.ok(positions.empty.length>=3,JSON.stringify(positions));
   const [first,second]=positions.empty;
+  const existing=positions.existing[0];assert.ok(existing,'Expected existing decoration');
+  await page.selectOption('#editTool','select');await page.locator('#map').click({position:{x:existing.x,y:existing.y}});
+  const old=await page.evaluate(p=>editingControls.model.current(p.x,p.y).asset,existing.world);
+  const replacement=old.assetId==='decor:flower-cluster'?'decor:fern-cluster':'decor:flower-cluster';
+  await page.fill('#assetSearch',replacement.slice(6));await page.locator('[data-asset-id="'+replacement+'"]').click();
+  await page.click('#editReplace');assert.equal(await page.evaluate(p=>editingControls.model.current(p.x,p.y).asset.assetId,existing.world),replacement);
+  await page.click('#editUndo');assert.equal(await page.evaluate(p=>editingControls.model.current(p.x,p.y).asset.id,existing.world),old.id);
+  await page.fill('#assetSearch','flower-cluster');await page.locator('[data-asset-id="decor:flower-cluster"]').click();
   await page.selectOption('#editTool','paint');await page.locator('#map').click({position:{x:first.x,y:first.y}});
   await page.waitForFunction(()=>document.getElementById('map').dataset.draftCells==='1');
   await page.locator('#map').click({position:{x:first.x,y:first.y}});

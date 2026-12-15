@@ -23,7 +23,7 @@ function normalizeAssetPlan(plan){
   if(!before&&!after||before&&after&&before.id===after.id)throw Error('No decoration change');
   if(before){if(old.has(before.id))throw Error('Duplicate native identity');old.set(before.id,before)}
   if(after){if(next.has(after.id))throw Error('Duplicate destination identity');next.set(after.id,after)}
-  if(before&&after?.origin==='draft')throw Error('Painting may not replace an occupied native tile');
+  if(before&&after?.origin==='draft'&&before.assetId===after.assetId)throw Error('Redundant native decoration replacement');
   return {map:o.map,x:o.x,y:o.y,terrain:o.terrain,before,after};
  });
  for(const a of next.values())if(a.origin==='native'){const b=old.get(a.id);if(!b||a.assetId!==b.assetId||a.w!==b.w||a.h!==b.h)throw Error('Native move must clear its original identity and preserve artwork');}

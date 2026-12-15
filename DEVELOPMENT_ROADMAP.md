@@ -130,6 +130,10 @@ All 24 numbered phases have scoped implementations. The editor suite passed at 4
 
 Owner authorized browser-based access on 2026-12-15. [Hosted workspace](docs/phase-11.31.25-hosted-editor.md): implemented static draft editing; deployment and CI pending. Hosted-to-native compilation/application bridge remains outstanding. Local release gates remain in force.
 
+## Phase 11.31.26 — Existing asset editing expansion
+
+[Scoped implementation](docs/phase-11.31.26-existing-assets.md): direct replacement and linked selection; full existing asset editing remains active, not unrestricted. Native fence/cliff removal, linked property changes and arbitrary multi-tile assets still require collision/progression adapters.
+
 ## Broader proposed roadmap
 
 | Group | Scope | Priority / status |

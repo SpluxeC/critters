@@ -16,7 +16,7 @@ function normalizeRegionalPlan(plan){
   if(!o||Object.keys(o).sort().join(',')!=='afterAsset,afterGround,beforeAsset,beforeGround,map,source,x,y'||o.map!=='region'||!Number.isInteger(o.x)||!Number.isInteger(o.y)||o.x<2||o.y<2||o.beforeGround!=='grass'||!['grass','yard','path','road','plaza','stone'].includes(o.afterGround)||!['regional-route','regional-biome','regional-benchmark','regional-empty'].includes(o.source))throw Error('Unsupported regional tile');
   const k=o.x+','+o.y;if(seen.has(k))throw Error('Duplicate regional cell');seen.add(k);
   const b=asset(o.beforeAsset,true,o),a=asset(o.afterAsset,false,o);
-  if(b&&a&&a.origin==='draft'||b&&o.afterGround!==o.beforeGround||a&&!['grass','yard'].includes(o.afterGround))throw Error('Regional paint cannot overwrite occupied scenery or incompatible ground');
+  if(b&&a&&a.origin==='draft'&&b.assetId===a.assetId||b&&o.afterGround!==o.beforeGround||a&&!['grass','yard'].includes(o.afterGround))throw Error('Redundant regional replacement or incompatible ground');
   if(o.beforeGround===o.afterGround&&JSON.stringify(b)===JSON.stringify(a))throw Error('No regional edit');
   if(b){if(old.has(b.id))throw Error('Duplicate regional source identity');old.set(b.id,b)}
   if(a){if(next.has(a.id))throw Error('Duplicate regional destination identity');next.set(a.id,a)}
