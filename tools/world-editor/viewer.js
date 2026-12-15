@@ -49,7 +49,7 @@ document.addEventListener('keydown',e=>{if(!meta||/INPUT|SELECT|TEXTAREA|BUTTON/
 el('export').onclick=()=>{if(!proof)return;const blob=new Blob([JSON.stringify(proof.patch,null,2)+'\n'],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='hoshino-empty-editor-patch.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
 function filter(reset=true){
  if(reset)page=0;const q=el('assetSearch').value.trim().toLowerCase(),category=el('assetCategory').value,legacy=el('legacy').checked,animatedOnly=el('animatedOnly').checked,editableOnly=el('editableOnly').checked;
- visibleEntries=entries.filter(e=>(legacy||e.category!=='Legacy inventory')&&(category==='All'||category===e.category)&&(!animatedOnly||e.animated)&&(!editableOnly||e.placeable||e.id.startsWith('terrain:')&&CrittersDraft.GROUND.includes(e.id.slice(8)))&&(!q||[e.label,e.id,e.category,e.role||''].join(' ').toLowerCase().includes(q)));
+ visibleEntries=entries.filter(e=>(legacy||e.category!=='Legacy inventory')&&(category==='All'||category===e.category)&&(!animatedOnly||e.animated)&&(!editableOnly||e.placeable||e.id.startsWith('terrain:')&&CrittersDraft.MATERIALS.includes(e.id.slice(8)))&&(!q||[e.label,e.id,e.category,e.role||''].join(' ').toLowerCase().includes(q)));
  page=Math.max(0,Math.min(page,Math.ceil(visibleEntries.length/PAGE)-1));el('assetCount').textContent=visibleEntries.length+' matching sources · supported assets editable';
  el('assetPage').textContent=(visibleEntries.length?page+1:0)+' / '+Math.ceil(visibleEntries.length/PAGE);el('prevAssets').disabled=page===0;el('nextAssets').disabled=(page+1)*PAGE>=visibleEntries.length;
  const grid=el('assetGrid');grid.replaceChildren();previews=[];
@@ -58,6 +58,8 @@ function filter(reset=true){
  }
  paintAssets();
 }
+function quickAsset(id,tool){if(!api)return;const a=entries.find(e=>e.id===id);if(!a)return;el('assetCategory').value=a.category;el('assetSearch').value=id;el('animatedOnly').checked=false;el('editableOnly').checked=true;filter();[...el('assetGrid').children].find(b=>b.dataset.assetId===id)?.click();el('editTool').value=tool;el('structuralMode').checked=true;el('editMessage').textContent=tool==='line'?'Drag across empty tiles to draw a connected fence. Connected rectangle draws an enclosure.':'Click or drag across empty grass or yard tiles to plant trees.';schedule()}
+ el('quickTree').onclick=()=>quickAsset('forest:tree:woodland','paint');el('quickBrown').onclick=()=>quickAsset('build:fence:brown','line');el('quickWhite').onclick=()=>quickAsset('build:fence:white','line');
 function paintAssets(){if(!api)return;const now=performance.now();for(const p of previews)if(!p.ready||p.animated){p.ready=api.paintPreview(p.id,p.c,now,!animation)}if(selected)api.paintPreview(selected.id,el('selectedPreview'),now,!animation)}
 el('assetSearch').oninput=()=>filter();el('assetCategory').onchange=()=>filter();el('legacy').onchange=()=>{if(!el('legacy').checked&&el('assetCategory').value==='Legacy inventory')el('assetCategory').value='All';filter()};el('animatedOnly').onchange=()=>filter();el('editableOnly').onchange=()=>filter();el('prevAssets').onclick=()=>{page--;filter(false)};el('nextAssets').onclick=()=>{page++;filter(false)};
 function animate(now){requestAnimationFrame(animate);if(!api||document.hidden)return;if(now-lastPreview>150){lastPreview=now;paintAssets()}if(nativeMode()&&!renderError&&now-lastView>250)schedule()}

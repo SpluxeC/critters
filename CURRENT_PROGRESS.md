@@ -3,6 +3,8 @@
 Updated 2026-12-13. Source snapshot before non-fence artwork handoff: [d52ed0c](https://github.com/SpluxeC/critters/commit/d52ed0cb4d77cca139331057a1bfac18c10601e2). Reconcile current main before new development.
 
 ## Current focus
+2026-12-15 — Town planting and fence shortcuts: select single trees, mixed border brush, brown/white connected fences; allow inspected near-building town planting and town path fence layouts as review-only proposals, plus replant cleared border cells. Tests pending; no game map changes.
+
 2026-12-15 — 11.31.26 independent terrain/object layers: paint under assets, default structural selection, overlapping object picker and reversible native facade/prop/actor/endpoint preview moves and deletion; publication gated until native adapters exist. Tests pending.
 
 2026-12-15 — 11.31.26 structural layout proposals: native fence, forest, natural cliff and ledge preview selection/move/delete/replacement, persisted history, orange review markers and explicit validation/staging block. Native collision adapters and unrestricted linked building edits still pending. No game changes.

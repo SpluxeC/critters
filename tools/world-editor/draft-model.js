@@ -27,7 +27,7 @@ function create({baseCell,assets,width,height,nativeStructure=()=>null,gameplayC
   if(!b)return false;const def=a&&definition(a.assetId),spec=a&&topology.spec(a.assetId);
   const decor=!!def&&a?.assetId?.startsWith('decor:'),structural=a&&(decor||def?.forest||['fence','cliff','ledge','stairs'].includes(spec?.family));
   if(b.structuralSource)return !a||!!structural&&(b.asset?.boundary?!!a.boundary&&!!def?.forestSolid:b.asset?.assetId?.startsWith('decor:')?decor:!!spec&&spec.family===topology.spec(b.asset?.assetId)?.family);
-  return !!b.editable&&!b.asset&&!b.routePaintEligible&&(!a||!!structural&&(decor||def?.placeable&&def.terrain.includes(b.terrain)&&(!def.forest||b.forestEligible)));
+  return !!b.editable&&!b.asset&&!b.routePaintEligible&&(!a||!!structural&&(decor||def?.placeable&&def.terrain.includes(b.terrain)&&(!def.forest||b.forestEligible||b.map!=='region'&&b.sceneryInspected)));
  }
  function transaction(label,fn){
   const changes=new Map();
@@ -50,28 +50,40 @@ function create({baseCell,assets,width,height,nativeStructure=()=>null,gameplayC
  function apply(edits,side){for(const e of edits){if(e[side])overrides.set(e.k,copy(e[side]));else overrides.delete(e.k)}revision++}
  const points=cells=>{if(!Array.isArray(cells)||cells.length>LIMIT)throw Error('Brush exceeds '+LIMIT+' cells');return [...new Map(cells.filter(p=>inBounds(p.x,p.y)).map(p=>[key(p.x,p.y),p])).values()]};
  const definition=id=>catalog.get(id);
- function paint(cells,assetId){
+ function placement(c,a,{allowProposals=false,boundary=false}={}){
+  if(!c||c.asset||c.gameplay||c.objectProposal||!a?.placeable)return null;
+  const b=baseline(c.x,c.y),spec=topology.spec(a.id);
+  if(c.editable&&!c.routePaintEligible&&a.terrain.includes(c.terrain)&&(!a.forest||c.forestEligible)){
+   if(!spec||!['fence'].includes(spec.family)||['grass','yard'].includes(b.terrain))return c.terrainProposal?'proposal':'native';
+  }
+  if(c.editable&&c.routePaintEligible&&a.id.startsWith('decor:')&&a.terrain.includes(c.terrain))return c.terrainProposal?'proposal':'native';
+  if(!allowProposals||!a.forest&&spec?.family!=='fence')return null;
+  if(b.structuralSource&&b.asset?.boundary&&a.forestSolid&&boundary&&c.structuralProposal)return 'proposal';
+  if(b.map!=='region'&&b.editable&&b.sceneryInspected&&!b.asset&&!b.routePaintEligible&&a.terrain.includes(b.terrain)&&a.terrain.includes(c.terrain))return 'proposal';
+  return null;
+ }
+ function paint(cells,assetId,{allowProposals=false}={}){
   const a=definition(assetId);if(!a?.placeable)throw Error('This source has no safe placement adapter yet');
   return transaction('Paint asset',(get,put)=>{let placed=0,skipped=0;for(const {x,y} of points(cells)){
-   const c=get(x,y);if(!c?.editable||c.asset||c.gameplay||c.routePaintEligible&&!assetId.startsWith('decor:')||!a.terrain.includes(c.terrain)||a.forest&&!c.forestEligible){skipped++;continue}
-   put(x,y,{...c,asset:{id:'draft:'+ ++serial,assetId,origin:'draft'}});placed++;
+   const c=get(x,y),boundary=!!(a.forestSolid&&c?.structuralSource&&c.structuralProposal&&baseline(x,y)?.asset?.boundary),mode=placement(c,a,{allowProposals,boundary});if(!mode){skipped++;continue}
+   put(x,y,{...c,asset:{id:'draft:'+ ++serial,assetId,origin:'draft',...(boundary?{boundary:true}:{})},structuralProposal:mode==='proposal'});placed++;
   }return {placed,skipped}})
  }
- function construct(cells,assetId){
+ function construct(cells,assetId,{allowProposals=false}={}){
   const a=definition(assetId),spec=topology.spec(assetId);if(!a?.placeable||!spec)throw Error('Choose a modular construction asset');
   if(!Array.isArray(cells)||cells.some(p=>!inBounds(p.x,p.y)))throw Error('Construction outside world');
   return transaction('Construct '+spec.family,(get,put)=>{
    let placed=0,joined=0;
    for(const {x,y} of points(cells)){
-    const c=get(x,y),existing=topology.spec(c?.asset?.assetId)||nativeStructure(x,y);
+    const c=get(x,y),existing=topology.spec(c?.asset?.assetId)||(c?.structuralProposal?null:nativeStructure(x,y));
     if(existing&&spec.gate&&c?.editable&&c.asset&&existing.family==='fence'&&existing.style===spec.style){put(x,y,{...c,asset:{...c.asset,assetId}});placed++;continue}
     if(existing&&(!existing.native||spec.family==='fence')&&existing.family===spec.family&&existing.style===spec.style&&existing.level===spec.level&&existing.direction===spec.direction&&!spec.gate){joined++;continue}
-    if(!c?.editable||c.routePaintEligible||c.asset||c.gameplay||existing||!a.terrain.includes(c.terrain))throw Error('Construction blocked; no cells changed');
-    put(x,y,{...c,asset:{id:'draft:'+ ++serial,assetId,origin:'draft'}});placed++;
+    const mode=placement(c,a,{allowProposals});if(existing||!mode)throw Error('Construction blocked: choose empty compatible tiles; no cells changed');
+    put(x,y,{...c,asset:{id:'draft:'+ ++serial,assetId,origin:'draft'},structuralProposal:mode==='proposal'});placed++;
    }return {placed,joined}
   })
  }
- function forestPaint(cells,options){
+ function forestPaint(cells,options,{allowProposals=false}={}){
   const config=forest.normalize(options,catalog),pts=points(cells),keys=new Set(pts.map(p=>forest.key(p.x,p.y)));
   if(config.mode==='boundary'&&(pts.length!==new Set(cells.map(p=>forest.key(p.x,p.y))).size||!forest.connected(pts)))throw Error('Boundary stroke must be connected and inside world');
   return transaction('Forest '+config.mode,(get,put)=>{let placed=0,skipped=0,joined=0;
@@ -79,9 +91,9 @@ function create({baseCell,assets,width,height,nativeStructure=()=>null,gameplayC
     if(config.mode==='boundary'&&c?.asset?.boundary){joined++;continue}
     const id=forest.choose(p,config,forest.edgeAt(p,keys)),a=definition(id);
     if(!id){skipped++;continue}
-    if(!c?.editable||!c.forestEligible||c.asset||c.gameplay||!a.terrain.includes(c.terrain)){
-     if(config.mode==='boundary')throw Error('Boundary obstructed; no cells changed');skipped++;continue}
-    put(p.x,p.y,{...c,asset:{id:'draft:'+ ++serial,assetId:id,origin:'draft',boundary:config.mode==='boundary'}});placed++;
+    const boundary=config.mode==='boundary'||!!(a.forestSolid&&c?.structuralSource&&c.structuralProposal&&baseline(p.x,p.y)?.asset?.boundary),mode=placement(c,a,{allowProposals,boundary});
+    if(!mode){if(config.mode==='boundary')throw Error('Boundary obstructed: choose empty compatible ground; no cells changed');skipped++;continue}
+    put(p.x,p.y,{...c,asset:{id:'draft:'+ ++serial,assetId:id,origin:'draft',boundary},structuralProposal:mode==='proposal'});placed++;
    }return {placed,skipped,joined}
   })
  }
@@ -135,7 +147,7 @@ function create({baseCell,assets,width,height,nativeStructure=()=>null,gameplayC
  }
  function objectEdit(x,y,proposal){return transaction('Object layout proposal',(get,put)=>{const c=get(x,y);if(!c||!objectCheck(baseline(x,y),proposal)||c.gameplay||c.objectProposal&&c.objectProposal.id!==proposal.id)throw Error('Invalid object proposal or another object already edited at this anchor');put(x,y,{...c,objectProposal:copy(proposal)});return {edited:1}})}
  function selectRect(x1,y1,x2,y2,{includeBoundary=false,includeStructural=false}={}){const minX=Math.min(x1,x2),maxX=Math.max(x1,x2),minY=Math.min(y1,y2),maxY=Math.max(y1,y2);if((maxX-minX+1)*(maxY-minY+1)>LIMIT)throw Error('Selection exceeds '+LIMIT+' tiles');const out=[];for(let y=minY;y<=maxY;y++)for(let x=minX;x<=maxX;x++){const c=current(x,y);if(c?.asset&&definition(c.asset.assetId)&&(includeStructural&&(c.structuralSource||c.structuralProposal)||(definition(c.asset.assetId)?.placeable&&(c.asset.boundary?includeBoundary&&(c.editable||c.forestEditable):c.editable))))out.push({x,y,id:c.asset.id})}return out}
- function getSelection(selection,get){if(selection.some(p=>!inBounds(p.x,p.y)))throw Error('Selection outside world');return points(selection).map(p=>{const c=get(p.x,p.y);if(!c?.editable||!c.asset||c.asset.id!==p.id||!definition(c.asset.assetId)?.placeable||c.asset.boundary)throw Error('Selection changed or contains protected asset');return c})}
+ function getSelection(selection,get){if(selection.some(p=>!inBounds(p.x,p.y)))throw Error('Selection outside world');return points(selection).map(p=>{const c=get(p.x,p.y);if(!c?.editable||!c.asset||c.asset.id!==p.id||!definition(c.asset.assetId)?.placeable||c.asset.boundary&&c.asset.origin!=='draft')throw Error('Selection changed or contains protected asset');return c})}
  function replacement(c,assetId){
   const a=definition(assetId),old=definition(c?.asset?.assetId);
   if(!c?.asset||!old?.placeable||!a?.placeable||c.gameplay)return false;
@@ -219,7 +231,7 @@ function create({baseCell,assets,width,height,nativeStructure=()=>null,gameplayC
   if(edits.length){apply(edits,'after');undo.push({label:'Restore draft',edits});if(undo.length>HISTORY)undo.shift();redo.length=0}serial=maxSerial;return {changed:edits.length};
  }
  function snapshot(){return {revision,cells:[...overrides.values()].map(copy).sort((a,b)=>a.y-b.y||a.x-b.x)}}
- return Object.freeze({current,original,paint,construct,forestPaint,replantForest,thinForest,gameplay,terrain,selectRect,objectEdit,replace,structuralEdit,erase,move,clipboard,paste,restore,snapshot,undo:()=>history(undo,redo,'before'),redo:()=>history(redo,undo,'after'),status:()=>({cells:overrides.size,undo:undo.length,redo:redo.length,revision}),clear:()=>{if(!overrides.size)return false;const edits=[...overrides].map(([k,before])=>({k,before:copy(before),after:null}));apply(edits,'after');undo.push({label:'Clear draft',edits});if(undo.length>HISTORY)undo.shift();redo.length=0;return true}})
+ return Object.freeze({current,original,placement,paint,construct,forestPaint,replantForest,thinForest,gameplay,terrain,selectRect,objectEdit,replace,structuralEdit,erase,move,clipboard,paste,restore,snapshot,undo:()=>history(undo,redo,'before'),redo:()=>history(redo,undo,'after'),status:()=>({cells:overrides.size,undo:undo.length,redo:redo.length,revision}),clear:()=>{if(!overrides.size)return false;const edits=[...overrides].map(([k,before])=>({k,before:copy(before),after:null}));apply(edits,'after');undo.push({label:'Clear draft',edits});if(undo.length>HISTORY)undo.shift();redo.length=0;return true}})
 }
 const api={create,GROUND,MATERIALS,LIMIT};if(typeof module==='object'&&module.exports)module.exports=api;else root.CrittersDraft=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

@@ -73,6 +73,8 @@ Final automated editor evidence: [11.31.23 full editor suite](https://github.com
 
 11.31.26 independent terrain and scene-object layers: terrain brush can recolor protected ground as a visual proposal without removing scenery; Select defaults to native structural assets and exposes overlapping scene objects. Preview move/delete is not production collision/link editing.
 
+Town editor shortcuts: Plant tree, Forest border, Brown fence, White fence. Empty inspected town ground near buildings supports preview planting; native border edits remain gated, and new draft boundaries are removable. Fence line/rectangle uses modular topology.
+
 ## Maintenance
 
 Read these documents at the start of new development conversations; reconcile against current main. Update CURRENT_PROGRESS.md and other affected files alongside each meaningful development change. Preserve Git history. Do not equate committed code with live verification or owner approval. This requires repository access and active participation; no background monitoring or automatic cross-chat memory is implied.
