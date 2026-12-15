@@ -21,3 +21,5 @@ Expanded capture to authored depth decorations such as benches, planters and wel
 ## Town planting and fence shortcuts
 
 Plant tree, Forest border, Brown fence and White fence shortcuts select the appropriate tools and modular assets. Inspected empty town grass/yard near buildings can accept tree and woodland placement as explicit review-only proposals when outside the native forest buffer. Cleared native boundary cells can be replanted with solid vegetation. Newly planted draft boundaries can be selected and removed with undo. Fence lines on inspected town path ground are preview proposals rather than unsupported native compiler edits. Empty-only placement, native building occupancy and modular connectivity remain protected. Existing standard compiler operations are unchanged; native boundary reshaping and protected layout proposals still need production adapters. No live map changes.
+
+Added browser smoke checks for actual town tree placement and boundary brush placement with undo, plus both fence shortcuts; brush hover now reflects proposal-eligible planting. Browser execution pending.
