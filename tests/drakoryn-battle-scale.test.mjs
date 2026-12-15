@@ -8,7 +8,7 @@ test('the Whitefire scale overrides target only Drakoryn’s 1v1 battle artwork'
  assert.deepEqual(rules.map(rule=>[rule[1],rule[2].split('-').at(-1)]),[['enemy','front.png'],['ally','back.png']]);
  for(const [,side,,body] of rules){
   const scale=Number(/\bscale:\s*([\d.]+)/.exec(body)?.[1]);
-  assert.ok(scale >= (side==='enemy'?1.55:1.28));
+  assert.equal(scale,side==='enemy'?2.12:1.72);
   assert.match(body,/transform-origin:/);
  }
 });
