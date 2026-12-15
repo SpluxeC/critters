@@ -82,11 +82,11 @@ Phase 11.28.1 source audit completed; [audit report](docs/phase-11.28.1-outdoor-
 | Metric | Count |
 | --- | ---: |
 | Total species | 211 |
-| Ready, both front and rear files present | 202 |
-| Awaiting upload/integration | 9 |
-| Remaining front/rear assignments | 18 |
+| Ready, both front and rear files present | 203 |
+| Awaiting upload/integration | 8 |
+| Remaining front/rear assignments | 16 |
 
-Both roster files agree on counts. Feralune integration (#49) superseded the earlier 201/211 count. Pending artwork may already exist outside the repository.
+Both roster files agree on counts. The approved [ivory-and-red Whitefire Drakoryn](data/approved-drakoryn-mapping.json) now has its original 96×96 front and rear battle sprites mapped to the existing Dragon/Fire species. Its Route 61 encounter, moves, stats, and save IDs are unchanged. Pending artwork may already exist outside the repository.
 
 | Stable ID | Name | Types |
 | --- | --- | --- |
@@ -98,9 +98,8 @@ Both roster files agree on counts. Feralune integration (#49) superseded the ear
 | cr-174-psychelet | Psychelet | Psychic / Fire |
 | cr-191-polarip | Polarip | Ice / Ghost |
 | cr-206-kickquill | Kickquill | Fighting / Ghost |
-| cr-209-drakoryn | Drakoryn | Dragon / Fire |
 
-Rimesnout → Snowwhisk is an existing draft evolution family. Keep stable IDs and legacy aliases. Eonolith and Drakoryn remain legendary art slots.
+Rimesnout → Snowwhisk is an existing draft evolution family. Keep stable IDs and legacy aliases. Eonolith remains a pending legendary art slot.
 
 ## Recent milestones
 

@@ -20857,8 +20857,9 @@
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/drakoryn/drakoryn-whitefire-front.png",
+        "rearSpritePath": "assets/critters/drakoryn/drakoryn-whitefire-back.png"
       },
       "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
       "legacySpeciesId": "cr-198-drakoryn",

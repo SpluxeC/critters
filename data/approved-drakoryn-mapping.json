@@ -1,0 +1,15 @@
+{
+  "readyIds": [
+    "cr-209-drakoryn"
+  ],
+  "palette": "Whitefire (ivory and red)",
+  "sprites": {
+    "front": "assets/critters/drakoryn/drakoryn-whitefire-front.png",
+    "rear": "assets/critters/drakoryn/drakoryn-whitefire-back.png"
+  },
+  "provenance": "Original Critters artwork; approved for game integration 2026-12-14 ET",
+  "canvas": [
+    96,
+    96
+  ]
+}
