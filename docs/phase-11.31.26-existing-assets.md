@@ -45,3 +45,5 @@ Plant tree, the asset brush and Forest border now accept inspected empty dry reg
 ## Route forest brush eligibility correction
 
 Native path compilation has stricter access and connector-buffer checks than visual forest placement. The renderer now records a separate empty dry path proposal flag for regional overlays and local/raw paths, including empty approach tiles previously blocked by navigation buffers; visual proposals do not grant native permissions. Both forest brushes use the same placement predicate and route forest proposals do not require opting into other structural proposal tools. Source objects, occupied lots, physical elevation, water and existing vegetation remain protected. Browser scripts versioned to reduce stale cached editor logic. Native publication gates retained. Model and browser acceptance tests added; no live map changes.
+
+Browser regression now checks the actual brush hover state (green/allowed) and commits/undoes both single tree and mixed boundary on a captured town path. The tree test turns off the other structural proposal toggle to ensure route planting stays available. Browser run pending.
