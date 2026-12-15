@@ -19,7 +19,7 @@ const entries=[
 const moves=new Set(json('data/moves.json').moves.map(m=>m.id));
 test('Approved forest and peacock art use the exact ten original sprite files and five existing IDs',()=>{
  const reb=json('data/critters-rebalanced.json').species;
- assert.equal(reg.size,211);
+ assert.equal(reg.size,212);
  assert.deepEqual(reb.map(s=>s.speciesId),rows.map(s=>s.speciesId));
  for(const [id,name,types,old,...hashes] of entries){
   const s=reg.get(id);

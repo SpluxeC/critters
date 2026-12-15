@@ -14,7 +14,7 @@ const expectedArt={
 test('Eonolith loads the owner-approved Reef Crown front and true rear sprite in both registries',()=>{
  const live=json('data/critters.json').species;
  const rebalanced=json('data/critters-rebalanced.json').species;
- assert.equal(live.length,211);
+ assert.equal(live.length,212);
  assert.deepEqual(rebalanced.map(s=>s.speciesId),live.map(s=>s.speciesId));
  const eonolith=live.find(s=>s.speciesId===id);
  assert.equal(eonolith.legacySpeciesId,'cr-199-eonolith');
