@@ -1,6 +1,6 @@
 {
   "schemaVersion": 8,
-  "description": "209 Critters: nine starters, creator-uploaded complete front/rear designs in slots 010 onward, then generated placeholders. New creator designs replace generated slots rather than expanding the roster.",
+  "description": "212 Critters with stable Index IDs, including a new middle form for the Rimesnout family.",
   "species": [
     {
       "speciesId": "cr-001-starter-water-1",
@@ -10853,14 +10853,14 @@
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/rimesnout-family/rimesnout-front.png",
+        "rearSpritePath": "assets/critters/rimesnout-family/rimesnout-rear.png"
       },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves. v36: Ground typing and matching moves (editable).",
+      "notes": "Glacier Teal first form. Existing Ice/Ground typing, move pool, habitats and save ID retained.",
       "evolvesTo": {
-        "speciesId": "cr-120-snowwhisk",
-        "minLevel": 18,
-        "stone": "Ice Stone"
+        "speciesId": "cr-212-rimesnout-middle",
+        "minLevel": 18
       },
       "legacySpeciesId": "cr-089-rimesnout",
       "genderRatio": {
@@ -10877,8 +10877,8 @@
       "role": "swift",
       "baseStats": {
         "hp": 83,
-        "attack": 90,
-        "defense": 49,
+        "attack": 98,
+        "defense": 57,
         "specialAttack": 71,
         "specialDefense": 62,
         "speed": 99
@@ -10943,11 +10943,12 @@
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/rimesnout-family/snowwhisk-front.png",
+        "rearSpritePath": "assets/critters/rimesnout-family/snowwhisk-rear.png"
       },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves. v36: Normal typing and matching moves (editable).",
-      "evolvesFrom": "cr-119-rimesnout",
+      "notes": "Glacier Teal final form with original rear claw shapes and natural frost. Ice/Normal, original habitats and save ID retained; base stat total 470 meets the final three-stage tier.",
+      "evolvesFrom": "cr-212-rimesnout-middle",
       "legacySpeciesId": "cr-090-snowwhisk",
       "genderRatio": {
         "malePercent": 50
@@ -21048,6 +21049,85 @@
       },
       "notes": "Approved volcanic mole final form. Special Attack 112 is the established high tier; no prior species overwritten.",
       "evolvesFrom": "cr-210-magmole",
+      "genderRatio": {
+        "malePercent": 50
+      }
+    },
+    {
+      "speciesId": "cr-212-rimesnout-middle",
+      "name": "Nivorak",
+      "types": [
+        "Ice",
+        "Ground"
+      ],
+      "role": "balanced",
+      "baseStats": {
+        "hp": 68,
+        "attack": 68,
+        "defense": 47,
+        "specialAttack": 52,
+        "specialDefense": 56,
+        "speed": 69
+      },
+      "habitats": [],
+      "levelUp": [
+        {
+          "level": 1,
+          "moveId": "opening-flick"
+        },
+        {
+          "level": 1,
+          "moveId": "frost-nip"
+        },
+        {
+          "level": 4,
+          "moveId": "burrow-jab"
+        },
+        {
+          "level": 13,
+          "moveId": "clay-shot"
+        },
+        {
+          "level": 18,
+          "moveId": "rime-claw"
+        },
+        {
+          "level": 24,
+          "moveId": "dune-spear"
+        },
+        {
+          "level": 27,
+          "moveId": "dust-cloud"
+        },
+        {
+          "level": 30,
+          "moveId": "frozen-arc"
+        },
+        {
+          "level": 36,
+          "moveId": "cold-focus"
+        },
+        {
+          "level": 42,
+          "moveId": "silt-wave"
+        },
+        {
+          "level": 45,
+          "moveId": "polar-crown"
+        }
+      ],
+      "art": {
+        "status": "ready",
+        "spritePath": "assets/critters/rimesnout-family/middle-front.png",
+        "rearSpritePath": "assets/critters/rimesnout-family/middle-rear.png"
+      },
+      "notes": "Glacier Teal middle form; obtainable through evolution. Keeps the original Ice Stone mechanic on the final evolution.",
+      "evolvesFrom": "cr-119-rimesnout",
+      "evolvesTo": {
+        "speciesId": "cr-120-snowwhisk",
+        "minLevel": 30,
+        "stone": "Ice Stone"
+      },
       "genderRatio": {
         "malePercent": 50
       }

@@ -2918,7 +2918,7 @@ async function loadCritterMoveData(){
   moveDataReady=true;
  }catch(err){moveDataReady=false;console.warn('Critter move database unavailable',err)}
  try{
-  const res=await fetch('data/critters.json?v=12.14-carcazahn',{cache:'no-store'});
+  const res=await fetch('data/critters.json?v=12.15-rimesnout',{cache:'no-store'});
   if(!res.ok)throw Error('species HTTP '+res.status);
   const data=await res.json();
   const validated=validateActiveStatCatalog(data);
@@ -11014,7 +11014,7 @@ function safeBaseStat(v,defaultValue){
  return Number.isFinite(v)&&v>0?Math.min(250,Math.max(1,v)):defaultValue;
 }
 function validateActiveStatCatalog(data){
- if(data?.baseStatBalanceVersion!==2||!Array.isArray(data.species)||data.species.length!==211)return null;
+ if(data?.baseStatBalanceVersion!==2||!Array.isArray(data.species)||data.species.length!==212)return null;
  const ids=new Set();
  for(const sp of data.species){
   if(typeof sp?.speciesId!=='string'||!sp.speciesId||ids.has(sp.speciesId)||!Array.isArray(sp.types)||!sp.types.length||!sp.types.every(isKnownType))return null;
@@ -11102,6 +11102,7 @@ const EFFORT_YIELD_GROUPS=Object.freeze({
   "cr-083-shadeleaf"
  ],
  "attack:2": [
+  "cr-212-rimesnout-middle",
   "cr-094-lucibun",
   "cr-096-dimling",
   "cr-122-crystip",
@@ -11858,6 +11859,7 @@ const SPECIES_ABILITY_GROUPS=Object.freeze({
   "cr-151-midnibug"
  ],
  "Ice": [
+  "cr-212-rimesnout-middle",
   "cr-037-froststoat",
   "cr-077-winterpaw",
   "cr-116-frostip",

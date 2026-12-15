@@ -7,7 +7,7 @@ const json=p=>JSON.parse(read(p));
 const id='cr-191-polarip';
 test('Carcazahn fills stable Index #191 in both catalogs and has two distinct transparent battle sprites',()=>{
  const a=json('data/critters.json').species,b=json('data/critters-rebalanced.json').species;
- assert.equal(a.length,211);
+ assert.equal(a.length,212);
  assert.deepEqual(a.map(x=>x.speciesId),b.map(x=>x.speciesId));
  const sp=a[190];
  assert.equal(sp.name,'Carcazahn');

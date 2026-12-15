@@ -86,7 +86,7 @@ test('effective move registry includes all weather moves and resolves every auth
 const stones=['Grass','Water','Fire','Rock','Electric','Ice','Flying','Shadow','Ghost','Venom','Psychic','Fighting','Normal','Steel','Ground'];
 test('game source parses',()=>assert.doesNotThrow(()=>new Function(game)));
 test('species, moves, and evolution links have valid IDs',()=>{
- assert.equal(species.length,211);
+ assert.equal(species.length,212);
  assert.equal(moves.length,318);
  const speciesIds=new Set(species.map(s=>s.speciesId));
  const moveIds=new Set(effectiveMoveCatalog().map(m=>m.id));
@@ -301,7 +301,7 @@ test('battle Index provides real battle actions and takes over the screen',()=>{
 });
 
 test('Critter species IDs are the Index numbers with starter families first',()=>{
- assert.equal(species.length,211);
+ assert.equal(species.length,212);
  const idSet=new Set(species.map(sp=>sp.speciesId));
  for(let i=0;i<species.length;i++){
   const sp=species[i],expected='cr-'+String(i+1).padStart(3,'0')+'-';
@@ -314,6 +314,8 @@ test('Critter species IDs are the Index numbers with starter families first',()=
    assert.equal(to.evolvesFrom,sp.speciesId,'evolution link not reciprocal');
    if(sp.speciesId==='cr-067-sapshrew')assert.equal(to.speciesId,'cr-075-junibun','approved stable-ID Verdarex exception');
    else if(Object.hasOwn({"cr-182-quartzling":"cr-144-gemhorn","cr-090-sludgekip":"cr-175-marshling","cr-026-emberpuff":"cr-160-ashwhirl","cr-037-froststoat":"cr-208-blizzlet","cr-040-driftkip":"cr-098-echomind","cr-038-brinefin":"cr-113-stormew","cr-039-coraloo":"cr-168-astralkip","cr-030-thornix":"cr-204-shiverkin","cr-041-glintgill":"cr-145-ohmlet","cr-042-wavetail":"cr-096-dimling","cr-043-icicleaf":"cr-173-stinglet","cr-083-shadeleaf":"cr-104-furnacat","cr-104-furnacat":"cr-084-blacket","cr-157-splashowl":"cr-159-brookettle","cr-159-brookettle":"cr-133-fogwisp","cr-086-spiritick":"cr-170-fistip","cr-170-fistip":"cr-082-nightquill"},sp.speciesId))assert.equal(to.speciesId,{"cr-182-quartzling":"cr-144-gemhorn","cr-090-sludgekip":"cr-175-marshling","cr-026-emberpuff":"cr-160-ashwhirl","cr-037-froststoat":"cr-208-blizzlet","cr-040-driftkip":"cr-098-echomind","cr-038-brinefin":"cr-113-stormew","cr-039-coraloo":"cr-168-astralkip","cr-030-thornix":"cr-204-shiverkin","cr-041-glintgill":"cr-145-ohmlet","cr-042-wavetail":"cr-096-dimling","cr-043-icicleaf":"cr-173-stinglet","cr-083-shadeleaf":"cr-104-furnacat","cr-104-furnacat":"cr-084-blacket","cr-157-splashowl":"cr-159-brookettle","cr-159-brookettle":"cr-133-fogwisp","cr-086-spiritick":"cr-170-fistip","cr-170-fistip":"cr-082-nightquill"}[sp.speciesId],'approved stable-ID evolution exception');
+   else if(sp.speciesId==='cr-119-rimesnout')assert.equal(to.speciesId,'cr-212-rimesnout-middle','approved new middle Index slot');
+   else if(sp.speciesId==='cr-212-rimesnout-middle')assert.equal(to.speciesId,'cr-120-snowwhisk','retain Snowwhisk save ID');
    else if(sp.legacyDisplayName&&Object.hasOwn(JSON.parse(readFileSync(new URL('../data/approved-dec7-mapping.json',import.meta.url),'utf8')).evolutions,sp.speciesId))assert.equal(to.speciesId,JSON.parse(readFileSync(new URL('../data/approved-dec7-mapping.json',import.meta.url),'utf8')).evolutions[sp.speciesId],'Dec 7 approved stable slot mapping');
    else if(Object.hasOwn(JSON.parse(readFileSync(new URL('../data/approved-dec9-mapping.json',import.meta.url),'utf8')).evolutions,sp.speciesId))assert.equal(to.speciesId,JSON.parse(readFileSync(new URL('../data/approved-dec9-mapping.json',import.meta.url),'utf8')).evolutions[sp.speciesId],'Dec 9 approved stable slot mapping');
    else if(Object.hasOwn(JSON.parse(readFileSync(new URL('../data/approved-colossar-mapping.json',import.meta.url),'utf8')).evolutions,sp.speciesId))assert.equal(to.speciesId,JSON.parse(readFileSync(new URL('../data/approved-colossar-mapping.json',import.meta.url),'utf8')).evolutions[sp.speciesId],'Colossar approved stable slot mapping');
@@ -666,7 +668,7 @@ test('v84 outdoor transitions keep world-space animation and a continuous damped
  assert.match(p,/^assets\/critters\/[a-z0-9/_-]+\.png$/);const png=readFileSync(new URL('../'+p,import.meta.url));assert.equal(png.subarray(0,8).toString('hex'),'89504e470d0a1a0a');
  }
 const expectedReadyIds=["cr-083-shadeleaf","cr-104-furnacat","cr-084-blacket","cr-157-splashowl","cr-159-brookettle","cr-133-fogwisp","cr-086-spiritick","cr-170-fistip","cr-082-nightquill","cr-096-dimling","cr-145-ohmlet","cr-173-stinglet","cr-204-shiverkin","cr-001-starter-water-1","cr-002-starter-water-2","cr-003-starter-water-3","cr-004-starter-rock-1","cr-005-starter-rock-2","cr-006-starter-rock-3","cr-007-starter-electric-1","cr-008-starter-electric-2","cr-009-starter-electric-3","cr-010-falquill","cr-011-falrift","cr-012-falgrath","cr-013-toxidot","cr-014-mothoxin","cr-015-scruffin","cr-016-ruffguard","cr-017-barkwarden","cr-018-mossplate","cr-019-bramblevault","cr-020-sparkhorn","cr-021-thundelope","cr-022-pebblusk","cr-023-mastolith","cr-024-quilldash","cr-025-aerosaur","cr-026-emberpuff","cr-027-sludgip","cr-028-toxotter","cr-029-venomwake","cr-030-thornix","cr-031-wispurr","cr-032-phantompaw","cr-033-mindwink","cr-034-seerclaw","cr-035-duskhound","cr-036-noctirush","cr-037-froststoat","cr-038-brinefin","cr-039-coraloo","cr-040-driftkip","cr-041-glintgill","cr-042-wavetail","cr-043-icicleaf","cr-044-kiteclaw","cr-045-soarwhisk","cr-046-flitwing","cr-047-skyfin","cr-048-dusklet","cr-049-shadepaw","cr-050-gloomink","cr-051-crepuskit","cr-052-sablefin","cr-053-poisonip","cr-054-corrofin","cr-055-blightling","cr-056-thoughtip","cr-057-mindlet","cr-058-dreamquill","cr-059-starwhisp","cr-060-trancelot","cr-061-synapip","cr-062-parryfin","cr-063-martialet","cr-064-grapplet","cr-065-feintling","cr-066-cloverkin","cr-067-sapshrew","cr-068-willowink","cr-069-streamink","cr-070-thermalet","cr-071-ebonkip","cr-072-miasmoth","cr-073-petaloor","cr-074-reedrill","cr-075-junibun","cr-076-slatetail","cr-077-winterpaw","cr-078-breezlet","cr-079-plumehop","cr-080-skylarkit","cr-090-sludgekip","cr-095-leaflume","cr-098-echomind","cr-099-bitterbun","cr-113-stormew","cr-144-gemhorn","cr-160-ashwhirl","cr-168-astralkip","cr-175-marshling","cr-182-quartzling","cr-208-blizzlet","cr-154-thistlehop","cr-155-barkling","cr-210-magmole","cr-211-volcanmole"];
- assert.deepEqual(species.filter(s=>s.art?.status==='ready').map(s=>s.speciesId),[...expectedReadyIds,...['cr-127-aerobun','cr-106-flametip','cr-156-tidewhisk','cr-150-buzzmink','cr-097-etherfin','cr-192-geliduck','cr-114-wirewhisk','cr-143-boxibun','cr-111-gravelark','cr-108-marblisk','cr-147-clouduck','cr-100-visifin','cr-176-spooklet','cr-151-midnibug','cr-088-venomoss','cr-152-roundpaw'],...JSON.parse(readFileSync(new URL('../data/approved-dec7-mapping.json',import.meta.url),'utf8')).readyIds,...JSON.parse(readFileSync(new URL('../data/approved-dec9-mapping.json',import.meta.url),'utf8')).readyIds,...JSON.parse(readFileSync(new URL('../data/approved-colossar-mapping.json',import.meta.url),'utf8')).readyIds,...JSON.parse(readFileSync(new URL('../data/approved-tecturion-mapping.json',import.meta.url),'utf8')).readyIds,...JSON.parse(readFileSync(new URL('../data/approved-fulgaris-mapping.json',import.meta.url),'utf8')).readyIds,...JSON.parse(readFileSync(new URL('../data/approved-dec12-mapping.json',import.meta.url),'utf8')).readyIds,...JSON.parse(readFileSync(new URL('../data/approved-octopus-mapping.json',import.meta.url),'utf8')).readyIds,...JSON.parse(readFileSync(new URL('../data/approved-forest-peacock-mapping.json',import.meta.url),'utf8')).readyIds,...JSON.parse(readFileSync(new URL('../data/approved-fire-wyvern-mapping.json',import.meta.url),'utf8')).readyIds,...JSON.parse(readFileSync(new URL('../data/approved-feralune-mapping.json',import.meta.url),'utf8')).readyIds,...JSON.parse(readFileSync(new URL('../data/approved-drakoryn-mapping.json',import.meta.url),'utf8')).readyIds,...JSON.parse(readFileSync(new URL('../data/approved-eonolith-mapping.json',import.meta.url),'utf8')).readyIds,...JSON.parse(readFileSync(new URL('../data/approved-carcazahn-mapping.json',import.meta.url),'utf8')).readyIds].sort());
+ assert.deepEqual(species.filter(s=>s.art?.status==='ready').map(s=>s.speciesId),[...expectedReadyIds,...['cr-127-aerobun','cr-106-flametip','cr-156-tidewhisk','cr-150-buzzmink','cr-097-etherfin','cr-192-geliduck','cr-114-wirewhisk','cr-143-boxibun','cr-111-gravelark','cr-108-marblisk','cr-147-clouduck','cr-100-visifin','cr-176-spooklet','cr-151-midnibug','cr-088-venomoss','cr-152-roundpaw'],...JSON.parse(readFileSync(new URL('../data/approved-dec7-mapping.json',import.meta.url),'utf8')).readyIds,...JSON.parse(readFileSync(new URL('../data/approved-dec9-mapping.json',import.meta.url),'utf8')).readyIds,...JSON.parse(readFileSync(new URL('../data/approved-colossar-mapping.json',import.meta.url),'utf8')).readyIds,...JSON.parse(readFileSync(new URL('../data/approved-tecturion-mapping.json',import.meta.url),'utf8')).readyIds,...JSON.parse(readFileSync(new URL('../data/approved-fulgaris-mapping.json',import.meta.url),'utf8')).readyIds,...JSON.parse(readFileSync(new URL('../data/approved-dec12-mapping.json',import.meta.url),'utf8')).readyIds,...JSON.parse(readFileSync(new URL('../data/approved-octopus-mapping.json',import.meta.url),'utf8')).readyIds,...JSON.parse(readFileSync(new URL('../data/approved-forest-peacock-mapping.json',import.meta.url),'utf8')).readyIds,...JSON.parse(readFileSync(new URL('../data/approved-fire-wyvern-mapping.json',import.meta.url),'utf8')).readyIds,...JSON.parse(readFileSync(new URL('../data/approved-feralune-mapping.json',import.meta.url),'utf8')).readyIds,...JSON.parse(readFileSync(new URL('../data/approved-drakoryn-mapping.json',import.meta.url),'utf8')).readyIds,...JSON.parse(readFileSync(new URL('../data/approved-eonolith-mapping.json',import.meta.url),'utf8')).readyIds,...JSON.parse(readFileSync(new URL('../data/approved-carcazahn-mapping.json',import.meta.url),'utf8')).readyIds,'cr-119-rimesnout','cr-120-snowwhisk','cr-212-rimesnout-middle'].sort());
  const addedArtwork={"cr-047-skyfin":"skyfin","cr-048-dusklet":"serpent-stage-1","cr-049-shadepaw":"serpent-stage-2","cr-050-gloomink":"serpent-stage-3","cr-051-crepuskit":"crepuskit","cr-052-sablefin":"owl-stage-2","cr-053-poisonip":"venolet","cr-055-blightling":"blightling","cr-056-thoughtip":"thoughtip","cr-057-mindlet":"mindlet","cr-058-dreamquill":"dreamquill","cr-064-grapplet":"grapplet","cr-068-willowink":"willowink","cr-069-streamink":"streamink","cr-059-starwhisp":"starwhisp","cr-060-trancelot":"trancelot","cr-061-synapip":"synapip","cr-062-parryfin":"ironknuck","cr-063-martialet":"rooshido","cr-054-corrofin":"corrofin","cr-065-feintling":"feintling","cr-066-cloverkin":"ivory-dinosaur-stage-1","cr-067-sapshrew":"ivory-dinosaur-stage-2","cr-075-junibun":"ivory-dinosaur-stage-3"};
  for(const [id,name] of Object.entries(addedArtwork)){
   const sp=species.find(s=>s.speciesId===id);assert.ok(sp,id);
@@ -2082,7 +2084,7 @@ test('Phase 16.5 scaled stats use IVs without double-counting legacy genetics',(
  assert.equal((game.match(/individualValues:p\.individualValues\?\?null/g)||[]).length,2);
 });
 
-test('Phase 16.6 all 211 species grant 1–3 EVs in a valid stat',()=>{
+test('Phase 16.6 all registered species grant 1–3 EVs in a valid stat',()=>{
  const ctx=extract('const STAT_FORMULA_VERSION=','function defendTypes(',{speciesFor:()=>null,isEgg:p=>!!p?.isEgg});
  assert.equal(vm.runInContext('SPECIES_EFFORT_YIELDS.size',ctx),species.length);
  for(const p of species){
@@ -2338,7 +2340,7 @@ test('Phase 16.10 dual-type STAB, physical/special selection and live AI use the
 test('Phase 16.11 every registered species has exactly one deterministic passive ability',()=>{
  const ctx=extract('const PASSIVE_ABILITIES=','function combatSpeed(',{CRITICAL_HIT_CHANCE:1/16});
  const map=vm.runInContext('SPECIES_ABILITIES',ctx);
- assert.equal(map.size,211);
+ assert.equal(map.size,212);
  for(const sp of species){
   const a=ctx.abilityFor(sp);
   assert.ok(a?.name&&a.description,sp.name);
@@ -2499,10 +2501,10 @@ test('Phase 16.13 scaled catalog and learned attacks produce finite damage throu
 test('Phase 16.14 validates the complete active stat catalog, rejects stale or invalid catalogs',()=>{
  const ctx=extract('const STAT_FORMULA_VERSION=','function defendTypes(',{isKnownType:()=>true});
  const data=JSON.parse(readFileSync(new URL('../data/critters.json',import.meta.url),'utf8'));
- assert.equal(ctx.validateActiveStatCatalog(data).length,211);
+ assert.equal(ctx.validateActiveStatCatalog(data).length,212);
  assert.equal(ctx.validateActiveStatCatalog({...data,baseStatBalanceVersion:1}),null);
- assert.equal(ctx.validateActiveStatCatalog({...data,species:data.species.slice(0,210)}),null);
- assert.equal(ctx.validateActiveStatCatalog({...data,species:[...data.species.slice(0,210),data.species[0]]}),null);
+ assert.equal(ctx.validateActiveStatCatalog({...data,species:data.species.slice(0,211)}),null);
+ assert.equal(ctx.validateActiveStatCatalog({...data,species:[...data.species.slice(0,211),data.species[0]]}),null);
  const bad=JSON.parse(JSON.stringify(data));bad.species[0].baseStats.hp=0;
  assert.equal(ctx.validateActiveStatCatalog(bad),null);
 });
@@ -3217,7 +3219,7 @@ test("Eleven approved evolution families are reciprocal, stronger and encounter-
 test("Three approved evolution families have all nine sprite pairs and valid progression",()=>{
  const families=[{"ids":["cr-083-shadeleaf","cr-104-furnacat","cr-084-blacket"],"names":["Spikitt","Fangburrow","Tyranmire"],"types":["Venom","Ground"],"levels":[16,30]},{"ids":["cr-157-splashowl","cr-159-brookettle","cr-133-fogwisp"],"names":["Pebblit","Ferradon","Titanclad"],"types":["Rock","Steel"],"levels":[18,32]},{"ids":["cr-086-spiritick","cr-170-fistip","cr-082-nightquill"],"names":["Tuskitt","Ravorn","Carnaxe"],"types":["Ground","Fighting"],"levels":[24,44]}];
  for(const file of ["critters.json","critters-rebalanced.json"]){
- const {species:roster}=JSON.parse(readFileSync(new URL("../data/"+file,import.meta.url),"utf8"));const by=new Map(roster.map(s=>[s.speciesId,s]));assert.equal(roster.length,211);
+ const {species:roster}=JSON.parse(readFileSync(new URL("../data/"+file,import.meta.url),"utf8"));const by=new Map(roster.map(s=>[s.speciesId,s]));assert.equal(roster.length,212);
  for(const f of families){let prev=0;for(let i=0;i<3;i++){const sp=by.get(f.ids[i]);assert.equal(sp.name,f.names[i]);assert.deepEqual(sp.types,f.types);assert.equal(sp.art.status,"ready");for(const p of [sp.art.spritePath,sp.art.rearSpritePath]){const png=readFileSync(new URL("../"+p,import.meta.url));assert.equal(png.readUInt32BE(16),96);assert.equal(png.readUInt32BE(20),96);assert.equal(png[25],6);}
  const bst=Object.values(sp.baseStats).reduce((a,b)=>a+b,0);assert.ok(bst>prev&&bst<=550);prev=bst;assert.equal(sp.evolvesFrom,f.ids[i-1]);if(i<2)assert.deepEqual(sp.evolvesTo,{speciesId:f.ids[i+1],minLevel:f.levels[i]});else assert.equal(sp.evolvesTo,undefined);assert.ok(sp.habitats.every(h=>h.minLevel>=(f.levels[i-1]||1)&&h.maxLevel<(f.levels[i]||100)));for(const l of sp.levelUp)assert.ok(moves.some(m=>m.id===l.moveId&&sp.types.includes(m.type)));}}
  }

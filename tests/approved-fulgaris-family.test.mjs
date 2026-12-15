@@ -10,7 +10,7 @@ const registry=f=>new Map(JSON.parse(read('data/'+f)).species.map(p=>[p.speciesI
 const game=read('game.js').toString();
 test('Kapsul family occupies three existing slots; all six PNGs and actual Speed 167 are installed',()=>{
  for(const file of ['critters.json','critters-rebalanced.json']){
-  const reg=registry(file);assert.equal(reg.size,211);
+  const reg=registry(file);assert.equal(reg.size,212);
   for(let i=0;i<3;i++){
    const p=reg.get(ids[i]);assert.equal(p.name,names[i]);assert.equal(p.legacyDisplayName,aliases[i]);
    assert.deepEqual(p.types,['Steel','Electric']);assert.equal(p.role,i===0?'defender':'swift');

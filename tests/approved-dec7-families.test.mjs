@@ -7,8 +7,8 @@ const game=read('game.js').toString(),data=JSON.parse(read('data/critters.json')
 const registry=new Map(data.species.map(p=>[p.speciesId,p]));
 const find=name=>data.species.find(p=>p.name===name);
 function load(start,end,globals){const ctx=vm.createContext(globals);const a=game.indexOf(start),b=game.indexOf(end,a);assert.ok(a>=0&&b>a);vm.runInContext(game.slice(a,b),ctx);return ctx;}
-test('37 newly approved front and rear PNG pairs keep 211 stable species slots',()=>{
- assert.equal(data.species.length,211);assert.equal(map.readyIds.length,37);
+test('37 newly approved front and rear PNG pairs preserve the existing species slots',()=>{
+ assert.equal(data.species.length,212);assert.equal(map.readyIds.length,37);
  assert.equal(new Set(map.readyIds).size,37);
  for(const id of map.readyIds){
   const p=registry.get(id);assert.equal(p.art.status,'ready');assert.equal(p.legacyDisplayName,map.stableSlotAliases[id]);

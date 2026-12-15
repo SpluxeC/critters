@@ -19,7 +19,7 @@ test('Four approved Critters have distinct front and rear 96x96 sprites in exist
  const hashes=new Set();
  for(const file of ['critters.json','critters-rebalanced.json']){
   const book=catalog(file);
-  assert.equal(book.size,211);
+  assert.equal(book.size,212);
   assert.ok([...book.values()].filter(s=>s.art.status==='ready').length>=191);
   for(const [id,name,types,old,base] of names){
    const s=book.get(id);assert.equal(s.name,name);assert.equal(s.legacyDisplayName,old);
