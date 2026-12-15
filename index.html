@@ -1358,6 +1358,13 @@ button,.btn,[role="button"],a,#world,.joystick{
  scale:1.72;transform-origin:5% 83%;
 }
 
+/* Portrait layers need more separation when the player fields Drakoryn. */
+@media(max-width:520px) and (orientation:portrait){
+ #shade:has(.combatTop) .combatArena:not(.arena-doubles):has(.combatFigure.ally .combatSprite[src="assets/critters/drakoryn/drakoryn-whitefire-back.png"]) .combatSide.enemies{
+  translate:0 -12dvh;
+ }
+}
+
 /* v1.21 collectible watch finishes */
 #shade .watchShell.index-finish-jade{border-color:#7eb5a0;box-shadow:inset 0 0 0 2px #365d51}
 #shade .watchShell.index-finish-jade .watchDialInner{background:#284e43}
