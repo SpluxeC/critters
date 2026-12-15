@@ -41,3 +41,7 @@ Hosted browser smoke now exercises an intentionally protected terrain-plus-nativ
 ## Route tree and forest placement
 
 Plant tree, the asset brush and Forest border now accept inspected empty dry regional route paths and local path/road/plaza/stone cells with visual structural proposals enabled. Native terrain stays unchanged; existing objects, water, elevation and protected entrance buffers are excluded by the capture guards. Mixed solid boundary strokes remain connected and atomic. Undo, delete, save and restore preserve proposal markers; native compilation remains blocked until collision/connectivity adapters are available. Added model regression and native regional renderer acceptance fixture. No production maps changed.
+
+## Route forest brush eligibility correction
+
+Native path compilation has stricter access and connector-buffer checks than visual forest placement. The renderer now records a separate empty dry path proposal flag for regional overlays and local/raw paths, including empty approach tiles previously blocked by navigation buffers; visual proposals do not grant native permissions. Both forest brushes use the same placement predicate and route forest proposals do not require opting into other structural proposal tools. Source objects, occupied lots, physical elevation, water and existing vegetation remain protected. Browser scripts versioned to reduce stale cached editor logic. Native publication gates retained. Model and browser acceptance tests added; no live map changes.

@@ -3,6 +3,8 @@
 Updated 2026-12-13. Source snapshot before non-fence artwork handoff: [d52ed0c](https://github.com/SpluxeC/critters/commit/d52ed0cb4d77cca139331057a1bfac18c10601e2). Reconcile current main before new development.
 
 ## Current focus
+2026-12-15 — Route forest brush eligibility separated from native path compiler permissions. Empty dry route approaches and paths can show green and accept forest proposals even when protected for gameplay. Occupied tiles, water and physical structures remain excluded. Prior route editor and hosted CI passed at b7947b1; new tests pending.
+
 2026-12-15 — Route tree/forest placement: allow individual trees and connected mixed vegetation on inspected empty dry route and local path tiles as review-only structural edits. Ground appearance retained, occupied tiles and protected connectors excluded; compiler publication remains gated. Model tests added, browser acceptance pending.
 
 2026-12-15 — Hosted draft recovery hardening: verify unchanged world manifests, avoid redundant revision dialog, preserve all supported visual records through explicit recovery markers when ordinary restore rejects, retain original backup, block compiler/validation publication. Focused tests pending CI; no native map changes.

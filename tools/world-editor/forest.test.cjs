@@ -22,11 +22,19 @@ test('new draft boundary can be selected and deleted without affecting the nativ
 
 test('route trees and solid forest strokes preserve path terrain, stay proposals, and roundtrip undo/restore',()=>{
  const make=()=>create({width:10,height:10,assets,baseCell:(x,y)=>({x,y,map:y===2?'region':'town',localX:x,localY:y,terrain:'path',editable:x!==9,sceneryInspected:true,terrainPreview:true,terrainEditable:true,routePaintEligible:y===2&&x!==9,forestPathEligible:y!==2&&x!==9,forestEligible:false,asset:x===8?{id:'occupied',assetId:tree,origin:'native'}:null})});
- const a=make();assert.equal(a.paint([{x:2,y:2}],tree).placed,0);
+ const a=make();assert.equal(a.placement(a.current(2,2),assets[0]),'proposal');
  assert.equal(a.paint([{x:2,y:2},{x:8,y:2},{x:9,y:2},{x:2,y:3}],tree,{allowProposals:true}).placed,2);
  assert.ok(a.snapshot().cells.every(c=>c.structuralProposal&&!Object.hasOwn(c,'terrain')));assert.equal(a.current(2,2).terrain,'path');
  const saved=a.snapshot().cells;make().restore(saved);a.undo();assert.equal(a.status().cells,0);a.redo();assert.deepEqual(a.snapshot().cells,saved);
  a.structuralEdit(a.selectRect(2,2,2,2,{includeStructural:true}),'delete');assert.equal(a.current(2,2).asset,null);
  assert.equal(a.forestPaint([{x:3,y:2},{x:4,y:2},{x:4,y:3}],opts('boundary',0),{allowProposals:true}).placed,3);
  assert.ok(a.snapshot().cells.filter(c=>c.x>=3).every(c=>c.structuralProposal&&c.asset.boundary));const before=a.snapshot();assert.throws(()=>a.forestPaint([{x:7,y:2},{x:8,y:2}],opts('boundary',0),{allowProposals:true}));assert.deepEqual(a.snapshot(),before);
+});
+
+test('empty path near a protected connection has a green forest placement result without granting ordinary edit permissions',()=>{
+ const make=()=>create({width:10,height:10,assets,baseCell:(x,y)=>({x,y,map:'region',localX:x,localY:y,terrain:x===7?'water':'path',editable:false,sceneryInspected:x!==6,terrainPreview:true,terrainEditable:false,forestPathEligible:x!==7&&x!==9,forestEligible:false,asset:x===8?{id:'occupied',assetId:tree,origin:'native'}:null})});
+ const a=make();assert.equal(a.placement(a.current(2,2),assets[0]),'proposal');assert.equal(a.placement(a.current(6,2),assets[0]),null);assert.equal(a.placement(a.current(7,2),assets[0]),null);assert.equal(a.placement(a.current(8,2),assets[0]),null);assert.equal(a.placement(a.current(9,2),assets[0]),null);
+ assert.equal(a.paint([{x:2,y:2}],tree).placed,1);assert.equal(a.current(2,2).editable,false);assert.equal(a.current(2,2).terrain,'path');assert.equal(a.current(2,2).structuralProposal,true);
+ const saved=a.snapshot().cells;make().restore(saved);a.undo();assert.equal(a.status().cells,0);
+ assert.equal(a.forestPaint([{x:3,y:2},{x:4,y:2}],opts('boundary',0)).placed,2);assert.ok(a.snapshot().cells.every(c=>c.structuralProposal&&c.asset.boundary));
 });
