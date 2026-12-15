@@ -8764,8 +8764,9 @@
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/eonolith/eonolith-reef-crown-front.png",
+        "rearSpritePath": "assets/critters/eonolith/eonolith-reef-crown-back.png"
       },
       "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
       "legacySpeciesId": "cr-199-eonolith",

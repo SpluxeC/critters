@@ -1,0 +1,15 @@
+{
+  "readyIds": [
+    "cr-101-eonolith"
+  ],
+  "palette": "Reef Crown (blue and gold)",
+  "sprites": {
+    "front": "assets/critters/eonolith/eonolith-reef-crown-front.png",
+    "rear": "assets/critters/eonolith/eonolith-reef-crown-back.png"
+  },
+  "provenance": "Original Critters artwork; approved for release 2026-12-14 ET",
+  "canvas": [
+    96,
+    96
+  ]
+}
