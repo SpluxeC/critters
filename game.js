@@ -1707,7 +1707,7 @@ const GYM_CHALLENGES=Object.freeze([
  {id:'ancient-g1',name:'Archive Keeper',x:5,y:20,award:430,team:[{speciesId:'cr-085-veiloo',level:53},{speciesId:'cr-132-echomoth',level:54}],dialogue:['Read the inscriptions; the past still has much to teach us.']},
  {id:'ancient-g2',name:'Relic Guardian',x:24,y:20,award:445,team:[{speciesId:'cr-176-spooklet',level:54},{speciesId:'cr-197-spectrill',level:55},{speciesId:'cr-130-hauntlet',level:55}],dialogue:['Not every obstacle can be overcome by brute strength.']},
  {id:'ancient-g3',name:'Spirit Scholar',x:5,y:12,award:460,team:[{speciesId:'cr-128-wispkin',level:55},{speciesId:'cr-134-lanternik',level:56},{speciesId:'cr-089-rotwhisk',level:56}],dialogue:['Even the faintest echo can guide you forward.']},
- {id:'ancient-g4',name:'Sanctum Veteran',x:24,y:12,award:475,team:[{speciesId:'cr-206-kickquill',level:56},{speciesId:'cr-191-polarip',level:57},{speciesId:'cr-198-glimmergeist',level:57}],dialogue:['The last challenge demands everything you have learned.']}
+ {id:'ancient-g4',name:'Sanctum Veteran',x:24,y:12,award:475,team:[{speciesId:'cr-206-kickquill',level:56},{speciesId:'cr-176-spooklet',level:57},{speciesId:'cr-198-glimmergeist',level:57}],dialogue:['The last challenge demands everything you have learned.']}
  ],leader:{id:'ancient-leader',name:'Ancient Gym Leader',x:15,y:6,award:800,team:[{speciesId:'cr-128-wispkin',level:57},{speciesId:'cr-176-spooklet',level:58},{speciesId:'cr-197-spectrill',level:59},{speciesId:'cr-206-kickquill',level:60},{speciesId:'cr-198-glimmergeist',level:61},{speciesId:'cr-134-lanternik',level:62}],dialogue:['Your journey has brought you here. Show me what you have learned, and carry that wisdom onward.']}}
 ]);
 function gymChallenge(id){return GYM_CHALLENGES.find(g=>g.id===id||g.room===id)||null}
@@ -2918,7 +2918,7 @@ async function loadCritterMoveData(){
   moveDataReady=true;
  }catch(err){moveDataReady=false;console.warn('Critter move database unavailable',err)}
  try{
-  const res=await fetch('data/critters.json?v=12.12-fire-wyvern',{cache:'no-store'});
+  const res=await fetch('data/critters.json?v=12.14-carcazahn',{cache:'no-store'});
   if(!res.ok)throw Error('species HTTP '+res.status);
   const data=await res.json();
   const validated=validateActiveStatCatalog(data);
@@ -6215,7 +6215,7 @@ function hoshinoTrainerDialogue(n){
  if(['gymtrainer','leader'].includes(n.type))return hoshinoGymDialogue(n);
  if(!n.team)return;
  const defeated=!!s.defeated?.[n.id]&&!n.practice;
- const team=n.team.split(';').map(t=>{const m=/^(.+) Lv\. (\d+)$/.exec(t.trim());if(!m)return null;const sp=[...speciesRegistry.values()].find(q=>q.name.toLowerCase()===m[1].toLowerCase()||q.legacyDisplayName?.toLowerCase()===m[1].toLowerCase());return sp?{id:sp.speciesId,level:Math.min(100,+m[2]+(defeated?2:0))}:null;});
+ const team=n.team.split(';').map(t=>{const m=/^(.+) Lv\. (\d+)$/.exec(t.trim());if(!m)return null;const name=m[1].trim().toLowerCase()==='polarip'?'wraithmane':m[1].trim().toLowerCase();const sp=[...speciesRegistry.values()].find(q=>q.name.toLowerCase()===name||q.legacyDisplayName?.toLowerCase()===name);return sp?{id:sp.speciesId,level:Math.min(100,+m[2]+(defeated?2:0))}:null;});
  if(!team.length||team.some(t=>!t))return notifyWorld('Trainer roster is unavailable.');
  const amount=Number(/first-win award: (\d+)/i.exec(n.notes||'')?.[1]||35+Math.floor(team[0].level/10)*15);
  const fight=()=>startBattle({kind:'trainer',id:n.id,name:n.name,enemies:team.map(t=>critter(t.id,t.level)),award:n.practice?0:defeated?Math.floor(amount/2):amount},n.name+' challenges you!');
@@ -6344,7 +6344,7 @@ function hoshinoEncounterZone(){
  if(aquatic&&!canSwim())return null;
  if(hoshinoRuntime.population.props().some(o=>o.x===p.x&&o.y===p.y))return null;
  const config=regional?t.encounterConfig:detail?.encounterConfig?.[key];
- return addApprovedHoshinoEncounters(resolveHoshinoHabitat(config,speciesRegistry,aquatic),speciesRegistry);
+ return addCarcazahnEncounter(addApprovedHoshinoEncounters(resolveHoshinoHabitat(config,speciesRegistry,aquatic),speciesRegistry),speciesRegistry,s);
 }
 function resolveHoshinoHabitat(config,registry,aquatic){
  if(!config||!Number.isFinite(config.rate)||config.rate<=0||config.rate>100||!Array.isArray(config.entries)||!config.entries.length)return null;
@@ -6358,11 +6358,18 @@ function resolveHoshinoHabitat(config,registry,aquatic){
  return {hoshino:true,aquatic,rate:config.rate/100,entries,name:config.name};
 }
 // Small supplemental pools leave the authored Hoshino blueprint, encounter rates and existing entries intact.
+const CARCAZAHN_ID='cr-191-polarip'; // Retain the stable Index and save ID for slot #191.
 function addApprovedHoshinoEncounters(zone,registry){
  if(!zone)return zone;
  const min=Math.min(...zone.entries.map(e=>e.min)),max=Math.max(...zone.entries.map(e=>e.max));
  const additions=[...registry.values()].filter(sp=>sp.hoshinoHabitats?.includes(zone.name)&&(!zone.aquatic||sp.types.includes('Water'))&&!zone.entries.some(e=>e.speciesId===sp.speciesId));
  return additions.length?{...zone,entries:[...zone.entries,...additions.map(sp=>({speciesId:sp.speciesId,min,max,weight:6,rarity:'uncommon'}))]}:zone;
+}
+function addCarcazahnEncounter(zone,registry,state=null){
+ // Catalog previews omit state; live pools unlock after Badge 8 and stop once caught.
+ if(!zone?.aquatic||zone.name!=='Route 58 — water habitat'||registry.get(CARCAZAHN_ID)?.name!=='Carcazahn'||
+   zone.entries.some(e=>e.speciesId===CARCAZAHN_ID)||(state&&(state.badges<8||state.collection?.caught?.[CARCAZAHN_ID])))return zone;
+ return {...zone,entries:[...zone.entries,{speciesId:CARCAZAHN_ID,min:70,max:70,weight:12,rarity:'legendary',method:'Swimming · Badge 8'}]};
 }
 function chooseHoshinoEntry(zone,registry,roll,preferredType=''){
  let entries=zone.entries;
@@ -6376,6 +6383,7 @@ function hoshinoEncounterLocation(){
  const {nav,blueprint}=hoshinoRuntime,p=nav.position();
  if(p.map!=='region')return nav.mapName();
  const t=nav.tile(p.x,p.y),route=blueprint.region.routes.find(q=>t?.routeIds.includes(q.id));
+ if(t?.encounterConfig?.name==='Route 58 — water habitat')return 'Hoshino — Route 58';
  return route?'Hoshino — '+route.name.trim():'Hoshino Region';
 }
 // Hoshino presentation motion: logical navigation and save coordinates remain integer tiles.
@@ -9758,7 +9766,7 @@ const PARAGON_MEMBERS=Object.freeze([
  {id:'paragon-1',slot:0,active:true,name:'Warden Veyra',strategy:'Defensive Strategist',award:1100,dialogue:['A strong defense is not hesitation. It is preparation.','Show me how you break a carefully built defense.'],team:[{speciesId:'cr-046-flitwing',level:63,moves:['steel-iron-guard','metal-clang','gear-grind','restore-spark']},{speciesId:'cr-073-petaloor',level:63,moves:['bark-shelter','septic-sting','sunpetal','corrode-claw']},{speciesId:'cr-072-miasmoth',level:64,moves:['antidote-skin','drench-mark','breaker-fang','miasma-lance']},{speciesId:'cr-085-veiloo',level:65,moves:['graveglass-ward','moonlit-echo','veil-ripper','restore-spark']},{speciesId:'cr-017-barkwarden',level:65,moves:['battle-breath','breaker-kick','force-palm','feint-stare']},{speciesId:'cr-144-gemhorn',level:66,moves:['bedrock-brace','geode-burst','boulderfall','second-breath']}]},
  {id:'paragon-2',slot:1,active:true,name:'Marshal Kael',strategy:'Offensive Strategist',award:1250,dialogue:['Momentum wins battles. Every opening is an opportunity.','Show me whether your team can withstand relentless pressure.'],team:[{speciesId:'cr-012-falgrath',level:67,moves:['feather-jab','gale-whisper','updraft-poise','wingline-cut']},{speciesId:'cr-105-ignifawn',level:67,moves:['pyre-talon','flare-torrent','kindle-heart','cyclone-sweep']},{speciesId:'cr-184-zappet',level:68,moves:['thunderhook','skywire-flash','cyclone-sweep','tempest-conduit']},{speciesId:'cr-206-kickquill',level:68,moves:['comet-uppercut','focused-impact','hollow-star','victory-burst']},{speciesId:'cr-161-torchmink',level:69,moves:['pyre-talon','flare-torrent','breaker-fang','volcanic-rend']},{speciesId:'cr-174-psychelet',level:70,moves:['cerebral-crash','infinite-focus','volcanic-rend','kindle-heart']}]},
  {id:'paragon-3',slot:2,active:true,name:'Sage Nyra',strategy:'Battlefield Control Strategist',award:1400,dialogue:['Power alone cannot decide the outcome of every battle.','Control the field, read the conditions, and make every turn count.'],team:[{speciesId:'cr-202-vialisk',level:71,moves:['septic-sting','corrode-claw','sporegas','poison-marsh']},{speciesId:'cr-112-chargill',level:71,moves:['nerve-jolt','ion-rush','plasma-needle','storm-net']},{speciesId:'cr-195-veilwhisk',level:72,moves:['dread-whisper','eclipse-slice','magma-whorl','long-shadow']},{speciesId:'cr-146-flurryfin',level:72,moves:['chillbind','sleet-slash','magma-whorl','whiteout']},{speciesId:'cr-158-dewfin',level:73,moves:['drench-mark','undertow-grip','rainneedle','floodplain']},{speciesId:'cr-061-synapip',level:74,moves:['confound','mindscythe','starlit-idea','dreamfield']}]},
- {id:'paragon-4',slot:3,active:true,name:'Arbiter Soren',strategy:'Adaptive Strategist',award:1600,dialogue:['Every strategy has a weakness. Every weakness has an answer.','Show me that you can adapt when your first plan fails.'],team:[{speciesId:'cr-137-strikeling',level:75,moves:['spiral-elbow','magma-whorl','coalguard','pressure-lock']},{speciesId:'cr-190-hailhorn',level:75,moves:['prism-flurry','avalanche-rush','steel-iron-guard','restore-spark']},{speciesId:'cr-197-spectrill',level:76,moves:['soulhook','crystal-fault','spirit-focus','haunt-mark']},{speciesId:'cr-093-prismew',level:76,moves:['thought-needle','snowmelt-ray','confound','dreamfield']},{speciesId:'cr-029-venomwake',level:77,moves:['ripple-jab','mire-spray','tidal-calm','second-breath']},{speciesId:'cr-191-polarip',level:78,moves:['frozen-arc','hollow-star','graveglass-ward','second-breath']}]}
+ {id:'paragon-4',slot:3,active:true,name:'Arbiter Soren',strategy:'Adaptive Strategist',award:1600,dialogue:['Every strategy has a weakness. Every weakness has an answer.','Show me that you can adapt when your first plan fails.'],team:[{speciesId:'cr-137-strikeling',level:75,moves:['spiral-elbow','magma-whorl','coalguard','pressure-lock']},{speciesId:'cr-190-hailhorn',level:75,moves:['prism-flurry','avalanche-rush','steel-iron-guard','restore-spark']},{speciesId:'cr-197-spectrill',level:76,moves:['soulhook','crystal-fault','spirit-focus','haunt-mark']},{speciesId:'cr-093-prismew',level:76,moves:['thought-needle','snowmelt-ray','confound','dreamfield']},{speciesId:'cr-029-venomwake',level:77,moves:['ripple-jab','mire-spray','tidal-calm','second-breath']},{speciesId:'cr-176-spooklet',level:78,moves:['moonlit-echo','hollow-star','graveglass-ward','second-breath']}]}
 ]);
 function normalizeParagonProgress(state){
  const old=state.paragonProgress&&typeof state.paragonProgress==='object'&&!Array.isArray(state.paragonProgress)?state.paragonProgress:{};
@@ -11124,6 +11132,7 @@ const EFFORT_YIELD_GROUPS=Object.freeze({
  "defense:3": [
   "cr-006-starter-rock-3",
   "cr-101-eonolith",
+  "cr-191-polarip",
   "cr-133-fogwisp"
  ],
  "hp:1": [
@@ -11259,8 +11268,7 @@ const EFFORT_YIELD_GROUPS=Object.freeze({
   "cr-073-petaloor",
   "cr-128-wispkin",
   "cr-167-clairling",
-  "cr-168-astralkip",
-  "cr-191-polarip"
+  "cr-168-astralkip"
  ],
  "specialDefense:2": [
   "cr-072-miasmoth",
@@ -11729,7 +11737,8 @@ const SPECIES_ABILITY_GROUPS=Object.freeze({
   "cr-062-parryfin",
   "cr-076-slatetail",
   "cr-164-circuitip",
-  "cr-114-wirewhisk"
+  "cr-114-wirewhisk",
+  "cr-191-polarip"
  ],
  "Ground": [
   "cr-109-cliffmole",
@@ -11861,7 +11870,6 @@ const SPECIES_ABILITY_GROUPS=Object.freeze({
   "cr-146-flurryfin",
   "cr-189-powderowl",
   "cr-190-hailhorn",
-  "cr-191-polarip",
   "cr-208-blizzlet",
   "cr-192-geliduck"
  ],
@@ -13060,14 +13068,15 @@ function buildHoshinoIndexHabitats(runtime,registry){
   for(const p of map.places||[])if(p.interior)collect('interior:'+p.id,p.interior);
  }
  for(const {mode,rule,config,positions} of grouped.values()){
-  const pool=addApprovedHoshinoEncounters(resolveHoshinoHabitat(config,registry,rule==='water'),registry);
+  const pool=addCarcazahnEncounter(addApprovedHoshinoEncounters(resolveHoshinoHabitat(config,registry,rule==='water'),registry),registry);
   if(!pool||!positions.some(p=>viable(p,rule)))continue;
   const areaName=pool.name.replace(/\s+—\s+(wild|water) habitat$/,'').trim();
   const areaId='hoshino:'+areaName;
   for(const e of pool.entries){
    if(!listed.has(e.speciesId))listed.set(e.speciesId,new Map());
-   const key=JSON.stringify([areaId,mode,e.min,e.max,e.rarity]);
-   listed.get(e.speciesId).set(key,{areaId,areaName,minLevel:e.min,maxLevel:e.max,rarity:e.rarity,method:mode});
+   const method=e.method||mode;
+   const key=JSON.stringify([areaId,method,e.min,e.max,e.rarity]);
+   listed.get(e.speciesId).set(key,{areaId,areaName,minLevel:e.min,maxLevel:e.max,rarity:e.rarity,method});
   }
  }
  return new Map([...listed].map(([id,rows])=>[id,[...rows.values()].sort((a,b)=>a.areaName.localeCompare(b.areaName,'en',{numeric:true})||a.minLevel-b.minLevel||a.method.localeCompare(b.method))]));
@@ -14173,7 +14182,7 @@ function battleEnvironment(data={}){
    return enclosedBattleEnvironment(backdrop,backdrop==='cave'?'cave':['laboratory','veil-directorate'].includes(backdrop)?'lab':'home');
   }
   const area=({forest:'forest',rice:'route1',water:'coastRoute',mountain:'route3',rock:'route3',cavefloor:'cave',cavewall:'cave',snow:'snowRoute',volcanic:'volcanicRoute',swamp:'marshRoute',desert:'canyonRoute'})[kind]||(indoor?(/cave/i.test(nav.mapName())?'cave':/lab|facility/i.test(nav.mapName())?'lab':data.paragon?'gym':'home'):['village','town','city'].includes(mapKind)?mapKind==='city'?'town':mapKind:'route1');
-  return {area,terrain:kind==='water'?'water':kind==='rice'?'rice':kind==='rock'||kind==='cavefloor'?'stone':'field',phase:indoor?'Day':worldPhase(),backdrop:hoshinoBattleBackdrop(nav,p,t,nav.detail()),enclosed:false};
+  return {area,locationLabel:t?.encounterConfig?.name==='Route 58 — water habitat'?'Route 58':null,terrain:kind==='water'?'water':kind==='rice'?'rice':kind==='rock'||kind==='cavefloor'?'stone':'field',phase:indoor?'Day':worldPhase(),backdrop:hoshinoBattleBackdrop(nav,p,t,nav.detail()),enclosed:false};
  }
  const sourceArea=s.area==='eclipseHQ'?'lab':s.area==='championshipHall'?'gym':TOWN_ROOMS[s.area]?.kind==='gym'?TOWN_ROOMS[s.area].parent:SECRET_AREAS[s.area]?.parent||s.area;
  const area=BATTLE_AREAS.includes(sourceArea)||REGIONAL_EXPANSION[sourceArea]?sourceArea:'route1';
@@ -14390,7 +14399,7 @@ function battleHeader(moveOverlay=''){
  const ours=battle.allySlots.map(i=>sceneFigure(s.party[i],'ally',i)).join('');
  const scene=battle.environment||{area:'route1',phase:'Day'};
  const fieldInfo=['ally','enemy'].map(side=>{const f=battle.sideFields?.[side]||{},parts=[];for(const category of ['physical','special'])if(f.screens?.[category]>0)parts.push(category+' barrier '+f.screens[category]+'t');if(f.ridges)parts.push('ridges '+f.ridges+'/3');return parts.length?(side==='ally'?'Your field: ':'Opponent field: ')+parts.join(' · '):'';}).filter(Boolean).join(' | ');
- return '<div class="combatTop"><span>'+(battle.mode===2?'2v2 TRAINER BATTLE':'1v1 BATTLE')+' · '+escapeHtml(battle.paragon?'Championship Hall':BATTLE_AREA_LABELS[scene.area]||REGIONAL_EXPANSION[scene.area]?.name||'Wildlands')+'</span><span>TEAM TURN '+battle.turn+(battle.weather?' · '+BATTLE_WEATHER_NAMES[battle.weather.kind]+(effectiveBattleWeather()?'':' (suppressed)')+(battle.weather.turns===null?'':' '+battle.weather.turns+'t'):'')+'</span></div>'
+ return '<div class="combatTop"><span>'+(battle.mode===2?'2v2 TRAINER BATTLE':'1v1 BATTLE')+' · '+escapeHtml(battle.paragon?'Championship Hall':scene.locationLabel||BATTLE_AREA_LABELS[scene.area]||REGIONAL_EXPANSION[scene.area]?.name||'Wildlands')+'</span><span>TEAM TURN '+battle.turn+(battle.weather?' · '+BATTLE_WEATHER_NAMES[battle.weather.kind]+(effectiveBattleWeather()?'':' (suppressed)')+(battle.weather.turns===null?'':' '+battle.weather.turns+'t'):'')+'</span></div>'
   +(fieldInfo?'<div class="classicFootnote" role="status">'+escapeHtml(fieldInfo)+'</div>':'')
   +'<div class="combatRoster"><div><div class="rosterTitle">'+battleTrainerPortrait(battle.id)+'OPPONENT TEAM</div>'+foe+'</div></div>'
   +'<div class="combatArena '+battleEnvironmentClass()+(battle.mode===2?' arena-doubles':'')+'"><div class="battleScenery" aria-hidden="true"><span class="sceneryCloud cloudA"></span><span class="sceneryCloud cloudB"></span><span class="sceneryTree treeA"></span><span class="sceneryTree treeB"></span><span class="sceneryTree treeC"></span><span class="sceneDetail detailA"></span><span class="sceneDetail detailB"></span><span class="sceneStructure"></span></div>'+battleLightingBackdrop(scene)+'<div class="combatSide enemies">'+their+'</div><div class="combatSide allies">'+ours+'</div>'+battleVisual()+moveOverlay+'</div>'

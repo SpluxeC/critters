@@ -1,0 +1,12 @@
+{
+  "readyIds": ["cr-191-polarip"],
+  "name": "Carcazahn",
+  "replacedDraft": "Polarip",
+  "palette": "Flipped D: pearl armor, oxblood body, coral markings",
+  "sprites": {
+    "front": "assets/critters/carcazahn/carcazahn-front.png",
+    "rear": "assets/critters/carcazahn/carcazahn-back.png"
+  },
+  "provenance": "Original Critters artwork derived from the owner-approved Flipped D reference, December 14, 2026 ET",
+  "canvas": [96, 96]
+}

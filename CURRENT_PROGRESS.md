@@ -3,6 +3,8 @@
 Updated 2026-12-13. Source snapshot before non-fence artwork handoff: [d52ed0c](https://github.com/SpluxeC/critters/commit/d52ed0cb4d77cca139331057a1bfac18c10601e2). Reconcile current main before new development.
 
 ## Current focus
+2026-12-15 — Carcazahn replaces the unfinished Polarip at Index #191. Standalone Water/Steel, caught once at level 70 while swimming on Route 58 after Badge 8. The original trio and 211 stable roster IDs are unchanged. iPhone 13 emulation exercised the Index, encounter gates, both battle views, capture and save reload; no physical device test.
+
 2026-12-15 — Feralune and Eonolith match Drakoryn’s longest visible battle-sprite dimension in 1v1. Original silhouettes, artwork, doubles scaling, encounters, stats, and saves remain unchanged.
 
 2026-12-15 — At the owner’s request, Whitefire Drakoryn’s 1v1 battle art was increased again, to 212% front and 172% rear relative to its original render. No sprite bytes, stats, encounter rules, saves, or other species’ sizing changed. Doubles retain their existing space budget. On portrait screens, Drakoryn’s allied rear pose sits lower so his full-size wings keep clear of the opponent.
@@ -86,11 +88,11 @@ Phase 11.28.1 source audit completed; [audit report](docs/phase-11.28.1-outdoor-
 | Metric | Count |
 | --- | ---: |
 | Total species | 211 |
-| Ready, both front and rear files present | 204 |
-| Awaiting upload/integration | 7 |
-| Remaining front/rear assignments | 14 |
+| Ready, both front and rear files present | 205 |
+| Awaiting upload/integration | 6 |
+| Remaining front/rear assignments | 12 |
 
-Both roster files agree on counts. The approved [ivory-and-red Whitefire Drakoryn](data/approved-drakoryn-mapping.json) now has its original 96×96 front and rear battle sprites mapped to the existing Dragon/Fire species. Its Route 61 encounter, moves, stats, and save IDs are unchanged. The approved [Reef Crown Eonolith](data/approved-eonolith-mapping.json) uses its exact original 96×96 front and rear art; the Route 65 island sanctuary encounter and save IDs are unchanged. Pending artwork may already exist outside the repository.
+Both roster files agree on counts. The approved [ivory-and-red Whitefire Drakoryn](data/approved-drakoryn-mapping.json) now has its original 96×96 front and rear battle sprites mapped to the existing Dragon/Fire species. Its Route 61 encounter, moves, stats, and save IDs are unchanged. The approved [Reef Crown Eonolith](data/approved-eonolith-mapping.json) uses its exact original 96×96 front and rear art; the Route 65 island sanctuary encounter and save IDs are unchanged. The approved [Flipped D Carcazahn](data/approved-carcazahn-mapping.json) replaces the unfinished Polarip in Index #191, keeping the stable save IDs and 211 entries. It is an optional level-70 Water/Steel encounter while swimming on Route 58 after Badge 8; already captured saves do not reroll it. Wraithmane fills the two former Polarip trainer positions so the legendary does not appear on NPC teams. The three original legendary encounters are unchanged. Pending artwork may already exist outside the repository.
 
 | Stable ID | Name | Types |
 | --- | --- | --- |
@@ -99,7 +101,6 @@ Both roster files agree on counts. The approved [ivory-and-red Whitefire Drakory
 | cr-120-snowwhisk | Snowwhisk | Ice / Normal |
 | cr-148-sootsprite | Cinderwisp | Fire / Ice |
 | cr-174-psychelet | Psychelet | Psychic / Fire |
-| cr-191-polarip | Polarip | Ice / Ghost |
 | cr-206-kickquill | Kickquill | Fighting / Ghost |
 
 Rimesnout → Snowwhisk is an existing draft evolution family. Keep stable IDs and legacy aliases.
