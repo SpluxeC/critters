@@ -52,6 +52,15 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright'),{cre
   });
   assert.ok(positions.empty.length>=3,JSON.stringify(positions));
   const [first,second]=positions.empty;
+  const structure=await page.evaluate(async()=>{const api=await document.getElementById('runtime').contentWindow.CRITTERS_HOSHINO_EDITOR_READONLY,c=document.getElementById('map'),r=c.getBoundingClientRect();for(let y=Math.ceil(cam.y)+2;y<Math.floor(cam.y+c.height/cam.z)-2;y++)for(let x=Math.ceil(cam.x)+2;x<Math.floor(cam.x+c.width/cam.z)-2;x++){const b=api.editCell(x,y);if(b?.structuralSource&&b.asset.assetId.startsWith('build:fence:'))return {x:(x+.5-cam.x)*cam.z*r.width/c.width,y:(y+.5-cam.y)*cam.z*r.height/c.height,world:{x,y}}}return null});
+  assert.ok(structure,'Expected native fence in Hinode viewport');
+  await page.check('#structuralMode');await page.selectOption('#editTool','select');await page.locator('#map').click({position:{x:structure.x,y:structure.y}});
+  assert.equal(await page.locator('#map').getAttribute('data-selection-count'),'1');await page.click('#editDelete');
+  const proposal=await page.evaluate(p=>({cell:editingControls.model.current(p.x,p.y),snapshot:editingControls.model.snapshot()}),structure.world);
+  assert.equal(proposal.cell.asset,null);assert.equal(proposal.snapshot.cells[0].structuralProposal,true);
+  await page.click('#validateDraft');assert.match(await page.locator('#validationIssues').textContent(),/Structural layout proposal/);
+  await page.click('#editUndo');assert.equal(await page.locator('#map').getAttribute('data-draft-cells'),'0');await page.uncheck('#structuralMode');
+
   const existing=positions.existing[0];assert.ok(existing,'Expected existing decoration');
   await page.selectOption('#editTool','select');await page.locator('#map').click({position:{x:existing.x,y:existing.y}});
   const old=await page.evaluate(p=>editingControls.model.current(p.x,p.y).asset,existing.world);
