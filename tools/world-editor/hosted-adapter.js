@@ -32,7 +32,8 @@ function require(name){
 }
 function instrumentRenderer(source) {
   const edits = [
-    ["const view=hoshinoRenderView(hoshinoRuntime,p,ox,oy,vw,vh);","const view=hoshinoRenderView(hoshinoRuntime,p,ox,oy,vw,vh);if(editorView?.previewActors)view.actors=editorView.previewActors(view.actors);"],
+    ["const view=hoshinoRenderView(hoshinoRuntime,p,ox,oy,vw,vh);","const view=hoshinoRenderView(hoshinoRuntime,p,ox,oy,vw,vh);if(editorView?.previewObjects)editorView.previewObjects(view);if(editorView?.previewActors)view.actors=editorView.previewActors(view.actors);"],
+    ["if(hoshinoVisualKind(hoshinoProjectedVisualTile(hoshinoRuntime,sample))==='water'){","if((hoshinoRuntime.editorTerrain?.(x,y)??hoshinoVisualKind(hoshinoProjectedVisualTile(hoshinoRuntime,sample)))==='water'){"],
     ["if(hoshinoTallGrassTile(t,local,q.x,q.y)&&!endpoints.some(e=>e.x===x&&e.y===y)","if((editorView?.encounterAt?.(x,y)||hoshinoTallGrassTile(t,local,q.x,q.y))&&!endpoints.some(e=>e.x===x&&e.y===y)"],
     ["if(plan.entranceClearance){art.drawUnderstory(ctx,x*S-ox,y*S-oy,plan,t.terrain,uploadedArt);continue;}","if(editorView?.captureForest?.(x,y,plan,t.terrain,endpoints))continue;\n    if(plan.entranceClearance){art.drawUnderstory(ctx,x*S-ox,y*S-oy,plan,t.terrain,uploadedArt);continue;}"],
     ["if(plan.entranceClearance){art.drawUnderstory(ctx,x*S-ox,y*S-oy,plan,biome,uploadedArt);continue;}","if(editorView?.captureForest?.(x,y,plan,biome,endpoints))continue;\n   if(plan.entranceClearance){art.drawUnderstory(ctx,x*S-ox,y*S-oy,plan,biome,uploadedArt);continue;}"],

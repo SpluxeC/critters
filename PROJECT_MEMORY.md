@@ -71,6 +71,8 @@ Final automated editor evidence: [11.31.23 full editor suite](https://github.com
 
 11.31.26 structural layout proposal mode supports draft move/delete/replace of captured native forest, fences, natural cliffs and ledges; collision/progression unchanged until native adapters are implemented. Validation and staging deliberately block publication.
 
+11.31.26 independent terrain and scene-object layers: terrain brush can recolor protected ground as a visual proposal without removing scenery; Select defaults to native structural assets and exposes overlapping scene objects. Preview move/delete is not production collision/link editing.
+
 ## Maintenance
 
 Read these documents at the start of new development conversations; reconcile against current main. Update CURRENT_PROGRESS.md and other affected files alongside each meaningful development change. Preserve Git history. Do not equate committed code with live verification or owner approval. This requires repository access and active participation; no background monitoring or automatic cross-chat memory is implied.

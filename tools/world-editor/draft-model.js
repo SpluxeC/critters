@@ -3,22 +3,24 @@
 'use strict';
 const key=(x,y)=>x+','+y,copy=v=>v==null?v:JSON.parse(JSON.stringify(v));
 const GROUND=Object.freeze(['grass','yard','path','road','plaza','stone']);
+const MATERIALS=Object.freeze([...GROUND,'forest','sand','desert','snow','swamp','rice','rock','mountain','volcanic','water','floor','wood','wall','cavefloor','cavewall','beach','bridge','door']);
 const LIMIT=10000, HISTORY=100;
 const topology=typeof module==='object'&&module.exports?require('./construction.js'):root.CrittersConstruction;
 const forest=typeof module==='object'&&module.exports?require('./forest.js'):root.CrittersForest;
-function create({baseCell,assets,width,height,nativeStructure=()=>null,gameplayCheck=()=>false,gameplayFootprint=()=>null}){
+function create({baseCell,assets,width,height,nativeStructure=()=>null,gameplayCheck=()=>false,gameplayFootprint=()=>null,objectCheck=()=>false}){
  const catalog=new Map(assets.map(a=>[a.id,a])),overrides=new Map(),undo=[],redo=[];
  let serial=0,revision=0;
  const inBounds=(x,y)=>Number.isInteger(x)&&Number.isInteger(y)&&x>=0&&y>=0&&x<width&&y<height;
  const baseline=(x,y)=>inBounds(x,y)?baseCell(x,y):null;
- function current(x,y){const b=baseline(x,y);if(!b)return null;const d=overrides.get(key(x,y));return {...copy(b),terrain:d?.terrain??b.terrain,asset:d&&Object.hasOwn(d,'asset')?copy(d.asset):copy(b.asset),gameplay:copy(d?.gameplay||null),structuralProposal:!!d?.structuralProposal}}
+ function current(x,y){const b=baseline(x,y);if(!b)return null;const d=overrides.get(key(x,y));return {...copy(b),terrain:d?.terrain??b.terrain,asset:d&&Object.hasOwn(d,'asset')?copy(d.asset):copy(b.asset),gameplay:copy(d?.gameplay||null),structuralProposal:!!d?.structuralProposal,terrainProposal:!!d?.terrainProposal,objectProposal:copy(d?.objectProposal||null)}}
  function original(x,y){return baseline(x,y)}
  function normalized(b,v){
   const d={x:b.x,y:b.y,map:b.map,localX:b.localX,localY:b.localY};
-  if(v.terrain!==b.terrain)d.terrain=v.terrain;
+  if(v.terrain!==b.terrain){d.terrain=v.terrain;if(v.terrainProposal)d.terrainProposal=true;}
+  if(v.objectProposal)d.objectProposal=copy(v.objectProposal);
   if(v.gameplay&&Object.keys(v.gameplay).length)d.gameplay=copy(v.gameplay);
   if(JSON.stringify(v.asset??null)!==JSON.stringify(b.asset??null)){d.asset=copy(v.asset??null);if(v.structuralProposal)d.structuralProposal=true;}
-  return Object.hasOwn(d,'terrain')||Object.hasOwn(d,'asset')||Object.hasOwn(d,'gameplay')?d:null;
+  return Object.hasOwn(d,'terrain')||Object.hasOwn(d,'asset')||Object.hasOwn(d,'gameplay')||Object.hasOwn(d,'objectProposal')?d:null;
  }
  function checkReservations(records){const edits=new Map(records.map(c=>[key(c.x,c.y),c])),used=new Set();for(const c of records){if(c.gameplay?.entity?.kind!=='building')continue;const area=gameplayFootprint(c,c.gameplay.entity);if(!area?.length)throw Error('Building footprint unavailable');for(const p of area){const k=key(p.x,p.y);if(used.has(k)||edits.has(k)&&edits.get(k)!==c)throw Error('Building footprint overlaps another edit');used.add(k)}}}
  function structuralAllowed(b,a){
@@ -30,11 +32,11 @@ function create({baseCell,assets,width,height,nativeStructure=()=>null,gameplayC
  function transaction(label,fn){
   const changes=new Map();
   const get=(x,y)=>{const k=key(x,y);return changes.has(k)?changes.get(k).value:current(x,y)};
-  const put=(x,y,value)=>{const b=baseline(x,y);const proposal=value.structuralProposal&&structuralAllowed(b,value.asset);if(!b||(!proposal&&!b.editable&&!b.forestEditable&&!b.gameplayEligible&&!(b.terrainEditable??b.editable)))throw Error('Protected or uninspected tile');if(value.structuralProposal&&!proposal)throw Error('Unsupported structural proposal');if(!proposal&&!b.editable&&JSON.stringify(value.asset??null)!==JSON.stringify(b.asset??null)&&!(b.forestEditable&&value.asset?.boundary&&definition(value.asset.assetId)?.forestSolid))throw Error('Protected asset');if(!(b.terrainEditable??b.editable)&&value.terrain!==b.terrain)throw Error('Protected terrain');if(value.gameplay&&!gameplayCheck({...b,terrain:value.terrain},value.gameplay,value.asset))throw Error('Unsafe gameplay edit');const k=key(x,y);changes.set(k,{base:b,value:copy(value)})};
+  const put=(x,y,value)=>{const b=baseline(x,y);const proposal=value.structuralProposal&&structuralAllowed(b,value.asset),ground=value.terrainProposal&&b?.terrainPreview&&MATERIALS.includes(value.terrain),obj=value.objectProposal&&objectCheck(b,value.objectProposal);if(value.terrainProposal&&!ground||value.objectProposal&&!obj)throw Error('Invalid visual proposal');if(!b||(!ground&&!obj&&!proposal&&!b.editable&&!b.forestEditable&&!b.gameplayEligible&&!(b.terrainEditable??b.editable)))throw Error('Protected or uninspected tile');if(value.structuralProposal&&!proposal)throw Error('Unsupported structural proposal');if(!proposal&&!b.editable&&JSON.stringify(value.asset??null)!==JSON.stringify(b.asset??null)&&!(b.forestEditable&&value.asset?.boundary&&definition(value.asset.assetId)?.forestSolid))throw Error('Protected asset');if(!ground&&!(b.terrainEditable??b.editable)&&value.terrain!==b.terrain)throw Error('Protected terrain');if(value.gameplay&&!gameplayCheck({...b,terrain:value.terrain},value.gameplay,value.asset))throw Error('Unsafe gameplay edit');const k=key(x,y);changes.set(k,{base:b,value:copy(value)})};
   const result=fn(get,put);
   const read=(x,y)=>{const c=get(x,y);return topology.spec(c?.asset?.assetId)||(c?.structuralProposal?null:nativeStructure(x,y))};
   for(const {value} of changes.values()){
-   const a=topology.spec(value.asset?.assetId);if(!a)continue;
+   const a=topology.spec(value.asset?.assetId);if(!a||value.terrainProposal&&!value.structuralProposal&&JSON.stringify(baseline(value.x,value.y)?.asset)===JSON.stringify(value.asset))continue;
    for(let i=0;i<4;i++){const [dx,dy]=topology.CARD[i],b=read(value.x+dx,value.y+dy);if((b?.native&&a.family!=='fence'&&a.family===b.family)||topology.conflicts(a,b,i))throw Error('Incompatible modular connection; no changes applied')}
   }
   const edits=[];
@@ -122,14 +124,16 @@ function create({baseCell,assets,width,height,nativeStructure=()=>null,gameplayC
    }return {edited:changed,skipped}
   })
  }
- function terrain(cells,kind){
-  if(!GROUND.includes(kind))throw Error('Only compatible ground materials can be edited in this phase');
+ function terrain(cells,kind,{underAssets=false}={}){
+  if(!(underAssets?MATERIALS:GROUND).includes(kind))throw Error('Only compatible ground materials can be edited in this phase');
   return transaction('Paint terrain',(get,put)=>{let painted=0,skipped=0;for(const {x,y} of points(cells)){
    const c=get(x,y),a=c?.asset&&definition(c.asset.assetId);
-   if(!c||c.gameplay&&!(c.gameplay.entity?.kind==='npc'||c.gameplay.encounter&&['grass','yard'].includes(kind))||c.asset?.boundary||!(c.terrainEditable??c.editable)||!GROUND.includes(c.terrain)||a?.placeable&&!a.terrain.includes(kind)){skipped++;continue}
-   if(c.terrain!==kind){put(x,y,{...c,terrain:kind});painted++}
+   const safe=!!c&&(!c.gameplay||c.gameplay.entity?.kind==='npc'||c.gameplay.encounter&&['grass','yard'].includes(kind))&&!c.asset?.boundary&&(c.terrainEditable??c.editable)&&GROUND.includes(baseline(x,y).terrain)&&GROUND.includes(kind)&&(!a?.placeable||a.terrain.includes(kind));
+   if(!c||!safe&&!(underAssets&&c.terrainPreview&&!c.gameplay)){skipped++;continue}
+   if(c.terrain!==kind){put(x,y,{...c,terrain:kind,terrainProposal:!safe});painted++}
   }return {painted,skipped}})
  }
+ function objectEdit(x,y,proposal){return transaction('Object layout proposal',(get,put)=>{const c=get(x,y);if(!c||!objectCheck(baseline(x,y),proposal)||c.gameplay||c.objectProposal&&c.objectProposal.id!==proposal.id)throw Error('Invalid object proposal or another object already edited at this anchor');put(x,y,{...c,objectProposal:copy(proposal)});return {edited:1}})}
  function selectRect(x1,y1,x2,y2,{includeBoundary=false,includeStructural=false}={}){const minX=Math.min(x1,x2),maxX=Math.max(x1,x2),minY=Math.min(y1,y2),maxY=Math.max(y1,y2);if((maxX-minX+1)*(maxY-minY+1)>LIMIT)throw Error('Selection exceeds '+LIMIT+' tiles');const out=[];for(let y=minY;y<=maxY;y++)for(let x=minX;x<=maxX;x++){const c=current(x,y);if(c?.asset&&definition(c.asset.assetId)?.placeable&&(includeStructural&&(c.structuralSource||c.structuralProposal)||(c.asset.boundary?includeBoundary&&(c.editable||c.forestEditable):c.editable)))out.push({x,y,id:c.asset.id})}return out}
  function getSelection(selection,get){if(selection.some(p=>!inBounds(p.x,p.y)))throw Error('Selection outside world');return points(selection).map(p=>{const c=get(p.x,p.y);if(!c?.editable||!c.asset||c.asset.id!==p.id||!definition(c.asset.assetId)?.placeable||c.asset.boundary)throw Error('Selection changed or contains protected asset');return c})}
  function replacement(c,assetId){
@@ -193,10 +197,12 @@ function create({baseCell,assets,width,height,nativeStructure=()=>null,gameplayC
   for(const d of cells){
    const b=baseline(d.x,d.y),k=key(d.x,d.y);if(!b||b.map!==d.map||b.localX!==d.localX||b.localY!==d.localY||next.has(k))throw Error('Stale or duplicate draft coordinate');
    const a=Object.hasOwn(d,'asset')?d.asset:b.asset,kind=d.terrain??b.terrain,def=a&&definition(a.assetId);
-   if(Object.hasOwn(d,'terrain')&&(!(b.terrainEditable??b.editable)||!GROUND.includes(kind)))throw Error('Protected terrain');
+   if(d.terrainProposal===true&&(!Object.hasOwn(d,'terrain')||!b.terrainPreview||!MATERIALS.includes(kind)))throw Error('Invalid terrain proposal');
+   if(Object.hasOwn(d,'terrain')&&!d.terrainProposal&&(!(b.terrainEditable??b.editable)||!GROUND.includes(kind)))throw Error('Protected terrain');
+   if(d.objectProposal&&!objectCheck(b,d.objectProposal))throw Error('Invalid object proposal');
    if(Object.hasOwn(d,'asset')){
     const proposal=d.structuralProposal===true&&structuralAllowed(b,a);if(d.structuralProposal&&!proposal)throw Error('Invalid structural proposal');if(!proposal&&!b.editable&&!(b.forestEditable&&a?.boundary&&def?.forestSolid))throw Error('Protected asset');
-    if(a&&!proposal&&(!def?.placeable||b.routePaintEligible&&!a.assetId.startsWith('decor:')||a.boundary&&!def.forestSolid||!b.forestEditable&&(!def.terrain.includes(kind)||def.forest&&!b.forestEligible)))throw Error('Incompatible imported asset');
+    if(a&&!proposal&&(!def?.placeable||b.routePaintEligible&&!a.assetId.startsWith('decor:')||a.boundary&&!def.forestSolid||!b.forestEditable&&(!def.terrain.includes(d.terrainProposal?b.terrain:kind)||def.forest&&!b.forestEligible)))throw Error('Incompatible imported asset');
     if(a){if(ids.has(a.id))throw Error('Duplicate asset');ids.add(a.id);const match=/^draft:(\d+)$/.exec(a.id);if(a.origin==='draft'&&!match)throw Error('Invalid draft identity');if(match){const n=Number(match[1]);if(!Number.isSafeInteger(n))throw Error('Invalid asset serial');maxSerial=Math.max(maxSerial,n)}}
    }
    if(d.gameplay&&!gameplayCheck(b,d.gameplay,a))throw Error('Invalid gameplay record');
@@ -213,7 +219,7 @@ function create({baseCell,assets,width,height,nativeStructure=()=>null,gameplayC
   if(edits.length){apply(edits,'after');undo.push({label:'Restore draft',edits});if(undo.length>HISTORY)undo.shift();redo.length=0}serial=maxSerial;return {changed:edits.length};
  }
  function snapshot(){return {revision,cells:[...overrides.values()].map(copy).sort((a,b)=>a.y-b.y||a.x-b.x)}}
- return Object.freeze({current,original,paint,construct,forestPaint,replantForest,thinForest,gameplay,terrain,selectRect,replace,structuralEdit,erase,move,clipboard,paste,restore,snapshot,undo:()=>history(undo,redo,'before'),redo:()=>history(redo,undo,'after'),status:()=>({cells:overrides.size,undo:undo.length,redo:redo.length,revision}),clear:()=>{if(!overrides.size)return false;const edits=[...overrides].map(([k,before])=>({k,before:copy(before),after:null}));apply(edits,'after');undo.push({label:'Clear draft',edits});if(undo.length>HISTORY)undo.shift();redo.length=0;return true}})
+ return Object.freeze({current,original,paint,construct,forestPaint,replantForest,thinForest,gameplay,terrain,selectRect,objectEdit,replace,structuralEdit,erase,move,clipboard,paste,restore,snapshot,undo:()=>history(undo,redo,'before'),redo:()=>history(redo,undo,'after'),status:()=>({cells:overrides.size,undo:undo.length,redo:redo.length,revision}),clear:()=>{if(!overrides.size)return false;const edits=[...overrides].map(([k,before])=>({k,before:copy(before),after:null}));apply(edits,'after');undo.push({label:'Clear draft',edits});if(undo.length>HISTORY)undo.shift();redo.length=0;return true}})
 }
-const api={create,GROUND,LIMIT};if(typeof module==='object'&&module.exports)module.exports=api;else root.CrittersDraft=api;
+const api={create,GROUND,MATERIALS,LIMIT};if(typeof module==='object'&&module.exports)module.exports=api;else root.CrittersDraft=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

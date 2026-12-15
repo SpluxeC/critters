@@ -32,7 +32,7 @@ async function stage(bundle,output,root=ROOT){
  if(destination===realRoot||destination.startsWith(realRoot+path.sep))throw Error('Output must be outside the game checkout');
  try{await fs.lstat(destination);throw Error('Output folder already exists')}catch(e){if(e.code!=='ENOENT')throw e}
  const proof=await baseline(root),cells=P.validate(bundle.draft,proof,proof.region.w*proof.region.scale,proof.region.h*proof.region.scale);
- if(cells.some(c=>c.structuralProposal))throw Error('Structural layout proposals require a native collision adapter before staging');
+ if(cells.some(c=>c.structuralProposal||c.terrainProposal||c.objectProposal))throw Error('Visual layout proposals require native collision and progression adapters before staging');
  const groups=partitionDraft(cells),categories=ORDER.filter(k=>groups[k]),mixed=categories.length>1;
  const traversalMode=!!groups.construction?.some(c=>c.map!=='region'&&['stairs','ledge','raised'].includes(topology.spec(c.asset.assetId)?.family));
  const original=await fs.readFile(path.join(root,'game.js'),'utf8');
