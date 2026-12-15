@@ -67,7 +67,8 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
   return true;
  }
  function draftBlocked(x,y){const c=draft.get(cellKey(x,y));return !!(c?.gameplay?.collision==='block'||c?.gameplay?.entity?.kind==='npc'||c?.asset?.boundary||draftStructure(x,y)?.blocking)}
- const sceneObjects=new Map();
+ const sceneObjects=new Map(),sceneOccupied=new Set();
+ function nativeSceneOccupied(x,y){return sceneOccupied.has(cellKey(x,y))}
  function objectId(kind,o){return kind+':'+o.sourceMap+':'+(o.id||[o.name,o.localX,o.localY].join(':'))}
  function objectCheck(b,p){
   const o=sceneObjects.get(p?.id);if(!b||!o||o.x!==b.x||o.y!==b.y||o.map!==b.map||!['delete','move'].includes(p.action))return false;
@@ -80,7 +81,7 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
   const groups=[['building','places'],['door','endpoints'],['prop','props'],['furniture','furniture'],['npc','actors']];
   for(const [kind,list] of groups)for(const o of view[list]||[]){
    if(kind==='building'&&!(o.interior||o.type==='gym'||o.name==='Player home')||kind==='prop'&&['hidden','furniture'].includes(o.type))continue;
-   const id=objectId(kind,o);if(!sceneObjects.has(id))sceneObjects.set(id,{id,kind,name:o.name||o.kind||kind,map:o.sourceMap,x:o.x,y:o.y,localX:o.localX,localY:o.localY,w:kind==='building'?o.w:1,h:kind==='building'?o.h:1});
+   const id=objectId(kind,o);if(!sceneObjects.has(id)){const record={id,kind,name:o.name||o.kind||kind,map:o.sourceMap,x:o.x,y:o.y,localX:o.localX,localY:o.localY,w:kind==='building'?o.w:1,h:kind==='building'?o.h:1};sceneObjects.set(id,record);for(let yy=record.y;yy<record.y+record.h;yy++)for(let xx=record.x;xx<record.x+record.w;xx++)sceneOccupied.add(cellKey(xx,yy))}
   }
   const edits=new Map([...draft.values()].filter(c=>c.objectProposal).map(c=>[c.objectProposal.id,c.objectProposal]));
   const direct=(kind,o)=>edits.get(objectId(kind,o));
@@ -205,7 +206,7 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
    s=previewState;s.worldMinutes=options.night?1320:720;hoshinoRuntime=renderRuntime;hoshinoOwner=null;
    if(C.width!==width||C.height!==height){C.width=width;C.height=height;}
    resetTerrainFrame();
-   drawHoshino({zoom:z/S,vw:width*S/z,vh:height*S/z,ox:x*S,oy:y*S,now:options.still?0:performance.now(),still:!!options.still,layers:options.layers||{},captureTerrain,captureGround,captureRoutePath,captureStructure,captureForest,captureCompiledForest,captureCompiledRegional,nativeFenceMask,previewObjects,previewActors,encounterAt:(x,y)=>!!draft.get(cellKey(x,y))?.gameplay?.encounter,drawDraft:(ox,oy,vw,vh,depth)=>drawDraft(ox,oy,vw,vh,!!options.still,!!options.night,options.layers,depth)});
+   drawHoshino({zoom:z/S,vw:width*S/z,vh:height*S/z,ox:x*S,oy:y*S,now:options.still?0:performance.now(),still:!!options.still,layers:options.layers||{},captureTerrain,captureGround,captureDepth,captureRoutePath,captureStructure,captureForest,captureCompiledForest,captureCompiledRegional,nativeFenceMask,previewObjects,previewActors,encounterAt:(x,y)=>!!draft.get(cellKey(x,y))?.gameplay?.encounter,drawDraft:(ox,oy,vw,vh,depth)=>drawDraft(ox,oy,vw,vh,!!options.still,!!options.night,options.layers,depth)});
    const out=target.getContext('2d');out.setTransform(1,0,0,1,0,0);out.imageSmoothingEnabled=false;out.clearRect(0,0,width,height);out.drawImage(C,0,0);
    return true;
   }finally{s=oldS;hoshinoRuntime=oldRuntime;hoshinoOwner=oldOwner;}
@@ -260,10 +261,11 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
   const k=cellKey(x,y),b=captureTerrain(x,y);if(!b)return false;
   if(!b.sceneryInspected){
    b.sceneryInspected=true;b.groundSource=groundSource;b.asset=id?{id:stableId||'native:'+b.map+':'+b.localX+','+b.localY+':'+id,assetId:'decor:'+id,origin:stableOrigin||'native',w,h}:null;
-   b.editable=b.terrainEditable&&(!id||groundIds.has(id));b.gameplayEligible=!!b.entranceTarget||b.map!=='region'&&b.editable&&!id;
+   b.editable=b.terrainEditable&&(!id||groundIds.has(id))&&!nativeSceneOccupied(x,y);b.structuralSource=!!id&&!b.editable&&entriesById.has('decor:'+id);b.gameplayEligible=!!b.entranceTarget||b.map!=='region'&&b.editable&&!id;
   }
-  return !!b.editable&&Object.hasOwn(draft.get(k)||{},'asset');
+  return (!!b.editable||b.structuralSource&&draft.get(k)?.structuralProposal)&&Object.hasOwn(draft.get(k)||{},'asset');
  }
+ function captureDepth(x,y,id,w,h){const k=cellKey(x,y),b=captureTerrain(x,y);if(!b||!entriesById.has('decor:'+id))return false;if(!b.sceneryInspected){b.sceneryInspected=true;b.editable=false;b.structuralSource=true;b.asset={id:'native-depth:'+b.map+':'+b.localX+','+b.localY+':'+id,assetId:'decor:'+id,origin:'native',w,h}}return !!draft.get(k)?.structuralProposal}
  function captureStructure(x,y,assetId){
   const k=cellKey(x,y),raw=surface.sample(x,y);if(!raw||!topology.spec(assetId)||!entriesById.get(assetId)?.placeable)return false;
   const p=raw.position;if(captured.size>=150000&&!captured.has(k))return false;
@@ -491,11 +493,11 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
   if(!snapshot||!Array.isArray(snapshot.cells)||snapshot.cells.length>10000)throw Error('Invalid draft snapshot');
   const next=new Map();
   for(const c of snapshot.cells){
-   const k=cellKey(c.x,c.y),b=captured.get(k),a=c.asset,def=a&&entriesById.get(a.assetId),spec=a&&topology.spec(a.assetId),structural=a&&(def?.forest||['fence','cliff','ledge','stairs'].includes(spec?.family));const proposal=c.structuralProposal===true&&b&&(b.structuralSource?(!a||structural&&(b.asset?.boundary?!!a.boundary&&!!def?.forestSolid:spec?.family===topology.spec(b.asset?.assetId)?.family)):b.editable&&!b.asset&&!b.routePaintEligible&&(!a||structural&&def?.placeable&&def.terrain.includes(b.terrain)&&(!def.forest||b.forestEligible)));if(c.structuralProposal&&!proposal)throw Error('Invalid structural proposal');if(!b||(Object.hasOwn(c,'asset')&&!proposal&&!b.editable&&!(b.forestEditable&&c.asset?.boundary&&entriesById.get(c.asset.assetId)?.forestSolid))||(Object.hasOwn(c,'terrain')&&!b.terrainEditable&&!(c.terrainProposal===true&&b.terrainPreview))||b.map!==c.map||b.localX!==c.localX||b.localY!==c.localY||next.has(k))throw Error('Draft targets protected or stale coordinates');
+   const k=cellKey(c.x,c.y),b=captured.get(k),a=c.asset,def=a&&entriesById.get(a.assetId),spec=a&&topology.spec(a.assetId),decor=!!def&&a?.assetId?.startsWith('decor:'),structural=a&&(decor||def?.forest||['fence','cliff','ledge','stairs'].includes(spec?.family));const proposal=c.structuralProposal===true&&b&&(b.structuralSource?(!a||structural&&(b.asset?.boundary?!!a.boundary&&!!def?.forestSolid:b.asset?.assetId?.startsWith('decor:')?decor:!!spec&&spec.family===topology.spec(b.asset?.assetId)?.family)):b.editable&&!b.asset&&!b.routePaintEligible&&(!a||structural&&(decor||def?.placeable&&def.terrain.includes(b.terrain)&&(!def.forest||b.forestEligible))));if(c.structuralProposal&&!proposal)throw Error('Invalid structural proposal');if(!b||(Object.hasOwn(c,'asset')&&!proposal&&!b.editable&&!(b.forestEditable&&c.asset?.boundary&&entriesById.get(c.asset.assetId)?.forestSolid))||(Object.hasOwn(c,'terrain')&&!b.terrainEditable&&!(c.terrainProposal===true&&b.terrainPreview))||b.map!==c.map||b.localX!==c.localX||b.localY!==c.localY||next.has(k))throw Error('Draft targets protected or stale coordinates');
    if(Object.hasOwn(c,'terrain')&&!(c.terrainProposal===true?window.CRITTERS_TERRAIN_ART.slot(c.terrain):safeGround.includes(c.terrain)))throw Error('Unsupported terrain');
    if(c.terrainProposal&&(!b.terrainPreview||!Object.hasOwn(c,'terrain')))throw Error('Invalid terrain proposal');
    if(c.objectProposal&&!objectCheck(b,c.objectProposal))throw Error('Invalid object proposal');
-   if(c.asset&&(!entriesById.get(c.asset.assetId)?.placeable||b.routePaintEligible&&!c.asset.assetId.startsWith('decor:')))throw Error('Unsupported asset');
+   if(c.asset&&(!proposal&&!entriesById.get(c.asset.assetId)?.placeable||b.routePaintEligible&&!c.asset.assetId.startsWith('decor:')))throw Error('Unsupported asset');
    if(c.gameplay&&!gameplayCheck({...b,terrain:c.terrain??b.terrain},c.gameplay,Object.hasOwn(c,'asset')?c.asset:b.asset))throw Error('Invalid gameplay record');
    if(c.asset?.boundary&&!entriesById.get(c.asset.assetId)?.forestSolid)throw Error('Boundary needs solid woodland art');
    next.set(k,clone(c));
@@ -524,7 +526,7 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
     continue;
    }
    const a=topology.spec(c.asset.assetId);
-   if(!a){b.draw(ctx,c.asset.assetId.slice(6),x,y,S,c.asset.w||25,c.asset.h||17);continue;}
+   if(!a){const draw=()=>b.draw(ctx,c.asset.assetId.slice(6),x,y,S,c.asset.w||25,c.asset.h||17);if(c.structuralProposal&&(c.asset.h||0)>24)depth.push({y:c.y+1,draw});else draw();continue;}
    const mask=topology.maskAt(c.x,c.y,a,structureAt),joins=topology.joinArray(mask);
    if(a.family==='fence'){depth.push({y:c.y+1,draw:()=>fences.draw(ctx,x,y,S,a.style,mask,a.gate)});continue;}
    const biome=c.terrain||captured.get(cellKey(c.x,c.y))?.terrain||'grass';
