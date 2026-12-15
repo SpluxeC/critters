@@ -77,6 +77,8 @@ Town editor shortcuts: Plant tree, Forest border, Brown fence, White fence. Empt
 
 Desktop usability: tool strip, draft export/import and backup, focus map, zoom-to-edit, tool hints, panel jumps, diagnostic export moved to Developer diagnostics. Review overlays may be hidden without altering validation. Preserve draft revision guard.
 
+Earlier hosted editor drafts may be explicitly recovered when world/connector manifest matches, after native recapture and validation. Keep original envelope checkpoint; never bypass local compiler source guards or accept changed world data silently.
+
 ## Maintenance
 
 Read these documents at the start of new development conversations; reconcile against current main. Update CURRENT_PROGRESS.md and other affected files alongside each meaningful development change. Preserve Git history. Do not equate committed code with live verification or owner approval. This requires repository access and active participation; no background monitoring or automatic cross-chat memory is implied.

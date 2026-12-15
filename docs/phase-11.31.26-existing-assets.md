@@ -27,3 +27,7 @@ Added browser smoke checks for actual town tree placement and boundary brush pla
 ## Desktop workspace usability pass
 
 Shared hosted/local interface: prominent draft export/import, saved backup download (including stale revisions), active-tool buttons and shortcuts, grouped full tool selector, tool guidance, selected-artwork label, edit feedback/counts, zoom-to-edit and focus-map view, panel navigation, optional review outlines and developer-only empty patch diagnostic. Existing tool IDs and draft formats remain. Revision guard intentionally retained; stale drafts can be downloaded without unsafe restore. Added browser and desktop focus tests; CI pending. No native map or game changes.
+
+## Earlier browser draft recovery
+
+Editor-only source updates change the hosted revision fingerprint. Explicit earlier-version recovery now accepts version-2 hosted drafts with identical world and connector manifests, after confirmation, full native recapture, model restore checks and runtime validation. Original envelope retained as a named checkpoint; re-export binds to the current revision. Changed world data, invalid records, unknown formats and local compiler revision mismatches remain rejected. Matching world manifests do not prove native art/occupancy unchanged; review issues remain visible and production gates unchanged. No user file inspected or live maps altered. Focused tests and hosted smoke added; browser CI pending.

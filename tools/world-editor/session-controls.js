@@ -8,7 +8,7 @@ root.createEditorSession=function({api,model,meta,canvas,cam,proof,point,schedul
  function refresh(){
   const v=store.read(),list=el('revisionList');list.replaceChildren(new Option('Choose revision',''));
   v.revisions.forEach((r,i)=>list.append(new Option(r.label+' · '+r.at,String(i))));
-  el('recoverDraft').disabled=!v.current;el('backupAutosave').disabled=!v.current;el('restoreRevision').disabled=!v.revisions.length;el('backupStatus').textContent=v.current&&v.current.draft.sourceRevision!==proof.revision?'Saved draft is from a different editor revision. Download its backup before making new edits.':'';return v;
+  el('recoverDraft').disabled=!v.current;el('backupAutosave').disabled=!v.current;el('restoreRevision').disabled=!v.revisions.length;el('backupStatus').textContent=v.current&&v.current.draft.sourceRevision!==proof.revision?'Saved draft is from an earlier revision. Download a backup, then try Recover autosave to check compatibility.':'';return v;
  }
  function save(){
   try{const p=packed(),v=store.read();if(!started&&v.current?.draft?.cells?.length&&JSON.stringify(v.current.draft)!==JSON.stringify(p))store.checkpoint(v.current.draft,'Before new session');
@@ -20,14 +20,23 @@ root.createEditorSession=function({api,model,meta,canvas,cam,proof,point,schedul
  async function restore(p){
   if(importing||walk||armed)return;importing=true;el('saveStatus').textContent='Checking native occupancy and revision…';
   const old=model.snapshot();let applied=false;
-  try{await checkRevision();const cells=P.validate(p,proof,meta.width,meta.height);if(!await api.prepareDraft(cells))throw Error('Could not recapture all native cells');if(old.cells.length)store.checkpoint(packed(),'Before restore');model.restore(cells);applied=true;api.setDraft(model.snapshot());resetSelection();sync('Draft restored; '+cells.length+' cells');}
-  catch(e){if(applied&&model.status().revision!==old.revision){model.undo();api.setDraft(old)}el('saveStatus').textContent='Restore rejected: '+e.message;update(e.message)}
+  try{await checkRevision();const {cells,migrated}=proof.hosted?P.prepareHostedImport(p,proof,meta.width,meta.height):{cells:P.validate(p,proof,meta.width,meta.height),migrated:false};
+   if(migrated&&!confirm('This draft is from an earlier editor version, but the world data matches. Recheck all '+cells.length+' edited cells against the current map? Keep your original JSON backup; review-only edits still need native adapters.')){el('saveStatus').textContent='Import cancelled; original draft unchanged';return}
+   el('saveStatus').textContent='Checking '+cells.length+' edited cells…';if(!await api.prepareDraft(cells))throw Error('Could not recapture all native cells');
+   if(old.cells.length)store.checkpoint(packed(),'Before restore');
+   // Preserve the unmodified earlier envelope before committing a migrated autosave.
+   if(migrated)store.checkpoint(p,'Original draft before editor upgrade');
+   model.restore(cells);applied=true;api.setDraft(model.snapshot());
+   let note='';if(migrated){const r=api.validateDraft(model.snapshot());note=' · '+r.totalIssues+' review issues (use Review panel)';}
+   resetSelection();sync((migrated?'Earlier draft imported':'Draft restored')+'; '+cells.length+' cells'+note);
+   if(migrated&&cells.length)center(cells[0]);}
+  catch(e){if(applied&&model.status().revision!==old.revision){model.undo();api.setDraft(old)}el('saveStatus').textContent='Restore rejected: '+e.message;update('Import failed: '+e.message+' · Original file unchanged.')}
   finally{importing=false}
  }
  el('saveCheckpoint').onclick=()=>{try{if(importing||walk||armed)return;const r=store.checkpoint(packed(),el('revisionName').value.trim()||'Checkpoint');started=true;saveFailed=false;el('saveStatus').textContent='Saved checkpoint '+r.at;refresh()}catch(e){el('saveStatus').textContent=e.message}};
  el('recoverDraft').onclick=()=>{try{const v=store.read();if(v.current&&(!model.status().cells||confirm('Replace current draft with autosave?')))restore(v.current.draft)}catch(e){el('saveStatus').textContent=e.message}};
  el('restoreRevision').onclick=()=>{try{const value=el('revisionList').value;if(value==='')return;const r=store.read().revisions[Number(value)];if(r&&(!model.status().cells||confirm('Replace current draft with saved revision?')))restore(r.draft)}catch(e){el('saveStatus').textContent=e.message}};
- el('draftImport').onchange=async()=>{const file=el('draftImport').files[0];el('draftImport').value='';if(!file)return;try{if(file.size>P.MAX_BYTES)throw Error('Draft file too large');const raw=JSON.parse(await file.text());const p=['critters-hoshino-reviewed-local-draft','critters-hoshino-reviewed-online-draft'].includes(raw.format)?raw.draft:raw;if(model.status().cells&&!confirm('Replace the current draft?'))return;await restore(p)}catch(e){el('saveStatus').textContent=e.message}};
+ el('draftImport').onchange=async()=>{const file=el('draftImport').files[0];el('draftImport').value='';if(!file)return;try{if(file.size>P.MAX_BYTES)throw Error('Draft file too large');const raw=JSON.parse(await file.text());const p=['critters-hoshino-reviewed-local-draft','critters-hoshino-reviewed-online-draft'].includes(raw.format)?raw.draft:raw;if(model.status().cells&&!confirm('Replace the current draft?'))return;await restore(p)}catch(e){el('saveStatus').textContent=e.message;update('Import failed: '+e.message)}};
  el('draftExport').onclick=()=>{try{download(packed(),'hoshino-editor-draft.json');update('Draft exported. Keep the JSON file as a backup.')}catch(e){update(e.message)}};
  el('backupAutosave').onclick=()=>{try{const v=store.read();if(v.current)download(v.current.draft,'hoshino-saved-draft-backup.json')}catch(e){el('backupStatus').textContent=e.message}};
  el('reviewExport').onclick=async()=>{try{if(importing||walk||armed)return;await checkRevision();const p=packed(),r=api.validateDraft(model.snapshot());if((r.totalErrors??r.issues.filter(i=>i.severity==='error').length)>0||r.checkedWindows!==r.totalWindows)throw Error('Resolve validation errors and unchecked windows before review export');download(proof.hosted?{...P.review(p,r),format:'critters-hoshino-reviewed-online-draft'}:P.review(p,r),proof.hosted?'hoshino-reviewed-online-draft.json':'hoshino-reviewed-local-draft.json');el('reviewStatus').textContent='Exported review bundle · '+r.totalIssues+' issues · not a production patch'}catch(e){el('reviewStatus').textContent=e.message}};

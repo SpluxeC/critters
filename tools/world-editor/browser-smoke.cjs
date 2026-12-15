@@ -160,6 +160,24 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright'),{cre
   await page.waitForFunction(()=>document.getElementById('map').dataset.draftCells==='1');
   await page.click('#editUndo');await page.locator('#draftImport').setInputFiles(file);
   await page.waitForFunction(()=>document.getElementById('map').dataset.draftCells==='1');
+  if(hosted){
+   // Simulate a valid prior editor revision with the exact same world manifest.
+   const previous={...data,sourceRevision:'hosted-'+'a'.repeat(64)};
+   await page.click('#editUndo');assert.equal(await page.locator('#map').getAttribute('data-draft-cells'),'0');
+   page.once('dialog',d=>d.accept());
+   await page.locator('#draftImport').setInputFiles({name:'previous-draft.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(previous))});
+   await page.waitForFunction(()=>document.getElementById('editMessage').textContent.includes('Earlier draft imported'),{},{timeout:120000});
+   assert.equal(await page.locator('#map').getAttribute('data-draft-cells'),'1');
+   const recovery=await page.evaluate(()=>CrittersPersistence.createStore(localStorage).read());
+   assert.equal(recovery.current.draft.sourceRevision,data.sourceRevision);assert.ok(recovery.revisions.some(r=>r.draft.sourceRevision===previous.sourceRevision));
+   assert.deepEqual(recovery.current.draft.cells,data.cells);
+   // Changed world bytes must still fail with the currently loaded draft intact.
+   const changed={...previous,base:previous.base.map((x,i)=>i?x:{...x,sha256:'0'.repeat(64)})};
+   page.once('dialog',d=>d.accept());
+   await page.locator('#draftImport').setInputFiles({name:'changed-world.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(changed))});
+   await page.waitForFunction(()=>document.getElementById('editMessage').textContent.includes('Underlying world data changed'),{},{timeout:120000});
+   assert.equal(await page.locator('#map').getAttribute('data-draft-cells'),'1');
+  }
   const walkProof=await page.evaluate(async p=>{
    const a=await document.getElementById('runtime').contentWindow.CRITTERS_HOSHINO_EDITOR_READONLY;
    for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){

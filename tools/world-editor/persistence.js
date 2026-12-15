@@ -23,6 +23,18 @@ function validate(p,proof,width,height){
  }
  return clone(p.cells);
 }
+// Explicit hosted recovery only. Keep strict validate() for compiler and local use.
+// Matching world files do not guarantee unchanged native artwork/occupancy;
+// the caller must confirm and recapture, restore and validate against the current runtime.
+function prepareHostedImport(p,proof,w,h){
+ if(!p||p.format!==FORMAT||p.version!==VERSION)throw Error('Unsupported draft file. Use an Export draft JSON (version 2), not an empty patch.');
+ if(!proof?.revision)throw Error('Source fingerprint unavailable');
+ if(!same(p.base,proof.manifest))throw Error('Underlying world data changed. Keep your original draft; manual reconciliation is required.');
+ if(p.sourceRevision===proof.revision)return {cells:validate(p,proof,w,h),migrated:false};
+ if(!proof.hosted||!/^hosted-[a-f0-9]{64}$/.test(proof.revision)||!/^hosted-[a-f0-9]{64}$/.test(p.sourceRevision||''))throw Error('Draft source revision differs; this file needs manual migration.');
+ // Validate the original envelope and every cell, not a file with a forged current revision.
+ return {cells:validate(p,{...proof,revision:p.sourceRevision},w,h),migrated:true};
+}
 function parse(raw,proof,w,h){if(typeof raw!=='string'||raw.length>MAX_BYTES)throw Error('Draft exceeds import size limit');return validate(JSON.parse(raw),proof,w,h)}
 function createStore(storage,clock=()=>new Date().toISOString()){
  function read(){const raw=storage.getItem(KEY);if(!raw)return {current:null,revisions:[]};const v=JSON.parse(raw);if(!v||!Array.isArray(v.revisions))throw Error('Saved history is corrupt; export or clear manually');return v}
@@ -35,5 +47,5 @@ function review(p,validation){const counts={terrain:0,assets:0,gameplay:0};for(c
  const errors=validation.totalErrors??validation.issues.filter(i=>i.severity==='error').length;
  return {format:'critters-hoshino-reviewed-local-draft',version:1,draft:clone(p),review:{counts,checkedTiles:validation.checkedTiles,checkedWindows:validation.checkedWindows,totalWindows:validation.totalWindows,totalIssues:validation.totalIssues,errors,scope:validation.scope},productionReady:false};
 }
-const api={pack,validate,parse,createStore,review,KEY,MAX_BYTES};if(typeof module==='object'&&module.exports)module.exports=api;else root.CrittersPersistence=api;
+const api={pack,validate,prepareHostedImport,parse,createStore,review,KEY,MAX_BYTES};if(typeof module==='object'&&module.exports)module.exports=api;else root.CrittersPersistence=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
