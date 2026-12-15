@@ -178,6 +178,10 @@
     }
   },
   "legendaryProfiles": {
+    "cr-191-polarip": {
+      "role": "defender",
+      "guidance": "Carcazahn; Water/Steel, physical armor and bite, lower speed and special offense."
+    },
     "cr-209-drakoryn": {
       "role": "defender",
       "guidance": "Dragon/Fire; durable special offense, lower speed."

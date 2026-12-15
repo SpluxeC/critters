@@ -18717,83 +18717,89 @@
     },
     {
       "speciesId": "cr-191-polarip",
-      "name": "Polarip",
+      "name": "Carcazahn",
       "types": [
-        "Ice",
-        "Ghost"
+        "Water",
+        "Steel"
       ],
-      "role": "support",
+      "role": "defender",
       "baseStats": {
-        "hp": 67,
-        "attack": 37,
-        "defense": 61,
+        "hp": 112,
+        "attack": 128,
+        "defense": 140,
         "specialAttack": 65,
-        "specialDefense": 71,
-        "speed": 51
+        "specialDefense": 99,
+        "speed": 56
       },
       "habitats": [
         {
-          "areaId": "cave",
-          "areaName": "Mountain Cave",
-          "minLevel": 15,
-          "maxLevel": 24,
-          "rarity": "common"
+          "areaId": "hoshino:Route 58",
+          "areaName": "Route 58",
+          "minLevel": 70,
+          "maxLevel": 70,
+          "rarity": "legendary",
+          "method": "Swimming · Badge 8"
         }
       ],
       "levelUp": [
         {
           "level": 1,
-          "moveId": "quickstep"
+          "moveId": "ripple-jab"
         },
         {
           "level": 1,
-          "moveId": "frost-nip"
+          "moveId": "rivet-jab"
         },
         {
-          "level": 12,
-          "moveId": "specter-tap"
+          "level": 8,
+          "moveId": "steel-iron-guard"
         },
         {
-          "level": 13,
-          "moveId": "chillbind"
+          "level": 14,
+          "moveId": "current-lash"
+        },
+        {
+          "level": 20,
+          "moveId": "tidal-calm"
         },
         {
           "level": 27,
-          "moveId": "graveglass-ward"
+          "moveId": "undertow-grip"
         },
         {
-          "level": 30,
-          "moveId": "icicle-rend"
-        },
-        {
-          "level": 30,
-          "moveId": "frozen-arc"
-        },
-        {
-          "level": 30,
-          "moveId": "hollow-star"
-        },
-        {
-          "level": 36,
-          "moveId": "whiteout"
+          "level": 34,
+          "moveId": "steel-hammer"
         },
         {
           "level": 42,
-          "moveId": "soulhook"
+          "moveId": "alloy-rush"
         },
         {
-          "level": 45,
-          "moveId": "polar-crown"
+          "level": 49,
+          "moveId": "tempered-edge"
+        },
+        {
+          "level": 56,
+          "moveId": "silver-torrent"
+        },
+        {
+          "level": 63,
+          "moveId": "foundry-crash"
+        },
+        {
+          "level": 70,
+          "moveId": "moonwell-deluge"
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/carcazahn/carcazahn-front.png",
+        "rearSpritePath": "assets/critters/carcazahn/carcazahn-back.png"
       },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
+      "notes": "Approved original Flipped D armored fish design. Replaces the Polarip draft, preserving Index #191 and its save IDs. Separate from the original legendary trio.",
       "legacySpeciesId": "cr-099-polarip",
       "genderRatio": {
-        "malePercent": 50
+        "malePercent": null
       }
     },
     {

@@ -1359,12 +1359,14 @@ button,.btn,[role="button"],a,#world,.joystick{
 }
 
 /* Match the longest visible dimension of each original 96px sprite.
-   Feralune and Eonolith occupy 86 source pixels; Whitefire occupies 90. */
+   Feralune, Eonolith and Carcazahn occupy 86 source pixels; Whitefire occupies 90. */
 #shade:has(.combatTop) .combatArena:not(.arena-doubles) .combatFigure.enemy .combatSprite[src="assets/critters/feralune/feralune-front.png"],
+#shade:has(.combatTop) .combatArena:not(.arena-doubles) .combatFigure.enemy .combatSprite[src="assets/critters/carcazahn/carcazahn-front.png"],
 #shade:has(.combatTop) .combatArena:not(.arena-doubles) .combatFigure.enemy .combatSprite[src="assets/critters/eonolith/eonolith-reef-crown-front.png"]{
  scale:2.22;transform-origin:82% 74%;translate:0 var(--tall-legend-front-y,8px);
 }
 #shade:has(.combatTop) .combatArena:not(.arena-doubles) .combatFigure.ally .combatSprite[src="assets/critters/feralune/feralune-back.png"],
+#shade:has(.combatTop) .combatArena:not(.arena-doubles) .combatFigure.ally .combatSprite[src="assets/critters/carcazahn/carcazahn-back.png"],
 #shade:has(.combatTop) .combatArena:not(.arena-doubles) .combatFigure.ally .combatSprite[src="assets/critters/eonolith/eonolith-reef-crown-back.png"]{
  scale:1.80;transform-origin:var(--tall-legend-rear-x,26%) 83%;translate:0 var(--tall-legend-rear-drop,0px);
 }
@@ -1375,7 +1377,7 @@ button,.btn,[role="button"],a,#world,.joystick{
  #shade:has(.combatTop) .combatArena:not(.arena-doubles) .combatFigure.ally .combatSprite[src="assets/critters/feralune/feralune-back.png"]{
   --tall-legend-rear-x:39%;--tall-legend-rear-drop:clamp(56px,11dvh,108px);
  }
- #shade:has(.combatTop) .combatArena:not(.arena-doubles):has(.combatFigure.enemy .combatSprite:is([src="assets/critters/feralune/feralune-front.png"],[src="assets/critters/eonolith/eonolith-reef-crown-front.png"])) .combatSide.allies{
+ #shade:has(.combatTop) .combatArena:not(.arena-doubles):has(.combatFigure.enemy .combatSprite:is([src="assets/critters/feralune/feralune-front.png"],[src="assets/critters/eonolith/eonolith-reef-crown-front.png"],[src="assets/critters/carcazahn/carcazahn-front.png"])) .combatSide.allies{
   translate:-1vw 7dvh;
  }
  #shade:has(.combatTop) .combatArena:not(.arena-doubles):has(.combatFigure.ally .combatSprite[src="assets/critters/drakoryn/drakoryn-whitefire-back.png"]) .combatSide.enemies{
@@ -1385,6 +1387,7 @@ button,.btn,[role="button"],a,#world,.joystick{
  #shade:has(.combatTop) .combatArena:not(.arena-doubles):has(.combatFigure.ally .combatSprite[src="assets/critters/eonolith/eonolith-reef-crown-back.png"]) .combatSide.enemies{
   translate:0 -12dvh;
  }
+ #shade:has(.combatTop) .combatArena:not(.arena-doubles):has(.combatFigure.ally .combatSprite[src="assets/critters/carcazahn/carcazahn-back.png"]) .combatSide.enemies{translate:0 -18dvh;}
 }
 
 /* v1.21 collectible watch finishes */
@@ -2255,4 +2258,4 @@ document.addEventListener('dblclick',function(event){
 <script src="actor-visuals.js?v=11.26.14" defer></script>
 <script src="hoshino-town-art.js?v=11.29.6-exterior-doors" defer></script>
 <script src="hoshino-natural-art.js?v=11.30.6" defer></script><script src="hoshino-environment-art.js?v=11.30.6-natural-art" defer></script>
-<link rel="stylesheet" href="item-icons.css?v=1.1"><script src="item-icons.js?v=1.1" data-pack-ready="true" defer></script><link rel="preload" as="image" href="assets/tall-grass-hd/green.png?v=11.27.23"><link rel="preload" as="image" href="assets/tall-grass-hd/cold.png?v=11.27.23"><link rel="preload" as="image" href="assets/tall-grass-hd/dry.png?v=11.27.23"><script src="hoshino-fences.js?v=2" defer></script><script src="hoshino-decoration-motion.js?v=1" defer></script><script src="npc-decoration-scenes.js?v=1" defer></script><script src="hoshino-decoration-benchmark.js?v=5" defer></script><script src="hoshino-settlement-decoration.js?v=2" defer></script><script src="hoshino-route-decoration.js?v=1" defer></script><script src="hoshino-biome-decoration.js?v=1" defer></script><script src="hoshino-settlement-composition.js?v=11.29.1" defer></script><script src="hoshino-residential-yards.js?v=11.29.3f-alignment" defer></script><script src="hoshino-hinode-spatial.js?v=11.29.3i-attached-yard" defer></script><script src="hoshino-waterfront-art.js?v=11.30.5" defer></script><script src="hoshino-interactive-art.js?v=11.30.7" defer></script><script src="hoshino-terrain-art.js?v=11.30.8" defer></script><script src="game.js?v=11.30.9-environment-qa" defer></script></body></html>
+<link rel="stylesheet" href="item-icons.css?v=1.1"><script src="item-icons.js?v=1.1" data-pack-ready="true" defer></script><link rel="preload" as="image" href="assets/tall-grass-hd/green.png?v=11.27.23"><link rel="preload" as="image" href="assets/tall-grass-hd/cold.png?v=11.27.23"><link rel="preload" as="image" href="assets/tall-grass-hd/dry.png?v=11.27.23"><script src="hoshino-fences.js?v=2" defer></script><script src="hoshino-decoration-motion.js?v=1" defer></script><script src="npc-decoration-scenes.js?v=1" defer></script><script src="hoshino-decoration-benchmark.js?v=5" defer></script><script src="hoshino-settlement-decoration.js?v=2" defer></script><script src="hoshino-route-decoration.js?v=1" defer></script><script src="hoshino-biome-decoration.js?v=1" defer></script><script src="hoshino-settlement-composition.js?v=11.29.1" defer></script><script src="hoshino-residential-yards.js?v=11.29.3f-alignment" defer></script><script src="hoshino-hinode-spatial.js?v=11.29.3i-attached-yard" defer></script><script src="hoshino-waterfront-art.js?v=11.30.5" defer></script><script src="hoshino-interactive-art.js?v=11.30.7" defer></script><script src="hoshino-terrain-art.js?v=11.30.8" defer></script><script src="game.js?v=12.14-carcazahn" defer></script></body></html>
