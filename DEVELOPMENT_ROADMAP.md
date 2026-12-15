@@ -132,7 +132,7 @@ Owner authorized browser-based access on 2026-12-15. [Hosted workspace](docs/pha
 
 ## Phase 11.31.26 — Existing asset editing expansion
 
-[Scoped implementation](docs/phase-11.31.26-existing-assets.md): direct replacement and linked selection; full existing asset editing remains active, not unrestricted. Native fence/cliff removal, linked property changes and arbitrary multi-tile assets still require collision/progression adapters.
+[Scoped implementation](docs/phase-11.31.26-existing-assets.md): direct replacement and linked selection; structural layout preview mode implemented; native structural compilation and full linked asset editing remain active, not unrestricted. Native fence/cliff removal, linked property changes and arbitrary multi-tile assets still require collision/progression adapters.
 
 ## Phase 11.31.27 — Route path painting
 

@@ -73,6 +73,7 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
  }
  function validateDraft(snapshot,{maxWindows=24}={}){
   const V=window.CrittersValidation,proposed=clone(links),issues=[];
+  for(const c of snapshot.cells)if(c.structuralProposal)issues.push({severity:'error',code:'structural-proposal',message:'Structural layout proposal: native collision and progression adapter required before publication',point:c});
   for(const l of links){for(const side of ['a','b']){const p=l[side],id=side==='a'?l.id:l.exitId;if(!nav.endpoints(p.map).some(e=>e.id===id&&e.x===p.x&&e.y===p.y))issues.push({severity:'error',code:'missing-reciprocal',message:'Native reciprocal endpoint missing for '+l.id,point:p})}}
   for(const c of snapshot.cells){const e=entityById.get(c.gameplay?.entity?.id);if(e?.linkId){const l=proposed.find(l=>l.id===e.linkId);if(l)l[e.side]={map:c.map,x:c.localX,y:c.localY}}}
   issues.push(...V.issuesForLinks(proposed,p=>{const m=nav.mapDetail(p.map);return Number.isInteger(p.x)&&Number.isInteger(p.y)&&p.x>=0&&p.y>=0&&(p.map==='region'?p.x<terrain.width&&p.y<terrain.height:!!m&&p.x<m.w&&p.y<m.h)}));
@@ -172,7 +173,7 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
    s=previewState;s.worldMinutes=options.night?1320:720;hoshinoRuntime=renderRuntime;hoshinoOwner=null;
    if(C.width!==width||C.height!==height){C.width=width;C.height=height;}
    resetTerrainFrame();
-   drawHoshino({zoom:z/S,vw:width*S/z,vh:height*S/z,ox:x*S,oy:y*S,now:options.still?0:performance.now(),still:!!options.still,layers:options.layers||{},captureTerrain,captureGround,captureRoutePath,captureForest,captureCompiledForest,captureCompiledRegional,nativeFenceMask,previewActors,encounterAt:(x,y)=>!!draft.get(cellKey(x,y))?.gameplay?.encounter,drawDraft:(ox,oy,vw,vh,depth)=>drawDraft(ox,oy,vw,vh,!!options.still,!!options.night,options.layers,depth)});
+   drawHoshino({zoom:z/S,vw:width*S/z,vh:height*S/z,ox:x*S,oy:y*S,now:options.still?0:performance.now(),still:!!options.still,layers:options.layers||{},captureTerrain,captureGround,captureRoutePath,captureStructure,captureForest,captureCompiledForest,captureCompiledRegional,nativeFenceMask,previewActors,encounterAt:(x,y)=>!!draft.get(cellKey(x,y))?.gameplay?.encounter,drawDraft:(ox,oy,vw,vh,depth)=>drawDraft(ox,oy,vw,vh,!!options.still,!!options.night,options.layers,depth)});
    const out=target.getContext('2d');out.setTransform(1,0,0,1,0,0);out.imageSmoothingEnabled=false;out.clearRect(0,0,width,height);out.drawImage(C,0,0);
    return true;
   }finally{s=oldS;hoshinoRuntime=oldRuntime;hoshinoOwner=oldOwner;}
@@ -191,9 +192,9 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
   return null;
  }
  function draftStructure(x,y){return topology.spec(draft.get(cellKey(x,y))?.asset?.assetId)}
- function structureAt(x,y){return draftStructure(x,y)||nativeStructure(x,y)}
+ function structureAt(x,y){return draftStructure(x,y)||(draft.get(cellKey(x,y))?.structuralProposal?null:nativeStructure(x,y))}
  function constructionInfo(x,y){const a=structureAt(x,y);return a?{...a,mask:topology.maskAt(x,y,a,structureAt)}:null}
- function nativeFenceMask(x,y,style,mask){const a=topology.spec('build:fence:'+style);return mask|topology.maskAt(x,y,a,draftStructure)}
+ function nativeFenceMask(x,y,style,mask){const a=topology.spec('build:fence:'+style);for(const [i,[dx,dy]] of topology.CARD.entries())if(draft.get(cellKey(x+dx,y+dy))?.structuralProposal)mask&=~(1<<i);return mask|topology.maskAt(x,y,a,draftStructure)}
  const groundIds=new Set(['flower-cluster','wildflower-grass','fern-cluster','leafy-shrub','cattails','lily-cluster','shore-debris','rope-coil','snow-shrub','moss-rock']);
  const safeGround=['grass','yard','path','road','plaza','stone'];
  const captured=new Map(),draft=new Map(),cellKey=(x,y)=>x+','+y;
@@ -231,12 +232,22 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
   }
   return !!b.editable&&Object.hasOwn(draft.get(k)||{},'asset');
  }
+ function captureStructure(x,y,assetId){
+  const k=cellKey(x,y),raw=surface.sample(x,y);if(!raw||!topology.spec(assetId)||!entriesById.get(assetId)?.placeable)return false;
+  const p=raw.position;if(captured.size>=150000&&!captured.has(k))return false;
+  const existing=captured.get(k);if(!existing?.structuralSource){
+   const ground=hoshinoVisualKind(hoshinoProjectedVisualTile(context,raw));
+   captured.set(k,{x,y,map:p.map,localX:p.x,localY:p.y,terrain:ground,editable:false,terrainEditable:false,sceneryInspected:true,structuralSource:true,asset:{id:'native-structure:'+p.map+':'+p.x+','+p.y,assetId,origin:'native'}});
+  }
+  return !!draft.get(k)?.structuralProposal;
+ }
  function captureForest(x,y,plan,biome,endpoints){
   const k=cellKey(x,y),raw=surface.sample(x,y);if(!raw)return false;const p=raw.position;
   if(!captured.has(k)&&captured.size<150000){
    const id=plan.tree?'forest:tree:'+plan.theme:'forest:understory:'+(biome==='snow'?'snow-shrub':'leafy-shrub');
-   captured.set(k,{x,y,map:p.map,localX:p.x,localY:p.y,terrain:'forest',editable:false,terrainEditable:false,forestEditable:!!plan.tree&&!plan.entranceClearance&&!!town.asset(plan.theme,'tree'),forestEligible:false,sceneryInspected:true,asset:{id:'native-forest:'+p.map+':'+p.x+','+p.y,assetId:id,origin:'native',boundary:true},forestPlan:clone(plan),biome});
+   captured.set(k,{x,y,map:p.map,localX:p.x,localY:p.y,terrain:'forest',editable:false,terrainEditable:false,structuralSource:!plan.entranceClearance,forestEditable:!!plan.tree&&!plan.entranceClearance&&!!town.asset(plan.theme,'tree'),forestEligible:false,sceneryInspected:true,asset:{id:'native-forest:'+p.map+':'+p.x+','+p.y,assetId:id,origin:'native',boundary:true},forestPlan:clone(plan),biome});
   }
+  if(captured.get(k)?.structuralSource&&draft.get(k)?.structuralProposal)return true;
   const replacement=draft.get(k)?.asset;if(!captured.get(k)?.forestEditable||!replacement)return false;const source=entriesById.get(replacement.assetId);return !!source&&!!uploadedArt(source.art);
  }
  function forestInfo(x,y){const k=cellKey(x,y),b=captured.get(k),d=draft.get(k),a=d&&Object.hasOwn(d,'asset')?d.asset:b?.asset;return a&&entriesById.get(a.assetId)?.forest?{...a,kind:entriesById.get(a.assetId).forestKind,blocking:!!a.boundary}:null}
@@ -448,7 +459,7 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
   if(!snapshot||!Array.isArray(snapshot.cells)||snapshot.cells.length>10000)throw Error('Invalid draft snapshot');
   const next=new Map();
   for(const c of snapshot.cells){
-   const k=cellKey(c.x,c.y),b=captured.get(k);if(!b||(Object.hasOwn(c,'asset')&&!b.editable&&!(b.forestEditable&&c.asset?.boundary&&entriesById.get(c.asset.assetId)?.forestSolid))||(Object.hasOwn(c,'terrain')&&!b.terrainEditable)||b.map!==c.map||b.localX!==c.localX||b.localY!==c.localY||next.has(k))throw Error('Draft targets protected or stale coordinates');
+   const k=cellKey(c.x,c.y),b=captured.get(k),a=c.asset,def=a&&entriesById.get(a.assetId),spec=a&&topology.spec(a.assetId),structural=a&&(def?.forest||['fence','cliff','ledge','stairs'].includes(spec?.family));const proposal=c.structuralProposal===true&&b&&(b.structuralSource?(!a||structural&&(b.asset?.boundary?!!a.boundary&&!!def?.forestSolid:spec?.family===topology.spec(b.asset?.assetId)?.family)):b.editable&&!b.asset&&!b.routePaintEligible&&(!a||structural&&def?.placeable&&def.terrain.includes(b.terrain)&&(!def.forest||b.forestEligible)));if(c.structuralProposal&&!proposal)throw Error('Invalid structural proposal');if(!b||(Object.hasOwn(c,'asset')&&!proposal&&!b.editable&&!(b.forestEditable&&c.asset?.boundary&&entriesById.get(c.asset.assetId)?.forestSolid))||(Object.hasOwn(c,'terrain')&&!b.terrainEditable)||b.map!==c.map||b.localX!==c.localX||b.localY!==c.localY||next.has(k))throw Error('Draft targets protected or stale coordinates');
    if(Object.hasOwn(c,'terrain')&&!safeGround.includes(c.terrain))throw Error('Unsupported terrain');
    if(c.asset&&(!entriesById.get(c.asset.assetId)?.placeable||b.routePaintEligible&&!c.asset.assetId.startsWith('decor:')))throw Error('Unsupported asset');
    if(c.gameplay&&!gameplayCheck({...b,terrain:c.terrain??b.terrain},c.gameplay,Object.hasOwn(c,'asset')?c.asset:b.asset))throw Error('Invalid gameplay record');

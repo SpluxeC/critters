@@ -12,8 +12,9 @@ function validate(p,proof,width,height){
  if(!Array.isArray(p.cells)||p.cells.length>MAX)throw Error('Invalid draft cell count');
  const seen=new Set(),ids=new Set();
  for(const c of p.cells){
-  if(!c||!['x','y','localX','localY'].every(k=>Number.isInteger(c[k]))||c.x<0||c.y<0||c.x>=width||c.y>=height||c.localX<0||c.localY<0||typeof c.map!=='string'||Object.keys(c).some(k=>!['x','y','map','localX','localY','terrain','asset','gameplay'].includes(k)))throw Error('Malformed draft cell');
+  if(!c||!['x','y','localX','localY'].every(k=>Number.isInteger(c[k]))||c.x<0||c.y<0||c.x>=width||c.y>=height||c.localX<0||c.localY<0||typeof c.map!=='string'||Object.keys(c).some(k=>!['x','y','map','localX','localY','terrain','asset','gameplay','structuralProposal'].includes(k)))throw Error('Malformed draft cell');
   const k=c.x+','+c.y;if(seen.has(k))throw Error('Duplicate draft coordinate');seen.add(k);
+  if(c.structuralProposal!==undefined&&(c.structuralProposal!==true||!Object.hasOwn(c,'asset')))throw Error('Invalid structural proposal marker');
   if(!['terrain','asset','gameplay'].some(k=>Object.hasOwn(c,k)))throw Error('Empty draft cell');
   if(c.asset!==undefined&&c.asset!==null){const a=c.asset;if(typeof a.id!=='string'||typeof a.assetId!=='string'||!['draft','native'].includes(a.origin)||ids.has(a.id)||Object.keys(a).some(k=>!['id','assetId','origin','boundary','w','h'].includes(k))||a.boundary!==undefined&&typeof a.boundary!=='boolean'||['w','h'].some(k=>a[k]!==undefined&&(!Number.isFinite(a[k])||a[k]<=0||a[k]>128)))throw Error('Invalid or duplicate asset identity');ids.add(a.id)}
   if(c.gameplay!==undefined&&(!c.gameplay||typeof c.gameplay!=='object'||Array.isArray(c.gameplay)))throw Error('Malformed gameplay record');

@@ -3,6 +3,8 @@
 Updated 2026-12-13. Source snapshot before non-fence artwork handoff: [d52ed0c](https://github.com/SpluxeC/critters/commit/d52ed0cb4d77cca139331057a1bfac18c10601e2). Reconcile current main before new development.
 
 ## Current focus
+2026-12-15 — 11.31.26 structural layout proposals: native fence, forest, natural cliff and ledge preview selection/move/delete/replacement, persisted history, orange review markers and explicit validation/staging block. Native collision adapters and unrestricted linked building edits still pending. No game changes.
+
 2026-12-15 — [11.31.27 route path painting](docs/phase-11.31.27-route-painting.md): route overlay appearance and compatible empty nonblocking scenery, native route metadata preserved; tests pending. No live map changes.
 
 2026-12-15 — [11.31.26 existing asset editing](docs/phase-11.31.26-existing-assets.md): explicit single/bulk nonblocking decoration replacement, direct solid canopy selection/replacement and click selection of linked objects using existing relocation guards. Hosted baseline smoke previously passed at 03a422a. New tests pending; unsupported native fence/cliff removal, building deletion and hosted native application remain open.
