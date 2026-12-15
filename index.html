@@ -1355,11 +1355,12 @@ button,.btn,[role="button"],a,#world,.joystick{
  scale:2.12;transform-origin:82% 76%;
 }
 #shade:has(.combatTop) .combatArena:not(.arena-doubles) .combatFigure.ally .combatSprite[src="assets/critters/drakoryn/drakoryn-whitefire-back.png"]{
- scale:1.72;transform-origin:5% 83%;
+ scale:1.72;transform-origin:5% 83%;translate:0 var(--whitefire-rear-drop,0px);
 }
 
 /* Portrait layers need more separation when the player fields Drakoryn. */
 @media(max-width:520px) and (orientation:portrait){
+ #shade:has(.combatTop) .combatArena{--whitefire-rear-drop:clamp(64px,12dvh,120px);}
  #shade:has(.combatTop) .combatArena:not(.arena-doubles):has(.combatFigure.ally .combatSprite[src="assets/critters/drakoryn/drakoryn-whitefire-back.png"]) .combatSide.enemies{
   translate:0 -12dvh;
  }

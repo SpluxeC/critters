@@ -3,7 +3,7 @@
 Updated 2026-12-13. Source snapshot before non-fence artwork handoff: [d52ed0c](https://github.com/SpluxeC/critters/commit/d52ed0cb4d77cca139331057a1bfac18c10601e2). Reconcile current main before new development.
 
 ## Current focus
-2026-12-15 — At the owner’s request, Whitefire Drakoryn’s 1v1 battle art was increased again, to 212% front and 172% rear relative to its original render. No sprite bytes, stats, encounter rules, saves, or other species’ sizing changed. Doubles retain their existing space budget.
+2026-12-15 — At the owner’s request, Whitefire Drakoryn’s 1v1 battle art was increased again, to 212% front and 172% rear relative to its original render. No sprite bytes, stats, encounter rules, saves, or other species’ sizing changed. Doubles retain their existing space budget. On portrait screens, Drakoryn’s allied rear pose sits lower so his full-size wings keep clear of the opponent.
 
 2026-12-14 — World Editor automated acceptance verified: [133/133 Node tests and all four browser groups](https://github.com/SpluxeC/critters/actions/runs/49423733181) at 421032d; [Windows launcher and Chromium acceptance](https://github.com/SpluxeC/critters/actions/runs/49425331666) at 865344e. All 13 native compiler stages plus audit and workspace smoke passed. No failed editor jobs to repair. Broader regression/mobile/11.18 and latest exact-checkout editor rerun queued; physical PC and owner review pending. No production map or save changes.
 
