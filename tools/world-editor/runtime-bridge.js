@@ -583,13 +583,13 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
  }
  // A bounded, deterministic set of raw native dry-grass fixture probes.
  // Actual renderer capture still certifies that each tile contains no scenery.
- function regionalAuditSeeds(){
+ function regionalAuditSeeds(mode='grass'){
   const r=blueprint.region,markers=new Set([...(r.places||[]),...(r.gates||[]),...(r.interactive||[]),...(r.npcs||[]),...(r.npcs||[]).flatMap(n=>n.patrol||[])].map(p=>p.x+','+p.y)),ends=nav.endpoints('region'),out=[],blocks=new Set();
-  const safe=t=>t?.terrain==='grass'&&!t.overlay&&!t.path&&!t.bridge&&!t.waterRoute&&!t.naturalBorder&&!t.restriction&&!t.cutter&&!t.elevationKind&&!t.level&&!t.ledgeDirection&&!t.encounter&&!t.encounterConfig&&!t.landGrass&&!t.connectorIds?.length&&!t.settlementBoundaryTheme;
+  const safe=t=>t&&!t.bridge&&!t.waterRoute&&!t.naturalBorder&&!t.restriction&&!t.cutter&&!t.elevationKind&&!t.level&&!t.ledgeDirection&&!t.landGrass&&!t.connectorIds?.length&&!t.settlementBoundaryTheme&&(mode==='path'?t.overlay==='path'&&t.path&&t.terrain!=='water':t.terrain==='grass'&&!t.overlay&&!t.path&&!t.encounter&&!t.encounterConfig);
   let sampled=0;
   for(let cy=0;cy<r.h;cy++)for(let cx=0;cx<r.w;cx++){
-   const c=terrain.cell(cx,cy);if(c?.terrain!=='grass'||c.restriction||c.cutter||c.bridge||c.waterRoute||c.level||c.elevationKind||c.encounter||c.encounterConfig||c.zone>0||markers.has(cx+','+cy))continue;
-   for(const [lx,ly] of [[8,8],[16,8],[8,16],[16,16],[12,12]]){
+   const c=terrain.cell(cx,cy);if(!c||(mode==='path'?!c.path||c.terrain==='water':c.terrain!=='grass'||c.encounter||c.encounterConfig)||c.restriction||c.cutter||c.bridge||c.waterRoute||c.level||c.elevationKind||c.zone>0||markers.has(cx+','+cy))continue;
+   for(const [lx,ly] of (mode==='path'?[[12,12],[12,8],[12,16],[8,12],[16,12],[5,12],[19,12],[12,5],[12,19],[8,8],[16,8],[8,16],[16,16]]:[[8,8],[16,8],[8,16],[16,16],[12,12]])){
     const x=cx*terrain.cellSize+lx,y=cy*terrain.cellSize+ly,k=Math.floor(x/16)+','+Math.floor(y/16);
     if(blocks.has(k))continue;if(++sampled>12000)return clone(out);
     const raw=surface.sample(x,y);if(raw?.position.map!=='region'||!safe(raw.tile)||!nav.valid(raw.position,initialCap)||ends.some(e=>Math.abs(e.x-x)<=3&&Math.abs(e.y-y)<=4))continue;
