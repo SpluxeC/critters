@@ -126,6 +126,10 @@ Owner authorized continuation through 11.31.22 (scoped staged native compilers).
 
 All 24 numbered phases have scoped implementations. The editor suite passed at 421032d and Windows acceptance at 865344e. Broader regression, latest exact-checkout editor rerun and physical PC owner acceptance remain pending. Release is not approved.
 
+## Phase 11.31.25 — Hosted editor extension
+
+Owner authorized browser-based access on 2026-12-15. [Hosted workspace](docs/phase-11.31.25-hosted-editor.md): implemented static draft editing; deployment and CI pending. Hosted-to-native compilation/application bridge remains outstanding. Local release gates remain in force.
+
 ## Broader proposed roadmap
 
 | Group | Scope | Priority / status |

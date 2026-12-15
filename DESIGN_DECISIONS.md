@@ -11,6 +11,7 @@ Preserve these established decisions; latest explicit owner instructions superse
 - Green perimeter trees in starting village; some pink trees inside. Tree shadows canopy-shaped, sized to widest canopy, not dark squares.
 
 ## World editing tools
+- 2026-12-15: Owner requested a browser-based alternative to the local launcher. Keep PC-oriented editing and native art, isolate drafts from the game, and do not automatically publish map changes.
 - 2026-12-14: Owner requested a PC-only world editor with whole-map panning, single/bulk selection, placement, moves and deletion, independent ground tile changes, empty-only asset painting by default, native animation, seamless fence/cliff/ledge line tools and forest painting from selectable constituent assets. See [World Editor design](docs/phase-11.31-world-editor-design.md). Additional architecture and tools remain proposed, not approved implementation.
 
 ## Characters and scenery

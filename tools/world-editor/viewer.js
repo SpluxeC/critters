@@ -64,6 +64,7 @@ function animate(now){requestAnimationFrame(animate);if(!api||document.hidden)re
 new ResizeObserver(resize).observe(canvas);
 async function start(){
  try{
+  if(window.hostedEditorReady)await window.hostedEditorReady;
   const frame=el('runtime');if(!frame.contentWindow.CRITTERS_HOSHINO_EDITOR_READONLY)await new Promise((resolve,reject)=>{let attempts=0;const timer=setInterval(()=>{if(frame.contentWindow.CRITTERS_HOSHINO_EDITOR_READONLY){clearInterval(timer);resolve()}else if(++attempts>=600){clearInterval(timer);reject(Error('Native loader did not initialize'))}},100)});
   api=await frame.contentWindow.CRITTERS_HOSHINO_EDITOR_READONLY;meta=api.metadata();
   const o=api.overview();overview=document.createElement('canvas');overview.width=o.w;overview.height=o.h;const g=overview.getContext('2d');o.tiles.forEach((t,i)=>{g.fillStyle=colors[t]||'#4b5952';g.fillRect(i%o.w,Math.floor(i/o.w),1,1)});
@@ -71,7 +72,7 @@ async function start(){
   entries=api.assetEntries();for(const category of [...new Set(entries.map(e=>e.category))].sort()){const option=document.createElement('option');option.value=category;option.textContent=category;el('assetCategory').append(option)}
   const registry=api.assetRegistry();el('stats').textContent=JSON.stringify({world:[meta.width,meta.height],logicalTilePixels:meta.tilePixels,charts:meta.charts.length,maps:meta.maps.length,connectors:meta.connectors,seams:meta.seams,legacyAssetPaths:registry.legacyPaths.length,legacyAnimationDefinitions:registry.legacyAnimations.length,nativeSources:entries.filter(e=>e.category!=='Legacy inventory').length},null,2);
   for(const id of ['fit','locations','zoomIn','zoomOut','assetSearch','assetCategory'])el(id).disabled=false;resize();fit();filter();requestAnimationFrame(animate);
-  const response=await fetch('/__editor/baseline');if(!response.ok)throw Error('Source baseline unavailable');proof=await response.json();el('proof').textContent=JSON.stringify({byteExact:proof.byteExact,files:proof.manifest},null,2);el('export').disabled=!proof.byteExact;editingControls=window.createDraftControls({api,meta,canvas,ctx,cam,proof,getAsset:()=>selected,point,schedule,nativeMode});
+  if(window.readEditorBaseline)proof=await window.readEditorBaseline();else{const response=await fetch('/__editor/baseline');if(!response.ok)throw Error('Source baseline unavailable');proof=await response.json();}el('proof').textContent=JSON.stringify({byteExact:proof.byteExact,files:proof.manifest},null,2);el('export').disabled=!proof.byteExact;editingControls=window.createDraftControls({api,meta,canvas,ctx,cam,proof,getAsset:()=>selected,point,schedule,nativeMode});
  }catch(e){el('status').textContent='Error: '+e.message;el('proof').textContent=e.stack||String(e)}
 }
 start();

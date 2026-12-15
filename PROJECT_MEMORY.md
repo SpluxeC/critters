@@ -63,6 +63,8 @@ Phase 11.31 [World Editor design](docs/phase-11.31-world-editor-design.md) is th
 
 Final automated editor evidence: [11.31.23 full editor suite](https://github.com/SpluxeC/critters/actions/runs/49423733181) (133 Node tests, 13 native compiler browser stages, world audit and workspace smoke) and [11.31.24 Windows launcher](https://github.com/SpluxeC/critters/actions/runs/49425331666) passed on their respective revisions. Broader game and physical-PC acceptance remain pending; not production approval.
 
+[11.31.25 hosted editor](docs/phase-11.31.25-hosted-editor.md): Pages route /critters/editor/ for browser-local drafts without Node/Git; no online publication or native compile/apply bridge yet. Keep local editor and candidate gates.
+
 ## Maintenance
 
 Read these documents at the start of new development conversations; reconcile against current main. Update CURRENT_PROGRESS.md and other affected files alongside each meaningful development change. Preserve Git history. Do not equate committed code with live verification or owner approval. This requires repository access and active participation; no background monitoring or automatic cross-chat memory is implied.

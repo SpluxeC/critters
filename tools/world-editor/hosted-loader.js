@@ -1,0 +1,58 @@
+/* Static GitHub Pages bootstrap. No credentials, writes, or local server. */
+(function(){
+'use strict';
+const base=new URL(document.baseURI),frame=document.getElementById('runtime');
+const files=new Map(),urls=[];
+const worldPaths=['data/hoshino-world-design-09.critters.json','data/hoshino-world-connectors.json'];
+async function read(name){
+ const url=new URL(name,base);if(url.origin!==base.origin||!url.pathname.startsWith(base.pathname))throw Error('Unexpected source URL');
+ const key=url.pathname.slice(base.pathname.length);
+ if(!files.has(key))files.set(key,(async()=>{
+  const response=await fetch(url,{cache:'no-store'});if(!response.ok)throw Error('Source unavailable: '+key+' ('+response.status+')');
+  const bytes=await response.arrayBuffer(),hash=await crypto.subtle.digest('SHA-256',bytes);
+  return {path:key,bytes:bytes.byteLength,sha256:[...new Uint8Array(hash)].map(n=>n.toString(16).padStart(2,'0')).join(''),text:new TextDecoder().decode(bytes)};
+ })());
+ return files.get(key);
+}
+function blobScript(source){const u=URL.createObjectURL(new Blob([source],{type:'text/javascript'}));urls.push(u);return u}
+function isolatedStorage(){
+ function memory(){
+  const data=new Map();
+  return Object.freeze({get length(){return data.size},key(i){return [...data.keys()][i]??null},getItem(k){return data.get(String(k))??null},setItem(k,v){data.set(String(k),String(v))},removeItem(k){data.delete(String(k))},clear(){data.clear()}});
+ }
+ Object.defineProperty(window,'localStorage',{value:memory(),configurable:false,writable:false});
+ Object.defineProperty(window,'sessionStorage',{value:memory(),configurable:false,writable:false});
+ window.CRITTERS_EDITOR_STORAGE_ISOLATED=true;
+}
+async function start(){
+ if(!crypto.subtle)throw Error('Use the HTTPS editor address.');
+ const [index,game,bridge,...world]=await Promise.all(['index.html','game.js','tools/world-editor/runtime-bridge.js',...worldPaths].map(read));
+ const adapter=window.CrittersHostedAdapter;
+ const doc=new DOMParser().parseFromString(adapter.instrumentIndex(index.text),'text/html');
+ doc.querySelector('base').href=base.href;
+ const prelude=doc.createElement('script');prelude.textContent='('+isolatedStorage.toString()+')();';doc.head.insertBefore(prelude,doc.head.firstChild);
+ // Use the exact fetched JS bytes; do not refetch scripts from a newer deploy.
+ const scripts=[...doc.querySelectorAll('script[src]')];
+ await Promise.all(scripts.map(async script=>{
+  const raw=script.getAttribute('src');
+  if(raw==='/__editor/game.js'){script.setAttribute('src',blobScript(adapter.instrumentGame(game.text,bridge.text)));return}
+  const name=raw.replace(/^\//,'');
+  const file=await read(name);script.setAttribute('src',blobScript(file.text));
+ }));
+ await Promise.all(['tools/world-editor/hosted-adapter.js','tools/world-editor/hosted-loader.js','tools/world-editor/viewer.js','tools/world-editor/session-controls.js','tools/world-editor/editor-controls.js','tools/world-editor/persistence.js','tools/world-editor/draft-model.js','assets/hoshino-decoration/catalog.json'].map(read));
+ const all=(await Promise.all(files.values())).map(({path,bytes,sha256})=>({path,bytes,sha256})).sort((a,b)=>a.path.localeCompare(b.path));
+ const manifest=world.map(({path,bytes,sha256})=>({path,bytes,sha256}));
+ const fingerprint=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(all)));
+ const revision='hosted-'+[...new Uint8Array(fingerprint)].map(n=>n.toString(16).padStart(2,'0')).join('');
+ const map=JSON.parse(world[0].text),connectors=JSON.parse(world[1].text);
+ const proof={hosted:true,manifest,revision,byteExact:true,patch:{format:'critters-hoshino-editor-patch',version:1,base:manifest,operations:[]},region:{w:map.region.w,h:map.region.h,scale:map.tileScale},details:Object.keys(map.details).length,connectors:connectors.plans.length};
+ // The draft is bound to this loaded session's source snapshot, not a Git checkout.
+ frame.srcdoc='<!doctype html>'+doc.documentElement.outerHTML;
+ return proof;
+}
+const ready=start().catch(e=>{document.getElementById('status').textContent='Online editor: '+e.message;document.getElementById('proof').textContent=e.stack||String(e);throw e});
+ready.catch(()=>{});
+window.readEditorBaseline=()=>ready;
+window.hostedEditorReady=ready;
+window.addEventListener('pagehide',()=>{for(const u of urls)URL.revokeObjectURL(u)},{once:true});
+})();

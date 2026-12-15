@@ -3,6 +3,8 @@
 Updated 2026-12-13. Source snapshot before non-fence artwork handoff: [d52ed0c](https://github.com/SpluxeC/critters/commit/d52ed0cb4d77cca139331057a1bfac18c10601e2). Reconcile current main before new development.
 
 ## Current focus
+2026-12-15 — [11.31.25 hosted editor](docs/phase-11.31.25-hosted-editor.md): static Pages browser workspace at /critters/editor/, native draft tools, storage isolation and hosted source fingerprint, parity and static browser smoke added. Deployment/CI pending; hosted export is not a production map patch.
+
 2026-12-15 — The three-stage Glacier Teal Rimesnout line adds Index #212 without replacing an existing species. Rimesnout evolves at level 18; the new middle form uses an Ice Stone at level 30 or later to evolve into Snowwhisk. Six original battle sprites are mapped. Rimesnout and Snowwhisk keep both their stable save IDs and legacy aliases.
 
 2026-12-15 — Carcazahn replaces the unfinished Polarip at Index #191. Standalone Water/Steel, caught once at level 70 while swimming on Route 58 after Badge 8. The original trio and 211 stable roster IDs are unchanged. iPhone 13 emulation exercised the Index, encounter gates, both battle views, capture and save reload; no physical device test.
