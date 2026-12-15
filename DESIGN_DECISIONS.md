@@ -11,6 +11,7 @@ Preserve these established decisions; latest explicit owner instructions superse
 - Green perimeter trees in starting village; some pink trees inside. Tree shadows canopy-shaped, sized to widest canopy, not dark squares.
 
 ## World editing tools
+- 2026-12-15: Forest brush may replace ground flowers. Progression gate requirements and positions should be editable, with add/delete support; keep separate from fence gates and validate progression before applying.
 - 2026-12-15: Permit planting trees and painting forest boundaries over empty route/path ground in the editor. Retain native travel until collision and connectivity review/compilation; no occupied-object overwrites.
 - 2026-12-15: Owner requested painting over existing route tiles. Terrain appearance may be changed and compatible assets placed on empty route tiles; preserve travel semantics and validate protected connections.
 - 2026-12-15: Owner requested a browser-based alternative to the local launcher. Keep PC-oriented editing and native art, isolate drafts from the game, and do not automatically publish map changes.

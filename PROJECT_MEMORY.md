@@ -88,3 +88,5 @@ Route vegetation hover uses actual proposal placement eligibility, separate from
 ## Maintenance
 
 Read these documents at the start of new development conversations; reconcile against current main. Update CURRENT_PROGRESS.md and other affected files alongside each meaningful development change. Preserve Git history. Do not equate committed code with live verification or owner approval. This requires repository access and active participation; no background monitoring or automatic cross-chat memory is implied.
+
+Forest brush flower replacement exception and progression gate draft panel: projected local gates and regional checkpoints, supported requirement expressions, add/move/delete and save/undo. Native compilation and independent route/link requirements remain separate.
