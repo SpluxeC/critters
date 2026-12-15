@@ -75,6 +75,8 @@ Final automated editor evidence: [11.31.23 full editor suite](https://github.com
 
 Town editor shortcuts: Plant tree, Forest border, Brown fence, White fence. Empty inspected town ground near buildings supports preview planting; native border edits remain gated, and new draft boundaries are removable. Fence line/rectangle uses modular topology.
 
+Desktop usability: tool strip, draft export/import and backup, focus map, zoom-to-edit, tool hints, panel jumps, diagnostic export moved to Developer diagnostics. Review overlays may be hidden without altering validation. Preserve draft revision guard.
+
 ## Maintenance
 
 Read these documents at the start of new development conversations; reconcile against current main. Update CURRENT_PROGRESS.md and other affected files alongside each meaningful development change. Preserve Git history. Do not equate committed code with live verification or owner approval. This requires repository access and active participation; no background monitoring or automatic cross-chat memory is implied.

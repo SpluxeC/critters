@@ -10,6 +10,7 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright'),{cre
   if(hosted)await context.addInitScript(value=>{if(window===top)localStorage.setItem('critters-v1',value)},sentinel);
   await page.goto('http://127.0.0.1:'+server.address().port+(hosted?'/critters/editor/':'/'),{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>!document.getElementById('export').disabled,{},{timeout:120000});
+  assert.equal(await page.locator('#developerTools').getAttribute('open'),null);assert.equal(await page.locator('header #draftExport').count(),1);
   const result=await page.evaluate(async()=>{
    const win=document.getElementById('runtime').contentWindow,api=await win.CRITTERS_HOSHINO_EDITOR_READONLY,m=api.metadata(),reg=api.assetRegistry();
    const charts=m.charts.map(c=>{const p={map:c.id,x:Math.floor(c.w/2),y:Math.floor(c.h/2)},q=api.project(p),r=api.locate(q.x,q.y);return {id:c.id,roundtrip:JSON.stringify(p)===JSON.stringify(r),tile:!!api.sample(q.x,q.y),detail:!!api.detail(c.id),entities:!!api.entities(c.id)}});
@@ -17,6 +18,7 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright'),{cre
    return {width:m.width,height:m.height,cellSize:m.cellSize,charts,overview:o.tiles.length,isolated,assetCount:reg.legacyPaths.length,animations:reg.legacyAnimations.length,save:localStorage.getItem('critters-v1'),runtimeSave:win.localStorage.getItem('critters-v1'),oversized:(()=>{try{api.sampleWindow(0,0,1000,1000);return false}catch{return true}})()};
   });
   assert.equal(result.width,5000);assert.equal(result.height,5000);assert.equal(result.cellSize,25);assert.equal(result.overview,40000);assert.ok(result.charts.length>0);assert.ok(result.charts.every(c=>c.roundtrip&&c.tile&&c.detail&&c.entities),JSON.stringify(result.charts));assert.equal(result.isolated,true);assert.ok(result.assetCount>1000&&result.animations>0);assert.equal(result.save,hosted?sentinel:null);assert.equal(result.runtimeSave,null);assert.equal(result.oversized,true);
+  await page.click('button[data-tool="select"]');assert.equal(await page.locator('#editTool').inputValue(),'select');assert.equal(await page.locator('button[data-tool="select"]').getAttribute('aria-pressed'),'true');await page.keyboard.press('h');assert.equal(await page.locator('#editTool').inputValue(),'pan');
   await page.selectOption('#locations',{index:1});
   await page.waitForFunction(()=>document.getElementById('map').dataset.renderMode==='native',{},{timeout:60000});
   await page.waitForFunction(()=>Number(document.getElementById('map').dataset.frames)>3,{},{timeout:60000});
@@ -149,6 +151,7 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright'),{cre
   await page.selectOption('#editTool','collisionEdit');await page.mouse.click(gameplayTarget.x,gameplayTarget.y);
   await page.waitForFunction(()=>document.getElementById('map').dataset.draftCells==='1');
   await page.fill('#revisionName','QA checkpoint');await page.click('#saveCheckpoint');
+  const [backup]=await Promise.all([page.waitForEvent('download'),page.click('#backupAutosave')]);assert.equal(backup.suggestedFilename(),'hoshino-saved-draft-backup.json');
   const [savedDraft]=await Promise.all([page.waitForEvent('download'),page.click('#draftExport')]);
   const file=await savedDraft.path();assert.ok(file);
   const data=JSON.parse(require('node:fs').readFileSync(file,'utf8'));assert.equal(data.version,2);assert.ok(data.sourceRevision);
@@ -174,7 +177,7 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright'),{cre
   await page.click('#fit');await page.waitForFunction(()=>document.getElementById('map').dataset.renderMode==='overview');
   await page.locator('#minimap').click({position:{x:120,y:100}});assert.equal(await page.locator('#map').getAttribute('data-render-mode'),'overview');
   console.log('Asset previews:',JSON.stringify(assetProof));
-  const [download]=await Promise.all([page.waitForEvent('download'),page.click('#export')]);assert.equal(download.suggestedFilename(),'hoshino-empty-editor-patch.json');
+  await page.locator('#developerTools > summary').click();const [download]=await Promise.all([page.waitForEvent('download'),page.click('#export')]);assert.equal(download.suggestedFilename(),'hoshino-empty-editor-patch.json');
   if(hosted){assert.equal(await page.evaluate(()=>document.getElementById('runtime').contentWindow.CRITTERS_EDITOR_STORAGE_ISOLATED),true);assert.match(data.sourceRevision,/^hosted-/);assert.equal(await page.evaluate(()=>localStorage.getItem('critters-v1')),sentinel)}else await require('./benchmark.cjs')(page);
   assert.deepEqual(errors,[]);console.log(JSON.stringify(result,null,2));
  }finally{if(browser)await browser.close();await new Promise(resolve=>server.close(resolve))}

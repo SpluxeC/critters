@@ -33,6 +33,7 @@ const url='http://127.0.0.1:4179/';
    };
    await render('overview',()=>page.click('#fit'),'overview');
    await render('native',()=>page.selectOption('#locations',{index:1}),'native');
+   const normal=await page.locator('#map').boundingBox();await page.click('#focusMap');await page.waitForFunction(w=>document.getElementById('map').width>w,normal.width);assert.equal(await page.locator('#focusMap').getAttribute('aria-pressed'),'true');await page.click('#focusMap');await page.waitForFunction(w=>Math.abs(document.getElementById('map').width-w)<2,normal.width);
    const before=await page.evaluate(()=>({...cam})),r=await page.locator('#map').boundingBox();
    await page.mouse.move(r.x+r.width/2,r.y+r.height/2);await page.mouse.down({button:'middle'});await page.mouse.move(r.x+r.width/2+64,r.y+r.height/2+32,{steps:4});await page.mouse.up({button:'middle'});
    const after=await page.evaluate(()=>({...cam}));assert.ok(before.x!==after.x||before.y!==after.y,'Pan failed');

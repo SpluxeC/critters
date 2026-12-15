@@ -8,7 +8,7 @@ root.createEditorSession=function({api,model,meta,canvas,cam,proof,point,schedul
  function refresh(){
   const v=store.read(),list=el('revisionList');list.replaceChildren(new Option('Choose revision',''));
   v.revisions.forEach((r,i)=>list.append(new Option(r.label+' · '+r.at,String(i))));
-  el('recoverDraft').disabled=!v.current;el('restoreRevision').disabled=!v.revisions.length;return v;
+  el('recoverDraft').disabled=!v.current;el('backupAutosave').disabled=!v.current;el('restoreRevision').disabled=!v.revisions.length;el('backupStatus').textContent=v.current&&v.current.draft.sourceRevision!==proof.revision?'Saved draft is from a different editor revision. Download its backup before making new edits.':'';return v;
  }
  function save(){
   try{const p=packed(),v=store.read();if(!started&&v.current?.draft?.cells?.length&&JSON.stringify(v.current.draft)!==JSON.stringify(p))store.checkpoint(v.current.draft,'Before new session');
@@ -28,7 +28,8 @@ root.createEditorSession=function({api,model,meta,canvas,cam,proof,point,schedul
  el('recoverDraft').onclick=()=>{try{const v=store.read();if(v.current&&(!model.status().cells||confirm('Replace current draft with autosave?')))restore(v.current.draft)}catch(e){el('saveStatus').textContent=e.message}};
  el('restoreRevision').onclick=()=>{try{const value=el('revisionList').value;if(value==='')return;const r=store.read().revisions[Number(value)];if(r&&(!model.status().cells||confirm('Replace current draft with saved revision?')))restore(r.draft)}catch(e){el('saveStatus').textContent=e.message}};
  el('draftImport').onchange=async()=>{const file=el('draftImport').files[0];el('draftImport').value='';if(!file)return;try{if(file.size>P.MAX_BYTES)throw Error('Draft file too large');const raw=JSON.parse(await file.text());const p=['critters-hoshino-reviewed-local-draft','critters-hoshino-reviewed-online-draft'].includes(raw.format)?raw.draft:raw;if(model.status().cells&&!confirm('Replace the current draft?'))return;await restore(p)}catch(e){el('saveStatus').textContent=e.message}};
- el('draftExport').onclick=()=>{try{download(packed(),'hoshino-editor-draft.json')}catch(e){update(e.message)}};
+ el('draftExport').onclick=()=>{try{download(packed(),'hoshino-editor-draft.json');update('Draft exported. Keep the JSON file as a backup.')}catch(e){update(e.message)}};
+ el('backupAutosave').onclick=()=>{try{const v=store.read();if(v.current)download(v.current.draft,'hoshino-saved-draft-backup.json')}catch(e){el('backupStatus').textContent=e.message}};
  el('reviewExport').onclick=async()=>{try{if(importing||walk||armed)return;await checkRevision();const p=packed(),r=api.validateDraft(model.snapshot());if((r.totalErrors??r.issues.filter(i=>i.severity==='error').length)>0||r.checkedWindows!==r.totalWindows)throw Error('Resolve validation errors and unchecked windows before review export');download(proof.hosted?{...P.review(p,r),format:'critters-hoshino-reviewed-online-draft'}:P.review(p,r),proof.hosted?'hoshino-reviewed-online-draft.json':'hoshino-reviewed-local-draft.json');el('reviewStatus').textContent='Exported review bundle · '+r.totalIssues+' issues · not a production patch'}catch(e){el('reviewStatus').textContent=e.message}};
  function center(p){cam.z=Math.max(20,cam.z);cam.x=Math.max(0,Math.min(meta.width-canvas.width/cam.z,p.x+.5-canvas.width/cam.z/2));cam.y=Math.max(0,Math.min(meta.height-canvas.height/cam.z,p.y+.5-canvas.height/cam.z/2));schedule()}
  function stop(){api.stopWalk();walk=null;armed=false;el('walkStop').disabled=true;el('walkStart').disabled=false;el('walkStatus').textContent='Walk test stopped · draft unchanged';schedule()}
