@@ -24,6 +24,7 @@ const root=path.resolve(__dirname,'../..');
   },mode);
   const fixtures=await discover('grass'),paths=await discover('path');
   assert.ok(paths.length,'No inspected regional path fixture');
+  const forest=await page.evaluate(async p=>{const api=await document.getElementById('runtime').contentWindow.CRITTERS_HOSHINO_EDITOR_READONLY;const b=api.editCell(p.x,p.y),a={x:p.x,y:p.y,map:b.map,localX:b.localX,localY:b.localY,asset:{id:'draft:1',assetId:'forest:tree:woodland',origin:'draft',boundary:true},structuralProposal:true};api.setDraft({cells:[a]});try{const r=api.validateDraft({cells:[a]});return {ground:b.terrain,eligible:b.forestPathEligible,blocked:r.totalErrors>0,review:r.issues.some(i=>i.code==='structural-proposal')}}finally{api.setDraft({cells:[]})}},paths[0].c);assert.deepEqual(forest,{ground:'path',eligible:true,blocked:true,review:true});
   await browser.close();browser=null;await new Promise(resolve=>server.close(resolve));server=null;
   assert.ok(fixtures.length,'No inspected regional dry-ground fixture');let report,last;
   for(const [i,f] of fixtures.entries()){try{report=await stage(P.review(P.pack({cells:[f.c]},proof),f.r),path.join(temp,'candidate-'+i),root);break}catch(e){last=e;console.log('Rejected regional candidate:',e.message)}}

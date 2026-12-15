@@ -253,8 +253,11 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
   captured.set(k,record);return record;
  }
  function captureRoutePath(x,y){
-  const b=captureTerrain(x,y);if(!b?.routePaintEligible)return false;
-  b.sceneryInspected=true;b.groundSource='regional-path';b.terrainEditable=true;b.editable=true;
+  const b=captureTerrain(x,y);if(!b||b.asset||nativeSceneOccupied(x,y)||nativeStructure(x,y))return false;
+  const regional=b.routePaintEligible===true;
+  const local=b.map!=='region'&&b.terrainEditable&&['path','road','plaza','stone'].includes(b.terrain);
+  if(!regional&&!local)return false;
+  b.sceneryInspected=true;b.groundSource=regional?'regional-path':'settlement-path';b.terrainEditable=true;b.editable=true;b.forestPathEligible=true;
   return true;
  }
  function captureGround(x,y,id,w,h,groundSource=null,stableId=null,stableOrigin=null){
@@ -500,11 +503,12 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
    const k=cellKey(c.x,c.y),b=captured.get(k),a=c.asset,def=a&&entriesById.get(a.assetId),spec=a&&topology.spec(a.assetId),decor=!!def&&a?.assetId?.startsWith('decor:'),structural=a&&(decor||def?.forest||['fence','cliff','ledge','stairs'].includes(spec?.family));
    const recovered=c.recoveryProposal===true&&b?.terrainPreview&&!c.gameplay&&(!Object.hasOwn(c,'terrain')||!!window.CRITTERS_TERRAIN_ART.slot(c.terrain))&&(!a||!!def&&(decor||def.forest||!!spec)&&(!a.boundary||def.forestSolid))&&(!c.objectProposal||objectCheck(b,c.objectProposal,{recovery:true}));
    if(c.recoveryProposal&&!recovered)throw Error('Unrecoverable visual edit at '+k);
-   const proposal=c.structuralProposal===true&&b&&(recovered||(b.structuralSource?(!a||structural&&(b.asset?.boundary?!!a.boundary&&!!def?.forestSolid:b.asset?.assetId?.startsWith('decor:')?decor:!!spec&&spec.family===topology.spec(b.asset?.assetId)?.family)):b.editable&&!b.asset&&!b.routePaintEligible&&(!a||structural&&(decor||def?.placeable&&def.terrain.includes(b.terrain)&&(!def.forest||b.forestEligible||b.map!=='region'&&b.sceneryInspected)))));if(c.structuralProposal&&!proposal)throw Error('Invalid structural proposal');if(!b||(Object.hasOwn(c,'asset')&&!recovered&&!proposal&&!b.editable&&!(b.forestEditable&&c.asset?.boundary&&entriesById.get(c.asset.assetId)?.forestSolid))||(Object.hasOwn(c,'terrain')&&!b.terrainEditable&&!(c.terrainProposal===true&&b.terrainPreview))||b.map!==c.map||b.localX!==c.localX||b.localY!==c.localY||next.has(k))throw Error('Draft targets protected or stale coordinates');
+   const routeForest=b?.editable&&b.sceneryInspected&&!b.asset&&(b.routePaintEligible||b.forestPathEligible)&&['path','road','plaza','stone'].includes(b.terrain)&&(!a||def?.forest&&def.placeable&&(!a.boundary||def.forestSolid));
+   const proposal=c.structuralProposal===true&&b&&(recovered||routeForest||(b.structuralSource?(!a||structural&&(b.asset?.boundary?!!a.boundary&&!!def?.forestSolid:b.asset?.assetId?.startsWith('decor:')?decor:!!spec&&spec.family===topology.spec(b.asset?.assetId)?.family)):b.editable&&!b.asset&&!b.routePaintEligible&&(!a||structural&&(decor||def?.placeable&&def.terrain.includes(b.terrain)&&(!def.forest||b.forestEligible||b.map!=='region'&&b.sceneryInspected)))));if(c.structuralProposal&&!proposal)throw Error('Invalid structural proposal');if(!b||(Object.hasOwn(c,'asset')&&!recovered&&!proposal&&!b.editable&&!(b.forestEditable&&c.asset?.boundary&&entriesById.get(c.asset.assetId)?.forestSolid))||(Object.hasOwn(c,'terrain')&&!b.terrainEditable&&!(c.terrainProposal===true&&b.terrainPreview))||b.map!==c.map||b.localX!==c.localX||b.localY!==c.localY||next.has(k))throw Error('Draft targets protected or stale coordinates');
    if(Object.hasOwn(c,'terrain')&&!(c.terrainProposal===true?window.CRITTERS_TERRAIN_ART.slot(c.terrain):safeGround.includes(c.terrain)))throw Error('Unsupported terrain');
    if(c.terrainProposal&&(!b.terrainPreview||!Object.hasOwn(c,'terrain')))throw Error('Invalid terrain proposal');
    if(c.objectProposal&&!objectCheck(b,c.objectProposal,{recovery:!!recovered}))throw Error('Invalid object proposal at '+k);
-   if(c.asset&&(!proposal&&!entriesById.get(c.asset.assetId)?.placeable||!recovered&&b.routePaintEligible&&!c.asset.assetId.startsWith('decor:')))throw Error('Unsupported asset');
+   if(c.asset&&(!proposal&&!entriesById.get(c.asset.assetId)?.placeable||!recovered&&!proposal&&b.routePaintEligible&&!c.asset.assetId.startsWith('decor:')))throw Error('Unsupported asset');
    if(c.gameplay&&!gameplayCheck({...b,terrain:c.terrain??b.terrain},c.gameplay,Object.hasOwn(c,'asset')?c.asset:b.asset))throw Error('Invalid gameplay record');
    if(c.asset?.boundary&&!entriesById.get(c.asset.assetId)?.forestSolid)throw Error('Boundary needs solid woodland art');
    next.set(k,clone(c));
