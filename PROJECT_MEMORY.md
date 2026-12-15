@@ -67,6 +67,8 @@ Final automated editor evidence: [11.31.23 full editor suite](https://github.com
 
 [11.31.26 existing asset editing](docs/phase-11.31.26-existing-assets.md): explicit replacement of supported native nonblocking decorations, solid canopy replacement and direct linked-object selection. Empty-only brush remains default. Full native asset edit coverage and hosted compile/apply remain pending.
 
+[11.31.27 route painting](docs/phase-11.31.27-route-painting.md): paint inspected walkable regional paths without rewriting route geometry or progression. Protected connectors and blocking construction remain excluded.
+
 ## Maintenance
 
 Read these documents at the start of new development conversations; reconcile against current main. Update CURRENT_PROGRESS.md and other affected files alongside each meaningful development change. Preserve Git history. Do not equate committed code with live verification or owner approval. This requires repository access and active participation; no background monitoring or automatic cross-chat memory is implied.

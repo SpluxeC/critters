@@ -66,7 +66,7 @@ function resolveLayers(plans){
  return {effective,layers};
 }
 const adapters={
- regional:{compile:R.compileRegional,anchors:[ANCHOR,R.DRAW,R.VIS]},
+ regional:{compile:R.compileRegional,anchors:[ANCHOR,R.DRAW,R.VIS,R.PATH_ANCHOR]},
  terrain:{compile:T.compile,anchors:[ANCHOR]},
  decoration:{compile:A.compileAssets,anchors:[ANCHOR,A.DRAW_ANCHOR]},
  forest:{compile:F.compileForest,anchors:[ANCHOR,'async function loadHoshino(){',C.DRAW,"    if(plan.entranceClearance){art.drawUnderstory(ctx,x*S-ox,y*S-oy,plan,t.terrain,uploadedArt);continue;}","   if(plan.entranceClearance){art.drawUnderstory(ctx,x*S-ox,y*S-oy,plan,biome,uploadedArt);continue;}"]},

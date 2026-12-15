@@ -172,7 +172,7 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
    s=previewState;s.worldMinutes=options.night?1320:720;hoshinoRuntime=renderRuntime;hoshinoOwner=null;
    if(C.width!==width||C.height!==height){C.width=width;C.height=height;}
    resetTerrainFrame();
-   drawHoshino({zoom:z/S,vw:width*S/z,vh:height*S/z,ox:x*S,oy:y*S,now:options.still?0:performance.now(),still:!!options.still,layers:options.layers||{},captureTerrain,captureGround,captureForest,captureCompiledForest,captureCompiledRegional,nativeFenceMask,previewActors,encounterAt:(x,y)=>!!draft.get(cellKey(x,y))?.gameplay?.encounter,drawDraft:(ox,oy,vw,vh,depth)=>drawDraft(ox,oy,vw,vh,!!options.still,!!options.night,options.layers,depth)});
+   drawHoshino({zoom:z/S,vw:width*S/z,vh:height*S/z,ox:x*S,oy:y*S,now:options.still?0:performance.now(),still:!!options.still,layers:options.layers||{},captureTerrain,captureGround,captureRoutePath,captureForest,captureCompiledForest,captureCompiledRegional,nativeFenceMask,previewActors,encounterAt:(x,y)=>!!draft.get(cellKey(x,y))?.gameplay?.encounter,drawDraft:(ox,oy,vw,vh,depth)=>drawDraft(ox,oy,vw,vh,!!options.still,!!options.night,options.layers,depth)});
    const out=target.getContext('2d');out.setTransform(1,0,0,1,0,0);out.imageSmoothingEnabled=false;out.clearRect(0,0,width,height);out.drawImage(C,0,0);
    return true;
   }finally{s=oldS;hoshinoRuntime=oldRuntime;hoshinoOwner=oldOwner;}
@@ -210,10 +210,18 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
    nav.endpoints(p.map).some(o=>Math.abs(o.x-p.x)+Math.abs(o.y-p.y)<=1)||
    (m?.places||[]).some(o=>p.x>=o.x&&p.x<o.x+o.w&&p.y>=o.y&&p.y<o.y+o.h)||
    [...(m?.interactive||[]),...(m?.gates||[]),...(m?.npcs||[]),...(m?.npcs||[]).flatMap(o=>o.patrol||[])].some(o=>o.x===p.x&&o.y===p.y);
+  // A route path is an overlay, not the underlying biome. Permit explicit
+  // appearance edits only; do not remove authored route, encounter or access data.
+  const routePaintEligible=p.map==='region'&&kind==='path'&&t.overlay==='path'&&t.path&&t.terrain!=='water'&&nav.valid(p,cap)&&!t.bridge&&!t.waterRoute&&!t.naturalBorder&&!t.restriction&&!t.cutter&&!t.elevationKind&&!t.level&&!t.ledgeDirection&&!t.landGrass&&!t.connectorIds?.length&&!t.settlementBoundaryTheme&&!nav.endpoints(p.map).some(o=>Math.abs(o.x-p.x)<=3&&Math.abs(o.y-p.y)<=3);
   const forestEligible=!protectedCell&&['grass','yard'].includes(kind)&&!nav.endpoints(p.map).some(o=>Math.abs(o.x-p.x)<=3&&Math.abs(o.y-p.y)<=4)&&(m?.places||[]).every(o=>p.x<o.x-2||p.x>=o.x+o.w+2||p.y<o.y-3||p.y>=o.y+o.h+4);
   const entrance=entranceTarget(p);
-  const record={forestEligible,entranceTarget:entrance,gameplayEligible:!!entrance,x,y,map:p.map,localX:p.x,localY:p.y,terrain:kind,asset:null,editable:false,terrainEditable:!protectedCell,sceneryInspected:false};
+  const record={routePaintEligible,forestEligible,entranceTarget:entrance,gameplayEligible:!!entrance,x,y,map:p.map,localX:p.x,localY:p.y,terrain:kind,asset:null,editable:false,terrainEditable:!protectedCell,sceneryInspected:false};
   captured.set(k,record);return record;
+ }
+ function captureRoutePath(x,y){
+  const b=captureTerrain(x,y);if(!b?.routePaintEligible)return false;
+  b.sceneryInspected=true;b.groundSource='regional-path';b.terrainEditable=true;b.editable=true;
+  return true;
  }
  function captureGround(x,y,id,w,h,groundSource=null,stableId=null,stableOrigin=null){
   const k=cellKey(x,y),b=captureTerrain(x,y);if(!b)return false;
@@ -388,7 +396,7 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
   const record=a=>a?{id:a.id,assetId:a.assetId,origin:a.origin,w:a.w??25,h:a.h??17}:null,ops=[];
   for(const c of cells){
    const b=editCell(c.x,c.y),p=surface.locate(c.x,c.y),t=surface.sample(c.x,c.y)?.tile;
-   if(p?.map!=='region'||p.x!==c.localX||p.y!==c.localY||!b?.editable||!b.sceneryInspected||!['regional-route','regional-biome','regional-benchmark','regional-empty'].includes(b.groundSource)||b.terrain!=='grass'||t?.terrain!=='grass'||c.asset?.boundary||c.asset&&!groundIds.has(c.asset.assetId.slice(6))||b.asset&&!groundIds.has(b.asset.assetId.slice(6)))throw Error('Regional cell is not an inspected dry route margin '+c.x+','+c.y);
+   if(p?.map!=='region'||p.x!==c.localX||p.y!==c.localY||!b?.editable||!b.sceneryInspected||!(b.groundSource==='regional-path'&&b.routePaintEligible&&t?.overlay==='path'||['regional-route','regional-biome','regional-benchmark','regional-empty'].includes(b.groundSource)&&b.terrain==='grass'&&t?.terrain==='grass')||c.asset?.boundary||c.asset&&!groundIds.has(c.asset.assetId.slice(6))||b.asset&&!groundIds.has(b.asset.assetId.slice(6)))throw Error('Regional cell is not an inspected dry route margin '+c.x+','+c.y);
    ops.push({map:'region',x:p.x,y:p.y,source:b.groundSource,beforeGround:b.terrain,afterGround:c.terrain??b.terrain,beforeAsset:record(b.asset),afterAsset:record(Object.hasOwn(c,'asset')?c.asset:b.asset)});
   }
   return clone(ops);
@@ -442,7 +450,7 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
   for(const c of snapshot.cells){
    const k=cellKey(c.x,c.y),b=captured.get(k);if(!b||(Object.hasOwn(c,'asset')&&!b.editable&&!(b.forestEditable&&c.asset?.boundary&&entriesById.get(c.asset.assetId)?.forestSolid))||(Object.hasOwn(c,'terrain')&&!b.terrainEditable)||b.map!==c.map||b.localX!==c.localX||b.localY!==c.localY||next.has(k))throw Error('Draft targets protected or stale coordinates');
    if(Object.hasOwn(c,'terrain')&&!safeGround.includes(c.terrain))throw Error('Unsupported terrain');
-   if(c.asset&&!entriesById.get(c.asset.assetId)?.placeable)throw Error('Unsupported asset');
+   if(c.asset&&(!entriesById.get(c.asset.assetId)?.placeable||b.routePaintEligible&&!c.asset.assetId.startsWith('decor:')))throw Error('Unsupported asset');
    if(c.gameplay&&!gameplayCheck({...b,terrain:c.terrain??b.terrain},c.gameplay,Object.hasOwn(c,'asset')?c.asset:b.asset))throw Error('Invalid gameplay record');
    if(c.asset?.boundary&&!entriesById.get(c.asset.assetId)?.forestSolid)throw Error('Boundary needs solid woodland art');
    next.set(k,clone(c));

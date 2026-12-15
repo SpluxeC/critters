@@ -37,6 +37,7 @@ function instrumentRenderer(source) {
     ["if(plan.entranceClearance){art.drawUnderstory(ctx,x*S-ox,y*S-oy,plan,t.terrain,uploadedArt);continue;}","if(editorView?.captureForest?.(x,y,plan,t.terrain,endpoints))continue;\n    if(plan.entranceClearance){art.drawUnderstory(ctx,x*S-ox,y*S-oy,plan,t.terrain,uploadedArt);continue;}"],
     ["if(plan.entranceClearance){art.drawUnderstory(ctx,x*S-ox,y*S-oy,plan,biome,uploadedArt);continue;}","if(editorView?.captureForest?.(x,y,plan,biome,endpoints))continue;\n   if(plan.entranceClearance){art.drawUnderstory(ctx,x*S-ox,y*S-oy,plan,biome,uploadedArt);continue;}"],
     ["if(yardFence){const sx=x*S-ox,sy=y*S-oy;depth.push({y:y+1,draw:()=>window.HoshinoFences.draw(ctx,sx,sy,S,yardFence.style,yardFence.mask)});continue;}","if(yardFence){const sx=x*S-ox,sy=y*S-oy,mask=editorView?.nativeFenceMask?.(x,y,yardFence.style,yardFence.mask)??yardFence.mask;depth.push({y:y+1,draw:()=>window.HoshinoFences.draw(ctx,sx,sy,S,yardFence.style,mask)});continue;}"],
+    ["if(typeof t==='object'&&t.overlay)continue;","if(typeof t==='object'&&t.overlay){if(t.overlay==='path'&&!entranceBuffer.has(x+','+y)&&!propTiles.has(x+','+y)&&!occupiedLots.has(x+','+y)&&!actorTiles.has(x+','+y))editorView?.captureRoutePath?.(x,y);continue;}"],
     ["const sample=view.sample(x,y),t=sample?.tile;if(!t)continue;const kind=typeof t==='string'?t:t.overlay||t.terrain;","const sample=view.sample(x,y),t=sample?.tile;if(!t)continue;const kind=typeof t==='string'?t:t.overlay||t.terrain;\n  editorView?.captureTerrain?.(x,y);"],
     ["if(landscape?.layer==='ground')benchmark.draw(ctx,landscape.id,x*S-ox,y*S-oy,S,30,24);\n    else if(id)benchmark.draw(ctx,id,x*S-ox,y*S-oy,S,25,17);","if(landscape?.layer==='ground'){if(editorView?.captureGround?.(x,y,landscape.id,30,24)!==true)benchmark.draw(ctx,landscape.id,x*S-ox,y*S-oy,S,30,24);}\n    else if(editorView?.captureGround?.(x,y,id||null,25,17,q.map==='region'?'regional-benchmark':'settlement-ground')!==true&&id)benchmark.draw(ctx,id,x*S-ox,y*S-oy,S,25,17);"],
     ["else if(!routeScope&&!biomeScope&&['grass','yard','rice','swamp'].includes(kind)&&h%23===0)drawHoshinoGroundTuft(x*S-ox,y*S-oy,h,h%3===0,kind);","else if(!routeScope&&!biomeScope&&['grass','yard','rice','swamp'].includes(kind)&&h%23===0)drawHoshinoGroundTuft(x*S-ox,y*S-oy,h,h%3===0,kind);\n  else if(editorView?.captureGround&&benchmarkGroundFree&&!actorTiles.has(cellKey))editorView.captureGround(x,y,null,25,17,q.map==='region'?'regional-empty':null);"],
@@ -78,6 +79,8 @@ function instrumentRenderer(source) {
   const regional=require('./regional-compiler.cjs');
   if(source.includes(regional.MARK)){
    if(source.split(regional.DRAW_LINE).length!==2)throw Error('Compiled regional renderer anchor changed');
+   const routePaintAnchor="if(routePaint?.source==='regional-path'){const a=routePaint.afterAsset;";
+   if(source.includes(routePaintAnchor))source=source.replace(routePaintAnchor,()=>routePaintAnchor+"editorView?.captureCompiledRegional?.(x,y,routePaint);");
    source=source.replace(regional.DRAW_LINE,()=>regional.DRAW_LINE.replace('const a=regionalEdit.afterAsset;', 'editorView?.captureCompiledRegional?.(x,y,regionalEdit);const a=regionalEdit.afterAsset;'));
   }
   return source;

@@ -45,7 +45,7 @@ function create({baseCell,assets,width,height,nativeStructure=()=>null,gameplayC
  function paint(cells,assetId){
   const a=definition(assetId);if(!a?.placeable)throw Error('This source has no safe placement adapter yet');
   return transaction('Paint asset',(get,put)=>{let placed=0,skipped=0;for(const {x,y} of points(cells)){
-   const c=get(x,y);if(!c?.editable||c.asset||c.gameplay||!a.terrain.includes(c.terrain)||a.forest&&!c.forestEligible){skipped++;continue}
+   const c=get(x,y);if(!c?.editable||c.asset||c.gameplay||c.routePaintEligible&&!assetId.startsWith('decor:')||!a.terrain.includes(c.terrain)||a.forest&&!c.forestEligible){skipped++;continue}
    put(x,y,{...c,asset:{id:'draft:'+ ++serial,assetId,origin:'draft'}});placed++;
   }return {placed,skipped}})
  }
@@ -58,7 +58,7 @@ function create({baseCell,assets,width,height,nativeStructure=()=>null,gameplayC
     const c=get(x,y),existing=topology.spec(c?.asset?.assetId)||nativeStructure(x,y);
     if(existing&&spec.gate&&c?.editable&&c.asset&&existing.family==='fence'&&existing.style===spec.style){put(x,y,{...c,asset:{...c.asset,assetId}});placed++;continue}
     if(existing&&(!existing.native||spec.family==='fence')&&existing.family===spec.family&&existing.style===spec.style&&existing.level===spec.level&&existing.direction===spec.direction&&!spec.gate){joined++;continue}
-    if(!c?.editable||c.asset||c.gameplay||existing||!a.terrain.includes(c.terrain))throw Error('Construction blocked; no cells changed');
+    if(!c?.editable||c.routePaintEligible||c.asset||c.gameplay||existing||!a.terrain.includes(c.terrain))throw Error('Construction blocked; no cells changed');
     put(x,y,{...c,asset:{id:'draft:'+ ++serial,assetId,origin:'draft'}});placed++;
    }return {placed,joined}
   })
@@ -150,14 +150,14 @@ function create({baseCell,assets,width,height,nativeStructure=()=>null,gameplayC
  function move(selection,dx,dy){
   if(!Number.isInteger(dx)||!Number.isInteger(dy))throw Error('Move must snap to tiles');if(!dx&&!dy)return {changed:0,selection:copy(selection)};
   return transaction('Move assets',(get,put)=>{const group=getSelection(selection,get),source=new Set(group.map(c=>key(c.x,c.y)));
-   for(const c of group){const t=get(c.x+dx,c.y+dy),a=definition(c.asset.assetId);if(!t?.editable||t.gameplay||!a.terrain.includes(t.terrain)||a.forest&&!t.forestEligible||t.asset&&!source.has(key(t.x,t.y)))throw Error('Move blocked; no assets changed')}
+   for(const c of group){const t=get(c.x+dx,c.y+dy),a=definition(c.asset.assetId);if(!t?.editable||t.routePaintEligible&&!a.id.startsWith('decor:')||t.gameplay||!a.terrain.includes(t.terrain)||a.forest&&!t.forestEligible||t.asset&&!source.has(key(t.x,t.y)))throw Error('Move blocked; no assets changed')}
    for(const c of group)put(c.x,c.y,{...c,asset:null});
    const result=[];for(const c of group){const x=c.x+dx,y=c.y+dy,t=get(x,y);put(x,y,{...t,asset:c.asset});result.push({x,y,id:c.asset.id})}return {selection:result,moved:group.length}
   })
  }
  function clipboard(selection){const group=getSelection(selection,current);if(!group.length)return [];const x=Math.min(...group.map(c=>c.x)),y=Math.min(...group.map(c=>c.y));return group.map(c=>({dx:c.x-x,dy:c.y-y,assetId:c.asset.assetId,w:c.asset.w,h:c.asset.h}))}
  function paste(clip,x,y){if(!Array.isArray(clip)||clip.length>LIMIT)throw Error('Invalid clipboard');
-  return transaction('Paste assets',(get,put)=>{const occupied=new Set(),targets=clip.map(p=>{const a=definition(p.assetId),tx=x+p.dx,ty=y+p.dy,t=get(tx,ty),k=key(tx,ty);if(!a?.placeable||!t?.editable||t.asset||t.gameplay||!a.terrain.includes(t.terrain)||a.forest&&!t.forestEligible||occupied.has(k))throw Error('Paste blocked; no assets changed');occupied.add(k);return {t,a,p}});
+  return transaction('Paste assets',(get,put)=>{const occupied=new Set(),targets=clip.map(p=>{const a=definition(p.assetId),tx=x+p.dx,ty=y+p.dy,t=get(tx,ty),k=key(tx,ty);if(!a?.placeable||!t?.editable||t.routePaintEligible&&!a.id.startsWith('decor:')||t.asset||t.gameplay||!a.terrain.includes(t.terrain)||a.forest&&!t.forestEligible||occupied.has(k))throw Error('Paste blocked; no assets changed');occupied.add(k);return {t,a,p}});
    const selection=[];for(const {t,a,p} of targets){const asset={id:'draft:'+ ++serial,assetId:a.id,origin:'draft',...(p.w&&p.h?{w:p.w,h:p.h}:{})};put(t.x,t.y,{...t,asset});selection.push({x:t.x,y:t.y,id:asset.id})}return {pasted:selection.length,selection}
   })
  }
@@ -171,7 +171,7 @@ function create({baseCell,assets,width,height,nativeStructure=()=>null,gameplayC
    if(Object.hasOwn(d,'terrain')&&(!(b.terrainEditable??b.editable)||!GROUND.includes(kind)))throw Error('Protected terrain');
    if(Object.hasOwn(d,'asset')){
     if(!b.editable&&!(b.forestEditable&&a?.boundary&&def?.forestSolid))throw Error('Protected asset');
-    if(a&&(!def?.placeable||a.boundary&&!def.forestSolid||!b.forestEditable&&(!def.terrain.includes(kind)||def.forest&&!b.forestEligible)))throw Error('Incompatible imported asset');
+    if(a&&(!def?.placeable||b.routePaintEligible&&!a.assetId.startsWith('decor:')||a.boundary&&!def.forestSolid||!b.forestEditable&&(!def.terrain.includes(kind)||def.forest&&!b.forestEligible)))throw Error('Incompatible imported asset');
     if(a){if(ids.has(a.id))throw Error('Duplicate asset');ids.add(a.id);const match=/^draft:(\d+)$/.exec(a.id);if(a.origin==='draft'&&!match)throw Error('Invalid draft identity');if(match){const n=Number(match[1]);if(!Number.isSafeInteger(n))throw Error('Invalid asset serial');maxSerial=Math.max(maxSerial,n)}}
    }
    if(d.gameplay&&!gameplayCheck(b,d.gameplay,a))throw Error('Invalid gameplay record');

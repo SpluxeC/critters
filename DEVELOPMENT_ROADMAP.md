@@ -134,6 +134,10 @@ Owner authorized browser-based access on 2026-12-15. [Hosted workspace](docs/pha
 
 [Scoped implementation](docs/phase-11.31.26-existing-assets.md): direct replacement and linked selection; full existing asset editing remains active, not unrestricted. Native fence/cliff removal, linked property changes and arbitrary multi-tile assets still require collision/progression adapters.
 
+## Phase 11.31.27 — Route path painting
+
+[Scoped implementation](docs/phase-11.31.27-route-painting.md): existing dry, walkable regional path overlays can be painted with supported materials and compatible nonblocking decorations. Native travel/access semantics preserved; verification pending.
+
 ## Broader proposed roadmap
 
 | Group | Scope | Priority / status |
