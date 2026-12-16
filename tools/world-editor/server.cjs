@@ -18,6 +18,9 @@ const digest = b => crypto.createHash('sha256').update(b).digest('hex');
 // replace only the camera and player-dependent presentation. Fail on source drift.
 function instrumentRenderer(source) {
   const edits = [
+    ["if(drawHoshinoApprovedGround(theme,kind,q.x,q.y,x*S-ox,y*S-oy,neighbor))continue;","if(['orchard-blossom','woodland-flowers','lakeside-flowers'].includes(hoshinoApprovedGroundMark(theme,kind,q.x,q.y))&&editorView?.captureGround?.(x,y,'flower-cluster',25,15,'procedural-flower'))continue;\n   if(drawHoshinoApprovedGround(theme,kind,q.x,q.y,x*S-ox,y*S-oy,neighbor))continue;"],
+    ["if(theme&&drawHoshinoSettlementDetail(theme,kind,x*S-ox,y*S-oy,h))continue;","if(theme&&kind==='yard'&&h%3===0&&editorView?.captureGround?.(x,y,'flower-cluster',23,14,'procedural-flower'))continue;\n  if(theme&&drawHoshinoSettlementDetail(theme,kind,x*S-ox,y*S-oy,h))continue;"],
+    ["if(art.drawDetail(ctx,x*S-ox,y*S-oy,plan,art.windFrame(x,y,ambientNow,ambientStill),uploadedArt))continue;","if(plan?.type==='flower'&&editorView?.captureGround?.(x,y,'wildflower-grass',25,17,'procedural-flower'))continue;\n   if(art.drawDetail(ctx,x*S-ox,y*S-oy,plan,art.windFrame(x,y,ambientNow,ambientStill),uploadedArt))continue;"],
     ["const view=hoshinoRenderView(hoshinoRuntime,p,ox,oy,vw,vh);","const view=hoshinoRenderView(hoshinoRuntime,p,ox,oy,vw,vh);if(editorView?.previewObjects)editorView.previewObjects(view);if(editorView?.previewActors)view.actors=editorView.previewActors(view.actors);"],
     ["if(hoshinoVisualKind(hoshinoProjectedVisualTile(hoshinoRuntime,sample))==='water'){","if((hoshinoRuntime.editorTerrain?.(x,y)??hoshinoVisualKind(hoshinoProjectedVisualTile(hoshinoRuntime,sample)))==='water'){"],
     ["if(hoshinoTallGrassTile(t,local,q.x,q.y)&&!endpoints.some(e=>e.x===x&&e.y===y)","if((editorView?.encounterAt?.(x,y)||hoshinoTallGrassTile(t,local,q.x,q.y))&&!endpoints.some(e=>e.x===x&&e.y===y)"],
