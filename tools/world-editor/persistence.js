@@ -1,7 +1,7 @@
 /* Versioned drafts, bounded local revisions, and reviewed export. */
 (function(root){
 'use strict';
-const FORMAT='critters-hoshino-editor-draft',VERSION=2,MAX=10000,MAX_BYTES=3500000,KEY='critters-editor-drafts-v2';
+const FORMAT='critters-hoshino-editor-draft',VERSION=2,MAX=250000,MAX_BYTES=180000000,LEGACY_BYTES=3500000,KEY='critters-editor-drafts-v2';
 const clone=v=>JSON.parse(JSON.stringify(v));
 const canonical=v=>Array.isArray(v)?v.map(canonical):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canonical(v[k])])):v;
 const same=(a,b)=>JSON.stringify(canonical(a))===JSON.stringify(canonical(b));
@@ -45,14 +45,36 @@ function visualRecovery(cells){
 function parse(raw,proof,w,h){if(typeof raw!=='string'||raw.length>MAX_BYTES)throw Error('Draft exceeds import size limit');return validate(JSON.parse(raw),proof,w,h)}
 function createStore(storage,clock=()=>new Date().toISOString()){
  function read(){const raw=storage.getItem(KEY);if(!raw)return {current:null,revisions:[]};const v=JSON.parse(raw);if(!v||!Array.isArray(v.revisions))throw Error('Saved history is corrupt; export or clear manually');return v}
- function write(v){const raw=JSON.stringify(v);if(raw.length>MAX_BYTES)throw Error('Local storage limit; export draft to a file');storage.setItem(KEY,raw)}
+ function write(v){const raw=JSON.stringify(v);if(raw.length>LEGACY_BYTES)throw Error('Local storage limit; export draft to a file');storage.setItem(KEY,raw)}
  function save(p){const v=read();v.current={at:clock(),draft:clone(p)};write(v);return v.current}
- function checkpoint(p,label){const v=read(),r={at:clock(),label:String(label||'Checkpoint').slice(0,80),draft:clone(p)};v.revisions.unshift(r);v.revisions=v.revisions.slice(0,8);v.current={at:r.at,draft:clone(p)};while(JSON.stringify(v).length>MAX_BYTES&&v.revisions.length>1)v.revisions.pop();write(v);return r}
+ function checkpoint(p,label){const v=read(),r={at:clock(),label:String(label||'Checkpoint').slice(0,80),draft:clone(p)};v.revisions.unshift(r);v.revisions=v.revisions.slice(0,8);v.current={at:r.at,draft:clone(p)};while(JSON.stringify(v).length>LEGACY_BYTES&&v.revisions.length>1)v.revisions.pop();write(v);return r}
  return {read,save,checkpoint};
+}
+// IndexedDB stores large structured drafts without the localStorage string quota.
+function createLargeStore(idb,legacy,clock=()=>new Date().toISOString()){
+ const ready=new Promise((resolve,reject)=>{if(!idb)return reject(Error('IndexedDB unavailable'));const req=idb.open('critters-world-editor',1);req.onupgradeneeded=()=>{req.result.createObjectStore('drafts')};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error||Error('Cannot open draft database'));req.onblocked=()=>reject(Error('Draft database upgrade blocked'));});
+ let state,queue=Promise.resolve();
+ async function get(key){const db=await ready;return new Promise((resolve,reject)=>{const tx=db.transaction('drafts','readonly'),r=tx.objectStore('drafts').get(key);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
+ async function write(value){const db=await ready;await new Promise((resolve,reject)=>{const tx=db.transaction('drafts','readwrite');tx.objectStore('drafts').put(value,'history');tx.oncomplete=()=>resolve();tx.onabort=tx.onerror=()=>reject(tx.error||Error('Draft storage write failed'))});state=value;return value}
+ const initialized=(async()=>{state=await get('history');if(!state){try{state=createStore(legacy,clock).read()}catch(e){throw Error('Legacy draft could not be migrated: '+e.message)}await write(state)}return state})();
+ initialized.catch(()=>{});
+ function mutate(fn){const task=queue.catch(()=>{}).then(async()=>{await initialized;const {next,result}=fn(state);await write(next);return result});queue=task;return task}
+ return {read:async()=>{await initialized;return state},save:p=>mutate(v=>{const current={at:clock(),draft:p};return {next:{...v,current},result:current}}),checkpoint:(p,label)=>mutate(v=>{const r={at:clock(),label:String(label||'Checkpoint').slice(0,80),draft:p};return {next:{current:{at:r.at,draft:p},revisions:[r,...v.revisions].slice(0,8)},result:r}})};
+}
+// Merge only non-conflicting records. Draft-local identities are renumbered;
+// native identities and world coordinates are preserved and checked again on restore.
+function mergeCells(existing,incoming){
+ const out=new Map(existing.map(c=>[c.x+','+c.y,clone(c)]));let serial=0;
+ for(const c of out.values()){const m=/^draft:(\d+)$/.exec(c.asset?.id||'');if(m)serial=Math.max(serial,Number(m[1]))}
+ for(const raw of incoming){const c=clone(raw),k=c.x+','+c.y,old=out.get(k);if(old){if(same(old,c))continue;throw Error('Merge conflict at '+k+'; existing draft retained')}
+  if(c.asset?.origin==='draft')c.asset.id='draft:'+ ++serial;out.set(k,c);
+  if(out.size>MAX)throw Error('Merged draft exceeds '+MAX+' cells');
+ }
+ return [...out.values()];
 }
 function review(p,validation){const counts={terrain:0,assets:0,gameplay:0};for(const c of p.cells){if(Object.hasOwn(c,'terrain'))counts.terrain++;if(Object.hasOwn(c,'asset'))counts.assets++;if(c.gameplay)counts.gameplay++}
  const errors=validation.totalErrors??validation.issues.filter(i=>i.severity==='error').length;
  return {format:'critters-hoshino-reviewed-local-draft',version:1,draft:clone(p),review:{counts,checkedTiles:validation.checkedTiles,checkedWindows:validation.checkedWindows,totalWindows:validation.totalWindows,totalIssues:validation.totalIssues,errors,scope:validation.scope},productionReady:false};
 }
-const api={pack,validate,prepareHostedImport,visualRecovery,parse,createStore,review,KEY,MAX_BYTES};if(typeof module==='object'&&module.exports)module.exports=api;else root.CrittersPersistence=api;
+const api={pack,validate,prepareHostedImport,visualRecovery,parse,createStore,createLargeStore,mergeCells,review,KEY,MAX_BYTES,MAX};if(typeof module==='object'&&module.exports)module.exports=api;else root.CrittersPersistence=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
