@@ -2,6 +2,8 @@
 
 Updated 2026-12-13. Source snapshot before non-fence artwork handoff: [d52ed0c](https://github.com/SpluxeC/critters/commit/d52ed0cb4d77cca139331057a1bfac18c10601e2). Reconcile current main before new development.
 
+2026-12-16 — Owner-approved Brumbral replaces the unfinished Veiloo design in Index #085 as a standalone Shadow Critter, encountered in Hidden Forest. The roster remains 212, and #085 and its legacy save alias are preserved. Both 96×96 battle views are the unchanged approved artwork. Archive Keeper and Warden Veyra retain a Ghost team member at the same levels using Wispcoil and Wraithmane respectively. No map or player sprite changes.
+
 ## Current focus
 2026-12-16 — 11.32.1–11.32.3 implementation: complete draft planning/250,000-cell operation ledger and staged compiler entry point; persistent hash-checked ordered world-edit manifest with native scenery overrides and erasure tombstones loaded by game and editor; native walkable decoration placement/replacement/move/erase adapter with baseline evidence export (Editor Build 8). All 8 new fixture tests passed in isolated JavaScript harness, including 250,000 cells and cross-batch moves; hosted renderer instrumentation and edited script syntax checks passed. Empty manifest: no map edits published. Legacy compiler remains for existing narrow candidate tests. Native scenery requiring collision changes, all later operation categories and same-cell combinations remain pending adapters; actual browser/native candidate acceptance and CLI filesystem execution not independently verified. First 18,637-cell mixed draft remains unpublished, reserved for 11.32.15. See data/world-edits/README.md.
 

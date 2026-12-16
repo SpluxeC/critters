@@ -1704,7 +1704,7 @@ const GYM_CHALLENGES=Object.freeze([
  ],leader:{id:'highland-leader',name:'Highland Gym Leader',x:15,y:6,award:650,team:[{speciesId:'cr-147-clouduck',level:50},{speciesId:'cr-078-breezlet',level:51},{speciesId:'cr-141-jabmink',level:52},{speciesId:'cr-070-thermalet',level:53},{speciesId:'cr-124-gustwing',level:54}],dialogue:['The strongest wings are guided by a clear purpose.']}},
  {id:'ancientTown',room:'ancientTownGym',town:'ancientTown',number:8,type:'Ghost',active:true,badgeName:'Relic Badge',trainerIds:['ancient-g1','ancient-g2','ancient-g3','ancient-g4'],leaderId:'ancient-leader',puzzle:'relic-inscriptions',
  trainers:[
- {id:'ancient-g1',name:'Archive Keeper',x:5,y:20,award:430,team:[{speciesId:'cr-085-veiloo',level:53},{speciesId:'cr-132-echomoth',level:54}],dialogue:['Read the inscriptions; the past still has much to teach us.']},
+ {id:'ancient-g1',name:'Archive Keeper',x:5,y:20,award:430,team:[{speciesId:'cr-087-hollowkin',level:53},{speciesId:'cr-132-echomoth',level:54}],dialogue:['Read the inscriptions; the past still has much to teach us.']},
  {id:'ancient-g2',name:'Relic Guardian',x:24,y:20,award:445,team:[{speciesId:'cr-176-spooklet',level:54},{speciesId:'cr-197-spectrill',level:55},{speciesId:'cr-130-hauntlet',level:55}],dialogue:['Not every obstacle can be overcome by brute strength.']},
  {id:'ancient-g3',name:'Spirit Scholar',x:5,y:12,award:460,team:[{speciesId:'cr-128-wispkin',level:55},{speciesId:'cr-134-lanternik',level:56},{speciesId:'cr-089-rotwhisk',level:56}],dialogue:['Even the faintest echo can guide you forward.']},
  {id:'ancient-g4',name:'Sanctum Veteran',x:24,y:12,award:475,team:[{speciesId:'cr-206-kickquill',level:56},{speciesId:'cr-176-spooklet',level:57},{speciesId:'cr-198-glimmergeist',level:57}],dialogue:['The last challenge demands everything you have learned.']}
@@ -2918,7 +2918,7 @@ async function loadCritterMoveData(){
   moveDataReady=true;
  }catch(err){moveDataReady=false;console.warn('Critter move database unavailable',err)}
  try{
-  const res=await fetch('data/critters.json?v=12.15-rimesnout',{cache:'no-store'});
+  const res=await fetch('data/critters.json?v=12.16-brumbral',{cache:'no-store'});
   if(!res.ok)throw Error('species HTTP '+res.status);
   const data=await res.json();
   const validated=validateActiveStatCatalog(data);
@@ -9785,7 +9785,7 @@ function buildLeagueLandscape(){
 const CHAMPIONSHIP_ROOMS=[{x:3,y:5,w:13,h:9,name:'Paragon Chamber I'},{x:22,y:5,w:13,h:9,name:'Paragon Chamber II'},{x:3,y:16,w:13,h:8,name:'Paragon Chamber III'},{x:22,y:16,w:13,h:8,name:'Paragon Chamber IV'}];
 // Phase 13.2: checkpoint-based challenge. Individual teams are authored in later phases.
 const PARAGON_MEMBERS=Object.freeze([
- {id:'paragon-1',slot:0,active:true,name:'Warden Veyra',strategy:'Defensive Strategist',award:1100,dialogue:['A strong defense is not hesitation. It is preparation.','Show me how you break a carefully built defense.'],team:[{speciesId:'cr-046-flitwing',level:63,moves:['steel-iron-guard','metal-clang','gear-grind','restore-spark']},{speciesId:'cr-073-petaloor',level:63,moves:['bark-shelter','septic-sting','sunpetal','corrode-claw']},{speciesId:'cr-072-miasmoth',level:64,moves:['antidote-skin','drench-mark','breaker-fang','miasma-lance']},{speciesId:'cr-085-veiloo',level:65,moves:['graveglass-ward','moonlit-echo','veil-ripper','restore-spark']},{speciesId:'cr-017-barkwarden',level:65,moves:['battle-breath','breaker-kick','force-palm','feint-stare']},{speciesId:'cr-144-gemhorn',level:66,moves:['bedrock-brace','geode-burst','boulderfall','second-breath']}]},
+ {id:'paragon-1',slot:0,active:true,name:'Warden Veyra',strategy:'Defensive Strategist',award:1100,dialogue:['A strong defense is not hesitation. It is preparation.','Show me how you break a carefully built defense.'],team:[{speciesId:'cr-046-flitwing',level:63,moves:['steel-iron-guard','metal-clang','gear-grind','restore-spark']},{speciesId:'cr-073-petaloor',level:63,moves:['bark-shelter','septic-sting','sunpetal','corrode-claw']},{speciesId:'cr-072-miasmoth',level:64,moves:['antidote-skin','drench-mark','breaker-fang','miasma-lance']},{speciesId:'cr-176-spooklet',level:65,moves:['graveglass-ward','moonlit-echo','ectoshard','restore-spark']},{speciesId:'cr-017-barkwarden',level:65,moves:['battle-breath','breaker-kick','force-palm','feint-stare']},{speciesId:'cr-144-gemhorn',level:66,moves:['bedrock-brace','geode-burst','boulderfall','second-breath']}]},
  {id:'paragon-2',slot:1,active:true,name:'Marshal Kael',strategy:'Offensive Strategist',award:1250,dialogue:['Momentum wins battles. Every opening is an opportunity.','Show me whether your team can withstand relentless pressure.'],team:[{speciesId:'cr-012-falgrath',level:67,moves:['feather-jab','gale-whisper','updraft-poise','wingline-cut']},{speciesId:'cr-105-ignifawn',level:67,moves:['pyre-talon','flare-torrent','kindle-heart','cyclone-sweep']},{speciesId:'cr-184-zappet',level:68,moves:['thunderhook','skywire-flash','cyclone-sweep','tempest-conduit']},{speciesId:'cr-206-kickquill',level:68,moves:['comet-uppercut','focused-impact','hollow-star','victory-burst']},{speciesId:'cr-161-torchmink',level:69,moves:['pyre-talon','flare-torrent','breaker-fang','volcanic-rend']},{speciesId:'cr-174-psychelet',level:70,moves:['cerebral-crash','infinite-focus','volcanic-rend','kindle-heart']}]},
  {id:'paragon-3',slot:2,active:true,name:'Sage Nyra',strategy:'Battlefield Control Strategist',award:1400,dialogue:['Power alone cannot decide the outcome of every battle.','Control the field, read the conditions, and make every turn count.'],team:[{speciesId:'cr-202-vialisk',level:71,moves:['septic-sting','corrode-claw','sporegas','poison-marsh']},{speciesId:'cr-112-chargill',level:71,moves:['nerve-jolt','ion-rush','plasma-needle','storm-net']},{speciesId:'cr-195-veilwhisk',level:72,moves:['dread-whisper','eclipse-slice','magma-whorl','long-shadow']},{speciesId:'cr-146-flurryfin',level:72,moves:['chillbind','sleet-slash','magma-whorl','whiteout']},{speciesId:'cr-158-dewfin',level:73,moves:['drench-mark','undertow-grip','rainneedle','floodplain']},{speciesId:'cr-061-synapip',level:74,moves:['confound','mindscythe','starlit-idea','dreamfield']}]},
  {id:'paragon-4',slot:3,active:true,name:'Arbiter Soren',strategy:'Adaptive Strategist',award:1600,dialogue:['Every strategy has a weakness. Every weakness has an answer.','Show me that you can adapt when your first plan fails.'],team:[{speciesId:'cr-137-strikeling',level:75,moves:['spiral-elbow','magma-whorl','coalguard','pressure-lock']},{speciesId:'cr-190-hailhorn',level:75,moves:['prism-flurry','avalanche-rush','steel-iron-guard','restore-spark']},{speciesId:'cr-197-spectrill',level:76,moves:['soulhook','crystal-fault','spirit-focus','haunt-mark']},{speciesId:'cr-093-prismew',level:76,moves:['thought-needle','snowmelt-ray','confound','dreamfield']},{speciesId:'cr-029-venomwake',level:77,moves:['ripple-jab','mire-spray','tidal-calm','second-breath']},{speciesId:'cr-176-spooklet',level:78,moves:['moonlit-echo','hollow-star','graveglass-ward','second-breath']}]}
@@ -11830,7 +11830,6 @@ const SPECIES_ABILITY_GROUPS=Object.freeze({
  "Ghost": [
   "cr-031-wispurr",
   "cr-032-phantompaw",
-  "cr-085-veiloo",
   "cr-087-hollowkin",
   "cr-128-wispkin",
   "cr-129-phantip",
@@ -11865,6 +11864,7 @@ const SPECIES_ABILITY_GROUPS=Object.freeze({
   "cr-100-visifin"
  ],
  "Shadow": [
+  "cr-085-veiloo",
   "cr-035-duskhound",
   "cr-036-noctirush",
   "cr-048-dusklet",

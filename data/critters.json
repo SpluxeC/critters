@@ -7124,9 +7124,9 @@
     },
     {
       "speciesId": "cr-085-veiloo",
-      "name": "Veiloo",
+      "name": "Brumbral",
       "types": [
-        "Ghost"
+        "Shadow"
       ],
       "role": "balanced",
       "baseStats": {
@@ -7153,50 +7153,54 @@
         },
         {
           "level": 1,
-          "moveId": "specter-tap"
+          "moveId": "shade-scratch"
         },
         {
           "level": 8,
-          "moveId": "wisp-murmur"
+          "moveId": "dusk-thread"
         },
         {
           "level": 13,
-          "moveId": "fading-curtain"
+          "moveId": "blindfold-mist"
         },
         {
           "level": 16,
-          "moveId": "ectoshard"
+          "moveId": "umbral-talon"
         },
         {
           "level": 22,
-          "moveId": "veil-ripper"
+          "moveId": "gloam-dart"
         },
         {
           "level": 27,
-          "moveId": "moonlit-echo"
+          "moveId": "eclipse-slice"
         },
         {
           "level": 36,
-          "moveId": "graveglass-ward"
+          "moveId": "nightmantle"
         },
         {
           "level": 40,
-          "moveId": "afterimage-waltz"
+          "moveId": "nocturne-rend"
         },
         {
           "level": 45,
-          "moveId": "grim-reprise"
+          "moveId": "void-lantern"
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/brumbral/brumbral-front.png",
+        "rearSpritePath": "assets/critters/brumbral/brumbral-back.png"
       },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
+      "notes": "Owner-approved standalone Shadow design. Brumbral listens for footsteps in the dark, then moves without a sound.",
       "legacySpeciesId": "cr-146-veiloo",
       "genderRatio": {
         "malePercent": 50
-      }
+      },
+      "hoshinoHabitats": [
+        "Hidden Forest"
+      ]
     },
     {
       "speciesId": "cr-086-spiritick",
