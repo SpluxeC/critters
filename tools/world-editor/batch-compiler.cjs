@@ -52,6 +52,7 @@ function compileScenery(op,cell,evidence,published,batchId){
  if(!b.safe)return {reason:b.reason||'Native target requires structural or traversal review'};
  if(ACTION.some(f=>f!=='asset'&&own(cell,f)))return {reason:'Combined same-cell changes require the layered adapter',phase:PHASE.layered};
  const before=b.asset??null,a=cell.asset,prior=published.sceneryAt(cell.map,cell.localX,cell.localY);
+ if(before===null&&a===null&&!prior)return {reason:'Erasure baseline contains no captured native scenery; reconcile the original edit'};
  if(prior&&!W.same(prior.after,before))return {reason:'Earlier published scenery differs from the evidence'};
  if(before&&(!before.assetId?.startsWith('decor:')||before.boundary))return {reason:'Native forest or construction removal requires its collision adapter',phase:before.assetId?.startsWith('forest:')?PHASE.forest:PHASE.construction};
  if(a&&(!a.assetId.startsWith('decor:')||a.boundary))return {reason:'Not a nonblocking decoration'};
@@ -83,6 +84,7 @@ function plan(draft,{evidence=null,published=W.buildLayers({format:W.FORMAT,vers
   if(r.before?.id===r.after.id&&W.same(r.before,r.after))continue;
   const old=oldIds.get(r.after.id),source=old&&byCell.get(coords(old));
   if(!old||!source||source.record.after?.id===r.after.id||old.asset.assetId!==r.after.assetId||!W.same(source.record.before,r.after)){result.status='pending';result.phase='11.32.3';result.reason='Native move lacks a matching compiled source removal or changed artwork'}
+  else r.depth=!!old.depth||r.after.h>24;
  }
  const pending=results.filter(r=>r.status!=='compiled').length;
  return {format:'critters-complete-batch-plan',version:1,batchId,sourceRevision:draft.sourceRevision,counts:{cells:draft.cells.length,operations:operations.length,compiled:operations.length-pending,pending},operations:results,scenery:scenery.filter(r=>byCell.get(coords(r)).result.status==='compiled'),readyForCandidate:pending===0,productionReady:false};
@@ -95,7 +97,7 @@ function stage({root,output,draftFile,evidenceFile,batchId}){
  if(published.manifest.batches.some(b=>b.id===batchId))throw Error('Batch already exists');
  const catalog=new Set(JSON.parse(fs.readFileSync(path.join(root,'assets/hoshino-decoration/catalog.json'))).entries.map(e=>e.id));
  const report=plan(draft,{evidence:evidenceFile?JSON.parse(fs.readFileSync(evidenceFile)):null,published:published.layers,batchId,catalog});
- const out=path.resolve(output),repo=fs.realpathSync(root);
+ const requested=path.resolve(output),out=path.join(fs.realpathSync(path.dirname(requested)),path.basename(requested)),repo=fs.realpathSync(root);
  if(out===repo||out.startsWith(repo+path.sep))throw Error('Stage in a new folder OUTSIDE the repository');
  fs.mkdirSync(out,{recursive:false});
  fs.writeFileSync(path.join(out,'original-draft.json'),bytes,{flag:'wx'});
