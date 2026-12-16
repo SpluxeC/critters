@@ -99,7 +99,7 @@ function create({baseCell,assets,width,height,nativeStructure=()=>null,gameplayC
    }return {placed,joined}
   })
  }
- function forestPaint(cells,options,{allowProposals=false}={}){
+ function forestPaint(cells,options,{allowProposals=false,skipObstacles=false}={}){
   const config=forest.normalize(options,catalog),pts=points(cells),keys=new Set(pts.map(p=>forest.key(p.x,p.y)));
   if(config.mode==='boundary'&&(pts.length!==new Set(cells.map(p=>forest.key(p.x,p.y))).size||!forest.connected(pts)))throw Error('Boundary stroke must be connected and inside world');
   return transaction('Forest '+config.mode,(get,put)=>{let placed=0,skipped=0,joined=0;
@@ -108,7 +108,7 @@ function create({baseCell,assets,width,height,nativeStructure=()=>null,gameplayC
     const id=forest.choose(p,config,forest.edgeAt(p,keys)),a=definition(id);
     if(!id){skipped++;continue}
     const boundary=config.mode==='boundary'||!!(a.forestSolid&&c?.structuralSource&&c.structuralProposal&&baseline(p.x,p.y)?.asset?.boundary),mode=placement(c,a,{allowProposals,boundary,overwriteFlowers:true});
-    if(!mode){if(config.mode==='boundary')throw Error('Boundary obstructed: choose empty compatible ground; no cells changed');skipped++;continue}
+    if(!mode){if(config.mode==='boundary'&&!skipObstacles)throw Error('Boundary obstructed: choose empty compatible ground; no cells changed');skipped++;continue}
     put(p.x,p.y,{...c,asset:{id:'draft:'+ ++serial,assetId:id,origin:'draft',boundary},structuralProposal:mode==='proposal'});placed++;
    }return {placed,skipped,joined}
   })
@@ -185,6 +185,25 @@ function create({baseCell,assets,width,height,nativeStructure=()=>null,gameplayC
    return {replaced,selection:selected};
   });
  }
+ // Eraser accepts mixed ordinary and review-only scenery in one undoable stroke.
+ function eraseMode(c,{allowProposals=false}={}){
+  if(!c?.asset||c.gameplay||c.objectProposal)return null;
+  const b=baseline(c.x,c.y),a=definition(c.asset.assetId);
+  if(!a)return null;
+  const decoration=!c.asset.boundary&&(c.asset.assetId.startsWith('decor:')||a.forestKind==='understory');
+  if((c.structuralProposal||c.structuralSource||b?.flowerForestEligible||decoration&&!a.placeable)&&(allowProposals||decoration||c.structuralProposal)&&structuralAllowed(b,null))return 'proposal';
+  if(c.recoveryProposal&&recoveryAllowed(b,{...c,asset:null}))return 'proposal';
+  if(c.editable&&a.placeable&&(!c.asset.boundary||c.asset.origin==='draft'))return 'native';
+  return null;
+ }
+ function eraseBrush(cells,options={}){
+  return transaction('Erase scenery',(get,put)=>{let deleted=0,proposals=0,skipped=0;
+   for(const {x,y} of points(cells)){const c=get(x,y),mode=eraseMode(c,options);
+    if(!mode){skipped++;continue}
+    put(x,y,{...c,asset:null,structuralProposal:mode==='proposal'});deleted++;if(mode==='proposal')proposals++;
+   }return {deleted,proposals,skipped};
+  });
+ }
  function erase(selection){return transaction('Delete assets',(get,put)=>{const group=getSelection(selection,get);for(const c of group)put(c.x,c.y,{...c,asset:null});return {deleted:group.length}})}
  function structuralEdit(selection,operation,dx=0,dy=0){
   if(!['delete','move','replace'].includes(operation)||!selection?.length||selection.some(p=>!inBounds(p.x,p.y)))throw Error('Select captured structural assets first');
@@ -248,7 +267,7 @@ function create({baseCell,assets,width,height,nativeStructure=()=>null,gameplayC
   if(edits.length){apply(edits,'after');undo.push({label:'Restore draft',edits});if(undo.length>HISTORY)undo.shift();redo.length=0}serial=maxSerial;return {changed:edits.length};
  }
  function snapshot(){return {revision,cells:[...overrides.values()].map(copy).sort((a,b)=>a.y-b.y||a.x-b.x)}}
- return Object.freeze({current,original,placement,paint,construct,forestPaint,replantForest,thinForest,gameplay,terrain,selectRect,objectEdit,clearObjectEdit,replace,structuralEdit,erase,move,clipboard,paste,restore,snapshot,undo:()=>history(undo,redo,'before'),redo:()=>history(redo,undo,'after'),status:()=>({cells:overrides.size,undo:undo.length,redo:redo.length,revision}),clear:()=>{if(!overrides.size)return false;const edits=[...overrides].map(([k,before])=>({k,before:copy(before),after:null}));apply(edits,'after');undo.push({label:'Clear draft',edits});if(undo.length>HISTORY)undo.shift();redo.length=0;return true}})
+ return Object.freeze({current,original,placement,paint,construct,forestPaint,replantForest,thinForest,gameplay,terrain,selectRect,objectEdit,clearObjectEdit,replace,structuralEdit,erase,eraseMode,eraseBrush,move,clipboard,paste,restore,snapshot,undo:()=>history(undo,redo,'before'),redo:()=>history(redo,undo,'after'),status:()=>({cells:overrides.size,undo:undo.length,redo:redo.length,revision}),clear:()=>{if(!overrides.size)return false;const edits=[...overrides].map(([k,before])=>({k,before:copy(before),after:null}));apply(edits,'after');undo.push({label:'Clear draft',edits});if(undo.length>HISTORY)undo.shift();redo.length=0;return true}})
 }
 const api={create,GROUND,MATERIALS,LIMIT};if(typeof module==='object'&&module.exports)module.exports=api;else root.CrittersDraft=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
