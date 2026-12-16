@@ -579,12 +579,21 @@ function applyPhysical(layers,ctx){
   // Same-cell combinations are deliberately held for 11.32.11.
   const occupied=new Set(batch.scenery.map(r=>key(r.map,r.localX,r.localY)));
   const groundCells=new Set((batch.terrain||[]).map(r=>key(r.map,r.localX,r.localY)));
+  const byGround=new Map((batch.terrain||[]).map(r=>[key(r.map,r.localX,r.localY),r])),pairedScenery=new Set(),pairedRules=new Set();
+  for(const r of batch.scenery){const k=key(r.map,r.localX,r.localY),t=byGround.get(k);if(!t)continue;
+   if(!['grass','yard','path','road','plaza','stone','sand','snow','beach'].includes(t.before)||!['grass','yard','path','road','plaza','stone','sand','snow','beach'].includes(t.after)||r.terrain!==t.after||[r.before,r.after].some(a=>a&&!a.assetId.startsWith('decor:')))throw Error('Unsupported terrain/scenery combination');
+   assertSceneryTarget({...r,terrain:t.before},ctx);pairedScenery.add(k);
+  }
+  for(const r of batch.rules||[]){const k=key(r.map,r.localX,r.localY),t=byGround.get(k);if(!t)continue;
+   if(r.kind!=='block'||occupied.has(k)||r.terrain!==t.after||!['grass','yard','path','road','plaza','stone'].includes(t.after))throw Error('Unsupported terrain/rule combination');
+   blockRecord(r,ctx);pairedRules.add(k);
+  }
   for(const r of batch.encounters||[]){const k=key(r.map,r.localX,r.localY);if(occupied.has(k)||groundCells.has(k)||currentScenery.get(k)?.after)throw Error('Layered encounter operation requires combined adapter')}
   const changed=new Set([...occupied,...groundCells,...(batch.encounters||[]).map(r=>key(r.map,r.localX,r.localY))]);
   for(const r of batch.construction||[]){const k=key(r.map,r.localX,r.localY);if(changed.has(k)||currentScenery.get(k)?.after)throw Error('Layered construction operation requires combined adapter');changed.add(k)}
   for(const r of batch.objects||[]){for(const p of [r.before,r.after].filter(Boolean)){const k=key(r.map,p.x,p.y);if(changed.has(k)||currentScenery.get(k)?.after)throw Error('Object overlaps another world edit');changed.add(k)}}
   for(const r of batch.layered||[]){const k=key(r.map,r.localX,r.localY);if(changed.has(k)||currentScenery.get(k)?.after)throw Error('Layered operation overlaps another edit');changed.add(k)}
-  for(const r of batch.rules||[]){for(const k of new Set([key(r.map,r.localX,r.localY),...(r.kind==='gate'&&r.after?[key(r.map,r.after.x,r.after.y)]:[])])){if(changed.has(k)||currentScenery.get(k)?.after)throw Error('Rule overlaps another edit');changed.add(k)}}
+  for(const r of batch.rules||[]){for(const k of new Set([key(r.map,r.localX,r.localY),...(r.kind==='gate'&&r.after?[key(r.map,r.after.x,r.after.y)]:[])])){if(changed.has(k)&&!(r.kind==='block'&&pairedRules.has(k))||currentScenery.get(k)?.after)throw Error('Rule overlaps another edit');changed.add(k)}}
   const snapshots=new Map();for(const r of [...(batch.encounters||[]),...(batch.layered||[])])if(!snapshots.has(r.source))snapshots.set(r.source,profileSource(ctx.blueprint,r.source));
   const replay={...ctx,profileSnapshots:snapshots};
   const physicalScenery=batch.scenery.filter(r=>forestSpec(r.before?.assetId)||forestSpec(r.after?.assetId));
@@ -593,15 +602,16 @@ function applyPhysical(layers,ctx){
   if(regionalPlants.length)regionalForestGuard(blueprint,terrain,surface,nav,regionalPlants,CAPS);
   applyEncounters(batch.encounters||[],replay);
   applyLayered(batch.layered||[],replay);
-  applyRules(batch.rules||[],ctx);
+  applyRules((batch.rules||[]).filter(r=>!pairedRules.has(key(r.map,r.localX,r.localY))),ctx);
   applyConstruction(batch.construction||[],ctx);
   applyObjects(batch.objects||[],ctx);
   for(const r of batch.terrain||[]){
-   if(occupied.has(key(r.map,r.localX,r.localY)))throw Error('Layered operation requires combined adapter');
-   const prior=currentScenery.get(key(r.map,r.localX,r.localY));if(prior?.after)throw Error('Terrain change beneath published scenery requires combined adapter');
+   const k=key(r.map,r.localX,r.localY);if(occupied.has(k)&&!pairedScenery.has(k))throw Error('Layered operation requires combined adapter');
+   const prior=currentScenery.get(k);if(prior?.after&&!pairedScenery.has(k))throw Error('Terrain change beneath published scenery requires combined adapter');
    const v=assertTerrainTarget(r,ctx);setMaterial(v,r.after,BLOCKED.includes(r.after));
    if((r.after==='water'&&(nav.valid(v.p,dry)||!nav.valid(v.p,wet)))||(BLOCKED.includes(r.after)&&nav.valid(v.p,wet)))throw Error('Terrain collision postcondition failed');
   }
+  applyRules((batch.rules||[]).filter(r=>pairedRules.has(key(r.map,r.localX,r.localY))),ctx);
   for(const r of batch.scenery){
    currentScenery.set(key(r.map,r.localX,r.localY),r);
    if(!forestSpec(r.before?.assetId)&&!forestSpec(r.after?.assetId)){assertSceneryTarget(r,ctx);continue}

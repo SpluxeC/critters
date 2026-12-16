@@ -45,27 +45,31 @@ function evidenceIndex(draft,evidence){
  for(const a of evidence.assets){if(!a||typeof a.id!=='string'||assets.has(a.id))throw Error('Duplicate asset evidence');assets.set(a.id,a)}
  return {cells,assets};
 }
+const sceneryGroundPair=(cell,b)=>own(cell,'terrain')&&own(cell,'asset')&&ACTION.filter(k=>own(cell,k)).length===2&&!!b&&b.terrain!==cell.terrain&&['grass','yard','path','road','plaza','stone','sand','snow','beach'].includes(b.terrain)&&['grass','yard','path','road','plaza','stone','sand','snow','beach'].includes(cell.terrain)&&[b.asset,cell.asset].every(a=>!a||a.assetId?.startsWith('decor:')&&!a.boundary)&&!!(b.asset||cell.asset);
+const blockGroundPair=(cell,b)=>own(cell,'terrain')&&ACTION.filter(k=>own(cell,k)).length===2&&cell.gameplay?.collision==='block'&&Object.keys(cell.gameplay).length===1&&!!b&&b.terrain!==cell.terrain&&['grass','yard','path','road','plaza','stone'].includes(cell.terrain)&&!b.asset;
 function compileScenery(op,cell,evidence,published,batchId){
  if(!evidence)return {reason:'Export native scenery evidence for this exact draft'};
  const b=evidence.cells.get(coords(cell));
  if(!b||!W.same(coord(b),coord(cell))||!b.inspected)return {reason:'Native scenery has not been inspected'};
  const before=b.asset??null,a=cell.asset,prior=published.sceneryAt(cell.map,cell.localX,cell.localY),forest=!!(W.forestSpec(before?.assetId)||W.forestSpec(a?.assetId));
  if(!(forest?b.forestSafe:b.safe))return {reason:(forest?b.forestReason:b.reason)||'Native target requires structural or traversal review',phase:forest?PHASE.forest:'11.32.3'};
- if(ACTION.some(f=>f!=='asset'&&own(cell,f)))return {reason:'Combined same-cell changes require the layered adapter',phase:PHASE.layered};
+ if(ACTION.some(f=>f!=='asset'&&own(cell,f))&&!sceneryGroundPair(cell,b))return {reason:'Combined same-cell changes require the layered adapter',phase:PHASE.layered};
  if(before===null&&a===null&&!prior)return {reason:'Erasure baseline contains no captured native scenery; reconcile the original edit'};
  if(prior&&!W.same(prior.after,before))return {reason:'Earlier published scenery differs from the evidence'};
  if([before,a].some(v=>v&&!W.forestSpec(v.assetId)&&(!v.assetId.startsWith('decor:')||v.boundary)))return {reason:'Native construction or unsupported asset needs its own adapter',phase:PHASE.construction};
  if(a&&!evidence.assets.has(a.assetId))return {reason:'Asset is not registered in native art catalog'};
+ if(sceneryGroundPair(cell,b)&&a&&Array.isArray(evidence.assets.get(a.assetId).terrain)&&!evidence.assets.get(a.assetId).terrain.includes(cell.terrain))return {reason:'Decoration is not compatible with the selected ground material',phase:PHASE.layered};
  if(a?.origin==='draft'&&!evidence.assets.get(a.assetId).placeable)return {reason:'Asset is not supported for new scenery placement'};
  const normalize=(v,newAsset=false)=>{if(v===null)return null;const common={id:newAsset&&v.origin==='draft'?'published:'+batchId+':'+v.id:v.id,assetId:v.assetId,origin:'native'};return W.forestSpec(v.assetId)?{...common,boundary:!!v.boundary}:{...common,w:v.w??25,h:v.h??17}};
  const after=normalize(a,true);
- return {record:{...coord(cell),terrain:b.terrain,before:normalize(before),after,depth:!!(a&&(W.forestSpec(a.assetId)||(a.h??17)>24||b.depth&&a.origin==='native'))}};
+ return {record:{...coord(cell),terrain:sceneryGroundPair(cell,b)?cell.terrain:b.terrain,before:normalize(before),after,depth:!!(a&&(W.forestSpec(a.assetId)||(a.h??17)>24||b.depth&&a.origin==='native'))}};
 }
 function compileTerrain(cell,evidence,published){
  const b=evidence?.cells.get(coords(cell)),phase=cell.terrain==='water'||b?.terrain==='water'?PHASE.water:PHASE.terrain;
  if(!b||!W.same(coord(b),coord(cell))||!b.terrainSafe)return {reason:b?.terrainReason||'Export native terrain evidence for this exact draft',phase};
- if(ACTION.some(f=>f!=='terrain'&&own(cell,f)))return {reason:'Combined same-cell changes require the layered adapter',phase:PHASE.layered};
+ if(ACTION.some(f=>f!=='terrain'&&own(cell,f))&&!sceneryGroundPair(cell,b)&&!blockGroundPair(cell,b))return {reason:'Combined same-cell changes require the layered adapter',phase:PHASE.layered};
  if(!W.MATERIALS.includes(b.terrain)||!W.MATERIALS.includes(cell.terrain)||b.terrain===cell.terrain)return {reason:'Unsupported or unchanged terrain',phase};
+ if(b.asset&&!sceneryGroundPair(cell,b))return {reason:'Terrain beneath existing scenery requires an explicit retained or erased asset record',phase:PHASE.layered};
  const prior=published.terrainAt(cell.map,cell.localX,cell.localY);
  if(prior&&prior.after!==b.terrain)return {reason:'Earlier published terrain differs from evidence',phase};
  return {record:{...coord(cell),before:b.terrain,after:cell.terrain}};
@@ -114,13 +118,13 @@ function compileLayered(c,proof,published){
 }
 function compileRule(c,proof,published){
  const e=proof?.cells.get(coords(c)),r=e?.ruleRecord;
- if(ACTION.filter(k=>own(c,k)).length!==1||!r||!W.same(coord(c),coord(e))||!W.same(coord(c),coord(r)))return {reason:e?.ruleReason||'Export native gameplay rule evidence'};
+ if(ACTION.filter(k=>own(c,k)).length!==1&&!blockGroundPair(c,e)||!r||!W.same(coord(c),coord(e))||!W.same(coord(c),coord(r)))return {reason:e?.ruleReason||'Export native gameplay rule evidence'};
  try{W.validateRuleRecord(r)}catch(e){return {reason:e.message}}
  const p=c.objectProposal,g=c.gameplay;
  if(r.kind==='block'){if(!g||Object.keys(g).length!==1||g.collision!=='block'||r.terrain!==e.terrain)return {reason:'Collision evidence mismatch'}}
  else if(!p||p.action!==r.action||p.id!==(r.action==='gate-add'?'gate-draft:'+c.x+','+c.y:'gate:'+c.map+':'+r.id)||r.after&&(r.after.name!==p.name||r.after.requirement!==p.requirement||r.destination.x!==p.x||r.destination.y!==p.y))return {reason:'Gate evidence mismatch'};
  const prior=published.ruleAt(r.kind==='gate'?'gate:'+r.id:'block:'+coords(c));if(prior&&!W.same(prior.after,r.before))return {reason:'Published rule differs'};
- return {record:clone(r)};
+ return {record:blockGroundPair(c,e)&&r.kind==='block'?{...clone(r),terrain:c.terrain}:clone(r)};
 }
 function plan(draft,{evidence=null,published=W.buildLayers({format:W.FORMAT,version:1,batches:[]},[]),batchId='batch-preview',catalog=null}={}){
  if(!/^batch-[a-z0-9-]{1,64}$/.test(batchId))throw Error('Invalid batch ID');
@@ -165,7 +169,7 @@ function plan(draft,{evidence=null,published=W.buildLayers({format:W.FORMAT,vers
  const claimed=new Map(),all=[...scenery,...terrain,...encounters,...construction,...layered];for(const r of all)claimed.set(coords(r),r);
  const objectIds=new Set();
  for(const r of objects){if(objectIds.has(r.sourceId))mark(r,'Duplicate object source',PHASE.object);objectIds.add(r.sourceId);for(const p of [r.before,r.after].filter(Boolean)){const k=W.key(r.map,p.x,p.y);if(claimed.has(k))mark(r,'Object overlaps another compiled operation',PHASE.object);claimed.set(k,r)}}
- for(const rr of rules){const result=resultIndex.get((rr.kind==='gate'?'gate':'gameplay')+':'+coords(rr));for(const k of new Set([coords(rr),...(rr.kind==='gate'&&rr.after?[W.key(rr.map,rr.after.x,rr.after.y)]:[])])){if(claimed.has(k)){result.status='pending';result.phase=PHASE.layered;result.reason='Gameplay rule overlaps another compiled operation'}claimed.set(k,rr)}}
+ for(const rr of rules){const result=resultIndex.get((rr.kind==='gate'?'gate':'gameplay')+':'+coords(rr));for(const k of new Set([coords(rr),...(rr.kind==='gate'&&rr.after?[W.key(rr.map,rr.after.x,rr.after.y)]:[])])){if(claimed.has(k)&&!(rr.kind==='block'&&terrain.some(t=>coords(t)===k&&t.after===rr.terrain)&&blockGroundPair(draft.cells[result.index],proof?.cells.get(k)))){result.status='pending';result.phase=PHASE.layered;result.reason='Gameplay rule overlaps another compiled operation'}claimed.set(k,rr)}}
  for(const r of entrances){const result=resultIndex.get('entrance:'+coords(r));for(const k of [coords(r),W.key(r.map,r.source.x,r.source.y),W.key(r.map,r.localX,r.localY+1),W.key(r.map,r.source.x,r.source.y+1)]){if(claimed.has(k)){result.status='pending';result.phase=PHASE.object;result.reason='Entrance threshold or approach overlaps another edit'}claimed.set(k,r)}}
  const pending=results.filter(r=>r.status!=='compiled').length;
  return {format:'critters-complete-batch-plan',version:1,batchId,sourceRevision:draft.sourceRevision,counts:{cells:draft.cells.length,operations:operations.length,compiled:operations.length-pending,pending},operations:results,scenery:scenery.filter(r=>byCell.get(coords(r)).result.status==='compiled'),terrain,encounters,construction,objects,rules,layered,entrances,readyForCandidate:pending===0,productionReady:false};

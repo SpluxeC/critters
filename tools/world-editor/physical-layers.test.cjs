@@ -51,3 +51,5 @@ test('fishing resolves only eligible native aquatic habitat with valid config',(
  fx.map.set('1,10',{...fx.tile(1,10),bridge:true});assert.equal(W.aquaticTarget(sample(),null,rule),null);
  fx.map.set('1,10',{terrain:'water',routeIds:[]});assert.equal(W.aquaticTarget(sample(),null,rule),null);
 });
+
+test('terrain plus decorative placement replays against original and final material',()=>{const fx=fixture(),at=c(10,{terrain:'sand',asset:{id:'draft:1',assetId:'decor:flower-cluster',origin:'draft'}}),d0=d([at]),ev=evidence(d0,[c(10,{terrain:'grass',asset:null})]);ev.assets.push({id:'decor:flower-cluster',placeable:true,terrain:['grass','sand']});const plan=B.plan(d0,{evidence:ev,batchId:'batch-a'});assert.equal(plan.readyForCandidate,true);assert.equal(plan.counts.compiled,2);fx.apply(plan.scenery,plan.terrain);assert.equal(fx.tile(10,10).terrain,'sand');assert.equal(plan.scenery[0].terrain,'sand');ev.assets[1].terrain=['grass'];assert.equal(B.plan(d0,{evidence:ev}).readyForCandidate,false)});
