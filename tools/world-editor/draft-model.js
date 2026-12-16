@@ -31,7 +31,7 @@ function create({baseCell,assets,width,height,nativeStructure=()=>null,gameplayC
  function forestPath(b){return !!b?.sceneryInspected&&!b.asset&&(b.forestPathEligible||b.editable&&b.routePaintEligible)&&['path','road','plaza','stone'].includes(b.terrain)}
  function structuralAllowed(b,a){
   if(!b)return false;const def=a&&definition(a.assetId),spec=a&&topology.spec(a.assetId);
-  const decor=!!def&&a?.assetId?.startsWith('decor:'),structural=a&&(decor||def?.forest||['fence','cliff','ledge','stairs'].includes(spec?.family));
+  const decor=!!def&&a?.assetId?.startsWith('decor:'),structural=a&&(decor||def?.forest||!!spec);
   if(fieldTarget(b,a))return true;
   if((b.editable||b.flowerForestEligible)&&b.sceneryInspected&&flower(b.asset)&&(!a||flowerTarget(b,def)&&(!a.boundary||def.forestSolid)))return true;
   if(forestPath(b)&&(!a||def?.forest&&def.placeable&&(!a.boundary||def.forestSolid)))return true;
@@ -68,6 +68,8 @@ function create({baseCell,assets,width,height,nativeStructure=()=>null,gameplayC
  const definition=id=>catalog.get(id);
  function placement(c,a,{allowProposals=false,boundary=false,overwriteFlowers=true}={}){
   if(!c||c.gameplay||c.objectProposal||!a?.placeable)return null;
+  // Repainting identical artwork is a no-op, even on replaceable flowers.
+  if(c.asset?.assetId===a.id&&!!c.asset.boundary===!!boundary)return null;
   if(c.asset){if(!overwriteFlowers||!(flower(c.asset)||c.fieldSceneryEligible&&looseCover(c.asset))||boundary&&!a.forestSolid)return null;const b=baseline(c.x,c.y);if(!flowerTarget(c,a))return null;if(fieldTarget(b,{assetId:a.id,boundary}))return 'proposal';if((b?.editable||b?.flowerForestEligible)&&b.sceneryInspected&&flower(b.asset))return 'proposal';return placement({...c,asset:null},a,{allowProposals,boundary});}
   const b=baseline(c.x,c.y),spec=topology.spec(a.id);
   if(overwriteFlowers&&(b?.editable||b?.flowerForestEligible)&&b.sceneryInspected&&flower(b.asset)&&flowerTarget(c,a)&&(!boundary||a.forestSolid))return 'proposal';

@@ -20,6 +20,11 @@ function compileNavigation(source){
   }
   if(pos.map==='region'&&regionalTile(next.x,next.y)?.ledgeDirection){`]
  ];
+ // Permanent native traversal now implements the same three exact movement branches.
+ // Retain the legacy isolated-candidate marker without duplicating the movement logic.
+ const integrated=["if(m.editorConstruction?.[k]?.family==='ledge')return false;","const a=m.editorConstruction?.[x+','+y],b=m.editorConstruction?.[nx+','+ny],dx=nx-x,dy=ny-y;","if(a?.family==='ledge'||b?.family==='ledge')return false;","const m=localMap(pos.map),ledge=m?.editorConstruction?.[next.x+','+next.y];","[next,landing].some(q=>blocked(q)||occupiedByActor(q.map,q.x,q.y))","pos=landing;return true;"];
+ const native=integrated.every(a=>source.includes(a));
+ if(native){const candidate=MARK+'\n'+source;new(require('node:vm').Script)(candidate);return {candidate,sourceSha256:hash(source),candidateSha256:hash(candidate)}}
  let candidate=source;for(const [a,b] of edits){if(candidate.split(a).length!==2)throw Error('Native navigation anchor changed: '+a.slice(0,60));candidate=candidate.replace(a,()=>b)}
  candidate=MARK+'\n'+candidate;new(require('node:vm').Script)(candidate);
  return {candidate,sourceSha256:hash(source),candidateSha256:hash(candidate)};

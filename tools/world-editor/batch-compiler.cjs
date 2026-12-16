@@ -72,11 +72,29 @@ function compileTerrain(cell,evidence,published){
 }
 function plan(draft,{evidence=null,published=W.buildLayers({format:W.FORMAT,version:1,batches:[]},[]),batchId='batch-preview',catalog=null}={}){
  if(!/^batch-[a-z0-9-]{1,64}$/.test(batchId))throw Error('Invalid batch ID');
- const operations=partition(draft),proof=evidenceIndex(draft,evidence),results=[],scenery=[],terrain=[];
+ const operations=partition(draft),proof=evidenceIndex(draft,evidence),results=[],scenery=[],terrain=[],extras={construction:[],habitats:[],objects:[]};
  const byId=new Map(),oldIds=new Map(),byCell=new Map();
  if(proof)for(const b of proof.cells.values())if(b.asset){if(oldIds.has(b.asset.id))throw Error('Duplicate native scenery identity in evidence');oldIds.set(b.asset.id,b)}
  for(const op of operations){
   if(op.field==='terrain'){const r=compileTerrain(draft.cells[op.index],proof,published);if(r.reason)results.push({...op,status:'pending',phase:r.phase,reason:r.reason});else{terrain.push(r.record);results.push({...op,kind:r.record.before==='water'||r.record.after==='water'?'water':'terrain',status:'compiled'})}continue}
+  if(['construction','encounter','object','gameplay'].includes(op.kind)||op.field==='asset'&&proof?.cells.get(coords(op.coordinate))?.extra?.kind==='construction'){
+   const c=draft.cells[op.index],p=proof?.cells.get(coords(c)),kind=op.field==='asset'?'construction':op.kind==='encounter'?'habitats':'objects',record=p?.extra?.record;
+   let reason=p?.extra?.reason||'Export current native adapter evidence';
+   try{
+    if(!p||!W.same(coord(p),coord(c))||p.extra?.kind!==kind||!record||ACTION.filter(k=>own(c,k)).length!==1||c.recoveryProposal||c.terrainProposal||c.structuralProposal&&kind!=='construction')throw Error(reason);
+    const r=clone(record);
+    if(kind==='construction'){if(!W.same(coord(c),coord(r))||(c.asset?.assetId??null)!==r.assetId||c.asset&&c.asset.origin!=='draft'||c.asset?.boundary||(r.beforeAssetId??null)!==(p.asset?.assetId??null))throw Error('Construction proof mismatch');r.id=c.asset?'published:'+batchId+':'+c.asset.id:null}
+    if(kind==='habitats'&&(!W.same(coord(c),coord(r))||Object.keys(c.gameplay).length!==1||c.gameplay.encounter!==r.source))throw Error('Habitat proof mismatch');
+    if(kind==='objects'){
+     const p=c.objectProposal;
+     if(p?.action==='add'){if(r.action!=='add'||!W.same(p,r.object)||!W.same(coord(c),coord(r)))throw Error('New object proof mismatch')}
+     else if(p){if(!['move','delete'].includes(p.action)||(r.action??'move')!==p.action||p.id!==(['sign','prop'].includes(r.source.kind)?'prop:':'npc:')+c.map+':'+r.source.id||r.map!==c.map||(p.action==='move'?(r.x!==p.x||r.y!==p.y):!W.same(coord(r),coord(c)))||r.source.x!==c.localX||r.source.y!==c.localY)throw Error('Native object proposal proof mismatch')}
+     else if(['add','delete'].includes(r.action)||['sign','prop'].includes(r.source.kind)||!W.same(coord(c),coord(r))||c.gameplay?.entity?.kind!=='npc'||Object.keys(c.gameplay).length!==1||c.gameplay.entity.id!==r.source.id)throw Error('Only native resident moves supported');
+    }
+    W.validateExtra(kind,r);extras[kind].push(r);results.push({...op,kind:kind==='construction'?'construction':op.kind,status:'compiled',...(kind==='objects'?{nativeDestination:coord(r),residentId:r.source.id}: {})});continue;
+   }catch(e){reason=e.message}
+   results.push({...op,status:'pending',phase:kind==='construction'?PHASE.construction:kind==='objects'&&(op.kind==='object'||c.gameplay?.entity?.kind==='npc')?PHASE.object:PHASE[op.kind],reason});continue;
+  }
   if(!['scenery','forest'].includes(op.kind)){results.push({...op,status:'pending',phase:PHASE[op.kind],reason:'Native adapter not yet connected to the complete batch compiler'});continue}
   const c=draft.cells[op.index],r=compileScenery(op,c,proof,published,batchId);
   if(r.reason){results.push({...op,status:'pending',phase:r.phase||'11.32.3',reason:r.reason});continue}
@@ -95,8 +113,20 @@ function plan(draft,{evidence=null,published=W.buildLayers({format:W.FORMAT,vers
   if(!old||!source||source.record.after?.id===r.after.id||old.asset.assetId!==r.after.assetId||!W.same(source.record.before,r.after)){result.status='pending';result.phase='11.32.3';result.reason='Native move lacks a matching compiled source removal or changed artwork'}
   else r.depth=!!W.forestSpec(r.after.assetId)||!!old.depth||r.after.h>24;
  }
+ // Detect destination and source conflicts before writing any candidate.
+ const reservations=new Map(),conflicts=new Set();
+ for(const op of results.filter(o=>o.status==='compiled')){
+  const k=coords(op.nativeDestination||op.coordinate),prior=reservations.get(k);if(prior){conflicts.add(prior);conflicts.add(op)}else reservations.set(k,op)
+ }
+ const objectOps=results.filter(o=>o.status==='compiled'&&o.residentId),moved=new Map();
+ for(let i=0;i<extras.objects.length;i++){
+  const r=extras.objects[i],op=objectOps[i],k=W.key(r.map,r.source.x,r.source.y),prior=reservations.get(k),old=moved.get(r.source.id);
+  if(!['add','delete'].includes(r.action)){if(prior){conflicts.add(prior);conflicts.add(op)}else reservations.set(k,op);}
+  if(old){conflicts.add(old);conflicts.add(op)}else moved.set(r.source.id,op);
+ }
+ for(const op of conflicts)if(op){op.status='pending';op.phase=PHASE.layered;op.reason='Native operation conflicts with another target or resident source'}
  const pending=results.filter(r=>r.status!=='compiled').length;
- return {format:'critters-complete-batch-plan',version:1,batchId,sourceRevision:draft.sourceRevision,counts:{cells:draft.cells.length,operations:operations.length,compiled:operations.length-pending,pending},operations:results,scenery:scenery.filter(r=>byCell.get(coords(r)).result.status==='compiled'),terrain,readyForCandidate:pending===0,productionReady:false};
+ return {format:'critters-complete-batch-plan',version:1,batchId,sourceRevision:draft.sourceRevision,counts:{cells:draft.cells.length,operations:operations.length,compiled:operations.length-pending,pending},operations:results,scenery:scenery.filter(r=>byCell.get(coords(r)).result.status==='compiled'),terrain,...extras,readyForCandidate:pending===0,productionReady:false};
 }
 function stage({root,output,draftFile,evidenceFile,batchId}){
  const bytes=fs.readFileSync(draftFile),draft=JSON.parse(bytes),published=loadPublished(root);
@@ -112,7 +142,7 @@ function stage({root,output,draftFile,evidenceFile,batchId}){
  fs.writeFileSync(path.join(out,'original-draft.json'),bytes,{flag:'wx'});
  fs.writeFileSync(path.join(out,'report.json'),JSON.stringify({...report,draftSha256:hash(bytes)},null,2)+'\n',{flag:'wx'});
  if(!report.readyForCandidate)return report;
- const batch={format:'critters-world-edit-batch',version:1,id:batchId,draftSha256:hash(bytes),scenery:report.scenery,terrain:report.terrain};
+ const batch={format:'critters-world-edit-batch',version:1,id:batchId,draftSha256:hash(bytes),scenery:report.scenery,terrain:report.terrain,...Object.fromEntries(W.EXTRA.map(k=>[k,report[k]]))};
  const batchBytes=Buffer.from(JSON.stringify(batch)+'\n'),descriptor={id:batchId,path:'data/world-edits/batches/'+batchId+'.json',bytes:batchBytes.length,sha256:hash(batchBytes)};
  const manifest={...published.manifest,batches:[...published.manifest.batches,descriptor]};
  W.buildLayers(manifest,[...published.batches,batch]);

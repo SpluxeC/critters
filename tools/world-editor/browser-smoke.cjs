@@ -81,7 +81,7 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright'),{cre
    const input=await page.evaluate(p=>{const b=editingControls.model.original(p.x,p.y);return CrittersPersistence.pack({cells:[{x:b.x,y:b.y,map:b.map,localX:b.localX,localY:b.localY,terrain:'snow',asset:null}]},proof)},structure.world);
    await page.locator('#draftImport').setInputFiles({name:'visual-recovery-fixture.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(input))});
    await page.waitForFunction(()=>document.getElementById('editMessage').textContent.includes('Visual draft recovered'),{},{timeout:120000});
-   const restored=await page.evaluate(p=>({cell:editingControls.model.current(p.x,p.y),draft:editingControls.model.snapshot().cells,backup:CrittersPersistence.createStore(localStorage).read().revisions}),structure.world);
+   const restored=await page.evaluate(async p=>({cell:editingControls.model.current(p.x,p.y),draft:editingControls.model.snapshot().cells,backup:(await CrittersPersistence.createLargeStore(indexedDB,localStorage).read()).revisions}),structure.world);
    assert.equal(restored.cell.terrain,'snow');assert.equal(restored.cell.asset,null);assert.equal(restored.draft.length,1);assert.equal(restored.draft[0].recoveryProposal,true);assert.ok(restored.backup.some(r=>JSON.stringify(r.draft)===JSON.stringify(input)));
    await page.click('#validateDraft');assert.match(await page.locator('#validationIssues').textContent(),/Recovered visual edit/);
    await page.click('#editUndo');assert.equal(await page.locator('#map').getAttribute('data-draft-cells'),'0');

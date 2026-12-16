@@ -62,6 +62,7 @@ function create(blueprint,terrain,settlements,initial,{surface=null}={}){
   const m=localMap(id);if(!m||!Number.isInteger(x)||!Number.isInteger(y)||x<0||y<0||x>=m.w||y>=m.h)return false;
   const override=surface?.localOverride(id,x,y),k=x+','+y,t=override?.kind||(ignoreYard&&m.hinodeSpatial?.woods?.[k])||m.terrain[y*m.w+x];
   if(override&&!override.requirements.every(r=>terrain.meets(r,cap)))return false;
+  if(m.editorConstruction?.[k]?.family==='ledge')return false;
   if(m.editorWorldBlocks?.[k]||['wall','cavewall','forest','rock','counter'].includes(t)||(!override?.pier&&!override?.openBoundary&&['boundary','land','water'].includes(m.restrictions[k]))||m.elevation[k]?.kind==='cliff')return false;
   if(t==='water'&&!(cap.waterCritter&&cap.saddle))return false;
   if(!endpoints(id).some(p=>p.x===x&&p.y===y)&&(footprints.get(id)||[]).some(b=>!['gate','landmark'].includes(b.type)&&x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h&&!m.facadeCollision?.[b.id]?.[k]))return false;
@@ -76,7 +77,10 @@ function create(blueprint,terrain,settlements,initial,{surface=null}={}){
  const regionalStep=(x,y,nx,ny,cap)=>surface?regionalPassable(x,y,cap)&&regionalPassable(nx,ny,cap)&&terrain.elevationStep(regionalTile(x,y),regionalTile(nx,ny),nx-x,ny-y):terrain.canStep(x,y,nx,ny,cap);
  let pos={...initial};
  function valid(p,cap,ignore){return p&&Number.isInteger(p.x)&&Number.isInteger(p.y)&&(p.map==='region'?regionalPassable(p.x,p.y,cap)&&!occupiedByActor(p.map,p.x,p.y,ignore):localPassable(p.map,p.x,p.y,cap,ignore));}
- function localElevationStep(map,x,y,nx,ny){const m=localMap(map),e=m.elevation,privateCells=m.hinodeSpatial?.privateCells;if(!!privateCells?.[x+','+y]!==!!privateCells?.[nx+','+ny])return false;return terrain.elevationStep(e[x+','+y],e[nx+','+ny],nx-x,ny-y);}
+ function localElevationStep(map,x,y,nx,ny){const m=localMap(map),e=m.elevation,privateCells=m.hinodeSpatial?.privateCells;if(!!privateCells?.[x+','+y]!==!!privateCells?.[nx+','+ny])return false;const a=m.editorConstruction?.[x+','+y],b=m.editorConstruction?.[nx+','+ny],dx=nx-x,dy=ny-y;
+  if(a?.family==='ledge'||b?.family==='ledge')return false;
+  for(const [q,r] of [[a,b],[b,a]])if(q?.family==='stairs'){const vertical='NS'.includes(q.direction),lateral=vertical?dx!==0:dy!==0;if(lateral&&!(r?.family==='stairs'&&r.direction===q.direction&&r.level===q.level))return false;}
+  return terrain.elevationStep(e[x+','+y],e[nx+','+ny],dx,dy);}
  function actorStep(map,x,y,nx,ny,cap,ignore){return Math.abs(nx-x)+Math.abs(ny-y)===1&&!endpoints(map).some(p=>p.x===nx&&p.y===ny)&&!(pos.map===map&&pos.x===nx&&pos.y===ny)&&valid({map,x:nx,y:ny},cap,ignore)&&(map==='region'?regionalStep(x,y,nx,ny,cap):localElevationStep(map,x,y,nx,ny));}
  function step(dx,dy,cap={},blocked=()=>false){
   if(!Number.isInteger(dx)||!Number.isInteger(dy)||Math.abs(dx)+Math.abs(dy)!==1)return false;
@@ -88,6 +92,17 @@ function create(blueprint,terrain,settlements,initial,{surface=null}={}){
    if(next.map!==pos.map){
     if(localMap(pos.map)?.hinodeSpatial?.privateCells?.[pos.x+','+pos.y]||localMap(next.map)?.hinodeSpatial?.privateCells?.[next.x+','+next.y]||!surface.crossing(pos,next,cap)||!valid(pos,cap)||!valid(next,cap))return false;
     pos=next;return true;
+   }
+  }
+  if(pos.map!=='region'){
+   const m=localMap(pos.map),ledge=m?.editorConstruction?.[next.x+','+next.y];
+   if(ledge?.family==='ledge'){
+    const direction=({N:[0,-1],E:[1,0],S:[0,1],W:[-1,0]})[ledge.direction];
+    const landing={map:pos.map,x:next.x+dx,y:next.y+dy},level=q=>m.elevation?.[q.x+','+q.y]?.level||0;
+    if(!direction||direction[0]!==dx||direction[1]!==dy||!valid(pos,cap)||!valid(landing,cap)||level(pos)!==ledge.level||level(landing)!==ledge.level-1)return false;
+    if(surface){const w=surface.project(landing);if(!w||surface.locate(w.x,w.y)?.map!==pos.map)return false;}
+    if([pos,next,landing].some(q=>m.hinodeSpatial?.privateCells?.[q.x+','+q.y]||endpoints(q.map).some(e=>e.x===q.x&&e.y===q.y))||[next,landing].some(q=>blocked(q)||occupiedByActor(q.map,q.x,q.y)))return false;
+    pos=landing;return true;
    }
   }
   if(pos.map==='region'&&regionalTile(next.x,next.y)?.ledgeDirection){
