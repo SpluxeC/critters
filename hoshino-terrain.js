@@ -51,10 +51,11 @@ function create(blueprint,{maxChunks=32}={}){
   for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)borderProtected.add(key(p.x+dx,p.y+dy));
  }
  const gateAt=(x,y)=>gateCells.get(key(x,y))||[];
- for(const g of r.gates||[]){if(!cellInside(g.x,g.y))throw Error('Gate outside region '+g.name);const k=key(g.x,g.y);if(!gateCells.has(k))gateCells.set(k,[]);gateCells.get(k).push(g);}
+ function refreshGates(){gateCells.clear();for(const g of r.gates||[]){if(!cellInside(g.x,g.y))throw Error('Gate outside region '+g.name);const k=key(g.x,g.y);if(!gateCells.has(k))gateCells.set(k,[]);gateCells.get(k).push(g);}}
+ refreshGates();
  function meets(requirement,cap={}){
   if(!requirement)return true;
-  if(requirement.includes(' + ')&&requirement!=='Water Critter + saddle')return requirement.split(' + ').every(q=>meets(q,cap));
+  if(requirement.includes(' + ')&&requirement!=='Water Critter + saddle')return requirement.replaceAll('Water Critter + saddle','Water Critter and saddle').split(' + ').every(q=>meets(q==='Water Critter and saddle'?'Water Critter + saddle':q,cap));
   const trial=/^Paragon trial ([1-4]) completed$/.exec(requirement);
   if(trial)return cap.paragonCleared?.includes('paragon-'+trial[1])===true;
   const defeated=/^(eclipse-hq-(?:guard|research|commander)) defeated$/.exec(requirement);
@@ -1232,7 +1233,7 @@ function create(blueprint,{maxChunks=32}={}){
   if(Math.max(0,x1-x0+1)*Math.max(0,y1-y0+1)>maxChunks)throw Error('Viewport exceeds chunk budget');
   for(let cy=y0;cy<=y1;cy++)for(let cx=x0;cx<=x1;cx++)out.push(chunk(cx,cy));return out;
  }
- return {meets,elevationStep,placeAccess,caveEntrance,caveExit,caves:()=>caves.map(c=>({...c,ends:c.ends.map(e=>({...e}))})),width:w,height:h,cellSize:SIZE,chunkSize:CHUNK,terrainTypes:TYPES.slice(),cell,tile,chunk,canStep,ledgeHop,passable,visibleChunks,cacheSize:()=>cache.size,clearCache:()=>cache.clear()};
+ return {meets,refreshGates,elevationStep,placeAccess,caveEntrance,caveExit,caves:()=>caves.map(c=>({...c,ends:c.ends.map(e=>({...e}))})),width:w,height:h,cellSize:SIZE,chunkSize:CHUNK,terrainTypes:TYPES.slice(),cell,tile,chunk,canStep,ledgeHop,passable,visibleChunks,cacheSize:()=>cache.size,clearCache:()=>cache.clear()};
 }
 root.CRITTERS_HOSHINO_TERRAIN={create};
 })(typeof window==='undefined'?globalThis:window);
