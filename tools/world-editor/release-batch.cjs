@@ -32,7 +32,7 @@ function cleanHead(root){
 function writeCandidate(worktree,c){
  const file=path.join(worktree,c.descriptor.path);fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file,c.batchBytes,{flag:'wx'});fs.writeFileSync(path.join(worktree,W.MANIFEST),c.manifestBytes);
 }
-async function prepare(root,arg,{rollback=false}={}){
+async function prepare(root,arg,{rollback=false,gitIdentity=null}={}){
  const base=cleanHead(root),c=rollback?checkRollback(root,arg):checkStage(root,arg),id=rollback?c.id:c.descriptor.id;
  const branch='world-edit-review/'+(rollback?'rollback-':'')+id;
  try{git(root,['show-ref','--verify','--quiet','refs/heads/'+branch]);throw Error('Review branch already exists: '+branch)}catch(e){if(e.status!==1)throw e}
@@ -61,7 +61,8 @@ async function prepare(root,arg,{rollback=false}={}){
   const actual=git(worktree,['diff','--cached','--name-only']).split('\n').filter(Boolean).sort();
   if(!W.same(actual,names.sort()))throw Error('Unexpected release commit files');
   const commitMessage=(rollback?'Rollback active world batch ':'Publish reviewed world batch ')+id;
-  git(worktree,['commit','-m',commitMessage]);
+  const author=gitIdentity?['-c','user.name='+gitIdentity.name,'-c','user.email='+gitIdentity.email]:[];
+  git(worktree,[...author,'commit','-m',commitMessage]);
   const commit=git(worktree,['rev-parse','HEAD']);git(root,['branch',branch,commit]);
   return {format:'critters-world-release-review',version:1,base,commit,branch,batchId:id,rollback,global,native:candidate.native,manifestSha256:sha(c.manifestBytes),...(rollback?{archivedBatch:c.archivedBatch}:{draftSha256:c.draftSha256,evidenceSha256:c.evidenceSha256,counts:c.counts,batchSha256:c.descriptor.sha256}),reviewCommitCreated:true,pushed:false,productionReady:false};
  }finally{if(browser)await browser.close();if(added)git(root,['worktree','remove','--force',worktree]);fs.rmSync(tmp,{recursive:true,force:true})}

@@ -119,7 +119,7 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright'),{cre
    const a=await document.getElementById('runtime').contentWindow.CRITTERS_HOSHINO_EDITOR_READONLY,c=document.getElementById('map'),r=c.getBoundingClientRect();
    for(let y=Math.ceil(cam.y)+2;y<Math.floor(cam.y+c.height/cam.z)-2;y++)for(let x=Math.ceil(cam.x)+2;x<Math.floor(cam.x+c.width/cam.z)-4;x++){
     const cells=[0,1,2].map(i=>a.editCell(x+i,y));
-    if(cells.some(v=>!v?.editable||v.asset))continue;
+    if(cells.some(v=>!v?.editable||v.asset||v.routePaintEligible||!['grass','yard'].includes(v.terrain)||v.map!==cells[0]?.map))continue;
     if(cells.some(v=>[[0,0],[0,-1],[1,0],[0,1],[-1,0]].some(([dx,dy])=>a.nativeStructure(v.x+dx,v.y+dy))))continue;
     return cells.map(v=>({x:r.left+(v.x+.5-cam.x)*cam.z*r.width/c.width,y:r.top+(v.y+.5-cam.y)*cam.z*r.height/c.height,wx:v.x,wy:v.y}));
    }return null;
@@ -127,7 +127,7 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright'),{cre
   assert.ok(buildRun,'Expected a safe three-tile construction run');
   await page.selectOption('#assetCategory','Construction');await page.fill('#assetSearch','brown auto-connect');await page.locator('[data-asset-id="build:fence:brown"]').click();await page.selectOption('#editTool','line');
   await page.mouse.move(buildRun[0].x,buildRun[0].y);await page.mouse.down();await page.mouse.move(buildRun[2].x,buildRun[2].y,{steps:5});await page.mouse.up();
-  await page.waitForFunction(()=>document.getElementById('map').dataset.draftCells==='3');
+  await page.waitForFunction(()=>document.getElementById('map').dataset.draftCells==='3').catch(async e=>{throw Error('Fence line fixture failed: '+await page.locator('#editMessage').textContent()+'; '+e.message)});
   const readBuild=()=>page.evaluate(async pts=>{const a=await document.getElementById('runtime').contentWindow.CRITTERS_HOSHINO_EDITOR_READONLY;return pts.map(p=>a.constructionInfo(p.wx,p.wy))},buildRun);
   assert.deepEqual((await readBuild()).map(v=>v.mask),[2,10,8]);
   await page.fill('#assetSearch','brown horizontal-closed');await page.locator('[data-asset-id="build:fence:brown:gate:horizontal:closed"]').click();await page.mouse.click(buildRun[1].x,buildRun[1].y);assert.equal((await readBuild())[1].gate,'horizontal-closed');

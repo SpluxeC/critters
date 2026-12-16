@@ -4,7 +4,7 @@ The original world blueprint and connector files remain unchanged. The game and 
 
 ## Batch workflow
 
-1. Retain the original Export draft JSON. In Editor Build 11, restore that draft against its original map and inspect any migration warnings.
+1. Retain the original Export draft JSON. In Editor Build 12, restore that draft against its original map and inspect any migration warnings.
 2. Use **Export native world edit evidence** in the Drafts panel. This includes the exact draft, inspected baseline asset identities, native terrain, encounter profiles, construction identities and object source/destination evidence.
 3. Run from the repository checkout:
 
@@ -57,3 +57,5 @@ node tools/world-editor/release-batch.cjs rollback batch-0001
 `check` independently reconstructs the entire staged ledger from the exact original draft and evidence, verifies the active base, and compares both manifest and candidate bytes. `prepare` repeats those checks, creates a detached temporary Git worktree, runs native baseline and candidate browser sessions, checks each loaded batch record and the global authored anchor/link/seam audit, and prepares a **local review branch** containing only the new batch and manifest. No automatic push, production approval or modification of the user's existing checkout/save. `rollback` prepares a separate review branch removing only the final manifest reference, preserving the immutable batch file. It also runs the native baseline/candidate audit. Earlier batches cannot be removed ahead of later dependent edits. Review the resulting Git commit and verify all required CI and physical PC/gameplay acceptance before merging. No real player save compatibility is certified. Older stage folders must be regenerated with evidence and baseline manifest retention. A missing original or pending edit blocks publication, not merely a warning.
 
 First mixed draft (18,637 cells): original JSON and matching current native evidence are required; neither is checked into the empty published manifest. Do not fabricate a replacement or publish a subset.
+
+Build 12 adds a dedicated CI-only native release/rollback fixture. Its disposable synthetic batch and local review refs are not production data. CI and physical PC verification are required before real publication.

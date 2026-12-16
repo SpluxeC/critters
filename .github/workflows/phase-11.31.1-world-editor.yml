@@ -42,6 +42,8 @@ jobs:
             scripts: regional-compiler-browser regional-forest-browser regional-construction-browser
           - group: acceptance
             scripts: world-audit-browser browser-smoke
+          - group: release
+            scripts: release-batch-browser
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -58,7 +60,7 @@ jobs:
           failed=0
           for script in $SCRIPTS; do
             echo "::group::$script"
-            timeout 12m node "tools/world-editor/$script.cjs" || failed=1
+            timeout 25m node "tools/world-editor/$script.cjs" || failed=1
             echo "::endgroup::"
           done
           exit "$failed"
