@@ -90,3 +90,5 @@ Route vegetation hover uses actual proposal placement eligibility, separate from
 Read these documents at the start of new development conversations; reconcile against current main. Update CURRENT_PROGRESS.md and other affected files alongside each meaningful development change. Preserve Git history. Do not equate committed code with live verification or owner approval. This requires repository access and active participation; no background monitoring or automatic cross-chat memory is implied.
 
 Forest brush flower replacement exception and progression gate draft panel: projected local gates and regional checkpoints, supported requirement expressions, add/move/delete and save/undo. Native compilation and independent route/link requirements remain separate.
+
+Large-draft editor now targets 250,000 changed cells with 10,000 per stroke, spatial chunk display, IndexedDB autosave/legacy migration, nonconflicting draft merge, native inspection and water/land/shoreline appearance brushes. The game map, swimming and collision semantics are not published by this editor change. Full browser and performance acceptance remain pending.
