@@ -1,0 +1,68 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict');
+const W=require('../../hoshino-world-edits.js'),B=require('./batch-compiler.cjs');
+const profile=(kind='land')=>({kind,config:{rate:12,entries:[{speciesId:'fixture',weight:1,minLevel:3,maxLevel:4}]}});
+const q=(x,y,map='chart')=>({x,y,map,localX:x,localY:y});
+const record=(x,y,terrain='grass')=>({...q(x,y),terrain});
+const fence=(x,y,n,style='brown')=>({...record(x,y),assetId:'build:fence:'+style,id:'published:batch-fixture:draft:'+n});
+const batch=changes=>({format:'critters-world-edit-batch',version:1,id:'batch-fixture',draftSha256:'a'.repeat(64),scenery:[],terrain:[],...changes});
+const layers=b=>W.buildLayers({format:W.FORMAT,version:1,batches:[{id:b.id,path:'data/world-edits/batches/'+b.id+'.json',bytes:1,sha256:'a'.repeat(64)}]},[b]);
+function fixture(){
+ const m={w:12,h:12,terrain:Array(144).fill('grass'),restrictions:{},elevation:{},encounters:{'1,1':'land','1,2':'water'},encounterConfig:{'1,1':profile().config,'1,2':profile('water').config},places:[],gates:[],npcs:[{id:'resident',type:'resident',x:9,y:5,dialogue:'Keep my dialogue.'}],interactive:[{id:'sign',type:'sign',x:10,y:7,repeatable:true,interaction:'Keep the sign text.'}],residentialYards:{fences:{}}};
+ m.terrain[2*m.w+1]='water';m.terrain[8*m.w+8]='water';
+ let actorProvider=null;
+ const regional=new Map(),blueprint={details:{chart:m},region:{encounters:{'0,0':'water'},encounterConfig:{'0,0':profile('water').config},gates:[]}};
+ const surface={sample(x,y){if(x>=100)return {position:{map:'region',x,y},tile:regional.get(x+','+y)||{terrain:'water',cellX:4,cellY:4,landGrass:false}};return {position:{map:'chart',x,y},tile:m.terrain[y*m.w+x]}},localOverride:()=>null,setWorldEditTile(x,y,t){regional.set(x+','+y,t)}};
+ const nav={endpoints:()=>[],localElevationStep:()=>true,setActorProvider(fn){actorProvider=fn},valid(p,cap){const {x,y}=p;if(p.map==='region')return !!(cap.waterCritter&&cap.saddle);if(x<0||y<0||x>=m.w||y>=m.h)return false;const k=x+','+y,t=m.terrain[y*m.w+x];return !m.residentialYards.fences[k]&&m.elevation[k]?.kind!=='cliff'&&t!=='wall'&&(t!=='water'||!!(cap.waterCritter&&cap.saddle))&&!(actorProvider?actorProvider(p.map):m.npcs).some(n=>n.x===x&&n.y===y)}};
+ const habitatRule=(t,d,x,y)=>typeof t==='object'?t.encounter||null:d?.encounters?.[x+','+y]||null;
+ return {m,ctx:{surface,nav,blueprint,terrain:{},visualKind:r=>typeof r.tile==='string'?r.tile:r.tile.terrain,habitatRule},regional};
+}
+test('all three persistent layers apply native collision, habitat and actor records',()=>{
+ const {m,ctx}=fixture(),b=batch({construction:[fence(4,4,1),fence(5,4,2),{...fence(4,6,3),assetId:'build:cliff:N:1'}],habitats:[{...record(3,8),before:null,after:profile(),source:'chart:1,1'},{...record(8,8,'water'),before:null,after:profile('water'),source:'chart:1,2'}],objects:[{...record(8,4),source:{id:'resident',x:9,y:5}},{...record(8,7),source:{id:'sign',kind:'sign',x:10,y:7}}]});
+ const l=layers(b);W.applyPhysical(l,ctx);
+ assert.equal(m.residentialYards.fences['4,4'].mask,2);assert.equal(m.residentialYards.fences['5,4'].mask,8);assert.equal(m.elevation['4,6'].kind,'cliff');
+ assert.equal(m.encounters['3,8'],'land');assert.equal(m.encounters['8,8'],'water');
+ assert.equal(m.npcs[0].x,8);assert.equal(m.npcs[0].dialogue,'Keep my dialogue.');
+ assert.equal(m.interactive[0].x,8);assert.equal(m.interactive[0].interaction,'Keep the sign text.');
+});
+test('regional aquatic profile uses exact fine-grid cell and preserves mount requirement',()=>{
+ const {ctx,regional}=fixture(),c={...q(100,100,'region'),gameplay:{encounter:'region:0,0'}},r=W.habitatRecord(c,ctx);
+ W.applyPhysical(layers(batch({habitats:[r]})),ctx);
+ assert.equal(regional.get('100,100').encounter,'water');assert.equal(regional.size,1);
+ assert.equal(ctx.nav.valid({map:'region',x:100,y:100},{}),false);
+});
+test('erase native local habitat without erasing material',()=>{
+ const {m,ctx}=fixture(),c={...q(1,1),gameplay:{encounter:'none'}};
+ W.applyPhysical(layers(batch({habitats:[W.habitatRecord(c,ctx)]})),ctx);
+ assert.equal(m.encounters['1,1'],undefined);assert.equal(m.encounterConfig['1,1'],undefined);assert.equal(m.terrain[13],'grass');
+});
+test('reject stale or incompatible habitat profile',()=>{
+ const {ctx}=fixture();
+ assert.throws(()=>W.habitatRecord({...q(8,8),gameplay:{encounter:'chart:1,1'}},ctx));
+ const r=W.habitatRecord({...q(3,8),gameplay:{encounter:'chart:1,1'}},ctx);r.after.config.rate=99;
+ assert.throws(()=>W.applyPhysical(layers(batch({habitats:[r]})),ctx),/baseline changed/);
+});
+test('reject mixed fence joins and duplicate destination or source reservations',()=>{
+ const {ctx}=fixture();
+ assert.throws(()=>W.applyPhysical(layers(batch({construction:[fence(4,4,1),fence(5,4,2,'white')]})),ctx),/Incompatible fence/);
+ assert.throws(()=>layers(batch({construction:[fence(4,4,1)],objects:[{...record(8,4),source:{id:'resident',x:4,y:4}}]})),/Conflicting resident source/);
+});
+test('reject construction that disconnects retained walkable chart cells',()=>{
+ const {m,ctx}=fixture();for(let y=0;y<12;y++)if(y!==5)m.terrain[y*12+6]='wall';
+ assert.throws(()=>W.applyPhysical(layers(batch({construction:[fence(6,5,1)]})),ctx),/disconnects/);
+});
+test('reject progression actors and sign rewards',()=>{
+ const {m,ctx}=fixture();m.npcs[0].quest='linked';m.interactive[0].item='Reward';
+ assert.throws(()=>W.inspectExtra('objects',{...record(8,4),source:{id:'resident',x:9,y:5}},ctx),/Protected/);
+ assert.throws(()=>W.inspectExtra('objects',{...record(8,7),source:{id:'sign',kind:'sign',x:10,y:7}},ctx),/Protected/);
+});
+test('whole-draft planner compiles exact evidence and preserves unsupported operation',()=>{
+ const c1={...q(4,4),asset:{id:'draft:1',assetId:'build:fence:brown',origin:'draft'}},c2={...q(3,8),gameplay:{encounter:'chart:1,1'}},c3={...q(9,5),objectProposal:{action:'move',id:'npc:chart:resident',x:8,y:4}},c4={...q(3,3),asset:{id:'draft:2',assetId:'build:stairs:N:1',origin:'draft'}};
+ const d={format:'critters-hoshino-editor-draft',version:2,sourceRevision:'fixture',base:[],cells:[c1,c2,c3,c4]};
+ const evidence={format:'critters-native-scenery-evidence',version:1,draft:d,assets:[],baselines:[{...q(4,4),extra:{kind:'construction',record:fence(4,4,1)}},{...q(3,8),extra:{kind:'habitats',record:{...record(3,8),before:null,after:profile(),source:'chart:1,1'}}},{...q(9,5),extra:{kind:'objects',record:{...record(8,4),source:{id:'resident',x:9,y:5}}}}]};
+ const p=B.plan(d,{evidence,batchId:'batch-fixture'});assert.equal(p.counts.compiled,3);assert.equal(p.counts.pending,1);assert.equal(p.readyForCandidate,false);assert.equal(p.operations.length,4);
+});
+test('unsupported edit never becomes a candidate without proof',()=>{
+ const d={format:'critters-hoshino-editor-draft',version:2,sourceRevision:'fixture',base:[],cells:[{...q(4,4),asset:{id:'draft:1',assetId:'build:fence:brown',origin:'draft'}}]};
+ const p=B.plan(d);assert.equal(p.readyForCandidate,false);assert.equal(p.counts.pending,1);
+});
