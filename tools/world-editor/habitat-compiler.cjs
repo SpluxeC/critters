@@ -20,7 +20,7 @@ function applyNativeHabitat(blueprint,terrain,settlements,surface,layout,ops,cre
  const dry={badges:8,starterReceived:true,rivalBattleCompleted:true,introComplete:true,vegetationCutter:true,storyFlags:{storyResolved:true},puzzles:{},defeated:{}},wet={...dry,waterCritter:true,saddle:true};
  const sample=surface.sample.bind(surface),regionalTile=surface.regionalTile.bind(surface),regionalPassable=surface.regionalPassable.bind(surface);
  const regional=new Map(),pending=[],seen=new Set();
- const copied=v=>JSON.parse(JSON.stringify(v));
+ const copied=v=>JSON.parse(JSON.stringify(v)),visualKind=v=>typeof v==='string'?v:v?.overlay||v?.terrain;
  function resolve(id){
   if(id===null||id==='none')return null;
   const i=id.lastIndexOf(':'),map=id.slice(0,i),k=id.slice(i+1),m=map==='region'?blueprint.region:blueprint.details[map],kind=m?.encounters?.[k],config=m?.encounterConfig?.[k];
@@ -29,7 +29,7 @@ function applyNativeHabitat(blueprint,terrain,settlements,surface,layout,ops,cre
  }
  for(const o of ops){
   const p={map:o.map,x:o.x,y:o.y},w=surface.project(p),raw=w&&sample(w.x,w.y),t=raw?.tile,m=o.map==='region'?blueprint.region:blueprint.details[o.map],k=key(o.x,o.y),id=o.map+':'+k;
-  if(!m||seen.has(id)||!raw||raw.position.map!==o.map||raw.position.x!==o.x||raw.position.y!==o.y||(!charts.has(o.map)&&o.map!=='region')||visualTile({nav,surface},raw)!==o.before||o.map==='region'&&t.terrain!==o.before||o.map!=='region'&&t!==o.before)throw Error('Habitat baseline changed: '+id);
+  if(!m||seen.has(id)||!raw||raw.position.map!==o.map||raw.position.x!==o.x||raw.position.y!==o.y||(!charts.has(o.map)&&o.map!=='region')||visualKind(visualTile({nav,surface},raw))!==o.before||o.map==='region'&&t.terrain!==o.before||o.map!=='region'&&t!==o.before)throw Error('Habitat baseline changed: '+id);
   seen.add(id);
   // Do not open a protected border, connector, bridge, cliff, gate, building or route requirement.
   const mx=o.map==='region'?t.cellX:o.x,my=o.map==='region'?t.cellY:o.y;
@@ -53,7 +53,7 @@ function applyNativeHabitat(blueprint,terrain,settlements,surface,layout,ops,cre
   surface.regionalPassable=(x,y,cap)=>{const t=regional.get(key(x,y));return t?terrain.passable(t,cap):regionalPassable(x,y,cap)};
   // Postconditions use native navigation and native habitat rules, not visual approximations.
   for(const o of ops){const p={map:o.map,x:o.x,y:o.y},w=surface.project(p),r=w&&surface.sample(w.x,w.y),m=o.map==='region'?null:blueprint.details[o.map],t=r?.tile;
-   if(!r||visualTile({nav,surface},r)!==o.after||o.after==='water'&&nav.valid(p,dry)||o.encounter==='none'&&habitatRule(t,m,o.x,o.y)!==null||o.encounter&&o.encounter!=='none'&&habitatRule(t,m,o.x,o.y)!==(o.after==='water'?'water':'land'))throw Error('Habitat candidate postcondition failed: '+o.map+':'+key(o.x,o.y));
+   if(!r||visualKind(visualTile({nav,surface},r))!==o.after||o.after==='water'&&nav.valid(p,dry)||o.encounter==='none'&&habitatRule(t,m,o.x,o.y)!==null||o.encounter&&o.encounter!=='none'&&habitatRule(t,m,o.x,o.y)!==(o.after==='water'?'water':'land'))throw Error('Habitat candidate postcondition failed: '+o.map+':'+key(o.x,o.y));
    // Mount capability is checked using the native rules; access gates may still block this water.
    if(o.after==='water'&&o.map==='region'&&nav.valid(p,wet)!==terrain.passable(t,wet))throw Error('Native water traversal mismatch');
   }
