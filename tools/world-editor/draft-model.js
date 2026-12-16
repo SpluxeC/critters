@@ -23,7 +23,7 @@ function create({baseCell,assets,width,height,nativeStructure=()=>null,gameplayC
   if(v.recoveryProposal&&(Object.hasOwn(d,'terrain')||Object.hasOwn(d,'asset')||Object.hasOwn(d,'objectProposal')))d.recoveryProposal=true;
   return Object.hasOwn(d,'terrain')||Object.hasOwn(d,'asset')||Object.hasOwn(d,'gameplay')||Object.hasOwn(d,'objectProposal')?d:null;
  }
- function checkReservations(records){const edits=new Map(records.map(c=>[key(c.x,c.y),c])),used=new Set();for(const c of records){if(c.gameplay?.entity?.kind!=='building')continue;const area=gameplayFootprint(c,c.gameplay.entity);if(!area?.length)throw Error('Building footprint unavailable');for(const p of area){const k=key(p.x,p.y);if(used.has(k)||edits.has(k)&&edits.get(k)!==c)throw Error('Building footprint overlaps another edit');used.add(k)}}}
+ function checkReservations(records){if(!records.some(c=>c.gameplay?.entity?.kind==='building'))return;const edits=new Map(records.map(c=>[key(c.x,c.y),c])),used=new Set();for(const c of records){if(c.gameplay?.entity?.kind!=='building')continue;const area=gameplayFootprint(c,c.gameplay.entity);if(!area?.length)throw Error('Building footprint unavailable');for(const p of area){const k=key(p.x,p.y);if(used.has(k)||edits.has(k)&&edits.get(k)!==c)throw Error('Building footprint overlaps another edit');used.add(k)}}}
  const flower=a=>!!a&&!a.boundary&&['decor:flower-cluster','decor:wildflower-grass','forest:understory:flower-cluster','forest:understory:wildflower-grass'].includes(a.assetId);
  const flowerTarget=(b,a)=>!!a?.placeable&&(a.terrain.includes(b.terrain)||a.forest&&['grass','yard','path','road','plaza','stone','sand','snow'].includes(b.terrain));
  const looseCover=a=>!!a&&!a.boundary&&(/^(decor:|forest:understory:)/.test(a.assetId))&&['flower-cluster','wildflower-grass','fern-cluster','leafy-shrub','snow-shrub','moss-rock','snow-boulder','fallen-log','cattails','lily-cluster','shore-debris','rope-coil','mineral-outcrop'].includes(a.assetId.split(':').at(-1));
@@ -159,13 +159,19 @@ function create({baseCell,assets,width,height,nativeStructure=()=>null,gameplayC
    }return {edited:changed,skipped}
   })
  }
+ function terrainMode(c,kind,{underAssets=false}={}){
+  if(!c||!(underAssets?MATERIALS:GROUND).includes(kind))return null;
+  const b=baseline(c.x,c.y),a=c.asset&&definition(c.asset.assetId);
+  if((kind==='water'||c.terrain==='water'||b.terrain==='water')&&(c.waterEditable===false||c.asset?.boundary||c.gameplay||c.objectProposal||topology.spec(c.asset?.assetId)))return null;
+  const safe=(!c.gameplay||c.gameplay.entity?.kind==='npc'||c.gameplay.encounter&&['grass','yard'].includes(kind))&&!c.asset?.boundary&&(c.terrainEditable??c.editable)&&GROUND.includes(b.terrain)&&GROUND.includes(kind)&&(!a?.placeable||a.terrain.includes(kind));
+  return safe?'native':underAssets&&c.terrainPreview&&!c.gameplay?'proposal':null;
+ }
  function terrain(cells,kind,{underAssets=false}={}){
   if(!(underAssets?MATERIALS:GROUND).includes(kind))throw Error('Only compatible ground materials can be edited in this phase');
   return transaction('Paint terrain',(get,put)=>{let painted=0,skipped=0;for(const {x,y} of points(cells)){
-   const c=get(x,y),a=c?.asset&&definition(c.asset.assetId);
-   const safe=!!c&&(!c.gameplay||c.gameplay.entity?.kind==='npc'||c.gameplay.encounter&&['grass','yard'].includes(kind))&&!c.asset?.boundary&&(c.terrainEditable??c.editable)&&GROUND.includes(baseline(x,y).terrain)&&GROUND.includes(kind)&&(!a?.placeable||a.terrain.includes(kind));
-   if(!c||!safe&&!(underAssets&&c.terrainPreview&&!c.gameplay)){skipped++;continue}
-   if(c.terrain!==kind){put(x,y,{...c,terrain:kind,terrainProposal:!safe});painted++}
+   const c=get(x,y),mode=terrainMode(c,kind,{underAssets});
+   if(!mode){skipped++;continue}
+   if(c.terrain!==kind){put(x,y,{...c,terrain:kind,terrainProposal:mode==='proposal'});painted++}
   }return {painted,skipped}})
  }
  function objectEdit(x,y,proposal){return transaction('Object layout proposal',(get,put)=>{const c=get(x,y);if(!c||!objectCheck(baseline(x,y),proposal,{recovery:!!c.recoveryProposal})||c.gameplay||c.objectProposal&&c.objectProposal.id!==proposal.id)throw Error('Invalid object proposal or another object already edited at this anchor');put(x,y,{...c,objectProposal:copy(proposal)});return {edited:1}})}
@@ -274,7 +280,7 @@ function create({baseCell,assets,width,height,nativeStructure=()=>null,gameplayC
   if(edits.length){apply(edits,'after');undo.push({label:'Restore draft',edits});if(undo.length>HISTORY)undo.shift();redo.length=0}serial=maxSerial;return {changed:edits.length};
  }
  function snapshot(){return {revision,cells:[...overrides.values()].map(copy).sort((a,b)=>a.y-b.y||a.x-b.x)}}
- return Object.freeze({current,original,placement,paint,construct,forestPaint,replantForest,thinForest,gameplay,terrain,selectRect,objectEdit,clearObjectEdit,replace,structuralEdit,erase,eraseMode,eraseBrush,move,clipboard,paste,restore,snapshot,visibleCells,undo:()=>history(undo,redo,'before'),redo:()=>history(redo,undo,'after'),status:()=>({cells:overrides.size,undo:undo.length,redo:redo.length,revision}),clear:()=>{if(!overrides.size)return false;const edits=[...overrides].map(([k,before])=>({k,before:copy(before),after:null}));apply(edits,'after');undo.push({label:'Clear draft',edits});if(undo.length>HISTORY)undo.shift();redo.length=0;return true}})
+ return Object.freeze({current,original,placement,paint,construct,forestPaint,replantForest,thinForest,gameplay,terrain,terrainMode,selectRect,objectEdit,clearObjectEdit,replace,structuralEdit,erase,eraseMode,eraseBrush,move,clipboard,paste,restore,snapshot,visibleCells,undo:()=>history(undo,redo,'before'),redo:()=>history(redo,undo,'after'),status:()=>({cells:overrides.size,undo:undo.length,redo:redo.length,revision}),clear:()=>{if(!overrides.size)return false;const edits=[...overrides].map(([k,before])=>({k,before:copy(before),after:null}));apply(edits,'after');undo.push({label:'Clear draft',edits});if(undo.length>HISTORY)undo.shift();redo.length=0;return true}})
 }
 const api={create,GROUND,MATERIALS,LIMIT,STROKE_LIMIT};if(typeof module==='object'&&module.exports)module.exports=api;else root.CrittersDraft=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
