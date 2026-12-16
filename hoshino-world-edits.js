@@ -89,8 +89,48 @@ function habitatRecord(c,ctx){
  const v=physicalTarget(c,ctx),source=c.gameplay.encounter;
  return inspectExtra('habitats',{...extraCoord(c),terrain:v.material,before:readHabitat(v,ctx),after:sourceHabitat(source,ctx.blueprint),source},ctx);
 }
-function applyExtra(batch,ctx){
- const all=EXTRA.flatMap(kind=>(batch[kind]||[]).map(r=>({kind,r,v:checkExtraTarget(kind,r,ctx)})));
+function chartConnectivity(m,map,nav,cap,topology){
+ const w=m.w,h=m.h;if(w*h>20000)throw Error('Chart exceeds traversal verification budget');
+ const nodes=new Set(),edges=new Map(),reverse=new Map(),k=(x,y)=>y*w+x;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(nav.valid({map,x,y},cap)){const id=k(x,y);nodes.add(id);edges.set(id,[]);reverse.set(id,[])}
+ for(const id of nodes){const x=id%w,y=Math.floor(id/w);
+  for(const [dx,dy] of topology.CARD){
+   let nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=w||ny>=h)continue;
+   const a=m.editorConstruction?.[nx+','+ny];
+   if(a?.family==='ledge'){
+    if(topology.CARD[['N','E','S','W'].indexOf(a.direction)]?.join(',')!==[dx,dy].join(',')||(m.elevation?.[x+','+y]?.level||0)!==a.level)continue;
+    nx+=dx;ny+=dy;if(nx<0||ny<0||nx>=w||ny>=h||(m.elevation?.[nx+','+ny]?.level||0)!==a.level-1)continue;
+   }else if(!nav.localElevationStep(map,x,y,nx,ny))continue;
+   const n=k(nx,ny);if(!nodes.has(n))continue;edges.get(id).push(n);reverse.get(n).push(id);
+  }
+ }
+ const seen=new Set(),order=[];
+ for(const root of nodes){if(seen.has(root))continue;seen.add(root);const stack=[[root,0]];while(stack.length){const top=stack[stack.length-1],out=edges.get(top[0]);if(top[1]<out.length){const next=out[top[1]++];if(!seen.has(next)){seen.add(next);stack.push([next,0])}}else{order.push(top[0]);stack.pop()}}}
+ const labels=new Map();let serial=0;
+ for(const root of order.reverse()){if(labels.has(root))continue;serial++;const queue=[root];labels.set(root,serial);for(let i=0;i<queue.length;i++)for(const n of reverse.get(queue[i]))if(!labels.has(n)){labels.set(n,serial);queue.push(n)}}
+ return {labels,edges};
+}
+function compareChartConnectivity(before,after){
+ const forward=new Map(),reverse=new Map();
+ for(const [id,b] of after.labels){const a=before.labels.get(id);if(!a)throw Error('Traversal opens a previously blocked tile');if(forward.has(a)&&forward.get(a)!==b)throw Error('Traversal disconnects previously connected settlement ground');if(reverse.has(b)&&reverse.get(b)!==a)throw Error('Traversal merges previously separated settlement ground');forward.set(a,b);reverse.set(b,a)}
+ for(const [id,targets] of after.edges)for(const n of targets){const a=before.labels.get(id),b=before.labels.get(n);if(a!==b&&!before.edges.get(id)?.includes(n))throw Error('Traversal creates a new directed crossing between native components')}
+ return true;
+}
+
+function applyExtra(batch,ctx,currentScenery){
+ const all=EXTRA.flatMap(kind=>(batch[kind]||[]).map(r=>{
+  if(currentScenery.get(key(r.map,r.localX,r.localY))?.after)throw Error('Native target contains published scenery');
+  return {kind,r,v:checkExtraTarget(kind,r,ctx)};
+ }));
+ const topology={CARD},initial={badges:0,storyFlags:{},puzzles:{},defeated:{}},mid={...initial,badges:1,starterReceived:true,rivalBattleCompleted:true,introComplete:true,vegetationCutter:true},caps=[initial,mid,{...mid,badges:8,waterCritter:true,saddle:true,homesteadOwned:true,paragonRegistered:true,storyFlags:{storyResolved:true}}];
+ const maps=new Map(),moved=new Set(all.filter(a=>a.kind==='objects').map(a=>a.r.source.id));
+ for(const a of all)if(a.kind!=='habitats')maps.set(a.r.map,a.v.m);
+ const baseline=new Map();
+ if(maps.size){
+  ctx.nav.setActorProvider(map=>(ctx.blueprint.details[map]?.npcs||[]).filter(n=>!moved.has(n.id)));
+  try{for(const [map,m] of maps)baseline.set(map,caps.map(c=>chartConnectivity(m,map,ctx.nav,c,topology)));}
+  finally{ctx.nav.setActorProvider(null)}
+ }
  // Resolve every habitat source and native actor before mutating any layer.
  const fenceMaps=new Map();
  for(const {kind,r,v} of all)if(kind==='construction'){
@@ -114,6 +154,7 @@ function applyExtra(batch,ctx){
    v.m.npcs=v.m.npcs.map(n=>n.id===r.source.id?{...n,x:v.p.x,y:v.p.y}:n);
   }
  }
+ for(const [map,m] of maps)caps.forEach((c,i)=>compareChartConnectivity(baseline.get(map)[i],chartConnectivity(m,map,ctx.nav,c,topology)));
  for(const {kind,r,v} of all)if(kind!=='habitats'){
   if(ctx.nav.valid(v.p,cap))throw Error('Native collision postcondition failed');
   if(kind==='objects'&&!CARD.some(([dx,dy])=>ctx.nav.valid({map:v.p.map,x:v.p.x+dx,y:v.p.y+dy},cap)))throw Error('Resident destination has no accessible approach');
@@ -234,7 +275,7 @@ function applyPhysical(layers,ctx){
    setMaterial(v,material,blocked,blocked);
    if(blocked&&nav.valid(v.p,wet))throw Error('Forest boundary collision postcondition failed');
   }
-  applyExtra(batch,ctx);
+  applyExtra(batch,ctx,currentScenery);
  }
  return true;
 }
