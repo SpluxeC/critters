@@ -5,7 +5,7 @@ const MARK='/* CRITTERS_EDITOR_LOCAL_TRAVERSAL */',hash=s=>crypto.createHash('sh
 function compileNavigation(source){
  if(typeof source!=='string'||source.includes(MARK))throw Error('Navigation source already modified');
  const edits=[
- ["if(['wall','cavewall','forest','rock','counter'].includes(t)","if(m.editorConstruction?.[k]?.family==='ledge')return false;\n  if(['wall','cavewall','forest','rock','counter'].includes(t)"],
+ ["if(m.editorWorldBlocks?.[k]||['wall','cavewall','forest','rock','counter'].includes(t)","if(m.editorConstruction?.[k]?.family==='ledge')return false;\n  if(m.editorWorldBlocks?.[k]||['wall','cavewall','forest','rock','counter'].includes(t)"],
  ["return terrain.elevationStep(e[x+','+y],e[nx+','+ny],nx-x,ny-y);","const a=m.editorConstruction?.[x+','+y],b=m.editorConstruction?.[nx+','+ny],dx=nx-x,dy=ny-y;\n  if(a?.family==='ledge'||b?.family==='ledge')return false;\n  for(const [q,r] of [[a,b],[b,a]])if(q?.family==='stairs'){const vertical='NS'.includes(q.direction),lateral=vertical?dx!==0:dy!==0;if(lateral&&!(r?.family==='stairs'&&r.direction===q.direction&&r.level===q.level))return false;}\n  return terrain.elevationStep(e[x+','+y],e[nx+','+ny],dx,dy);"],
  ["  if(pos.map==='region'&&regionalTile(next.x,next.y)?.ledgeDirection){",`  if(pos.map!=='region'){
    const m=localMap(pos.map),ledge=m?.editorConstruction?.[next.x+','+next.y];

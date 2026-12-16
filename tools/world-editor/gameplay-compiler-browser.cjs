@@ -11,7 +11,7 @@ const root=path.resolve(__dirname,'../..');
   await page.waitForFunction(()=>!document.getElementById('export').disabled,{},{timeout:120000});
   const fixture=await page.evaluate(async()=>{
    const api=await document.getElementById('runtime').contentWindow.CRITTERS_HOSHINO_EDITOR_READONLY,target=document.createElement('canvas');target.width=target.height=640;
-   const entities=api.gameplayEntities().filter(e=>e.eligible&&e.kind==='npc'),profiles=api.encounterProfiles(),chosen={},used=new Set();
+   const entities=api.gameplayEntities().filter(e=>e.eligible&&e.kind==='npc'),profiles=api.encounterProfiles().filter(p=>p.kind==='land'&&p.map!=='region'),chosen={},used=new Set();
    const make=(b,gameplay)=>({x:b.x,y:b.y,map:b.map,localX:b.localX,localY:b.localY,gameplay});
    for(const chart of api.metadata().charts){
     const e=entities.find(e=>e.map===chart.id),p=profiles.find(p=>p.map===chart.id);

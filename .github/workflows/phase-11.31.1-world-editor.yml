@@ -7,6 +7,8 @@ on:
       - 'index.html'
       - 'hoshino-*.js'
       - 'data/hoshino-world-*.json'
+      - 'data/world-edits/**'
+      - 'editor/**'
       - '.github/workflows/phase-11.31.1-world-editor.yml'
   workflow_dispatch:
 permissions:
@@ -23,7 +25,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test tools/world-editor/foundation.test.cjs tools/world-editor/draft-model.test.cjs tools/world-editor/construction.test.cjs tools/world-editor/forest.test.cjs tools/world-editor/validation.test.cjs tools/world-editor/persistence.test.cjs tools/world-editor/terrain-compiler.test.cjs tools/world-editor/asset-compiler.test.cjs tools/world-editor/construction-compiler.test.cjs tools/world-editor/traversal-compiler.test.cjs tools/world-editor/forest-compiler.test.cjs tools/world-editor/gameplay-compiler.test.cjs tools/world-editor/entrance-compiler.test.cjs tools/world-editor/unified-compiler.test.cjs tools/world-editor/layered-compiler.test.cjs tools/world-editor/regional-compiler.test.cjs tools/world-editor/regional-boundary.test.cjs tools/world-editor/regional-construction.test.cjs tools/world-editor/building-compiler.test.cjs tools/world-editor/application.test.cjs tools/world-editor/world-audit.test.cjs
+      - run: node --test tools/world-editor/foundation.test.cjs tools/world-editor/draft-model.test.cjs tools/world-editor/construction.test.cjs tools/world-editor/forest.test.cjs tools/world-editor/validation.test.cjs tools/world-editor/persistence.test.cjs tools/world-editor/terrain-compiler.test.cjs tools/world-editor/asset-compiler.test.cjs tools/world-editor/construction-compiler.test.cjs tools/world-editor/traversal-compiler.test.cjs tools/world-editor/forest-compiler.test.cjs tools/world-editor/gameplay-compiler.test.cjs tools/world-editor/entrance-compiler.test.cjs tools/world-editor/unified-compiler.test.cjs tools/world-editor/layered-compiler.test.cjs tools/world-editor/regional-compiler.test.cjs tools/world-editor/regional-boundary.test.cjs tools/world-editor/regional-construction.test.cjs tools/world-editor/building-compiler.test.cjs tools/world-editor/application.test.cjs tools/world-editor/world-audit.test.cjs tools/world-editor/batch-compiler.test.cjs tools/world-editor/physical-layers.test.cjs tools/world-editor/native-adapters.test.cjs tools/world-editor/rules-layered.test.cjs
   browser:
     runs-on: ubuntu-24.04
     timeout-minutes: 45

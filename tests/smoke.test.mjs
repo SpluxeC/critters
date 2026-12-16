@@ -2880,7 +2880,7 @@ test('capture success is reported in the narrator instead of the victory modal',
 test('contextual double-tap prioritizes interaction over the equipped item',()=>{
  const state={movementMode:'run',equippedHandItem:null},events=[];
  let allowed=true,ahead=true;
- const c=extract('const HAND_ITEM_ACTIONS=','function interact(',{s:state,worldInteractionAllowed:()=>allowed,canInteractAhead:()=>ahead,releaseMovement:()=>{},interact:()=>events.push('interact'),notifyWorld:msg=>events.push(msg)});
+ const c=extract('const FISHING_ROD=','function interact(',{s:state,worldInteractionAllowed:()=>allowed,canInteractAhead:()=>ahead,releaseMovement:()=>{},interact:()=>events.push('interact'),notifyWorld:msg=>events.push(msg)});
  assert.equal(c.handleWorldDoubleTap(),true);
  assert.deepEqual(events,['interact']);
  ahead=false;assert.equal(c.handleWorldDoubleTap(),true);
@@ -2892,7 +2892,7 @@ test('contextual double-tap prioritizes interaction over the equipped item',()=>
  assert.equal(events.length,3);assert.equal(state.movementMode,'run');
 });
 test('hand slot defaults to empty and is independent of inventory and modules',()=>{
- const c=extract('const HAND_ITEM_ACTIONS=','function interact(',{});
+ const c=extract('const FISHING_ROD=','function interact(',{});
  assert.equal(c.equippedHandItem({inventory:{Potion:2},installed:['Power Coil']}),null);
  assert.equal(c.equippedHandItem({equippedHandItem:'  '}),null);
  assert.equal(c.equippedHandItem({equippedHandItem:'Test tool'}),'Test tool');

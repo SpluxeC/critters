@@ -88,7 +88,7 @@ function create({baseCell,assets,width,height,nativeStructure=()=>null,gameplayC
  function paint(cells,assetId,{allowProposals=false}={}){
   const a=definition(assetId);if(!a?.placeable)throw Error('This source has no safe placement adapter yet');
   return transaction('Paint asset',(get,put)=>{let placed=0,skipped=0;for(const {x,y} of points(cells)){
-   const c=get(x,y),boundary=!!(a.forestSolid&&c?.structuralSource&&c.structuralProposal&&baseline(x,y)?.asset?.boundary),mode=placement(c,a,{allowProposals,boundary});if(!mode){skipped++;continue}
+   const c=get(x,y),boundary=!!(a.forestSolid&&c?.structuralSource&&c.structuralProposal&&baseline(x,y)?.asset?.boundary),mode=placement(c,a,{allowProposals,boundary,overwriteFlowers:!!a.forest});if(!mode){skipped++;continue}
    put(x,y,{...c,asset:{id:'draft:'+ ++serial,assetId,origin:'draft',...(boundary?{boundary:true}:{})},structuralProposal:mode==='proposal'});placed++;
   }return {placed,skipped}})
  }

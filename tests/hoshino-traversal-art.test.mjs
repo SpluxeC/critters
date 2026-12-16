@@ -39,7 +39,7 @@ test('path overlays cannot hide a rendered ledge',()=>{
  const start=game.indexOf('const benchmark=window.CRITTERS_DECOR_BENCHMARK'),end=game.indexOf('const expandedScope=',start);
  const loop=game.slice(start,end);
  assert.ok(loop.indexOf('if(t.ledgeDirection)')>=0);
- assert.ok(loop.indexOf('if(typeof t===\'object\'&&t.overlay)continue;')>loop.indexOf('drawHoshinoLedge('));
+ assert.ok(loop.indexOf("if(typeof t==='object'&&t.overlay&&!blueprint.worldEdits?.sceneryAt(q.map,q.x,q.y))continue;")>loop.indexOf('drawHoshinoLedge('));
 });
 const win={};new Function('window',terrainCode)(win);
 const terrain=win.CRITTERS_HOSHINO_TERRAIN.create(blueprint);
