@@ -11,7 +11,7 @@ function checkStage(root,stage){
  const world=json(root,'data/hoshino-world-design-09.critters.json');
  P.validate(draft,{revision:draft.sourceRevision,manifest:draft.base},world.region.w*world.tileScale,world.region.h*world.tileScale);
  const catalog=new Set(json(root,'assets/hoshino-decoration/catalog.json').entries.map(e=>e.id));
- const computed=B.plan(draft,{evidence,published:published.layers,batchId:report.batchId,catalog});
+ const computed=B.annotateApproval(B.plan(draft,{evidence,published:published.layers,batchId:report.batchId,catalog}),B.ownerApproval(root,original,draft));
  if(!computed.readyForCandidate||computed.counts.pending||computed.counts.operations!==computed.counts.compiled)throw Error('Uncompiled original draft actions remain');
  if(!W.same(report,{...computed,draftSha256:sha(original)}))throw Error('Staged ledger differs from independently rebuilt plan');
  const c=B.candidateFiles(computed,sha(original),published);

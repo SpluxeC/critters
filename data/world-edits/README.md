@@ -79,3 +79,7 @@ The first original draft and the initial evidence have identical authored base a
 ## Approved first-draft compatibility expansion
 
 Checkpoint-margin woodland placement may be evaluated without removing or changing the underlying gate. The actual marker, native paths, bridges, seams and other protected features remain guarded; detour proof checks each accessible progression state. Local dry path-to-ground repaint paired with a new forest placement now compiles atomically and retains native chart graph checks. Terrain-only repaint beneath compatible native decorative art creates an explicit identity-preserving scenery record rather than discarding the decoration. These are adapter changes, not publication authorization. Fresh native evidence and complete replay remain required.
+
+## Owner-approved first map draft
+
+The exact original draft SHA-256 is recorded in `data/world-edits/approvals/first-draft.json`. All 18,707 operations are design-approved. This includes every previously flagged compatibility issue. Staging and release recomputation both distinguish design approval from native execution status; the planner must never request further cell approval for this original draft. `node tools/world-editor/stage-approved-draft.cjs original.json /outside/new-stage batch-first-map` reacquires evidence directly from the isolated native runtime and stages the original bytes without a validated export or an editor import. Technical failures still appear in the ledger and prevent promotion until implemented and replayed; no operation may be silently discarded.

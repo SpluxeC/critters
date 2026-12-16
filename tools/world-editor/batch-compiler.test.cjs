@@ -65,3 +65,12 @@ test('prior hosted draft binds newer evidence only when the entire original enve
  assert.throws(()=>B.plan(d,{evidence:{...e,draft:{...newer,base:[]}}}));
  assert.throws(()=>B.plan(d,{evidence:{...e,draft:{...newer,sourceRevision:'local-fixture'}}}));
 });
+
+test('owner approval covers every original operation without pretending native failures are compiled',()=>{
+ const d0=draft([c(1,{asset:null,structuralProposal:true}),c(2,{terrain:'grass',terrainProposal:true})]);
+ const raw=B.plan(d0),approved=B.annotateApproval(raw,{scope:'all-original-operations',decision:'approved'});
+ assert.deepEqual(approved.designApproval,{approved:2,awaitingApproval:0});
+ assert.ok(approved.operations.every(o=>o.designApproval==='approved'&&o.nativeStatus==='technical-resolution-required'));
+ assert.equal(approved.counts.pending,2);assert.equal(approved.readyForCandidate,false);
+ assert.throws(()=>B.candidateFiles(approved,'a'.repeat(64),{manifest:empty,batches:[]}));
+});

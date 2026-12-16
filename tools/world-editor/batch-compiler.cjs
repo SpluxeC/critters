@@ -25,6 +25,20 @@ function partition(draft){
  }
  return ops;
 }
+// The owner approved this exact original file, not arbitrary later drafts.
+// Approval is an independent state; it never implies a successful native replay.
+function ownerApproval(root,bytes,draft){
+ const file=path.join(root,'data/world-edits/approvals/first-draft.json');
+ if(!fs.existsSync(file))return null;
+ const a=JSON.parse(fs.readFileSync(file,'utf8'));
+ if(a.draftSha256!==hash(bytes))return null;
+ if(a.format!=='critters-map-owner-approval'||a.version!==1||a.decision!=='approved'||a.scope!=='all-original-operations'||a.cells!==draft.cells.length||a.operations!==partition(draft).length)throw Error('Invalid owner approval receipt');
+ return a;
+}
+function annotateApproval(report,approval){
+ if(!approval)return report;
+ return {...report,ownerApproval:approval,designApproval:{approved:report.counts.operations,awaitingApproval:0},operations:report.operations.map(op=>({...op,designApproval:'approved',nativeStatus:op.status==='compiled'?'compiled-awaiting-replay':'technical-resolution-required'}))};
+}
 function loadPublished(root){
  const read=name=>fs.readFileSync(path.join(root,name)),manifestBytes=read(W.MANIFEST),manifest=W.validateManifest(JSON.parse(manifestBytes)),batches=manifest.batches.map(b=>{
   const bytes=read(b.path);if(bytes.length!==b.bytes||hash(bytes)!==b.sha256)throw Error('Published batch digest mismatch: '+b.id);return JSON.parse(bytes);
@@ -205,7 +219,7 @@ function stage({root,output,draftFile,evidenceFile,batchId}){
  if(published.manifest.batches.some(b=>b.id===batchId))throw Error('Batch already exists');
  const catalog=new Set(JSON.parse(fs.readFileSync(path.join(root,'assets/hoshino-decoration/catalog.json'))).entries.map(e=>e.id));
  const evidenceBytes=evidenceFile?fs.readFileSync(evidenceFile):null;
- const report=plan(draft,{evidence:evidenceBytes?JSON.parse(evidenceBytes):null,published:published.layers,batchId,catalog});
+ const report=annotateApproval(plan(draft,{evidence:evidenceBytes?JSON.parse(evidenceBytes):null,published:published.layers,batchId,catalog}),ownerApproval(root,bytes,draft));
  const requested=path.resolve(output),out=path.join(fs.realpathSync(path.dirname(requested)),path.basename(requested)),repo=fs.realpathSync(root);
  if(out===repo||out.startsWith(repo+path.sep))throw Error('Stage in a new folder OUTSIDE the repository');
  fs.mkdirSync(out,{recursive:false});
@@ -220,7 +234,7 @@ function stage({root,output,draftFile,evidenceFile,batchId}){
  fs.writeFileSync(path.join(out,W.MANIFEST),candidate.manifestBytes,{flag:'wx'});
  return report;
 }
-module.exports={partition,plan,stage,loadPublished,verifyBase,candidateFiles};
+module.exports={partition,plan,stage,loadPublished,verifyBase,candidateFiles,ownerApproval,annotateApproval};
 if(require.main===module){
  const [draftFile,output,batchId,evidenceFile]=process.argv.slice(2);
  if(!draftFile||!output||!batchId)throw Error('Usage: node tools/world-editor/batch-compiler.cjs draft.json /outside/staging-folder batch-0001 [scenery-evidence.json]');

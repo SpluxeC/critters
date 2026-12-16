@@ -1,0 +1,11 @@
+{
+  "format": "critters-map-owner-approval",
+  "version": 1,
+  "draftSha256": "4fdf82e62e86eb2396c032d0d30d6323020daf39a0897ebfa9e725ce9b1d7e12",
+  "cells": 18637,
+  "operations": 18707,
+  "scope": "all-original-operations",
+  "decision": "approved",
+  "recordedDate": "2026-12-16",
+  "note": "Map owner explicitly approved all remaining compatibility issues, including all structural proposals. No further per-cell or category approval is required. Technical replay and actual gameplay validation are distinct from design approval."
+}
