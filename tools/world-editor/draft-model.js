@@ -26,10 +26,13 @@ function create({baseCell,assets,width,height,nativeStructure=()=>null,gameplayC
  function checkReservations(records){const edits=new Map(records.map(c=>[key(c.x,c.y),c])),used=new Set();for(const c of records){if(c.gameplay?.entity?.kind!=='building')continue;const area=gameplayFootprint(c,c.gameplay.entity);if(!area?.length)throw Error('Building footprint unavailable');for(const p of area){const k=key(p.x,p.y);if(used.has(k)||edits.has(k)&&edits.get(k)!==c)throw Error('Building footprint overlaps another edit');used.add(k)}}}
  const flower=a=>!!a&&!a.boundary&&['decor:flower-cluster','decor:wildflower-grass','forest:understory:flower-cluster','forest:understory:wildflower-grass'].includes(a.assetId);
  const flowerTarget=(b,a)=>!!a?.placeable&&(a.terrain.includes(b.terrain)||a.forest&&['grass','yard','path','road','plaza','stone','sand','snow'].includes(b.terrain));
+ const looseCover=a=>!!a&&!a.boundary&&(/^(decor:|forest:understory:)/.test(a.assetId))&&['flower-cluster','wildflower-grass','fern-cluster','leafy-shrub','snow-shrub','moss-rock','snow-boulder','fallen-log','cattails','lily-cluster','shore-debris','mineral-outcrop'].includes(a.assetId.split(':').at(-1));
+ const fieldTarget=(b,a)=>!!b?.fieldSceneryEligible&&b.sceneryInspected&&(!b.asset||looseCover(b.asset))&&(!a||flowerTarget(b,definition(a.assetId))&&(!a.boundary||definition(a.assetId)?.forestSolid));
  function forestPath(b){return !!b?.sceneryInspected&&!b.asset&&(b.forestPathEligible||b.editable&&b.routePaintEligible)&&['path','road','plaza','stone'].includes(b.terrain)}
  function structuralAllowed(b,a){
   if(!b)return false;const def=a&&definition(a.assetId),spec=a&&topology.spec(a.assetId);
   const decor=!!def&&a?.assetId?.startsWith('decor:'),structural=a&&(decor||def?.forest||['fence','cliff','ledge','stairs'].includes(spec?.family));
+  if(fieldTarget(b,a))return true;
   if((b.editable||b.flowerForestEligible)&&b.sceneryInspected&&flower(b.asset)&&(!a||flowerTarget(b,def)&&(!a.boundary||def.forestSolid)))return true;
   if(forestPath(b)&&(!a||def?.forest&&def.placeable&&(!a.boundary||def.forestSolid)))return true;
   if(b.structuralSource)return !a||!!structural&&(b.asset?.boundary?!!a.boundary&&!!def?.forestSolid:b.asset?.assetId?.startsWith('decor:')?decor:!!spec&&spec.family===topology.spec(b.asset?.assetId)?.family);
@@ -64,7 +67,7 @@ function create({baseCell,assets,width,height,nativeStructure=()=>null,gameplayC
  const definition=id=>catalog.get(id);
  function placement(c,a,{allowProposals=false,boundary=false,overwriteFlowers=true}={}){
   if(!c||c.gameplay||c.objectProposal||!a?.placeable)return null;
-  if(c.asset){if(!overwriteFlowers||!flower(c.asset)||boundary&&!a.forestSolid)return null;const b=baseline(c.x,c.y);if(!flowerTarget(c,a))return null;if((b?.editable||b?.flowerForestEligible)&&b.sceneryInspected&&flower(b.asset))return 'proposal';return placement({...c,asset:null},a,{allowProposals,boundary});}
+  if(c.asset){if(!overwriteFlowers||!(flower(c.asset)||c.fieldSceneryEligible&&looseCover(c.asset))||boundary&&!a.forestSolid)return null;const b=baseline(c.x,c.y);if(!flowerTarget(c,a))return null;if(fieldTarget(b,{assetId:a.id,boundary}))return 'proposal';if((b?.editable||b?.flowerForestEligible)&&b.sceneryInspected&&flower(b.asset))return 'proposal';return placement({...c,asset:null},a,{allowProposals,boundary});}
   const b=baseline(c.x,c.y),spec=topology.spec(a.id);
   if(overwriteFlowers&&(b?.editable||b?.flowerForestEligible)&&b.sceneryInspected&&flower(b.asset)&&flowerTarget(c,a)&&(!boundary||a.forestSolid))return 'proposal';
   if(c.editable&&!c.routePaintEligible&&a.terrain.includes(c.terrain)&&(!a.forest||c.forestEligible)){
@@ -73,6 +76,7 @@ function create({baseCell,assets,width,height,nativeStructure=()=>null,gameplayC
   if(c.editable&&c.routePaintEligible&&a.id.startsWith('decor:')&&a.terrain.includes(c.terrain))return c.terrainProposal?'proposal':'native';
   // Route planting is an explicit visual edit even when other proposal tools are disabled.
   if(a.forest&&forestPath(b)&&GROUND.includes(c.terrain)&&(!boundary||a.forestSolid))return 'proposal';
+  if(fieldTarget(b,{assetId:a.id,boundary}))return 'proposal';
   if(!allowProposals||!a.forest&&spec?.family!=='fence')return null;
   if(b.structuralSource&&b.asset?.boundary&&a.forestSolid&&boundary&&c.structuralProposal)return 'proposal';
   if(b.map!=='region'&&b.editable&&b.sceneryInspected&&!b.asset&&!b.routePaintEligible&&a.terrain.includes(b.terrain)&&a.terrain.includes(c.terrain))return 'proposal';
@@ -191,7 +195,7 @@ function create({baseCell,assets,width,height,nativeStructure=()=>null,gameplayC
   const b=baseline(c.x,c.y),a=definition(c.asset.assetId);
   if(!a)return null;
   const decoration=!c.asset.boundary&&(c.asset.assetId.startsWith('decor:')||a.forestKind==='understory');
-  if((c.structuralProposal||c.structuralSource||b?.flowerForestEligible||decoration&&!a.placeable)&&(allowProposals||decoration||c.structuralProposal)&&structuralAllowed(b,null))return 'proposal';
+  if((c.structuralProposal||c.structuralSource||b?.flowerForestEligible||b?.fieldSceneryEligible||decoration&&!a.placeable)&&(allowProposals||decoration||c.structuralProposal)&&structuralAllowed(b,null))return 'proposal';
   if(c.recoveryProposal&&recoveryAllowed(b,{...c,asset:null}))return 'proposal';
   if(c.editable&&a.placeable&&(!c.asset.boundary||c.asset.origin==='draft'))return 'native';
   return null;
