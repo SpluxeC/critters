@@ -6035,6 +6035,8 @@ async function loadHoshino(){
   if(worldEdits.scenery.length||worldEdits.terrain.length||window.CRITTERS_WORLD_EDITS.EXTRA.some(k=>worldEdits[k].length)){
    const editNav=window.CRITTERS_HOSHINO_NAVIGATION.create(blueprint,terrain,settlements,{map:'region',x:0,y:0},{surface});
    const visualKind=raw=>hoshinoVisualKind(hoshinoProjectedVisualTile({nav:editNav,surface},raw));
+   if(worldEdits.history.some(b=>b.construction?.some(r=>r.assetId?.startsWith('build:fence:')))&&!await window.HoshinoFences.load())throw Error('Published fence artwork unavailable');
+   if(worldEdits.history.some(b=>b.construction?.some(r=>/^build:(cliff|stairs|ledge):/.test(r.assetId||'')))){uploadedArt(HOSHINO_CLIFF_ATLAS);const im=uploadedArtCache.get(HOSHINO_CLIFF_ATLAS);if(!im)throw Error('Published elevation artwork unavailable');await im.decode();if(!hoshinoCliffImage())throw Error('Published elevation atlas invalid')}
    window.CRITTERS_WORLD_EDITS.applyPhysical(worldEdits,{surface,nav:editNav,blueprint,terrain,visualKind,habitatRule:hoshinoHabitatRule});
    const decorIds=new Set(),treePaths=new Set(),town=window.CRITTERS_TOWN_ART;
    for(const r of worldEdits.scenery){const a=r.after;if(!a)continue;const f=window.CRITTERS_WORLD_EDITS.forestSpec(a.assetId);if(f?.tree){const path=town.asset(f.theme,'tree');if(!path||!Object.hasOwn(town.themes,f.theme))throw Error('Unknown published forest theme');treePaths.add(path)}else decorIds.add(f?.naturalId||a.assetId.slice(6))}
@@ -7685,6 +7687,10 @@ function drawHoshino(){
    }
    continue;
   }
+  const permanentConstruction=!inside&&(q.map==='region'?blueprint.editorRegionalConstruction?.[k]:local?.editorConstruction?.[k]);
+  if(permanentConstruction?.family==='fence'){const sx=x*S-ox,sy=y*S-oy;depth.push({y:y+1,draw:()=>window.HoshinoFences.draw(ctx,sx,sy,S,permanentConstruction.style,permanentConstruction.mask,permanentConstruction.gate)});continue;}
+  if(permanentConstruction?.family==='ledge'){drawHoshinoLedge(x*S-ox,y*S-oy,permanentConstruction.direction,h,x,y,kind,[0,1,2,3].map(i=>!!(permanentConstruction.mask&1<<i)));continue;}
+  if(permanentConstruction)continue;
   const yardFence=!inside&&window.CRITTERS_RESIDENTIAL_YARDS.placement(local,q.x,q.y);
   if(yardFence){const sx=x*S-ox,sy=y*S-oy;depth.push({y:y+1,draw:()=>window.HoshinoFences.draw(ctx,sx,sy,S,yardFence.style,yardFence.mask)});continue;}
   const landscape=!inside&&window.CRITTERS_RESIDENTIAL_YARDS.landscapePlacement(local,q.x,q.y);
