@@ -77,7 +77,7 @@ function validateExtra(kind,r){
   if(!validProfile(r.before)||!validProfile(r.after)||same(r.before,r.after)||typeof r.source!=='string'||r.source==='none'&&r.after!==null||r.source!=='none'&&(!r.after||!/^.+:\d+,\d+$/.test(r.source))||r.terrain==='water'&&r.after&&r.after.kind!=='water'||r.terrain!=='water'&&(!habitatLand.includes(r.terrain)||r.after&&r.after.kind!=='land'))throw Error('Invalid habitat record');
  }else if(kind==='construction'){
   const before=r.beforeAssetId??null,a=spec(r.assetId);
-  if(r.map==='region'||!['grass','yard'].includes(r.terrain)||before!==null&&!spec(before)||r.assetId===null&&(!before||r.id!==null)||r.assetId!==null&&(!a||a.family==='pond'||typeof r.id!=='string'||!/^published:batch-[a-z0-9-]+:draft:[1-9][0-9]*$/.test(r.id))||r.assetId===before)throw Error('Invalid construction operation; use native water for local ponds');
+  if(!['grass','yard'].includes(r.terrain)||r.map==='region'&&(r.terrain!=='grass'||a?.family==='ledge'&&a.level!==1)||before!==null&&!spec(before)||r.assetId===null&&(!before||r.id!==null)||r.assetId!==null&&(!a||a.family==='pond'&&r.map!=='region'||typeof r.id!=='string'||!/^published:batch-[a-z0-9-]+:draft:[1-9][0-9]*$/.test(r.id))||r.assetId===before)throw Error('Invalid construction operation; use native water for local ponds');
  }else if(kind==='objects'){
   const s=r.source;
   if(r.map==='region'||!s||!['npc','sign'].includes(s.kind??'npc')||typeof s.id!=='string'||!s.id||!Number.isInteger(s.x)||!Number.isInteger(s.y)||s.x<0||s.y<0||s.x===r.localX&&s.y===r.localY)throw Error('Invalid stationary resident or sign move');
@@ -85,12 +85,13 @@ function validateExtra(kind,r){
 }
 function readConstruction(c,ctx){
  const p=ctx.surface.sample(c.x,c.y)?.position;if(!p||p.map!==c.map||p.x!==c.localX||p.y!==c.localY)return null;
- const k=p.x+','+p.y,m=ctx.blueprint.details[p.map],a=m?.editorConstruction?.[k];
+ const k=p.x+','+p.y,m=ctx.blueprint.details[p.map],a=p.map==='region'?ctx.blueprint.editorRegionalConstruction?.[k]:m?.editorConstruction?.[k];
  return a?.assetId||null;
 }
 function checkExtraTarget(kind,r,ctx){
  if(kind==='construction'&&r.beforeAssetId){
   const raw=ctx.surface.sample(r.x,r.y),p=raw?.position,m=ctx.blueprint.details[r.map],k=r.localX+','+r.localY;
+  if(r.map==='region'){const a=ctx.blueprint.editorRegionalConstruction?.[k];if(!p||p.map!=='region'||p.x!==r.x||p.y!==r.y||a?.assetId!==r.beforeAssetId||a.terrain!==r.terrain)throw Error('Regional construction baseline changed');return {raw,p,m:null,k,t:raw.tile,material:r.terrain}}
   if(!p||p.map!==r.map||p.x!==r.localX||p.y!==r.localY||readConstruction(r,ctx)!==r.beforeAssetId||m?.editorConstruction?.[k]?.terrain!==r.terrain||ctx.surface.localOverride(p.map,p.x,p.y)||m.hinodeSpatial?.privateCells?.[k]||ctx.nav.endpoints(p.map).some(e=>Math.abs(e.x-p.x)+Math.abs(e.y-p.y)<=2)||[...(m.npcs||[]),...(m.gates||[]),...(m.interactive||[])].some(o=>o.x===p.x&&o.y===p.y))throw Error('Published construction baseline changed or protected');
   return {raw,p,m,k,t:raw.tile,material:r.terrain};
  }
@@ -103,6 +104,7 @@ function checkExtraTarget(kind,r,ctx){
   if(!ctx.nav.valid(p,wet)||r.terrain==='water'&&ctx.nav.valid(p,{...wet,waterCritter:false,saddle:false}))throw Error('Habitat is not on eligible native ground or mount-gated water');
  }else{
   assertSceneryTarget({...r,before:null,after:null},ctx);
+  if(kind==='construction'&&r.map==='region')return v;
   if(!m||p.x<2||p.y<2||p.x>=m.w-2||p.y>=m.h-2||(m.places||[]).some(b=>p.x>=b.x-1&&p.x<b.x+b.w+1&&p.y>=b.y-1&&p.y<b.y+b.h+1))throw Error('Protected local structural approach');
   if(kind==='construction'){
    if(r.assetId.startsWith('build:fence:')&&!m.residentialYards)throw Error('Native fence layer unavailable');
@@ -155,6 +157,81 @@ function compareChartConnectivity(before,after){
  return true;
 }
 
+function regionalForestGuard(blueprint,terrain,surface,nav,plants,caps){
+ const key=(x,y)=>x+','+y,dirs=[[0,-1],[1,0],[0,1],[-1,0]],blocked=new Map(plants.filter(o=>o.boundary).map(o=>[key(o.x,o.y),o]));
+ const markers=new Set([...(blueprint.region.places||[]),...(blueprint.region.gates||[]),...(blueprint.region.interactive||[]),...(blueprint.region.npcs||[]),...(blueprint.region.npcs||[]).flatMap(n=>n.patrol||[])].map(o=>key(o.x,o.y)));
+ const endpoints=nav.endpoints('region'),cache=new Map();
+ const read=(x,y)=>{const k=key(x,y);if(!cache.has(k)){if(cache.size>=200000)throw Error('Regional forest proof exceeds sample budget; split the draft');cache.set(k,surface.sample(x,y))}return cache.get(k)};
+ const safe=t=>t&&t.terrain==='grass'&&!t.overlay&&!t.path&&!t.bridge&&!t.waterRoute&&!t.naturalBorder&&!t.restriction&&!t.cutter&&!t.elevationKind&&!t.level&&!t.ledgeDirection&&!t.encounter&&!t.encounterConfig&&!t.landGrass&&!t.connectorIds?.length&&!t.settlementBoundaryTheme&&!t.editorConstruction&&!t.editorGroundMaterial&&!markers.has(key(t.cellX,t.cellY));
+ for(const o of plants){
+  const p={map:'region',x:o.x,y:o.y},r=read(o.x,o.y);
+  if(r?.position.map!=='region'||!safe(r.tile)||!caps.every(c=>nav.valid(p,c))||endpoints.some(e=>Math.abs(e.x-o.x)<=3&&Math.abs(e.y-o.y)<=4))throw Error('Protected regional forest target '+key(o.x,o.y));
+  for(let dy=-3;dy<=3;dy++)for(let dx=-2;dx<=2;dx++){const n=read(o.x+dx,o.y+dy);if(n?.position.map!=='region'||!n.tile||n.tile.connectorIds?.length||n.tile.ledgeDirection||n.tile.settlementBoundaryTheme)throw Error('Regional forest touches protected chart or connector buffer')}
+ }
+ const seen=new Set();
+ for(const [id,origin] of blocked){
+  if(seen.has(id))continue;seen.add(id);const group=[origin];
+  for(let i=0;i<group.length;i++)for(const [dx,dy] of dirs){const k=key(group[i].x+dx,group[i].y+dy);if(blocked.has(k)&&!seen.has(k)){seen.add(k);group.push(blocked.get(k))}}
+  const minX=Math.min(...group.map(o=>o.x))-12,maxX=Math.max(...group.map(o=>o.x))+12,minY=Math.min(...group.map(o=>o.y))-12,maxY=Math.max(...group.map(o=>o.y))+12;
+  if((maxX-minX+1)*(maxY-minY+1)>20000)throw Error('Regional boundary patch exceeds detour proof budget; split the draft');
+  for(const cap of caps){
+   const passCache=new Map(),pass=(x,y)=>{const k=key(x,y);if(!passCache.has(k)){const r=read(x,y);passCache.set(k,r?.position.map==='region'&&!r.tile?.ledgeDirection&&nav.valid(r.position,cap))}return passCache.get(k)};
+   const step=(x,y,nx,ny)=>pass(x,y)&&pass(nx,ny)&&terrain.elevationStep(read(x,y).tile,read(nx,ny).tile,nx-x,ny-y)&&terrain.elevationStep(read(nx,ny).tile,read(x,y).tile,x-nx,y-ny);
+   const neighbors=new Map();
+   for(const o of group)for(const [dx,dy] of dirs){const x=o.x+dx,y=o.y+dy,k=key(x,y);if(!blocked.has(k)&&step(o.x,o.y,x,y))neighbors.set(k,{x,y})}
+   if(!neighbors.size)throw Error('Regional forest removes an isolated accessible area');
+   const start=neighbors.values().next().value,queue=[start],visited=new Set([key(start.x,start.y)]);
+   let remaining=neighbors.size-1;
+   for(let i=0;i<queue.length&&remaining;i++)for(const [dx,dy] of dirs){const x=queue[i].x+dx,y=queue[i].y+dy,k=key(x,y);if(x<minX||x>maxX||y<minY||y>maxY||blocked.has(k)||visited.has(k)||!step(queue[i].x,queue[i].y,x,y))continue;visited.add(k);queue.push({x,y});if(neighbors.has(k))remaining--}
+   if(remaining)throw Error('Regional forest disconnects existing route access or exceeds bounded detour proof');
+  }
+ }
+ return blocked;
+}
+
+function regionalConstruction(all,ctx,caps){
+ if(!all.length)return;
+ const {surface,nav,blueprint,terrain}=ctx,records={...blueprint.editorRegionalConstruction},originals=new Map(),changed=new Set();
+ const key=(x,y)=>x+','+y,read=(x,y)=>records[key(x,y)],ground=(x,y)=>read(x,y)?.baseTile||surface.sample(x,y)?.tile;
+ // Check new footprints before changing the surface, using the existing bounded detour certificate.
+ const fresh=all.filter(a=>!a.r.beforeAssetId);
+ if(fresh.length)regionalForestGuard(blueprint,terrain,surface,nav,fresh.map(({r})=>({x:r.x,y:r.y,boundary:true})),caps);
+ for(const {r,v} of all){
+  const k=v.k,base=records[k]?.baseTile||v.t;
+  originals.set(k,base);changed.add(k);delete records[k];
+  if(r.assetId){const a=spec(r.assetId);records[k]={...a,assetId:r.assetId,id:r.id,x:r.x,y:r.y,terrain:r.terrain,baseTile:clone(base),blocking:a.blocking||a.family==='ledge'};}
+ }
+ const neighbours=new Set(changed);
+ for(const k of changed){const [x,y]=k.split(',').map(Number);for(const [dx,dy] of CARD)neighbours.add(key(x+dx,y+dy))}
+ // Recheck the entire persistent component when a support tile is removed.
+ for(const a of Object.values(records)){
+  for(let i=0;i<4;i++){const [dx,dy]=CARD[i],n=read(a.x+dx,a.y+dy),t=ground(a.x+dx,a.y+dy);if(conflicts(a,n,i)||!n&&(t?.elevationKind||t?.ledgeDirection||t?.naturalBorder==='cliff'))throw Error('Incompatible regional construction topology')}
+  a.mask=maskAt(a.x,a.y,a,read);
+  if(a.gate&&a.mask!==(a.axis==='horizontal'?10:5))throw Error('Regional gate requires both fence ends');
+  if(['stairs','ledge'].includes(a.family)){
+   const [dx,dy]=CARD[['N','E','S','W'].indexOf(a.direction)],up=a.family==='stairs'?[a.x+dx,a.y+dy]:[a.x-dx,a.y-dy],down=a.family==='stairs'?[a.x-dx,a.y-dy]:[a.x+dx,a.y+dy],u=read(...up),d=read(...down),ut=ground(...up),dt=ground(...down);
+   const safe=t=>t?.terrain==='grass'&&!t.overlay&&!t.path&&!t.naturalBorder&&!t.restriction&&!t.elevationKind&&!t.level&&!t.ledgeDirection&&!t.connectorIds?.length&&!t.encounter&&!t.encounterConfig&&!t.landGrass;
+   if(!safe(ut)||!safe(dt)||surface.sample(...up)?.position.map!=='region'||surface.sample(...down)?.position.map!=='region')throw Error('Regional traversal requires clear approaches');
+   if(a.family==='stairs'&&(u?.family!=='raised'||u.level!==a.level||d&&d.family!=='raised'||(d?.level||0)!==a.level-1))throw Error('Regional stairs require explicit upper and lower surfaces');
+   if(a.family==='ledge'&&(u||d||[ut,dt].some(t=>t.cellX!==a.baseTile.cellX||t.cellY!==a.baseTile.cellY)))throw Error('Regional low drop must stay in one coarse cell');
+  }
+ }
+ const visited=new Set();
+ for(const [k,a] of Object.entries(records)){if(a.family!=='raised'||visited.has(k))continue;let stair=false;const q=[a];visited.add(k);
+  for(let i=0;i<q.length;i++)for(const [dx,dy] of CARD){const x=q[i].x+dx,y=q[i].y+dy,b=read(x,y),k=key(x,y);if(b?.family==='stairs'&&b.level===a.level){const d=CARD[['N','E','S','W'].indexOf(b.direction)];if(b.x+d[0]===q[i].x&&b.y+d[1]===q[i].y)stair=true}if(b?.family==='raised'&&b.level===a.level&&!visited.has(k)){visited.add(k);q.push(b)}}
+  if(!stair)throw Error('Regional raised platform needs a connected staircase');
+ }
+ for(const k of neighbours){const [x,y]=k.split(',').map(Number),a=records[k];if(!a){if(originals.has(k))surface.setWorldEditTile(x,y,originals.get(k));continue}
+  let t={...a.baseTile,editorConstruction:a,worldEditBlocked:a.blocking};
+  if(a.family==='pond')t={...t,naturalBorder:'pond',landGrass:false};
+  if(a.family==='cliff')t={...t,elevationKind:'cliff',level:a.level,direction:a.direction,landGrass:false};
+  if(['raised','stairs'].includes(a.family))t={...t,elevationKind:a.family==='raised'?'high':'stairs',level:a.level,direction:a.direction,authoredElevation:null,landGrass:false};
+  if(a.family==='ledge')t={...t,ledgeDirection:a.direction,landGrass:false};
+  surface.setWorldEditTile(x,y,t);
+ }
+ blueprint.editorRegionalConstruction=records;
+ for(const {r} of all)for(const cap of caps){const a=read(r.x,r.y);if(nav.valid({map:'region',x:r.x,y:r.y},cap)!==!a?.blocking)throw Error('Regional construction collision postcondition failed')}
+}
 function localConstruction(all,ctx,caps){
  const groups=new Map();
  for(const {r,v} of all){
@@ -197,7 +274,7 @@ function applyExtra(batch,ctx,currentScenery){
  }));
  const topology={CARD},initial={badges:0,storyFlags:{},puzzles:{},defeated:{}},mid={...initial,badges:1,starterReceived:true,rivalBattleCompleted:true,introComplete:true,vegetationCutter:true},caps=[initial,mid,{...mid,badges:8,waterCritter:true,saddle:true,homesteadOwned:true,paragonRegistered:true,storyFlags:{storyResolved:true}}];
  const maps=new Map(),moved=new Set(all.filter(a=>a.kind==='objects'&&a.r.source.kind!=='sign').map(a=>a.r.source.id));
- for(const a of all)if(a.kind!=='habitats')maps.set(a.r.map,a.v.m);
+ for(const a of all)if(a.kind!=='habitats'&&a.r.map!=='region')maps.set(a.r.map,a.v.m);
  const baseline=new Map();
  if(maps.size){
   ctx.nav.setActorProvider(map=>(ctx.blueprint.details[map]?.npcs||[]).filter(n=>!moved.has(n.id)));
@@ -205,7 +282,8 @@ function applyExtra(batch,ctx,currentScenery){
   finally{ctx.nav.setActorProvider(null)}
  }
  const construction=all.filter(a=>a.kind==='construction');
- localConstruction(construction,ctx,caps);
+ localConstruction(construction.filter(a=>a.r.map!=='region'),ctx,caps);
+ regionalConstruction(construction.filter(a=>a.r.map==='region'),ctx,caps);
  const cap={badges:0,storyFlags:{},puzzles:{},defeated:{}};
  for(const {kind,r,v} of all){
   if(kind==='habitats'){
