@@ -1,10 +1,10 @@
-# Permanent world edits — 11.32.1–11.32.9 (partial native adapter coverage)
+# Permanent world edits — 11.32.1–11.32.12 (partial native adapter coverage)
 
 The original world blueprint and connector files remain unchanged. The game and both editors read `manifest.json` after procedural map generation. The ordered manifest binds each immutable batch by byte count and SHA-256. Each batch contains exact map-local and world coordinates, the before/after scenery records and a digest of its original draft.
 
 ## Batch workflow
 
-1. Retain the original Export draft JSON. In Editor Build 10, restore that draft against its original map and inspect any migration warnings.
+1. Retain the original Export draft JSON. In Editor Build 11, restore that draft against its original map and inspect any migration warnings.
 2. Use **Export native world edit evidence** in the Drafts panel. This includes the exact draft, inspected baseline asset identities, native terrain, encounter profiles, construction identities and object source/destination evidence.
 3. Run from the repository checkout:
 
@@ -32,8 +32,14 @@ Forest records now support native boundary removal/replacement and new woodland 
 - New brown/white fences and aligned open/closed fence gates, including movement, replacement and erasure of previously published fence segments. Cardinal joins are recomputed, regional blockers use a bounded detour certificate, and affected local charts compare retained traversal components at three capability levels.
 - Same-chart stationary ambient resident moves and plain sign moves/deletions preserve IDs and native record contents; sources, destinations and accessible approaches are checked. Other entities are not silently converted to decorations.
 
+## Gameplay rules and layered habitat edits (Build 11)
+
+- New standalone local gates may be added and subsequently moved, renamed, assigned a recognized native requirement, or removed; the native gate list, collision and rendering use the same record. Existing authored progression checkpoints remain protected. Three capability samples and retained chart connectivity are checked; regional/coarse checkpoints and intentional chokepoint restructuring require further native review.
+- Combined terrain and habitat records support compatible material changes, including water plus aquatic encounter assignment and land reclamation plus habitat removal. Both operations are counted in the ledger but persisted atomically. Profile sources are resolved before same-batch edits.
+- Explicit local gameplay collision blocks are persisted against inspected walkable ground. Overlapping rules, protected cells and unsupported layer combinations remain pending; no automatic collision removal or linked entrance moves are enabled.
+
 ## Not yet supported by the complete compiler
 
-Native property fence modification, cliff/ledge/stair/raised/pond construction, resident deletion, reward/furniture/quest/linked objects, gates and combined same-cell operations remain pending adapters. No full native gameplay acceptance has been performed for these new categories. Protected structural and habitat conflicts still need their respective adapters and native traversal acceptance. Removing a native blocker is not a scenery-only action: its collision must change in the corresponding later phase. Evidence export is not a substitute for end-to-end native candidate validation. Browser acceptance, automatic promotion and rollback, and publishing the first mixed draft are later phases. The legacy source-injection compiler APIs remain available with their original restrictions; use the new complete entry point above for full drafts.
+Native property fence modification, cliff/ledge/stair/raised/pond construction, resident deletion, reward/furniture/quest/linked objects, authored and regional progression gates, other combined same-cell operations and linked entrance/gameplay changes remain pending adapters. No full native gameplay acceptance has been performed for these new categories. Protected structural and habitat conflicts still need their respective adapters and native traversal acceptance. Removing a native blocker is not a scenery-only action: its collision must change in the corresponding later phase. Evidence export is not a substitute for end-to-end native candidate validation. Browser acceptance, automatic promotion and rollback, and publishing the first mixed draft are later phases. The legacy source-injection compiler APIs remain available with their original restrictions; use the new complete entry point above for full drafts.
 
 The initial manifest has no batches, so this foundation does not change the playable world layout.

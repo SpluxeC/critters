@@ -27,7 +27,7 @@ function draw(){
  if(native&&el('collision').checked&&w>0&&h>0&&w*h<=18000){const cells=api.collisionWindow(x,y,w,h);let i=0;ctx.fillStyle='#df4b4b55';for(let yy=y;yy<y+h;yy++)for(let xx=x;xx<x+w;xx++)if(cells[i++])ctx.fillRect((xx-cam.x)*cam.z,(yy-cam.y)*cam.z,cam.z,cam.z)}
  if(cam.z>=8&&el('grid').checked){ctx.strokeStyle='#e9efdc44';ctx.lineWidth=1;ctx.beginPath();for(let xx=x;xx<=x+w;xx++){const px=Math.round((xx-cam.x)*cam.z)+.5;ctx.moveTo(px,0);ctx.lineTo(px,canvas.height)}for(let yy=y;yy<=y+h;yy++){const py=Math.round((yy-cam.y)*cam.z)+.5;ctx.moveTo(0,py);ctx.lineTo(canvas.width,py)}ctx.stroke()}
  editingControls?.draw();
- canvas.dataset.frames=String(Number(canvas.dataset.frames||0)+1);el('status').textContent=(proof?.hosted?'Browser draft':'Local draft')+' · Build 10 · '+cam.z.toFixed(1)+' px/tile'+(native?' · editing ready':' · overview');lastView=performance.now();drawMinimap();
+ canvas.dataset.frames=String(Number(canvas.dataset.frames||0)+1);el('status').textContent=(proof?.hosted?'Browser draft':'Local draft')+' · Build 11 · '+cam.z.toFixed(1)+' px/tile'+(native?' · editing ready':' · overview');lastView=performance.now();drawMinimap();
 }
 function drawMinimap(){const m=el('minimap'),g=m.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(overview,0,0,m.width,m.height);g.strokeStyle='#fff5b0';g.lineWidth=2;g.strokeRect(cam.x/meta.width*m.width,cam.y/meta.height*m.height,Math.max(3,canvas.width/cam.z/meta.width*m.width),Math.max(3,canvas.height/cam.z/meta.height*m.height))}
 function zoom(factor,x=canvas.width/2,y=canvas.height/2){if(!meta)return;const wx=cam.x+x/cam.z,wy=cam.y+y/cam.z;cam.z=clamp(cam.z*factor,minZoom(),64);cam.x=wx-x/cam.z;cam.y=wy-y/cam.z;limit();schedule()}
@@ -75,7 +75,7 @@ async function start(){
   if(window.hostedEditorReady)await window.hostedEditorReady;
   const frame=el('runtime');if(!frame.contentWindow.CRITTERS_HOSHINO_EDITOR_READONLY)await new Promise((resolve,reject)=>{let attempts=0;const timer=setInterval(()=>{if(frame.contentWindow.CRITTERS_HOSHINO_EDITOR_READONLY){clearInterval(timer);resolve()}else if(++attempts>=600){clearInterval(timer);reject(Error('Native loader did not initialize'))}},100)});
   api=await frame.contentWindow.CRITTERS_HOSHINO_EDITOR_READONLY;meta=api.metadata();
-  if(meta.draftCapacity!==250000||CrittersDraft.LIMIT!==250000||CrittersPersistence.MAX!==250000||meta.editorBuild!=='native-adapters-10')throw Error('Mixed or outdated editor build. Reopen the Build 10 link; expected 250,000 draft cells.');
+  if(meta.draftCapacity!==250000||CrittersDraft.LIMIT!==250000||CrittersPersistence.MAX!==250000||meta.editorBuild!=='gameplay-layers-11')throw Error('Mixed or outdated editor build. Reopen the Build 11 link; expected 250,000 draft cells.');
   const o=api.overview();overview=document.createElement('canvas');overview.width=o.w;overview.height=o.h;const g=overview.getContext('2d');o.tiles.forEach((t,i)=>{g.fillStyle=colors[t]||'#4b5952';g.fillRect(i%o.w,Math.floor(i/o.w),1,1)});
   for(const c of meta.charts){const option=document.createElement('option');option.value=c.id;option.textContent=c.name;el('locations').append(option)}
   entries=api.assetEntries();for(const category of [...new Set(entries.map(e=>e.category))].sort()){const option=document.createElement('option');option.value=category;option.textContent=category;el('assetCategory').append(option)}
