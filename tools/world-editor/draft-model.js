@@ -162,9 +162,10 @@ function create({baseCell,assets,width,height,nativeStructure=()=>null,gameplayC
  function terrainMode(c,kind,{underAssets=false}={}){
   if(!c||!(underAssets?MATERIALS:GROUND).includes(kind))return null;
   const b=baseline(c.x,c.y),a=c.asset&&definition(c.asset.assetId);
-  if((kind==='water'||c.terrain==='water'||b.terrain==='water')&&(c.waterEditable===false||c.asset?.boundary||c.gameplay||c.objectProposal||topology.spec(c.asset?.assetId)))return null;
+  const waterChange=kind==='water'||c.terrain==='water'||b.terrain==='water',onlyErase=c.gameplay?.encounter==='none'&&Object.keys(c.gameplay).length===1;
+  if(waterChange&&(c.waterEditable===false||c.asset?.boundary||c.gameplay&&!onlyErase||c.nativeEncounter&&!onlyErase||c.objectProposal||topology.spec(c.asset?.assetId)))return null;
   const safe=(!c.gameplay||c.gameplay.entity?.kind==='npc'||c.gameplay.encounter&&['grass','yard'].includes(kind))&&!c.asset?.boundary&&(c.terrainEditable??c.editable)&&GROUND.includes(b.terrain)&&GROUND.includes(kind)&&(!a?.placeable||a.terrain.includes(kind));
-  return safe?'native':underAssets&&c.terrainPreview&&!c.gameplay?'proposal':null;
+  return safe?'native':underAssets&&c.terrainPreview&&(!c.gameplay||waterChange&&onlyErase)?'proposal':null;
  }
  function terrain(cells,kind,{underAssets=false}={}){
   if(!(underAssets?MATERIALS:GROUND).includes(kind))throw Error('Only compatible ground materials can be edited in this phase');
@@ -200,7 +201,7 @@ function create({baseCell,assets,width,height,nativeStructure=()=>null,gameplayC
  }
  // Eraser accepts mixed ordinary and review-only scenery in one undoable stroke.
  function eraseMode(c,{allowProposals=false}={}){
-  if(c?.encounterEligible&&(c.gameplay?.encounter&&c.gameplay.encounter!=='none'||c.nativeEncounter&&c.gameplay?.encounter!=='none'))return 'encounter';
+  if(c?.encounterEligible&&!c.asset&&(c.gameplay?.encounter&&c.gameplay.encounter!=='none'||c.nativeEncounter&&c.gameplay?.encounter!=='none'))return 'encounter';
   if(!c?.asset||c.gameplay||c.objectProposal)return null;
   const b=baseline(c.x,c.y),a=definition(c.asset.assetId);
   if(!a)return null;
@@ -213,7 +214,7 @@ function create({baseCell,assets,width,height,nativeStructure=()=>null,gameplayC
  function eraseBrush(cells,options={}){
   return transaction('Erase scenery',(get,put)=>{let deleted=0,proposals=0,skipped=0;
    for(const {x,y} of points(cells)){const c=get(x,y);if(c?.encounterEligible&&(c.gameplay?.encounter&&c.gameplay.encounter!=='none'||c.nativeEncounter&&c.gameplay?.encounter!=='none')){const g={...c.gameplay};if(baseline(x,y)?.nativeEncounter)g.encounter='none';else delete g.encounter;const next=Object.keys(g).length?g:null;if(!next||gameplayCheck(c,next,c.asset)){put(x,y,{...c,gameplay:next});deleted++;continue}}const mode=eraseMode(c,options);
-    if(!mode){skipped++;continue}
+    if(!mode||mode==='encounter'){skipped++;continue}
     put(x,y,{...c,asset:null,structuralProposal:mode==='proposal'});deleted++;if(mode==='proposal')proposals++;
    }return {deleted,proposals,skipped};
   });
