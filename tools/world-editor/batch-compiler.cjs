@@ -85,6 +85,10 @@ function plan(draft,{evidence=null,published=W.buildLayers({format:W.FORMAT,vers
    }
    results.push({...op,...grouped.get(op.index),group:'layered:'+op.index});continue;
   }
+  if(op.field==='gameplay'&&['entrance','building'].includes(c.gameplay?.entity?.kind)){
+   try{const r=p?.extra?.record,e=c.gameplay.entity;if(!p||p.extra?.kind!=='linked'||!r||!W.same(coord(p),coord(c))||!W.same(coord(r),coord(c))||fields.length!==1||Object.keys(c.gameplay).length!==1||c.recoveryProposal||c.terrainProposal||c.structuralProposal||r.kind!==e.kind||e.id!==(r.kind==='entrance'?r.source.id+':a':'building:'+r.source.buildingId))throw Error(p?.extra?.reason||'Export exact linked object evidence');W.validateExtra('linked',r);extras.linked.push(r);results.push({...op,status:'compiled'});}
+   catch(e){results.push({...op,status:'pending',phase:PHASE.gameplay,reason:e.message})}continue;
+  }
   if(op.kind==='gate'||op.field==='gameplay'&&c.gameplay?.collision==='block'){
    const kind=op.kind==='gate'?'gates':'blocks';
    try{const r=p?.extra?.record;if(!p||!W.same(coord(p),coord(c))||p.extra?.kind!==kind||!r||!W.same(coord(r),coord(c))||fields.length!==1||c.recoveryProposal||c.structuralProposal||c.terrainProposal||kind==='gates'&&!W.same(c.objectProposal,r.proposal)||kind==='blocks'&&(Object.keys(c.gameplay).length!==1||r.action!==c.gameplay.collision))throw Error(p?.extra?.reason||'Export current native checkpoint or collision evidence');W.validateExtra(kind,r);extras[kind].push(r);results.push({...op,status:'compiled'});}
@@ -143,6 +147,9 @@ function plan(draft,{evidence=null,published=W.buildLayers({format:W.FORMAT,vers
   if(old){conflicts.add(old);conflicts.add(op)}else moved.set(r.source.id,op);
  }
  for(const op of conflicts)if(op){op.status='pending';op.phase=PHASE.layered;op.reason='Native operation conflicts with another target or resident source'}
+ // Preserve the full chart reservation of the native reciprocal facade adapter.
+ try{W.linkedReservations([...published.history,{id:batchId,scenery,terrain,...extras}])}
+ catch(e){const maps=new Set([...published.history.flatMap(b=>b.linked||[]),...extras.linked].map(r=>r.map));for(const op of results)if(maps.has(op.coordinate.map)&&op.status==='compiled'){op.status='pending';op.phase=PHASE.gameplay;op.reason=e.message}}
  const pending=results.filter(r=>r.status!=='compiled').length;
  return {format:'critters-complete-batch-plan',version:1,batchId,sourceRevision:draft.sourceRevision,counts:{cells:draft.cells.length,operations:operations.length,compiled:operations.length-pending,pending},operations:results,scenery:scenery.filter(r=>byCell.get(coords(r)).result.status==='compiled'),terrain,...extras,readyForCandidate:pending===0,productionReady:false};
 }
