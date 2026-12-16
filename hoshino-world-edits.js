@@ -14,6 +14,7 @@ function validateManifest(m){
   if(!f||f.id!=='batch-first-map'||f.format!=='critters-packed-first-map'||f.version!==1||!digestPattern.test(f.originalSha256)||f.packed?.path!=='preview/packed.txt'||f.metadata?.path!=='preview/metadata.txt'||!digestPattern.test(f.packed.sha256)||!digestPattern.test(f.metadata.sha256))throw Error('Invalid first map release descriptor');
  }
  if(m.secondMap!==undefined){const d=m.secondMap;if(!m.firstMap||!d||d.id!=='batch-second-map'||d.path!=='data/world-edits/second-map/release.txt'||d.originalSha256!=='6e2e7540060d272d6dd09ce978374853d8358c315cc08785a32f6744c8fe29d7'||!digestPattern.test(d.sha256)||!Number.isSafeInteger(d.bytes)||d.bytes<1||d.bytes>64*1024*1024)throw Error('Invalid second map release descriptor');}
+ const advanced=m.advancedBatches??[];if(!Array.isArray(advanced)||advanced.length>1000)throw Error('Invalid advanced edits manifest');const advancedIds=new Set();for(const d of advanced){if(!d||!/^advanced-[a-z0-9-]{1,64}$/.test(d.id)||advancedIds.has(d.id)||d.path!=='data/world-edits/advanced/'+d.id+'.json'||!digestPattern.test(d.sha256)||!Number.isSafeInteger(d.bytes)||d.bytes<1||d.bytes>64*1024*1024)throw Error('Invalid advanced batch descriptor');advancedIds.add(d.id);}
  const interior=m.interiorBatches??[];if(!Array.isArray(interior)||interior.length>1000)throw Error('Invalid interior manifest');
  const interiorIds=new Set();for(const d of interior){if(!d||!/^interior-[a-z0-9-]{1,64}$/.test(d.id)||interiorIds.has(d.id)||d.path!=='data/world-edits/interiors/'+d.id+'.json'||!digestPattern.test(d.sha256)||!Number.isSafeInteger(d.bytes)||d.bytes<1||d.bytes>64*1024*1024)throw Error('Invalid interior batch descriptor');interiorIds.add(d.id);}
  const ids=new Set(m.firstMap?[m.firstMap.id]:[]);
@@ -570,7 +571,8 @@ async function load({fetcher=fetch,hash=async bytes=>[...new Uint8Array(await cr
  for(const desc of manifest.batches){const bytes=await read(desc.path);if(bytes.byteLength!==desc.bytes||await hash(bytes)!==desc.sha256)throw Error('World edit digest mismatch: '+desc.id);batches.push(parse(bytes))}
  const layers=buildLayers(manifest,batches),interiorBatches=[];
  for(const d of manifest.interiorBatches||[]){const bytes=await read(d.path);if(bytes.byteLength!==d.bytes||await hash(bytes)!==d.sha256)throw Error('Interior batch digest mismatch: '+d.id);if(!root.CRITTERS_INTERIOR_EDITS)throw Error('Interior release runtime unavailable');interiorBatches.push(root.CRITTERS_INTERIOR_EDITS.validateBatch(parse(bytes),d.id));}
- const extras=interiorBatches.length?{interiorBatches}:{};
+ const advancedBatches=[];for(const d of manifest.advancedBatches||[]){const bytes=await read(d.path);if(bytes.byteLength!==d.bytes||await hash(bytes)!==d.sha256)throw Error('Advanced batch digest mismatch: '+d.id);advancedBatches.push(root.CRITTERS_ADVANCED_EDITS.validate(parse(bytes),d.id));}
+ const extras={...(interiorBatches.length?{interiorBatches}:{}),...(advancedBatches.length?{advancedBatches}:{})};
  if(!manifest.firstMap)return Object.freeze({...layers,...extras});
  if(!root.CRITTERS_FIRST_MAP_PREVIEW?.loadRelease)throw Error('First map release runtime unavailable');
  const firstMap=await root.CRITTERS_FIRST_MAP_PREVIEW.loadRelease(manifest.firstMap,read,hash);

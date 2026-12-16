@@ -15,9 +15,9 @@ function snapshot(nav,id){
  const info=rooms(nav).find(r=>r.id===id),m=info&&nav.mapDetail(id);if(!m)return null;
  const objects=[...(m.interactive||[]).map((o,i)=>({key:'prop:'+i,kind:o.type==='furniture'?'furniture':'prop',data:clone(o)})),...(m.npcs||[]).map((o,i)=>({key:'npc:'+i,kind:'npc',data:clone(o)}))];
  const protectedTiles=[...nav.endpoints(id).map(o=>({x:o.x,y:o.y})),...(m.gates||[]).map(o=>({x:o.x,y:o.y})),...Object.keys(m.restrictions||{}).concat(Object.keys(m.elevation||{})).map(k=>{const [x,y]=k.split(',').map(Number);return {x,y}})];
- return clone({...info,w:m.w,h:m.h,terrain:m.terrain,objects,protectedTiles});
+ return clone({...info,w:m.w,h:m.h,terrain:m.terrain,objects,protectedTiles,...(Object.keys(m.editorCollision||{}).length?{collision:m.editorCollision}:{})});
 }
-function content(r){return {w:r.w,h:r.h,terrain:r.terrain,interactive:r.objects.filter(o=>o.kind!=='npc').map(o=>o.data),npcs:r.objects.filter(o=>o.kind==='npc').map(o=>o.data)};}
+function content(r){return {w:r.w,h:r.h,terrain:r.terrain,interactive:r.objects.filter(o=>o.kind!=='npc').map(o=>o.data),npcs:r.objects.filter(o=>o.kind==='npc').map(o=>o.data),collision:r.collision||{}};}
 function validateBatch(b,id){
  if(!b||b.format!=='critters-interior-batch'||b.version!==1||b.id!==id||!ID.test(id)||!SHA.test(b.draftSha256)||!Array.isArray(b.rooms)||!b.rooms.length)throw Error('Invalid compiled interior batch');
  let count=0;const seen=new Set();for(const r of b.rooms){
@@ -51,12 +51,17 @@ function applyBatches(batches,createNav,{homeId=null}={}){
    const before=snapshot(nav,r.id);if(!before||!same(before,r.before))throw Error('Stale native interior baseline: '+r.id);
    const after=M.apply(before,r.operations),m=nav.mapDetail(r.id);
    if(homeId===r.id&&after.terrain[6*after.w+8]!==before.terrain[6*before.w+8])throw Error('Starting home spawn terrain is protected');
-   const moved=new Set(r.operations.filter(o=>o.type==='move').map(o=>o.key));
+   if(after.w!==before.w||after.h!==before.h){
+    if(nav.surface?.project({map:r.id,x:0,y:0}))throw Error('Projected outdoor chart cannot be resized as an interior');
+    const keep=(x,y)=>x>=0&&y>=0&&x<after.w&&y<after.h;
+    if((m.places||[]).some(b=>!keep(b.x,b.y)||!keep(b.x+b.w-1,b.y+b.h-1))||Object.keys(m.encounters||{}).concat(Object.keys(m.encounterConfig||{})).some(k=>!keep(...k.split(',').map(Number))))throw Error('Resize would crop authored room content');
+   }
+   const moved=new Set(r.operations.filter(o=>['move','behavior'].includes(o.type)).map(o=>o.key));
    for(const o of after.objects.filter(o=>moved.has(o.key)&&o.kind==='npc'))for(const p of o.data.patrol||[])if(!Number.isInteger(p.x)||!Number.isInteger(p.y)||p.x<0||p.y<0||p.x>=after.w||p.y>=after.h)throw Error('NPC patrol leaves room: '+o.data.id);
-   prepared.push({r,before,after,m,graphs:caps.map(c=>graph(nav,before,c)),links:nav.endpoints(r.id),original:{terrain:m.terrain,interactive:m.interactive,npcs:m.npcs}});
+   prepared.push({r,before,after,m,graphs:caps.map(c=>graph(nav,before,c)),links:nav.endpoints(r.id),original:{w:m.w,h:m.h,terrain:m.terrain,interactive:m.interactive,npcs:m.npcs,editorCollision:m.editorCollision}});
   }
   try{
-   for(const p of prepared){const c=content(p.after);p.m.terrain=clone(c.terrain);p.m.interactive=clone(c.interactive);p.m.npcs=clone(c.npcs);}
+   for(const p of prepared){const c=content(p.after);p.m.w=c.w;p.m.h=c.h;p.m.terrain=clone(c.terrain);p.m.interactive=clone(c.interactive);p.m.npcs=clone(c.npcs);p.m.editorCollision=clone(c.collision);}
    nav=createNav();
    for(const p of prepared){
     const actual=snapshot(nav,p.r.id);if(!actual||!same(content(actual),content(p.after))||!same(nav.endpoints(p.r.id),p.links))throw Error('Native interior replay or door identity mismatch: '+p.r.id);
@@ -68,8 +73,11 @@ function applyBatches(batches,createNav,{homeId=null}={}){
      for(const [k,a] of now.anchors)if(!old.anchors.has(k)&&(!a.size||doors.length&&!doors.some(d=>intersects(a,d))))throw Error('New interior object is unreachable: '+k);
     }
     // Patrols must still occupy native walkable cells, ignoring their owner.
-    const moved=new Set(p.r.operations.filter(o=>o.type==='move').map(o=>o.key));
+    const moved=new Set(p.r.operations.filter(o=>['move','behavior'].includes(o.type)).map(o=>o.key));
     for(const o of p.after.objects.filter(o=>moved.has(o.key)&&o.kind==='npc'))for(const q of [o.data,...(o.data.patrol||[])])if(!nav.valid({map:p.r.id,x:q.x,y:q.y},caps[1],o.data.id))throw Error('NPC position or patrol blocked: '+o.data.id);
+    for(const o of p.after.objects.filter(o=>moved.has(o.key)&&o.kind==='npc'&&o.data.patrol?.length)){
+     const g=graph(nav,actual,caps[1]),points=[o.data,...o.data.patrol],label=g.nodes.get(key(points[0].x,points[0].y));if(!label||points.some(q=>g.nodes.get(key(q.x,q.y))!==label))throw Error('NPC patrol is disconnected: '+o.data.id);
+    }
     changed.add(p.r.id);
    }
   }catch(e){for(const p of prepared)Object.assign(p.m,p.original);throw e;}

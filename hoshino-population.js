@@ -48,7 +48,7 @@ function create(blueprint,nav,terrain,legendaryVisible=()=>false){
    if(n.type.startsWith('legendary')&&!n.legendarySpeciesId)continue;
    let home={x:n.x,y:n.y};
    if(map==='region')home={...placements.get(n.id).runtime};
-   const h=hash(n.id),patrol=(n.patrol||[]).map(p=>map==='region'?regionalPoint(p,home.x-(n.x*25+12),home.y-(n.y*25+12)):{x:p.x,y:p.y});
+   const h=hash(n.id),patrol=map==='region'&&n.editorFinePatrol?n.editorFinePatrol.map(p=>({...p})):(n.patrol||[]).map(p=>map==='region'?regionalPoint(p,home.x-(n.x*25+12),home.y-(n.y*25+12)):{x:p.x,y:p.y});
    const kind=n.type==='healer'?'center':n.type==='shopkeeper'?'shop':n.type==='trainer'?'routetrainer':n.type;
    out.push({...n,...home,home,patrol,kind,face:FACE[n.facing]||'down',sprite:h%4,seed:h,nextAt:0,patrolIndex:0});
   }

@@ -1,7 +1,7 @@
 'use strict';
 const el=id=>document.getElementById(id),canvas=el('map'),ctx=canvas.getContext('2d');
 const colors={grass:'#83a66c',forest:'#426845',water:'#4b8ba7',beach:'#d1bc83',mountain:'#827c76',rock:'#77766b',volcanic:'#8a6055',desert:'#c8aa72',snow:'#dde6e8',rice:'#a5b365',swamp:'#667d69',path:'#c6ad81',road:'#b6aa92',plaza:'#c5c3ae',bridge:'#a68b61',yard:'#92ac71',wood:'#b28a65',stone:'#a7a39a',wall:'#4b5553',door:'#d1a071',floor:'#9b998b',sand:'#d7c18c',cavefloor:'#847c6f',cavewall:'#4e4b4b'};
-const cam={x:0,y:0,z:1};let editingControls;let api,meta,overview,proof,drag,queued=false,animation=!matchMedia('(prefers-reduced-motion: reduce)').matches,night=false,entries=[],page=0,selected=null,previews=[],visibleEntries=[],lastView=0,lastPreview=0,renderError=null;
+const cam={x:0,y:0,z:1};let editingControls,advancedControls;let api,meta,overview,proof,drag,queued=false,animation=!matchMedia('(prefers-reduced-motion: reduce)').matches,night=false,entries=[],page=0,selected=null,previews=[],visibleEntries=[],lastView=0,lastPreview=0,renderError=null;
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n)),PAGE=24;
 function resize(){const r=canvas.getBoundingClientRect();canvas.width=Math.max(1,Math.min(4096,Math.round(r.width)));canvas.height=Math.max(1,Math.min(2160,Math.round(r.height)));if(meta){limit();schedule()}}
 function minZoom(){return Math.min(canvas.width/meta.width,canvas.height/meta.height)}
@@ -26,8 +26,8 @@ function draw(){
  if(!native&&el('chartBounds').checked){ctx.strokeStyle='#ecdf9c';ctx.lineWidth=1;for(const c of meta.charts)ctx.strokeRect((c.x-cam.x)*cam.z,(c.y-cam.y)*cam.z,c.w*cam.z,c.h*cam.z)}
  if(native&&el('collision').checked&&w>0&&h>0&&w*h<=18000){const cells=api.collisionWindow(x,y,w,h);let i=0;ctx.fillStyle='#df4b4b55';for(let yy=y;yy<y+h;yy++)for(let xx=x;xx<x+w;xx++)if(cells[i++])ctx.fillRect((xx-cam.x)*cam.z,(yy-cam.y)*cam.z,cam.z,cam.z)}
  if(cam.z>=8&&el('grid').checked){ctx.strokeStyle='#e9efdc44';ctx.lineWidth=1;ctx.beginPath();for(let xx=x;xx<=x+w;xx++){const px=Math.round((xx-cam.x)*cam.z)+.5;ctx.moveTo(px,0);ctx.lineTo(px,canvas.height)}for(let yy=y;yy<=y+h;yy++){const py=Math.round((yy-cam.y)*cam.z)+.5;ctx.moveTo(0,py);ctx.lineTo(canvas.width,py)}ctx.stroke()}
- editingControls?.draw();
- canvas.dataset.frames=String(Number(canvas.dataset.frames||0)+1);el('status').textContent=(proof?.hosted?'Browser draft':'Local draft')+' · Build 13 · '+cam.z.toFixed(1)+' px/tile'+(native?' · editing ready':' · overview');lastView=performance.now();drawMinimap();
+ editingControls?.draw();advancedControls?.draw();
+ canvas.dataset.frames=String(Number(canvas.dataset.frames||0)+1);el('status').textContent=(proof?.hosted?'Browser draft':'Local draft')+' · Build 14.3 · '+cam.z.toFixed(1)+' px/tile'+(native?' · editing ready':' · overview');lastView=performance.now();drawMinimap();
 }
 function drawMinimap(){const m=el('minimap'),g=m.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(overview,0,0,m.width,m.height);g.strokeStyle='#fff5b0';g.lineWidth=2;g.strokeRect(cam.x/meta.width*m.width,cam.y/meta.height*m.height,Math.max(3,canvas.width/cam.z/meta.width*m.width),Math.max(3,canvas.height/cam.z/meta.height*m.height))}
 function zoom(factor,x=canvas.width/2,y=canvas.height/2){if(!meta)return;const wx=cam.x+x/cam.z,wy=cam.y+y/cam.z;cam.z=clamp(cam.z*factor,minZoom(),64);cam.x=wx-x/cam.z;cam.y=wy-y/cam.z;limit();schedule()}
@@ -81,7 +81,7 @@ async function start(){
   entries=api.assetEntries();for(const category of [...new Set(entries.map(e=>e.category))].sort()){const option=document.createElement('option');option.value=category;option.textContent=category;el('assetCategory').append(option)}
   const registry=api.assetRegistry();el('stats').textContent=JSON.stringify({world:[meta.width,meta.height],logicalTilePixels:meta.tilePixels,charts:meta.charts.length,maps:meta.maps.length,connectors:meta.connectors,seams:meta.seams,legacyAssetPaths:registry.legacyPaths.length,legacyAnimationDefinitions:registry.legacyAnimations.length,nativeSources:entries.filter(e=>e.category!=='Legacy inventory').length},null,2);
   for(const id of ['fit','locations','zoomIn','zoomOut','zoomEdit','assetSearch','assetCategory','importOpen'])el(id).disabled=false;resize();fit();filter();requestAnimationFrame(animate);
-  if(window.readEditorBaseline)proof=await window.readEditorBaseline();else{const response=await fetch('/__editor/baseline');if(!response.ok)throw Error('Source baseline unavailable');proof=await response.json();}el('proof').textContent=JSON.stringify({byteExact:proof.byteExact,files:proof.manifest},null,2);el('export').disabled=!proof.byteExact;editingControls=window.createDraftControls({api,meta,canvas,ctx,cam,proof,getAsset:()=>selected,point,schedule,nativeMode});window.createInteriorEditor({api,proof,canvas,cam,point,schedule,nativeMode});
+  if(window.readEditorBaseline)proof=await window.readEditorBaseline();else{const response=await fetch('/__editor/baseline');if(!response.ok)throw Error('Source baseline unavailable');proof=await response.json();}el('proof').textContent=JSON.stringify({byteExact:proof.byteExact,files:proof.manifest},null,2);el('export').disabled=!proof.byteExact;advancedControls=window.createAdvancedEditor({api,proof,canvas,ctx,cam,point,schedule,nativeMode});editingControls=window.createDraftControls({api,meta,canvas,ctx,cam,proof,getAsset:()=>selected,point,schedule,nativeMode});window.createInteriorEditor({api,proof,canvas,cam,point,schedule,nativeMode});
  }catch(e){el('status').textContent='Error: '+e.message;el('proof').textContent=e.stack||String(e)}
 }
 start();

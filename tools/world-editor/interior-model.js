@@ -5,12 +5,31 @@ const blocked=new Set(['wall','counter','cavewall','forest','rock','water']);
 const inside=(r,x,y)=>Number.isInteger(x)&&Number.isInteger(y)&&x>=0&&y>=0&&x<r.w&&y<r.h;
 const protectedAt=(r,x,y)=>r.protectedTiles.some(p=>p.x===x&&p.y===y);
 const at=(r,x,y)=>r.objects.find(o=>o.data.x===x&&o.data.y===y);
-const free=(r,x,y)=>inside(r,x,y)&&!protectedAt(r,x,y)&&!at(r,x,y)&&!blocked.has(r.terrain[y*r.w+x]);
+const collisionAt=(r,x,y)=>r.collision?.[x+','+y]??(blocked.has(r.terrain[y*r.w+x])||r.objects.some(o=>o.kind==='furniture'&&o.data.x===x&&o.data.y===y)?'block':'open');
+const free=(r,x,y)=>inside(r,x,y)&&!protectedAt(r,x,y)&&!at(r,x,y)&&collisionAt(r,x,y)!=='block';
+function behavior(o,op,valid){
+ if(!o||!['N','E','S','W'].includes(op.facing)||!['stationary','loop'].includes(op.routine)||!Array.isArray(op.patrol)||op.patrol.length>256||op.routine==='stationary'&&op.patrol.length||op.routine==='loop'&&!op.patrol.length||op.patrol.some(p=>!p||!Number.isInteger(p.x)||!Number.isInteger(p.y)||!valid(p.x,p.y)))throw Error('Choose a facing direction and valid movement waypoints');
+ o.facing=op.facing;o.routine=op.routine;o.patrol=clone(op.patrol);
+}
 const removable=o=>o?.kind==='furniture'&&!['requirement','quest','item','reward','rewards','storyFlag','flag','script','event','trigger','shop','service','interactionFlag','dialogueFlag','gymAction','destination'].some(k=>!!o.data[k])&&!/starter|terminal|research|storage|altar|tablet|mechanism|customization/i.test(o.data.name||'');
 function apply(base,ops){
  const r=clone(base);
  for(const op of ops){
-  if(op.type==='terrain'){
+  if(op.type==='resize'){
+   if(!Number.isInteger(op.w)||!Number.isInteger(op.h)||op.w<4||op.h<4||op.w>140||op.h>140||op.w*op.h>18000||!['floor','wood','stone'].includes(op.fill))throw Error('Room size must be 4–140 tiles per side (up to 18,000 tiles)');
+   const keep=(x,y)=>x>=0&&y>=0&&x<op.w&&y<op.h;
+   if(r.protectedTiles.some(p=>!keep(p.x,p.y))||r.objects.some(o=>!keep(o.data.x,o.data.y)||(o.data.patrol||[]).some(p=>!keep(p.x,p.y)))||Object.keys(r.collision||{}).some(k=>!keep(...k.split(',').map(Number))))throw Error('Move objects and waypoints inside the new room; doors and protected tiles cannot be cropped');
+   const next=Array(op.w*op.h).fill(op.fill);
+   for(let y=0;y<Math.min(r.h,op.h);y++)for(let x=0;x<Math.min(r.w,op.w);x++)next[y*op.w+x]=r.terrain[y*r.w+x];
+   r.w=op.w;r.h=op.h;r.terrain=next;
+  }else if(op.type==='collision'){
+   if(!inside(r,op.x,op.y)||protectedAt(r,op.x,op.y)||!['open','block','native'].includes(op.mode))throw Error('Choose an unprotected collision tile');
+   const k=op.x+','+op.y;if(op.mode==='native'){if(r.collision)delete r.collision[k];}else(r.collision??={})[k]=op.mode;
+   if(r.collision&&!Object.keys(r.collision).length)delete r.collision;
+  }else if(op.type==='behavior'){
+   const o=r.objects.find(o=>o.key===op.key&&o.kind==='npc');
+   behavior(o?.data,op,(x,y)=>inside(r,x,y)&&!protectedAt(r,x,y)&&collisionAt(r,x,y)!=='block');
+  }else if(op.type==='terrain'){
    if(!inside(r,op.x,op.y)||protectedAt(r,op.x,op.y)||at(r,op.x,op.y)||!MATERIALS.includes(op.material))throw Error('Choose an unoccupied, unprotected interior tile');
    r.terrain[op.y*r.w+op.x]=op.material;
   }else if(op.type==='move'){
@@ -27,5 +46,5 @@ function apply(base,ops){
  return r;
 }
 function create(base,ops=[]){let history=clone(ops),redo=[];apply(base,history);return {room:()=>apply(base,history),ops:()=>clone(history),edit(op){apply(base,[...history,op]);history.push(clone(op));redo=[]},undo(){if(history.length)redo.push(history.pop())},redo(){if(redo.length)history.push(redo.pop())},canUndo:()=>!!history.length,canRedo:()=>!!redo.length};}
-const api={create,apply,MATERIALS,FURNITURE,free,at,same,removable};if(typeof module==='object'&&module.exports)module.exports=api;else root.CrittersInterior=api;
+const api={create,apply,MATERIALS,FURNITURE,free,at,same,removable,collisionAt,behavior};if(typeof module==='object'&&module.exports)module.exports=api;else root.CrittersInterior=api;
 })(typeof window==='undefined'?globalThis:window);

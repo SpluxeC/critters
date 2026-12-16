@@ -118,7 +118,10 @@ function create(terrain,layout,baked){
  }
  function regionalPassable(x,y,cap={}){
   const links=regional.get(key(x,y))||[];
-  const t=regionalTile(x,y);return !t?.worldEditBlocked&&links.every(p=>meets(p.requirements,cap))&&terrain.passable(t,cap);
+  const t=regionalTile(x,y);if(t?.editorCollision==='block')return false;
+  const open=t?.editorCollision==='open'&&t.terrain!=='water'&&!t.ledgeDirection&&t.elevationKind!=='cliff';
+  const physical=open?{...t,naturalBorder:null,worldEditBlocked:false,restriction:t.restriction==='boundary'?null:t.restriction,terrain:['rock','mountain','volcanic','forest'].includes(t.terrain)?'grass':t.terrain}:t;
+  return !physical?.worldEditBlocked&&links.every(p=>meets(p.requirements,cap))&&terrain.passable(physical,cap);
  }
  function localOverride(map,x,y){
   const w=layout.project({map,x,y});if(!w||map==='region')return null;

@@ -50,6 +50,7 @@ function loadPublished(root){
   for(const e of c.base){const data=read(e.path);if(data.length!==e.bytes||hash(data)!==e.sha256)throw Error('Published first map base mismatch');}
  }
  for(const d of manifest.interiorBatches||[]){const bytes=read(d.path);if(bytes.length!==d.bytes||hash(bytes)!==d.sha256)throw Error('Published interior batch digest mismatch: '+d.id);require('../../hoshino-interior-edits.js').validateBatch(JSON.parse(bytes),d.id);}
+ for(const d of manifest.advancedBatches||[]){const bytes=read(d.path);if(bytes.length!==d.bytes||hash(bytes)!==d.sha256)throw Error('Advanced batch digest mismatch');require('../../hoshino-advanced-edits.js').validate(JSON.parse(bytes),d.id);}
  return {manifest,batches,layers:W.buildLayers(manifest,batches),manifestBytes};
 }
 function verifyBase(draft,root,published){

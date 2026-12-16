@@ -6055,6 +6055,11 @@ async function loadHoshino(){
    if(decorIds.size&&!await window.CRITTERS_DECOR_BENCHMARK.loadArt([...decorIds]))throw Error('Published scenery artwork unavailable');
    for(const path of treePaths){uploadedArt(path);const im=uploadedArtCache.get(path);if(!im)throw Error('Published tree artwork unavailable: '+path);await im.decode();if(!uploadedArt(path))throw Error('Published tree artwork unavailable: '+path)}
   }
+  if(nativeEdits.advancedBatches?.length){
+   const nav=window.CRITTERS_HOSHINO_NAVIGATION.create(blueprint,terrain,settlements,{map:'region',x:0,y:0},{surface});
+   const advancedReport=window.CRITTERS_ADVANCED_EDITS.apply(nativeEdits.advancedBatches,{blueprint,surface,nav});
+   worldEdits=Object.freeze({...worldEdits,advancedReport});
+  }
   if(nativeEdits.interiorBatches?.length){
    const createNav=()=>window.CRITTERS_HOSHINO_NAVIGATION.create(blueprint,terrain,settlements,{map:'region',x:0,y:0},{surface});
    const interiorReport=window.CRITTERS_INTERIOR_EDITS.applyBatches(nativeEdits.interiorBatches,createNav,{homeId:blueprint.region.places.find(p=>p.type==='start')?.id});
