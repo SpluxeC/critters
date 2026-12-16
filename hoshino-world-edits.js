@@ -78,9 +78,9 @@ const BLOCKED=['forest','rock','mountain','volcanic','wall','cavewall'];
 function physicalTarget(r,ctx,{forest=false,terrain=false}={}){
  const {surface,nav,blueprint,visualKind,habitatRule}=ctx,raw=surface.sample(r.x,r.y),p=raw?.position,t=raw?.tile,m=p?.map==='region'?null:blueprint.details[p?.map],k=r.localX+','+r.localY;
  if(!p||p.map!==r.map||p.x!==r.localX||p.y!==r.localY)throw Error('World coordinate mismatch');
- const material=visualKind(raw),nativeForest=!!(t.naturalBorder==='forest'||typeof t==='string'&&t==='forest'||t.worldEditBlocked||m?.editorWorldBlocks?.[k]);
+ const material=visualKind(raw),nativeForest=!!(t.naturalBorder==='forest'||typeof t==='string'&&t==='forest'||t.worldEditForest||m?.editorWorldForests?.[k]);
  const endpoints=nav.endpoints(p.map);
- if(surface.localOverride(p.map,p.x,p.y)||t.bridge||t.waterRoute||t.connectorIds?.length||t.ledgeDirection||t.elevationKind||t.level||t.cutter||t.restriction||t.naturalBorder&&!(forest&&t.naturalBorder==='forest')||t.waterfall||t.waterfallDirection||m?.restrictions?.[k]||m?.elevation?.[k]||m?.hinodeLandscape?.solids?.[k]||m?.hinodeSpatial?.privateCells?.[k]||m?.residentialYards?.fences?.[k]||endpoints.some(e=>Math.abs(e.x-p.x)+Math.abs(e.y-p.y)<=1)||(m?.places||[]).some(o=>p.x>=o.x&&p.x<o.x+(o.w||1)&&p.y>=o.y&&p.y<o.y+(o.h||1))||[...(m?.interactive||[]),...(m?.npcs||[]),...(m?.gates||[]),...(m?.npcs||[]).flatMap(o=>o.patrol||[])].some(o=>o.x===p.x&&o.y===p.y))throw Error('Protected physical tile');
+ if(surface.localOverride(p.map,p.x,p.y)||t.bridge||t.waterRoute||t.connectorIds?.length||t.ledgeDirection||t.elevationKind||t.level||t.cutter||t.restriction||t.naturalBorder&&!(forest&&t.naturalBorder==='forest')&&!(terrain&&t.naturalBorder==='pond')||t.waterfall||t.waterfallDirection||m?.restrictions?.[k]||m?.elevation?.[k]||m?.hinodeLandscape?.solids?.[k]||m?.hinodeSpatial?.privateCells?.[k]||m?.residentialYards?.fences?.[k]||endpoints.some(e=>Math.abs(e.x-p.x)+Math.abs(e.y-p.y)<=1)||(m?.places||[]).some(o=>p.x>=o.x&&p.x<o.x+(o.w||1)&&p.y>=o.y&&p.y<o.y+(o.h||1))||[...(m?.interactive||[]),...(m?.npcs||[]),...(m?.gates||[]),...(m?.npcs||[]).flatMap(o=>o.patrol||[])].some(o=>o.x===p.x&&o.y===p.y))throw Error('Protected physical tile');
  if(p.map==='region'&&t.overlay&&t.overlay!=='path')throw Error('Protected regional overlay');
  if(p.map==='region'&&(blueprint.region?.gates||[]).some(g=>g.x===t.cellX&&g.y===t.cellY))throw Error('Protected regional checkpoint');
  const habitat=habitatRule(t,m,p.x,p.y);
@@ -105,15 +105,17 @@ function assertTerrainTarget(r,ctx){
 }
 function applyPhysical(layers,ctx){
  const {surface,nav,blueprint,terrain}=ctx;
+ const currentScenery=new Map();
  const wet={badges:8,starterReceived:true,rivalBattleCompleted:true,introComplete:true,vegetationCutter:true,waterCritter:true,saddle:true,storyFlags:{storyResolved:true},puzzles:{},defeated:{}},dry={...wet,waterCritter:false,saddle:false};
- const setMaterial=(v,material,blocked)=>{
+ const setMaterial=(v,material,blocked,forest=false)=>{
   if(v.p.map==='region'){
-   const t={...v.t,terrain:material,worldEditMaterial:material,worldEditBlocked:!!blocked,naturalBorder:null};
+   const t={...v.t,terrain:material,worldEditMaterial:material,worldEditBlocked:!!blocked,worldEditForest:!!forest,naturalBorder:null};
    surface.setWorldEditTile(v.p.x,v.p.y,t);
   }else{
    v.m.terrain[v.p.y*v.m.w+v.p.x]=material;
    (v.m.editorWorldMaterials??=Object.create(null))[v.k]=material;
    (v.m.editorWorldBlocks??=Object.create(null))[v.k]=!!blocked;
+   (v.m.editorWorldForests??=Object.create(null))[v.k]=!!forest;
   }
  };
  for(const batch of layers.history){
@@ -121,15 +123,17 @@ function applyPhysical(layers,ctx){
   const occupied=new Set(batch.scenery.map(r=>key(r.map,r.localX,r.localY)));
   for(const r of batch.terrain||[]){
    if(occupied.has(key(r.map,r.localX,r.localY)))throw Error('Layered operation requires combined adapter');
+   const prior=currentScenery.get(key(r.map,r.localX,r.localY));if(prior?.after)throw Error('Terrain change beneath published scenery requires combined adapter');
    const v=assertTerrainTarget(r,ctx);setMaterial(v,r.after,BLOCKED.includes(r.after));
-   if((r.after==='water'&&nav.valid(v.p,dry))||(BLOCKED.includes(r.after)&&nav.valid(v.p,wet)))throw Error('Terrain collision postcondition failed');
+   if((r.after==='water'&&(nav.valid(v.p,dry)||!nav.valid(v.p,wet)))||(BLOCKED.includes(r.after)&&nav.valid(v.p,wet)))throw Error('Terrain collision postcondition failed');
   }
   for(const r of batch.scenery){
+   currentScenery.set(key(r.map,r.localX,r.localY),r);
    if(!forestSpec(r.before?.assetId)&&!forestSpec(r.after?.assetId)){assertSceneryTarget(r,ctx);continue}
    const v=assertForestTarget(r,ctx),blocked=!!r.after?.boundary;
    // Removing a native forest exposes its original biome, not an arbitrary route.
-   const material=v.nativeForest?(typeof v.t==='object'&&LAND.includes(v.t.terrain)?v.t.terrain:'grass'):v.material;
-   setMaterial(v,material,blocked);
+   const material=v.nativeForest?(LAND.includes(v.material)?v.material:typeof v.t==='object'&&LAND.includes(v.t.terrain)?v.t.terrain:'grass'):v.material;
+   setMaterial(v,material,blocked,blocked);
    if(blocked&&nav.valid(v.p,wet))throw Error('Forest boundary collision postcondition failed');
   }
  }
