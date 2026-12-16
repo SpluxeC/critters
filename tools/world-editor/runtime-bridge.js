@@ -370,16 +370,22 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
      if(kind==='construction'){
       const before=W.readConstruction(c,ctx),native=before!==null;
       if(!b.sceneryInspected||!native&&(!b.editable||b.asset||protectedReason||!(c.map==='region'?b.groundSource?.startsWith('regional-'):b.groundSource==='settlement-ground'))||native&&b.asset?.assetId!==before||c.asset&&c.asset.origin!=='draft'||c.asset?.boundary)throw Error('Construction requires inspected empty ground or an exact published structure');
-      extra.record=W.inspectExtra(kind,{...q,terrain:native?(nav.mapDetail(c.map)?.editorConstruction?.[c.localX+','+c.localY]?.terrain??q.terrain):q.terrain,beforeAssetId:before,assetId:c.asset?.assetId??null,id:c.asset?'published:batch-preview:'+c.asset.id:null},ctx)
+      extra.record=W.inspectExtra(kind,{...q,terrain:native?((c.map==='region'?blueprint.editorRegionalConstruction?.[c.localX+','+c.localY]:nav.mapDetail(c.map)?.editorConstruction?.[c.localX+','+c.localY])?.terrain??q.terrain):q.terrain,beforeAssetId:before,assetId:c.asset?.assetId??null,id:c.asset?'published:batch-preview:'+c.asset.id:null},ctx)
      }
      if(kind==='objects'){const n=entityById.get(c.gameplay.entity.id);if(!b.sceneryInspected||b.groundSource!=='settlement-ground'||!gameplayCheck(b,c.gameplay,null)||!n?.eligible||Object.keys(c.gameplay).length!==1)throw Error('Protected native resident destination');extra.record=W.inspectExtra(kind,{...q,source:{id:n.id,x:n.x,y:n.y}},ctx)}
     }catch(e){extra.reason=e.message}
    }
-   if(c.objectProposal?.action==='move'&&/^(npc|prop):/.test(c.objectProposal.id)){
+   if(['move','delete'].includes(c.objectProposal?.action)&&/^(npc|prop):/.test(c.objectProposal.id)){
     extra={kind:'objects'};try{
-     const p=c.objectProposal,o=sceneObjects.get(p.id),sign=o?.kind==='prop',nativeId=p.id.slice(((sign?'prop:':'npc:')+c.map+':').length),n=o&&(sign?(nav.mapDetail(c.map)?.interactive||[]).find(v=>v.id===nativeId&&v.type==='sign'):entityById.get(nativeId)),dest=editCell(p.x,p.y),sample=surface.sample(p.x,p.y);
-     if(!b||!o||!['npc','prop'].includes(o.kind)||o.map!==c.map||o.x!==c.x||o.y!==c.y||o.localX!==c.localX||o.localY!==c.localY||!n||!sign&&(!n.eligible||n.map!==c.map)||!objectCheck(b,p)||!dest||!sample||dest.map!==c.map||dest.asset||!dest.sceneryInspected||dest.groundSource!=='settlement-ground'||!dest.gameplayEligible||nativeSceneOccupied(p.x,p.y)||nativeStructure(p.x,p.y)||c.recoveryProposal||Object.hasOwn(c,'asset')||Object.hasOwn(c,'terrain')||Object.hasOwn(c,'gameplay'))throw Error('Protected resident move proposal');
-     extra.record=W.inspectExtra('objects',{x:p.x,y:p.y,map:dest.map,localX:dest.localX,localY:dest.localY,terrain:ctx.visualKind(sample),source:{id:n.id,x:n.x,y:n.y,...(sign?{kind:'sign'}:{})}},ctx);
+     const p=c.objectProposal,o=sceneObjects.get(p.id),prop=o?.kind==='prop',nativeId=p.id.slice(((prop?'prop:':'npc:')+c.map+':').length),n=o&&(prop?(nav.mapDetail(c.map)?.interactive||[]).find(v=>v.id===nativeId):entityById.get(nativeId));
+     if(!b||!o||!['npc','prop'].includes(o.kind)||o.map!==c.map||o.x!==c.x||o.y!==c.y||o.localX!==c.localX||o.localY!==c.localY||!n||!prop&&(!n.eligible||n.map!==c.map)||!objectCheck(b,p)||c.recoveryProposal||Object.hasOwn(c,'asset')||Object.hasOwn(c,'terrain')||Object.hasOwn(c,'gameplay'))throw Error('Protected object proposal');
+     const source={id:n.id,x:n.x,y:n.y,...(prop?{kind:n.type==='sign'?'sign':'prop'}:{})};
+     if(p.action==='delete')extra.record=W.inspectExtra('objects',{x:c.x,y:c.y,map:c.map,localX:c.localX,localY:c.localY,terrain:ctx.visualKind(raw),source,action:'delete'},ctx);
+     else{
+      const dest=editCell(p.x,p.y),sample=surface.sample(p.x,p.y);
+      if(!dest||!sample||dest.map!==c.map||dest.asset||!dest.sceneryInspected||dest.groundSource!=='settlement-ground'||!dest.gameplayEligible||nativeSceneOccupied(p.x,p.y)||nativeStructure(p.x,p.y))throw Error('Protected object destination');
+      extra.record=W.inspectExtra('objects',{x:p.x,y:p.y,map:dest.map,localX:dest.localX,localY:dest.localY,terrain:ctx.visualKind(sample),source,action:'move'},ctx);
+     }
     }catch(e){extra.reason=e.message}
    }
    if(b?.asset)needed.add(b.asset.assetId);if(c.asset)needed.add(c.asset.assetId);
