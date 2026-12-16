@@ -5,7 +5,7 @@ function fixture(){
  const m={w:8,h:8,terrain:Array(64).fill('grass'),encounters:{'5,5':'water'},encounterConfig:{'5,5':config},restrictions:{},elevation:{},places:[],npcs:[],gates:[],interactive:[]};m.terrain[45]='water';
  const blueprint={details:{town:m},region:{encounters:{'0,0':'water'},encounterConfig:{'0,0':config},places:[],gates:[],npcs:[],interactive:[]}};
  const raw=(x,y)=>({x,y,cellX:Math.floor(x/25),cellY:Math.floor(y/25),terrain:'grass',routeIds:[],level:0,encounter:null,landGrass:false});
- const terrain={passable:(t,cap)=>!!t&&!t.restriction&&(t.terrain!=='water'||cap.waterCritter&&cap.saddle)};
+ const terrain={passable:(t,cap)=>!!t&&!t.restriction&&(t.terrain!=='water'||!!(cap.waterCritter&&cap.saddle))};
  const surface={project:p=>p.map==='town'?{x:p.x+100,y:p.y}:{x:p.x,y:p.y},sample(x,y){return x>=100?{position:{map:'town',x:x-100,y},tile:m.terrain[y*8+x-100]}:{position:{map:'region',x,y},tile:raw(x,y)}},regionalTile:raw,regionalPassable:(x,y,cap)=>terrain.passable(raw(x,y),cap),localOverride:()=>null};
  const createNav=()=>({endpoints:()=>[],valid(p,cap){return p.map==='region'?surface.regionalPassable(p.x,p.y,cap):terrain.passable({terrain:m.terrain[p.y*8+p.x]},cap)}});
  const rule=(t,m,x,y)=>typeof t==='object'?t.encounter:m?.encounters?.[x+','+y]||null;
