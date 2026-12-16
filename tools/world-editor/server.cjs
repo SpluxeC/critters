@@ -18,6 +18,7 @@ const digest = b => crypto.createHash('sha256').update(b).digest('hex');
 // replace only the camera and player-dependent presentation. Fail on source drift.
 function instrumentRenderer(source) {
   const edits = [
+    ["  if(publishedScenery){\n   const a=publishedScenery.after;","  if(publishedScenery){\n   if(editorView?.capturePublishedScenery?.(x,y,publishedScenery))continue;\n   const a=publishedScenery.after;"],
     ["if(t.naturalBorder==='pond'){","if(t.naturalBorder==='pond'){\n   if(editorView?.drainedWaterAt?.(x,y))continue;"],
     ["if(t.naturalBorder==='reef'){","if(t.naturalBorder==='reef'){\n   if(editorView?.drainedWaterAt?.(x,y))continue;"],
     ["if(kind==='grass')continue;","if(kind==='grass'){if(benchmarkFree)editorView?.captureFieldEmpty?.(x,y);continue;}"],
@@ -99,8 +100,10 @@ function instrumentIndex(source) {
   return source.replace('<head>', '<head><base href="/">').replace(re, '<script src="/tools/world-editor/construction.js" defer></script><script src="/tools/world-editor/forest.js" defer></script><script src="/tools/world-editor/building.js" defer></script><script src="/tools/world-editor/validation.js" defer></script><script src="/tools/world-editor/world-audit.js" defer></script><script src="/__editor/game.js" defer></script>');
 }
 async function sourceBundle(root = ROOT) {
-  const buffers = await Promise.all(SOURCES.map(p => fs.readFile(path.join(root,p))));
-  const manifest = SOURCES.map((p,i) => ({path:p,bytes:buffers[i].length,sha256:digest(buffers[i])}));
+  const published=JSON.parse(await fs.readFile(path.join(root,'data/world-edits/manifest.json'),'utf8'));
+  const sources=published.batches.length?[...SOURCES,'data/world-edits/manifest.json']:SOURCES;
+  const buffers = await Promise.all(sources.map(p => fs.readFile(path.join(root,p))));
+  const manifest = sources.map((p,i) => ({path:p,bytes:buffers[i].length,sha256:digest(buffers[i])}));
   const patch = {format:'critters-hoshino-editor-patch',version:1,base:manifest,operations:[]};
   return {buffers,manifest,patch};
 }
