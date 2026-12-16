@@ -27,10 +27,20 @@ function isolatedStorage(){
 async function start(){
  if(!crypto.subtle)throw Error('Use the HTTPS editor address.');
  const [index,game,bridge,...world]=await Promise.all(['index.html','game.js','tools/world-editor/runtime-bridge.js',...worldPaths].map(read));
+ const layerFile=await read('data/world-edits/manifest.json'),layers=JSON.parse(layerFile.text);
+ if(layers.format!=='critters-world-edits'||layers.version!==1||!Array.isArray(layers.batches))throw Error('Invalid published world manifest');
+ const publishedFiles=[layerFile];
+ for(const b of layers.batches){if(!/^batch-[a-z0-9-]{1,64}$/.test(b.id)||b.path!=='data/world-edits/batches/'+b.id+'.json')throw Error('Invalid world batch path');const f=await read(b.path);if(f.bytes!==b.bytes||f.sha256!==b.sha256)throw Error('Published world batch digest mismatch');publishedFiles.push(f);}
+ if(layers.batches.length)world.push(layerFile);
  const adapter=window.CrittersHostedAdapter;
  const doc=new DOMParser().parseFromString(adapter.instrumentIndex(index.text),'text/html');
  doc.querySelector('base').href=base.href;
  const prelude=doc.createElement('script');prelude.textContent='('+isolatedStorage.toString()+')();';doc.head.insertBefore(prelude,doc.head.firstChild);
+ // Pin layer bytes to the same manifest used in the draft proof.
+ const pinned=Object.fromEntries(publishedFiles.map(f=>[f.path,f.text]));
+ const init=doc.createElement('script');init.textContent='window.CRITTERS_PINNED_WORLD_EDITS='+JSON.stringify(pinned).replace(/</g,'\\u003c')+';';
+ doc.head.insertBefore(init,prelude.nextSibling);
+
  // Use the exact fetched JS bytes; do not refetch scripts from a newer deploy.
  const scripts=[...doc.querySelectorAll('script[src]')];
  await Promise.all(scripts.map(async script=>{
