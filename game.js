@@ -6031,6 +6031,15 @@ async function loadHoshino(){
     window.CRITTERS_HINODE_SPATIAL.apply(blueprint,()=>window.CRITTERS_HOSHINO_NAVIGATION.create(blueprint,terrain,settlements,{map:'region',x:0,y:0},{surface}),surface,yardArt.caps);
    }
   }
+  const worldEdits=await window.CRITTERS_WORLD_EDITS.load();
+  if(worldEdits.scenery.length){
+   const editNav=window.CRITTERS_HOSHINO_NAVIGATION.create(blueprint,terrain,settlements,{map:'region',x:0,y:0},{surface});
+   const visualKind=raw=>hoshinoVisualKind(hoshinoProjectedVisualTile({nav:editNav,surface},raw));
+   for(const record of worldEdits.scenery)window.CRITTERS_WORLD_EDITS.assertSceneryTarget(record,{surface,nav:editNav,blueprint,visualKind,habitatRule:hoshinoHabitatRule});
+   const ids=[...new Set(worldEdits.scenery.filter(r=>r.after).map(r=>r.after.assetId.slice(6)))];
+   if(ids.length&&!await window.CRITTERS_DECOR_BENCHMARK.loadArt(ids))throw Error('Published scenery artwork unavailable');
+  }
+  blueprint.worldEdits=worldEdits;
   return {blueprint,terrain,settlements,overlay,layout,surface};
  })().catch(e=>{hoshinoLoading=null;throw e});
  return hoshinoLoading;
@@ -7663,6 +7672,12 @@ function drawHoshino(){
   const benchmarkScope=!inside&&(benchmark?.scope(q,t)||(expandedScope?'settlement':null)),cellKey=x+','+y;
   const benchmarkGroundFree=!entranceBuffer.has(cellKey)&&!propTiles.has(cellKey)&&!occupiedLots.has(cellKey);
   const benchmarkFree=benchmarkGroundFree&&!actorTiles.has(cellKey);
+  const publishedScenery=!inside&&blueprint.worldEdits?.sceneryAt(q.map,q.x,q.y);
+  if(publishedScenery){
+   const a=publishedScenery.after;
+   if(a){const sx=x*S-ox,sy=y*S-oy,draw=()=>benchmark.draw(ctx,a.assetId.slice(6),sx,sy,S,a.w,a.h);if(publishedScenery.depth)depth.push({y:y+1,draw});else draw();}
+   continue;
+  }
   const yardFence=!inside&&window.CRITTERS_RESIDENTIAL_YARDS.placement(local,q.x,q.y);
   if(yardFence){const sx=x*S-ox,sy=y*S-oy;depth.push({y:y+1,draw:()=>window.HoshinoFences.draw(ctx,sx,sy,S,yardFence.style,yardFence.mask)});continue;}
   const landscape=!inside&&window.CRITTERS_RESIDENTIAL_YARDS.landscapePlacement(local,q.x,q.y);
