@@ -564,7 +564,7 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
    if(Object.hasOwn(c,'terrain')&&!(c.terrainProposal===true?window.CRITTERS_TERRAIN_ART.slot(c.terrain):safeGround.includes(c.terrain)))throw Error('Unsupported terrain');
    if(c.terrainProposal&&(!b.terrainPreview||!Object.hasOwn(c,'terrain')))throw Error('Invalid terrain proposal');
    if(c.objectProposal&&!objectCheck(b,c.objectProposal,{recovery:!!recovered}))throw Error('Invalid object proposal at '+k);
-   if(c.asset&&(!proposal&&!entriesById.get(c.asset.assetId)?.placeable||!recovered&&!proposal&&b.routePaintEligible&&!c.asset.assetId.startsWith('decor:')))throw Error('Unsupported asset');
+   if(c.asset&&(!proposal&&(!entriesById.get(c.asset.assetId)?.placeable||def?.reviewOnly)||!recovered&&!proposal&&b.routePaintEligible&&!c.asset.assetId.startsWith('decor:')))throw Error('Unsupported asset');
    if(c.gameplay&&!gameplayCheck({...b,terrain:c.terrain??b.terrain},c.gameplay,Object.hasOwn(c,'asset')?c.asset:b.asset))throw Error('Invalid gameplay record');
    if(c.asset?.boundary&&!entriesById.get(c.asset.assetId)?.forestSolid)throw Error('Boundary needs solid woodland art');
    next.set(k,clone(c));
