@@ -70,13 +70,25 @@ function compileTerrain(cell,evidence,published){
  if(prior&&prior.after!==b.terrain)return {reason:'Earlier published terrain differs from evidence',phase};
  return {record:{...coord(cell),before:b.terrain,after:cell.terrain}};
 }
+function compileEncounter(cell,evidence,published){
+ const b=evidence?.cells.get(coords(cell));
+ if(ACTION.some(f=>f!=='gameplay'&&own(cell,f))||Object.keys(cell.gameplay).length!==1)return {reason:'Combined encounter edits require the layered adapter',phase:PHASE.layered};
+ if(!b||!W.same(coord(b),coord(cell))||!b.encounterRecord)return {reason:b?.encounterReason||'Export native encounter evidence for this exact draft',phase:PHASE.encounter};
+ const r=b.encounterRecord;
+ try{W.validateEncounterRecord(r)}catch(e){return {reason:e.message,phase:PHASE.encounter}}
+ if(!W.same(coord(r),coord(cell))||r.source!==cell.gameplay.encounter||r.terrain!==b.terrain)return {reason:'Encounter evidence mismatch',phase:PHASE.encounter};
+ const prior=published.encounterAt(cell.map,cell.localX,cell.localY);
+ if(prior&&!W.same(prior.after,r.before))return {reason:'Earlier published encounter differs from evidence',phase:PHASE.encounter};
+ return {record:clone(r)};
+}
 function plan(draft,{evidence=null,published=W.buildLayers({format:W.FORMAT,version:1,batches:[]},[]),batchId='batch-preview',catalog=null}={}){
  if(!/^batch-[a-z0-9-]{1,64}$/.test(batchId))throw Error('Invalid batch ID');
- const operations=partition(draft),proof=evidenceIndex(draft,evidence),results=[],scenery=[],terrain=[];
+ const operations=partition(draft),proof=evidenceIndex(draft,evidence),results=[],scenery=[],terrain=[],encounters=[];
  const byId=new Map(),oldIds=new Map(),byCell=new Map();
  if(proof)for(const b of proof.cells.values())if(b.asset){if(oldIds.has(b.asset.id))throw Error('Duplicate native scenery identity in evidence');oldIds.set(b.asset.id,b)}
  for(const op of operations){
   if(op.field==='terrain'){const r=compileTerrain(draft.cells[op.index],proof,published);if(r.reason)results.push({...op,status:'pending',phase:r.phase,reason:r.reason});else{terrain.push(r.record);results.push({...op,kind:r.record.before==='water'||r.record.after==='water'?'water':'terrain',status:'compiled'})}continue}
+  if(op.kind==='encounter'){const r=compileEncounter(draft.cells[op.index],proof,published);if(r.reason)results.push({...op,status:'pending',phase:r.phase,reason:r.reason});else{encounters.push(r.record);results.push({...op,status:'compiled'})}continue}
   if(!['scenery','forest'].includes(op.kind)){results.push({...op,status:'pending',phase:PHASE[op.kind],reason:'Native adapter not yet connected to the complete batch compiler'});continue}
   const c=draft.cells[op.index],r=compileScenery(op,c,proof,published,batchId);
   if(r.reason){results.push({...op,status:'pending',phase:r.phase||'11.32.3',reason:r.reason});continue}
@@ -96,7 +108,7 @@ function plan(draft,{evidence=null,published=W.buildLayers({format:W.FORMAT,vers
   else r.depth=!!W.forestSpec(r.after.assetId)||!!old.depth||r.after.h>24;
  }
  const pending=results.filter(r=>r.status!=='compiled').length;
- return {format:'critters-complete-batch-plan',version:1,batchId,sourceRevision:draft.sourceRevision,counts:{cells:draft.cells.length,operations:operations.length,compiled:operations.length-pending,pending},operations:results,scenery:scenery.filter(r=>byCell.get(coords(r)).result.status==='compiled'),terrain,readyForCandidate:pending===0,productionReady:false};
+ return {format:'critters-complete-batch-plan',version:1,batchId,sourceRevision:draft.sourceRevision,counts:{cells:draft.cells.length,operations:operations.length,compiled:operations.length-pending,pending},operations:results,scenery:scenery.filter(r=>byCell.get(coords(r)).result.status==='compiled'),terrain,encounters,readyForCandidate:pending===0,productionReady:false};
 }
 function stage({root,output,draftFile,evidenceFile,batchId}){
  const bytes=fs.readFileSync(draftFile),draft=JSON.parse(bytes),published=loadPublished(root);
@@ -112,7 +124,7 @@ function stage({root,output,draftFile,evidenceFile,batchId}){
  fs.writeFileSync(path.join(out,'original-draft.json'),bytes,{flag:'wx'});
  fs.writeFileSync(path.join(out,'report.json'),JSON.stringify({...report,draftSha256:hash(bytes)},null,2)+'\n',{flag:'wx'});
  if(!report.readyForCandidate)return report;
- const batch={format:'critters-world-edit-batch',version:1,id:batchId,draftSha256:hash(bytes),scenery:report.scenery,terrain:report.terrain};
+ const batch={format:'critters-world-edit-batch',version:1,id:batchId,draftSha256:hash(bytes),scenery:report.scenery,terrain:report.terrain,encounters:report.encounters};
  const batchBytes=Buffer.from(JSON.stringify(batch)+'\n'),descriptor={id:batchId,path:'data/world-edits/batches/'+batchId+'.json',bytes:batchBytes.length,sha256:hash(batchBytes)};
  const manifest={...published.manifest,batches:[...published.manifest.batches,descriptor]};
  W.buildLayers(manifest,[...published.batches,batch]);

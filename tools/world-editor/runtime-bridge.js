@@ -343,7 +343,7 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
   await prepareDraft(cells);
   const baselines=[],needed=new Set(),W=window.CRITTERS_WORLD_EDITS,ctx={surface,nav,blueprint,terrain,visualKind:r=>hoshinoVisualKind(hoshinoProjectedVisualTile(context,r)),habitatRule:hoshinoHabitatRule};
   for(const c of cells){
-   if(!Object.hasOwn(c,'asset')&&!Object.hasOwn(c,'terrain'))continue;
+   if(!Object.hasOwn(c,'asset')&&!Object.hasOwn(c,'terrain')&&!Object.hasOwn(c.gameplay||{},'encounter'))continue;
    const b=editCell(c.x,c.y),raw=surface.sample(c.x,c.y);let safe=false,reason='',forestSafe=false,forestReason='',terrainSafe=false,terrainReason='';
    const protectedReason=!b||!raw?'Native cell not inspected':b.map!==c.map||b.localX!==c.localX||b.localY!==c.localY?'Stale coordinates':nativeSceneOccupied(c.x,c.y)||nativeStructure(c.x,c.y)?'Protected scene or construction':'';
    if(protectedReason){reason=forestReason=terrainReason=protectedReason;}
@@ -358,8 +358,12 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
     }
     if(Object.hasOwn(c,'terrain'))try{W.assertTerrainTarget({...c,before:material,after:c.terrain},ctx);terrainSafe=true}catch(e){terrainReason=e.message}
    }
+   let encounterRecord=null,encounterReason='';
+   if(Object.hasOwn(c.gameplay||{},'encounter')){
+    try{if(protectedReason||!b?.sceneryInspected||b.asset||!b.encounterEligible)throw Error(protectedReason||'Encounter target requires inspected, empty eligible ground');encounterRecord=W.encounterRecord(c,c.gameplay.encounter,ctx)}catch(e){encounterReason=e.message}
+   }
    if(b?.asset)needed.add(b.asset.assetId);if(c.asset)needed.add(c.asset.assetId);
-   baselines.push({x:c.x,y:c.y,map:c.map,localX:c.localX,localY:c.localY,terrain:raw?ctx.visualKind(raw):b?.terrain??null,asset:b?.asset??null,inspected:!!b?.sceneryInspected,safe,reason,forestSafe,forestReason,terrainSafe,terrainReason,depth:!!(b?.publishedDepth||b?.asset?.id?.startsWith('native-depth:'))});
+   baselines.push({x:c.x,y:c.y,map:c.map,localX:c.localX,localY:c.localY,terrain:raw?ctx.visualKind(raw):b?.terrain??null,asset:b?.asset??null,inspected:!!b?.sceneryInspected,safe,reason,forestSafe,forestReason,terrainSafe,terrainReason,encounterRecord,encounterReason,depth:!!(b?.publishedDepth||b?.asset?.id?.startsWith('native-depth:'))});
   }
   return clone({baselines,assets:[...needed].map(id=>entriesById.get(id)).filter(Boolean).map(a=>({id:a.id,placeable:!!a.placeable,art:a.art}))});
  }

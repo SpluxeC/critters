@@ -29,8 +29,58 @@ function validateSceneryAsset(a){
 function validateTerrainRecord(r){
  if(!r||typeof r.map!=='string'||!r.map||!['x','y','localX','localY'].every(k=>Number.isInteger(r[k])&&r[k]>=0)||r.map==='region'&&(r.x!==r.localX||r.y!==r.localY)||!MATERIALS.includes(r.before)||!MATERIALS.includes(r.after)||r.before===r.after)throw Error('Invalid terrain edit');
 }
+const HABITAT_LAND=['grass','yard','snow','sand','beach','swamp','rice','desert'];
+function validProfile(v){
+ if(v===null)return true;
+ return !!v&&['land','water'].includes(v.kind)&&v.config&&Number.isFinite(v.config.rate)&&v.config.rate>0&&v.config.rate<=100&&Array.isArray(v.config.entries)&&v.config.entries.length>0;
+}
+function validateEncounterRecord(r){
+ if(!r||typeof r.map!=='string'||!r.map||r.map.startsWith('interior:')||!['x','y','localX','localY'].every(k=>Number.isInteger(r[k])&&r[k]>=0)||r.map==='region'&&(r.x!==r.localX||r.y!==r.localY)||![...HABITAT_LAND,'water'].includes(r.terrain)||!validProfile(r.before)||!validProfile(r.after)||typeof r.source!=='string'||(r.source==='none')!==(r.after===null)||r.source!=='none'&&!/^.+:\d+,\d+$/.test(r.source)||r.after&&(r.after.kind==='water')!==(r.terrain==='water'))throw Error('Invalid encounter edit');
+ return r;
+}
+function profileSource(blueprint,id){
+ if(id==='none')return null;
+ const i=id.lastIndexOf(':'),map=id.slice(0,i),k=id.slice(i+1),m=map==='region'?blueprint.region:blueprint.details[map];
+ const result={kind:m?.encounters?.[k],config:m?.encounterConfig?.[k]};
+ if(!validProfile(result))throw Error('Native encounter profile changed: '+id);
+ return clone(result);
+}
+function encounterRecord(r,source,ctx){
+ const v=physicalTarget(r,ctx);
+ if(![...HABITAT_LAND,'water'].includes(v.material)||v.nativeForest||v.t.overlay||v.t.naturalBorder||v.t.worldEditBlocked||v.m?.editorWorldBlocks?.[v.k]||v.m?.hinodeLandscape?.placements?.[v.k]||v.m?.hinodeLandscape?.materials?.[v.k]||v.m?.kind==='interior'||v.m?.kind==='cave')throw Error('Protected encounter target');
+ const cap={badges:8,starterReceived:true,rivalBattleCompleted:true,introComplete:true,vegetationCutter:true,waterCritter:true,saddle:true,storyFlags:{storyResolved:true},puzzles:{},defeated:{}};
+ if(!ctx.nav.valid(v.p,cap))throw Error('Encounter target is not traversable');
+ const config=v.p.map==='region'?v.t.encounterConfig:v.m?.encounterConfig?.[v.k];
+ const before=v.habitat?{kind:v.habitat,config:clone(config)}:null;
+ const after=profileSource(ctx.blueprint,source);
+ const record={x:r.x,y:r.y,map:r.map,localX:r.localX,localY:r.localY,terrain:v.material,source,before,after};
+ return validateEncounterRecord(record);
+}
+function applyEncounters(records,ctx){
+ // Resolve every source against the pre-batch world, even if this batch erases it.
+ const prepared=records.map(r=>{
+  const expected=encounterRecord(r,r.source,ctx);
+  if(!same(r,expected))throw Error('Encounter evidence baseline changed: '+key(r.map,r.localX,r.localY));
+  return {r,v:physicalTarget(r,ctx)};
+ });
+ for(const {r,v} of prepared){
+  const profile=r.after;
+  if(v.p.map==='region'){
+   ctx.surface.setWorldEditTile(v.p.x,v.p.y,{...v.t,landGrass:profile?.kind==='land',encounter:profile?.kind||null,encounterConfig:profile?clone(profile.config):null});
+  }else{
+   v.m.encounters??={};v.m.encounterConfig??={};
+   if(profile){v.m.encounters[v.k]=profile.kind;v.m.encounterConfig[v.k]=clone(profile.config)}
+   else{delete v.m.encounters[v.k];delete v.m.encounterConfig[v.k]}
+  }
+ }
+ for(const {r,v} of prepared){
+  const raw=ctx.surface.sample(r.x,r.y),actual=ctx.habitatRule(raw.tile,v.m,v.p.x,v.p.y);
+  const cfg=v.p.map==='region'?raw.tile.encounterConfig:v.m.encounterConfig?.[v.k];
+  if(actual!==(r.after?.kind||null)||r.after&&!same(cfg,r.after.config))throw Error('Native encounter postcondition failed: '+key(r.map,r.localX,r.localY));
+ }
+}
 function validateBatch(b,id){
- if(!b||b.format!=='critters-world-edit-batch'||b.version!==VERSION||b.id!==id||!digestPattern.test(b.draftSha256)||!Array.isArray(b.scenery)||!Array.isArray(b.terrain??[])||b.scenery.length+(b.terrain?.length||0)===0||b.scenery.length+(b.terrain?.length||0)>MAX*2)throw Error('Invalid compiled world batch '+id);
+ if(!b||b.format!=='critters-world-edit-batch'||b.version!==VERSION||b.id!==id||!digestPattern.test(b.draftSha256)||!Array.isArray(b.scenery)||!Array.isArray(b.terrain??[])||!Array.isArray(b.encounters??[])||b.scenery.length+(b.terrain?.length||0)+(b.encounters?.length||0)===0||b.scenery.length+(b.terrain?.length||0)+(b.encounters?.length||0)>MAX*3)throw Error('Invalid compiled world batch '+id);
  const seen=new Set(),ids=new Set();
  for(const r of b.scenery){
   if(!r||typeof r.map!=='string'||!r.map||!['x','y','localX','localY'].every(k=>Number.isInteger(r[k])&&r[k]>=0)||typeof r.terrain!=='string'||!own(r,'before')||!own(r,'after')||typeof r.depth!=='boolean')throw Error('Invalid compiled scenery coordinate');
@@ -40,10 +90,11 @@ function validateBatch(b,id){
   if(r.after){if(ids.has(r.after.id))throw Error('Duplicate destination scenery identity');ids.add(r.after.id)}
  }
  const terrainSeen=new Set();for(const r of b.terrain||[]){validateTerrainRecord(r);const k=key(r.map,r.localX,r.localY);if(terrainSeen.has(k))throw Error('Duplicate terrain cell');terrainSeen.add(k)}
+ const habitatSeen=new Set();for(const r of b.encounters||[]){validateEncounterRecord(r);const k=key(r.map,r.localX,r.localY);if(habitatSeen.has(k))throw Error('Duplicate encounter cell');habitatSeen.add(k)}
  return b;
 }
 function buildLayers(manifest,batches){
- const m=validateManifest(manifest),scenery=new Map(),ground=new Map();
+ const m=validateManifest(manifest),scenery=new Map(),ground=new Map(),habitats=new Map();
  if(batches.length!==m.batches.length)throw Error('Incomplete world edit batch list');
  for(let i=0;i<batches.length;i++){
   const b=validateBatch(batches[i],m.batches[i].id);
@@ -51,10 +102,11 @@ function buildLayers(manifest,batches){
   for(const r of b.scenery){const k=key(r.map,r.localX,r.localY),old=scenery.get(k);if(old&&!same(old.after,r.before))throw Error('World scenery baseline conflict at '+k)}
   for(const r of b.scenery)scenery.set(key(r.map,r.localX,r.localY),clone(r));
   for(const r of b.terrain||[]){const k=key(r.map,r.localX,r.localY),old=ground.get(k);if(old&&old.after!==r.before)throw Error('World terrain baseline conflict at '+k);ground.set(k,clone(r))}
+  for(const r of b.encounters||[]){const k=key(r.map,r.localX,r.localY),old=habitats.get(k);if(old&&!same(old.after,r.before))throw Error('World encounter baseline conflict at '+k);habitats.set(k,clone(r))}
  }
  const identities=new Set();
  for(const r of scenery.values())if(r.after){if(identities.has(r.after.id))throw Error('Duplicate published scenery identity');identities.add(r.after.id)}
- return Object.freeze({sceneryAt:(map,x,y)=>scenery.get(key(map,x,y))||null,scenery:[...scenery.values()],terrainAt:(map,x,y)=>ground.get(key(map,x,y))||null,terrain:[...ground.values()],history:batches.map(clone),batches:m.batches.map(b=>b.id)});
+ return Object.freeze({sceneryAt:(map,x,y)=>scenery.get(key(map,x,y))||null,scenery:[...scenery.values()],terrainAt:(map,x,y)=>ground.get(key(map,x,y))||null,terrain:[...ground.values()],encounterAt:(map,x,y)=>habitats.get(key(map,x,y))||null,encounters:[...habitats.values()],history:batches.map(clone),batches:m.batches.map(b=>b.id)});
 }
 async function load({fetcher=fetch,hash=async bytes=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))].map(n=>n.toString(16).padStart(2,'0')).join('')}={}){
  const read=async p=>{if(root.CRITTERS_PINNED_WORLD_EDITS){if(!own(root.CRITTERS_PINNED_WORLD_EDITS,p))throw Error('World layer not pinned: '+p);return new TextEncoder().encode(root.CRITTERS_PINNED_WORLD_EDITS[p])}const response=await fetcher(p,{cache:'no-store'});if(!response.ok)throw Error('World edits unavailable: '+p);return new Uint8Array(await response.arrayBuffer())};
@@ -121,6 +173,9 @@ function applyPhysical(layers,ctx){
  for(const batch of layers.history){
   // Same-cell combinations are deliberately held for 11.32.11.
   const occupied=new Set(batch.scenery.map(r=>key(r.map,r.localX,r.localY)));
+  const groundCells=new Set((batch.terrain||[]).map(r=>key(r.map,r.localX,r.localY)));
+  for(const r of batch.encounters||[]){const k=key(r.map,r.localX,r.localY);if(occupied.has(k)||groundCells.has(k)||currentScenery.get(k)?.after)throw Error('Layered encounter operation requires combined adapter')}
+  applyEncounters(batch.encounters||[],ctx);
   for(const r of batch.terrain||[]){
    if(occupied.has(key(r.map,r.localX,r.localY)))throw Error('Layered operation requires combined adapter');
    const prior=currentScenery.get(key(r.map,r.localX,r.localY));if(prior?.after)throw Error('Terrain change beneath published scenery requires combined adapter');
@@ -148,6 +203,6 @@ function aquaticTarget(raw,detail,habitatRule){
  const config=typeof t==='object'?t.encounterConfig:detail?.encounterConfig?.[k];
  return config&&Number.isFinite(config.rate)&&config.rate>0&&Array.isArray(config.entries)&&config.entries.length?{position:{...p},config:clone(config)}:null;
 }
-const api={MANIFEST,FORMAT,VERSION,MAX,MATERIALS,forestSpec,key,same,validateManifest,validateBatch,buildLayers,load,assertSceneryTarget,assertForestTarget,assertTerrainTarget,applyPhysical,aquaticTarget};
+const api={MANIFEST,FORMAT,VERSION,MAX,MATERIALS,forestSpec,key,same,validateManifest,validateBatch,buildLayers,load,assertSceneryTarget,assertForestTarget,assertTerrainTarget,applyPhysical,aquaticTarget,validateEncounterRecord,encounterRecord,applyEncounters};
 if(typeof module==='object'&&module.exports)module.exports=api;else root.CRITTERS_WORLD_EDITS=api;
 })(typeof window==='undefined'?globalThis:window);

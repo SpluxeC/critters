@@ -6032,7 +6032,7 @@ async function loadHoshino(){
    }
   }
   const worldEdits=await window.CRITTERS_WORLD_EDITS.load();
-  if(worldEdits.scenery.length||worldEdits.terrain.length){
+  if(worldEdits.scenery.length||worldEdits.terrain.length||worldEdits.encounters.length){
    const editNav=window.CRITTERS_HOSHINO_NAVIGATION.create(blueprint,terrain,settlements,{map:'region',x:0,y:0},{surface});
    const visualKind=raw=>hoshinoVisualKind(hoshinoProjectedVisualTile({nav:editNav,surface},raw));
    window.CRITTERS_WORLD_EDITS.applyPhysical(worldEdits,{surface,nav:editNav,blueprint,terrain,visualKind,habitatRule:hoshinoHabitatRule});
