@@ -87,8 +87,8 @@ function plan(draft,{evidence=null,published=W.buildLayers({format:W.FORMAT,vers
     if(kind==='habitats'&&(!W.same(coord(c),coord(r))||Object.keys(c.gameplay).length!==1||c.gameplay.encounter!==r.source))throw Error('Habitat proof mismatch');
     if(kind==='objects'){
      const p=c.objectProposal;
-     if(p){if(p.action!=='move'||p.id!=='npc:'+c.map+':'+r.source.id||r.map!==c.map||r.x!==p.x||r.y!==p.y||r.source.x!==c.localX||r.source.y!==c.localY)throw Error('Native resident proposal proof mismatch')}
-     else if(!W.same(coord(c),coord(r))||c.gameplay?.entity?.kind!=='npc'||Object.keys(c.gameplay).length!==1||c.gameplay.entity.id!==r.source.id)throw Error('Only native resident moves supported');
+     if(p){if(p.action!=='move'||p.id!==(r.source.kind==='sign'?'prop:':'npc:')+c.map+':'+r.source.id||r.map!==c.map||r.x!==p.x||r.y!==p.y||r.source.x!==c.localX||r.source.y!==c.localY)throw Error('Native resident proposal proof mismatch')}
+     else if(r.source.kind==='sign'||!W.same(coord(c),coord(r))||c.gameplay?.entity?.kind!=='npc'||Object.keys(c.gameplay).length!==1||c.gameplay.entity.id!==r.source.id)throw Error('Only native resident moves supported');
     }
     W.validateExtra(kind,r);extras[kind].push(r);results.push({...op,status:'compiled',...(kind==='objects'?{nativeDestination:coord(r),residentId:r.source.id}: {})});continue;
    }catch(e){reason=e.message}
