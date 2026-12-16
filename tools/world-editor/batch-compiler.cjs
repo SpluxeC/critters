@@ -45,13 +45,13 @@ function evidenceIndex(draft,evidence){
  for(const a of evidence.assets){if(!a||typeof a.id!=='string'||assets.has(a.id))throw Error('Duplicate asset evidence');assets.set(a.id,a)}
  return {cells,assets};
 }
-function compileScenery(op,cell,evidence,published,batchId){
+function compileScenery(op,cell,evidence,published,batchId,allowLayered=false){
  if(!evidence)return {reason:'Export native scenery evidence for this exact draft'};
  const b=evidence.cells.get(coords(cell));
  if(!b||!W.same(coord(b),coord(cell))||!b.inspected)return {reason:'Native scenery has not been inspected'};
  const before=b.asset??null,a=cell.asset,prior=published.sceneryAt(cell.map,cell.localX,cell.localY),forest=!!(W.forestSpec(before?.assetId)||W.forestSpec(a?.assetId));
  if(!(forest?b.forestSafe:b.safe))return {reason:(forest?b.forestReason:b.reason)||'Native target requires structural or traversal review',phase:forest?PHASE.forest:'11.32.3'};
- if(ACTION.some(f=>f!=='asset'&&own(cell,f)))return {reason:'Combined same-cell changes require the layered adapter',phase:PHASE.layered};
+ if(!allowLayered&&ACTION.some(f=>f!=='asset'&&own(cell,f)))return {reason:'Combined same-cell changes require the layered adapter',phase:PHASE.layered};
  if(before===null&&a===null&&!prior)return {reason:'Erasure baseline contains no captured native scenery; reconcile the original edit'};
  if(prior&&!W.same(prior.after,before))return {reason:'Earlier published scenery differs from the evidence'};
  if([before,a].some(v=>v&&!W.forestSpec(v.assetId)&&(!v.assetId.startsWith('decor:')||v.boundary)))return {reason:'Native construction or unsupported asset needs its own adapter',phase:PHASE.construction};
@@ -61,10 +61,10 @@ function compileScenery(op,cell,evidence,published,batchId){
  const after=normalize(a,true);
  return {record:{...coord(cell),terrain:b.terrain,before:normalize(before),after,depth:!!(a&&(W.forestSpec(a.assetId)||(a.h??17)>24||b.depth&&a.origin==='native'))}};
 }
-function compileTerrain(cell,evidence,published){
+function compileTerrain(cell,evidence,published,allowLayered=false){
  const b=evidence?.cells.get(coords(cell)),phase=cell.terrain==='water'||b?.terrain==='water'?PHASE.water:PHASE.terrain;
  if(!b||!W.same(coord(b),coord(cell))||!b.terrainSafe)return {reason:b?.terrainReason||'Export native terrain evidence for this exact draft',phase};
- if(ACTION.some(f=>f!=='terrain'&&own(cell,f)))return {reason:'Combined same-cell changes require the layered adapter',phase:PHASE.layered};
+ if(!allowLayered&&ACTION.some(f=>f!=='terrain'&&own(cell,f)))return {reason:'Combined same-cell changes require the layered adapter',phase:PHASE.layered};
  if(!W.MATERIALS.includes(b.terrain)||!W.MATERIALS.includes(cell.terrain)||b.terrain===cell.terrain)return {reason:'Unsupported or unchanged terrain',phase};
  const prior=published.terrainAt(cell.map,cell.localX,cell.localY);
  if(prior&&prior.after!==b.terrain)return {reason:'Earlier published terrain differs from evidence',phase};
@@ -78,6 +78,22 @@ function plan(draft,{evidence=null,published=W.buildLayers({format:W.FORMAT,vers
  const grouped=new Map();
  for(const op of operations){
   const c=draft.cells[op.index],p=proof?.cells.get(coords(c)),fields=ACTION.filter(k=>own(c,k));
+  if(fields.length===2&&own(c,'terrain')&&own(c,'asset')){
+   if(!grouped.has(op.index)){
+    try{
+     if(c.recoveryProposal||!p?.layeredScenerySafe||[c.asset,p.asset].some(a=>a&&!a.assetId.startsWith('decor:'))||c.asset&&c.asset.origin!=='draft')throw Error(p?.layeredSceneryReason||'Export compatible layered decoration evidence');
+     const a=compileScenery(op,c,proof,published,batchId,true),g=compileTerrain(c,proof,published,true);
+     if(a.reason||g.reason)throw Error(a.reason||g.reason);
+     if(catalog&&[a.record.before,a.record.after].some(v=>v&&!catalog.has(v.assetId.slice(6))))throw Error('Missing native decoration artwork');
+     const r={...coord(c),terrain:g.record.before,ground:g.record,scenery:{...a.record,terrain:g.record.after}};
+     W.validateExtra('layered',r);
+     if(r.scenery.after&&byId.has(r.scenery.after.id))throw Error('Duplicate compiled destination identity');
+     if(r.scenery.after)byId.set(r.scenery.after.id,r.scenery);
+     extras.layered.push(r);grouped.set(op.index,{status:'compiled'});
+    }catch(e){grouped.set(op.index,{status:'pending',phase:PHASE.layered,reason:e.message})}
+   }
+   results.push({...op,...grouped.get(op.index),group:'layered:'+op.index});continue;
+  }
   if(fields.length===2&&own(c,'terrain')&&own(c.gameplay||{},'encounter')&&Object.keys(c.gameplay).length===1){
    if(!grouped.has(op.index)){
     try{const r=p?.extra?.record;if(!p||!W.same(coord(p),coord(c))||p.extra?.kind!=='layered'||!r||!W.same(coord(r),coord(c))||r.ground.before!==p.terrain||r.ground.after!==c.terrain||r.habitat.source!==c.gameplay.encounter||c.recoveryProposal)throw Error(p?.extra?.reason||'Export exact layered habitat evidence');W.validateExtra('layered',r);extras.layered.push(r);grouped.set(op.index,{status:'compiled'})}
