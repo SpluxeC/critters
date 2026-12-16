@@ -101,7 +101,10 @@ function create(terrain,layout,baked){
  for(const c of layout.charts())for(let y=Math.floor(c.y/size);y<=Math.floor((c.y+c.h-1)/size);y++)
   for(let x=Math.floor(c.x/size);x<=Math.floor((c.x+c.w-1)/size);x++)ledgeProtected.add(key(x,y));
  const meets=(requirements,cap)=>requirements.every(r=>terrain.meets(r,cap));
- function regionalTile(x,y){
+ const worldEditTiles=new Map();
+ function regionalTile(x,y){return worldEditTiles.get(key(x,y))||nativeRegionalTile(x,y)}
+ function setWorldEditTile(x,y,t){if(layout.locate(x,y)?.map!=='region'||!t)throw Error('Invalid regional world edit');worldEditTiles.set(key(x,y),Object.freeze({...t}));}
+ function nativeRegionalTile(x,y){
   let t=terrain.tile(x,y);if(!t)return null;
   if(t.ledgeDirection&&ledgeProtected.has(key(t.cellX,t.cellY)))t={...t,ledgeDirection:null};
   // Preserve the exposed Ascension Pass seam beside Takamine's chart.
@@ -115,7 +118,7 @@ function create(terrain,layout,baked){
  }
  function regionalPassable(x,y,cap={}){
   const links=regional.get(key(x,y))||[];
-  return links.every(p=>meets(p.requirements,cap))&&terrain.passable(regionalTile(x,y),cap);
+  const t=regionalTile(x,y);return !t?.worldEditBlocked&&links.every(p=>meets(p.requirements,cap))&&terrain.passable(t,cap);
  }
  function localOverride(map,x,y){
   const w=layout.project({map,x,y});if(!w||map==='region')return null;
@@ -136,7 +139,7 @@ function create(terrain,layout,baked){
   if(p.map==='region')return {position:p,tile:regionalTile(x,y)};
   return {position:p,tile:localOverride(p.map,p.x,p.y)?.kind||layout.sample(x,y).tile};
  }
- return {seamLanes:()=>JSON.parse(JSON.stringify(lanes)),project:layout.project,locate:layout.locate,visible:layout.visible,sample,regionalTile,regionalPassable,localOverride,crossing};
+ return {seamLanes:()=>JSON.parse(JSON.stringify(lanes)),project:layout.project,locate:layout.locate,visible:layout.visible,sample,regionalTile,regionalPassable,localOverride,crossing,setWorldEditTile};
 }
 root.CRITTERS_HOSHINO_WORLD_SURFACE={create};
 })(typeof window==='undefined'?globalThis:window);
