@@ -61,6 +61,6 @@ test('eraser deletes mixed ordinary and protected decoration with one undo, skip
  const make=()=>create({width:8,height:8,assets:[...assets,flowers,rock,planter],baseCell:(x,y)=>({x,y,map:'town',localX:x,localY:y,terrain:'grass',editable:x===3,terrainEditable:x===3,sceneryInspected:true,forestEligible:x===3,flowerForestEligible:x===2,structuralSource:x===4||x===5,asset:x===2?{id:'flower',assetId:flowers.id,origin:'native'}:x===3?{id:'rock',assetId:rock.id,origin:'native'}:x===4?{id:'planter',assetId:planter.id,origin:'native'}:x===5?{id:'tree',assetId:tree,boundary:true,origin:'native'}:null})});
  const a=make(),cells=[2,3,4,5,6].map(x=>({x,y:2}));
  assert.equal(a.eraseMode(a.current(2,2)),'proposal');assert.equal(a.eraseMode(a.current(3,2)),'native');assert.equal(a.eraseMode(a.current(4,2)),'proposal');assert.equal(a.eraseMode(a.current(5,2)),null);
- assert.deepEqual(a.eraseBrush(cells),{deleted:3,proposals:2,skipped:2});assert.equal(a.current(5,2).asset.id,'tree');assert.ok(a.snapshot().cells.every(c=>c.asset===null&&!Object.hasOwn(c,'terrain')));
+ assert.deepEqual(a.eraseBrush(cells),{deleted:3,proposals:2,skipped:2,changed:3});assert.equal(a.current(5,2).asset.id,'tree');assert.ok(a.snapshot().cells.every(c=>c.asset===null&&!Object.hasOwn(c,'terrain')));
  const b=make();b.restore(a.snapshot().cells);assert.deepEqual(b.snapshot().cells,a.snapshot().cells);a.undo();assert.equal(a.current(2,2).asset.id,'flower');assert.equal(a.current(3,2).asset.id,'rock');assert.equal(a.current(4,2).asset.id,'planter');
 });
