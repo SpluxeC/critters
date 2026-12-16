@@ -6038,6 +6038,7 @@ async function loadHoshino(){
    if(worldEdits.history.some(b=>b.construction?.some(r=>r.assetId?.startsWith('build:fence:')))&&!await window.HoshinoFences.load())throw Error('Published fence artwork unavailable');
    if(worldEdits.history.some(b=>b.construction?.some(r=>/^build:(cliff|stairs|ledge):/.test(r.assetId||'')))){uploadedArt(HOSHINO_CLIFF_ATLAS);const im=uploadedArtCache.get(HOSHINO_CLIFF_ATLAS);if(!im)throw Error('Published elevation artwork unavailable');await im.decode();if(!hoshinoCliffImage())throw Error('Published elevation atlas invalid')}
    window.CRITTERS_WORLD_EDITS.applyPhysical(worldEdits,{surface,nav:editNav,blueprint,terrain,visualKind,habitatRule:hoshinoHabitatRule});
+   await window.CRITTERS_WORLD_EDITS.applyLinked(worldEdits,{blueprint,terrain,settlements,surface,layout,createNav:window.CRITTERS_HOSHINO_NAVIGATION.create,town:window.CRITTERS_TOWN_ART,benchmark:window.CRITTERS_DECOR_BENCHMARK,settlementDecor:window.CRITTERS_SETTLEMENT_DECOR});
    const decorIds=new Set(),treePaths=new Set(),town=window.CRITTERS_TOWN_ART;
    for(const r of worldEdits.scenery){const a=r.after;if(!a)continue;const f=window.CRITTERS_WORLD_EDITS.forestSpec(a.assetId);if(f?.tree){const path=town.asset(f.theme,'tree');if(!path||!Object.hasOwn(town.themes,f.theme))throw Error('Unknown published forest theme');treePaths.add(path)}else decorIds.add(f?.naturalId||a.assetId.slice(6))}
    if(decorIds.size&&!await window.CRITTERS_DECOR_BENCHMARK.loadArt([...decorIds]))throw Error('Published scenery artwork unavailable');

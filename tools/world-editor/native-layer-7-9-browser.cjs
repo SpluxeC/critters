@@ -29,12 +29,15 @@ const root=path.resolve(__dirname,'../..');
       if(!chosen.fence&&['grass','yard'].includes(b.terrain)&&await tryCell('fence',{...coord(b),asset:{id:'draft:1',assetId:'build:fence:brown',origin:'draft'}}))continue;
       if(!chosen.npc&&await tryCell('npc',{...coord(b),objectProposal:add('npc',1)}))continue;
       if(!chosen.sign&&await tryCell('sign',{...coord(b),objectProposal:add('sign',2)}))continue;
+      if(!chosen.gate&&await tryCell('gate',{...coord(b),objectProposal:{action:'gate-add',id:'gate-draft:'+xx+','+yy,name:'QA checkpoint',requirement:'Badge 2',x:xx,y:yy}}))continue;
+      if(!chosen.block&&await tryCell('block',{...coord(b),gameplay:{collision:'block'}}))continue;
+      if(!chosen.layered&&b.waterEditable&&b.encounterEligible&&['grass','yard'].includes(b.terrain)&&await tryCell('layered',{...coord(b),terrain:'water',terrainProposal:true,gameplay:{encounter:water.id}}))continue;
      }
-     if(Object.keys(chosen).length===5)break;
+     if(Object.keys(chosen).length===8)break;
     }
-    if(Object.keys(chosen).length===5)break;
+    if(Object.keys(chosen).length===8)break;
    }
-   if(Object.keys(chosen).length!==5)throw Error('Missing safe native fixture: '+Object.keys(chosen).join(','));
+   if(Object.keys(chosen).length!==8)throw Error('Missing safe native fixture: '+Object.keys(chosen).join(','));
    const cells=Object.values(chosen);api.setDraft({cells});
    try{const n=chosen.npc;api.renderViewport(canvas,{x:n.x-6,y:n.y-6,z:20},{still:true,layers:{}});if(!api.objectsAt(n.x,n.y).some(o=>o.added&&o.id===n.objectProposal.id))throw Error('New resident preview missing')}
    finally{api.setDraft({cells:[]})}
@@ -43,7 +46,7 @@ const root=path.resolve(__dirname,'../..');
   const draft=P.pack({cells:fixture.cells},proof),draftFile=path.join(temp,'draft.json'),evidenceFile=path.join(temp,'evidence.json'),output=path.join(temp,'candidate');
   await fs.writeFile(draftFile,JSON.stringify(draft));await fs.writeFile(evidenceFile,JSON.stringify({format:'critters-native-scenery-evidence',version:1,draft,...fixture.evidence}));
   const report=stage({root,output,draftFile,evidenceFile,batchId:'batch-native-qa'});
-  assert.equal(report.readyForCandidate,true,JSON.stringify(report.operations.filter(o=>o.status!=='compiled')));assert.equal(report.counts.compiled,5);
+  assert.equal(report.readyForCandidate,true,JSON.stringify(report.operations.filter(o=>o.status!=='compiled')));assert.equal(report.counts.compiled,9);
   const manifest=JSON.parse(await fs.readFile(path.join(output,'data/world-edits/manifest.json'),'utf8')),desc=manifest.batches.at(-1);
   const candidate=await browser.newPage({viewport:{width:1440,height:900}});
   for(const name of ['data/world-edits/manifest.json',desc.path])await candidate.route('**/'+name,route=>route.fulfill({path:path.join(output,name),contentType:'application/json'}));
@@ -54,11 +57,13 @@ const root=path.resolve(__dirname,'../..');
    const fence=api.compiledConstructionAt(c.fence.x,c.fence.y),blocked=api.collisionWindow(c.fence.x,c.fence.y,1,1)[0],capture=api.editCell(c.fence.x,c.fence.y);
    const npc=api.entities(c.npc.map).actors.find(n=>n.id===c.npc.objectProposal.id),sign=api.entities(c.sign.map).props.find(n=>n.id===c.sign.objectProposal.id);
    const land=api.inspectCell(c.land.x,c.land.y),waterDetail=api.detail(c.water.map),waterConfig=waterDetail.encounterConfig[c.water.localX+','+c.water.localY];
-   return {fence:fence?.assetId,blocked,capture:capture?.asset?.assetId,npc:npc&&{x:npc.x,y:npc.y,dialogue:npc.dialogue},sign:sign&&{x:sign.x,y:sign.y,text:sign.interaction},land:land.encounterGrass,water:waterDetail.encounters[c.water.localX+','+c.water.localY],waterEntries:waterConfig?.entries?.length};
+   const gate=api.gateList().find(g=>g.name==='QA checkpoint'),layered=api.detail(c.layered.map),k=c.layered.localX+','+c.layered.localY;
+   return {gate:gate&&{name:gate.name,requirement:gate.requirement,x:gate.x,y:gate.y},gateBlocked:api.collisionWindow(c.gate.x,c.gate.y,1,1)[0],block:api.collisionWindow(c.block.x,c.block.y,1,1)[0],layeredTerrain:layered.terrain[c.layered.localY*layered.w+c.layered.localX],layeredHabitat:layered.encounters[k],fence:fence?.assetId,blocked,capture:capture?.asset?.assetId,npc:npc&&{x:npc.x,y:npc.y,dialogue:npc.dialogue},sign:sign&&{x:sign.x,y:sign.y,text:sign.interaction},land:land.encounterGrass,water:waterDetail.encounters[c.water.localX+','+c.water.localY],waterEntries:waterConfig?.entries?.length};
   },fixture.chosen);
   assert.equal(native.fence,'build:fence:brown');assert.equal(native.capture,native.fence);assert.equal(native.blocked,true);
   assert.deepEqual(native.npc,{x:fixture.chosen.npc.localX,y:fixture.chosen.npc.localY,dialogue:fixture.chosen.npc.objectProposal.text});
   assert.deepEqual(native.sign,{x:fixture.chosen.sign.localX,y:fixture.chosen.sign.localY,text:fixture.chosen.sign.objectProposal.text});
+  assert.deepEqual(native.gate,{name:'QA checkpoint',requirement:'Badge 2',x:fixture.chosen.gate.x,y:fixture.chosen.gate.y});assert.equal(native.gateBlocked,true);assert.equal(native.block,true);assert.equal(native.layeredTerrain,'water');assert.equal(native.layeredHabitat,'water');
   assert.equal(native.land,true);assert.equal(native.water,'water');assert.ok(native.waterEntries>0);
   assert.deepEqual(await fs.readFile(path.join(root,'data/world-edits/manifest.json')),original);
   console.log('Native persistent layers verified:',JSON.stringify(native));

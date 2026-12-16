@@ -45,13 +45,13 @@ function evidenceIndex(draft,evidence){
  for(const a of evidence.assets){if(!a||typeof a.id!=='string'||assets.has(a.id))throw Error('Duplicate asset evidence');assets.set(a.id,a)}
  return {cells,assets};
 }
-function compileScenery(op,cell,evidence,published,batchId){
+function compileScenery(op,cell,evidence,published,batchId,allowLayered=false){
  if(!evidence)return {reason:'Export native scenery evidence for this exact draft'};
  const b=evidence.cells.get(coords(cell));
  if(!b||!W.same(coord(b),coord(cell))||!b.inspected)return {reason:'Native scenery has not been inspected'};
  const before=b.asset??null,a=cell.asset,prior=published.sceneryAt(cell.map,cell.localX,cell.localY),forest=!!(W.forestSpec(before?.assetId)||W.forestSpec(a?.assetId));
  if(!(forest?b.forestSafe:b.safe))return {reason:(forest?b.forestReason:b.reason)||'Native target requires structural or traversal review',phase:forest?PHASE.forest:'11.32.3'};
- if(ACTION.some(f=>f!=='asset'&&own(cell,f)))return {reason:'Combined same-cell changes require the layered adapter',phase:PHASE.layered};
+ if(!allowLayered&&ACTION.some(f=>f!=='asset'&&own(cell,f)))return {reason:'Combined same-cell changes require the layered adapter',phase:PHASE.layered};
  if(before===null&&a===null&&!prior)return {reason:'Erasure baseline contains no captured native scenery; reconcile the original edit'};
  if(prior&&!W.same(prior.after,before))return {reason:'Earlier published scenery differs from the evidence'};
  if([before,a].some(v=>v&&!W.forestSpec(v.assetId)&&(!v.assetId.startsWith('decor:')||v.boundary)))return {reason:'Native construction or unsupported asset needs its own adapter',phase:PHASE.construction};
@@ -61,10 +61,10 @@ function compileScenery(op,cell,evidence,published,batchId){
  const after=normalize(a,true);
  return {record:{...coord(cell),terrain:b.terrain,before:normalize(before),after,depth:!!(a&&(W.forestSpec(a.assetId)||(a.h??17)>24||b.depth&&a.origin==='native'))}};
 }
-function compileTerrain(cell,evidence,published){
+function compileTerrain(cell,evidence,published,allowLayered=false){
  const b=evidence?.cells.get(coords(cell)),phase=cell.terrain==='water'||b?.terrain==='water'?PHASE.water:PHASE.terrain;
  if(!b||!W.same(coord(b),coord(cell))||!b.terrainSafe)return {reason:b?.terrainReason||'Export native terrain evidence for this exact draft',phase};
- if(ACTION.some(f=>f!=='terrain'&&own(cell,f)))return {reason:'Combined same-cell changes require the layered adapter',phase:PHASE.layered};
+ if(!allowLayered&&ACTION.some(f=>f!=='terrain'&&own(cell,f)))return {reason:'Combined same-cell changes require the layered adapter',phase:PHASE.layered};
  if(!W.MATERIALS.includes(b.terrain)||!W.MATERIALS.includes(cell.terrain)||b.terrain===cell.terrain)return {reason:'Unsupported or unchanged terrain',phase};
  const prior=published.terrainAt(cell.map,cell.localX,cell.localY);
  if(prior&&prior.after!==b.terrain)return {reason:'Earlier published terrain differs from evidence',phase};
@@ -72,10 +72,44 @@ function compileTerrain(cell,evidence,published){
 }
 function plan(draft,{evidence=null,published=W.buildLayers({format:W.FORMAT,version:1,batches:[]},[]),batchId='batch-preview',catalog=null}={}){
  if(!/^batch-[a-z0-9-]{1,64}$/.test(batchId))throw Error('Invalid batch ID');
- const operations=partition(draft),proof=evidenceIndex(draft,evidence),results=[],scenery=[],terrain=[],extras={construction:[],habitats:[],objects:[]};
+ const operations=partition(draft),proof=evidenceIndex(draft,evidence),results=[],scenery=[],terrain=[],extras=Object.fromEntries(W.EXTRA.map(k=>[k,[]]));
  const byId=new Map(),oldIds=new Map(),byCell=new Map();
  if(proof)for(const b of proof.cells.values())if(b.asset){if(oldIds.has(b.asset.id))throw Error('Duplicate native scenery identity in evidence');oldIds.set(b.asset.id,b)}
+ const grouped=new Map();
  for(const op of operations){
+  const c=draft.cells[op.index],p=proof?.cells.get(coords(c)),fields=ACTION.filter(k=>own(c,k));
+  if(fields.length===2&&own(c,'terrain')&&own(c,'asset')){
+   if(!grouped.has(op.index)){
+    try{
+     if(c.recoveryProposal||!p?.layeredScenerySafe||[c.asset,p.asset].some(a=>a&&!a.assetId.startsWith('decor:'))||c.asset&&c.asset.origin!=='draft')throw Error(p?.layeredSceneryReason||'Export compatible layered decoration evidence');
+     const a=compileScenery(op,c,proof,published,batchId,true),g=compileTerrain(c,proof,published,true);
+     if(a.reason||g.reason)throw Error(a.reason||g.reason);
+     if(catalog&&[a.record.before,a.record.after].some(v=>v&&!catalog.has(v.assetId.slice(6))))throw Error('Missing native decoration artwork');
+     const r={...coord(c),terrain:g.record.before,ground:g.record,scenery:{...a.record,terrain:g.record.after}};
+     W.validateExtra('layered',r);
+     if(r.scenery.after&&byId.has(r.scenery.after.id))throw Error('Duplicate compiled destination identity');
+     if(r.scenery.after)byId.set(r.scenery.after.id,r.scenery);
+     extras.layered.push(r);grouped.set(op.index,{status:'compiled'});
+    }catch(e){grouped.set(op.index,{status:'pending',phase:PHASE.layered,reason:e.message})}
+   }
+   results.push({...op,...grouped.get(op.index),group:'layered:'+op.index});continue;
+  }
+  if(fields.length===2&&own(c,'terrain')&&own(c.gameplay||{},'encounter')&&Object.keys(c.gameplay).length===1){
+   if(!grouped.has(op.index)){
+    try{const r=p?.extra?.record;if(!p||!W.same(coord(p),coord(c))||p.extra?.kind!=='layered'||!r||!W.same(coord(r),coord(c))||r.ground.before!==p.terrain||r.ground.after!==c.terrain||r.habitat.source!==c.gameplay.encounter||c.recoveryProposal)throw Error(p?.extra?.reason||'Export exact layered habitat evidence');W.validateExtra('layered',r);extras.layered.push(r);grouped.set(op.index,{status:'compiled'})}
+    catch(e){grouped.set(op.index,{status:'pending',phase:PHASE.layered,reason:e.message})}
+   }
+   results.push({...op,...grouped.get(op.index),group:'layered:'+op.index});continue;
+  }
+  if(op.field==='gameplay'&&['entrance','building'].includes(c.gameplay?.entity?.kind)){
+   try{const r=p?.extra?.record,e=c.gameplay.entity;if(!p||p.extra?.kind!=='linked'||!r||!W.same(coord(p),coord(c))||!W.same(coord(r),coord(c))||fields.length!==1||Object.keys(c.gameplay).length!==1||c.recoveryProposal||c.terrainProposal||c.structuralProposal||r.kind!==e.kind||e.id!==(r.kind==='entrance'?r.source.id+':a':'building:'+r.source.buildingId))throw Error(p?.extra?.reason||'Export exact linked object evidence');W.validateExtra('linked',r);extras.linked.push(r);results.push({...op,status:'compiled'});}
+   catch(e){results.push({...op,status:'pending',phase:PHASE.gameplay,reason:e.message})}continue;
+  }
+  if(op.kind==='gate'||op.field==='gameplay'&&['block','unblock'].includes(c.gameplay?.collision)){
+   const kind=op.kind==='gate'?'gates':'blocks';
+   try{const r=p?.extra?.record;if(!p||!W.same(coord(p),coord(c))||p.extra?.kind!==kind||!r||!W.same(coord(r),coord(c))||fields.length!==1||c.recoveryProposal||c.structuralProposal||c.terrainProposal||kind==='gates'&&!W.same(c.objectProposal,r.proposal)||kind==='blocks'&&(Object.keys(c.gameplay).length!==1||r.action!==c.gameplay.collision))throw Error(p?.extra?.reason||'Export current native checkpoint or collision evidence');W.validateExtra(kind,r);extras[kind].push(r);results.push({...op,status:'compiled'});}
+   catch(e){results.push({...op,status:'pending',phase:PHASE[op.kind],reason:e.message})}continue;
+  }
   if(op.field==='terrain'){const r=compileTerrain(draft.cells[op.index],proof,published);if(r.reason)results.push({...op,status:'pending',phase:r.phase,reason:r.reason});else{terrain.push(r.record);results.push({...op,kind:r.record.before==='water'||r.record.after==='water'?'water':'terrain',status:'compiled'})}continue}
   if(['construction','encounter','object','gameplay'].includes(op.kind)||op.field==='asset'&&proof?.cells.get(coords(op.coordinate))?.extra?.kind==='construction'){
    const c=draft.cells[op.index],p=proof?.cells.get(coords(c)),kind=op.field==='asset'?'construction':op.kind==='encounter'?'habitats':'objects',record=p?.extra?.record;
@@ -96,7 +130,7 @@ function plan(draft,{evidence=null,published=W.buildLayers({format:W.FORMAT,vers
    results.push({...op,status:'pending',phase:kind==='construction'?PHASE.construction:kind==='objects'&&(op.kind==='object'||c.gameplay?.entity?.kind==='npc')?PHASE.object:PHASE[op.kind],reason});continue;
   }
   if(!['scenery','forest'].includes(op.kind)){results.push({...op,status:'pending',phase:PHASE[op.kind],reason:'Native adapter not yet connected to the complete batch compiler'});continue}
-  const c=draft.cells[op.index],r=compileScenery(op,c,proof,published,batchId);
+  const r=compileScenery(op,c,proof,published,batchId);
   if(r.reason){results.push({...op,status:'pending',phase:r.phase||'11.32.3',reason:r.reason});continue}
   const record=r.record;
   if(catalog&&[record.before,record.after].some(a=>a&&!W.forestSpec(a.assetId)&&!catalog.has(a.assetId.slice(6)))){results.push({...op,status:'pending',phase:'11.32.3',reason:'Missing native decoration artwork'});continue}
@@ -116,8 +150,12 @@ function plan(draft,{evidence=null,published=W.buildLayers({format:W.FORMAT,vers
  // Detect destination and source conflicts before writing any candidate.
  const reservations=new Map(),conflicts=new Set();
  for(const op of results.filter(o=>o.status==='compiled')){
-  const k=coords(op.nativeDestination||op.coordinate),prior=reservations.get(k);if(prior){conflicts.add(prior);conflicts.add(op)}else reservations.set(k,op)
+  const k=coords(op.nativeDestination||op.coordinate),prior=reservations.get(k);if(prior&&!(op.group&&prior.group===op.group)){conflicts.add(prior);conflicts.add(op)}else if(!prior)reservations.set(k,op)
  }
+ // Check moved checkpoint destinations as well as anchors; regional gates cover entire coarse cells.
+ const gateOps=results.filter(o=>o.status==='compiled'&&o.kind==='gate'),gateAreas=new Map();
+ for(let i=0;i<extras.gates.length;i++){const r=extras.gates[i],op=gateOps[i];for(const g of [r.before,r.after].filter(Boolean)){const k=r.map+':'+g.x+','+g.y,old=gateAreas.get(k);if(old&&old!==op){conflicts.add(old);conflicts.add(op)}gateAreas.set(k,op)}}
+ for(const op of results.filter(o=>o.status==='compiled'&&o.kind!=='gate')){for(const q of [op.coordinate,op.nativeDestination].filter(Boolean)){const k=q.map+':'+(q.map==='region'?Math.floor(q.localX/25)+','+Math.floor(q.localY/25):q.localX+','+q.localY),g=gateAreas.get(k);if(g){conflicts.add(g);conflicts.add(op)}}}
  const objectOps=results.filter(o=>o.status==='compiled'&&o.residentId),moved=new Map();
  for(let i=0;i<extras.objects.length;i++){
   const r=extras.objects[i],op=objectOps[i],k=W.key(r.map,r.source.x,r.source.y),prior=reservations.get(k),old=moved.get(r.source.id);
@@ -125,6 +163,9 @@ function plan(draft,{evidence=null,published=W.buildLayers({format:W.FORMAT,vers
   if(old){conflicts.add(old);conflicts.add(op)}else moved.set(r.source.id,op);
  }
  for(const op of conflicts)if(op){op.status='pending';op.phase=PHASE.layered;op.reason='Native operation conflicts with another target or resident source'}
+ // Preserve the full chart reservation of the native reciprocal facade adapter.
+ try{W.linkedReservations([...published.history,{id:batchId,scenery,terrain,...extras}])}
+ catch(e){const maps=new Set([...published.history.flatMap(b=>b.linked||[]),...extras.linked].map(r=>r.map));for(const op of results)if(maps.has(op.coordinate.map)&&op.status==='compiled'){op.status='pending';op.phase=PHASE.gameplay;op.reason=e.message}}
  const pending=results.filter(r=>r.status!=='compiled').length;
  return {format:'critters-complete-batch-plan',version:1,batchId,sourceRevision:draft.sourceRevision,counts:{cells:draft.cells.length,operations:operations.length,compiled:operations.length-pending,pending},operations:results,scenery:scenery.filter(r=>byCell.get(coords(r)).result.status==='compiled'),terrain,...extras,readyForCandidate:pending===0,productionReady:false};
 }
