@@ -1,0 +1,9 @@
+'use strict';
+const fs=require('node:fs/promises'),path=require('node:path'),os=require('node:os'),assert=require('node:assert/strict'),{chromium}=require('playwright'),{browserSession}=require('./compile-draft.cjs'),{baseline}=require('./server.cjs'),M=require('./interior-model.js'),C=require('./interior-compiler.cjs');
+const root=path.resolve(__dirname,'../..');
+(async()=>{const temp=await fs.mkdtemp(path.join(os.tmpdir(),'critters-interior-qa-'));let browser;try{
+ browser=await chromium.launch({headless:true});const proof=await baseline(root);
+ const room=await browserSession(browser,root,null,page=>page.evaluate(async()=>{const api=await document.getElementById('runtime').contentWindow.CRITTERS_HOSHINO_EDITOR_READONLY;for(const r of api.interiorRooms()){const b=api.interiorSnapshot(r.id);for(let y=1;y<b.h-1;y++)for(let x=1;x<b.w-1;x++){const t=b.terrain[y*b.w+x];if(['floor','wood'].includes(t)&&!b.protectedTiles.some(p=>p.x===x&&p.y===y)&&!b.objects.some(o=>o.data.x===x&&o.data.y===y)&&!(x===8&&y===6))return {before:b,op:{type:'terrain',x,y,material:t==='wood'?'floor':'wood'}};}}throw Error('No editable native room');}));
+ await browser.close();browser=null;const {before,op}=room,raw={format:'critters-interior-draft',version:1,base:proof.manifest,rooms:[{id:before.id,before,operations:[op],after:M.apply(before,[op])}]};
+ const input=path.join(temp,'draft.json'),output=path.join(temp,'stage');await fs.writeFile(input,JSON.stringify(raw));const r=await C.stage(root,input,output,'interior-browser-qa');assert.equal(r.nativeBrowserVerified,true);assert.equal(r.operations,1);assert.equal(r.productionReady,false);console.log('Verified permanent native interior candidate',JSON.stringify(r));
+ }finally{if(browser)await browser.close();await fs.rm(temp,{recursive:true,force:true});}})().catch(e=>{console.error(e);process.exitCode=1});

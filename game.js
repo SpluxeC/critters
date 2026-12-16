@@ -6048,6 +6048,11 @@ async function loadHoshino(){
    if(decorIds.size&&!await window.CRITTERS_DECOR_BENCHMARK.loadArt([...decorIds]))throw Error('Published scenery artwork unavailable');
    for(const path of treePaths){uploadedArt(path);const im=uploadedArtCache.get(path);if(!im)throw Error('Published tree artwork unavailable: '+path);await im.decode();if(!uploadedArt(path))throw Error('Published tree artwork unavailable: '+path)}
   }
+  if(nativeEdits.interiorBatches?.length){
+   const createNav=()=>window.CRITTERS_HOSHINO_NAVIGATION.create(blueprint,terrain,settlements,{map:'region',x:0,y:0},{surface});
+   const interiorReport=window.CRITTERS_INTERIOR_EDITS.applyBatches(nativeEdits.interiorBatches,createNav,{homeId:blueprint.region.places.find(p=>p.type==='start')?.id});
+   worldEdits=Object.freeze({...worldEdits,interiorReport});
+  }
   blueprint.worldEdits=worldEdits;
   return {blueprint,terrain,settlements,overlay,layout,surface};
  })().catch(e=>{hoshinoLoading=null;throw e});
@@ -6081,6 +6086,10 @@ function hoshinoArrival(blueprint,nav,cap,state,fresh=false){
  if(!nav.valid(initial,cap))throw Error('Invalid authored home spawn');
  if(fresh)return initial;
  if(state.hoshinoPosition&&nav.restore(state.hoshinoPosition,cap))return nav.position();
+ if(blueprint.worldEdits?.interiorReport?.changedRooms.includes(state.hoshinoPosition?.map)){
+  const recovered=window.CRITTERS_INTERIOR_EDITS.recover(nav,state.hoshinoPosition,cap);
+  if(recovered&&nav.restore(recovered,cap))return nav.position();
+ }
  if(window.CRITTERS_WORLD_EDITS?.recoverEntrance?.(nav,state.hoshinoPosition,cap))return nav.position();
  if(nav.recoverResidentialYard(state.hoshinoPosition,cap)||nav.recoverHinodeSpatial?.(state.hoshinoPosition,cap))return nav.position();
  const relocated=window.CRITTERS_HOSHINO_OPENING_DESIGN.recover(nav,state.hoshinoPosition,cap);

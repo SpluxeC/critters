@@ -49,11 +49,12 @@ function loadPublished(root){
   const c=P.decode(bytes,JSON.parse(meta));if(c.originalSha256!==f.originalSha256)throw Error('Published first map original identity mismatch');
   for(const e of c.base){const data=read(e.path);if(data.length!==e.bytes||hash(data)!==e.sha256)throw Error('Published first map base mismatch');}
  }
+ for(const d of manifest.interiorBatches||[]){const bytes=read(d.path);if(bytes.length!==d.bytes||hash(bytes)!==d.sha256)throw Error('Published interior batch digest mismatch: '+d.id);require('../../hoshino-interior-edits.js').validateBatch(JSON.parse(bytes),d.id);}
  return {manifest,batches,layers:W.buildLayers(manifest,batches),manifestBytes};
 }
 function verifyBase(draft,root,published){
  const names=['data/hoshino-world-design-09.critters.json','data/hoshino-world-connectors.json'];
- if(published.manifest.batches.length||published.manifest.firstMap)names.push(W.MANIFEST);
+ if(published.manifest.batches.length||published.manifest.firstMap||published.manifest.interiorBatches?.length)names.push(W.MANIFEST);
  if(draft.base.length!==names.length)throw Error('Draft world layer baseline differs; reconcile against the current world');
  for(const name of names){const entry=draft.base.find(b=>b.path===name),bytes=fs.readFileSync(path.join(root,name));if(!entry||entry.bytes!==bytes.length||entry.sha256!==hash(bytes))throw Error('Baseline mismatch: '+name)}
 }

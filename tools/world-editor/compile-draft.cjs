@@ -13,12 +13,13 @@ const {compileRegional}=require('./regional-compiler.cjs');
 const adapters={regional:compileRegional,terrain:compile,decoration:compileAssets,construction:compileConstruction,forest:compileForest,gameplay:compileGameplay,entrance:compileEntrances};
 const W=require('./world-audit.js');
 const ROOT=path.resolve(__dirname,'../..');
-async function browserSession(browser,root,candidateGame,callback,candidateNavigation=null){
+async function browserSession(browser,root,candidateGame,callback,candidateNavigation=null,setup=null){
  const server=createServer(root,0,{candidateGame,candidateNavigation});await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve)});
  let context;
  try{
   context=await browser.newContext({viewport:{width:1440,height:900}});const page=await context.newPage(),errors=[];
   page.on('pageerror',e=>errors.push(e.message));
+  if(setup)await setup(page);
   await page.goto('http://127.0.0.1:'+server.address().port+'/',{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>!document.getElementById('export').disabled,{},{timeout:120000});
   const result=await callback(page);

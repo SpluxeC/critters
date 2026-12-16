@@ -2,7 +2,7 @@ name: Building interior editor verification
 on:
   push:
     branches: [main]
-    paths: ['tools/world-editor/**', 'editor/**', '.github/workflows/interior-editor.yml']
+    paths: ['tools/world-editor/**', 'editor/**', 'hoshino-interior-edits.js', 'hoshino-world-edits.js', 'game.js', 'index.html', 'data/world-edits/**', '.github/workflows/interior-editor.yml']
   workflow_dispatch:
 jobs:
   interior:
@@ -13,10 +13,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test tools/world-editor/interior-model.test.cjs
+      - run: node --test tools/world-editor/interior-model.test.cjs tools/world-editor/interior-compiler.test.cjs
       - run: npm install --no-save --no-package-lock playwright
       - run: npx playwright install --with-deps chromium
       - run: node tools/world-editor/interior-browser.cjs
+      - run: node tools/world-editor/interior-compiler-browser.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:

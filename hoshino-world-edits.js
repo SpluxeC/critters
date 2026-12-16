@@ -13,6 +13,8 @@ function validateManifest(m){
  if(m.firstMap!==undefined){const f=m.firstMap;
   if(!f||f.id!=='batch-first-map'||f.format!=='critters-packed-first-map'||f.version!==1||!digestPattern.test(f.originalSha256)||f.packed?.path!=='preview/packed.txt'||f.metadata?.path!=='preview/metadata.txt'||!digestPattern.test(f.packed.sha256)||!digestPattern.test(f.metadata.sha256))throw Error('Invalid first map release descriptor');
  }
+ const interior=m.interiorBatches??[];if(!Array.isArray(interior)||interior.length>1000)throw Error('Invalid interior manifest');
+ const interiorIds=new Set();for(const d of interior){if(!d||!/^interior-[a-z0-9-]{1,64}$/.test(d.id)||interiorIds.has(d.id)||d.path!=='data/world-edits/interiors/'+d.id+'.json'||!digestPattern.test(d.sha256)||!Number.isSafeInteger(d.bytes)||d.bytes<1||d.bytes>64*1024*1024)throw Error('Invalid interior batch descriptor');interiorIds.add(d.id);}
  const ids=new Set(m.firstMap?[m.firstMap.id]:[]);
  for(const b of m.batches){
   if(!b||!batchId.test(b.id)||ids.has(b.id)||b.path!=='data/world-edits/batches/'+b.id+'.json'||!digestPattern.test(b.sha256)||!Number.isSafeInteger(b.bytes)||b.bytes<=0)throw Error('Invalid world edit batch descriptor');ids.add(b.id);
@@ -565,11 +567,13 @@ async function load({fetcher=fetch,hash=async bytes=>[...new Uint8Array(await cr
  const parse=bytes=>JSON.parse(new TextDecoder().decode(bytes));
  const manifest=validateManifest(parse(await read(MANIFEST))),batches=[];
  for(const desc of manifest.batches){const bytes=await read(desc.path);if(bytes.byteLength!==desc.bytes||await hash(bytes)!==desc.sha256)throw Error('World edit digest mismatch: '+desc.id);batches.push(parse(bytes))}
- const layers=buildLayers(manifest,batches);
- if(!manifest.firstMap)return layers;
+ const layers=buildLayers(manifest,batches),interiorBatches=[];
+ for(const d of manifest.interiorBatches||[]){const bytes=await read(d.path);if(bytes.byteLength!==d.bytes||await hash(bytes)!==d.sha256)throw Error('Interior batch digest mismatch: '+d.id);if(!root.CRITTERS_INTERIOR_EDITS)throw Error('Interior release runtime unavailable');interiorBatches.push(root.CRITTERS_INTERIOR_EDITS.validateBatch(parse(bytes),d.id));}
+ const extras=interiorBatches.length?{interiorBatches}:{};
+ if(!manifest.firstMap)return Object.freeze({...layers,...extras});
  if(!root.CRITTERS_FIRST_MAP_PREVIEW?.loadRelease)throw Error('First map release runtime unavailable');
  const firstMap=await root.CRITTERS_FIRST_MAP_PREVIEW.loadRelease(manifest.firstMap,read,hash);
- return Object.freeze({...layers,firstMap});
+ return Object.freeze({...layers,...extras,firstMap});
 }
 // The approved packed baseline is installed first; later native batches
 // override only their explicit records. Retain first-map tombstones and IDs.

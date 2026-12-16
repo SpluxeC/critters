@@ -257,12 +257,8 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
   const target=b?links.find(l=>l.kind==='building'&&!l.rear&&l.a.map===q.map&&(l.b.map==='interior:'+b.id||l.name===b.name&&l.a.x>=b.x&&l.a.x<b.x+b.w)):link;
   return target&&nav.mapDetail(target.b.map)?{id:target.b.map,name:target.name,exterior:clone(target.a)}:null;
  }
- function interiorSnapshot(id){
-  const info=interiorRooms().find(r=>r.id===id),m=info&&nav.mapDetail(id);if(!m)return null;
-  const objects=[...(m.interactive||[]).map((o,i)=>({key:'prop:'+i,kind:o.type==='furniture'?'furniture':'prop',data:clone(o)})),...(m.npcs||[]).map((o,i)=>({key:'npc:'+i,kind:'npc',data:clone(o)}))];
-  const protectedTiles=[...nav.endpoints(id).map(o=>({x:o.x,y:o.y})),...(m.gates||[]).map(o=>({x:o.x,y:o.y})),...Object.keys(m.restrictions||{}).concat(Object.keys(m.elevation||{})).map(k=>{const [x,y]=k.split(',').map(Number);return {x,y}})];
-  return clone({...info,w:m.w,h:m.h,terrain:m.terrain,objects,protectedTiles});
- }
+ function interiorSnapshot(id){return window.CRITTERS_INTERIOR_EDITS.snapshot(nav,id)}
+ function interiorReleaseReport(){return clone(blueprint.worldEdits?.interiorReport||null)}
  function renderInterior(target,id,room,camera,options={}){
   const info=interiorSnapshot(id),m=nav.mapDetail(id);if(!info||room.w!==m.w||room.h!==m.h||room.terrain.length!==m.w*m.h||!Array.isArray(room.objects))throw Error('Invalid room preview');
   const {x,y,z}=camera,width=target.width,height=target.height;
@@ -899,6 +895,6 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
   auditNativeWorld,verifyPublishedBatch,regionalAuditSeeds,saveRecoveryReachable,saveRecoveryAccepted,
   metadata:()=>clone({draftCapacity:250000,editorBuild:'release-review-13',width:terrain.width,height:terrain.height,cellSize:terrain.cellSize,tilePixels:S,charts:chartList,maps,connectors:layout.connections().length,seams:surface.seamLanes().length}),
   overview:()=>{const result=[];for(let y=0;y<blueprint.region.h;y++)for(let x=0;x<blueprint.region.w;x++){const c=terrain.cell(x,y);result.push(c?.terrain||blueprint.region.terrain[y*blueprint.region.w+x])}return clone({w:blueprint.region.w,h:blueprint.region.h,tiles:result})},
-  interiorAt,interiorRooms,interiorSnapshot,renderInterior,entranceCompilePlan,verifyCompiledEntrances,gameplayCompilePlan,verifyCompiledGameplay,forestCompilePlan,verifyCompiledForest,constructionCompilePlan,compiledConstructionAt,verifyCompiledTraversal,assetCompilePlan,regionalCompilePlan,verifyCompiledRegional,terrainCompilePlan,auditSeams,editCell,inspectCell,sceneryEvidence,habitatCompilePlan,prepareDraft,startWalk,stepWalk,stopWalk,gameplayCheck,gameplayFootprint,objectCheck,objectsAt,gateList,gateRequirements:()=>clone(gateRequirements),gameplayEntities:()=>clone(gameplayEntities),encounterProfiles:()=>clone(encounterProfiles),validateDraft,forestInfo:(x,y)=>clone(forestInfo(x,y)),nativeStructure:(x,y)=>clone(nativeStructure(x,y)),constructionInfo:(x,y)=>clone(constructionInfo(x,y)),setDraft,renderViewport,paintPreview,assetEntries:()=>clone(productionEntries),sample,sampleWindow,collisionWindow,detail,entities,project:p=>clone(surface.project(p)),locate:(x,y)=>clone(surface.locate(x,y)),assetRegistry:()=>clone(registry)
+  interiorAt,interiorRooms,interiorSnapshot,interiorReleaseReport,renderInterior,entranceCompilePlan,verifyCompiledEntrances,gameplayCompilePlan,verifyCompiledGameplay,forestCompilePlan,verifyCompiledForest,constructionCompilePlan,compiledConstructionAt,verifyCompiledTraversal,assetCompilePlan,regionalCompilePlan,verifyCompiledRegional,terrainCompilePlan,auditSeams,editCell,inspectCell,sceneryEvidence,habitatCompilePlan,prepareDraft,startWalk,stepWalk,stopWalk,gameplayCheck,gameplayFootprint,objectCheck,objectsAt,gateList,gateRequirements:()=>clone(gateRequirements),gameplayEntities:()=>clone(gameplayEntities),encounterProfiles:()=>clone(encounterProfiles),validateDraft,forestInfo:(x,y)=>clone(forestInfo(x,y)),nativeStructure:(x,y)=>clone(nativeStructure(x,y)),constructionInfo:(x,y)=>clone(constructionInfo(x,y)),setDraft,renderViewport,paintPreview,assetEntries:()=>clone(productionEntries),sample,sampleWindow,collisionWindow,detail,entities,project:p=>clone(surface.project(p)),locate:(x,y)=>clone(surface.locate(x,y)),assetRegistry:()=>clone(registry)
  });
 })();
