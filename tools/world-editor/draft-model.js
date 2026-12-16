@@ -70,6 +70,7 @@ function create({baseCell,assets,width,height,nativeStructure=()=>null,gameplayC
   if(c.asset){if(!overwriteFlowers||!(flower(c.asset)||c.fieldSceneryEligible&&looseCover(c.asset))||boundary&&!a.forestSolid)return null;const b=baseline(c.x,c.y);if(!flowerTarget(c,a))return null;if(fieldTarget(b,{assetId:a.id,boundary}))return 'proposal';if((b?.editable||b?.flowerForestEligible)&&b.sceneryInspected&&flower(b.asset))return 'proposal';return placement({...c,asset:null},a,{allowProposals,boundary});}
   const b=baseline(c.x,c.y),spec=topology.spec(a.id);
   if(overwriteFlowers&&(b?.editable||b?.flowerForestEligible)&&b.sceneryInspected&&flower(b.asset)&&flowerTarget(c,a)&&(!boundary||a.forestSolid))return 'proposal';
+  if(fieldTarget(b,{assetId:a.id,boundary})&&b.asset)return 'proposal';
   if(a.reviewOnly)return fieldTarget(b,{assetId:a.id,boundary})?'proposal':null;
   if(c.editable&&!c.routePaintEligible&&a.terrain.includes(c.terrain)&&(!a.forest||c.forestEligible)){
    if(!spec||!['fence'].includes(spec.family)||['grass','yard'].includes(b.terrain))return c.terrainProposal?'proposal':'native';
@@ -255,7 +256,7 @@ function create({baseCell,assets,width,height,nativeStructure=()=>null,gameplayC
    if(d.objectProposal&&!objectCheck(b,d.objectProposal,{recovery:!!recovered}))throw Error('Invalid object proposal at '+k);
    if(Object.hasOwn(d,'asset')){
     const proposal=d.structuralProposal===true&&(recovered||structuralAllowed(b,a));if(d.structuralProposal&&!proposal)throw Error('Invalid structural proposal');if(!proposal&&!b.editable&&!(b.forestEditable&&a?.boundary&&def?.forestSolid))throw Error('Protected asset');
-    if(a&&!proposal&&(!def?.placeable||b.routePaintEligible&&!a.assetId.startsWith('decor:')||a.boundary&&!def.forestSolid||!b.forestEditable&&(!def.terrain.includes(d.terrainProposal?b.terrain:kind)||def.forest&&!b.forestEligible)))throw Error('Incompatible imported asset');
+    if(a&&!proposal&&(!def?.placeable||def.reviewOnly||b.routePaintEligible&&!a.assetId.startsWith('decor:')||a.boundary&&!def.forestSolid||!b.forestEditable&&(!def.terrain.includes(d.terrainProposal?b.terrain:kind)||def.forest&&!b.forestEligible)))throw Error('Incompatible imported asset');
     if(a){if(ids.has(a.id))throw Error('Duplicate asset');ids.add(a.id);const match=/^draft:(\d+)$/.exec(a.id);if(a.origin==='draft'&&!match)throw Error('Invalid draft identity');if(match){const n=Number(match[1]);if(!Number.isSafeInteger(n))throw Error('Invalid asset serial');maxSerial=Math.max(maxSerial,n)}}
    }
    if(d.gameplay&&!gameplayCheck(b,d.gameplay,a))throw Error('Invalid gameplay record');
