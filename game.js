@@ -6076,7 +6076,7 @@ function hoshinoArrival(blueprint,nav,cap,state,fresh=false){
  if(!nav.valid(initial,cap))throw Error('Invalid authored home spawn');
  if(fresh)return initial;
  if(state.hoshinoPosition&&nav.restore(state.hoshinoPosition,cap))return nav.position();
- if(window.CRITTERS_WORLD_EDITS.recoverEntrance(nav,state.hoshinoPosition,cap))return nav.position();
+ if(window.CRITTERS_WORLD_EDITS?.recoverEntrance?.(nav,state.hoshinoPosition,cap))return nav.position();
  if(nav.recoverResidentialYard(state.hoshinoPosition,cap)||nav.recoverHinodeSpatial?.(state.hoshinoPosition,cap))return nav.position();
  const relocated=window.CRITTERS_HOSHINO_OPENING_DESIGN.recover(nav,state.hoshinoPosition,cap);
  if(relocated&&nav.restore(relocated,cap))return nav.position();

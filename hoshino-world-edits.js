@@ -317,9 +317,10 @@ const coordinates=c=>({x:c.x,y:c.y,map:c.map,localX:c.localX,localY:c.localY});
 function validCoord(c){return c&&typeof c.map==='string'&&!!c.map&&['x','y','localX','localY'].every(k=>Number.isInteger(c[k])&&c[k]>=0)&&(c.map!=='region'||c.x===c.localX&&c.y===c.localY)}
 function validateRuleRecord(r){
  const validGate=g=>g===null||g&&g.oneWay===false&&g.id===r.id&&typeof g.id==='string'&&!!g.id&&(g.editorWorldGate===true?g.id.startsWith('editor-gate:'):!g.id.startsWith('editor-gate:'))&&typeof g.name==='string'&&g.name.trim()&&g.name.length<=100&&knownRequirement(g.requirement)&&['x','y'].every(k=>Number.isInteger(g[k])&&g[k]>=0);
- if(!validCoord(r)||r.map==='region'||r.map.startsWith('interior:')||!['gate','block'].includes(r.kind))throw Error('Invalid native rule coordinate');
+ if(!validCoord(r)||r.map==='region'&&r.kind!=='gate'||r.map.startsWith('interior:')||!['gate','block'].includes(r.kind))throw Error('Invalid native rule coordinate');
  if(r.kind==='block'){if(r.before!==false||r.after!==true||!['grass','yard','path','road','plaza','stone'].includes(r.terrain))throw Error('Invalid collision rule')}
  else if(!validGate(r.before)||!validGate(r.after)||!['gate-add','gate-update','gate-delete'].includes(r.action)||r.action==='gate-add'&&(r.before!==null||!r.after)||r.action==='gate-update'&&(!r.before||!r.after)||r.action==='gate-delete'&&(!r.before||r.after!==null)||r.after&&(!r.destination||!['x','y'].every(k=>Number.isInteger(r.destination[k])&&r.destination[k]>=0))||!r.after&&r.destination!==null)throw Error('Invalid gate rule');
+ if(r.kind==='gate'&&r.map==='region'&&([r.before,r.after].some(g=>g&&/admission$/i.test(g.name))||r.before&&(Math.floor(r.x/25)!==r.before.x||Math.floor(r.y/25)!==r.before.y)||r.after&&(Math.floor(r.destination.x/25)!==r.after.x||Math.floor(r.destination.y/25)!==r.after.y)))throw Error('Regional checkpoint coordinate or admission mismatch');
  if(r.kind==='gate'&&(r.action==='gate-add'&&r.after.editorWorldGate!==true||r.before&&r.after&&!same(r.after,{...r.before,name:r.after.name,x:r.after.x,y:r.after.y,requirement:r.after.requirement})))throw Error('Gate edit changes protected native identity or metadata');
  return r;
 }
@@ -329,8 +330,41 @@ function ruleTarget(c,ctx,ignoreGate=null){
  return v;
 }
 function blockRecord(c,ctx){const v=ruleTarget(c,ctx);return validateRuleRecord({...coordinates(c),kind:'block',terrain:v.material,before:false,after:true})}
+function regionalGateCell(x,y,ctx,{whole=false}={}){
+ const {surface,terrain,blueprint}=ctx,r=blueprint.region,s=terrain.cellSize;
+ if(s!==25||!Number.isInteger(x)||!Number.isInteger(y)||x<0||y<0||x>=r.w||y>=r.h)throw Error('Regional gate outside coarse world');
+ if([...(r.places||[]),...(r.npcs||[]),...(r.interactive||[]),...(r.npcs||[]).flatMap(n=>n.patrol||[])].some(o=>o.x===x&&o.y===y))throw Error('Linked regional location requires its dedicated progression adapter');
+ if(!terrain.cell(x,y)?.routeIds?.length)throw Error('Checkpoint must be on an existing authored surface route');
+ let available=0;
+ for(let dy=0;dy<s;dy++)for(let dx=0;dx<s;dx++){const raw=surface.sample(x*s+dx,y*s+dy);if(raw?.position.map!=='region'){if(whole)throw Error('Regional checkpoint touches a chart');continue}const t=raw.tile;if(t.connectorIds?.length||t.worldEditConstruction||t.worldEditMaterial||t.worldEditBlocked){if(whole)throw Error('Regional checkpoint touches a connector or other world edit');continue}if(terrain.passable(t,FULL,true))available++}
+ if(!available)throw Error('Regional checkpoint has no native traversable approach');
+}
+function regionalGateRecord(c,p,ctx){
+ const r=ctx.blueprint.region,raw=ctx.surface.sample(c.x,c.y),add=p.action==='gate-add',del=p.action==='gate-delete',sx=Math.floor(c.x/25),sy=Math.floor(c.y/25);
+ if(raw?.position.map!=='region'||raw.position.x!==c.x||raw.position.y!==c.y)throw Error('Regional gate projection changed');
+ const id=add?'editor-gate:region:'+c.localX+','+c.localY:p.id.slice('gate:region:'.length),old=(r.gates||[]).find(g=>g.id===id)||null;
+ if(add?(p.id!=='gate-draft:'+c.x+','+c.y||old):p.id!=='gate:region:'+id||!old||old.oneWay!==false||old.x!==sx||old.y!==sy||/admission$/i.test(old.name))throw Error('Protected or changed regional gate');
+ let after=null,destination=null;
+ if(!del){const q=ctx.surface.sample(p.x,p.y)?.position,x=Math.floor(p.x/25),y=Math.floor(p.y/25);if(q?.map!=='region'||!knownRequirement(p.requirement)||typeof p.name!=='string'||!p.name.trim()||p.name.length>100||/admission$/i.test(p.name)||r.gates.some(g=>g.id!==id&&g.x===x&&g.y===y))throw Error('Invalid regional gate target or requirement');
+  regionalGateCell(x,y,ctx,{whole:add||x!==sx||y!==sy});
+  after=old?{...clone(old),name:p.name,x,y,requirement:p.requirement}:{id,type:'editor',name:p.name,x,y,requirement:p.requirement,notes:'Permanent editor gate',oneWay:false,direction:'',editorWorldGate:true};destination={x:p.x,y:p.y};
+ }
+ if(old)regionalGateCell(sx,sy,ctx,{whole:del||after.x!==sx||after.y!==sy});
+ return validateRuleRecord({...coordinates(c),kind:'gate',id,action:p.action,before:old?clone(old):null,after,destination});
+}
+function verifyRegionalGateRecord(r,ctx,caps=CAPS){
+ const {terrain,surface,blueprint}=ctx,gates=blueprint.region.gates;
+ if(!same(gates.find(g=>g.id===r.id)||null,r.after))throw Error('Regional gate identity mismatch');
+ const cells=new Map([r.before,r.after].filter(Boolean).map(g=>[g.x+','+g.y,g]));
+ for(const q of cells.values())for(let dy=0;dy<25;dy++)for(let dx=0;dx<25;dx++){
+  const raw=surface.sample(q.x*25+dx,q.y*25+dy);if(raw?.position.map!=='region'||raw.tile.connectorIds?.length)continue;
+  for(const cap of caps){const expected=terrain.passable(raw.tile,cap,true)&&gates.filter(g=>g.x===q.x&&g.y===q.y&&!/admission$/i.test(g.name)).every(g=>terrain.meets(g.requirement,cap));if(!!terrain.passable(raw.tile,cap)!==!!expected)throw Error('Regional checkpoint capability mismatch')}
+ }
+ return true;
+}
 function gateRecord(c,p,ctx){
- if(!validCoord(c)||c.map==='region'||!p||!['gate-add','gate-update','gate-delete'].includes(p.action))throw Error('Regional or linked checkpoints require progression review');
+ if(!validCoord(c)||!p||!['gate-add','gate-update','gate-delete'].includes(p.action))throw Error('Invalid native checkpoint proposal');
+ if(c.map==='region')return regionalGateRecord(c,p,ctx);
  const m=ctx.blueprint.details[c.map],add=p.action==='gate-add',del=p.action==='gate-delete';
  if(!m)throw Error('Unknown gate map');
  const id=add?'editor-gate:'+c.map+':'+c.localX+','+c.localY:p.id.slice(('gate:'+c.map+':').length),old=(m.gates||[]).find(g=>g.id===id)||null;
@@ -354,11 +388,12 @@ function applyRules(records,ctx){
   const p=r.kind==='gate'?{action:r.action,id:r.action==='gate-add'?'gate-draft:'+r.x+','+r.y:'gate:'+r.map+':'+r.id,...(r.after?{name:r.after.name,requirement:r.after.requirement,...r.destination}:{})}:null;
   if(!same(r,p?gateRecord(r,p,ctx):blockRecord(r,ctx)))throw Error('Rule baseline changed');
   if(p){if(ids.has(r.id))throw Error('Duplicate gate');ids.add(r.id)}
-  for(const k of new Set([key(r.map,r.localX,r.localY),...(p&&r.after?[key(r.map,r.after.x,r.after.y)]:[])])){if(cells.has(k))throw Error('Overlapping gameplay rules');cells.add(k)}
+  for(const k of new Set(r.map==='region'?[r.before,r.after].filter(Boolean).map(g=>'coarse-gate:'+g.x+','+g.y):[key(r.map,r.localX,r.localY),...(p&&r.after?[key(r.map,r.after.x,r.after.y)]:[])])){if(cells.has(k))throw Error('Overlapping gameplay rules');cells.add(k)}
  }
  const graphs=graphBaselines(records,ctx);
- for(const r of records){const m=ctx.blueprint.details[r.map];if(r.kind==='block'){(m.editorWorldBlocks??={})[r.localX+','+r.localY]=true;(m.editorWorldRuleBlocks??={})[r.localX+','+r.localY]=true}else{m.gates=m.gates.filter(g=>g.id!==r.id);if(r.after)m.gates.push(clone(r.after))}}
- for(const r of records){const m=ctx.blueprint.details[r.map];if(r.kind==='block'){if(CAPS.some(c=>ctx.nav.valid({map:r.map,x:r.localX,y:r.localY},c)))throw Error('Collision postcondition failed')}else{if(!same(m.gates.find(g=>g.id===r.id)||null,r.after))throw Error('Gate identity postcondition failed');if(r.after)for(const c of CAPS)if(!!ctx.nav.valid({map:r.map,x:r.after.x,y:r.after.y},c)!==!!ctx.terrain.meets(r.after.requirement,c))throw Error('Gate requirement postcondition failed')}}
+ for(const r of records){const m=r.map==='region'?ctx.blueprint.region:ctx.blueprint.details[r.map];if(r.kind==='block'){(m.editorWorldBlocks??={})[r.localX+','+r.localY]=true;(m.editorWorldRuleBlocks??={})[r.localX+','+r.localY]=true}else{m.gates=m.gates.filter(g=>g.id!==r.id);if(r.after)m.gates.push(clone(r.after))}}
+ if(records.some(r=>r.map==='region'))ctx.terrain.refreshGateIndex();
+ for(const r of records){if(r.map==='region'){verifyRegionalGateRecord(r,ctx);continue}const m=ctx.blueprint.details[r.map];if(r.kind==='block'){if(CAPS.some(c=>ctx.nav.valid({map:r.map,x:r.localX,y:r.localY},c)))throw Error('Collision postcondition failed')}else{if(!same(m.gates.find(g=>g.id===r.id)||null,r.after))throw Error('Gate identity postcondition failed');if(r.after)for(const c of CAPS)if(!!ctx.nav.valid({map:r.map,x:r.after.x,y:r.after.y},c)!==!!ctx.terrain.meets(r.after.requirement,c))throw Error('Gate requirement postcondition failed')}}
  checkGraphs(graphs,ctx);
 }
 function validateLayeredRecord(r){
@@ -447,6 +482,11 @@ function validateEntranceRecord(r){
  return r;
 }
 function entranceCells(r){return [key(r.map,r.localX,r.localY),key(r.map,r.source.x,r.source.y),key(r.map,r.localX,r.localY+1),key(r.map,r.source.x,r.source.y+1)]}
+function checkRegionalGateReservations(batches){
+ const affected=new Set();for(const b of batches)for(const r of b.rules||[])if(r.map==='region')for(const g of [r.before,r.after].filter(Boolean))affected.add(g.x+','+g.y);
+ if(!affected.size)return;
+ for(const b of batches)for(const r of [...b.scenery,...(b.terrain||[]),...(b.encounters||[]),...(b.construction||[]),...(b.layered||[])])if(r.map==='region'&&affected.has(Math.floor(r.x/25)+','+Math.floor(r.y/25)))throw Error('Physical edit overlaps regional checkpoint cell; reconcile layers');
+}
 function checkEntranceReservations(batches){
  const cells=new Set(),ids=new Set(),lots=new Set();
  for(const b of batches)for(const r of b.entrances||[]){const lot=r.map+':'+r.source.buildingId;if(ids.has(r.source.id)||lots.has(lot))throw Error('Repeated entrance change requires baseline reconciliation');ids.add(r.source.id);lots.add(lot);for(const k of entranceCells(r)){if(cells.has(k))throw Error('Entrance footprint overlaps another doorway');cells.add(k)}}
@@ -486,7 +526,7 @@ function validateBatch(b,id){
  const rs=new Set(),ls=new Set();for(const r of b.rules||[]){validateRuleRecord(r);const k=key(r.map,r.localX,r.localY);if(rs.has(k))throw Error('Duplicate rule');rs.add(k)}
  for(const r of b.layered||[]){validateLayeredRecord(r);const k=key(r.map,r.localX,r.localY);if(ls.has(k)||terrainSeen.has(k)||habitatSeen.has(k)||seen.has(k)||buildSeen.has(k))throw Error('Overlapping layered edit');ls.add(k)}
  const es=new Set();for(const r of b.entrances||[]){validateEntranceRecord(r);if(es.has(r.source.id))throw Error('Duplicate entrance identity');es.add(r.source.id)}
- checkEntranceReservations([b]);
+ checkEntranceReservations([b]);checkRegionalGateReservations([b]);
  return b;
 }
 function buildLayers(manifest,batches){
@@ -504,7 +544,7 @@ function buildLayers(manifest,batches){
   for(const r of b.rules||[]){const k=r.kind==='gate'?'gate:'+r.id:'block:'+key(r.map,r.localX,r.localY),old=rules.get(k);if(old&&!same(old.after,r.before))throw Error('Gameplay rule baseline conflict');rules.set(k,clone(r))}
   for(const r of b.layered||[]){const k=key(r.map,r.localX,r.localY),old=ground.get(k),hab=habitats.get(k);if(old&&old.after!==r.beforeTerrain||hab&&!same(hab.after,r.before))throw Error('Layered baseline conflict');ground.set(k,{...coordinates(r),before:r.beforeTerrain,after:r.afterTerrain});habitats.set(k,{...coordinates(r),terrain:r.afterTerrain,before:r.before,after:r.after,source:r.source})}
  }
- checkEntranceReservations(batches);
+ checkEntranceReservations(batches);checkRegionalGateReservations(batches);
  const identities=new Set();
  for(const r of scenery.values())if(r.after){if(identities.has(r.after.id))throw Error('Duplicate published scenery identity');identities.add(r.after.id)}
  for(const r of construction.values())if(r.after){if(identities.has(r.after.id))throw Error('Duplicate published construction identity');identities.add(r.after.id)}
@@ -593,7 +633,7 @@ function applyPhysical(layers,ctx){
   for(const r of batch.construction||[]){const k=key(r.map,r.localX,r.localY);if(changed.has(k)||currentScenery.get(k)?.after)throw Error('Layered construction operation requires combined adapter');changed.add(k)}
   for(const r of batch.objects||[]){for(const p of [r.before,r.after].filter(Boolean)){const k=key(r.map,p.x,p.y);if(changed.has(k)||currentScenery.get(k)?.after)throw Error('Object overlaps another world edit');changed.add(k)}}
   for(const r of batch.layered||[]){const k=key(r.map,r.localX,r.localY);if(changed.has(k)||currentScenery.get(k)?.after)throw Error('Layered operation overlaps another edit');changed.add(k)}
-  for(const r of batch.rules||[]){for(const k of new Set([key(r.map,r.localX,r.localY),...(r.kind==='gate'&&r.after?[key(r.map,r.after.x,r.after.y)]:[])])){if(changed.has(k)&&!(r.kind==='block'&&pairedRules.has(k))||currentScenery.get(k)?.after)throw Error('Rule overlaps another edit');changed.add(k)}}
+  for(const r of batch.rules||[]){for(const k of new Set([key(r.map,r.localX,r.localY),...(r.kind==='gate'&&r.after?[r.map==='region'?key('region',r.destination.x,r.destination.y):key(r.map,r.after.x,r.after.y)]:[])])){if(changed.has(k)&&!(r.kind==='block'&&pairedRules.has(k))||currentScenery.get(k)?.after)throw Error('Rule overlaps another edit');changed.add(k)}}
   const snapshots=new Map();for(const r of [...(batch.encounters||[]),...(batch.layered||[])])if(!snapshots.has(r.source))snapshots.set(r.source,profileSource(ctx.blueprint,r.source));
   const replay={...ctx,profileSnapshots:snapshots};
   const physicalScenery=batch.scenery.filter(r=>forestSpec(r.before?.assetId)||forestSpec(r.after?.assetId));
@@ -634,6 +674,6 @@ function aquaticTarget(raw,detail,habitatRule){
  const config=typeof t==='object'?t.encounterConfig:detail?.encounterConfig?.[k];
  return config&&Number.isFinite(config.rate)&&config.rate>0&&Array.isArray(config.entries)&&config.entries.length?{position:{...p},config:clone(config)}:null;
 }
-const api={MANIFEST,FORMAT,VERSION,MAX,MATERIALS,forestSpec,key,same,validateManifest,validateBatch,buildLayers,load,assertSceneryTarget,assertForestTarget,assertTerrainTarget,applyPhysical,aquaticTarget,validateEncounterRecord,encounterRecord,applyEncounters,fenceSpec,constructionSpec,validateConstructionRecord,constructionRecord,applyConstruction,validateObjectRecord,objectRecord,applyObjects,knownRequirement,validateRuleRecord,blockRecord,gateRecord,applyRules,validateLayeredRecord,layeredRecord,applyLayered,validateEntranceRecord,applyEntrances,recoverEntrance,remapEntranceGraph,applyNativeEntrances};
+const api={MANIFEST,FORMAT,VERSION,MAX,MATERIALS,forestSpec,key,same,validateManifest,validateBatch,buildLayers,load,assertSceneryTarget,assertForestTarget,assertTerrainTarget,applyPhysical,aquaticTarget,validateEncounterRecord,encounterRecord,applyEncounters,fenceSpec,constructionSpec,validateConstructionRecord,constructionRecord,applyConstruction,validateObjectRecord,objectRecord,applyObjects,knownRequirement,validateRuleRecord,blockRecord,gateRecord,applyRules,verifyRegionalGateRecord,validateLayeredRecord,layeredRecord,applyLayered,validateEntranceRecord,applyEntrances,recoverEntrance,remapEntranceGraph,applyNativeEntrances};
 if(typeof module==='object'&&module.exports)module.exports=api;else root.CRITTERS_WORLD_EDITS=api;
 })(typeof window==='undefined'?globalThis:window);

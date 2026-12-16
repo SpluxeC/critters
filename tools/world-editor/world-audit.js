@@ -71,7 +71,10 @@ function compare(before,after,moves=new Map(),gateEdits=[]){
  for(const r of changes.values())if(!before.maps.some(m=>m.id===r.map)||!after.maps.some(m=>m.id===r.map))throw Error('Edited gate map absent from audit');
  equal(normalize(before.maps,'before'),normalize(after.maps,'after'),'Native detail anchor accessibility changed');
  equal(before.seams,after.seams,'Native chart seam behavior changed');
- equal(before.region,after.region,'Native regional route or progression metadata changed');
+ const regional=gateEdits.filter(r=>r.kind==='gate'&&r.map==='region'),regionIds=new Set(regional.map(r=>r.id));
+ if(regionIds.size!==regional.length)throw Error('Duplicate regional checkpoint delta');
+ const normalizeRegion=(region,side)=>{if(!regional.length)return region;const gates=region.gates||[];for(const r of regional)equal(gates.find(g=>g.id===r.id)||null,r[side],'Regional checkpoint differs from explicit edit: '+r.id);return {...region,gates:gates.filter(g=>!regionIds.has(g.id))}};
+ equal(normalizeRegion(before.region,'before'),normalizeRegion(after.region,'after'),'Native regional route or progression metadata changed');
  if(before.seams.issues.length||after.seams.issues.length)throw Error('Native seam audit contains unresolved issues');
  return {version:1,passed:true,maps:after.mapCount,detailCells:after.detailCells,links:after.linkCount,capabilityProfiles:after.profileCount,anchorProfiles:3,seams:after.seams.laneCount,scope:'All native detail-map anchors and links; all registered chart seams; regional authored metadata. Not exhaustive regional tile or story playthrough proof.'};
 }

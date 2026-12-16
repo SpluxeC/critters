@@ -51,7 +51,8 @@ function create(blueprint,{maxChunks=32}={}){
   for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)borderProtected.add(key(p.x+dx,p.y+dy));
  }
  const gateAt=(x,y)=>gateCells.get(key(x,y))||[];
- for(const g of r.gates||[]){if(!cellInside(g.x,g.y))throw Error('Gate outside region '+g.name);const k=key(g.x,g.y);if(!gateCells.has(k))gateCells.set(k,[]);gateCells.get(k).push(g);}
+ function refreshGateIndex(){gateCells.clear();for(const g of r.gates||[]){if(!cellInside(g.x,g.y))throw Error('Gate outside region '+g.name);const k=key(g.x,g.y);if(!gateCells.has(k))gateCells.set(k,[]);gateCells.get(k).push(g);}}
+ refreshGateIndex();
  function meets(requirement,cap={}){
   if(!requirement)return true;
   if(requirement.includes(' + ')&&requirement!=='Water Critter + saddle')return requirement.split(' + ').every(q=>meets(q,cap));
@@ -1172,9 +1173,9 @@ function create(blueprint,{maxChunks=32}={}){
   const ch=chunk(Math.floor(x/SIZE),Math.floor(y/SIZE)),c=ch.cell,o=ch.overlays[(y%SIZE)*SIZE+x%SIZE];
   return {...c,x,y,routeDesign:ch.routeDesign,explorationDesign:ch.explorationDesign,cellX:c.x,cellY:c.y,alpineTrail:alpineTrail(c,x%SIZE,y%SIZE),bridge:o===2,path:o===1,overlay:o===2?'bridge':o===1?'path':null,landGrass:ch.landGrass[(y%SIZE)*SIZE+x%SIZE]===1,naturalBorder:[null,'forest','cliff','pond','reef'][ch.borders[(y%SIZE)*SIZE+x%SIZE]],ledgeDirection:ledgeDirs[ch.ledges[(y%SIZE)*SIZE+x%SIZE]-1]||null};
  }
- function passable(t,cap={}){
+ function passable(t,cap={},ignoreCheckpoint=false){
   if(!t||t.naturalBorder||t.ledgeDirection||t.restriction==='boundary'||t.restriction==='land'||t.elevationKind==='cliff')return false;
-  if(gateAt(t.cellX??t.x,t.cellY??t.y).some(g=>!(/admission$/i.test(g.name))&&!meets(g.requirement,cap)))return false;
+  if(!ignoreCheckpoint&&gateAt(t.cellX??t.x,t.cellY??t.y).some(g=>!(/admission$/i.test(g.name))&&!meets(g.requirement,cap)))return false;
   const routes=t.routeIds.map(id=>routesById.get(id)).filter(Boolean);
   // Shared junctions remain available when at least one surface route is open.
   if(routes.length&&!routes.some(a=>meets(a.requirement,cap)))return false;
@@ -1232,7 +1233,7 @@ function create(blueprint,{maxChunks=32}={}){
   if(Math.max(0,x1-x0+1)*Math.max(0,y1-y0+1)>maxChunks)throw Error('Viewport exceeds chunk budget');
   for(let cy=y0;cy<=y1;cy++)for(let cx=x0;cx<=x1;cx++)out.push(chunk(cx,cy));return out;
  }
- return {meets,elevationStep,placeAccess,caveEntrance,caveExit,caves:()=>caves.map(c=>({...c,ends:c.ends.map(e=>({...e}))})),width:w,height:h,cellSize:SIZE,chunkSize:CHUNK,terrainTypes:TYPES.slice(),cell,tile,chunk,canStep,ledgeHop,passable,visibleChunks,cacheSize:()=>cache.size,clearCache:()=>cache.clear()};
+ return {meets,elevationStep,refreshGateIndex,placeAccess,caveEntrance,caveExit,caves:()=>caves.map(c=>({...c,ends:c.ends.map(e=>({...e}))})),width:w,height:h,cellSize:SIZE,chunkSize:CHUNK,terrainTypes:TYPES.slice(),cell,tile,chunk,canStep,ledgeHop,passable,visibleChunks,cacheSize:()=>cache.size,clearCache:()=>cache.clear()};
 }
 root.CRITTERS_HOSHINO_TERRAIN={create};
 })(typeof window==='undefined'?globalThis:window);

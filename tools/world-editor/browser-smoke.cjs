@@ -175,8 +175,8 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright'),{cre
   await page.click('#editUndo');assert.equal(await page.locator('#map').getAttribute('data-draft-cells'),'0');
   await page.waitForFunction(()=>[...document.getElementById('revisionList').options].some(o=>o.text.includes('QA checkpoint')));const checkpoint=await page.locator('#revisionList option').filter({hasText:'QA checkpoint'}).first().getAttribute('value');await page.selectOption('#revisionList',checkpoint);await page.click('#restoreRevision');
   await page.waitForFunction(()=>document.getElementById('map').dataset.draftCells==='1');
-  await page.click('#editUndo');await page.locator('#draftImport').setInputFiles(file);
-  await page.waitForFunction(()=>document.getElementById('map').dataset.draftCells==='1');
+  await page.click('#editUndo');await page.waitForFunction(()=>document.getElementById('map').dataset.draftCells==='0');await page.locator('#draftImport').setInputFiles(file);
+  await page.waitForFunction(()=>document.getElementById('map').dataset.draftCells==='1').catch(async e=>{throw Error('Checkpoint import failed: '+await page.locator('#editMessage').textContent()+'; '+await page.locator('#saveStatus').textContent()+'; '+e.message)});
   if(hosted){
    // Simulate a valid prior editor revision with the exact same world manifest.
    const previous={...data,sourceRevision:'hosted-'+'a'.repeat(64)};

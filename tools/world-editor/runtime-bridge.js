@@ -841,6 +841,7 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
    const {p,m}=coordinate(r);
    if(r.kind==='block'){if(caps.some(({cap})=>nav.valid(p,cap)))fail('Native block mismatch',r)}
    else{
+    if(r.map==='region'){W.verifyRegionalGateRecord(r,{terrain,surface,blueprint},caps.map(({cap})=>cap));checks.rules++;continue}
     const actual=m.gates.find(g=>g.id===r.id)||null;if(!W.same(actual,r.after))fail('Native gate identity mismatch',r);
     if(actual)for(const {cap} of caps)if(!!nav.valid({map:r.map,x:actual.x,y:actual.y},cap)!==!!terrain.meets(actual.requirement,cap))fail('Native gate capability mismatch',r);
    }checks.rules++;
