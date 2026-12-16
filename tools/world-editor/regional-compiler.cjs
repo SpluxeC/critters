@@ -1,7 +1,7 @@
 'use strict';
 const crypto=require('node:crypto'),{ANCHOR}=require('./terrain-compiler.cjs');
 const MARK='/* CRITTERS_EDITOR_REGIONAL_CANDIDATE */',DRAW="  const yardFence=!inside&&window.CRITTERS_RESIDENTIAL_YARDS.placement(local,q.x,q.y);",VIS="const q=sample.position;if(!q||q.map==='region')return sample.tile;";
-const PATH_ANCHOR="if(typeof t==='object'&&t.overlay)continue;";
+const PATH_ANCHOR="if(typeof t==='object'&&t.overlay&&!blueprint.worldEdits?.sceneryAt(q.map,q.x,q.y))continue;";
 const DRAW_LINE="  if(regionalEdit){const a=regionalEdit.afterAsset;if(a)benchmark.draw(ctx,a.assetId.slice(6),x*S-ox,y*S-oy,S,a.w,a.h);continue;}";
 const IDS=['flower-cluster','wildflower-grass','fern-cluster','leafy-shrub','cattails','lily-cluster','shore-debris','rope-coil','snow-shrub','moss-rock'];
 const hash=s=>crypto.createHash('sha256').update(s).digest('hex');
