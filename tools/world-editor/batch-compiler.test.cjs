@@ -25,7 +25,7 @@ test('scenery placement, replacement, move and deletion compile with exact evide
 });
 test('prior publications survive subsequent batches and explicit removal suppresses generated scenery',()=>{
  const f=a('published:batch-one:draft:1'),g=a('published:batch-two:draft:1','decor:fern-cluster');
- const b1=batch('batch-one',[record(1,null,f),record(2,null,f===g?null:a('published:batch-one:draft:2'))]);
+ const b1=batch('batch-one',[record(1,null,f),record(2,null,a('published:batch-one:draft:2'))]);
  const b2=batch('batch-two',[record(1,f,null),record(3,null,g)]);
  const m={...empty,batches:[desc('batch-one'),desc('batch-two')]},l=W.buildLayers(m,[b1,b2]);
  assert.equal(l.sceneryAt('region',1,10).after,null);assert.equal(l.sceneryAt('region',2,10).after.id,'published:batch-one:draft:2');assert.deepEqual(l.sceneryAt('region',3,10).after,g);
@@ -41,4 +41,16 @@ test('runtime guard protects bridges, encounter grass and native collision',()=>
  const r=record(1,null,a('published:batch-one:draft:1')),t={terrain:'grass'},p={map:'region',x:1,y:10};
  const context={surface:{sample:()=>({position:p,tile:t}),localOverride:()=>null},nav:{valid:()=>true,endpoints:()=>[]},blueprint:{details:{}},visualKind:()=>t.terrain,habitatRule:()=>null};
  assert.equal(W.assertSceneryTarget(r,context),true);t.bridge=true;assert.throws(()=>W.assertSceneryTarget(r,context));delete t.bridge;assert.throws(()=>W.assertSceneryTarget(r,{...context,habitatRule:()=> 'land'}));assert.throws(()=>W.assertSceneryTarget(r,{...context,nav:{...context.nav,valid:()=>false}}));
+});
+
+test('a scenery identity published in one batch can be moved in a later batch',()=>{
+ const f=a('published:batch-one:draft:1'),b1=batch('batch-one',[record(1,null,f)]),published=W.buildLayers({...empty,batches:[desc('batch-one')]},[b1]);
+ const d=draft([c(1,{asset:null}),c(2,{asset:f})]),e=evidence(d,[c(1,{asset:f}),c(2,{asset:null})]);
+ const p=B.plan(d,{evidence:e,published,batchId:'batch-two'});assert.equal(p.readyForCandidate,true);
+ const m={...empty,batches:[desc('batch-one'),desc('batch-two')]},l=W.buildLayers(m,[b1,batch('batch-two',p.scenery)]);
+ assert.equal(l.sceneryAt('region',1,10).after,null);assert.deepEqual(l.sceneryAt('region',2,10).after,f);
+});
+test('never treats an unaccounted erasure as a successful native change',()=>{
+ const d=draft([c(1,{asset:null,structuralProposal:true})]),e=evidence(d,[c(1,{asset:null})]);
+ const p=B.plan(d,{evidence:e});assert.equal(p.counts.pending,1);assert.equal(p.readyForCandidate,false);
 });
