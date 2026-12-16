@@ -32,6 +32,8 @@ function require(name){
 }
 function instrumentRenderer(source) {
   const edits = [
+    ["if(t.naturalBorder==='pond'){","if(t.naturalBorder==='pond'){\n   if(editorView?.drainedWaterAt?.(x,y))continue;"],
+    ["if(t.naturalBorder==='reef'){","if(t.naturalBorder==='reef'){\n   if(editorView?.drainedWaterAt?.(x,y))continue;"],
     ["if(kind==='grass')continue;","if(kind==='grass'){if(benchmarkFree)editorView?.captureFieldEmpty?.(x,y);continue;}"],
     ["if(kind!=='forest'||nav.valid(q,cap))continue;","if(kind!=='forest'||nav.valid(q,cap)){if(benchmarkFree)editorView?.captureFieldEmpty?.(x,y);continue;}"],
     ["if(benchmark?.ready(biomeBlocked))depth.push({y:y+1,draw:()=>benchmark.draw(ctx,biomeBlocked,sx,sy,S,27,25)});","if(benchmark?.ready(biomeBlocked)&&!editorView?.captureDepth?.(x,y,biomeBlocked,27,25))depth.push({y:y+1,draw:()=>benchmark.draw(ctx,biomeBlocked,sx,sy,S,27,25)});"],
