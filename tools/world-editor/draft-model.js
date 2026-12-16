@@ -68,7 +68,7 @@ function create({baseCell,assets,width,height,nativeStructure=()=>null,gameplayC
  const definition=id=>catalog.get(id);
  function placement(c,a,{allowProposals=false,boundary=false,overwriteFlowers=true}={}){
   if(!c||c.gameplay||c.objectProposal||!a?.placeable)return null;
-  if(c.asset){if(!overwriteFlowers||!(flower(c.asset)||c.fieldSceneryEligible&&looseCover(c.asset))||boundary&&!a.forestSolid)return null;const b=baseline(c.x,c.y);if(!flowerTarget(c,a))return null;if(fieldTarget(b,{assetId:a.id,boundary}))return 'proposal';if((b?.editable||b?.flowerForestEligible)&&b.sceneryInspected&&flower(b.asset))return 'proposal';return placement({...c,asset:null},a,{allowProposals,boundary});}
+  if(c.asset){if(c.asset.origin==='draft'&&!a.forest||!overwriteFlowers||!(flower(c.asset)||c.fieldSceneryEligible&&looseCover(c.asset))||boundary&&!a.forestSolid)return null;const b=baseline(c.x,c.y);if(!flowerTarget(c,a))return null;if(fieldTarget(b,{assetId:a.id,boundary}))return 'proposal';if((b?.editable||b?.flowerForestEligible)&&b.sceneryInspected&&flower(b.asset))return 'proposal';return placement({...c,asset:null},a,{allowProposals,boundary});}
   const b=baseline(c.x,c.y),spec=topology.spec(a.id);
   if(overwriteFlowers&&(b?.editable||b?.flowerForestEligible)&&b.sceneryInspected&&flower(b.asset)&&flowerTarget(c,a)&&(!boundary||a.forestSolid))return 'proposal';
   if(fieldTarget(b,{assetId:a.id,boundary})&&b.asset)return 'proposal';
@@ -88,7 +88,7 @@ function create({baseCell,assets,width,height,nativeStructure=()=>null,gameplayC
  function paint(cells,assetId,{allowProposals=false}={}){
   const a=definition(assetId);if(!a?.placeable)throw Error('This source has no safe placement adapter yet');
   return transaction('Paint asset',(get,put)=>{let placed=0,skipped=0;for(const {x,y} of points(cells)){
-   const c=get(x,y),boundary=!!(a.forestSolid&&c?.structuralSource&&c.structuralProposal&&baseline(x,y)?.asset?.boundary),mode=placement(c,a,{allowProposals,boundary,overwriteFlowers:!!a.forest});if(!mode){skipped++;continue}
+   const c=get(x,y),boundary=!!(a.forestSolid&&c?.structuralSource&&c.structuralProposal&&baseline(x,y)?.asset?.boundary),mode=placement(c,a,{allowProposals,boundary});if(!mode){skipped++;continue}
    put(x,y,{...c,asset:{id:'draft:'+ ++serial,assetId,origin:'draft',...(boundary?{boundary:true}:{})},structuralProposal:mode==='proposal'});placed++;
   }return {placed,skipped}})
  }

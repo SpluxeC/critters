@@ -1,4 +1,4 @@
-# Permanent world edits — 11.32.1–11.32.12 (partial native adapter coverage)
+# Permanent world edits — 11.32.1–11.32.15 (release tooling; publication gated)
 
 The original world blueprint and connector files remain unchanged. The game and both editors read `manifest.json` after procedural map generation. The ordered manifest binds each immutable batch by byte count and SHA-256. Each batch contains exact map-local and world coordinates, the before/after scenery records and a digest of its original draft.
 
@@ -40,6 +40,20 @@ Forest records now support native boundary removal/replacement and new woodland 
 
 ## Not yet supported by the complete compiler
 
-Native property fence modification, cliff/ledge/stair/raised/pond construction, resident deletion, reward/furniture/quest/linked objects, authored and regional progression gates, other combined same-cell operations and linked entrance/gameplay changes remain pending adapters. No full native gameplay acceptance has been performed for these new categories. Protected structural and habitat conflicts still need their respective adapters and native traversal acceptance. Removing a native blocker is not a scenery-only action: its collision must change in the corresponding later phase. Evidence export is not a substitute for end-to-end native candidate validation. Browser acceptance, automatic promotion and rollback, and publishing the first mixed draft are later phases. The legacy source-injection compiler APIs remain available with their original restrictions; use the new complete entry point above for full drafts.
+Native property fence modification, cliff/ledge/stair/raised/pond construction, resident deletion, reward/furniture/quest/linked objects, authored and regional progression gates, other combined same-cell operations and linked entrance/gameplay changes remain pending adapters. No full native gameplay acceptance has been performed for these new categories. Protected structural and habitat conflicts still need their respective adapters and native traversal acceptance. Removing a native blocker is not a scenery-only action: its collision must change in the corresponding later phase. Evidence export is not a substitute for end-to-end native candidate validation. The release workflow below adds exact staged-byte review, native browser acceptance and review-branch preparation; publication of the first mixed draft still requires the original file and all outstanding adapters. The legacy source-injection compiler APIs remain available with their original restrictions; use the new complete entry point above for full drafts.
 
 The initial manifest has no batches, so this foundation does not change the playable world layout.
+
+## Release review and rollback (11.32.13–11.32.15)
+
+The stage now retains the exact evidence JSON and original active manifest. From a clean committed checkout with Playwright Chromium installed:
+
+```sh
+node tools/world-editor/release-batch.cjs check /path/to/staging-folder
+node tools/world-editor/release-batch.cjs prepare /path/to/staging-folder
+node tools/world-editor/release-batch.cjs rollback batch-0001
+````
+
+`check` independently reconstructs the entire staged ledger from the exact original draft and evidence, verifies the active base, and compares both manifest and candidate bytes. `prepare` repeats those checks, creates a detached temporary Git worktree, runs native baseline and candidate browser sessions, checks each loaded batch record and the global authored anchor/link/seam audit, and prepares a **local review branch** containing only the new batch and manifest. No automatic push, production approval or modification of the user's existing checkout/save. `rollback` prepares a separate review branch removing only the final manifest reference, preserving the immutable batch file. It also runs the native baseline/candidate audit. Earlier batches cannot be removed ahead of later dependent edits. Review the resulting Git commit and verify all required CI and physical PC/gameplay acceptance before merging. No real player save compatibility is certified. Older stage folders must be regenerated with evidence and baseline manifest retention. A missing original or pending edit blocks publication, not merely a warning.
+
+First mixed draft (18,637 cells): original JSON and matching current native evidence are required; neither is checked into the empty published manifest. Do not fabricate a replacement or publish a subset.

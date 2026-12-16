@@ -168,6 +168,15 @@ function plan(draft,{evidence=null,published=W.buildLayers({format:W.FORMAT,vers
  const pending=results.filter(r=>r.status!=='compiled').length;
  return {format:'critters-complete-batch-plan',version:1,batchId,sourceRevision:draft.sourceRevision,counts:{cells:draft.cells.length,operations:operations.length,compiled:operations.length-pending,pending},operations:results,scenery:scenery.filter(r=>byCell.get(coords(r)).result.status==='compiled'),terrain,encounters,construction,objects,rules,layered,readyForCandidate:pending===0,productionReady:false};
 }
+function candidateFiles(report,draftSha256,published){
+ if(!report.readyForCandidate||report.counts.pending!==0||report.productionReady!==false)throw Error('Incomplete batch is not a release candidate');
+ const batchId=report.batchId,batch={format:'critters-world-edit-batch',version:1,id:batchId,draftSha256,scenery:report.scenery,terrain:report.terrain,encounters:report.encounters,construction:report.construction,objects:report.objects,rules:report.rules,layered:report.layered};
+ const batchBytes=Buffer.from(JSON.stringify(batch)+'\n'),descriptor={id:batchId,path:'data/world-edits/batches/'+batchId+'.json',bytes:batchBytes.length,sha256:hash(batchBytes)};
+ if(published.manifest.batches.some(b=>b.id===batchId))throw Error('Batch already exists');
+ const manifest={...published.manifest,batches:[...published.manifest.batches,descriptor]};
+ W.buildLayers(manifest,[...published.batches,batch]);
+ return {batch,descriptor,batchBytes,manifest,manifestBytes:Buffer.from(JSON.stringify(manifest,null,2)+'\n')};
+}
 function stage({root,output,draftFile,evidenceFile,batchId}){
  const bytes=fs.readFileSync(draftFile),draft=JSON.parse(bytes),published=loadPublished(root);
  verifyBase(draft,root,published);
@@ -175,23 +184,23 @@ function stage({root,output,draftFile,evidenceFile,batchId}){
  P.validate(draft,{revision:draft.sourceRevision,manifest:draft.base},world.region.w*world.tileScale,world.region.h*world.tileScale);
  if(published.manifest.batches.some(b=>b.id===batchId))throw Error('Batch already exists');
  const catalog=new Set(JSON.parse(fs.readFileSync(path.join(root,'assets/hoshino-decoration/catalog.json'))).entries.map(e=>e.id));
- const report=plan(draft,{evidence:evidenceFile?JSON.parse(fs.readFileSync(evidenceFile)):null,published:published.layers,batchId,catalog});
+ const evidenceBytes=evidenceFile?fs.readFileSync(evidenceFile):null;
+ const report=plan(draft,{evidence:evidenceBytes?JSON.parse(evidenceBytes):null,published:published.layers,batchId,catalog});
  const requested=path.resolve(output),out=path.join(fs.realpathSync(path.dirname(requested)),path.basename(requested)),repo=fs.realpathSync(root);
  if(out===repo||out.startsWith(repo+path.sep))throw Error('Stage in a new folder OUTSIDE the repository');
  fs.mkdirSync(out,{recursive:false});
  fs.writeFileSync(path.join(out,'original-draft.json'),bytes,{flag:'wx'});
+ fs.writeFileSync(path.join(out,'baseline-manifest.json'),published.manifestBytes,{flag:'wx'});
+ if(evidenceBytes)fs.writeFileSync(path.join(out,'original-evidence.json'),evidenceBytes,{flag:'wx'});
  fs.writeFileSync(path.join(out,'report.json'),JSON.stringify({...report,draftSha256:hash(bytes)},null,2)+'\n',{flag:'wx'});
  if(!report.readyForCandidate)return report;
- const batch={format:'critters-world-edit-batch',version:1,id:batchId,draftSha256:hash(bytes),scenery:report.scenery,terrain:report.terrain,encounters:report.encounters,construction:report.construction,objects:report.objects,rules:report.rules,layered:report.layered};
- const batchBytes=Buffer.from(JSON.stringify(batch)+'\n'),descriptor={id:batchId,path:'data/world-edits/batches/'+batchId+'.json',bytes:batchBytes.length,sha256:hash(batchBytes)};
- const manifest={...published.manifest,batches:[...published.manifest.batches,descriptor]};
- W.buildLayers(manifest,[...published.batches,batch]);
+ const candidate=candidateFiles(report,hash(bytes),published);
  fs.mkdirSync(path.join(out,'data/world-edits/batches'),{recursive:true});
- fs.writeFileSync(path.join(out,descriptor.path),batchBytes,{flag:'wx'});
- fs.writeFileSync(path.join(out,W.MANIFEST),JSON.stringify(manifest,null,2)+'\n',{flag:'wx'});
+ fs.writeFileSync(path.join(out,candidate.descriptor.path),candidate.batchBytes,{flag:'wx'});
+ fs.writeFileSync(path.join(out,W.MANIFEST),candidate.manifestBytes,{flag:'wx'});
  return report;
 }
-module.exports={partition,plan,stage,loadPublished,verifyBase};
+module.exports={partition,plan,stage,loadPublished,verifyBase,candidateFiles};
 if(require.main===module){
  const [draftFile,output,batchId,evidenceFile]=process.argv.slice(2);
  if(!draftFile||!output||!batchId)throw Error('Usage: node tools/world-editor/batch-compiler.cjs draft.json /outside/staging-folder batch-0001 [scenery-evidence.json]');

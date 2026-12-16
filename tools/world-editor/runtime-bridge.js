@@ -789,16 +789,73 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
   }
   return clone(out);
  }
- function auditNativeWorld(){
+
+ // Verify a staged immutable batch against the actual loaded runtime, including
+ // identities captured through the native renderer and gameplay state.
+ async function verifyPublishedBatch(batch){
+  if(draft.size)throw Error('Clear draft before verifying a published batch');
+  const W=window.CRITTERS_WORLD_EDITS,loaded=blueprint.worldEdits;
+  W.validateBatch(batch,batch.id);
+  if(!W.same(loaded.history.at(-1),batch))throw Error('Candidate did not load the exact requested batch');
+  const caps=window.CrittersWorldAudit.capabilitySamples(),full=caps.at(-1).cap,dry={...full,waterCritter:false,saddle:false};
+  const coordinate=r=>{const raw=surface.sample(r.x,r.y),p=raw?.position;if(!p||p.map!==r.map||p.x!==r.localX||p.y!==r.localY)throw Error('Published projection mismatch '+W.key(r.map,r.localX,r.localY));return {raw,p,m:p.map==='region'?null:nav.mapDetail(p.map),k:p.x+','+p.y}};
+  const fail=(message,r)=>{throw Error(message+' '+W.key(r.map,r.localX,r.localY))};
+  const vis=raw=>hoshinoVisualKind(hoshinoProjectedVisualTile(context,raw));
+  const checks={scenery:0,terrain:0,encounters:0,construction:0,objects:0,rules:0,layered:0};
+  const inspect=[...batch.scenery,...(batch.construction||[])].map(r=>({x:r.x,y:r.y,asset:null}));
+  if(inspect.length)await prepareDraft(inspect);
+  for(const r of batch.scenery){
+   const {p}=coordinate(r),b=editCell(r.x,r.y);
+   if(!b?.sceneryInspected||b.groundSource!=='published-scenery'||!W.same(b.asset??null,r.after))fail('Rendered scenery identity/tombstone mismatch',r);
+   if(W.forestSpec(r.after?.assetId)&&r.after.boundary&&nav.valid(p,full))fail('Forest collision mismatch',r);
+   if(!r.after?.boundary&&W.forestSpec(r.before?.assetId)&&r.before.boundary&&!nav.valid(p,full))fail('Forest erasure did not open ground',r);
+   checks.scenery++;
+  }
+  function checkTerrain(r,after){
+   const {raw,p}=coordinate(r);if(vis(raw)!==after)fail('Native terrain differs',r);
+   if(after==='water'&&(nav.valid(p,dry)||!nav.valid(p,full)))fail('Native water capability mismatch',r);
+   if(['forest','rock','mountain','volcanic','wall','cavewall'].includes(after)&&nav.valid(p,full))fail('Native blocked terrain mismatch',r);
+  }
+  function checkHabitat(r){
+   const {raw,p,m,k}=coordinate(r),cfg=p.map==='region'?raw.tile.encounterConfig:m.encounterConfig?.[k],kind=hoshinoHabitatRule(raw.tile,m,p.x,p.y);
+   if(kind!==(r.after?.kind||null)||r.after&&!W.same(cfg,r.after.config))fail('Native encounter profile mismatch',r);
+   if(r.after?.kind==='water'&&!W.same(W.aquaticTarget(raw,m,hoshinoHabitatRule)?.config,r.after.config))fail('Native fishing profile mismatch',r);
+  }
+  for(const r of batch.terrain||[]){checkTerrain(r,r.after);checks.terrain++}
+  for(const r of batch.encounters||[]){checkHabitat(r);checks.encounters++}
+  for(const r of batch.layered||[]){checkTerrain(r,r.afterTerrain);checkHabitat(r);checks.layered++}
+  for(const r of batch.construction||[]){
+   const {raw,p,m,k}=coordinate(r),a=p.map==='region'?raw.tile.worldEditConstruction:m.editorWorldConstruction?.[k];
+   if(!W.same(a?.asset??null,r.after)||r.after&&!W.same(editCell(r.x,r.y)?.asset,r.after)||nav.valid(p,full)===!!W.fenceSpec(r.after?.assetId)?.blocking)fail('Native construction identity/collision mismatch',r);
+   checks.construction++;
+  }
+  for(const r of batch.objects||[]){
+   coordinate(r);const m=nav.mapDetail(r.map),list=r.kind==='npc'?m.npcs:m.interactive,a=list.find(o=>o.id===r.sourceId)||null;
+   if(!W.same(a,r.after))fail('Native object record mismatch',r);
+   const live=(r.kind==='npc'?population.actors(r.map):population.props(r.map)).find(o=>o.id===r.sourceId);
+   if(r.after?(!live||live.x!==r.after.x||live.y!==r.after.y):!!live)fail('Native population mismatch',r);checks.objects++;
+  }
+  for(const r of batch.rules||[]){
+   const {p,m}=coordinate(r);
+   if(r.kind==='block'){if(caps.some(({cap})=>nav.valid(p,cap)))fail('Native block mismatch',r)}
+   else{
+    const actual=m.gates.find(g=>g.id===r.id)||null;if(!W.same(actual,r.after))fail('Native gate identity mismatch',r);
+    if(actual)for(const {cap} of caps)if(!!nav.valid({map:r.map,x:actual.x,y:actual.y},cap)!==!!terrain.meets(actual.requirement,cap))fail('Native gate capability mismatch',r);
+   }checks.rules++;
+  }
+  return clone({batchId:batch.id,checks,capabilityProfiles:caps.length,records:Object.values(checks).reduce((a,b)=>a+b,0)});
+ }
+
+ function auditNativeWorld({excludeEditorGates=false}={}){
   if(draft.size)throw Error('Clear draft before auditing native world');
   const createSession=()=>{const n=window.CRITTERS_HOSHINO_NAVIGATION.create(blueprint,terrain,settlements,{map:'region',x:0,y:0},{surface});n.setActorProvider(map=>population.actors(map));return n};
   // Include authored requirements, coarse routes and portal records rather than
   // serializing millions of generated regional tile samples.
   const r=blueprint.region,region=clone({w:r.w,h:r.h,routes:r.routes,places:r.places,gates:r.gates,portalLinks:r.portalLinks,cutterZones:r.cutterZones,connections:layout.connections(),seamLanes:surface.seamLanes()});
-  return window.CrittersWorldAudit.capture({nav,surface,maps,createSession,graph:editorAuditGraph,graphTopology:topology,seams:auditSeams(),region});
+  return window.CrittersWorldAudit.capture({nav,surface,maps,createSession,graph:editorAuditGraph,graphTopology:topology,seams:auditSeams(),region,excludeEditorGates});
  }
  return Object.freeze({
-  auditNativeWorld,regionalAuditSeeds,saveRecoveryReachable,saveRecoveryAccepted,
+  auditNativeWorld,verifyPublishedBatch,regionalAuditSeeds,saveRecoveryReachable,saveRecoveryAccepted,
   metadata:()=>clone({draftCapacity:250000,editorBuild:'gameplay-layers-11',width:terrain.width,height:terrain.height,cellSize:terrain.cellSize,tilePixels:S,charts:chartList,maps,connectors:layout.connections().length,seams:surface.seamLanes().length}),
   overview:()=>{const result=[];for(let y=0;y<blueprint.region.h;y++)for(let x=0;x<blueprint.region.w;x++){const c=terrain.cell(x,y);result.push(c?.terrain||blueprint.region.terrain[y*blueprint.region.w+x])}return clone({w:blueprint.region.w,h:blueprint.region.h,tiles:result})},
   entranceCompilePlan,verifyCompiledEntrances,gameplayCompilePlan,verifyCompiledGameplay,forestCompilePlan,verifyCompiledForest,constructionCompilePlan,compiledConstructionAt,verifyCompiledTraversal,assetCompilePlan,regionalCompilePlan,verifyCompiledRegional,terrainCompilePlan,auditSeams,editCell,inspectCell,sceneryEvidence,habitatCompilePlan,prepareDraft,startWalk,stepWalk,stopWalk,gameplayCheck,gameplayFootprint,objectCheck,objectsAt,gateList,gateRequirements:()=>clone(gateRequirements),gameplayEntities:()=>clone(gameplayEntities),encounterProfiles:()=>clone(encounterProfiles),validateDraft,forestInfo:(x,y)=>clone(forestInfo(x,y)),nativeStructure:(x,y)=>clone(nativeStructure(x,y)),constructionInfo:(x,y)=>clone(constructionInfo(x,y)),setDraft,renderViewport,paintPreview,assetEntries:()=>clone(productionEntries),sample,sampleWindow,collisionWindow,detail,entities,project:p=>clone(surface.project(p)),locate:(x,y)=>clone(surface.locate(x,y)),assetRegistry:()=>clone(registry)

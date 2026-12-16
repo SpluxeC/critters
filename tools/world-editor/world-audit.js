@@ -18,7 +18,7 @@ function anchorMatrix(m,anchors,graph){
  const reachable=a=>{if(!cache.has(a)){const seen=new Set([a]),q=[a];for(let i=0;i<q.length;i++)for(const b of adj.get(q[i])||[])if(!seen.has(b)){seen.add(b);q.push(b)}cache.set(a,seen)}return cache.get(a)};
  return anchorNodes.map(a=>{const label=graph.labels.get(a.node);return {id:a.id,pass:label!==undefined,reaches:label===undefined?[]:anchorNodes.filter(b=>reachable(label).has(graph.labels.get(b.node))).map(b=>b.id)}});
 }
-function capture({nav,surface,maps,createSession,graph,graphTopology,seams,region}){
+function capture({nav,surface,maps,createSession,graph,graphTopology,seams,region,excludeEditorGates=false}){
  const stages=capabilitySamples(),session=createSession(),mapIds=[...new Set(maps.map(m=>m.id))].sort(),links=[...nav.buildingLinks().map(l=>({id:l.id,exitId:l.exitId,kind:l.kind,requirement:l.requirement||'',name:l.name||'',rear:!!l.rear,a:point(l.a),b:point(l.b)})),...nav.links().filter(l=>l.kind==='cave').map(l=>({id:l.id,exitId:l.id,kind:l.kind,routeId:l.routeId,placeId:l.placeId,a:{map:'region',...l.regional},b:{map:l.detailId,...l.local}}))].sort(sort);
  const ids=new Set();for(const l of links){if(ids.has(l.id))throw Error('Duplicate native link '+l.id);ids.add(l.id)}
  const transition=(from,id,to,cap)=>{
@@ -35,7 +35,7 @@ function capture({nav,surface,maps,createSession,graph,graphTopology,seams,regio
  for(const id of mapIds){
   const m=nav.mapDetail(id);if(!m)throw Error('Missing native detail map '+id);
   cells+=m.w*m.h;if(cells>300000||m.w*m.h>20000)throw Error('Native map audit exceeds tile budget');
-  const gates=(m.gates||[]).map(g=>({id:g.id||key(g),x:g.x,y:g.y,requirement:g.requirement||''})).sort(sort);
+  const gates=(m.gates||[]).filter(g=>!excludeEditorGates||g.editorWorldGate!==true).map(g=>({id:g.id||key(g),x:g.x,y:g.y,requirement:g.requirement||''})).sort(sort);
   for(const g of gates)add({map:id,...g},'gate:'+g.id+':'+key(g));
   const points=anchors.get(id).sort(sort);
   if(new Set(points.map(a=>a.id)).size!==points.length)throw Error('Duplicate native anchor '+id);
