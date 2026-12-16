@@ -345,7 +345,7 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
   await prepareDraft(cells);if(extra.length)await prepareDraft(extra);
   const baselines=[],needed=new Set(),W=window.CRITTERS_WORLD_EDITS,ctx={surface,nav,blueprint,terrain,visualKind:r=>hoshinoVisualKind(hoshinoProjectedVisualTile(context,r)),habitatRule:hoshinoHabitatRule};
   for(const c of cells){
-   if(!Object.hasOwn(c,'asset')&&!Object.hasOwn(c,'terrain')&&!Object.hasOwn(c.gameplay||{},'encounter')&&!c.objectProposal&&c.gameplay?.entity?.kind!=='npc'&&c.gameplay?.collision!=='block')continue;
+   if(!Object.hasOwn(c,'asset')&&!Object.hasOwn(c,'terrain')&&!Object.hasOwn(c.gameplay||{},'encounter')&&!c.objectProposal&&!['npc','entrance'].includes(c.gameplay?.entity?.kind)&&c.gameplay?.collision!=='block')continue;
    const b=editCell(c.x,c.y),raw=surface.sample(c.x,c.y);let safe=false,reason='',forestSafe=false,forestReason='',terrainSafe=false,terrainReason='';
    const protectedReason=!b||!raw?'Native cell not inspected':b.map!==c.map||b.localX!==c.localX||b.localY!==c.localY?'Stale coordinates':nativeSceneOccupied(c.x,c.y)||nativeStructure(c.x,c.y)?'Protected scene or construction':'';
    if(protectedReason){reason=forestReason=terrainReason=protectedReason;}
@@ -367,6 +367,8 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
    if(c.objectProposal&&!c.objectProposal.action.startsWith('gate-')||c.gameplay?.entity?.kind==='npc'){
     try{const proposal=c.objectProposal,entity=c.gameplay?.entity,o=proposal?sceneObjects.get(proposal.id):entityById.get(entity.id),kind=proposal?o?.kind:'npc',id=proposal?proposal.id.slice((kind+':'+c.map+':').length):entity.id,dest=proposal?(proposal.action==='move'?{x:proposal.x,y:proposal.y}:null):{x:c.x,y:c.y};if(!o||o.map!==c.map||!['npc','prop'].includes(kind))throw Error('Protected or unsupported scene object');if(dest){const target=editCell(dest.x,dest.y);if(!target?.sceneryInspected||target.asset||nativeSceneOccupied(dest.x,dest.y)||nativeStructure(dest.x,dest.y))throw Error('Object destination requires inspected empty ground')}objectRecord=W.objectRecord(c,kind,id,proposal?'proposal':'gameplay',dest,ctx)}catch(e){objectReason=e.message}
    }
+   let entranceRecord=null,entranceReason='';
+   if(c.gameplay?.entity?.kind==='entrance')try{const a=entranceTarget(raw?.position);if(!a||a.id!==c.gameplay.entity.id||!b||!gameplayCheck(b,c.gameplay,b.asset))throw Error('Native facade destination is protected or changed');entranceRecord=W.validateEntranceRecord({x:c.x,y:c.y,map:c.map,localX:c.localX,localY:c.localY,terrain:a.terrain,source:a.source})}catch(e){entranceReason=e.message}
    let ruleRecord=null,ruleReason='',layeredRecord=null,layeredReason='';
    if(c.objectProposal?.action.startsWith('gate-')||c.gameplay?.collision==='block')try{
     if(c.objectProposal){const p=c.objectProposal;if(!gateCheck(b,p))throw Error('Gate proposal no longer matches native source');if(p.action!=='gate-delete'){const target=editCell(p.x,p.y);if((p.action==='gate-add'||p.x!==c.x||p.y!==c.y)&&(!target?.sceneryInspected||target.asset))throw Error('Gate destination requires inspected empty ground')}ruleRecord=W.gateRecord(c,p,ctx)}
@@ -378,7 +380,7 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
     try{if(protectedReason||!b?.sceneryInspected||b.asset||!b.encounterEligible)throw Error(protectedReason||'Encounter target requires inspected, empty eligible ground');encounterRecord=W.encounterRecord(c,c.gameplay.encounter,ctx)}catch(e){encounterReason=e.message}
    }
    if(b?.asset)needed.add(b.asset.assetId);if(c.asset)needed.add(c.asset.assetId);
-   baselines.push({x:c.x,y:c.y,map:c.map,localX:c.localX,localY:c.localY,terrain:raw?ctx.visualKind(raw):b?.terrain??null,asset:b?.asset??null,inspected:!!b?.sceneryInspected,safe,reason,forestSafe,forestReason,terrainSafe,terrainReason,encounterRecord,encounterReason,constructionRecord,constructionReason,objectRecord,objectReason,ruleRecord,ruleReason,layeredRecord,layeredReason,depth:!!(b?.publishedDepth||b?.asset?.id?.startsWith('native-depth:'))});
+   baselines.push({x:c.x,y:c.y,map:c.map,localX:c.localX,localY:c.localY,terrain:raw?ctx.visualKind(raw):b?.terrain??null,asset:b?.asset??null,inspected:!!b?.sceneryInspected,safe,reason,forestSafe,forestReason,terrainSafe,terrainReason,encounterRecord,encounterReason,constructionRecord,constructionReason,objectRecord,objectReason,entranceRecord,entranceReason,ruleRecord,ruleReason,layeredRecord,layeredReason,depth:!!(b?.publishedDepth||b?.asset?.id?.startsWith('native-depth:'))});
   }
   return clone({baselines,assets:[...needed].map(id=>entriesById.get(id)).filter(Boolean).map(a=>({id:a.id,placeable:!!a.placeable,art:a.art}))});
  }
@@ -801,7 +803,7 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
   const coordinate=r=>{const raw=surface.sample(r.x,r.y),p=raw?.position;if(!p||p.map!==r.map||p.x!==r.localX||p.y!==r.localY)throw Error('Published projection mismatch '+W.key(r.map,r.localX,r.localY));return {raw,p,m:p.map==='region'?null:nav.mapDetail(p.map),k:p.x+','+p.y}};
   const fail=(message,r)=>{throw Error(message+' '+W.key(r.map,r.localX,r.localY))};
   const vis=raw=>hoshinoVisualKind(hoshinoProjectedVisualTile(context,raw));
-  const checks={scenery:0,terrain:0,encounters:0,construction:0,objects:0,rules:0,layered:0};
+  const checks={scenery:0,terrain:0,encounters:0,construction:0,objects:0,rules:0,layered:0,entrances:0};
   const inspect=[...batch.scenery,...(batch.construction||[])].map(r=>({x:r.x,y:r.y,asset:null}));
   if(inspect.length)await prepareDraft(inspect);
   for(const r of batch.scenery){
@@ -843,6 +845,7 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
     if(actual)for(const {cap} of caps)if(!!nav.valid({map:r.map,x:actual.x,y:actual.y},cap)!==!!terrain.meets(actual.requirement,cap))fail('Native gate capability mismatch',r);
    }checks.rules++;
   }
+  for(const r of batch.entrances||[]){coordinate(r);verifyCompiledEntrances([{...r,gameplay:{entity:{kind:'entrance',id:r.source.id+':a'}}}]);const old={map:r.map,x:r.source.x,y:r.source.y},session=window.CRITTERS_HOSHINO_NAVIGATION.create(blueprint,terrain,settlements,old,{surface});session.setActorProvider(map=>population.actors(map));if(!W.recoverEntrance(session,old,initialCap))fail('Old doorway save recovery failed',r);checks.entrances++}
   return clone({batchId:batch.id,checks,capabilityProfiles:caps.length,records:Object.values(checks).reduce((a,b)=>a+b,0)});
  }
 

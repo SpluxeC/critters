@@ -19,7 +19,7 @@ function partition(draft){
    const kind=field==='asset'?a?.assetId?.startsWith('forest:')?'forest':a?.assetId?.startsWith('build:')?'construction':'scenery':
     field==='terrain'?a==='water'?'water':'terrain':
     field==='objectProposal'?a.action.startsWith('gate-')?'gate':'object':
-    own(a,'encounter')?'encounter':a.entity?.kind==='npc'?'object':'gameplay';
+    own(a,'encounter')?'encounter':a.entity?.kind==='npc'?'object':a.entity?.kind==='entrance'?'entrance':'gameplay';
    ops.push({id:index+':'+field,index,field,kind,coordinate:coord(cell),value:clone(a),flags:Object.fromEntries(['structuralProposal','terrainProposal','recoveryProposal'].filter(k=>own(cell,k)).map(k=>[k,cell[k]]))});
   }
  }
@@ -124,7 +124,7 @@ function compileRule(c,proof,published){
 }
 function plan(draft,{evidence=null,published=W.buildLayers({format:W.FORMAT,version:1,batches:[]},[]),batchId='batch-preview',catalog=null}={}){
  if(!/^batch-[a-z0-9-]{1,64}$/.test(batchId))throw Error('Invalid batch ID');
- const operations=partition(draft),proof=evidenceIndex(draft,evidence),results=[],scenery=[],terrain=[],encounters=[],construction=[],objects=[],rules=[],layered=[],combined=new Map();
+ const operations=partition(draft),proof=evidenceIndex(draft,evidence),results=[],scenery=[],terrain=[],encounters=[],construction=[],objects=[],rules=[],layered=[],entrances=[],combined=new Map();
  const byId=new Map(),oldIds=new Map(),byCell=new Map();
  if(proof)for(const b of proof.cells.values())if(b.asset){if(oldIds.has(b.asset.id))throw Error('Duplicate native scenery identity in evidence');oldIds.set(b.asset.id,b)}
  for(const op of operations){
@@ -133,6 +133,7 @@ function plan(draft,{evidence=null,published=W.buildLayers({format:W.FORMAT,vers
    let rr=combined.get(op.index);if(!rr){rr=compileLayered(c0,proof,published);combined.set(op.index,rr);if(rr.record)layered.push(rr.record)}
    results.push(rr.reason?{...op,status:'pending',phase:PHASE.layered,reason:rr.reason}:{...op,status:'compiled',layer:'terrain-encounter'});continue;
   }
+  if(op.kind==='entrance'){const e=proof?.cells.get(coords(c0)),v=e?.entranceRecord;let reason='';try{if(ACTION.filter(k=>own(c0,k)).length!==1||Object.keys(c0.gameplay).length!==1||!v||!W.same(coord(v),coord(c0))||c0.gameplay.entity.id!==v.source.id+':a')throw Error(e?.entranceReason||'Export matching native entrance evidence');W.validateEntranceRecord(v)}catch(err){reason=err.message}if(reason)results.push({...op,status:'pending',phase:PHASE.object,reason});else{entrances.push(clone(v));results.push({...op,status:'compiled'})}continue}
   if(op.kind==='gate'||op.kind==='gameplay'&&c0.gameplay?.collision==='block'){const rr=compileRule(c0,proof,published);if(rr.reason)results.push({...op,status:'pending',phase:PHASE[op.kind],reason:rr.reason});else{rules.push(rr.record);results.push({...op,status:'compiled'})}continue}
   if(op.field==='terrain'){const r=compileTerrain(draft.cells[op.index],proof,published);if(r.reason)results.push({...op,status:'pending',phase:r.phase,reason:r.reason});else{terrain.push(r.record);results.push({...op,kind:r.record.before==='water'||r.record.after==='water'?'water':'terrain',status:'compiled'})}continue}
   if(op.kind==='construction'||op.field==='asset'&&W.constructionSpec(proof?.cells.get(coords(draft.cells[op.index]))?.asset?.assetId)){
@@ -165,12 +166,13 @@ function plan(draft,{evidence=null,published=W.buildLayers({format:W.FORMAT,vers
  const objectIds=new Set();
  for(const r of objects){if(objectIds.has(r.sourceId))mark(r,'Duplicate object source',PHASE.object);objectIds.add(r.sourceId);for(const p of [r.before,r.after].filter(Boolean)){const k=W.key(r.map,p.x,p.y);if(claimed.has(k))mark(r,'Object overlaps another compiled operation',PHASE.object);claimed.set(k,r)}}
  for(const rr of rules){const result=resultIndex.get((rr.kind==='gate'?'gate':'gameplay')+':'+coords(rr));for(const k of new Set([coords(rr),...(rr.kind==='gate'&&rr.after?[W.key(rr.map,rr.after.x,rr.after.y)]:[])])){if(claimed.has(k)){result.status='pending';result.phase=PHASE.layered;result.reason='Gameplay rule overlaps another compiled operation'}claimed.set(k,rr)}}
+ for(const r of entrances){const result=resultIndex.get('entrance:'+coords(r));for(const k of [coords(r),W.key(r.map,r.source.x,r.source.y),W.key(r.map,r.localX,r.localY+1),W.key(r.map,r.source.x,r.source.y+1)]){if(claimed.has(k)){result.status='pending';result.phase=PHASE.object;result.reason='Entrance threshold or approach overlaps another edit'}claimed.set(k,r)}}
  const pending=results.filter(r=>r.status!=='compiled').length;
- return {format:'critters-complete-batch-plan',version:1,batchId,sourceRevision:draft.sourceRevision,counts:{cells:draft.cells.length,operations:operations.length,compiled:operations.length-pending,pending},operations:results,scenery:scenery.filter(r=>byCell.get(coords(r)).result.status==='compiled'),terrain,encounters,construction,objects,rules,layered,readyForCandidate:pending===0,productionReady:false};
+ return {format:'critters-complete-batch-plan',version:1,batchId,sourceRevision:draft.sourceRevision,counts:{cells:draft.cells.length,operations:operations.length,compiled:operations.length-pending,pending},operations:results,scenery:scenery.filter(r=>byCell.get(coords(r)).result.status==='compiled'),terrain,encounters,construction,objects,rules,layered,entrances,readyForCandidate:pending===0,productionReady:false};
 }
 function candidateFiles(report,draftSha256,published){
  if(!report.readyForCandidate||report.counts.pending!==0||report.productionReady!==false)throw Error('Incomplete batch is not a release candidate');
- const batchId=report.batchId,batch={format:'critters-world-edit-batch',version:1,id:batchId,draftSha256,scenery:report.scenery,terrain:report.terrain,encounters:report.encounters,construction:report.construction,objects:report.objects,rules:report.rules,layered:report.layered};
+ const batchId=report.batchId,batch={format:'critters-world-edit-batch',version:1,id:batchId,draftSha256,scenery:report.scenery,terrain:report.terrain,encounters:report.encounters,construction:report.construction,objects:report.objects,rules:report.rules,layered:report.layered,entrances:report.entrances};
  const batchBytes=Buffer.from(JSON.stringify(batch)+'\n'),descriptor={id:batchId,path:'data/world-edits/batches/'+batchId+'.json',bytes:batchBytes.length,sha256:hash(batchBytes)};
  if(published.manifest.batches.some(b=>b.id===batchId))throw Error('Batch already exists');
  const manifest={...published.manifest,batches:[...published.manifest.batches,descriptor]};

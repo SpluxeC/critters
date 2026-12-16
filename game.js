@@ -6032,10 +6032,11 @@ async function loadHoshino(){
    }
   }
   const worldEdits=await window.CRITTERS_WORLD_EDITS.load();
-  if(worldEdits.scenery.length||worldEdits.terrain.length||worldEdits.encounters.length||worldEdits.construction.length||worldEdits.objects.length||worldEdits.rules.length){
+  if(worldEdits.scenery.length||worldEdits.terrain.length||worldEdits.encounters.length||worldEdits.construction.length||worldEdits.objects.length||worldEdits.rules.length||worldEdits.entrances.length){
    const editNav=window.CRITTERS_HOSHINO_NAVIGATION.create(blueprint,terrain,settlements,{map:'region',x:0,y:0},{surface});
    const visualKind=raw=>hoshinoVisualKind(hoshinoProjectedVisualTile({nav:editNav,surface},raw));
    window.CRITTERS_WORLD_EDITS.applyPhysical(worldEdits,{surface,nav:editNav,blueprint,terrain,visualKind,habitatRule:hoshinoHabitatRule});
+   await window.CRITTERS_WORLD_EDITS.applyEntrances(worldEdits,{blueprint,terrain,settlements,surface,layout,createNav:window.CRITTERS_HOSHINO_NAVIGATION.create,town:window.CRITTERS_TOWN_ART});
    if(worldEdits.construction.some(r=>window.CRITTERS_WORLD_EDITS.fenceSpec(r.after?.assetId))&&!await window.HoshinoFences.load())throw Error('Published fence artwork unavailable');
    const decorIds=new Set(),treePaths=new Set(),town=window.CRITTERS_TOWN_ART;
    for(const r of worldEdits.scenery){const a=r.after;if(!a)continue;const f=window.CRITTERS_WORLD_EDITS.forestSpec(a.assetId);if(f?.tree){const path=town.asset(f.theme,'tree');if(!path||!Object.hasOwn(town.themes,f.theme))throw Error('Unknown published forest theme');treePaths.add(path)}else decorIds.add(f?.naturalId||a.assetId.slice(6))}
@@ -6075,6 +6076,7 @@ function hoshinoArrival(blueprint,nav,cap,state,fresh=false){
  if(!nav.valid(initial,cap))throw Error('Invalid authored home spawn');
  if(fresh)return initial;
  if(state.hoshinoPosition&&nav.restore(state.hoshinoPosition,cap))return nav.position();
+ if(window.CRITTERS_WORLD_EDITS.recoverEntrance(nav,state.hoshinoPosition,cap))return nav.position();
  if(nav.recoverResidentialYard(state.hoshinoPosition,cap)||nav.recoverHinodeSpatial?.(state.hoshinoPosition,cap))return nav.position();
  const relocated=window.CRITTERS_HOSHINO_OPENING_DESIGN.recover(nav,state.hoshinoPosition,cap);
  if(relocated&&nav.restore(relocated,cap))return nav.position();
