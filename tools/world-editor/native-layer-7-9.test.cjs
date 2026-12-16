@@ -13,7 +13,7 @@ function fixture(){
  let actorProvider=null;
  const regional=new Map(),blueprint={details:{chart:m},region:{encounters:{'0,0':'water'},encounterConfig:{'0,0':profile('water').config},gates:[]}};
  const surface={sample(x,y){if(x>=100)return {position:{map:'region',x,y},tile:regional.get(x+','+y)||{terrain:'water',cellX:4,cellY:4,landGrass:false}};return {position:{map:'chart',x,y},tile:m.terrain[y*m.w+x]}},localOverride:()=>null,setWorldEditTile(x,y,t){regional.set(x+','+y,t)}};
- const nav={endpoints:()=>[],localElevationStep:()=>true,setActorProvider(fn){actorProvider=fn},valid(p,cap){const {x,y}=p;if(p.map==='region')return !!(cap.waterCritter&&cap.saddle);if(x<0||y<0||x>=m.w||y>=m.h)return false;const k=x+','+y,t=m.terrain[y*m.w+x];return !m.residentialYards.fences[k]&&m.editorConstruction?.[k]?.family!=='ledge'&&m.elevation[k]?.kind!=='cliff'&&t!=='wall'&&(t!=='water'||!!(cap.waterCritter&&cap.saddle))&&!(actorProvider?actorProvider(p.map):m.npcs).some(n=>n.x===x&&n.y===y)}};
+ const nav={endpoints:()=>[],localElevationStep:()=>true,setActorProvider(fn){actorProvider=fn},valid(p,cap){const {x,y}=p;if(p.map==='region')return !!(cap.waterCritter&&cap.saddle);if(x<0||y<0||x>=m.w||y>=m.h)return false;const k=x+','+y,t=m.terrain[y*m.w+x];return !m.editorWorldBlocks?.[k]&&!m.gates.some(g=>g.x===x&&g.y===y&&(cap.badges||0)<Number(g.requirement.slice(6)))&&!m.residentialYards.fences[k]&&m.editorConstruction?.[k]?.family!=='ledge'&&m.elevation[k]?.kind!=='cliff'&&t!=='wall'&&(t!=='water'||!!(cap.waterCritter&&cap.saddle))&&!(actorProvider?actorProvider(p.map):m.npcs).some(n=>n.x===x&&n.y===y)}};
  const habitatRule=(t,d,x,y)=>typeof t==='object'?t.encounter||null:d?.encounters?.[x+','+y]||null;
  return {m,ctx:{surface,nav,blueprint,terrain:{},visualKind:r=>typeof r.tile==='string'?r.tile:r.tile.terrain,habitatRule},regional};
 }
@@ -159,4 +159,40 @@ test('new stationary resident can be moved and erased in later batches',()=>{
  assert.equal(m.npcs.find(n=>n.id===o.id).x,5);
  W.applyPhysical(layers(batch({objects:[{...record(5,5),source:{id:o.id,x:5,y:5},action:'delete'}]})),ctx);
  assert.equal(m.npcs.some(n=>n.id===o.id),false);
+});
+
+test('checkpoint add, move, requirement update and delete preserve exact native identity',()=>{
+ const {m,ctx}=fixture(),c={...q(4,4),objectProposal:{action:'gate-add',id:'gate-draft:4,4',x:4,y:4,name:'Checkpoint',requirement:'Badge 2'}};
+ const a=W.gateRecord(c,ctx);W.applyPhysical(layers(batch({gates:[a]})),ctx);
+ assert.equal(ctx.nav.valid({map:'chart',x:4,y:4},{badges:1}),false);assert.equal(ctx.nav.valid({map:'chart',x:4,y:4},{badges:2}),true);
+ const change={...q(4,4),objectProposal:{action:'gate-update',id:'gate:chart:'+a.after.id,x:5,y:5,name:'New checkpoint',requirement:'Badge 3'}},b=W.gateRecord(change,ctx);
+ W.applyPhysical(layers(batch({gates:[b]})),ctx);assert.equal(m.gates[0].id,a.after.id);assert.equal(ctx.nav.valid({map:'chart',x:4,y:4},{}),true);assert.equal(ctx.nav.valid({map:'chart',x:5,y:5},{badges:2}),false);
+ const d=W.gateRecord({...q(5,5),objectProposal:{action:'gate-delete',id:'gate:chart:'+a.after.id}},ctx);W.applyPhysical(layers(batch({gates:[d]})),ctx);assert.equal(m.gates.length,0);
+});
+test('gate requirement grammar rejects unknowns and allows a water-mount conjunction',()=>{
+ assert.equal(W.validRequirement('Badge 9'),false);assert.equal(W.validRequirement('Badge 2 + Water Critter + saddle'),true);
+ const {m,ctx}=fixture();m.gates.push({id:'protected',name:'Admission',x:4,y:4,requirement:'Badge 1'});
+ assert.throws(()=>W.gateRecord({...q(4,4),objectProposal:{action:'gate-delete',id:'gate:chart:protected'}},ctx),/Protected/);
+});
+test('terrain and aquatic encounter compile atomically as two ledger operations',()=>{
+ const {m,ctx}=fixture(),c={...q(4,4),terrain:'water',gameplay:{encounter:'chart:1,2'}},r=W.layeredRecord(c,ctx);
+ const draft={format:'critters-hoshino-editor-draft',version:2,sourceRevision:'fixture',base:[],cells:[c]},evidence={format:'critters-native-scenery-evidence',version:1,draft,assets:[],baselines:[{...q(4,4),terrain:'grass',extra:{kind:'layered',record:r}}]};
+ const plan=B.plan(draft,{evidence});assert.equal(plan.readyForCandidate,true);assert.equal(plan.counts.compiled,2);assert.equal(plan.layered.length,1);
+ W.applyPhysical(layers(batch({layered:plan.layered})),ctx);assert.equal(m.terrain[52],'water');assert.equal(m.encounters['4,4'],'water');assert.equal(ctx.nav.valid({map:'chart',x:4,y:4},{}),false);
+ assert.equal(W.aquaticTarget(ctx.surface.sample(4,4),m,ctx.habitatRule).config.rate,12);
+});
+test('drain an existing aquatic habitat and clear its encounter in one batch',()=>{
+ const {m,ctx}=fixture(),c={...q(1,2),terrain:'grass',gameplay:{encounter:'none'}},r=W.layeredRecord(c,ctx);
+ W.applyPhysical(layers(batch({layered:[r]})),ctx);assert.equal(m.terrain[25],'grass');assert.equal(m.encounters['1,2'],undefined);
+});
+test('local collision block retains native terrain and rejects disconnected ground',()=>{
+ const {m,ctx}=fixture(),r=W.inspectExtra('blocks',{...record(4,4),action:'block'},ctx);
+ W.applyPhysical(layers(batch({blocks:[r]})),ctx);assert.equal(m.terrain[52],'grass');assert.equal(ctx.nav.valid({map:'chart',x:4,y:4},{}),false);
+ const x=fixture();for(let y=0;y<12;y++)if(y!==5)x.m.terrain[y*12+6]='wall';
+ assert.throws(()=>W.applyPhysical(layers(batch({blocks:[{...record(6,5),action:'block'}]})),x.ctx),/disconnects/);
+});
+test('gate destination overlap refuses candidate rather than dropping other edits',()=>{
+ const {ctx}=fixture(),c={...q(4,4),objectProposal:{action:'gate-add',id:'gate-draft:4,4',x:5,y:5,name:'Checkpoint',requirement:'Badge 2'}},d={...q(5,5),gameplay:{collision:'block'}};
+ const r=W.gateRecord(c,ctx),b=W.inspectExtra('blocks',{...record(5,5),action:'block'},ctx),draft={format:'critters-hoshino-editor-draft',version:2,sourceRevision:'fixture',base:[],cells:[c,d]},evidence={format:'critters-native-scenery-evidence',version:1,draft,assets:[],baselines:[{...q(4,4),extra:{kind:'gates',record:r}},{...q(5,5),extra:{kind:'blocks',record:b}}]};
+ assert.equal(B.plan(draft,{evidence}).readyForCandidate,false);assert.throws(()=>layers(batch({gates:[r],blocks:[b]})),/checkpoint coverage/);
 });
