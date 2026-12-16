@@ -241,7 +241,7 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
    s=previewState;s.worldMinutes=options.night?1320:720;hoshinoRuntime=renderRuntime;hoshinoOwner=null;
    if(C.width!==width||C.height!==height){C.width=width;C.height=height;}
    resetTerrainFrame();
-   drawHoshino({zoom:z/S,vw:width*S/z,vh:height*S/z,ox:x*S,oy:y*S,now:options.still?0:performance.now(),still:!!options.still,layers:options.layers||{},captureTerrain,captureGround,captureDepth,captureRoutePath,captureStructure,captureForest,captureCompiledForest,captureCompiledRegional,nativeFenceMask,previewObjects,previewActors,encounterAt:(x,y)=>!!draft.get(cellKey(x,y))?.gameplay?.encounter,drawDraft:(ox,oy,vw,vh,depth)=>drawDraft(ox,oy,vw,vh,!!options.still,!!options.night,options.layers,depth)});
+   drawHoshino({zoom:z/S,vw:width*S/z,vh:height*S/z,ox:x*S,oy:y*S,now:options.still?0:performance.now(),still:!!options.still,layers:options.layers||{},captureTerrain,captureGround,captureFieldEmpty,captureDepth,captureRoutePath,captureStructure,captureForest,captureCompiledForest,captureCompiledRegional,nativeFenceMask,previewObjects,previewActors,encounterAt:(x,y)=>!!draft.get(cellKey(x,y))?.gameplay?.encounter,drawDraft:(ox,oy,vw,vh,depth)=>drawDraft(ox,oy,vw,vh,!!options.still,!!options.night,options.layers,depth)});
    const out=target.getContext('2d');out.setTransform(1,0,0,1,0,0);out.imageSmoothingEnabled=false;out.clearRect(0,0,width,height);out.drawImage(C,0,0);
    return true;
   }finally{s=oldS;hoshinoRuntime=oldRuntime;hoshinoOwner=oldOwner;}
@@ -312,6 +312,7 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
   const raw=surface.sample(b.x,b.y),p=raw?.position,t=raw?.tile,m=p&&nav.mapDetail(p.map),k=p&&p.x+','+p.y;
   return !!p&&!!t&&!t.naturalBorder&&!t.overlay&&!t.bridge&&!t.waterRoute&&!t.elevationKind&&!t.level&&!t.ledgeDirection&&!t.cutter&&!hoshinoTallGrassTile(t,m,p.x,p.y)&&!m?.elevation?.[k]&&!m?.hinodeLandscape?.solids?.[k]&&!m?.hinodeSpatial?.privateCells?.[k]&&!(m?.places||[]).some(o=>p.x>=o.x&&p.x<o.x+o.w&&p.y>=o.y&&p.y<o.y+o.h)&&![...(m?.interactive||[]),...(m?.gates||[]),...(m?.npcs||[])].some(o=>o.x===p.x&&o.y===p.y)&&!nav.endpoints(p.map).some(o=>o.x===p.x&&o.y===p.y&&o.kind!=='settlement');
  }
+ function captureFieldEmpty(x,y){const b=captureTerrain(x,y);if(!b||b.sceneryInspected||!fieldSceneryAllowed(b,null))return false;return captureGround(x,y,null,25,17,'field-empty');}
  function captureGround(x,y,id,w,h,groundSource=null,stableId=null,stableOrigin=null){
   const k=cellKey(x,y),b=captureTerrain(x,y);if(!b)return false;
   if(!b.sceneryInspected){
