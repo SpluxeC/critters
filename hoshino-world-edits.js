@@ -30,7 +30,7 @@ function validateTerrainRecord(r){
  if(!r||typeof r.map!=='string'||!r.map||!['x','y','localX','localY'].every(k=>Number.isInteger(r[k])&&r[k]>=0)||r.map==='region'&&(r.x!==r.localX||r.y!==r.localY)||!MATERIALS.includes(r.before)||!MATERIALS.includes(r.after)||r.before===r.after)throw Error('Invalid terrain edit');
 }
 
-const EXTRA=['construction','habitats','objects','gates','blocks','layered'];
+const EXTRA=['construction','habitats','objects','gates','blocks','layered','linked'];
 const CARD=[[0,-1],[1,0],[0,1],[-1,0]];
 function spec(id){
  if(id==='build:pond')return {family:'pond',axis:null,blocking:true};
@@ -115,6 +115,11 @@ function validateExtra(kind,r){
   if(b&&(b.oneWay||/admission$/i.test(b.name)))throw Error('Protected checkpoint');
   if(a&&b&&!same({...b,x:a.x,y:a.y,name:a.name,requirement:a.requirement},a))throw Error('Checkpoint metadata changed');
   if(a&&!b&&!same(a,{id:'editor-gate:'+r.x+','+r.y,type:'story',notes:'Editor checkpoint',oneWay:false,direction:'',x:a.x,y:a.y,name:a.name,requirement:a.requirement}))throw Error('Unexpected checkpoint metadata');
+ }else if(kind==='linked'){
+  const s=r.source;
+  if(r.map==='region'||!['entrance','building'].includes(r.kind)||!s||![s.id,s.exitId,s.buildingId].every(v=>typeof v==='string'&&v)||s.id===s.exitId||![s.x,s.y].every(Number.isInteger)||s.x<1||s.y<1)throw Error('Invalid linked object identity');
+  if(r.kind==='entrance'&&(typeof s.map!=='string'||s.map!=='interior:'+s.buildingId||s.y!==r.localY||Math.abs(s.x-r.localX)!==1||!['grass','yard','path','road','plaza','stone','wall','floor'].includes(r.terrain)))throw Error('Entrance must move one tile sideways on its own front facade');
+  if(r.kind==='building'&&(![s.w,s.h,s.doorX,s.doorY].every(Number.isInteger)||s.w<2||s.h<2||s.w>20||s.h>20||s.doorY!==s.y+s.h-1||s.doorX<s.x||s.doorX>=s.x+s.w||r.localX<2||r.localY<2||overlaps({x:s.x,y:s.y,w:s.w,h:s.h},{x:r.localX,y:r.localY,w:s.w,h:s.h})))throw Error('Invalid detached building move');
  }else if(kind==='blocks'){
   if(r.map==='region'||r.action!=='block'||!['grass','yard','path','road','stone','plaza'].includes(r.terrain))throw Error('Invalid local collision block');
  }else if(kind==='layered'){
@@ -338,7 +343,7 @@ function localConstruction(all,ctx,caps){
  }
 }
 function applyExtra(batch,ctx,currentScenery){
- const all=EXTRA.filter(k=>!['gates','layered'].includes(k)).flatMap(kind=>(batch[kind]||[]).map(r=>{
+ const all=EXTRA.filter(k=>!['gates','layered','linked'].includes(k)).flatMap(kind=>(batch[kind]||[]).map(r=>{
   if(currentScenery.get(key(r.map,r.localX,r.localY))?.after)throw Error('Native target contains published scenery');
   return {kind,r,v:checkExtraTarget(kind,r,ctx)};
  }));
@@ -380,6 +385,133 @@ function applyExtra(batch,ctx,currentScenery){
  }
 }
 
+function remapEntranceGraph(graph,aliases){
+ const labels=new Map(),edges=new Map(),id=n=>aliases.get(n)??n;
+ for(const [n,l] of graph.labels){const k=id(n);if(labels.has(k))throw Error('Entrance graph alias collides');labels.set(k,l)}
+ for(const [n,out] of graph.edges)edges.set(id(n),out.map(id));
+ return {labels,edges};
+}
+async function applyNativeEntrances(blueprint,terrain,settlements,surface,layout,ops,createNav,town,chartGraph,compareGraph,remapGraph){
+ const initial={badges:0,storyFlags:{},puzzles:{},defeated:{}},caps=[initial,{...initial,starterReceived:true,rivalBattleCompleted:true,introComplete:true,badges:1,vegetationCutter:true},{...initial,badges:8,starterReceived:true,rivalBattleCompleted:true,introComplete:true,vegetationCutter:true,waterCritter:true,saddle:true,homesteadOwned:true,paragonRegistered:true,storyFlags:{storyResolved:true}}];
+ const create=()=>createNav(blueprint,terrain,settlements,{map:'region',x:0,y:0},{surface}),before=create(),charts=new Set(layout.charts().map(c=>c.id)),groups=new Map(),seen=new Set(),topology={CARD:[[0,-1],[1,0],[0,1],[-1,0]]};
+ const key=(x,y)=>x+','+y,same=(a,b)=>a?.map===b?.map&&a?.x===b?.x&&a?.y===b?.y;
+ const protectedAt=(m,map,x,y,ignore)=>{const k=key(x,y);return !!(surface.localOverride(map,x,y)||m.restrictions?.[k]||m.elevation?.[k]||m.encounters?.[k]||m.encounterConfig?.[k]||m.residentialYards?.fences?.[k]||m.hinodeLandscape?.solids?.[k]||m.hinodeLandscape?.placements?.[k]||m.hinodeLandscape?.materials?.[k]||m.hinodeSpatial?.privateCells?.[k]||[...(m.interactive||[]),...(m.gates||[]),...(m.npcs||[]),...(m.npcs||[]).flatMap(n=>n.patrol||[])].some(n=>n.id!==ignore&&n.x===x&&n.y===y))};
+ for(const o of ops){
+  const m=blueprint.details[o.map],s=o.source,b=m?.places?.find(b=>b.id===s.buildingId),l=before.buildingLinks().find(l=>l.id===s.id),d=m?.interactive?.find(d=>d.id===s.id&&d.type==='door'),target={map:o.map,x:o.x,y:o.y},old={map:o.map,x:s.x,y:s.y},p={map:o.map,x:o.x,y:o.y+1},oldApproach={map:o.map,x:s.x,y:s.y+1};
+  if(!charts.has(o.map)||!m?.approvedLayout||!b?.interior||!['home','shop','center','public'].includes(b.type)||b.name==='Player home'||b.name==='Personal Home'||!l||l.kind!=='building'||l.rear||l.requirement||!same(l.a,old)||l.b.map!==s.map||l.exitId!==s.exitId||l.b.map!=='interior:'+b.id||!d||d.requirement||d.x!==s.x||d.y!==s.y||s.y!==b.y+b.h-1||o.y!==s.y||o.x<b.x+1||o.x>=b.x+b.w-1||Math.abs(o.x-s.x)!==1||!m.facadeCollision?.[b.id]||m.terrain[s.y*m.w+s.x]!=='door'||m.terrain[o.y*m.w+o.x]!==o.terrain||seen.has(s.id)||m.editorEntrances)throw Error('Protected or changed native entrance');
+  if(before.buildingLinks().some(q=>q.id!==l.id&&(q.a.map===o.map&&q.a.x>=b.x&&q.a.x<b.x+b.w&&q.a.y>=b.y&&q.a.y<=b.y+b.h||q.b.map===l.b.map))||before.endpoints(o.map).some(e=>e.id!==l.id&&(same({map:o.map,...e},target)||same({map:o.map,...e},p)))||protectedAt(m,o.map,s.x,s.y,d.id)||protectedAt(m,o.map,o.x,o.y)||protectedAt(m,o.map,p.x,p.y)||protectedAt(m,o.map,oldApproach.x,oldApproach.y))throw Error('Entrance or approach overlaps protected native data');
+  if(!caps.every(c=>before.valid(old,c)&&before.valid(oldApproach,c)&&before.valid(p,c)&&!before.valid(target,c)&&before.localElevationStep(o.map,oldApproach.x,oldApproach.y,old.x,old.y)))throw Error('Entrance requires a solid facade socket and two safe approaches');
+  if(!before.endpoints(l.b.map).some(e=>e.id===s.exitId&&e.x===l.b.x&&e.y===l.b.y))throw Error('Missing reciprocal native doorway');
+  // Existing save coordinates are preserved by the unchanged map IDs; old
+  // threshold saves still require separate migration review before release.
+  let u=groups.get(o.map);if(!u){u={m,map:o.map,changes:[],original:{terrain:m.terrain,interactive:m.interactive,facadeCollision:m.facadeCollision},graphs:caps.map(c=>chartGraph(m,o.map,before,c,topology))};groups.set(o.map,u)}
+  u.changes.push({o,b,l,d,target,old,p,oldApproach});seen.add(s.id);
+ }
+ try{
+  for(const u of groups.values()){
+   const m=u.m;m.terrain=m.terrain.slice();m.interactive=m.interactive.map(d=>({...d}));m.editorEntrances=Object.create(null);
+   for(const q of u.changes){const {o,d,old,target}=q,n=m.interactive.find(v=>v.id===d.id);
+    m.terrain[old.y*m.w+old.x]=o.terrain;m.terrain[target.y*m.w+target.x]='door';n.x=target.x;n.y=target.y;
+    m.editorEntrances[key(target.x,target.y)]=Object.freeze({...o,returnPoint:{...q.l.b}});
+   }
+   // Recompute collision from the actual remapped facade artwork; reject
+   // missing art and changes to unrelated building masks.
+   await town.prepareCollision({details:{[u.map]:m}});
+   const changed=new Set(u.changes.map(q=>q.b.id));
+   for(const [id,mask] of Object.entries(u.original.facadeCollision))if(!changed.has(id)&&JSON.stringify(mask)!==JSON.stringify(m.facadeCollision?.[id]))throw Error('Unrelated facade collision changed');
+   for(const q of u.changes)if(!m.facadeCollision?.[q.b.id])throw Error('Updated facade collision artwork unavailable');
+  }
+  const after=create();
+  for(const u of groups.values()){
+   const aliases=new Map(u.changes.map(q=>[q.target.y*u.m.w+q.target.x,q.old.y*u.m.w+q.old.x]));
+   for(let i=0;i<caps.length;i++){
+    const cap=caps[i],g=chartGraph(u.m,u.map,after,cap,topology),remapped=remapGraph(g,aliases),original=u.graphs[i];
+    if(remapped.labels.size!==original.labels.size||[...original.labels.keys()].some(n=>!remapped.labels.has(n)))throw Error('Facade relocation changed unrelated walkable cells');
+    compareGraph(original,remapped);
+    for(const q of u.changes){
+     const l=after.buildingLinks().find(l=>l.id===q.l.id);
+     if(!l||!same(l.a,q.target)||!same(l.b,q.l.b)||l.exitId!==q.l.exitId||l.requirement!==q.l.requirement||after.valid(q.old,cap)||!after.valid(q.target,cap))throw Error('Native facade/reciprocal link mismatch');
+     const session=create();if(!session.restore(q.p,cap)||!session.step(0,-1,cap)||!same(session.position(),q.target)||!session.transition(l.id,cap)||!same(session.position(),l.b)||!session.transition(l.exitId,cap)||!same(session.position(),q.target)||!session.step(0,1,cap)||!same(session.position(),q.p))throw Error('Native entrance and return traversal failed');
+    }
+   }
+  }
+ }catch(e){for(const u of groups.values()){Object.assign(u.m,u.original);delete u.m.editorEntrances}throw e}
+}
+
+function compareBuildingGraph(before,after,excluded,compare){
+ const shared=new Set([...before.labels.keys()].filter(n=>after.labels.has(n)&&!excluded.has(n)));
+ for(const n of before.labels.keys())if(!excluded.has(n)&&!after.labels.has(n))throw Error('Unrelated walkable cell lost');
+ for(const n of after.labels.keys())if(!excluded.has(n)&&!before.labels.has(n))throw Error('Unrelated walkable cell opened');
+ const restrict=g=>({labels:new Map([...g.labels].filter(([n])=>shared.has(n))),edges:new Map([...g.edges].filter(([n])=>shared.has(n)).map(([n,v])=>[n,v.filter(k=>shared.has(k))]))});
+ compare(restrict(before),restrict(after));
+ const retained=new Set([...shared].map(n=>after.labels.get(n)));for(const l of after.labels.values())if(!retained.has(l))throw Error('Building move creates isolated walkable ground');
+}
+async function applyNativeBuildings(bp,terrain,settlements,surface,layout,ops,createNav,town,benchmark,settlementDecor,footprint,overlaps,eligible,graph,compare,compareFootprint){
+ const create=()=>createNav(bp,terrain,settlements,{map:'region',x:0,y:0},{surface}),before=create(),links=before.buildingLinks(),charts=new Set(layout.charts().map(c=>c.id)),initial={badges:0,storyFlags:{},puzzles:{},defeated:{}},caps=[initial,{...initial,badges:1,starterReceived:true,rivalBattleCompleted:true,introComplete:true,vegetationCutter:true},{...initial,badges:8,starterReceived:true,rivalBattleCompleted:true,introComplete:true,vegetationCutter:true,waterCritter:true,saddle:true,homesteadOwned:true}],topology={CARD:[[0,-1],[1,0],[0,1],[-1,0]]},groups=new Map(),same=(a,b)=>a?.map===b?.map&&a?.x===b?.x&&a?.y===b?.y;
+ for(const o of ops){
+  const m=bp.details[o.map],s=o.source,b=m?.places?.find(q=>q.id===s.buildingId),l=links.find(q=>q.id===s.id),door=m?.interactive?.find(q=>q.id===s.id&&q.type==='door'),dest={x:o.x,y:o.y,w:s.w,h:s.h};
+  if(!charts.has(o.map)||!eligible(m,b,l,links)||!door||door.requirement||b.x!==s.x||b.y!==s.y||b.w!==s.w||b.h!==s.h||door.x!==s.doorX||door.y!==s.doorY||l.exitId!==s.exitId||l.a.map!==o.map||!same(l.a,{map:o.map,x:door.x,y:door.y})||overlaps(b,dest)||m.editorBuildings)throw Error('Protected or stale linked building');
+  const src=footprint(b.x,b.y,b.w,b.h),dst=footprint(o.x,o.y,b.w,b.h),dx=o.x-b.x,dy=o.y-b.y,newDoor={map:o.map,x:door.x+dx,y:door.y+dy};
+  const isLot=(x,y)=>(m.residentialYards?.lots||[]).some(q=>[...(q.cells||[]),...(q.fence||[])].some(p=>typeof p==='string'?p===x+','+y:p.x===x&&p.y===y));
+  const safe=(p,source)=>{const {x,y}=p,k=x+','+y,t=m.terrain[y*m.w+x],w=surface.project({map:o.map,x,y}),raw=w&&surface.sample(w.x,w.y);
+   if(x<2||y<2||x>=m.w-2||y>=m.h-2||raw?.position.map!==o.map||raw.position.x!==x||raw.position.y!==y||raw.tile!==t||!(source?['grass','yard','wall','floor','door','path','road','stone','plaza']:['grass','yard']).includes(t)||surface.localOverride(o.map,x,y)||m.restrictions?.[k]||m.elevation?.[k]||m.encounters?.[k]||m.encounterConfig?.[k]||m.residentialYards?.fences?.[k]||m.hinodeLandscape?.placements?.[k]||m.hinodeLandscape?.materials?.[k]||m.hinodeLandscape?.solids?.[k]||isLot(x,y)||(m.places||[]).some(q=>q.id!==b.id&&overlaps(q,{x,y,w:1,h:1}))||[...(m.interactive||[]),...(m.gates||[]),...(m.npcs||[]),...(m.npcs||[]).flatMap(n=>n.patrol||[])].some(q=>q.id!==door.id&&q.x===x&&q.y===y)||before.endpoints(o.map).some(q=>q.id!==l.id&&q.x===x&&q.y===y))throw Error('Protected building footprint '+k);
+   if(!source){if(!caps.every(c=>before.valid({map:o.map,x,y},c)))throw Error('Destination is not empty walkable ground');const scope=benchmark.scope({map:o.map,x,y},t),expanded=settlementDecor.scope({map:o.map,x,y},m);if(scope!=='village'&&!expanded)throw Error('Unverified building ground scope');const art=scope==='village'?(!m.hinodeLandscape||m.hinodeLandscape.legacyKeep[k]?benchmark.localPlacement(m,x,y):null):settlementDecor.placement(o.map,m,x,y);if(art)throw Error('Building would overwrite native scenery')}
+  };
+  for(const p of src)safe(p,true);for(const p of footprint(dest.x,dest.y,dest.w,dest.h,1))safe(p,false);
+  for(const cap of caps)if(!before.valid({map:o.map,x:door.x,y:door.y+1},cap))throw Error('Original doorway approach is blocked');
+  let u=groups.get(o.map);if(!u){u={map:o.map,m,original:{places:m.places,terrain:m.terrain,interactive:m.interactive,facadeCollision:m.facadeCollision},graphs:caps.map(c=>graph(m,o.map,before,c,topology)),changes:[],excluded:new Set()};groups.set(o.map,u)}
+  for(const p of [...src,...dst])u.excluded.add(p.y*m.w+p.x);
+  u.changes.push({o,b,l,door,src,dst,newDoor,dx,dy});
+ }
+ try{
+  for(const u of groups.values()){
+   const m=u.m;m.places=m.places.map(b=>({...b}));m.interactive=m.interactive.map(d=>({...d}));m.terrain=m.terrain.slice();m.editorBuildings=Object.create(null);
+   for(const q of u.changes){const b=m.places.find(b=>b.id===q.b.id),d=m.interactive.find(d=>d.id===q.door.id);
+    for(let i=0;i<q.src.length;i++){const a=q.src[i],z=q.dst[i],ai=a.y*m.w+a.x,zi=z.y*m.w+z.x;m.terrain[ai]=u.original.terrain[zi];m.terrain[zi]=u.original.terrain[ai]}
+    b.x=q.o.x;b.y=q.o.y;d.x=q.newDoor.x;d.y=q.newDoor.y;m.editorBuildings[b.id]={...q.o,w:b.w,h:b.h,door:{...q.newDoor},returnPoint:{...q.l.b}};
+   }
+   await town.prepareCollision({details:{[u.map]:m}});
+   for(const [id,mask] of Object.entries(u.original.facadeCollision)){const q=u.changes.find(v=>v.b.id===id),expected=q?Object.fromEntries(Object.entries(mask).map(([k,v])=>{const [x,y]=k.split(',').map(Number);return [(x+q.dx)+','+(y+q.dy),v]})):mask;if(JSON.stringify(expected)!==JSON.stringify(m.facadeCollision?.[id]))throw Error('Native facade collision did not translate exactly')}
+  }
+  const after=create();
+  for(const u of groups.values())for(let i=0;i<caps.length;i++){
+   const cap=caps[i];compareFootprint(u.graphs[i],graph(u.m,u.map,after,cap,topology),u.excluded,compare);
+   for(const q of u.changes){const l=after.buildingLinks().find(l=>l.id===q.l.id),p={...q.newDoor,y:q.newDoor.y+1};
+    if(!l||!same(l.a,q.newDoor)||!same(l.b,q.l.b)||l.exitId!==q.l.exitId||l.requirement!==q.l.requirement)throw Error('Building link identity changed');
+    const session=create();if(!session.restore(p,cap)||!session.step(0,-1,cap)||!same(session.position(),l.a)||!session.transition(l.id,cap)||!same(session.position(),l.b)||!session.transition(l.exitId,cap)||!same(session.position(),l.a)||!session.step(0,1,cap)||!same(session.position(),p))throw Error('Moved building reciprocal traversal failed');
+   }
+  }
+ }catch(e){for(const u of groups.values()){Object.assign(u.m,u.original);delete u.m.editorBuildings}throw e}
+}
+
+function footprint(x,y,w,h,margin=0){
+ if(![x,y,w,h,margin].every(Number.isInteger)||w<1||h<1||w>20||h>20||margin<0||margin>3)throw Error('Invalid building footprint');
+ const cells=[];for(let yy=y-margin;yy<y+h+margin;yy++)for(let xx=x-margin;xx<x+w+margin;xx++)cells.push({x:xx,y:yy});return cells;
+}
+function overlaps(a,b){return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y}
+function detachedBuilding(m,b,link,allLinks){
+ return !!(m?.approvedLayout&&b?.interior&&['home','shop','center','public'].includes(b.type)&&!['Player home','Personal Home'].includes(b.name)&&b.w>=2&&b.h>=2&&b.w<=20&&b.h<=20&&m.facadeCollision?.[b.id]&&link?.kind==='building'&&!link.rear&&!link.requirement&&link.b.map==='interior:'+b.id&&link.a.y===b.y+b.h-1&&link.a.x>=b.x&&link.a.x<b.x+b.w&&!allLinks.some(l=>l.id!==link.id&&(l.b.map===link.b.map||l.a.map===link.a.map&&l.a.x>=b.x&&l.a.x<b.x+b.w&&l.a.y>=b.y&&l.a.y<=b.y+b.h))&&!(m.residentialYards?.lots||[]).some(l=>l.name===b.name||l.id===b.id)&&!m.hinodeSpatial);
+}
+
+function linkedReservations(batches){
+ // Until the full ordered facade/physical transaction adapter is available,
+ // reserve the whole chart across history, including nonlinked earlier edits.
+ const claimed=new Map(),other=new Set();
+ for(const batch of batches){
+  for(const kind of ['scenery','terrain',...EXTRA.filter(k=>k!=='linked')])for(const r of batch[kind]||[])other.add(r.map);
+  for(const r of batch.linked||[]){const prior=claimed.get(r.map);if(prior&&(prior.batch!==batch.id||prior.kind!==r.kind||prior.ids.has(r.source.buildingId)))throw Error('Linked chart reservation conflict');if(!prior)claimed.set(r.map,{batch:batch.id,kind:r.kind,ids:new Set([r.source.buildingId])});else prior.ids.add(r.source.buildingId)}
+ }
+ for(const map of claimed.keys())if(other.has(map))throw Error('Linked object chart overlaps other physical operations');
+}
+async function applyLinked(layers,{blueprint,terrain,settlements,surface,layout,createNav,town,benchmark,settlementDecor}){
+ linkedReservations(layers.history);
+ for(const batch of layers.history){
+  const groups={entrance:[],building:[]};
+  for(const r of batch.linked||[]){validateExtra('linked',r);const p=surface.locate(r.x,r.y);if(!p||p.map!==r.map||p.x!==r.localX||p.y!==r.localY)throw Error('Linked destination projection changed');const m=blueprint.details[r.map];if(!m||m.terrain[p.y*m.w+p.x]!==r.terrain)throw Error('Linked destination material changed');groups[r.kind].push({map:r.map,x:r.localX,y:r.localY,...(r.kind==='entrance'?{terrain:r.terrain}:{}),source:r.source})}
+  if(groups.entrance.length)await applyNativeEntrances(blueprint,terrain,settlements,surface,layout,groups.entrance,createNav,town,chartConnectivity,compareChartConnectivity,remapEntranceGraph);
+  if(groups.building.length)await applyNativeBuildings(blueprint,terrain,settlements,surface,layout,groups.building,createNav,town,benchmark,settlementDecor,footprint,overlaps,detachedBuilding,chartConnectivity,compareChartConnectivity,compareBuildingGraph);
+ }
+}
 function validateBatch(b,id){
  if(!b||b.format!=='critters-world-edit-batch'||b.version!==VERSION||b.id!==id||!digestPattern.test(b.draftSha256)||!Array.isArray(b.scenery)||!Array.isArray(b.terrain??[])||EXTRA.some(k=>!Array.isArray(b[k]??[]))||b.scenery.length+(b.terrain?.length||0)+EXTRA.reduce((n,k)=>n+(b[k]?.length||0),0)===0||b.scenery.length+(b.terrain?.length||0)+EXTRA.reduce((n,k)=>n+(b[k]?.length||0),0)>MAX*2)throw Error('Invalid compiled world batch '+id);
  const seen=new Set(),ids=new Set();
@@ -415,6 +547,7 @@ function buildLayers(manifest,batches){
   for(const r of [...(b.terrain||[]),...(b.layered||[]).map(r=>r.ground)]){const k=key(r.map,r.localX,r.localY),old=ground.get(k);if(old&&old.after!==r.before)throw Error('World terrain baseline conflict at '+k);ground.set(k,clone(r))}
   for(const kind of EXTRA)for(const r of [...(b[kind]||[]),...(kind==='habitats'?(b.layered||[]).map(r=>r.habitat):[])]){const k=kind==='objects'?r.source.id:kind==='gates'?(r.before||r.after).id:key(r.map,r.localX,r.localY),old=extraLayers[kind].get(k);if(old&&(kind==='gates'&&!same(old.after,r.before)||kind==='construction'&&old.assetId!==(r.beforeAssetId??null)||kind==='habitats'&&!same(old.after,r.before)||kind==='objects'&&(r.action==='add'||old.action==='delete'||old.map!==r.map||old.localX!==r.source.x||old.localY!==r.source.y)))throw Error('Native layer history conflict at '+k);extraLayers[kind].set(k,clone(r))}
  }
+ linkedReservations(batches);
  const identities=new Set();
  for(const r of scenery.values())if(r.after){if(identities.has(r.after.id))throw Error('Duplicate published scenery identity');identities.add(r.after.id)}
  return Object.freeze({sceneryAt:(map,x,y)=>scenery.get(key(map,x,y))||null,scenery:[...scenery.values()],terrainAt:(map,x,y)=>ground.get(key(map,x,y))||null,terrain:[...ground.values()],...Object.fromEntries(EXTRA.map(k=>[k,[...extraLayers[k].values()]])),history:batches.map(clone),batches:m.batches.map(b=>b.id)});
@@ -516,6 +649,6 @@ function aquaticTarget(raw,detail,habitatRule){
  const config=typeof t==='object'?t.encounterConfig:detail?.encounterConfig?.[k];
  return config&&Number.isFinite(config.rate)&&config.rate>0&&Array.isArray(config.entries)&&config.entries.length?{position:{...p},config:clone(config)}:null;
 }
-const api={MANIFEST,FORMAT,VERSION,MAX,MATERIALS,forestSpec,key,same,validateManifest,validateBatch,buildLayers,load,assertSceneryTarget,assertForestTarget,assertTerrainTarget,applyPhysical,aquaticTarget,EXTRA,validateExtra,inspectExtra,habitatRecord,readConstruction,validObjectAdd,authoredObject,validRequirement,gateRecord,layeredRecord};
+const api={MANIFEST,FORMAT,VERSION,MAX,MATERIALS,forestSpec,key,same,validateManifest,validateBatch,buildLayers,load,assertSceneryTarget,assertForestTarget,assertTerrainTarget,applyPhysical,aquaticTarget,EXTRA,validateExtra,inspectExtra,habitatRecord,readConstruction,validObjectAdd,authoredObject,validRequirement,gateRecord,layeredRecord,applyLinked,linkedReservations};
 if(typeof module==='object'&&module.exports)module.exports=api;else root.CRITTERS_WORLD_EDITS=api;
 })(typeof window==='undefined'?globalThis:window);
