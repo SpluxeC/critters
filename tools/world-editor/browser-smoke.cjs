@@ -126,11 +126,11 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright'),{cre
   });
   assert.ok(buildRun,'Expected a safe three-tile construction run');
   await page.selectOption('#assetCategory','Construction');await page.fill('#assetSearch','brown auto-connect');await page.locator('[data-asset-id="build:fence:brown"]').click();await page.selectOption('#editTool','line');
-  await page.mouse.move(buildRun[0].x,buildRun[0].y);await page.mouse.down();await page.mouse.move(buildRun[2].x,buildRun[2].y,{steps:5});await page.mouse.up();
+  const absolute=pts=>page.evaluate(pts=>{const c=document.getElementById('map'),r=c.getBoundingClientRect();return pts.map(p=>({x:r.left+(p.wx+.5-cam.x)*cam.z*r.width/c.width,y:r.top+(p.wy+.5-cam.y)*cam.z*r.height/c.height}))},pts);const run=await absolute(buildRun);await page.mouse.move(run[0].x,run[0].y);await page.mouse.down();await page.mouse.move(run[2].x,run[2].y,{steps:5});await page.mouse.up();
   await page.waitForFunction(()=>document.getElementById('map').dataset.draftCells==='3').catch(async e=>{throw Error('Fence line fixture failed: '+await page.locator('#editMessage').textContent()+'; '+e.message)});
   const readBuild=()=>page.evaluate(async pts=>{const a=await document.getElementById('runtime').contentWindow.CRITTERS_HOSHINO_EDITOR_READONLY;return pts.map(p=>a.constructionInfo(p.wx,p.wy))},buildRun);
   assert.deepEqual((await readBuild()).map(v=>v.mask),[2,10,8]);
-  await page.fill('#assetSearch','brown horizontal-closed');await page.locator('[data-asset-id="build:fence:brown:gate:horizontal:closed"]').click();await page.mouse.click(buildRun[1].x,buildRun[1].y);assert.equal((await readBuild())[1].gate,'horizontal-closed');
+  await page.fill('#assetSearch','brown horizontal-closed');await page.locator('[data-asset-id="build:fence:brown:gate:horizontal:closed"]').click();const [gatePos]=await absolute([buildRun[1]]);await page.mouse.click(gatePos.x,gatePos.y);assert.equal((await readBuild())[1].gate,'horizontal-closed');
   await page.click('#editUndo');assert.equal((await readBuild())[1].gate,null);await page.click('#editUndo');assert.equal(await page.locator('#map').getAttribute('data-draft-cells'),'0');
   console.log('Native modular construction: line masks, gate conversion and undo passed');
   // Forest brush on native inspected woodland-compatible ground.
@@ -173,7 +173,7 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright'),{cre
   const file=await savedDraft.path();assert.ok(file);
   const data=JSON.parse(require('node:fs').readFileSync(file,'utf8'));assert.equal(data.version,2);assert.ok(data.sourceRevision);
   await page.click('#editUndo');assert.equal(await page.locator('#map').getAttribute('data-draft-cells'),'0');
-  await page.selectOption('#revisionList','0');await page.click('#restoreRevision');
+  await page.waitForFunction(()=>[...document.getElementById('revisionList').options].some(o=>o.text.includes('QA checkpoint')));const checkpoint=await page.locator('#revisionList option').filter({hasText:'QA checkpoint'}).first().getAttribute('value');await page.selectOption('#revisionList',checkpoint);await page.click('#restoreRevision');
   await page.waitForFunction(()=>document.getElementById('map').dataset.draftCells==='1');
   await page.click('#editUndo');await page.locator('#draftImport').setInputFiles(file);
   await page.waitForFunction(()=>document.getElementById('map').dataset.draftCells==='1');
@@ -184,7 +184,7 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright'),{cre
    await page.locator('#draftImport').setInputFiles({name:'previous-draft.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(previous))});
    await page.waitForFunction(()=>document.getElementById('editMessage').textContent.includes('Earlier draft imported'),{},{timeout:120000});
    assert.equal(await page.locator('#map').getAttribute('data-draft-cells'),'1');
-   const recovery=await page.evaluate(()=>CrittersPersistence.createStore(localStorage).read());
+   const recovery=await page.evaluate(async()=>await CrittersPersistence.createLargeStore(indexedDB,localStorage).read());
    assert.equal(recovery.current.draft.sourceRevision,data.sourceRevision);assert.ok(recovery.revisions.some(r=>r.draft.sourceRevision===previous.sourceRevision));
    assert.deepEqual(recovery.current.draft.cells,data.cells);
    // Changed world bytes must still fail with the currently loaded draft intact.

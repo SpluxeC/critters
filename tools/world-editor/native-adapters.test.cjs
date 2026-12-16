@@ -35,8 +35,8 @@ test('fence segments connect and erasing a published segment updates the neighbo
  W.applyConstruction([a,b],ctx);assert.equal(m.editorWorldConstruction['4,4'].mask,2);assert.equal(m.editorWorldConstruction['5,4'].mask,8);assert.equal(ctx.nav.valid({map:'town',x:4,y:4},{}),false);
  W.applyConstruction([W.constructionRecord(cell(5,4),null,ctx)],ctx);assert.equal(m.editorWorldConstruction['4,4'].mask,0);assert.equal(ctx.nav.valid({map:'town',x:5,y:4},{}),true);
 });
-test('construction rejects isolated gate and unsupported elevation',()=>{
- const {ctx}=fixture();assert.throws(()=>W.constructionRecord(cell(4,4),fence('a','build:cliff:N:1'),ctx));
+test('construction rejects isolated gate and unsupported elevation levels',()=>{
+ const {ctx}=fixture();assert.throws(()=>W.constructionRecord(cell(4,4),fence('a','build:cliff:N:9'),ctx));
  assert.throws(()=>W.applyConstruction([W.constructionRecord(cell(4,4),fence('a','build:fence:brown:gate:horizontal:open'),ctx)],ctx));
 });
 test('stationary resident move preserves dialogue and source id; plain sign deletion is explicit',()=>{
@@ -57,3 +57,6 @@ test('stale encounter or object evidence and fence baseline conflicts fail close
 test('independent stationary resident deletion rejects scene dependencies',()=>{const {m,ctx}=fixture();const at=cell(2,2);m.npcs[0].sceneDecoration={x:2,y:3};assert.throws(()=>W.objectRecord(at,'npc','resident-a','proposal',null,ctx));delete m.npcs[0].sceneDecoration;W.applyObjects([W.objectRecord(at,'npc','resident-a','proposal',null,ctx)],ctx);assert.equal(m.npcs.length,0);assert.equal(m.interactive[0].id,'sign-a')});
 test('public property fence erasure updates lot records and neighbor join masks',()=>{const {m,ctx}=fixture();m.residentialYards={lots:[{id:'lot',fence:['4,4','5,4']}],fences:{'4,4':{x:4,y:4,style:'brown',property:'lot',mask:2},'5,4':{x:5,y:4,style:'brown',property:'lot',mask:8}}};const valid=ctx.nav.valid;ctx.nav.valid=(p,c)=>valid(p,c)&&!m.residentialYards.fences[p.x+','+p.y];const rec=W.constructionRecord(cell(5,4),null,ctx);assert.equal(rec.before.id,'native-structure:town:5,4');W.applyConstruction([rec],ctx);assert.equal(m.residentialYards.fences['5,4'],undefined);assert.equal(m.residentialYards.fences['4,4'].mask,0);assert.deepEqual(m.residentialYards.lots[0].fence,['4,4']);assert.equal(ctx.nav.valid({map:'town',x:5,y:4},{}),true)});
 test('private-yard property fence remains protected',()=>{const {m,ctx}=fixture();m.residentialYards={fences:{'4,4':{x:4,y:4,style:'brown',property:'lot',mask:0}}};m.hinodeSpatial={privateCells:{'4,4':true}};assert.throws(()=>W.constructionRecord(cell(4,4),null,ctx))});
+
+test('persistent cliff and pond records restore their exact original terrain on deletion',()=>{const {m,ctx}=fixture();const a=cell(4,4),b=cell(5,4);W.applyConstruction([W.constructionRecord(a,fence('cliff','build:cliff:N:1'),ctx),W.constructionRecord(b,fence('pond','build:pond'),ctx)],ctx);assert.equal(m.elevation['4,4'].kind,'cliff');assert.equal(m.terrain[37],'water');assert.equal(ctx.nav.valid({map:'town',x:5,y:4},{}),false);W.applyConstruction([W.constructionRecord(a,null,ctx),W.constructionRecord(b,null,ctx)],ctx);assert.equal(m.elevation['4,4'],undefined);assert.equal(m.terrain[37],'grass')});
+test('raised platforms without a staircase fail native construction review',()=>{const {ctx}=fixture();assert.throws(()=>W.applyConstruction([W.constructionRecord(cell(4,4),fence('raised','build:raised:1'),ctx)],ctx))});

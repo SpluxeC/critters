@@ -135,7 +135,7 @@ function plan(draft,{evidence=null,published=W.buildLayers({format:W.FORMAT,vers
   }
   if(op.kind==='gate'||op.kind==='gameplay'&&c0.gameplay?.collision==='block'){const rr=compileRule(c0,proof,published);if(rr.reason)results.push({...op,status:'pending',phase:PHASE[op.kind],reason:rr.reason});else{rules.push(rr.record);results.push({...op,status:'compiled'})}continue}
   if(op.field==='terrain'){const r=compileTerrain(draft.cells[op.index],proof,published);if(r.reason)results.push({...op,status:'pending',phase:r.phase,reason:r.reason});else{terrain.push(r.record);results.push({...op,kind:r.record.before==='water'||r.record.after==='water'?'water':'terrain',status:'compiled'})}continue}
-  if(op.kind==='construction'||op.field==='asset'&&W.fenceSpec(proof?.cells.get(coords(draft.cells[op.index]))?.asset?.assetId)){
+  if(op.kind==='construction'||op.field==='asset'&&W.constructionSpec(proof?.cells.get(coords(draft.cells[op.index]))?.asset?.assetId)){
    const r=compileConstruction(draft.cells[op.index],proof,published,batchId);if(r.reason)results.push({...op,kind:'construction',status:'pending',phase:r.phase,reason:r.reason});else{construction.push(r.record);results.push({...op,kind:'construction',status:'compiled'})}continue}
   if(op.kind==='object'){const r=compileObject(draft.cells[op.index],proof,published);if(r.reason)results.push({...op,status:'pending',phase:r.phase,reason:r.reason});else{objects.push(r.record);results.push({...op,status:'compiled'})}continue}
   if(op.kind==='encounter'){const r=compileEncounter(draft.cells[op.index],proof,published);if(r.reason)results.push({...op,status:'pending',phase:r.phase,reason:r.reason});else{encounters.push(r.record);results.push({...op,status:'compiled'})}continue}

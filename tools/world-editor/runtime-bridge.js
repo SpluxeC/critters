@@ -826,7 +826,7 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
   for(const r of batch.layered||[]){checkTerrain(r,r.afterTerrain);checkHabitat(r);checks.layered++}
   for(const r of batch.construction||[]){
    const {raw,p,m,k}=coordinate(r),a=p.map==='region'?raw.tile.worldEditConstruction:m.editorWorldConstruction?.[k];
-   if(!W.same(a?.asset??null,r.after)||r.after&&!W.same(editCell(r.x,r.y)?.asset,r.after)||nav.valid(p,full)===!!W.fenceSpec(r.after?.assetId)?.blocking)fail('Native construction identity/collision mismatch',r);
+   if(!W.same(a?.asset??null,r.after)||r.after&&!W.same(editCell(r.x,r.y)?.asset,r.after)||nav.valid(p,full)===!!W.constructionSpec(r.after?.assetId)?.blocking)fail('Native construction identity/collision mismatch',r);
    checks.construction++;
   }
   for(const r of batch.objects||[]){

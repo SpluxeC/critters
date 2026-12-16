@@ -76,7 +76,7 @@ function create(blueprint,terrain,settlements,initial,{surface=null}={}){
  const regionalStep=(x,y,nx,ny,cap)=>surface?regionalPassable(x,y,cap)&&regionalPassable(nx,ny,cap)&&terrain.elevationStep(regionalTile(x,y),regionalTile(nx,ny),nx-x,ny-y):terrain.canStep(x,y,nx,ny,cap);
  let pos={...initial};
  function valid(p,cap,ignore){return p&&Number.isInteger(p.x)&&Number.isInteger(p.y)&&(p.map==='region'?regionalPassable(p.x,p.y,cap)&&!occupiedByActor(p.map,p.x,p.y,ignore):localPassable(p.map,p.x,p.y,cap,ignore));}
- function localElevationStep(map,x,y,nx,ny){const m=localMap(map),e=m.elevation,privateCells=m.hinodeSpatial?.privateCells;if(!!privateCells?.[x+','+y]!==!!privateCells?.[nx+','+ny])return false;return terrain.elevationStep(e[x+','+y],e[nx+','+ny],nx-x,ny-y);}
+ function localElevationStep(map,x,y,nx,ny){const m=localMap(map),e=m.elevation,privateCells=m.hinodeSpatial?.privateCells;if(!!privateCells?.[x+','+y]!==!!privateCells?.[nx+','+ny])return false;const a=m.editorWorldConstruction?.[x+','+y],b=m.editorWorldConstruction?.[nx+','+ny];if(a?.family==='ledge'||b?.family==='ledge')return false;for(const [v,z] of [[a,b],[b,a]])if(v?.family==='stairs'){const lateral='NS'.includes(v.direction)?nx!==x:ny!==y;if(lateral&&!(z?.family==='stairs'&&z.direction===v.direction&&z.level===v.level))return false;}return terrain.elevationStep(e[x+','+y],e[nx+','+ny],nx-x,ny-y);}
  function actorStep(map,x,y,nx,ny,cap,ignore){return Math.abs(nx-x)+Math.abs(ny-y)===1&&!endpoints(map).some(p=>p.x===nx&&p.y===ny)&&!(pos.map===map&&pos.x===nx&&pos.y===ny)&&valid({map,x:nx,y:ny},cap,ignore)&&(map==='region'?regionalStep(x,y,nx,ny,cap):localElevationStep(map,x,y,nx,ny));}
  function step(dx,dy,cap={},blocked=()=>false){
   if(!Number.isInteger(dx)||!Number.isInteger(dy)||Math.abs(dx)+Math.abs(dy)!==1)return false;
@@ -88,6 +88,16 @@ function create(blueprint,terrain,settlements,initial,{surface=null}={}){
    if(next.map!==pos.map){
     if(localMap(pos.map)?.hinodeSpatial?.privateCells?.[pos.x+','+pos.y]||localMap(next.map)?.hinodeSpatial?.privateCells?.[next.x+','+next.y]||!surface.crossing(pos,next,cap)||!valid(pos,cap)||!valid(next,cap))return false;
     pos=next;return true;
+   }
+  }
+  if(pos.map!=='region'){
+   const m=localMap(pos.map),ledge=m?.editorWorldConstruction?.[next.x+','+next.y];
+   if(ledge?.family==='ledge'){
+    const d=({N:[0,-1],E:[1,0],S:[0,1],W:[-1,0]})[ledge.direction],landing={map:pos.map,x:next.x+dx,y:next.y+dy},level=q=>m.elevation?.[q.x+','+q.y]?.level||0;
+    if(!d||d[0]!==dx||d[1]!==dy||!valid(pos,cap)||!valid(landing,cap)||level(pos)!==ledge.level||level(landing)!==ledge.level-1)return false;
+    if(surface){const w=surface.project(landing);if(!w||surface.locate(w.x,w.y)?.map!==pos.map)return false;}
+    if([pos,next,landing].some(q=>m.hinodeSpatial?.privateCells?.[q.x+','+q.y]||endpoints(q.map).some(e=>e.x===q.x&&e.y===q.y))||[next,landing].some(q=>blocked(q)||occupiedByActor(q.map,q.x,q.y)))return false;
+    pos=landing;return true;
    }
   }
   if(pos.map==='region'&&regionalTile(next.x,next.y)?.ledgeDirection){

@@ -92,7 +92,7 @@ function chartConnectivity(m,map,nav,cap,topology){
  for(const id of nodes){const x=id%w,y=Math.floor(id/w);
   for(const [dx,dy] of topology.CARD){
    let nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=w||ny>=h)continue;
-   const a=m.editorConstruction?.[nx+','+ny];
+   const a=m.editorWorldConstruction?.[nx+','+ny]||m.editorConstruction?.[nx+','+ny];
    if(a?.family==='ledge'){
     if(topology.CARD[['N','E','S','W'].indexOf(a.direction)]?.join(',')!==[dx,dy].join(',')||(m.elevation?.[x+','+y]?.level||0)!==a.level)continue;
     nx+=dx;ny+=dy;if(nx<0||ny<0||nx>=w||ny>=h||(m.elevation?.[nx+','+ny]?.level||0)!==a.level-1)continue;
@@ -160,26 +160,35 @@ function fenceSpec(id){
  const m=/^build:fence:(brown|white)(?::gate:(horizontal|vertical):(open|closed))?$/.exec(id||'');
  return m?{family:'fence',style:m[1],axis:m[2]||null,gate:m[2]?m[2]+'-'+m[3]:null,blocking:m[3]!=='open'}:null;
 }
+function constructionSpec(id){
+ const fence=fenceSpec(id);if(fence)return fence;
+ if(id==='build:pond')return {family:'pond',blocking:true,axis:null};
+ let a=/^build:raised:([1-3])$/.exec(id||'');if(a)return {family:'raised',level:+a[1],blocking:false,axis:null};
+ a=/^build:(cliff|ledge|stairs):(N|E|S|W):([1-3])$/.exec(id||'');
+ return a?{family:a[1],direction:a[2],level:+a[3],blocking:a[1]!=='stairs',axis:a[1]==='cliff'?null:'NS'.includes(a[2])?'horizontal':'vertical'}:null;
+}
 function validFence(a){
- return a===null||!!a&&typeof a.id==='string'&&!!a.id&&a.id.length<=500&&fenceSpec(a.assetId)&&a.origin==='native'&&Object.keys(a).sort().join(',')==='assetId,id,origin';
+ return a===null||!!a&&typeof a.id==='string'&&!!a.id&&a.id.length<=500&&constructionSpec(a.assetId)&&a.origin==='native'&&Object.keys(a).sort().join(',')==='assetId,id,origin';
 }
 function validateConstructionRecord(r){
- if(!r||typeof r.map!=='string'||!r.map||r.map.startsWith('interior:')||!['x','y','localX','localY'].every(k=>Number.isInteger(r[k])&&r[k]>=0)||r.map==='region'&&(r.x!==r.localX||r.y!==r.localY)||!['grass','yard'].includes(r.terrain)||!validFence(r.before)||!validFence(r.after)||r.before===null&&r.after===null)throw Error('Invalid persistent fence operation');
+ if(!r||typeof r.map!=='string'||!r.map||r.map.startsWith('interior:')||!['x','y','localX','localY'].every(k=>Number.isInteger(r[k])&&r[k]>=0)||r.map==='region'&&(r.x!==r.localX||r.y!==r.localY)||!['grass','yard','water'].includes(r.terrain)||r.terrain==='water'&&constructionSpec(r.before?.assetId)?.family!=='pond'||!validFence(r.before)||!validFence(r.after)||r.before===null&&r.after===null)throw Error('Invalid persistent fence operation');
  return r;
 }
 function propertyFence(m,map,x,y){const f=m?.residentialYards?.fences?.[x+','+y];return f?{...fenceSpec('build:fence:'+f.style),asset:{id:'native-structure:'+map+':'+x+','+y,assetId:'build:fence:'+f.style,origin:'native'},mask:f.mask,property:f.property,nativeProperty:true}:null}
 function currentFence(v){return v.p.map==='region'?v.t.worldEditConstruction:v.m?.editorWorldConstruction?.[v.k]||propertyFence(v.m,v.p.map,v.p.x,v.p.y)}
 function constructionRecord(r,asset,ctx){
  const v=physicalTarget(r,ctx,{construction:true}),old=currentFence(v);
- if(!['grass','yard'].includes(v.material)||v.nativeForest||v.habitat||v.t.overlay||v.t.naturalBorder||v.m?.kind==='cave'||v.m?.kind==='interior'||v.m?.hinodeLandscape?.placements?.[v.k]||v.m?.hinodeLandscape?.materials?.[v.k]||v.m?.editorWorldBlocks?.[v.k]&&!old||v.t.worldEditBlocked&&!old||!old&&!CAPS.every(c=>ctx.nav.valid(v.p,c)))throw Error('Protected fence target');
- if(asset&&!fenceSpec(asset.assetId))throw Error('Elevation, pond and other construction require their native traversal adapter');
+ if(!['grass','yard'].includes(v.material)&&!(v.material==='water'&&old?.family==='pond')||v.nativeForest||v.habitat||v.t.overlay||v.t.naturalBorder||v.m?.kind==='cave'||v.m?.kind==='interior'||v.m?.hinodeLandscape?.placements?.[v.k]||v.m?.hinodeLandscape?.materials?.[v.k]||v.m?.editorWorldBlocks?.[v.k]&&!old||v.t.worldEditBlocked&&!old||!old&&!CAPS.every(c=>ctx.nav.valid(v.p,c)))throw Error('Protected fence target');
+ const spec=constructionSpec(asset?.assetId);
+ if(asset&&!spec||spec?.family==='ledge'&&r.map==='region'&&spec.level!==1)throw Error('Unsupported construction family or regional ledge level');
+ if(old?.property&&spec&&spec.family!=='fence')throw Error('Property fence must remain a fence');
  if(old?.property&&asset&&asset.id!==old.asset.id)throw Error('Property fence edits must retain the native segment identity');
  const before=old?clone(old.asset):null,after=asset?{id:asset.id,assetId:asset.assetId,origin:'native'}:null;
  return validateConstructionRecord({x:r.x,y:r.y,map:r.map,localX:r.localX,localY:r.localY,terrain:v.material,before,after});
 }
 function fenceNeighbor(a,b,i){
  const axis=i%2?'horizontal':'vertical';
- return a&&b&&a.style===b.style&&(!a.axis||a.axis===axis)&&(!b.axis||b.axis===axis);
+ return a&&b&&a.family===b.family&&(!a.axis||a.axis===axis)&&(!b.axis||b.axis===axis)&&(a.family==='fence'?a.style===b.style:a.level===b.level&&(a.family==='cliff'||a.direction===b.direction));
 }
 function fenceAt(ctx,map,x,y){
  if(map==='region'){
@@ -191,15 +200,22 @@ function applyConstruction(records,ctx){
  if(!records.length)return;
  const prepared=records.map(r=>{const expected=constructionRecord(r,r.after,ctx);if(!same(r,expected))throw Error('Fence evidence baseline changed');return {r,v:physicalTarget(r,ctx,{construction:true})}});
  const graphs=graphBaselines(records,ctx);
- const newBlocks=prepared.filter(({r})=>r.map==='region'&&fenceSpec(r.after?.assetId)?.blocking&&!fenceSpec(r.before?.assetId)?.blocking);
+ const newBlocks=prepared.filter(({r})=>r.map==='region'&&r.after&&!r.before);
  if(newBlocks.length)regionalForestGuard(ctx.blueprint,ctx.terrain,ctx.surface,ctx.nav,newBlocks.map(({r})=>({x:r.x,y:r.y,boundary:true})),CAPS);
  const affected=new Map();
  for(const {r,v} of prepared){
-  const old=currentFence(v),a=r.after?{...fenceSpec(r.after.assetId),asset:clone(r.after),mask:0,...(old?.property?{property:old.property}:{})}:null;
-  if(v.p.map==='region')ctx.surface.setWorldEditTile(v.p.x,v.p.y,{...v.t,worldEditConstruction:a,worldEditBlocked:!!a?.blocking});
+  const old=currentFence(v),a=r.after?{...constructionSpec(r.after.assetId),asset:clone(r.after),mask:0,baseMaterial:old?.baseMaterial||v.material,...(old?.property?{property:old.property}:{})}:null;
+  if(v.p.map==='region'){
+   const base=old?.baseTile||{...v.t};delete base.worldEditConstruction;
+   const next={...base,worldEditConstruction:a,worldEditBlocked:!!a?.blocking};
+   if(a){a.baseTile=base;if(a.family==='pond'){next.terrain='water';next.worldEditMaterial='water';next.landGrass=false}else if(['cliff','raised','stairs'].includes(a.family)){next.elevationKind=a.family==='raised'?'high':a.family;next.level=a.level;next.direction=a.direction||null;next.authoredElevation=null;next.landGrass=false}else if(a.family==='ledge')next.ledgeDirection=a.direction;}
+   ctx.surface.setWorldEditTile(v.p.x,v.p.y,next);
+  }
   else{
    (v.m.editorWorldConstruction??=Object.create(null))[v.k]=a;
    (v.m.editorWorldBlocks??=Object.create(null))[v.k]=!!a?.blocking;
+   if(old&&old.family!=='fence'){delete v.m.elevation[v.k];v.m.terrain[v.p.y*v.m.w+v.p.x]=old.baseMaterial;delete v.m.editorWorldMaterials?.[v.k]}
+   if(a?.family==='pond'){v.m.terrain[v.p.y*v.m.w+v.p.x]='water';(v.m.editorWorldMaterials??={})[v.k]='water'}else if(a&&['cliff','raised','stairs'].includes(a.family))v.m.elevation[v.k]={kind:a.family==='raised'?'high':a.family,level:a.level,direction:a.direction||'N'};
    if(old?.property){const yards=v.m.residentialYards;delete yards.fences[v.k];if(a?.blocking)yards.fences[v.k]={x:v.p.x,y:v.p.y,property:old.property,style:a.style,mask:0};const lot=yards.lots?.find(l=>l.id===old.property);if(lot&&!a)lot.fence=lot.fence.filter(k=>k!==v.k)}
   }
   for(const [dx,dy] of [[0,0],...CARD]){const x=v.p.x+dx,y=v.p.y+dy;affected.set(key(r.map,x,y),{map:r.map,x,y})}
@@ -210,15 +226,40 @@ function applyConstruction(records,ctx){
   let mask=0;
   for(let i=0;i<4;i++){
    const [dx,dy]=CARD[i],n=fenceAt(ctx,map,x+dx,y+dy);
-   if(n){if(a.property!==n.property){if(a.property&&n.property)continue;throw Error('Joining distinct property or public fence networks requires property review')}if(!fenceNeighbor(a,n,i))throw Error('Incompatible adjacent fence styles or gate axis');mask|=1<<i}
+   if(n&&a.family===n.family){if(a.property!==n.property){if(a.property&&n.property)continue;throw Error('Joining distinct property or public fence networks requires property review')}if(fenceNeighbor(a,n,i))mask|=1<<i;else if(a.family==='fence'||['raised','cliff'].includes(a.family)&&a.level!==n.level)throw Error('Incompatible adjacent construction joins')}
   }
   if(a.gate&&mask!==(a.axis==='horizontal'?10:5))throw Error('Fence gate requires compatible fence ends');
   const updated={...a,mask};
   if(map==='region'){const t=ctx.surface.sample(x,y).tile;ctx.surface.setWorldEditTile(x,y,{...t,worldEditConstruction:updated})}
   else{const m=ctx.blueprint.details[map],k=x+','+y;if(m.editorWorldConstruction?.[k])m.editorWorldConstruction[k]=updated;if(m.residentialYards?.fences?.[k])m.residentialYards.fences[k]={...m.residentialYards.fences[k],mask}}
  }
- for(const {r,v} of prepared)if(CAPS.some(c=>ctx.nav.valid(v.p,c)===!!fenceSpec(r.after?.assetId)?.blocking))throw Error('Native fence collision postcondition failed');
+ validateConstructionTraversal(ctx,prepared,affected);
+ for(const {r,v} of prepared)if(CAPS.some(c=>ctx.nav.valid(v.p,c)===!!constructionSpec(r.after?.assetId)?.blocking))throw Error('Native construction collision postcondition failed');
  checkGraphs(graphs,ctx);
+}
+// Validate actual installed geometry, including surviving neighbors from earlier
+// batches. Each raised component needs a usable stair and ledges must have
+// a real landing. Native regional ledges retain the low-drop semantics.
+function validateConstructionTraversal(ctx,prepared,affected){
+ const read=(map,x,y)=>fenceAt(ctx,map,x,y),level=(map,x,y)=>map==='region'?ctx.surface.sample(x,y)?.tile?.level||0:ctx.blueprint.details[map].elevation?.[x+','+y]?.level||0;
+ const clear=(map,x,y)=>{const w=ctx.surface.project({map,x,y});if(!w)return false;const raw=ctx.surface.sample(w.x,w.y),a=read(map,x,y);return raw?.position.map===map&&raw.position.x===x&&raw.position.y===y&&(!a||a.family==='raised')&&CAPS.every(cap=>ctx.nav.valid({map,x,y},cap))&&!ctx.nav.endpoints(map).some(e=>Math.abs(e.x-x)+Math.abs(e.y-y)<=1)};
+ const seen=new Set();
+ for(const {map,x,y} of affected.values()){
+  const a=read(map,x,y);if(!a)continue;
+  if(['stairs','ledge'].includes(a.family)){
+   const [dx,dy]=CARD[['N','E','S','W'].indexOf(a.direction)],sign=a.family==='stairs'?1:-1,ux=x+sign*dx,uy=y+sign*dy,lx=x-sign*dx,ly=y-sign*dy;
+   if(!clear(map,ux,uy)||!clear(map,lx,ly))throw Error('Construction requires clear upper and lower approaches');
+   if(map==='region'&&a.family==='ledge'){
+    const m=ctx.surface.sample(x,y).tile,u=ctx.surface.sample(ux,uy).tile,d=ctx.surface.sample(lx,ly).tile;
+    if(!ctx.terrain.ledgeHop(u,m,d,dx,dy,FULL))throw Error('Regional ledge cannot complete its native downhill hop');
+   }else if(read(map,ux,uy)?.family!=='raised'||level(map,ux,uy)!==a.level||level(map,lx,ly)!==a.level-1)throw Error('Traversal requires explicit upper platform and safe lower landing');
+  }
+  if(a.family==='raised'&&!seen.has(key(map,x,y))){
+   let stair=false;const queue=[{x,y}];seen.add(key(map,x,y));
+   for(let i=0;i<queue.length;i++)for(const [dx,dy] of CARD){const q=queue[i],nx=q.x+dx,ny=q.y+dy,b=read(map,nx,ny),k=key(map,nx,ny);if(b?.family==='stairs'&&b.level===a.level){const d=CARD[['N','E','S','W'].indexOf(b.direction)];if(nx+d[0]===q.x&&ny+d[1]===q.y)stair=true}if(b?.family==='raised'&&b.level===a.level&&!seen.has(k)){seen.add(k);queue.push({x:nx,y:ny})}}
+   if(!stair)throw Error('Raised ground requires a connected staircase');
+  }
+ }
 }
 // Ambient residents and plain signs only. Preserve the native record verbatim
 // except for position; progression actors, furniture, rewards and linked doors
@@ -398,10 +439,10 @@ const BLOCKED=['forest','rock','mountain','volcanic','wall','cavewall'];
 function physicalTarget(r,ctx,{forest=false,terrain=false,construction=false,ignoreGate=null}={}){
  const {surface,nav,blueprint,visualKind,habitatRule}=ctx,raw=surface.sample(r.x,r.y),p=raw?.position,t=raw?.tile,m=p?.map==='region'?null:blueprint.details[p?.map],k=r.localX+','+r.localY;
  if(!p||p.map!==r.map||p.x!==r.localX||p.y!==r.localY)throw Error('World coordinate mismatch');
- const material=visualKind(raw),nativeForest=!!(t.naturalBorder==='forest'||typeof t==='string'&&t==='forest'||t.worldEditForest||m?.editorWorldForests?.[k]);
+ const existingBuild=construction&&(p.map==='region'?t.worldEditConstruction:m?.editorWorldConstruction?.[k]),material=visualKind(raw),nativeForest=!!(t.naturalBorder==='forest'||typeof t==='string'&&t==='forest'||t.worldEditForest||m?.editorWorldForests?.[k]);
  const endpoints=nav.endpoints(p.map);
  if(!construction&&(t.worldEditConstruction||m?.editorWorldConstruction?.[k]))throw Error('Protected published construction');
- if(surface.localOverride(p.map,p.x,p.y)||t.bridge||t.waterRoute||t.connectorIds?.length||t.ledgeDirection||t.elevationKind||t.level||t.cutter||t.restriction||t.naturalBorder&&!(forest&&t.naturalBorder==='forest')&&!(terrain&&t.naturalBorder==='pond')||t.waterfall||t.waterfallDirection||m?.restrictions?.[k]||m?.elevation?.[k]||m?.hinodeLandscape?.solids?.[k]||m?.hinodeSpatial?.privateCells?.[k]||!construction&&m?.residentialYards?.fences?.[k]||endpoints.some(e=>Math.abs(e.x-p.x)+Math.abs(e.y-p.y)<=1)||(m?.places||[]).some(o=>p.x>=o.x&&p.x<o.x+(o.w||1)&&p.y>=o.y&&p.y<o.y+(o.h||1))||[...(m?.interactive||[]),...(m?.npcs||[]),...(m?.gates||[]).filter(g=>g.id!==ignoreGate),...(m?.npcs||[]).flatMap(o=>o.patrol||[])].some(o=>o.x===p.x&&o.y===p.y))throw Error('Protected physical tile');
+ if(surface.localOverride(p.map,p.x,p.y)||t.bridge||t.waterRoute||t.connectorIds?.length||!existingBuild&&(t.ledgeDirection||t.elevationKind||t.level)||t.cutter||t.restriction||t.naturalBorder&&!(forest&&t.naturalBorder==='forest')&&!(terrain&&t.naturalBorder==='pond')||t.waterfall||t.waterfallDirection||m?.restrictions?.[k]||!existingBuild&&m?.elevation?.[k]||m?.hinodeLandscape?.solids?.[k]||m?.hinodeSpatial?.privateCells?.[k]||!construction&&m?.residentialYards?.fences?.[k]||endpoints.some(e=>Math.abs(e.x-p.x)+Math.abs(e.y-p.y)<=1)||(m?.places||[]).some(o=>p.x>=o.x&&p.x<o.x+(o.w||1)&&p.y>=o.y&&p.y<o.y+(o.h||1))||[...(m?.interactive||[]),...(m?.npcs||[]),...(m?.gates||[]).filter(g=>g.id!==ignoreGate),...(m?.npcs||[]).flatMap(o=>o.patrol||[])].some(o=>o.x===p.x&&o.y===p.y))throw Error('Protected physical tile');
  if(p.map==='region'&&t.overlay&&t.overlay!=='path')throw Error('Protected regional overlay');
  if(p.map==='region'&&(blueprint.region?.gates||[]).some(g=>g.x===t.cellX&&g.y===t.cellY))throw Error('Protected regional checkpoint');
  const habitat=habitatRule(t,m,p.x,p.y);
@@ -490,6 +531,6 @@ function aquaticTarget(raw,detail,habitatRule){
  const config=typeof t==='object'?t.encounterConfig:detail?.encounterConfig?.[k];
  return config&&Number.isFinite(config.rate)&&config.rate>0&&Array.isArray(config.entries)&&config.entries.length?{position:{...p},config:clone(config)}:null;
 }
-const api={MANIFEST,FORMAT,VERSION,MAX,MATERIALS,forestSpec,key,same,validateManifest,validateBatch,buildLayers,load,assertSceneryTarget,assertForestTarget,assertTerrainTarget,applyPhysical,aquaticTarget,validateEncounterRecord,encounterRecord,applyEncounters,fenceSpec,validateConstructionRecord,constructionRecord,applyConstruction,validateObjectRecord,objectRecord,applyObjects,knownRequirement,validateRuleRecord,blockRecord,gateRecord,applyRules,validateLayeredRecord,layeredRecord,applyLayered};
+const api={MANIFEST,FORMAT,VERSION,MAX,MATERIALS,forestSpec,key,same,validateManifest,validateBatch,buildLayers,load,assertSceneryTarget,assertForestTarget,assertTerrainTarget,applyPhysical,aquaticTarget,validateEncounterRecord,encounterRecord,applyEncounters,fenceSpec,constructionSpec,validateConstructionRecord,constructionRecord,applyConstruction,validateObjectRecord,objectRecord,applyObjects,knownRequirement,validateRuleRecord,blockRecord,gateRecord,applyRules,validateLayeredRecord,layeredRecord,applyLayered};
 if(typeof module==='object'&&module.exports)module.exports=api;else root.CRITTERS_WORLD_EDITS=api;
 })(typeof window==='undefined'?globalThis:window);
