@@ -77,22 +77,22 @@ function plan(draft,{evidence=null,published=W.buildLayers({format:W.FORMAT,vers
  if(proof)for(const b of proof.cells.values())if(b.asset){if(oldIds.has(b.asset.id))throw Error('Duplicate native scenery identity in evidence');oldIds.set(b.asset.id,b)}
  for(const op of operations){
   if(op.field==='terrain'){const r=compileTerrain(draft.cells[op.index],proof,published);if(r.reason)results.push({...op,status:'pending',phase:r.phase,reason:r.reason});else{terrain.push(r.record);results.push({...op,kind:r.record.before==='water'||r.record.after==='water'?'water':'terrain',status:'compiled'})}continue}
-  if(['construction','encounter','object','gameplay'].includes(op.kind)){
-   const c=draft.cells[op.index],p=proof?.cells.get(coords(c)),kind=op.kind==='construction'?'construction':op.kind==='encounter'?'habitats':'objects',record=p?.extra?.record;
+  if(['construction','encounter','object','gameplay'].includes(op.kind)||op.field==='asset'&&proof?.cells.get(coords(op.coordinate))?.extra?.kind==='construction'){
+   const c=draft.cells[op.index],p=proof?.cells.get(coords(c)),kind=op.field==='asset'?'construction':op.kind==='encounter'?'habitats':'objects',record=p?.extra?.record;
    let reason=p?.extra?.reason||'Export current native adapter evidence';
    try{
-    if(!p||!W.same(coord(p),coord(c))||p.extra?.kind!==kind||!record||ACTION.filter(k=>own(c,k)).length!==1||c.recoveryProposal||c.terrainProposal||c.structuralProposal)throw Error(reason);
+    if(!p||!W.same(coord(p),coord(c))||p.extra?.kind!==kind||!record||ACTION.filter(k=>own(c,k)).length!==1||c.recoveryProposal||c.terrainProposal||c.structuralProposal&&kind!=='construction')throw Error(reason);
     const r=clone(record);
-    if(kind==='construction'){if(!W.same(coord(c),coord(r))||c.asset?.origin!=='draft'||c.asset.assetId!==r.assetId||c.asset.boundary)throw Error('Construction proof mismatch');r.id='published:'+batchId+':'+c.asset.id}
+    if(kind==='construction'){if(!W.same(coord(c),coord(r))||(c.asset?.assetId??null)!==r.assetId||c.asset&&c.asset.origin!=='draft'||c.asset?.boundary||(r.beforeAssetId??null)!==(p.asset?.assetId??null))throw Error('Construction proof mismatch');r.id=c.asset?'published:'+batchId+':'+c.asset.id:null}
     if(kind==='habitats'&&(!W.same(coord(c),coord(r))||Object.keys(c.gameplay).length!==1||c.gameplay.encounter!==r.source))throw Error('Habitat proof mismatch');
     if(kind==='objects'){
      const p=c.objectProposal;
      if(p){if(p.action!=='move'||p.id!==(r.source.kind==='sign'?'prop:':'npc:')+c.map+':'+r.source.id||r.map!==c.map||r.x!==p.x||r.y!==p.y||r.source.x!==c.localX||r.source.y!==c.localY)throw Error('Native resident proposal proof mismatch')}
      else if(r.source.kind==='sign'||!W.same(coord(c),coord(r))||c.gameplay?.entity?.kind!=='npc'||Object.keys(c.gameplay).length!==1||c.gameplay.entity.id!==r.source.id)throw Error('Only native resident moves supported');
     }
-    W.validateExtra(kind,r);extras[kind].push(r);results.push({...op,status:'compiled',...(kind==='objects'?{nativeDestination:coord(r),residentId:r.source.id}: {})});continue;
+    W.validateExtra(kind,r);extras[kind].push(r);results.push({...op,kind:kind==='construction'?'construction':op.kind,status:'compiled',...(kind==='objects'?{nativeDestination:coord(r),residentId:r.source.id}: {})});continue;
    }catch(e){reason=e.message}
-   results.push({...op,status:'pending',phase:kind==='objects'&&(op.kind==='object'||c.gameplay?.entity?.kind==='npc')?PHASE.object:PHASE[op.kind],reason});continue;
+   results.push({...op,status:'pending',phase:kind==='construction'?PHASE.construction:kind==='objects'&&(op.kind==='object'||c.gameplay?.entity?.kind==='npc')?PHASE.object:PHASE[op.kind],reason});continue;
   }
   if(!['scenery','forest'].includes(op.kind)){results.push({...op,status:'pending',phase:PHASE[op.kind],reason:'Native adapter not yet connected to the complete batch compiler'});continue}
   const c=draft.cells[op.index],r=compileScenery(op,c,proof,published,batchId);
