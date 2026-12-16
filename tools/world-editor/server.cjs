@@ -18,6 +18,7 @@ const digest = b => crypto.createHash('sha256').update(b).digest('hex');
 // replace only the camera and player-dependent presentation. Fail on source drift.
 function instrumentRenderer(source) {
   const edits = [
+    ["if(permanentFence){const sx=x*S-ox,sy=y*S-oy;depth.push({y:y+1,draw:()=>window.HoshinoFences.draw(ctx,sx,sy,S,permanentFence.style,permanentFence.mask,permanentFence.gate)});continue;}","if(permanentFence){if(editorView?.captureStructure?.(x,y,permanentFence.asset.assetId))continue;const sx=x*S-ox,sy=y*S-oy;depth.push({y:y+1,draw:()=>window.HoshinoFences.draw(ctx,sx,sy,S,permanentFence.style,permanentFence.mask,permanentFence.gate)});continue;}"],
     ["  if(publishedScenery){\n   const a=publishedScenery.after;","  if(publishedScenery){\n   if(editorView?.capturePublishedScenery?.(x,y,publishedScenery))continue;\n   const a=publishedScenery.after;"],
     ["if(t.naturalBorder==='pond'){","if(t.naturalBorder==='pond'){\n   if(editorView?.drainedWaterAt?.(x,y))continue;"],
     ["if(t.naturalBorder==='reef'){","if(t.naturalBorder==='reef'){\n   if(editorView?.drainedWaterAt?.(x,y))continue;"],

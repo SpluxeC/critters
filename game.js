@@ -6032,10 +6032,11 @@ async function loadHoshino(){
    }
   }
   const worldEdits=await window.CRITTERS_WORLD_EDITS.load();
-  if(worldEdits.scenery.length||worldEdits.terrain.length||worldEdits.encounters.length){
+  if(worldEdits.scenery.length||worldEdits.terrain.length||worldEdits.encounters.length||worldEdits.construction.length||worldEdits.objects.length){
    const editNav=window.CRITTERS_HOSHINO_NAVIGATION.create(blueprint,terrain,settlements,{map:'region',x:0,y:0},{surface});
    const visualKind=raw=>hoshinoVisualKind(hoshinoProjectedVisualTile({nav:editNav,surface},raw));
    window.CRITTERS_WORLD_EDITS.applyPhysical(worldEdits,{surface,nav:editNav,blueprint,terrain,visualKind,habitatRule:hoshinoHabitatRule});
+   if(worldEdits.construction.some(r=>r.after)&&!await window.HoshinoFences.load())throw Error('Published fence artwork unavailable');
    const decorIds=new Set(),treePaths=new Set(),town=window.CRITTERS_TOWN_ART;
    for(const r of worldEdits.scenery){const a=r.after;if(!a)continue;const f=window.CRITTERS_WORLD_EDITS.forestSpec(a.assetId);if(f?.tree){const path=town.asset(f.theme,'tree');if(!path||!Object.hasOwn(town.themes,f.theme))throw Error('Unknown published forest theme');treePaths.add(path)}else decorIds.add(f?.naturalId||a.assetId.slice(6))}
    if(decorIds.size&&!await window.CRITTERS_DECOR_BENCHMARK.loadArt([...decorIds]))throw Error('Published scenery artwork unavailable');
@@ -7674,6 +7675,8 @@ function drawHoshino(){
   const benchmarkScope=!inside&&(benchmark?.scope(q,t)||(expandedScope?'settlement':null)),cellKey=x+','+y;
   const benchmarkGroundFree=!entranceBuffer.has(cellKey)&&!propTiles.has(cellKey)&&!occupiedLots.has(cellKey);
   const benchmarkFree=benchmarkGroundFree&&!actorTiles.has(cellKey);
+  const permanentFence=!inside&&(q.map==='region'?t.worldEditConstruction:local?.editorWorldConstruction?.[k]);
+  if(permanentFence){const sx=x*S-ox,sy=y*S-oy;depth.push({y:y+1,draw:()=>window.HoshinoFences.draw(ctx,sx,sy,S,permanentFence.style,permanentFence.mask,permanentFence.gate)});continue;}
   const publishedScenery=!inside&&blueprint.worldEdits?.sceneryAt(q.map,q.x,q.y);
   if(publishedScenery){
    const a=publishedScenery.after;
