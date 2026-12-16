@@ -21,6 +21,7 @@ try{
  let saved=null;try{saved=localStorage.getItem('critters-v1')}catch{}
  window.__crittersPreview={candidate,pins,saved,api,base:base.href};
  window.__crittersPreviewReport=r=>{status.textContent=r.operations.toLocaleString()+' approved edits applied in the game · '+r.warnings.length+' diagnostic warnings · save isolated';window.__crittersPreviewLastReport=r;};
+ window.CRITTERS_FIRST_MAP_REPORT=window.__crittersPreviewReport;
  const pre=html.createElement('script');
  pre.textContent='('+function(){
   const p=parent.__crittersPreview;
