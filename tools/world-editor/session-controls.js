@@ -16,10 +16,10 @@ root.createEditorSession=function({api,model,meta,canvas,cam,proof,point,schedul
   saving=true;
   saveQueue=(async()=>{
    try{while(pending){const p=pending;pending=null;const v=await store.read();if(!started&&v.current?.draft?.cells?.length&&(v.current.draft.sourceRevision!==p.sourceRevision||v.current.draft.cells.length!==p.cells.length||!v.current.draft.cells.every((c,i)=>JSON.stringify(c)===JSON.stringify(p.cells[i])))){await store.checkpoint(v.current.draft,'Before new session')}
-    const r=await store.save(p);started=true;saveFailed=false;el('saveStatus').textContent='Autosaved '+r.at;
-   }await refresh();
+    const r=await store.save(p);started=true;saveFailed=false;el('saveStatus').textContent='Autosaved '+r.at;await refresh();
+   }
    }catch(e){saveFailed=true;el('saveStatus').textContent='Autosave failed: '+e.message+' · Export a backup'}
-   finally{saving=false;if(pending&&!saveFailed)save()}
+   finally{saving=false}
   })();return saveQueue;
  }
  function download(p,name){const url=URL.createObjectURL(new Blob([JSON.stringify(p,null,2)+'\n'],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
