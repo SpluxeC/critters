@@ -343,7 +343,7 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
   await prepareDraft(cells);
   const baselines=[],needed=new Set(),W=window.CRITTERS_WORLD_EDITS,ctx={surface,nav,blueprint,terrain,visualKind:r=>hoshinoVisualKind(hoshinoProjectedVisualTile(context,r)),habitatRule:hoshinoHabitatRule};
   for(const c of cells){
-   if(!Object.hasOwn(c,'asset')&&!Object.hasOwn(c,'terrain'))continue;
+   if(!['asset','terrain','gameplay','objectProposal'].some(k=>Object.hasOwn(c,k)))continue;
    const b=editCell(c.x,c.y),raw=surface.sample(c.x,c.y);let safe=false,reason='',forestSafe=false,forestReason='',terrainSafe=false,terrainReason='';
    const protectedReason=!b||!raw?'Native cell not inspected':b.map!==c.map||b.localX!==c.localX||b.localY!==c.localY?'Stale coordinates':nativeSceneOccupied(c.x,c.y)||nativeStructure(c.x,c.y)?'Protected scene or construction':'';
    if(protectedReason){reason=forestReason=terrainReason=protectedReason;}
@@ -358,8 +358,19 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
     }
     if(Object.hasOwn(c,'terrain'))try{W.assertTerrainTarget({...c,before:material,after:c.terrain},ctx);terrainSafe=true}catch(e){terrainReason=e.message}
    }
+   let extra=null;
+   const kind=c.asset?.assetId?.startsWith('build:')?'construction':Object.hasOwn(c.gameplay||{},'encounter')?'habitats':c.gameplay?.entity?.kind==='npc'?'objects':null;
+   if(kind){
+    extra={kind};try{
+     if(!b||!raw||protectedReason||b.asset||c.objectProposal||c.recoveryProposal||c.structuralProposal||c.terrainProposal||['asset','terrain','gameplay','objectProposal'].filter(k=>Object.hasOwn(c,k)).length!==1)throw Error('Protected or layered native target');
+     const q={x:c.x,y:c.y,map:c.map,localX:c.localX,localY:c.localY,terrain:ctx.visualKind(raw)};
+     if(kind==='habitats'){if(!b.encounterEligible||!gameplayCheck(b,c.gameplay,null))throw Error('Unsupported native habitat target');extra.record=W.habitatRecord(c,ctx)}
+     if(kind==='construction'){if(!b.sceneryInspected||!b.editable||b.groundSource!=='settlement-ground'||c.asset.origin!=='draft'||c.asset.boundary)throw Error('Only clean native settlement ground supports new fences');extra.record=W.inspectExtra(kind,{...q,assetId:c.asset.assetId,id:'published:batch-preview:'+c.asset.id},ctx)}
+     if(kind==='objects'){const n=entityById.get(c.gameplay.entity.id);if(!b.sceneryInspected||b.groundSource!=='settlement-ground'||!gameplayCheck(b,c.gameplay,null)||!n?.eligible||Object.keys(c.gameplay).length!==1)throw Error('Protected native resident destination');extra.record=W.inspectExtra(kind,{...q,source:{id:n.id,x:n.x,y:n.y}},ctx)}
+    }catch(e){extra.reason=e.message}
+   }
    if(b?.asset)needed.add(b.asset.assetId);if(c.asset)needed.add(c.asset.assetId);
-   baselines.push({x:c.x,y:c.y,map:c.map,localX:c.localX,localY:c.localY,terrain:raw?ctx.visualKind(raw):b?.terrain??null,asset:b?.asset??null,inspected:!!b?.sceneryInspected,safe,reason,forestSafe,forestReason,terrainSafe,terrainReason,depth:!!(b?.publishedDepth||b?.asset?.id?.startsWith('native-depth:'))});
+   baselines.push({x:c.x,y:c.y,map:c.map,localX:c.localX,localY:c.localY,terrain:raw?ctx.visualKind(raw):b?.terrain??null,asset:b?.asset??null,inspected:!!b?.sceneryInspected,safe,reason,forestSafe,forestReason,terrainSafe,terrainReason,extra,depth:!!(b?.publishedDepth||b?.asset?.id?.startsWith('native-depth:'))});
   }
   return clone({baselines,assets:[...needed].map(id=>entriesById.get(id)).filter(Boolean).map(a=>({id:a.id,placeable:!!a.placeable,art:a.art}))});
  }
