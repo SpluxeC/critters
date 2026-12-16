@@ -64,3 +64,15 @@ test('eraser deletes mixed ordinary and protected decoration with one undo, skip
  assert.deepEqual(a.eraseBrush(cells),{deleted:3,proposals:2,skipped:2,changed:3});assert.equal(a.current(5,2).asset.id,'tree');assert.ok(a.snapshot().cells.every(c=>c.asset===null&&!Object.hasOwn(c,'terrain')));
  const b=make();b.restore(a.snapshot().cells);assert.deepEqual(b.snapshot().cells,a.snapshot().cells);a.undo();assert.equal(a.current(2,2).asset.id,'flower');assert.equal(a.current(3,2).asset.id,'rock');assert.equal(a.current(4,2).asset.id,'planter');
 });
+
+test('regional field brushes replace and erase loose scenery, including non-native-placeable rock and log artwork',()=>{
+ const ids=['moss-rock','fern-cluster','leafy-shrub','wildflower-grass','flower-cluster','fallen-log','snow-boulder','mineral-outcrop'];
+ const cover=ids.map(id=>({id:'decor:'+id,placeable:true,reviewOnly:['fallen-log','snow-boulder','mineral-outcrop'].includes(id),terrain:['grass','yard']}));
+ const make=()=>create({width:15,height:8,assets:[...assets,...cover],baseCell:(x,y)=>({x,y,map:'region',localX:x,localY:y,terrain:x===13?'water':'grass',editable:false,terrainEditable:false,sceneryInspected:x!==12,fieldSceneryEligible:x>=1&&x<=9,asset:x>=1&&x<=8?{id:'native:'+x+','+y,assetId:cover[x-1].id,origin:'native'}:x===10?{id:'protected-tree',assetId:tree,boundary:true,origin:'native'}:null})});
+ const a=make(),cells=Array.from({length:8},(_,i)=>({x:i+1,y:2}));
+ for(const p of cells)assert.equal(a.placement(a.current(p.x,p.y),assets[0]),'proposal');
+ assert.equal(a.forestPaint(cells,opts('boundary',0),{skipObstacles:true}).placed,8);assert.ok(a.snapshot().cells.every(c=>c.structuralProposal&&c.asset.boundary));a.undo();
+ assert.equal(a.eraseBrush(cells).deleted,8);assert.ok(a.snapshot().cells.every(c=>c.asset===null&&c.structuralProposal));
+ assert.equal(a.paint([{x:1,y:2},{x:9,y:2},{x:10,y:2},{x:12,y:2},{x:13,y:2}],cover[5].id).placed,2);
+ const b=make();b.restore(a.snapshot().cells);assert.deepEqual(b.snapshot().cells,a.snapshot().cells);a.undo();a.undo();assert.equal(a.current(1,2).asset.assetId,'decor:moss-rock');assert.equal(a.current(10,2).asset.id,'protected-tree');
+});
