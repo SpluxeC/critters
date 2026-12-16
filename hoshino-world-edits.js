@@ -79,7 +79,7 @@ function authoredObject(o,x,y){
  return o.kind==='npc'?{...common,type:'resident',routine:'stationary',facing:'S',patrol:[],dialogue:o.text,team:'',quest:'',sight:0}:{...common,type:'sign',item:'',quantity:1,repeatable:true,interaction:o.text,destination:''};
 }
 const requirementAtoms=['First Critter received','Starter received and rival battle completed',...Array.from({length:8},(_,i)=>'Badge '+(i+1)),'Vegetation cutter learned','Water Critter + saddle','Paragon registered','homestead owned','ruinsOpened','archiveOpened','eclipseIntroduced','eclipseOperationsComplete','dragonStoryComplete','primordialStoryComplete','beastStoryComplete','storyResolved','Tutorial complete; Badge 1; regionalHistoryRevealed (both ancient tablets)',...Array.from({length:4},(_,i)=>'Paragon trial '+(i+1)+' completed'),...['guard','research','commander'].map(n=>'eclipse-hq-'+n+' defeated')];
-function validRequirement(v){return typeof v==='string'&&v.length<=300&&!!v&&(requirementAtoms.includes(v)||v.replaceAll('Water Critter + saddle','Water Critter and saddle').split(' + ').every(q=>requirementAtoms.includes(q==='Water Critter and saddle'?'Water Critter + saddle':q)))}
+function validRequirement(v){return typeof v==='string'&&v.length<=300&&!!v&&(requirementAtoms.includes(v)||v.split(/ \+ (?!saddle(?: \+ |$))/).every(q=>requirementAtoms.includes(q)))}
 function gateListFor(map,ctx){return map==='region'?ctx.blueprint.region.gates:ctx.blueprint.details[map]?.gates}
 function gatePoint(raw,ctx){const p=raw.position,scale=ctx.terrain.cellSize||25;return p.map==='region'?{x:Math.floor(p.x/scale),y:Math.floor(p.y/scale)}:{x:p.x,y:p.y}}
 function gateRecord(c,ctx){
