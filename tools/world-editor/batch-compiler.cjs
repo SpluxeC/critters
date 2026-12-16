@@ -1,0 +1,118 @@
+'use strict';
+// Lossless whole-draft planner. Later adapters may register more operation kinds.
+// Nothing is published or discarded when a plan has blocked operations.
+const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
+const {auditDraft}=require('./batch-preflight.cjs'),W=require('../../hoshino-world-edits.js');
+const P=require('./persistence.js');
+const own=(o,k)=>Object.hasOwn(o,k),hash=b=>crypto.createHash('sha256').update(b).digest('hex');
+const clone=v=>JSON.parse(JSON.stringify(v)),coord=c=>({x:c.x,y:c.y,map:c.map,localX:c.localX,localY:c.localY});
+const coords=c=>W.key(c.map,c.localX,c.localY);
+const ACTION=['terrain','asset','gameplay','objectProposal'];
+const PHASE={terrain:'11.32.5',forest:'11.32.4',water:'11.32.6',construction:'11.32.7',encounter:'11.32.8',object:'11.32.9',gate:'11.32.10',layered:'11.32.11',gameplay:'11.32.12'};
+function partition(draft){
+ auditDraft(draft);
+ const ops=[];
+ for(let index=0;index<draft.cells.length;index++){
+  const cell=draft.cells[index];
+  for(const field of ACTION)if(own(cell,field)){
+   const a=cell[field];
+   const kind=field==='asset'?a?.assetId?.startsWith('forest:')?'forest':a?.assetId?.startsWith('build:')?'construction':'scenery':
+    field==='terrain'?a==='water'?'water':'terrain':
+    field==='objectProposal'?a.action.startsWith('gate-')?'gate':'object':
+    own(a,'encounter')?'encounter':'gameplay';
+   ops.push({id:index+':'+field,index,field,kind,coordinate:coord(cell),value:clone(a),flags:Object.fromEntries(['structuralProposal','terrainProposal','recoveryProposal'].filter(k=>own(cell,k)).map(k=>[k,cell[k]]))});
+  }
+ }
+ return ops;
+}
+function loadPublished(root){
+ const read=name=>fs.readFileSync(path.join(root,name)),manifestBytes=read(W.MANIFEST),manifest=W.validateManifest(JSON.parse(manifestBytes)),batches=manifest.batches.map(b=>{
+  const bytes=read(b.path);if(bytes.length!==b.bytes||hash(bytes)!==b.sha256)throw Error('Published batch digest mismatch: '+b.id);return JSON.parse(bytes);
+ });
+ return {manifest,batches,layers:W.buildLayers(manifest,batches),manifestBytes};
+}
+function verifyBase(draft,root,published){
+ const names=['data/hoshino-world-design-09.critters.json','data/hoshino-world-connectors.json'];
+ if(published.manifest.batches.length)names.push(W.MANIFEST);
+ if(draft.base.length!==names.length)throw Error('Draft world layer baseline differs; reconcile against the current world');
+ for(const name of names){const entry=draft.base.find(b=>b.path===name),bytes=fs.readFileSync(path.join(root,name));if(!entry||entry.bytes!==bytes.length||entry.sha256!==hash(bytes))throw Error('Baseline mismatch: '+name)}
+}
+function evidenceIndex(draft,evidence){
+ if(!evidence)return null;
+ if(evidence.format!=='critters-native-scenery-evidence'||evidence.version!==1||!W.same(evidence.draft,draft)||!Array.isArray(evidence.baselines)||!Array.isArray(evidence.assets))throw Error('Scenery evidence is not bound to this exact draft');
+ const cells=new Map(),assets=new Map();
+ for(const b of evidence.baselines){const k=coords(b);if(cells.has(k))throw Error('Duplicate scenery evidence');cells.set(k,b)}
+ for(const a of evidence.assets){if(!a||typeof a.id!=='string'||assets.has(a.id))throw Error('Duplicate asset evidence');assets.set(a.id,a)}
+ return {cells,assets};
+}
+function compileScenery(op,cell,evidence,published,batchId){
+ if(!evidence)return {reason:'Export native scenery evidence for this exact draft'};
+ const b=evidence.cells.get(coords(cell));
+ if(!b||!W.same(coord(b),coord(cell))||!b.inspected)return {reason:'Native scenery has not been inspected'};
+ if(!b.safe)return {reason:b.reason||'Native target requires structural or traversal review'};
+ if(ACTION.some(f=>f!=='asset'&&own(cell,f)))return {reason:'Combined same-cell changes require the layered adapter',phase:PHASE.layered};
+ const before=b.asset??null,a=cell.asset,prior=published.sceneryAt(cell.map,cell.localX,cell.localY);
+ if(prior&&!W.same(prior.after,before))return {reason:'Earlier published scenery differs from the evidence'};
+ if(before&&(!before.assetId?.startsWith('decor:')||before.boundary))return {reason:'Native forest or construction removal requires its collision adapter',phase:before.assetId?.startsWith('forest:')?PHASE.forest:PHASE.construction};
+ if(a&&(!a.assetId.startsWith('decor:')||a.boundary))return {reason:'Not a nonblocking decoration'};
+ if(a&&!evidence.assets.has(a.assetId))return {reason:'Asset is not registered in native art catalog'};
+ if(a?.origin==='draft'&&!evidence.assets.get(a.assetId).placeable)return {reason:'Asset is not supported for new scenery placement'};
+ const normalize=(v,newAsset=false)=>v===null?null:{id:newAsset&&v.origin==='draft'?'published:'+batchId+':'+v.id:v.id,assetId:v.assetId,origin:'native',w:v.w??25,h:v.h??17};
+ const after=normalize(a,true);
+ return {record:{...coord(cell),terrain:b.terrain,before:normalize(before),after,depth:!!(a&&(a.h??17)>24||a&&b.depth&&a.origin==='native')}};
+}
+function plan(draft,{evidence=null,published=W.buildLayers({format:W.FORMAT,version:1,batches:[]},[]),batchId='batch-preview',catalog=null}={}){
+ if(!/^batch-[a-z0-9-]{1,64}$/.test(batchId))throw Error('Invalid batch ID');
+ const operations=partition(draft),proof=evidenceIndex(draft,evidence),results=[],scenery=[];
+ const byId=new Map(),oldIds=new Map(),byCell=new Map();
+ if(proof)for(const b of proof.cells.values())if(b.asset){if(oldIds.has(b.asset.id))throw Error('Duplicate native scenery identity in evidence');oldIds.set(b.asset.id,b)}
+ for(const op of operations){
+  if(op.kind!=='scenery'){results.push({...op,status:'pending',phase:PHASE[op.kind],reason:'Native adapter not yet connected to the complete batch compiler'});continue}
+  const c=draft.cells[op.index],r=compileScenery(op,c,proof,published,batchId);
+  if(r.reason){results.push({...op,status:'pending',phase:r.phase||'11.32.3',reason:r.reason});continue}
+  const record=r.record;
+  if(catalog&&[record.before,record.after].some(a=>a&&!catalog.has(a.assetId.slice(6)))){results.push({...op,status:'pending',phase:'11.32.3',reason:'Missing native decoration artwork'});continue}
+  if(record.after&&byId.has(record.after.id))throw Error('Duplicate compiled destination identity');
+  if(record.after)byId.set(record.after.id,record);
+  const result={...op,status:'compiled'};results.push(result);scenery.push(record);byCell.set(coords(c),{record,result});
+ }
+ // Native moves must remove their exact source in the SAME batch, preserve art
+ // and dimensions, and retain the stable identity across published sections.
+ for(const entry of byCell.values()){
+  const {record:r,result}=entry;if(!r.after||!proof||r.after.id.startsWith('published:'+batchId+':draft:'))continue;
+  if(r.before?.id===r.after.id&&W.same(r.before,r.after))continue;
+  const old=oldIds.get(r.after.id),source=old&&byCell.get(coords(old));
+  if(!old||!source||source.record.after?.id===r.after.id||old.asset.assetId!==r.after.assetId||!W.same(source.record.before,r.after)){result.status='pending';result.phase='11.32.3';result.reason='Native move lacks a matching compiled source removal or changed artwork'}
+ }
+ const pending=results.filter(r=>r.status!=='compiled').length;
+ return {format:'critters-complete-batch-plan',version:1,batchId,sourceRevision:draft.sourceRevision,counts:{cells:draft.cells.length,operations:operations.length,compiled:operations.length-pending,pending},operations:results,scenery:scenery.filter(r=>byCell.get(coords(r)).result.status==='compiled'),readyForCandidate:pending===0,productionReady:false};
+}
+function stage({root,output,draftFile,evidenceFile,batchId}){
+ const bytes=fs.readFileSync(draftFile),draft=JSON.parse(bytes),published=loadPublished(root);
+ verifyBase(draft,root,published);
+ const world=JSON.parse(fs.readFileSync(path.join(root,'data/hoshino-world-design-09.critters.json')));
+ P.validate(draft,{revision:draft.sourceRevision,manifest:draft.base},world.region.w*world.tileScale,world.region.h*world.tileScale);
+ if(published.manifest.batches.some(b=>b.id===batchId))throw Error('Batch already exists');
+ const catalog=new Set(JSON.parse(fs.readFileSync(path.join(root,'assets/hoshino-decoration/catalog.json'))).entries.map(e=>e.id));
+ const report=plan(draft,{evidence:evidenceFile?JSON.parse(fs.readFileSync(evidenceFile)):null,published:published.layers,batchId,catalog});
+ const out=path.resolve(output),repo=fs.realpathSync(root);
+ if(out===repo||out.startsWith(repo+path.sep))throw Error('Stage in a new folder OUTSIDE the repository');
+ fs.mkdirSync(out,{recursive:false});
+ fs.writeFileSync(path.join(out,'original-draft.json'),bytes,{flag:'wx'});
+ fs.writeFileSync(path.join(out,'report.json'),JSON.stringify({...report,draftSha256:hash(bytes)},null,2)+'\n',{flag:'wx'});
+ if(!report.readyForCandidate)return report;
+ const batch={format:'critters-world-edit-batch',version:1,id:batchId,draftSha256:hash(bytes),scenery:report.scenery};
+ const batchBytes=Buffer.from(JSON.stringify(batch)+'\n'),descriptor={id:batchId,path:'data/world-edits/batches/'+batchId+'.json',bytes:batchBytes.length,sha256:hash(batchBytes)};
+ const manifest={...published.manifest,batches:[...published.manifest.batches,descriptor]};
+ W.buildLayers(manifest,[...published.batches,batch]);
+ fs.mkdirSync(path.join(out,'data/world-edits/batches'),{recursive:true});
+ fs.writeFileSync(path.join(out,descriptor.path),batchBytes,{flag:'wx'});
+ fs.writeFileSync(path.join(out,W.MANIFEST),JSON.stringify(manifest,null,2)+'\n',{flag:'wx'});
+ return report;
+}
+module.exports={partition,plan,stage,loadPublished,verifyBase};
+if(require.main===module){
+ const [draftFile,output,batchId,evidenceFile]=process.argv.slice(2);
+ if(!draftFile||!output||!batchId)throw Error('Usage: node tools/world-editor/batch-compiler.cjs draft.json /outside/staging-folder batch-0001 [scenery-evidence.json]');
+ const report=stage({root:path.resolve(__dirname,'../..'),output,draftFile,batchId,evidenceFile});console.log(JSON.stringify({counts:report.counts,readyForCandidate:report.readyForCandidate,productionReady:false}));if(!report.readyForCandidate)process.exitCode=2;
+}
