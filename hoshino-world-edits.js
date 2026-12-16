@@ -10,7 +10,10 @@ const digestPattern=/^[a-f0-9]{64}$/;
 const batchId=/^batch-[a-z0-9-]{1,64}$/;
 function validateManifest(m){
  if(!m||m.format!==FORMAT||m.version!==VERSION||!Array.isArray(m.batches)||m.batches.length>10000)throw Error('Invalid world edits manifest');
- const ids=new Set();
+ if(m.firstMap!==undefined){const f=m.firstMap;
+  if(!f||f.id!=='batch-first-map'||f.format!=='critters-packed-first-map'||f.version!==1||!digestPattern.test(f.originalSha256)||f.packed?.path!=='preview/packed.txt'||f.metadata?.path!=='preview/metadata.txt'||!digestPattern.test(f.packed.sha256)||!digestPattern.test(f.metadata.sha256))throw Error('Invalid first map release descriptor');
+ }
+ const ids=new Set(m.firstMap?[m.firstMap.id]:[]);
  for(const b of m.batches){
   if(!b||!batchId.test(b.id)||ids.has(b.id)||b.path!=='data/world-edits/batches/'+b.id+'.json'||!digestPattern.test(b.sha256)||!Number.isSafeInteger(b.bytes)||b.bytes<=0)throw Error('Invalid world edit batch descriptor');ids.add(b.id);
  }
@@ -562,7 +565,22 @@ async function load({fetcher=fetch,hash=async bytes=>[...new Uint8Array(await cr
  const parse=bytes=>JSON.parse(new TextDecoder().decode(bytes));
  const manifest=validateManifest(parse(await read(MANIFEST))),batches=[];
  for(const desc of manifest.batches){const bytes=await read(desc.path);if(bytes.byteLength!==desc.bytes||await hash(bytes)!==desc.sha256)throw Error('World edit digest mismatch: '+desc.id);batches.push(parse(bytes))}
- return buildLayers(manifest,batches);
+ const layers=buildLayers(manifest,batches);
+ if(!manifest.firstMap)return layers;
+ if(!root.CRITTERS_FIRST_MAP_PREVIEW?.loadRelease)throw Error('First map release runtime unavailable');
+ const firstMap=await root.CRITTERS_FIRST_MAP_PREVIEW.loadRelease(manifest.firstMap,read,hash);
+ return Object.freeze({...layers,firstMap});
+}
+// The approved packed baseline is installed first; later native batches
+// override only their explicit records. Retain first-map tombstones and IDs.
+function mergeFirstMap(first, later){
+ if(!first)return later;
+ const join=(a,b,id)=>[...new Map([...a,...b].map(r=>[id(r),r])).values()];
+ const coord=r=>key(r.map,r.localX,r.localY);
+ const scenery=join(first.scenery,later.scenery,coord),terrain=join(first.terrain,later.terrain,coord),encounters=join(first.encounters,later.encounters,coord),construction=join(first.construction,later.construction,coord),objects=join(first.objects,later.objects,r=>r.sourceId);
+ const lookup=rows=>{const m=new Map(rows.map(r=>[coord(r),r]));return (map,x,y)=>m.get(key(map,x,y))||null;};
+ const byId=new Map(objects.map(r=>[r.sourceId,r]));
+ return Object.freeze({...later,scenery,terrain,encounters,construction,objects,sceneryAt:lookup(scenery),terrainAt:lookup(terrain),encounterAt:lookup(encounters),constructionAt:lookup(construction),objectById:id=>byId.get(id)||null,batches:['batch-first-map',...later.batches],firstMapReport:first.report});
 }
 // Phase 11.32.3 only changes visual scenery on native walkable, unprotected tiles.
 // Structural and water changes require their own collision/traversal adapters.
@@ -683,6 +701,6 @@ function aquaticTarget(raw,detail,habitatRule){
  const config=typeof t==='object'?t.encounterConfig:detail?.encounterConfig?.[k];
  return config&&Number.isFinite(config.rate)&&config.rate>0&&Array.isArray(config.entries)&&config.entries.length?{position:{...p},config:clone(config)}:null;
 }
-const api={MANIFEST,FORMAT,VERSION,MAX,MATERIALS,forestSpec,key,same,validateManifest,validateBatch,buildLayers,load,assertSceneryTarget,assertForestTarget,assertTerrainTarget,applyPhysical,aquaticTarget,validateEncounterRecord,encounterRecord,applyEncounters,fenceSpec,constructionSpec,validateConstructionRecord,constructionRecord,applyConstruction,validateObjectRecord,objectRecord,applyObjects,knownRequirement,validateRuleRecord,blockRecord,gateRecord,applyRules,verifyRegionalGateRecord,validateLayeredRecord,layeredRecord,applyLayered,validateEntranceRecord,applyEntrances,recoverEntrance,remapEntranceGraph,applyNativeEntrances};
+const api={MANIFEST,FORMAT,VERSION,MAX,MATERIALS,forestSpec,key,same,validateManifest,validateBatch,buildLayers,load,mergeFirstMap,assertSceneryTarget,assertForestTarget,assertTerrainTarget,applyPhysical,aquaticTarget,validateEncounterRecord,encounterRecord,applyEncounters,fenceSpec,constructionSpec,validateConstructionRecord,constructionRecord,applyConstruction,validateObjectRecord,objectRecord,applyObjects,knownRequirement,validateRuleRecord,blockRecord,gateRecord,applyRules,verifyRegionalGateRecord,validateLayeredRecord,layeredRecord,applyLayered,validateEntranceRecord,applyEntrances,recoverEntrance,remapEntranceGraph,applyNativeEntrances};
 if(typeof module==='object'&&module.exports)module.exports=api;else root.CRITTERS_WORLD_EDITS=api;
 })(typeof window==='undefined'?globalThis:window);

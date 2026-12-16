@@ -31,7 +31,8 @@ async function start(){
  if(layers.format!=='critters-world-edits'||layers.version!==1||!Array.isArray(layers.batches))throw Error('Invalid published world manifest');
  const publishedFiles=[layerFile];
  for(const b of layers.batches){if(!/^batch-[a-z0-9-]{1,64}$/.test(b.id)||b.path!=='data/world-edits/batches/'+b.id+'.json')throw Error('Invalid world batch path');const f=await read(b.path);if(f.bytes!==b.bytes||f.sha256!==b.sha256)throw Error('Published world batch digest mismatch');publishedFiles.push(f);}
- if(layers.batches.length)world.push(layerFile);
+ if(layers.firstMap){const f=layers.firstMap;if(f.packed?.path!=='preview/packed.txt'||f.metadata?.path!=='preview/metadata.txt')throw Error('Invalid first map release paths');publishedFiles.push(...await Promise.all([f.packed.path,f.metadata.path].map(read)),...world);}
+ if(layers.batches.length||layers.firstMap)world.push(layerFile);
  const adapter=window.CrittersHostedAdapter;
  const doc=new DOMParser().parseFromString(adapter.instrumentIndex(index.text),'text/html');
  doc.querySelector('base').href=base.href;

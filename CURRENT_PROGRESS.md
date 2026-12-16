@@ -177,3 +177,5 @@ Both roster files agree on counts. The approved [ivory-and-red Whitefire Drakory
 - Broader proposed priorities: original audio, rare variants, fishing/bike, move tutoring, friendship and repeatable postgame battle facilities.
 - Live visual, audio and mobile checks remain pending unless later evidence confirms them. Read current CI results; do not assume historical regression failures are resolved.
 - No account memory or background automation is enabled by these files.
+
+- **11.32.18 first map live release:** Owner approved the isolated playtest. Native browser report: 18,637 cells / 18,707 operations, zero warnings. Promoted identical packed candidate via active manifest and normal game startup, with one-time pre-release save backup and manifest rollback. Full post-promotion CI/deployment confirmation pending.

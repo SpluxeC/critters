@@ -6031,12 +6031,17 @@ async function loadHoshino(){
     window.CRITTERS_HINODE_SPATIAL.apply(blueprint,()=>window.CRITTERS_HOSHINO_NAVIGATION.create(blueprint,terrain,settlements,{map:'region',x:0,y:0},{surface}),surface,yardArt.caps);
    }
   }
-  const worldEdits=await window.CRITTERS_WORLD_EDITS.load();
-  if(worldEdits.scenery.length||worldEdits.terrain.length||worldEdits.encounters.length||worldEdits.construction.length||worldEdits.objects.length||worldEdits.rules.length||worldEdits.entrances.length){
+  const nativeEdits=await window.CRITTERS_WORLD_EDITS.load();
+  const firstMap=window.CRITTERS_FIRST_MAP_PREVIEW_DATA||nativeEdits.firstMap;
+  let worldEdits=nativeEdits;
+  if(firstMap||worldEdits.scenery.length||worldEdits.terrain.length||worldEdits.encounters.length||worldEdits.construction.length||worldEdits.objects.length||worldEdits.rules.length||worldEdits.entrances.length){
    const editNav=window.CRITTERS_HOSHINO_NAVIGATION.create(blueprint,terrain,settlements,{map:'region',x:0,y:0},{surface});
    const visualKind=raw=>hoshinoVisualKind(hoshinoProjectedVisualTile({nav:editNav,surface},raw));
-   window.CRITTERS_WORLD_EDITS.applyPhysical(worldEdits,{surface,nav:editNav,blueprint,terrain,visualKind,habitatRule:hoshinoHabitatRule});
-   await window.CRITTERS_WORLD_EDITS.applyEntrances(worldEdits,{blueprint,terrain,settlements,surface,layout,createNav:window.CRITTERS_HOSHINO_NAVIGATION.create,town:window.CRITTERS_TOWN_ART});
+   const editContext={surface,nav:editNav,blueprint,terrain,visualKind,habitatRule:hoshinoHabitatRule};
+   const approved=firstMap?window.CRITTERS_FIRST_MAP_PREVIEW.apply(firstMap,editContext,window.CRITTERS_WORLD_EDITS):null;
+   window.CRITTERS_WORLD_EDITS.applyPhysical(nativeEdits,editContext);
+   await window.CRITTERS_WORLD_EDITS.applyEntrances(nativeEdits,{blueprint,terrain,settlements,surface,layout,createNav:window.CRITTERS_HOSHINO_NAVIGATION.create,town:window.CRITTERS_TOWN_ART});
+   worldEdits=window.CRITTERS_WORLD_EDITS.mergeFirstMap(approved,nativeEdits);
    if(worldEdits.construction.some(r=>window.CRITTERS_WORLD_EDITS.fenceSpec(r.after?.assetId))&&!await window.HoshinoFences.load())throw Error('Published fence artwork unavailable');
    const decorIds=new Set(),treePaths=new Set(),town=window.CRITTERS_TOWN_ART;
    for(const r of worldEdits.scenery){const a=r.after;if(!a)continue;const f=window.CRITTERS_WORLD_EDITS.forestSpec(a.assetId);if(f?.tree){const path=town.asset(f.theme,'tree');if(!path||!Object.hasOwn(town.themes,f.theme))throw Error('Unknown published forest theme');treePaths.add(path)}else decorIds.add(f?.naturalId||a.assetId.slice(6))}
@@ -6123,6 +6128,11 @@ async function enterHoshino(restore=false,fresh=false){
  const owner=s;if(worldTransitionBusy)return false;worldTransitionBusy=true;releaseMovement();
  try{
   const data=await loadHoshino();if(s!==owner)return false;
+  // Archive exact pre-release adventure bytes once, before any map recovery.
+  if(data.blueprint.worldEdits?.firstMapReport&&!fresh){
+   const raw=localStorage.getItem('critters-v1'),key='critters-v1-before-first-map-release';
+   if(raw!==null&&localStorage.getItem(key)===null){localStorage.setItem(key,raw);if(localStorage.getItem(key)!==raw)throw Error('First map save backup failed');}
+  }
   prepareHoshinoOpening(s);
   const cap=hoshinoCapabilities(),home=data.blueprint.region.places.find(p=>p.type==='start');
   const initial={map:home.id,x:8,y:6};

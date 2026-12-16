@@ -1,5 +1,19 @@
 {
   "format": "critters-world-edits",
   "version": 1,
-  "batches": []
+  "batches": [],
+  "firstMap": {
+    "id": "batch-first-map",
+    "format": "critters-packed-first-map",
+    "version": 1,
+    "originalSha256": "4fdf82e62e86eb2396c032d0d30d6323020daf39a0897ebfa9e725ce9b1d7e12",
+    "packed": {
+      "path": "preview/packed.txt",
+      "sha256": "99536027d0d8045537c09ab3deb1e8e71ae8b99dd6af06e536298e6916a7c7ee"
+    },
+    "metadata": {
+      "path": "preview/metadata.txt",
+      "sha256": "ea363178671c150dab9c02a6c6a1fd9a6966f653b24432d285a93f465eb76f6f"
+    }
+  }
 }

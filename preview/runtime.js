@@ -1,6 +1,5 @@
-/* Owner-approved first map playtest. Not a production world batch.
- * The packed data is built from the exact uploaded draft and native evidence.
- * Only the dedicated preview boot installs this layer, in memory.
+/* Owner-approved first map. Shared native installer for live and isolated playtest.
+ * Immutable packed data is identical to the owner-approved playtest.
  */
 (function(root){
 'use strict';
@@ -147,7 +146,22 @@ function apply(candidate,ctx,W){
  if(typeof root.CRITTERS_FIRST_MAP_REPORT==='function')root.CRITTERS_FIRST_MAP_REPORT(report);
  return Object.freeze({sceneryAt:(m,x,y)=>scenery.get(KEY(m,x,y))||null,scenery:[...scenery.values()],terrainAt:(m,x,y)=>ground.get(KEY(m,x,y))||null,terrain:[...ground.values()],encounterAt:(m,x,y)=>encounters.get(KEY(m,x,y))||null,encounters:[...encounters.values()],constructionAt:(m,x,y)=>construction.get(KEY(m,x,y))||null,construction:[...construction.values()],objectById:id=>objects.get(id)||null,objects:[...objects.values()],rules:[],entrances:[],history:[],batches:['batch-first-map-preview'],ruleAt:()=>null,report});
 }
+async function loadRelease(descriptor,read,hash){
+ if(descriptor.originalSha256!==originalSha256||descriptor.packed.sha256!==packedSha256||descriptor.metadata.sha256!==metadataSha256)throw Error('First map release identity mismatch');
+ const unpack=async path=>{
+  const b=await read(path),compressed=Uint8Array.from(atob(new TextDecoder().decode(b)),c=>c.charCodeAt(0));
+  return new Uint8Array(await new Response(new Blob([compressed]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer());
+ };
+ const [bytes,meta]=await Promise.all([unpack(descriptor.packed.path),unpack(descriptor.metadata.path)]);
+ if(await hash(bytes)!==packedSha256||await hash(meta)!==metadataSha256)throw Error('First map release digest mismatch');
+ const candidate=decode(bytes,JSON.parse(new TextDecoder().decode(meta)));
+ for(const b of candidate.base){const raw=await read(b.path);if(raw.byteLength!==b.bytes||await hash(raw)!==b.sha256)throw Error('First map original baseline changed: '+b.path);}
+ return candidate;
+}
 function instrumentGame(source){
+ // The live startup now installs the identical owner-approved layer. The
+ // isolated preview still injects its original candidate and storage shim.
+ if(source.includes('CRITTERS_FIRST_MAP_PREVIEW.apply(firstMap,'))return source;
  const replace=(a,b)=>{if(source.split(a).length!==2)throw Error('Native game preview integration anchor changed');source=source.replace(a,()=>b);};
  replace('const worldEdits=await window.CRITTERS_WORLD_EDITS.load();',`let worldEdits=await window.CRITTERS_WORLD_EDITS.load();
   const ownerPreview=window.CRITTERS_FIRST_MAP_PREVIEW_DATA;
@@ -161,6 +175,6 @@ function instrumentGame(source){
  replace('await window.CRITTERS_WORLD_EDITS.applyEntrances(worldEdits,{blueprint,terrain,settlements,surface,layout,createNav:window.CRITTERS_HOSHINO_NAVIGATION.create,town:window.CRITTERS_TOWN_ART});','if(!ownerPreview)await window.CRITTERS_WORLD_EDITS.applyEntrances(worldEdits,{blueprint,terrain,settlements,surface,layout,createNav:window.CRITTERS_HOSHINO_NAVIGATION.create,town:window.CRITTERS_TOWN_ART});');
  return source;
 }
-const api={decode,apply,instrumentGame,expected,packedSha256,metadataSha256};
+const api={decode,apply,instrumentGame,loadRelease,expected,packedSha256,metadataSha256};
 if(typeof module==='object'&&module.exports)module.exports=api;else root.CRITTERS_FIRST_MAP_PREVIEW=api;
 })(typeof window==='undefined'?globalThis:window);

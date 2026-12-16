@@ -43,11 +43,17 @@ function loadPublished(root){
  const read=name=>fs.readFileSync(path.join(root,name)),manifestBytes=read(W.MANIFEST),manifest=W.validateManifest(JSON.parse(manifestBytes)),batches=manifest.batches.map(b=>{
   const bytes=read(b.path);if(bytes.length!==b.bytes||hash(bytes)!==b.sha256)throw Error('Published batch digest mismatch: '+b.id);return JSON.parse(bytes);
  });
+ if(manifest.firstMap){
+  const z=require('node:zlib'),P=require('../../preview/runtime.js'),f=manifest.firstMap,bytes=z.inflateSync(Buffer.from(read(f.packed.path).toString(),'base64')),meta=z.inflateSync(Buffer.from(read(f.metadata.path).toString(),'base64'));
+  if(hash(bytes)!==f.packed.sha256||hash(meta)!==f.metadata.sha256||f.packed.sha256!==P.packedSha256||f.metadata.sha256!==P.metadataSha256)throw Error('Published first map digest mismatch');
+  const c=P.decode(bytes,JSON.parse(meta));if(c.originalSha256!==f.originalSha256)throw Error('Published first map original identity mismatch');
+  for(const e of c.base){const data=read(e.path);if(data.length!==e.bytes||hash(data)!==e.sha256)throw Error('Published first map base mismatch');}
+ }
  return {manifest,batches,layers:W.buildLayers(manifest,batches),manifestBytes};
 }
 function verifyBase(draft,root,published){
  const names=['data/hoshino-world-design-09.critters.json','data/hoshino-world-connectors.json'];
- if(published.manifest.batches.length)names.push(W.MANIFEST);
+ if(published.manifest.batches.length||published.manifest.firstMap)names.push(W.MANIFEST);
  if(draft.base.length!==names.length)throw Error('Draft world layer baseline differs; reconcile against the current world');
  for(const name of names){const entry=draft.base.find(b=>b.path===name),bytes=fs.readFileSync(path.join(root,name));if(!entry||entry.bytes!==bytes.length||entry.sha256!==hash(bytes))throw Error('Baseline mismatch: '+name)}
 }
