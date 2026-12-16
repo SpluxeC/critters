@@ -32,6 +32,7 @@ function require(name){
 }
 function instrumentRenderer(source) {
   const edits = [
+    ["  if(publishedScenery){\n   const a=publishedScenery.after;","  if(publishedScenery){\n   if(editorView?.capturePublishedScenery?.(x,y,publishedScenery))continue;\n   const a=publishedScenery.after;"],
     ["if(t.naturalBorder==='pond'){","if(t.naturalBorder==='pond'){\n   if(editorView?.drainedWaterAt?.(x,y))continue;"],
     ["if(t.naturalBorder==='reef'){","if(t.naturalBorder==='reef'){\n   if(editorView?.drainedWaterAt?.(x,y))continue;"],
     ["if(kind==='grass')continue;","if(kind==='grass'){if(benchmarkFree)editorView?.captureFieldEmpty?.(x,y);continue;}"],
