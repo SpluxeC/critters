@@ -62,6 +62,31 @@ root.createEditorSession=function({api,model,meta,canvas,cam,proof,point,schedul
  el('draftExport').onclick=()=>{try{download(packed(),'hoshino-editor-draft.json');update('Draft exported. Keep the JSON file as a backup.')}catch(e){update(e.message)}};
  el('backupAutosave').onclick=async()=>{try{await saveQueue;const v=await store.read();if(v.current)download(v.current.draft,'hoshino-saved-draft-backup.json')}catch(e){el('backupStatus').textContent=e.message}};
  el('sceneryEvidenceExport').onclick=async()=>{try{if(importing||walk||armed)return;importing=true;await saveQueue;await checkRevision();const draft=packed();el('reviewStatus').textContent='Inspecting native scenery, terrain, habitats, construction, objects and gameplay rules…';const evidence=await api.sceneryEvidence(draft.cells);download({format:'critters-native-scenery-evidence',version:1,draft,...evidence},'hoshino-native-scenery-evidence.json');el('reviewStatus').textContent='Exported '+evidence.baselines.length+' native world-edit baselines · not published'}catch(e){el('reviewStatus').textContent=e.message}finally{importing=false}};
+ // Inspection-only input: keep the original envelope, never restore, migrate,
+ // autosave, or change the active workspace. Matching world bytes are mandatory.
+ el('evidenceDraftFile').onchange=async()=>{
+  const input=el('evidenceDraftFile'),file=input.files[0];input.value='';
+  if(!file||importing||walk||armed)return;importing=true;
+  const status=el('reviewStatus');
+  try{
+   if(file.size>P.MAX_BYTES)throw Error('Draft file too large');
+   status.textContent='Checking original draft and native baseline…';
+   const raw=JSON.parse(await file.text()),original=['critters-hoshino-reviewed-local-draft','critters-hoshino-reviewed-online-draft'].includes(raw.format)?raw.draft:raw;
+   await saveQueue;await checkRevision();
+   // Unlike workspace import, the exact original source revision is retained.
+   // validate still checks the original envelope against the current world proof.
+   if(typeof original?.sourceRevision!=='string'||!original.sourceRevision)throw Error('Missing original draft revision');
+   const cells=P.validate(original,{...proof,revision:original.sourceRevision},meta.width,meta.height);
+   if(!cells.length)throw Error('The selected draft is empty');
+   status.textContent='Inspecting '+cells.length+' original draft cells without importing…';
+   const evidence=await api.sceneryEvidence(cells);
+   if(!Array.isArray(evidence.baselines)||!Array.isArray(evidence.assets))throw Error('Incomplete native evidence response');
+   await checkRevision();
+   download({format:'critters-native-scenery-evidence',version:1,draft:original,...evidence,inspectedSourceRevision:proof.revision},'hoshino-native-scenery-evidence.json');
+   status.textContent='Exported '+evidence.baselines.length+' native world-edit baselines from original file · workspace unchanged · not published';
+  }catch(e){status.textContent='File evidence rejected: '+e.message+' · Original file and workspace unchanged'}
+  finally{importing=false}
+ };
  el('habitatExport').onclick=async()=>{try{if(importing||walk||armed)return;await checkRevision();const plan=api.habitatCompilePlan(model.snapshot().cells);download({...plan,sourceRevision:proof.revision,base:proof.manifest},'hoshino-native-habitat-plan.json');el('reviewStatus').textContent='Exported '+plan.operations.length+' habitat operations for isolated native candidate compilation. Not published.'}catch(e){el('reviewStatus').textContent=e.message}};
  el('reviewExport').onclick=async()=>{try{if(importing||walk||armed)return;await checkRevision();const p=packed(),r=api.validateDraft(model.snapshot());if((r.totalErrors??r.issues.filter(i=>i.severity==='error').length)>0||r.checkedWindows!==r.totalWindows)throw Error('Resolve validation errors and unchecked windows before review export');download(proof.hosted?{...P.review(p,r),format:'critters-hoshino-reviewed-online-draft'}:P.review(p,r),proof.hosted?'hoshino-reviewed-online-draft.json':'hoshino-reviewed-local-draft.json');el('reviewStatus').textContent='Exported review bundle · '+r.totalIssues+' issues · not a production patch'}catch(e){el('reviewStatus').textContent=e.message}};
  function center(p){cam.z=Math.max(20,cam.z);cam.x=Math.max(0,Math.min(meta.width-canvas.width/cam.z,p.x+.5-canvas.width/cam.z/2));cam.y=Math.max(0,Math.min(meta.height-canvas.height/cam.z,p.y+.5-canvas.height/cam.z/2));schedule()}

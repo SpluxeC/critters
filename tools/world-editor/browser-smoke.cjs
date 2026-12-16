@@ -188,8 +188,24 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright'),{cre
    await page.waitForFunction(async expected=>{const v=await CrittersPersistence.createLargeStore(indexedDB,localStorage).read();return v.current?.draft.sourceRevision===expected},data.sourceRevision);const recovery=await page.evaluate(async()=>await CrittersPersistence.createLargeStore(indexedDB,localStorage).read());
    assert.equal(recovery.current.draft.sourceRevision,data.sourceRevision);assert.ok(recovery.revisions.some(r=>r.draft.sourceRevision===previous.sourceRevision));
    assert.deepEqual(recovery.current.draft.cells,data.cells);
+   // Direct file evidence preserves the prior envelope and does not restore or
+   // replace the active draft, even when it contains a gameplay record.
+   const beforeEvidence=await page.evaluate(()=>editingControls.model.snapshot());
+   const [directEvidence]=await Promise.all([
+    page.waitForEvent('download',{timeout:120000}),
+    page.locator('#evidenceDraftFile').setInputFiles({name:'original-prior-draft.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(previous))})
+   ]);
+   assert.equal(directEvidence.suggestedFilename(),'hoshino-native-scenery-evidence.json');
+   const direct=JSON.parse(require('node:fs').readFileSync(await directEvidence.path(),'utf8'));
+   assert.deepEqual(direct.draft,previous);
+   assert.equal(direct.inspectedSourceRevision,data.sourceRevision);
+   assert.equal(direct.baselines.length,previous.cells.length);
+   assert.deepEqual(await page.evaluate(()=>editingControls.model.snapshot()),beforeEvidence);
    // Changed world bytes must still fail with the currently loaded draft intact.
    const changed={...previous,base:previous.base.map((x,i)=>i?x:{...x,sha256:'0'.repeat(64)})};
+   await page.locator('#evidenceDraftFile').setInputFiles({name:'bad-evidence-base.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(changed))});
+   await page.waitForFunction(()=>document.getElementById('reviewStatus').textContent.includes('File evidence rejected:'),{},{timeout:120000});
+   assert.deepEqual(await page.evaluate(()=>editingControls.model.snapshot()),beforeEvidence);
    page.once('dialog',d=>d.accept());
    await page.locator('#draftImport').setInputFiles({name:'changed-world.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(changed))});
    await page.waitForFunction(()=>document.getElementById('editMessage').textContent.includes('Underlying world data changed'),{},{timeout:120000});
