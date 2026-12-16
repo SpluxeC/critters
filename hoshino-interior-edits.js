@@ -50,18 +50,24 @@ function applyBatches(batches,createNav,{homeId=null}={}){
   for(const r of batch.rooms){
    const before=snapshot(nav,r.id);if(!before||!same(before,r.before))throw Error('Stale native interior baseline: '+r.id);
    const after=M.apply(before,r.operations),m=nav.mapDetail(r.id);
+   let dx=0,dy=0,w=before.w,h=before.h;for(const op of r.operations)if(op.type==='resize'){const a=M.resizeOffset(w,h,op);dx+=a.dx;dy+=a.dy;w=op.w;h=op.h;}
+   const shift=p=>({...p,x:p.x+dx,y:p.y+dy}),shifted=dx||dy,links=nav.endpoints(r.id),shiftKeys=o=>Object.fromEntries(Object.entries(o||{}).map(([k,v])=>{const [x,y]=k.split(',').map(Number);return [(x+dx)+','+(y+dy),v]}));
+   if(shifted&&(homeId===r.id||links.some(e=>e.rear||!['building','facility'].includes(e.kind))||(m.places||[]).length||m.hinodeSpatial))throw Error('This room has fixed special links or spawn; use top-left resize anchor');
+   const fields=['restrictions','elevation','encounters','encounterConfig','editorWorldMaterials','editorWorldBlocks','editorWorldForests','editorWorldConstruction','editorWorldRuleBlocks'];
+   const translated=shifted?Object.fromEntries(fields.filter(k=>m[k]!==undefined).map(k=>[k,shiftKeys(m[k])])):{};
+   if(shifted&&m.gates)translated.gates=m.gates.map(shift);
    if(homeId===r.id&&after.terrain[6*after.w+8]!==before.terrain[6*before.w+8])throw Error('Starting home spawn terrain is protected');
-   if(after.w!==before.w||after.h!==before.h){
+   if(after.w!==before.w||after.h!==before.h||shifted){
     if(nav.surface?.project({map:r.id,x:0,y:0}))throw Error('Projected outdoor chart cannot be resized as an interior');
     const keep=(x,y)=>x>=0&&y>=0&&x<after.w&&y<after.h;
-    if((m.places||[]).some(b=>!keep(b.x,b.y)||!keep(b.x+b.w-1,b.y+b.h-1))||Object.keys(m.encounters||{}).concat(Object.keys(m.encounterConfig||{})).some(k=>!keep(...k.split(',').map(Number))))throw Error('Resize would crop authored room content');
+    if((m.places||[]).some(b=>!keep(b.x,b.y)||!keep(b.x+b.w-1,b.y+b.h-1))||fields.some(field=>Object.keys(translated[field]||m[field]||{}).some(k=>!keep(...k.split(',').map(Number)))))throw Error('Resize would crop authored room content');
    }
    const moved=new Set(r.operations.filter(o=>['move','behavior'].includes(o.type)).map(o=>o.key));
    for(const o of after.objects.filter(o=>moved.has(o.key)&&o.kind==='npc'))for(const p of o.data.patrol||[])if(!Number.isInteger(p.x)||!Number.isInteger(p.y)||p.x<0||p.y<0||p.x>=after.w||p.y>=after.h)throw Error('NPC patrol leaves room: '+o.data.id);
-   prepared.push({r,before,after,m,graphs:caps.map(c=>graph(nav,before,c)),links:nav.endpoints(r.id),original:{w:m.w,h:m.h,terrain:m.terrain,interactive:m.interactive,npcs:m.npcs,editorCollision:m.editorCollision}});
+   prepared.push({r,before,after,m,graphs:caps.map(c=>graph(nav,before,c)),links:shifted?links.map(shift):links,translated,original:{w:m.w,h:m.h,terrain:m.terrain,interactive:m.interactive,npcs:m.npcs,editorCollision:m.editorCollision,...Object.fromEntries(Object.keys(translated).map(k=>[k,m[k]]))}});
   }
   try{
-   for(const p of prepared){const c=content(p.after);p.m.w=c.w;p.m.h=c.h;p.m.terrain=clone(c.terrain);p.m.interactive=clone(c.interactive);p.m.npcs=clone(c.npcs);p.m.editorCollision=clone(c.collision);}
+   for(const p of prepared){const c=content(p.after);p.m.w=c.w;p.m.h=c.h;p.m.terrain=clone(c.terrain);p.m.interactive=clone(c.interactive);p.m.npcs=clone(c.npcs);p.m.editorCollision=clone(c.collision);Object.assign(p.m,clone(p.translated));}
    nav=createNav();
    for(const p of prepared){
     const actual=snapshot(nav,p.r.id);if(!actual||!same(content(actual),content(p.after))||!same(nav.endpoints(p.r.id),p.links))throw Error('Native interior replay or door identity mismatch: '+p.r.id);

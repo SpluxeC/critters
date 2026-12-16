@@ -12,15 +12,21 @@ function behavior(o,op,valid){
  o.facing=op.facing;o.routine=op.routine;o.patrol=clone(op.patrol);
 }
 const removable=o=>o?.kind==='furniture'&&!['requirement','quest','item','reward','rewards','storyFlag','flag','script','event','trigger','shop','service','interactionFlag','dialogueFlag','gymAction','destination'].some(k=>!!o.data[k])&&!/starter|terminal|research|storage|altar|tablet|mechanism|customization/i.test(o.data.name||'');
+function resizeOffset(w,h,op){const anchor=op.anchor||'top-left';if(!['top-left','top-right','bottom-left','bottom-right'].includes(anchor))throw Error('Invalid room resize anchor');return {dx:anchor.endsWith('right')?op.w-w:0,dy:anchor.startsWith('bottom')?op.h-h:0};}
 function apply(base,ops){
  const r=clone(base);
  for(const op of ops){
   if(op.type==='resize'){
    if(!Number.isInteger(op.w)||!Number.isInteger(op.h)||op.w<4||op.h<4||op.w>140||op.h>140||op.w*op.h>18000||!['floor','wood','stone'].includes(op.fill))throw Error('Room size must be 4–140 tiles per side (up to 18,000 tiles)');
-   const keep=(x,y)=>x>=0&&y>=0&&x<op.w&&y<op.h;
+   const {dx,dy}=resizeOffset(r.w,r.h,op),keep=(x,y)=>x+dx>=0&&y+dy>=0&&x+dx<op.w&&y+dy<op.h;
    if(r.protectedTiles.some(p=>!keep(p.x,p.y))||r.objects.some(o=>!keep(o.data.x,o.data.y)||(o.data.patrol||[]).some(p=>!keep(p.x,p.y)))||Object.keys(r.collision||{}).some(k=>!keep(...k.split(',').map(Number))))throw Error('Move objects and waypoints inside the new room; doors and protected tiles cannot be cropped');
-   const next=Array(op.w*op.h).fill(op.fill);
-   for(let y=0;y<Math.min(r.h,op.h);y++)for(let x=0;x<Math.min(r.w,op.w);x++)next[y*op.w+x]=r.terrain[y*r.w+x];
+   const next=Array(op.w*op.h).fill(op.fill),shift=p=>({...p,x:p.x+dx,y:p.y+dy});
+   for(let y=0;y<r.h;y++)for(let x=0;x<r.w;x++)if(keep(x,y))next[(y+dy)*op.w+x+dx]=r.terrain[y*r.w+x];
+   if(dx||dy){
+    r.protectedTiles=r.protectedTiles.map(shift);
+    r.objects=r.objects.map(o=>({...o,data:{...shift(o.data),...(Array.isArray(o.data.patrol)?{patrol:o.data.patrol.map(shift)}:{})}}));
+    if(r.collision)r.collision=Object.fromEntries(Object.entries(r.collision).map(([k,v])=>{const [x,y]=k.split(',').map(Number);return [(x+dx)+','+(y+dy),v]}));
+   }
    r.w=op.w;r.h=op.h;r.terrain=next;
   }else if(op.type==='collision'){
    if(!inside(r,op.x,op.y)||protectedAt(r,op.x,op.y)||!['open','block','native'].includes(op.mode))throw Error('Choose an unprotected collision tile');
@@ -46,5 +52,5 @@ function apply(base,ops){
  return r;
 }
 function create(base,ops=[]){let history=clone(ops),redo=[];apply(base,history);return {room:()=>apply(base,history),ops:()=>clone(history),edit(op){apply(base,[...history,op]);history.push(clone(op));redo=[]},undo(){if(history.length)redo.push(history.pop())},redo(){if(redo.length)history.push(redo.pop())},canUndo:()=>!!history.length,canRedo:()=>!!redo.length};}
-const api={create,apply,MATERIALS,FURNITURE,free,at,same,removable,collisionAt,behavior};if(typeof module==='object'&&module.exports)module.exports=api;else root.CrittersInterior=api;
+const api={create,apply,MATERIALS,FURNITURE,free,at,same,removable,collisionAt,behavior,resizeOffset};if(typeof module==='object'&&module.exports)module.exports=api;else root.CrittersInterior=api;
 })(typeof window==='undefined'?globalThis:window);
