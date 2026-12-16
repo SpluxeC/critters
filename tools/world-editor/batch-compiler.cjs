@@ -85,10 +85,14 @@ function plan(draft,{evidence=null,published=W.buildLayers({format:W.FORMAT,vers
     const r=clone(record);
     if(kind==='construction'){if(!W.same(coord(c),coord(r))||c.asset?.origin!=='draft'||c.asset.assetId!==r.assetId||c.asset.boundary)throw Error('Construction proof mismatch');r.id='published:'+batchId+':'+c.asset.id}
     if(kind==='habitats'&&(!W.same(coord(c),coord(r))||Object.keys(c.gameplay).length!==1||c.gameplay.encounter!==r.source))throw Error('Habitat proof mismatch');
-    if(kind==='objects'&&(!W.same(coord(c),coord(r))||c.gameplay?.entity?.kind!=='npc'||Object.keys(c.gameplay).length!==1||c.gameplay.entity.id!==r.source.id))throw Error('Only native resident destination moves supported');
-    W.validateExtra(kind,r);extras[kind].push(r);results.push({...op,status:'compiled'});continue;
+    if(kind==='objects'){
+     const p=c.objectProposal;
+     if(p){if(p.action!=='move'||p.id!=='npc:'+c.map+':'+r.source.id||r.map!==c.map||r.x!==p.x||r.y!==p.y||r.source.x!==c.localX||r.source.y!==c.localY)throw Error('Native resident proposal proof mismatch')}
+     else if(!W.same(coord(c),coord(r))||c.gameplay?.entity?.kind!=='npc'||Object.keys(c.gameplay).length!==1||c.gameplay.entity.id!==r.source.id)throw Error('Only native resident moves supported');
+    }
+    W.validateExtra(kind,r);extras[kind].push(r);results.push({...op,status:'compiled',...(kind==='objects'?{nativeDestination:coord(r),residentId:r.source.id}: {})});continue;
    }catch(e){reason=e.message}
-   results.push({...op,status:'pending',phase:kind==='objects'?PHASE.object:PHASE[op.kind],reason});continue;
+   results.push({...op,status:'pending',phase:kind==='objects'&&(op.kind==='object'||c.gameplay?.entity?.kind==='npc')?PHASE.object:PHASE[op.kind],reason});continue;
   }
   if(!['scenery','forest'].includes(op.kind)){results.push({...op,status:'pending',phase:PHASE[op.kind],reason:'Native adapter not yet connected to the complete batch compiler'});continue}
   const c=draft.cells[op.index],r=compileScenery(op,c,proof,published,batchId);
@@ -111,11 +115,13 @@ function plan(draft,{evidence=null,published=W.buildLayers({format:W.FORMAT,vers
  // Detect destination and source conflicts before writing any candidate.
  const reservations=new Map(),conflicts=new Set();
  for(const op of results.filter(o=>o.status==='compiled')){
-  const k=coords(op.coordinate),prior=reservations.get(k);if(prior){conflicts.add(prior);conflicts.add(op)}else reservations.set(k,op)
+  const k=coords(op.nativeDestination||op.coordinate),prior=reservations.get(k);if(prior){conflicts.add(prior);conflicts.add(op)}else reservations.set(k,op)
  }
- for(const r of extras.objects){
-  const op=reservations.get(coords(r)),k=W.key(r.map,r.source.x,r.source.y),prior=reservations.get(k);
+ const objectOps=results.filter(o=>o.status==='compiled'&&o.residentId),moved=new Map();
+ for(let i=0;i<extras.objects.length;i++){
+  const r=extras.objects[i],op=objectOps[i],k=W.key(r.map,r.source.x,r.source.y),prior=reservations.get(k),old=moved.get(r.source.id);
   if(prior){conflicts.add(prior);conflicts.add(op)}else reservations.set(k,op);
+  if(old){conflicts.add(old);conflicts.add(op)}else moved.set(r.source.id,op);
  }
  for(const op of conflicts)if(op){op.status='pending';op.phase=PHASE.layered;op.reason='Native operation conflicts with another target or resident source'}
  const pending=results.filter(r=>r.status!=='compiled').length;
