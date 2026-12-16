@@ -7669,7 +7669,7 @@ function drawHoshino(){
    const joins=hoshinoLedgeJoins(t,HOSHINO_CARDINALS.map(([dx,dy])=>view.sample(x+dx,y+dy)?.tile));
    drawHoshinoLedge(x*S-ox,y*S-oy,t.ledgeDirection,h,x,y,kind,joins);continue;
   }
-  if(typeof t==='object'&&t.overlay)continue;
+  if(typeof t==='object'&&t.overlay&&!blueprint.worldEdits?.sceneryAt(q.map,q.x,q.y))continue;
   const expandedScope=!inside&&settlementDecor?.scope(q,local),routeScope=!inside&&routeDecor?.scope(q,t),biomeScope=!inside&&biomeDecor?.profile(q,t,routeDecor);
   const benchmarkScope=!inside&&(benchmark?.scope(q,t)||(expandedScope?'settlement':null)),cellKey=x+','+y;
   const benchmarkGroundFree=!entranceBuffer.has(cellKey)&&!propTiles.has(cellKey)&&!occupiedLots.has(cellKey);
