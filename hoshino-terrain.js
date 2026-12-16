@@ -55,7 +55,7 @@ function create(blueprint,{maxChunks=32}={}){
  refreshGates();
  function meets(requirement,cap={}){
   if(!requirement)return true;
-  if(requirement.includes(' + ')&&requirement!=='Water Critter + saddle')return requirement.replaceAll('Water Critter + saddle','Water Critter and saddle').split(' + ').every(q=>meets(q==='Water Critter and saddle'?'Water Critter + saddle':q,cap));
+  if(requirement.includes(' + ')&&requirement!=='Water Critter + saddle')return requirement.split(/ \+ (?!saddle(?: \+ |$))/).every(q=>q===requirement?false:meets(q,cap));
   const trial=/^Paragon trial ([1-4]) completed$/.exec(requirement);
   if(trial)return cap.paragonCleared?.includes('paragon-'+trial[1])===true;
   const defeated=/^(eclipse-hq-(?:guard|research|commander)) defeated$/.exec(requirement);
