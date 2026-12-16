@@ -55,10 +55,10 @@ function validateExtra(kind,r){
  if(kind==='habitats'){
   if(!validProfile(r.before)||!validProfile(r.after)||same(r.before,r.after)||typeof r.source!=='string'||r.source==='none'&&r.after!==null||r.source!=='none'&&(!r.after||!/^.+:\d+,\d+$/.test(r.source))||r.terrain==='water'&&r.after&&r.after.kind!=='water'||r.terrain!=='water'&&(!habitatLand.includes(r.terrain)||r.after&&r.after.kind!=='land'))throw Error('Invalid habitat record');
  }else if(kind==='construction'){
-  if(r.map==='region'||!['grass','yard'].includes(r.terrain)||!/^build:fence:(brown|white)$/.test(r.assetId)||typeof r.id!=='string'||!/^published:batch-[a-z0-9-]+:draft:[1-9][0-9]*$/.test(r.id))throw Error('Only new plain chart fences are supported');
+  if(r.map==='region'||!['grass','yard'].includes(r.terrain)||!/^build:(?:fence:(?:brown|white)|cliff:[NESW]:[1-3])$/.test(r.assetId)||typeof r.id!=='string'||!/^published:batch-[a-z0-9-]+:draft:[1-9][0-9]*$/.test(r.id))throw Error('Only new plain chart fences and solid cliffs are supported');
  }else if(kind==='objects'){
   const s=r.source;
-  if(r.map==='region'||!s||typeof s.id!=='string'||!s.id||!Number.isInteger(s.x)||!Number.isInteger(s.y)||s.x<0||s.y<0||s.x===r.localX&&s.y===r.localY)throw Error('Invalid stationary resident move');
+  if(r.map==='region'||!s||!['npc','sign'].includes(s.kind??'npc')||typeof s.id!=='string'||!s.id||!Number.isInteger(s.x)||!Number.isInteger(s.y)||s.x<0||s.y<0||s.x===r.localX&&s.y===r.localY)throw Error('Invalid stationary resident or sign move');
  }else throw Error('Unknown extra native layer');
 }
 function checkExtraTarget(kind,r,ctx){
@@ -73,10 +73,16 @@ function checkExtraTarget(kind,r,ctx){
   assertSceneryTarget({...r,before:null,after:null},ctx);
   if(!m||p.x<2||p.y<2||p.x>=m.w-2||p.y>=m.h-2||(m.places||[]).some(b=>p.x>=b.x-1&&p.x<b.x+b.w+1&&p.y>=b.y-1&&p.y<b.y+b.h+1))throw Error('Protected local structural approach');
   if(kind==='construction'){
-   if(!m.residentialYards)throw Error('Native fence layer unavailable');
-   if([...(m.interactive||[]),...(m.npcs||[]),...(m.gates||[])].some(o=>Math.abs(o.x-p.x)+Math.abs(o.y-p.y)<=1))throw Error('Fence would obstruct an actor or object');
+   if(r.assetId.startsWith('build:fence:')&&!m.residentialYards)throw Error('Native fence layer unavailable');
+   if([...(m.interactive||[]),...(m.npcs||[]),...(m.gates||[])].some(o=>Math.abs(o.x-p.x)+Math.abs(o.y-p.y)<=1))throw Error('Construction would obstruct an actor or object');
   }else{
-   const s=r.source,n=(m.npcs||[]).find(n=>n.id===s.id);
+   const s=r.source;
+   if(s.kind==='sign'){
+    const n=(m.interactive||[]).find(n=>n.id===s.id);
+    if(!n||n.x!==s.x||n.y!==s.y||n.type!=='sign'||n.requirement||n.item||n.destination||n.quest||n.repeatable!==true||ctx.nav.endpoints(p.map).some(e=>Math.abs(e.x-s.x)+Math.abs(e.y-s.y)<=2))throw Error('Protected or changed native sign');
+    return v;
+   }
+   const n=(m.npcs||[]).find(n=>n.id===s.id);
    if(!n||n.x!==s.x||n.y!==s.y||n.type!=='resident'||n.requirement||n.quest||n.team||n.sight||n.legendarySpeciesId||(n.patrol||[]).length||m.hinodeSpatial?.privateCells?.[s.x+','+s.y]||ctx.nav.endpoints(p.map).some(e=>Math.abs(e.x-s.x)+Math.abs(e.y-s.y)<=1))throw Error('Protected or changed native resident');
   }
  }
@@ -123,7 +129,7 @@ function applyExtra(batch,ctx,currentScenery){
   return {kind,r,v:checkExtraTarget(kind,r,ctx)};
  }));
  const topology={CARD},initial={badges:0,storyFlags:{},puzzles:{},defeated:{}},mid={...initial,badges:1,starterReceived:true,rivalBattleCompleted:true,introComplete:true,vegetationCutter:true},caps=[initial,mid,{...mid,badges:8,waterCritter:true,saddle:true,homesteadOwned:true,paragonRegistered:true,storyFlags:{storyResolved:true}}];
- const maps=new Map(),moved=new Set(all.filter(a=>a.kind==='objects').map(a=>a.r.source.id));
+ const maps=new Map(),moved=new Set(all.filter(a=>a.kind==='objects'&&a.r.source.kind!=='sign').map(a=>a.r.source.id));
  for(const a of all)if(a.kind!=='habitats')maps.set(a.r.map,a.v.m);
  const baseline=new Map();
  if(maps.size){
@@ -133,7 +139,7 @@ function applyExtra(batch,ctx,currentScenery){
  }
  // Resolve every habitat source and native actor before mutating any layer.
  const fenceMaps=new Map();
- for(const {kind,r,v} of all)if(kind==='construction'){
+ for(const {kind,r,v} of all)if(kind==='construction'&&r.assetId.startsWith('build:fence:')){
   let group=fenceMaps.get(v.m);if(!group){group={next:Object.fromEntries(Object.entries(v.m.residentialYards.fences||{}).map(([k,f])=>[k,{...f}])),added:[]};fenceMaps.set(v.m,group)}
   group.next[v.k]={x:v.p.x,y:v.p.y,style:r.assetId.split(':')[2],mask:0,property:'editor:'+r.id};group.added.push(v.k);
  }
@@ -150,14 +156,16 @@ function applyExtra(batch,ctx,currentScenery){
    if(v.p.map==='region')ctx.surface.setWorldEditTile(v.p.x,v.p.y,{...v.t,landGrass:a?.kind==='land',encounter:a?.kind||null,encounterConfig:a?clone(a.config):null});
    else{v.m.encounters??={};v.m.encounterConfig??={};if(a){v.m.encounters[v.k]=a.kind;v.m.encounterConfig[v.k]=clone(a.config)}else{delete v.m.encounters[v.k];delete v.m.encounterConfig[v.k]}}
    const raw=ctx.surface.sample(r.x,r.y);if(ctx.habitatRule(raw.tile,v.m,v.p.x,v.p.y)!==(a?.kind||null))throw Error('Native habitat postcondition failed');
+  }else if(kind==='construction'&&r.assetId.startsWith('build:cliff:')){
+   const [, ,direction,level]=r.assetId.split(':');v.m.elevation={...v.m.elevation,[v.k]:{kind:'cliff',direction,level:Number(level)}};
   }else if(kind==='objects'){
-   v.m.npcs=v.m.npcs.map(n=>n.id===r.source.id?{...n,x:v.p.x,y:v.p.y}:n);
+   const list=r.source.kind==='sign'?'interactive':'npcs';v.m[list]=v.m[list].map(n=>n.id===r.source.id?{...n,x:v.p.x,y:v.p.y}:n);
   }
  }
  for(const [map,m] of maps)caps.forEach((c,i)=>compareChartConnectivity(baseline.get(map)[i],chartConnectivity(m,map,ctx.nav,c,topology)));
  for(const {kind,r,v} of all)if(kind!=='habitats'){
-  if(ctx.nav.valid(v.p,cap))throw Error('Native collision postcondition failed');
-  if(kind==='objects'&&!CARD.some(([dx,dy])=>ctx.nav.valid({map:v.p.map,x:v.p.x+dx,y:v.p.y+dy},cap)))throw Error('Resident destination has no accessible approach');
+  if(ctx.nav.valid(v.p,cap)!==(kind==='objects'&&r.source.kind==='sign'))throw Error('Native collision postcondition failed');
+  if(kind==='objects'&&!CARD.some(([dx,dy])=>ctx.nav.valid({map:v.p.map,x:v.p.x+dx,y:v.p.y+dy},cap)))throw Error('Object destination has no accessible approach');
  }
 }
 
