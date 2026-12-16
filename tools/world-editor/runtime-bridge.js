@@ -14,7 +14,7 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
  const chartMaps=['region',...chartList.map(c=>c.id)];
  const links=[...nav.buildingLinks().map(l=>({...l})),...nav.links().filter(l=>l.kind==='cave').map(l=>({id:l.id,exitId:l.id,kind:'cave',a:{map:'region',...l.regional},b:{map:l.detailId,...l.local},requirement:'Native cave progression'}))];
  const gateRequirements=['First Critter received','Starter received and rival battle completed',...Array.from({length:8},(_,i)=>'Badge '+(i+1)),'Vegetation cutter learned','Water Critter + saddle','Paragon registered','homestead owned','ruinsOpened','archiveOpened','eclipseIntroduced','eclipseOperationsComplete','dragonStoryComplete','primordialStoryComplete','beastStoryComplete','storyResolved','Tutorial complete; Badge 1; regionalHistoryRevealed (both ancient tablets)',...Array.from({length:4},(_,i)=>'Paragon trial '+(i+1)+' completed'),'eclipse-hq-guard defeated','eclipse-hq-research defeated','eclipse-hq-commander defeated'];
- const knownGateRequirement=v=>typeof v==='string'&&v.length<=300&&!!v&&(gateRequirements.includes(v)||v.split(' + ').every(q=>gateRequirements.includes(q)));
+ const knownGateRequirement=v=>window.CRITTERS_WORLD_EDITS.validRequirement(v);
  const gateSources=[];
  for(const map of chartMaps){
   const source=map==='region'?blueprint.region:nav.mapDetail(map);
@@ -346,7 +346,7 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
  async function sceneryEvidence(cells){
   if(!Array.isArray(cells)||cells.length>250000)throw Error('Invalid evidence target');
   await prepareDraft(cells);
-  const objectDestinations=cells.filter(c=>c.objectProposal?.action==='move'&&/^(npc|prop):/.test(c.objectProposal.id)).map(c=>({x:c.objectProposal.x,y:c.objectProposal.y,gameplay:{}}));
+  const objectDestinations=cells.filter(c=>c.objectProposal?.action==='move'&&/^(npc|prop):/.test(c.objectProposal.id)||['gate-add','gate-update'].includes(c.objectProposal?.action)).map(c=>({x:c.objectProposal.x,y:c.objectProposal.y,gameplay:{}}));
   if(objectDestinations.length)await prepareDraft(objectDestinations);
   const baselines=[],needed=new Set(),W=window.CRITTERS_WORLD_EDITS,ctx={surface,nav,blueprint,terrain,visualKind:r=>hoshinoVisualKind(hoshinoProjectedVisualTile(context,r)),habitatRule:hoshinoHabitatRule};
   for(const c of cells){
@@ -398,6 +398,15 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
       extra.record=W.inspectExtra('objects',{x:p.x,y:p.y,map:dest.map,localX:dest.localX,localY:dest.localY,terrain:ctx.visualKind(sample),source,action:'move'},ctx);
      }
     }catch(e){extra.reason=e.message}
+   }
+   if(c.objectProposal?.action.startsWith('gate-')){
+    extra={kind:'gates'};try{if(!b||!raw||!gateCheck(b,c.objectProposal)||c.recoveryProposal||['asset','terrain','gameplay'].some(k=>Object.hasOwn(c,k)))throw Error('Protected or layered checkpoint');extra.record=W.gateRecord(c,ctx)}catch(e){extra.reason=e.message}
+   }
+   if(Object.hasOwn(c,'terrain')&&Object.hasOwn(c.gameplay||{},'encounter')){
+    extra={kind:'layered'};try{if(!b||!raw||protectedReason||!b.sceneryInspected||b.asset||c.asset||Object.hasOwn(c,'asset')||c.objectProposal||c.recoveryProposal||Object.keys(c.gameplay).length!==1||!gameplayCheck({...b,terrain:c.terrain},c.gameplay,null))throw Error('Incompatible layered habitat');extra.record=W.layeredRecord(c,ctx)}catch(e){extra.reason=e.message}
+   }
+   if(c.gameplay?.collision==='block'){
+    extra={kind:'blocks'};try{if(!b||!raw||protectedReason||!b.sceneryInspected||b.asset||b.groundSource!=='settlement-ground'||!gameplayCheck(b,c.gameplay,null)||Object.keys(c.gameplay).length!==1||['asset','terrain','objectProposal'].some(k=>Object.hasOwn(c,k))||c.recoveryProposal)throw Error('Protected or layered collision target');extra.record=W.inspectExtra('blocks',{x:c.x,y:c.y,map:c.map,localX:c.localX,localY:c.localY,terrain:ctx.visualKind(raw),action:'block'},ctx)}catch(e){extra.reason=e.message}
    }
    if(b?.asset)needed.add(b.asset.assetId);if(c.asset)needed.add(c.asset.assetId);
    baselines.push({x:c.x,y:c.y,map:c.map,localX:c.localX,localY:c.localY,terrain:raw?ctx.visualKind(raw):b?.terrain??null,asset:b?.asset??null,inspected:!!b?.sceneryInspected,safe,reason,forestSafe,forestReason,terrainSafe,terrainReason,extra,depth:!!(b?.publishedDepth||b?.asset?.id?.startsWith('native-depth:'))});
