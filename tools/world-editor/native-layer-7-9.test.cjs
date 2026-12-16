@@ -129,3 +129,34 @@ test('eligible authored yard fence can be removed without changing ground',()=>{
  assert.equal(W.readConstruction(a,ctx),a.beforeAssetId);W.applyPhysical(layers(batch({construction:[a]})),ctx);
  assert.equal(m.residentialYards.fences['4,4'],undefined);assert.equal(m.residentialYards.fences['5,4'].mask,0);assert.equal(m.terrain[52],'grass');
 });
+
+test('new resident and sign compile from exact draft evidence and preserve authored interaction',()=>{
+ const {m,ctx}=fixture(),resident={action:'add',id:'editor-object:00000000-0000-4000-8000-000000000001',kind:'npc',name:'Gardener',text:'These flowers are growing well.'},sign={action:'add',id:'editor-object:00000000-0000-4000-8000-000000000002',kind:'sign',name:'Trail sign',text:'Follow the path north.'};
+ const cells=[{...q(4,4),objectProposal:resident},{...q(5,5),objectProposal:sign}];
+ const draft={format:'critters-hoshino-editor-draft',version:2,sourceRevision:'fixture',base:[],cells};
+ const records=cells.map(c=>W.inspectExtra('objects',{...record(c.x,c.y),action:'add',object:c.objectProposal,source:{id:c.objectProposal.id,kind:c.objectProposal.kind,x:c.localX,y:c.localY}},ctx));
+ const evidence={format:'critters-native-scenery-evidence',version:1,draft,assets:[],baselines:records.map(r=>({...q(r.x,r.y),extra:{kind:'objects',record:r}}))};
+ const plan=B.plan(draft,{evidence,batchId:'batch-fixture'});assert.equal(plan.readyForCandidate,true);assert.equal(plan.counts.compiled,2);
+ W.applyPhysical(layers(batch({objects:plan.objects})),ctx);
+ assert.equal(m.npcs.find(n=>n.id===resident.id).dialogue,resident.text);assert.equal(m.interactive.find(n=>n.id===sign.id).interaction,sign.text);
+ assert.equal(ctx.nav.valid({map:'chart',x:4,y:4},{}),false);assert.equal(ctx.nav.valid({map:'chart',x:5,y:5},{}),true);
+ assert.throws(()=>W.applyPhysical(layers(batch({objects:records})),ctx));
+});
+test('new object definition rejects progression or markup and stale evidence',()=>{
+ const {ctx}=fixture(),o={action:'add',id:'editor-object:00000000-0000-4000-8000-000000000003',kind:'npc',name:'Resident',text:'Hello'};
+ assert.equal(W.validObjectAdd({...o,text:'<img>'}),false);assert.equal(W.validObjectAdd({...o,quest:'unlock'}),false);
+ const c={...q(4,4),objectProposal:o},draft={format:'critters-hoshino-editor-draft',version:2,sourceRevision:'fixture',base:[],cells:[c]};
+ const r=W.inspectExtra('objects',{...record(4,4),action:'add',object:o,source:{id:o.id,kind:o.kind,x:4,y:4}},ctx);
+ const evidence={format:'critters-native-scenery-evidence',version:1,draft,assets:[],baselines:[{...q(4,4),extra:{kind:'objects',record:{...r,object:{...o,text:'Different'}}}}]};
+ assert.equal(B.plan(draft,{evidence}).readyForCandidate,false);
+});
+test('new stationary resident can be moved and erased in later batches',()=>{
+ const {m,ctx}=fixture(),o={action:'add',id:'editor-object:00000000-0000-4000-8000-000000000004',kind:'npc',name:'Resident',text:'Hello'};
+ const r={...record(4,4),action:'add',object:o,source:{id:o.id,kind:o.kind,x:4,y:4}};
+ W.applyPhysical(layers(batch({objects:[r]})),ctx);
+ const move={...record(5,5),source:{id:o.id,x:4,y:4},action:'move'};
+ W.applyPhysical(layers(batch({objects:[move]})),ctx);
+ assert.equal(m.npcs.find(n=>n.id===o.id).x,5);
+ W.applyPhysical(layers(batch({objects:[{...record(5,5),source:{id:o.id,x:5,y:5},action:'delete'}]})),ctx);
+ assert.equal(m.npcs.some(n=>n.id===o.id),false);
+});
