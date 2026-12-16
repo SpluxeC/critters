@@ -2880,7 +2880,7 @@ test('capture success is reported in the narrator instead of the victory modal',
 test('contextual double-tap prioritizes interaction over the equipped item',()=>{
  const state={movementMode:'run',equippedHandItem:null},events=[];
  let allowed=true,ahead=true;
- const c=extract('const HAND_ITEM_ACTIONS=','function interact(',{s:state,worldInteractionAllowed:()=>allowed,canInteractAhead:()=>ahead,releaseMovement:()=>{},interact:()=>events.push('interact'),notifyWorld:msg=>events.push(msg)});
+ const c=extract('const FISHING_ROD=','function interact(',{s:state,worldInteractionAllowed:()=>allowed,canInteractAhead:()=>ahead,releaseMovement:()=>{},interact:()=>events.push('interact'),notifyWorld:msg=>events.push(msg)});
  assert.equal(c.handleWorldDoubleTap(),true);
  assert.deepEqual(events,['interact']);
  ahead=false;assert.equal(c.handleWorldDoubleTap(),true);
@@ -2891,8 +2891,16 @@ test('contextual double-tap prioritizes interaction over the equipped item',()=>
  allowed=false;assert.equal(c.handleWorldDoubleTap(),false);
  assert.equal(events.length,3);assert.equal(state.movementMode,'run');
 });
+test('fishing hand action resolves edited aquatic habitat and does not require owning a swimming mount',()=>{
+ const calls=[],pos={map:'chart',x:4,y:5},target={map:'chart',x:5,y:5},config={rate:100,entries:[{speciesId:'fish',minLevel:3,maxLevel:4,weight:1}]};
+ const state={introComplete:true,inventory:{'Fishing Rod':1},face:'right',equippedHandItem:'Fishing Rod'},nav={position:()=>pos,valid:(p,cap)=>p.x===4||cap.waterCritter&&cap.saddle,tile:()=> 'grass',detail:()=>({})};
+ const runtime={nav,surface:{project:p=>p,sample:()=>({position:target,tile:'water'})},population:{props:()=>[],actors:()=>[]}};
+ const c=extract('const FISHING_ROD=','function interact(',{s:state,hoshinoActive:()=>true,worldInteractionAllowed:()=>true,speciesDataReady:true,moveDataReady:true,firstAlive:()=>0,hoshinoRuntime:runtime,dirs:{right:[1,0]},hoshinoCapabilities:()=>({}),canSwim:()=>false,window:{CRITTERS_WORLD_EDITS:{aquaticTarget:()=>({config})}},hoshinoHabitatRule:()=> 'water',resolveHoshinoHabitat:(value,registry,wet)=>{assert.equal(value,config);assert.equal(wet,true);return {rate:1,entries:value.entries}},addApprovedHoshinoEncounters:zone=>zone,speciesRegistry:{},playtestSession:{encounters:'force'},startWild:zone=>calls.push(zone),save:()=>calls.push('saved'),notifyWorld:msg=>calls.push(msg)});
+ assert.equal(c.useEquippedHandItem(),'used');assert.equal(calls[0].method,'Fishing');assert.equal(calls[1],'saved');assert.equal(state.inventory['Fishing Rod'],1);
+ state.inventory['Fishing Rod']=0;c.castHoshinoRod();assert.equal(calls[2],'You cannot fish here.');
+});
 test('hand slot defaults to empty and is independent of inventory and modules',()=>{
- const c=extract('const HAND_ITEM_ACTIONS=','function interact(',{});
+ const c=extract('const FISHING_ROD=','function interact(',{});
  assert.equal(c.equippedHandItem({inventory:{Potion:2},installed:['Power Coil']}),null);
  assert.equal(c.equippedHandItem({equippedHandItem:'  '}),null);
  assert.equal(c.equippedHandItem({equippedHandItem:'Test tool'}),'Test tool');
