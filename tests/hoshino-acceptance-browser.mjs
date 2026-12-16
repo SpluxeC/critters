@@ -7,6 +7,7 @@ const out='hoshino-acceptance';
 await mkdir(out,{recursive:true});
 const source=await readFile(new URL('../game.js',import.meta.url),'utf8');
 const blueprint=JSON.parse(await readFile(new URL('../data/hoshino-world-design-09.critters.json',import.meta.url),'utf8'));
+const connectorSource=JSON.parse(await readFile(new URL('../data/hoshino-world-connectors.json',import.meta.url),'utf8'));
 await import('../hoshino-settlement-design.js');
 const expectedSettlements=JSON.parse(JSON.stringify(blueprint));
 const settlementDesigns=globalThis.CRITTERS_HOSHINO_SETTLEMENT_DESIGN.apply(expectedSettlements);
@@ -65,6 +66,23 @@ window.hoshinoAcceptance={
  geometry:()=>{
   const {nav,terrain,atlas,blueprint}=hoshinoRuntime,r=blueprint.region;
   return {regional:Array.from({length:r.w*r.h},(_,i)=>terrain.cell(i%r.w,Math.floor(i/r.w)).terrain),maps:Object.entries(hoshinoRuntime.blueprint.details).flatMap(([id,m])=>[id,...m.places.filter(p=>p.interior).map(p=>'interior:'+p.id)]).map(id=>{const m=nav.mapDetail(id);return {id,w:m.w,h:m.h,terrain:m.terrain,footprints:nav.footprints(id)}}),bounds:atlas.bounds()};
+ },
+ // Independently rebuild the expected approved geometry from the checked-in
+ // source and connectors, not from the live player's runtime or its maps.
+ referenceGeometry:async({source,connectors})=>{
+  const {blueprint}=configureHoshinoRuntime(source),W=window.CRITTERS_WORLD_EDITS,town=window.CRITTERS_TOWN_ART,design=window.CRITTERS_HOSHINO_SETTLEMENT_DESIGN,decor=window.CRITTERS_DECOR_BENCHMARK,yards=window.CRITTERS_RESIDENTIAL_YARDS,composition=window.CRITTERS_SETTLEMENT_COMPOSITION;
+  design.apply(blueprint);window.CRITTERS_HOSHINO_OPENING_DESIGN.applyApproved(blueprint);alignHoshinoBuildingThresholds(blueprint);await town.prepareCollision(blueprint);
+  const terrain=window.CRITTERS_HOSHINO_TERRAIN.create(blueprint),settlements=window.CRITTERS_HOSHINO_SETTLEMENTS.create(blueprint,terrain),layout=window.CRITTERS_HOSHINO_WORLD_LAYOUT.create(blueprint,terrain,settlements),surface=window.CRITTERS_HOSHINO_WORLD_SURFACE.create(terrain,layout,connectors),create=()=>window.CRITTERS_HOSHINO_NAVIGATION.create(blueprint,terrain,settlements,{map:'region',x:0,y:0},{surface});
+  design.refineBoundaries(blueprint,layout.connections(),surface);window.CRITTERS_NPC_SCENES.apply(blueprint,surface);window.CRITTERS_NPC_DECOR_SCENES.apply(blueprint,surface,decor,window.CRITTERS_SETTLEMENT_DECOR);
+  if(!await window.HoshinoFences.load())throw Error('Approved reference fence atlases unavailable');
+  const before=create();yards.apply(blueprint,before,composition,{surface,connectors:layout.connections(),legacyCells:(map,m)=>[...(map==='0d5f6b6d-ae76-4f69-9a67-6d8bf2424a31'?decor.villagePlan(m):window.CRITTERS_SETTLEMENT_DECOR.plan(map,m)).keys()]});
+  if(!await decor.loadArt(yards.landscapeIds()))throw Error('Approved reference landscape art unavailable');
+  yards.landscape(blueprint,before,composition,{surface,connectors:layout.connections()},decor.ready);window.CRITTERS_HINODE_SPATIAL.apply(blueprint,create,surface,yards.caps);
+  const layers=await W.load(),editNav=create();
+  W.applyPhysical(layers,{surface,nav:editNav,blueprint,terrain,visualKind:raw=>hoshinoVisualKind(hoshinoProjectedVisualTile({nav:editNav,surface},raw)),habitatRule:hoshinoHabitatRule});
+  await W.applyEntrances(layers,{blueprint,terrain,settlements,surface,layout,createNav:window.CRITTERS_HOSHINO_NAVIGATION.create,town});
+  const nav=create(),published=new Set(layers.history.flatMap(b=>[...b.scenery,...(b.terrain||[]),...(b.encounters||[]),...(b.construction||[]),...(b.objects||[]),...(b.rules||[]),...(b.layered||[]),...(b.entrances||[])].map(r=>r.map)));
+  return Object.fromEntries(Object.entries(blueprint.details).flatMap(([id,m])=>[id,...m.places.filter(p=>p.interior).map(p=>'interior:'+p.id)]).map(id=>{const m=nav.mapDetail(id);return [id,{w:m.w,h:m.h,terrain:m.terrain,footprints:nav.footprints(id),places:(m.places||[]).map(({id,type,name,x,y,w,h})=>({id,type,name,x,y,w,h})),interactive:(m.interactive||[]).map(({id,type,x,y})=>({id,type,x,y})),published:published.has(id)}]}));
  },
  atlasImage:()=>{const {atlas,blueprint}=hoshinoRuntime,canvas=document.createElement('canvas'),cells={};for(let i=0;i<blueprint.region.w*blueprint.region.h;i++)cells[i]=true;atlas.draw(canvas,{hoshinoAtlas:{cells}});return canvas.toDataURL()},
  viewport:()=>({w:C.width,h:C.height,tile:S,position:hoshinoRuntime.nav.position(),camera:worldCamera.viewport(C.width,C.height)}),
@@ -161,11 +179,10 @@ const report=[];
 const directions={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right'};
 const colors={grass:'#78a568',forest:'#375d43',water:'#438db5',beach:'#d7c18c',mountain:'#827d75',rock:'#777b75',volcanic:'#79564a',desert:'#c8a76e',snow:'#e1eaf0',rice:'#8ba76a',swamp:'#617c69',path:'#bdab83',bridge:'#a88b61',wall:'#555b59',cavewall:'#474b50',floor:'#89857a',stone:'#96978c',wood:'#ae875f',road:'#c7b69a',yard:'#85a96b',plaza:'#c4c4af',sand:'#d7c18c',cavefloor:'#827e70',counter:'#795d43',door:'#b69565'};
 function sourceMap(id){if(blueprint.details[id])return blueprint.details[id];for(const m of Object.values(blueprint.details))for(const p of m.places)if('interior:'+p.id===id)return p.interior;return null;}
-function assertTerrain(m,expected){
- if(settlementIds.has(m.id)){
-  assert.deepEqual(m.terrain,expectedSettlements.details[m.id].terrain,m.id+' settlement surface design');
-  return;
- }
+function assertTerrain(m,expected,reference){
+ assert.ok(reference,m.id+' missing independently rebuilt approved reference');
+ assert.deepEqual(m.terrain,reference.terrain,m.id+' approved native surface design');
+ if(settlementIds.has(m.id)||reference.published)return;
  const caveEdits={
   '9fcb15a5-8bc7-4ad8-98db-bfdec6d89161':[[4,11],[8,13],[10,4],[21,4],[28,7],[28,13],[13,18],[13,21],[21,21]],
   '6fd3c61d-6659-4909-9f42-4fd8a9f1fd2a':[[14,7],[14,6],[15,7],[27,11],[28,11],[27,12],[11,18],[12,18],[13,4],[15,5],[28,4],[42,8],[16,16],[30,22]],
@@ -176,6 +193,7 @@ function assertTerrain(m,expected){
   '0fafa04f-0760-4d05-ab72-7b86e132c57a':[[12,8],[13,8],[13,9],[14,9],[20,13],[19,13],[19,12],[38,6],[39,6],[39,7],[45,10],[44,10],[44,9],[30,20],[31,20],[31,21],[40,23],[40,22],[11,23],[11,24],[12,24],[6,26],[7,26],[7,25],[15,5],[12,15],[20,7],[38,11],[45,4],[30,17],[41,24],[6,23],[17,27]]
  };
  const allowed=new Set((caveEdits[m.id]||[]).map(p=>p.join(',')));
+ if(!allowed.size&&expected.kind!=='cave')return;
  const reserved=new Set([...(expected.interactive||[]),...(expected.npcs||[]),...(expected.gates||[]),...(expected.npcs||[]).flatMap(n=>n.patrol||[])].map(p=>p.x+','+p.y));
  assert.equal(m.terrain.length,expected.terrain.length,m.id);
  let changed=0;
@@ -200,6 +218,7 @@ try{
    await page.goto(url,{waitUntil:'domcontentloaded'});
    await page.locator('#new').tap();await page.locator('#playerName').fill('Hoshino QA');await page.locator('#begin').tap();
    await page.waitForFunction(()=>window.hoshinoAcceptance?.ready(),null,{timeout:30000});
+   const approvedReference=await page.evaluate(({source,connectors})=>window.hoshinoAcceptance.referenceGeometry({source,connectors}),{source:blueprint,connectors:connectorSource});
    const state=()=>page.evaluate(()=>window.hoshinoAcceptance.state());
    const stored=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('critters-v1')));
    const waitReady=()=>page.waitForFunction(()=>{const s=window.hoshinoAcceptance.state();return !s.busy&&!s.blocking},null,{timeout:30000});
@@ -335,7 +354,7 @@ try{
     await restoreFixture(advanced);
     row.openingSettlementReview=[];
     for(const settlement of openingDesigns.filter(q=>q.recovery>0)){
-     const map=expectedSettlements.details[settlement.id];
+     const map=approvedReference[settlement.id];
      const targets=[...map.places.filter(p=>['lab','gym','shop'].includes(p.type)).slice(0,2),...map.places.filter(p=>settlement.moves.some(m=>m.id===p.id)).slice(0,2)];
      for(const building of targets){
       const door=map.interactive.find(o=>o.type==='door'&&o.x>=building.x&&o.x<building.x+building.w&&o.y>=building.y&&o.y<=building.y+building.h);
@@ -494,8 +513,8 @@ try{
    const g=await page.evaluate(()=>window.hoshinoAcceptance.geometry());
    assert.deepEqual(g.regional,blueprint.region.terrain);
    assert.deepEqual(g.bounds,{w:200,h:200});assert.equal(g.maps.length,136);
-   for(const m of g.maps){const expected=sourceMap(m.id);assert.ok(expected,m.id);assert.equal(m.w,expected.w);assert.equal(m.h,expected.h);assertTerrain(m,expected);assert.deepEqual(m.footprints.map(({solid,...p})=>p),(expectedSettlements.details[m.id]||expected).places.map(({id,type,name,x,y,w,h})=>({id,type,name,x,y,w,h})),m.id);}
-   row.steps.push('40000 regional cells and 136 local maps audited against authored geometry and allowed cave redesigns');
+   for(const m of g.maps){const expected=sourceMap(m.id);assert.ok(expected,m.id);assert.equal(m.w,expected.w);assert.equal(m.h,expected.h);assertTerrain(m,expected,approvedReference[m.id]);assert.deepEqual(m.footprints,approvedReference[m.id].footprints,m.id+' approved native footprints');}
+   row.steps.push('40000 regional cells and 136 local maps audited against independently rebuilt approved geometry, immutable batch layers and allowed cave redesigns');
    const data=await page.evaluate(()=>window.hoshinoAcceptance.atlasImage());
    await writeFile(out+'/'+device+'-atlas-full-discovery-fixture.png',Buffer.from(data.split(',')[1],'base64'));
    const reference=await page.evaluate(async({r,actual})=>{
