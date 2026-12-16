@@ -118,7 +118,7 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
    if(kind==='building'&&!(o.interior||o.type==='gym'||o.name==='Player home')||kind==='prop'&&['hidden','furniture'].includes(o.type))continue;
    const id=objectId(kind,o);if(!sceneObjects.has(id)){const record={id,kind,name:o.name||o.kind||kind,map:o.sourceMap,x:o.x,y:o.y,localX:o.localX,localY:o.localY,w:kind==='building'?o.w:1,h:kind==='building'?o.h:1};sceneObjects.set(id,record);for(let yy=record.y;yy<record.y+record.h;yy++)for(let xx=record.x;xx<record.x+record.w;xx++)sceneOccupied.add(cellKey(xx,yy))}
   }
-  const edits=new Map([...draft.values()].filter(c=>c.objectProposal).map(c=>[c.objectProposal.id,c.objectProposal]));
+  const edits=draft.size?objectEdits:new Map();
   const direct=(kind,o)=>edits.get(objectId(kind,o));
   const buildings=(view.places||[]).map(o=>({o,p:direct('building',o)})).filter(v=>v.p);
   for(const [kind,list] of groups)view[list]=(view[list]||[]).flatMap(o=>{
@@ -132,11 +132,11 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
   return view;
  }
  function objectsAt(x,y){
-  const edits=new Map([...draft.values()].filter(c=>c.objectProposal).map(c=>[c.objectProposal.id,c.objectProposal]));
+  const edits=draft.size?objectEdits:new Map();
   return clone([...sceneObjects.values()].flatMap(o=>{const p=edits.get(o.id);if(p?.action==='delete')return [];const xx=p?.x??o.x,yy=p?.y??o.y;return x>=xx&&x<xx+o.w&&y>=yy&&y<yy+o.h?[{...o,previewX:xx,previewY:yy}]:[]}));
  }
  function previewActors(actors){
-  const moved=new Map([...draft.values()].filter(c=>c.gameplay?.entity?.kind==='npc').map(c=>[c.gameplay.entity.id,c]));
+  const moved=draft.size?npcMoves:new Map();
   return actors.map(a=>{const c=moved.get(a.id);return c?{...a,x:c.x,y:c.y,localX:c.localX,localY:c.localY,source:{...a.source,x:c.localX,y:c.localY,home:{x:c.localX,y:c.localY}}}:a});
  }
  function validateDraft(snapshot,{maxWindows=24}={}){
@@ -241,7 +241,7 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
    s=previewState;s.worldMinutes=options.night?1320:720;hoshinoRuntime=renderRuntime;hoshinoOwner=null;
    if(C.width!==width||C.height!==height){C.width=width;C.height=height;}
    resetTerrainFrame();
-   drawHoshino({zoom:z/S,vw:width*S/z,vh:height*S/z,ox:x*S,oy:y*S,now:options.still?0:performance.now(),still:!!options.still,layers:options.layers||{},captureTerrain,captureGround,captureFieldEmpty,captureDepth,captureRoutePath,captureStructure,captureForest,captureCompiledForest,captureCompiledRegional,nativeFenceMask,previewObjects,previewActors,encounterAt:(x,y)=>!!draft.get(cellKey(x,y))?.gameplay?.encounter,drawDraft:(ox,oy,vw,vh,depth)=>drawDraft(ox,oy,vw,vh,!!options.still,!!options.night,options.layers,depth)});
+   drawHoshino({zoom:z/S,vw:width*S/z,vh:height*S/z,ox:x*S,oy:y*S,now:options.still?0:performance.now(),still:!!options.still,layers:options.layers||{},captureTerrain,captureGround,captureFieldEmpty,captureDepth,captureRoutePath,drainedWaterAt:(x,y)=>{const b=captured.get(cellKey(x,y)),c=draft.get(cellKey(x,y));return b?.terrain==='water'&&!!c?.terrain&&c.terrain!=='water'},captureStructure,captureForest,captureCompiledForest,captureCompiledRegional,nativeFenceMask,previewObjects,previewActors,encounterAt:(x,y)=>!!draft.get(cellKey(x,y))?.gameplay?.encounter,drawDraft:(ox,oy,vw,vh,depth)=>drawDraft(ox,oy,vw,vh,!!options.still,!!options.night,options.layers,depth)});
    const out=target.getContext('2d');out.setTransform(1,0,0,1,0,0);out.imageSmoothingEnabled=false;out.clearRect(0,0,width,height);out.drawImage(C,0,0);
    return true;
   }finally{s=oldS;hoshinoRuntime=oldRuntime;hoshinoOwner=oldOwner;}
@@ -266,7 +266,7 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
  const groundIds=new Set(['flower-cluster','wildflower-grass','fern-cluster','leafy-shrub','cattails','lily-cluster','shore-debris','rope-coil','snow-shrub','moss-rock']);
  const safeGround=['grass','yard','path','road','plaza','stone'];
  const looseFieldIds=new Set([...groundIds,'fallen-log','snow-boulder','mineral-outcrop']);
- const captured=new Map(),draft=new Map(),draftChunks=new Map(),cellKey=(x,y)=>x+','+y;
+ const captured=new Map(),draft=new Map(),draftChunks=new Map(),objectEdits=new Map(),npcMoves=new Map(),cellKey=(x,y)=>x+','+y;
  function editCell(x,y){return clone(captured.get(cellKey(x,y))||null)}
  function inspectCell(x,y){const raw=sample(x,y);if(!raw)return null;const base=editCell(x,y),c=draft.get(cellKey(x,y)),asset=c&&Object.hasOwn(c,'asset')?c.asset:base?.asset,def=asset&&entriesById.get(asset.assetId),kind=c?.terrain||base?.terrain||raw.visual,objects=objectsAt(x,y),structure=constructionInfo(x,y);const gate=gateList().filter(g=>g.span===1?g.x===x&&g.y===y:Math.floor(g.x/g.span)===Math.floor(x/g.span)&&Math.floor(g.y/g.span)===Math.floor(y/g.span)&&raw.position.map==='region');return clone({terrain:kind,originalTerrain:raw.visual,asset:asset?{...asset,label:def?.label||asset.assetId,source:def?.art||null,category:def?.category||'Scenery'}:null,objects,structure,gates:gate,encounterGrass:hoshinoTallGrassTile(raw.tile,nav.mapDetail(raw.position.map),raw.position.x,raw.position.y),location:nav.mapDetail(raw.position.map)?.name||raw.position.map,water:kind==='water'?{route:!!raw.tile?.waterRoute,waterfall:!!(raw.tile?.waterfall||raw.tile?.waterfallDirection),boundary:raw.tile?.naturalBorder||null}:null,sample:raw,inspected:!!base?.sceneryInspected})}
  // Terrain and asset eligibility are independent. Only the native scenery pass
@@ -286,7 +286,8 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
   const routePaintEligible=p.map==='region'&&kind==='path'&&t.overlay==='path'&&t.path&&t.terrain!=='water'&&nav.valid(p,cap)&&!t.bridge&&!t.waterRoute&&!t.naturalBorder&&!t.restriction&&!t.cutter&&!t.elevationKind&&!t.level&&!t.ledgeDirection&&!t.landGrass&&!t.connectorIds?.length&&!t.settlementBoundaryTheme&&!nav.endpoints(p.map).some(o=>Math.abs(o.x-p.x)<=3&&Math.abs(o.y-p.y)<=3);
   const forestEligible=!protectedCell&&['grass','yard'].includes(kind)&&!nav.endpoints(p.map).some(o=>Math.abs(o.x-p.x)<=3&&Math.abs(o.y-p.y)<=4)&&(m?.places||[]).every(o=>p.x<o.x-2||p.x>=o.x+o.w+2||p.y<o.y-3||p.y>=o.y+o.h+4);
   const entrance=entranceTarget(p);
-  const record={terrainPreview:true,routePaintEligible,forestEligible,entranceTarget:entrance,gameplayEligible:!!entrance,x,y,map:p.map,localX:p.x,localY:p.y,terrain:kind,asset:null,editable:false,terrainEditable:!protectedCell,sceneryInspected:false};
+  const waterEditable=['water','grass','yard','sand','beach','swamp','rice','snow'].includes(kind)&&!nativeSceneOccupied(x,y)&&!nativeStructure(x,y)&&!t.bridge&&!t.overlay&&!t.ledgeDirection&&!t.elevationKind&&!t.level&&!m?.elevation?.[lk]&&!m?.residentialYards?.fences?.[lk]&&!m?.hinodeLandscape?.solids?.[lk]&&!m?.hinodeSpatial?.privateCells?.[lk]&&!hoshinoTallGrassTile(t,m,p.x,p.y)&&!(m?.places||[]).some(o=>p.x>=o.x&&p.x<o.x+o.w&&p.y>=o.y&&p.y<o.y+o.h)&&![...(m?.interactive||[]),...(m?.gates||[]),...(m?.npcs||[])].some(o=>o.x===p.x&&o.y===p.y)&&!nav.endpoints(p.map).some(o=>o.x===p.x&&o.y===p.y&&o.kind!=='settlement');
+  const record={terrainPreview:true,waterEditable,routePaintEligible,forestEligible,entranceTarget:entrance,gameplayEligible:!!entrance,x,y,map:p.map,localX:p.x,localY:p.y,terrain:kind,asset:null,editable:false,terrainEditable:!protectedCell,sceneryInspected:false};
   captured.set(k,record);return record;
  }
  function captureRoutePath(x,y){
@@ -572,7 +573,7 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
   }
   buildingTools.reservationConflict([...next.values()],gameplayFootprint);
   const gates=gateList(next);for(const g of gates.filter(g=>g.edited)){if(gates.some(o=>o.id!==g.id&&o.map===g.map&&Math.floor(o.x/g.span)===Math.floor(g.x/g.span)&&Math.floor(o.y/g.span)===Math.floor(g.y/g.span)))throw Error('Checkpoint overlaps an existing gate');}
-  draft.clear();draftChunks.clear();for(const [k,v] of next){draft.set(k,v);const ck=cellKey(Math.floor(v.x/32),Math.floor(v.y/32));let chunk=draftChunks.get(ck);if(!chunk)draftChunks.set(ck,chunk=[]);chunk.push(v)}
+  draft.clear();draftChunks.clear();objectEdits.clear();npcMoves.clear();for(const [k,v] of next){draft.set(k,v);if(v.objectProposal)objectEdits.set(v.objectProposal.id,v.objectProposal);if(v.gameplay?.entity?.kind==='npc')npcMoves.set(v.gameplay.entity.id,v);const ck=cellKey(Math.floor(v.x/32),Math.floor(v.y/32));let chunk=draftChunks.get(ck);if(!chunk)draftChunks.set(ck,chunk=[]);chunk.push(v)}
   renderRuntime.groundLayer=null;
  }
  function* visibleDraft(x,y,w,h){if(!draft.size)return;for(let cy=Math.floor(y/32);cy<=Math.floor((y+h)/32);cy++)for(let cx=Math.floor(x/32);cx<=Math.floor((x+w)/32);cx++)yield* draftChunks.get(cellKey(cx,cy))||[]}
