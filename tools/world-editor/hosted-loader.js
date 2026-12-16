@@ -32,6 +32,7 @@ async function start(){
  const publishedFiles=[layerFile];
  for(const b of layers.batches){if(!/^batch-[a-z0-9-]{1,64}$/.test(b.id)||b.path!=='data/world-edits/batches/'+b.id+'.json')throw Error('Invalid world batch path');const f=await read(b.path);if(f.bytes!==b.bytes||f.sha256!==b.sha256)throw Error('Published world batch digest mismatch');publishedFiles.push(f);}
  if(layers.firstMap){const f=layers.firstMap;if(f.packed?.path!=='preview/packed.txt'||f.metadata?.path!=='preview/metadata.txt')throw Error('Invalid first map release paths');publishedFiles.push(...await Promise.all([f.packed.path,f.metadata.path].map(read)),...world);}
+ if(layers.secondMap){const d=layers.secondMap;if(d.path!=='data/world-edits/second-map/release.txt')throw Error('Invalid second map path');const f=await read(d.path);if(f.bytes!==d.bytes||f.sha256!==d.sha256)throw Error('Second map digest mismatch');publishedFiles.push(f);}
  for(const d of layers.interiorBatches||[]){if(!/^interior-[a-z0-9-]{1,64}$/.test(d.id)||d.path!=='data/world-edits/interiors/'+d.id+'.json')throw Error('Invalid interior batch path');const f=await read(d.path);if(f.bytes!==d.bytes||f.sha256!==d.sha256)throw Error('Interior batch digest mismatch');publishedFiles.push(f);}
  if(layers.batches.length||layers.firstMap||layers.interiorBatches?.length)world.push(layerFile);
  const adapter=window.CrittersHostedAdapter;

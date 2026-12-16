@@ -2,8 +2,10 @@ name: Second map native compilation
 on:
   push:
     branches: [main]
-    paths: ['data/world-edits/intake/second-map/**','tools/world-editor/second-map-*.cjs','.github/workflows/second-map-compile.yml']
+    paths: ['data/world-edits/intake/second-map/**','tools/world-editor/second-map-*.cjs','hoshino-second-map.js','.github/workflows/second-map-compile.yml']
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   compile:
     runs-on: ubuntu-latest
@@ -17,10 +19,15 @@ jobs:
         run: node --test tools/world-editor/second-map-source.test.cjs
       - run: npm install --no-save --no-package-lock playwright
       - run: npx playwright install --with-deps chromium
-      - name: Capture native evidence and compile complete second map
-        run: node tools/world-editor/second-map-stage.cjs "$RUNNER_TEMP/second-map-stage"
-      - name: Verify complete candidate without publishing
-        run: node tools/world-editor/release-batch.cjs check "$RUNNER_TEMP/second-map-stage"
+      - name: Compile all owner-authorized edits and verify native building traversal
+        run: node tools/world-editor/second-map-publish.cjs "$RUNNER_TEMP/second-map-stage"
+      - name: Commit tested candidate for live activation
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/world-edits/manifest.json data/world-edits/second-map/release.txt
+          git commit -m "Activate second map playtest release"
+          git push origin HEAD:refs/heads/second-map-playtest
       - uses: actions/upload-artifact@v4
         if: always()
         with:

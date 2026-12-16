@@ -103,3 +103,7 @@ Export `hoshino-interior-draft.json` from the room editor. From a clean checkout
 ## Second map intake
 
 The owner supplied `hoshino-editor-draft (6).json`: 42,968 cells and 43,419 operations. The source is stored losslessly in `data/world-edits/intake/second-map` and reconstructed with the exact original SHA-256. `second-map-stage.cjs` captures native evidence on the published first-map baseline and stages all operations, never a filtered subset. The dedicated workflow retains the full stage and compatibility ledger. The second draft includes four NPC moves, a furniture move, a prop move and two building moves; unsupported object adapters are technical work, not additional design approvals. The active manifest remains unchanged until a complete candidate is verified.
+
+## Second map owner-authorized live playtest (14.2)
+
+The second map release applies the complete approved original after the first map, including native forest/terrain/encounter edits, regional actor positions and two overlapping-source building moves. Building footprint and facade collision move together; existing interior identities and return doors are checked by reciprocal native navigation before a release commit is made. The strict compatibility ledger remains archived; warnings are playtest findings rather than design approval requests. The candidate branch must be activated on main to deploy. Rollback removes only the secondMap descriptor (preserve its release file); later edits based on it require reconciliation.

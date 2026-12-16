@@ -11,12 +11,13 @@ function create(blueprint,nav,terrain,legendaryVisible=()=>false){
  const visibleActors=out=>out.filter(n=>!n.legendarySpeciesId||legendaryVisible(n));
  const regionalPoint=(p,dx=0,dy=0)=>({x:p.x*25+12+dx,y:p.y*25+12+dy});
  const reserved=new Set([...nav.links().map(l=>l.regional),...nav.buildingLinks().map(l=>l.a).filter(p=>p.map==='region')].map(p=>p.x+','+p.y));
- const used=new Set(reserved);
+ const explicit=blueprint.region.editorWorldActorPositions||{},used=new Set([...reserved,...Object.values(explicit).map(p=>p.x+','+p.y)]);
  const surface=nav.surface;
  const at=(x,y)=>surface?surface.locate(x,y)?.map==='region'&&surface.regionalPassable(x,y,full):terrain.passable(terrain.tile(x,y),full);
  const free=(x,y)=>!surface||surface.locate(x,y)?.map==='region'&&!surface.regionalTile(x,y)?.connectorIds?.length;
  const adjacent=q=>Object.values(DIR).some(([dx,dy])=>at(q.x+dx,q.y+dy)&&!used.has((q.x+dx)+','+(q.y+dy)));
  function place(p,preferred,actor){
+  if(actor&&explicit[p.id]){const home={...explicit[p.id]};if(surface?.locate(home.x,home.y)?.map!=='region'||reserved.has(home.x+','+home.y))throw Error('Invalid published regional actor destination '+p.id);placements.set(p.id,{source:{x:p.x,y:p.y},runtime:home,actor,exception:''});return home;}
   const offsets=[...preferred];
   for(let d=0;d<=24;d++)for(let y=-12;y<=12;y++)for(let x=-12;x<=12;x++)if(Math.abs(x)+Math.abs(y)===d)offsets.push([x,y]);
   const candidates=offsets.map(([dx,dy])=>regionalPoint(p,dx,dy));
