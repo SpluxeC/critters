@@ -196,3 +196,21 @@ test('gate destination overlap refuses candidate rather than dropping other edit
  const r=W.gateRecord(c,ctx),b=W.inspectExtra('blocks',{...record(5,5),action:'block'},ctx),draft={format:'critters-hoshino-editor-draft',version:2,sourceRevision:'fixture',base:[],cells:[c,d]},evidence={format:'critters-native-scenery-evidence',version:1,draft,assets:[],baselines:[{...q(4,4),extra:{kind:'gates',record:r}},{...q(5,5),extra:{kind:'blocks',record:b}}]};
  assert.equal(B.plan(draft,{evidence}).readyForCandidate,false);assert.throws(()=>layers(batch({gates:[r],blocks:[b]})),/checkpoint coverage/);
 });
+
+test('same-cell decoration plus terrain has a single persistent record with two ledger operations',()=>{
+ const {m,ctx}=fixture(),c={...q(4,4),terrain:'yard',asset:{id:'draft:1',assetId:'decor:flower-cluster',origin:'draft'}};
+ const draft={format:'critters-hoshino-editor-draft',version:2,sourceRevision:'fixture',base:[],cells:[c]},evidence={format:'critters-native-scenery-evidence',version:1,draft,assets:[{id:c.asset.assetId,placeable:true}],baselines:[{...q(4,4),terrain:'grass',asset:null,inspected:true,safe:true,terrainSafe:true,layeredScenerySafe:true}]};
+ const plan=B.plan(draft,{evidence,batchId:'batch-fixture'});assert.equal(plan.readyForCandidate,true);assert.equal(plan.counts.compiled,2);assert.equal(plan.layered.length,1);
+ const l=layers(batch({layered:plan.layered}));W.applyPhysical(l,ctx);assert.equal(m.terrain[52],'yard');assert.equal(l.sceneryAt('chart',4,4).after.assetId,c.asset.assetId);assert.equal(l.terrainAt('chart',4,4).after,'yard');
+});
+test('linked entrance proof preserves reciprocal identities and reserves the entire chart',()=>{
+ const c={...q(4,4),gameplay:{entity:{kind:'entrance',id:'door:a'}}},r={...record(4,4,'wall'),kind:'entrance',source:{id:'door',exitId:'exit',buildingId:'house',map:'interior:house',x:3,y:4}};
+ const draft={format:'critters-hoshino-editor-draft',version:2,sourceRevision:'fixture',base:[],cells:[c]},evidence={format:'critters-native-scenery-evidence',version:1,draft,assets:[],baselines:[{...q(4,4),extra:{kind:'linked',record:r}}]};
+ assert.equal(B.plan(draft,{evidence}).readyForCandidate,true);
+ assert.throws(()=>W.validateExtra('linked',{...r,source:{...r.source,map:'interior:other'}}),/facade/);
+ assert.throws(()=>layers(batch({linked:[r],blocks:[{...record(7,7),action:'block'}]})),/Linked object chart/);
+});
+test('linked building proof requires separate lot, real front door and stable interior identity',()=>{
+ const r={...record(6,6),kind:'building',source:{id:'door',exitId:'exit',buildingId:'house',x:2,y:2,w:3,h:3,doorX:3,doorY:4}};
+ W.validateExtra('linked',r);assert.throws(()=>W.validateExtra('linked',{...r,localX:3,localY:3}),/detached building/);
+});
