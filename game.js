@@ -6039,7 +6039,7 @@ async function loadHoshino(){
    const decorIds=new Set(),treePaths=new Set(),town=window.CRITTERS_TOWN_ART;
    for(const r of worldEdits.scenery){const a=r.after;if(!a)continue;const f=window.CRITTERS_WORLD_EDITS.forestSpec(a.assetId);if(f?.tree){const path=town.asset(f.theme,'tree');if(!path||!Object.hasOwn(town.themes,f.theme))throw Error('Unknown published forest theme');treePaths.add(path)}else decorIds.add(f?.naturalId||a.assetId.slice(6))}
    if(decorIds.size&&!await window.CRITTERS_DECOR_BENCHMARK.loadArt([...decorIds]))throw Error('Published scenery artwork unavailable');
-   for(const path of treePaths){const im=uploadedArt(path);if(!im)throw Error('Published tree artwork unavailable: '+path)}
+   for(const path of treePaths){uploadedArt(path);const im=uploadedArtCache.get(path);if(!im)throw Error('Published tree artwork unavailable: '+path);await im.decode();if(!uploadedArt(path))throw Error('Published tree artwork unavailable: '+path)}
   }
   blueprint.worldEdits=worldEdits;
   return {blueprint,terrain,settlements,overlay,layout,surface};
@@ -10654,8 +10654,24 @@ function tapWorldInteraction(clientX,clientY){
  releaseMovement();s.face=hit.face;interact();return true;
 }
 // Hand-held field items are independent of passive Index modules and the healing bag.
-// No fishing rods or other new usable items are registered in this update.
-const HAND_ITEM_ACTIONS=new Map();
+// A single reusable rod queries native, edited aquatic habitats directly.
+const FISHING_ROD='Fishing Rod',FISHING_ROD_PRICE=200;
+const HAND_ITEM_ACTIONS=new Map([[FISHING_ROD,castHoshinoRod]]);
+function castHoshinoRod(){
+ if(!hoshinoActive()||!worldInteractionAllowed()||!s.introComplete||!speciesDataReady||!moveDataReady||firstAlive()<0||!s.inventory?.[FISHING_ROD])return notifyWorld('You cannot fish here.');
+ const r=hoshinoRuntime,nav=r.nav,p=nav.position(),v=dirs[s.face],cap=hoshinoCapabilities();
+ if(!v||!nav.valid(p,cap)||canSwim()&&(nav.tile(p.x,p.y)==='water'||nav.tile(p.x,p.y)?.terrain==='water'))return notifyWorld('Stand on the shore to cast.');
+ const target={map:p.map,x:p.x+v[0],y:p.y+v[1]},w=r.surface.project(target);
+ const raw=w&&r.surface.sample(w.x,w.y);
+ if(!raw||raw.position.map!==p.map||raw.position.x!==target.x||raw.position.y!==target.y||r.population.props(p.map).some(o=>o.x===target.x&&o.y===target.y)||r.population.actors(p.map).some(o=>o.x===target.x&&o.y===target.y)||!nav.valid(target,{...cap,waterCritter:true,saddle:true}))return notifyWorld('You cannot cast there.');
+ const spot=window.CRITTERS_WORLD_EDITS.aquaticTarget(raw,p.map==='region'?null:nav.detail(),hoshinoHabitatRule);
+ const zone=spot&&addApprovedHoshinoEncounters(resolveHoshinoHabitat(spot.config,speciesRegistry,true),speciesRegistry);
+ if(!zone)return notifyWorld('There are no fishable Critters here.');
+ if(playtestSession?.encounters==='off')return notifyWorld('Encounters are disabled.');
+ if(playtestSession?.encounters!=='force'&&Math.random()>=zone.rate)return notifyWorld('No bite this time.');
+ // Swimming-only legendary entries must not be introduced by fishing.
+ startWild({...zone,method:'Fishing'});save();
+}
 function equippedHandItem(state=s){
  return typeof state?.equippedHandItem==='string'&&state.equippedHandItem.trim()?state.equippedHandItem.trim():null;
 }
@@ -13198,7 +13214,7 @@ function indexTools(){
  let modules=Array.from({length:4},(_,i)=>'<div class="watchModuleRow"><span>'+(i+9)+' O’CLOCK</span><strong>'+escapeHtml(s.installed[i]||'Empty module socket')+'</strong></div>').join('');
  const nav=indexSectionNav(INDEX_TOOL_SECTIONS,indexToolSection,'data-index-tool','Tool categories');
  const beam='<div class="watchToolCard"><strong>✧ Capture Beam</strong><span>'+(beamStatus().charge?'ONLINE':'EMPTY')+'</span><p>'+beamStatus().name+' · '+beamChargeLabel()+'. Recharge and upgrade at Critter Shops.</p>'+beamMeterHTML()+'</div>';
- const field='<div class="watchToolCard"><strong>Equipped hand item</strong><p>'+escapeHtml(equippedHandItem()||'No item equipped')+'</p><small>Double-tap the overworld when no interaction target is ahead to use your equipped item.</small></div>'
+ const field='<div class="watchToolCard"><strong>Equipped hand item</strong><p>'+escapeHtml(equippedHandItem()||'No item equipped')+'</p>'+(s.inventory?.[FISHING_ROD]?'<button class="btn" id="equipFishingRod">'+(equippedHandItem()===FISHING_ROD?'Unequip Fishing Rod':'Equip Fishing Rod')+'</button>':'<small>Fishing Rod available at Critter Shops.</small>')+'<small>Double-tap the overworld when no interaction target is ahead to use your equipped item.</small></div>'
   +'<div class="watchToolCard"><strong>Vegetation Cutter</strong><span>'+(cutter?'UNLOCKED':'LOCKED')+'</span><p>'+(cutter?'First-badge cutting function is active.':'Earn the first Grass Gym badge to unlock vegetation cutting.')+'</p></div>';
  const sockets='<div class="watchToolCard"><strong>◇ Module Access</strong><span>'+level.toUpperCase()+'</span><p>Basic at 0 badges · Advanced at 2 · Rare at 5.</p></div><div class="watchSectionTitle">Module sockets</div>'+modules+'<div class="watchReadOnly">Modules are automatic after installation at a Critter Center.</div>';
  const designs='<div class="indexDesignPanel"><div class="watchSectionTitle">Watch designs</div><p>Shop for designs or earn badge rewards. Equip owned designs for free.</p>'+watchDesignCards()+'</div>';
@@ -13345,6 +13361,7 @@ function renderIndex(){
   if(battleViewing||indexTab!=='clock'||!INDEX_SECTIONS.some(([key])=>key===b.dataset.indexSection))return;
   indexMainSection=b.dataset.indexSection;indexPartyDetail=false;if(indexMainSection!=='map')mapTravelSelection=null;renderIndex();
  });
+ const rodEquip=$('equipFishingRod');if(rodEquip)rodEquip.onclick=()=>{if(!battleViewing&&s.inventory?.[FISHING_ROD]){s.equippedHandItem=equippedHandItem()===FISHING_ROD?null:FISHING_ROD;save();renderIndex();}};
  document.querySelectorAll('[data-index-tool]').forEach(b=>b.onclick=()=>{if(battleViewing||!INDEX_TOOL_SECTIONS.some(([id])=>id===b.dataset.indexTool))return;indexToolSection=b.dataset.indexTool;renderIndex();});
  const partyBack=$('indexPartyBack');if(partyBack)partyBack.onclick=()=>{indexPartyDetail=false;renderIndex()};
  document.querySelectorAll('[data-map-place]').forEach(b=>b.onclick=()=>{
@@ -16148,9 +16165,10 @@ function shop(){
   +items.map(([name,price])=>'<button class="btn" data-buy="'+escapeHtml(name)+'" '+(s.money<price?'disabled':'')+'>'
    +itemIconHTML(name,modules.some(g=>g[0]===name)?'index-module':'inventory')+escapeHtml(name)+' — '+price+' ◇'+(name==='Bloom Berry'||EVOLUTION_STONES[name]||trainingItemDefinition(name)||statusRemedy(name)||equippableHeldItem(name)?' · Owned '+(s.inventory[name]||0):'')+(trainingItemDefinition(name)?' · '+escapeHtml(trainingItemDescription(name)):statusRemedy(name)?' · '+escapeHtml(statusRemedy(name).description):heldEquipment(name)?' · '+escapeHtml(heldEquipment(name).description):'')+'</button>').join('')+'</div>';
  open('Critter Shop','<p>Open 07:00–20:00 · Money: '+s.money+' ◇</p>'
-  +beamShopHTML()+'<h3>Travel equipment</h3><p>Reusable saddle: ride a Water-type Critter from your active party across water.</p><button class="btn" id="buySaddle" '+(ownsSaddle()||s.money<SADDLE_PRICE?'disabled':'')+'>'+itemIconHTML('Saddle')+(ownsSaddle()?'Saddle · Owned':'Saddle — '+SADDLE_PRICE+' ◇')+'</button><h3>Critter Index watch designs</h3><p>Permanent cosmetic unlocks. Equip owned designs here or in Index Tools.</p>'+watchDesignCards(true)+section('Healing items',supplies)+section('Status remedies',remedies)+section('Index modules',modules)
+  +beamShopHTML()+'<h3>Travel equipment</h3><p>Reusable saddle: ride a Water-type Critter from your active party across water.</p><button class="btn" id="buySaddle" '+(ownsSaddle()||s.money<SADDLE_PRICE?'disabled':'')+'>'+itemIconHTML('Saddle')+(ownsSaddle()?'Saddle · Owned':'Saddle — '+SADDLE_PRICE+' ◇')+'</button><button class="btn" id="buyFishingRod" '+(s.inventory?.[FISHING_ROD]||s.money<FISHING_ROD_PRICE?'disabled':'')+'>'+(s.inventory?.[FISHING_ROD]?'Fishing Rod · Owned':'Fishing Rod — '+FISHING_ROD_PRICE+' ◇')+'</button><h3>Critter Index watch designs</h3><p>Permanent cosmetic unlocks. Equip owned designs here or in Index Tools.</p>'+watchDesignCards(true)+section('Healing items',supplies)+section('Status remedies',remedies)+section('Index modules',modules)
   +section('Growth items',growth)+section('Breeding held items',heldGoods)+section('Held battle equipment',battleGear)+section('Evolution stones',stones)+section('Training vitamins',training.filter(([name])=>TRAINING_ITEMS[name].delta>0))+section('Training tonics',training.filter(([name])=>TRAINING_ITEMS[name].delta<0))
   +'<p class="muted">Evolution stones are used from the Critter Index Party screen after the required level is reached. Each successful stone evolution consumes one stone. Modules are installed at a Critter Center.</p>');
+ const rod=$('buyFishingRod');if(rod)rod.onclick=()=>{if(shopIsOpen()&&!s.inventory?.[FISHING_ROD]&&s.money>=FISHING_ROD_PRICE){s.money-=FISHING_ROD_PRICE;s.inventory[FISHING_ROD]=1;save();indexNotice('Purchased Fishing Rod. Equip it in Index Tools.');shop();}};
  const saddle=$('buySaddle');if(saddle)saddle.onclick=()=>{if(shopIsOpen()&&purchaseSaddle()){save();indexNotice('Purchased Saddle. You can now ride a Water-type party Critter across water.');shop()}};
  const recharge=$('beamRecharge');if(recharge)recharge.onclick=()=>{if(rechargeBeam(s)){save();indexNotice('Capture Beam fully recharged.');shop()}};
  const upgrade=$('beamUpgrade');if(upgrade)upgrade.onclick=()=>{if(upgradeBeam(s,beamStatus().tier+1)){save();indexNotice('Installed '+beamStatus().name+' — fully charged.');shop()}};
