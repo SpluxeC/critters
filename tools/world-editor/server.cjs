@@ -103,7 +103,7 @@ function instrumentIndex(source) {
 }
 async function sourceBundle(root = ROOT) {
   const published=JSON.parse(await fs.readFile(path.join(root,'data/world-edits/manifest.json'),'utf8'));
-  const sources=published.batches.length||published.firstMap||published.interiorBatches?.length?[...SOURCES,'data/world-edits/manifest.json']:SOURCES;
+  const sources=published.batches.length||published.firstMap||published.interiorBatches?.length||published.advancedBatches?.length?[...SOURCES,'data/world-edits/manifest.json']:SOURCES;
   const buffers = await Promise.all(sources.map(p => fs.readFile(path.join(root,p))));
   const manifest = sources.map((p,i) => ({path:p,bytes:buffers[i].length,sha256:digest(buffers[i])}));
   const patch = {format:'critters-hoshino-editor-patch',version:1,base:manifest,operations:[]};

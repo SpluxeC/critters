@@ -12,7 +12,7 @@ root.createAdvancedEditor=function({api,proof,canvas,ctx,cam,point,schedule,nati
  function current(){return selected?ops.get(selected.map+':npc:'+selected.id)||selected:null;}
  function controls(){const n=current();el('advancedNpc').textContent=n?selected.name+' · '+n.patrol.length+' points':'Select NPC';for(const i of ['advancedFace','advancedRotate','advancedRoutine','advancedApply','advancedPathUndo','advancedPathClear'])el(i).disabled=!n;if(n){el('advancedFace').value=n.facing;el('advancedRoutine').value=n.routine;}el('advancedUndo').disabled=!history.length;el('advancedRedo').disabled=!redo.length;el('advancedExport').disabled=!ops.size;}
  function sync(msg){api.advancedSet([...ops.values()]);let saved=false;if(!storageBlocked)try{localStorage.setItem(key,JSON.stringify(bundle()));saved=true;}catch(e){}controls();status(msg+' · '+ops.size+' edits · '+(saved?'autosaved':'export before closing'));schedule();}
- function change(next,msg){history.push([...ops.values()]);if(history.length>100)history.shift();redo=[];ops=next;sync(msg);}
+ function change(next,msg){api.advancedSet([...next.values()]);history.push([...ops.values()]);if(history.length>100)history.shift();redo=[];ops=next;sync(msg);}
  function behavior(facing,routine,patrol){if(!selected)throw Error('Select an NPC first');const o={type:'npc',map:selected.map,id:selected.id,facing,routine,patrol:clone(patrol)},next=new Map(ops);next.set(id(o),o);change(next,'NPC behavior updated');}
  function guard(fn){try{fn()}catch(e){status(e.message)}}
  function tile(e){const p=point(e);return {x:Math.floor(cam.x+p.x/cam.z),y:Math.floor(cam.y+p.y/cam.z)};}

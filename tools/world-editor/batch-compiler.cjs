@@ -55,7 +55,7 @@ function loadPublished(root){
 }
 function verifyBase(draft,root,published){
  const names=['data/hoshino-world-design-09.critters.json','data/hoshino-world-connectors.json'];
- if(published.manifest.batches.length||published.manifest.firstMap||published.manifest.interiorBatches?.length)names.push(W.MANIFEST);
+ if(published.manifest.batches.length||published.manifest.firstMap||published.manifest.interiorBatches?.length||published.manifest.advancedBatches?.length)names.push(W.MANIFEST);
  if(draft.base.length!==names.length)throw Error('Draft world layer baseline differs; reconcile against the current world');
  for(const name of names){const entry=draft.base.find(b=>b.path===name),bytes=fs.readFileSync(path.join(root,name));if(!entry||entry.bytes!==bytes.length||entry.sha256!==hash(bytes))throw Error('Baseline mismatch: '+name)}
 }

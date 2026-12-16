@@ -30,8 +30,8 @@ function validateBatch(b,id){
 // Compare access using the actual game navigation, not a permissive tile list.
 // Preserve every connected pair of entry/interaction approaches that existed
 // before the edit. A newly placed object must also have a reachable approach.
-function graph(nav,r,cap){
- const map=r.id,valid=(x,y)=>nav.valid({map,x,y},cap),nodes=new Map();let label=0;
+function graph(nav,r,cap,ignore){
+ const map=r.id,valid=(x,y)=>nav.valid({map,x,y},cap,ignore),nodes=new Map();let label=0;
  for(let y=0;y<r.h;y++)for(let x=0;x<r.w;x++){
   const k=key(x,y);if(nodes.has(k)||!valid(x,y))continue;label++;nodes.set(k,label);const q=[[x,y]];
   for(let i=0;i<q.length;i++){const [a,b]=q[i];for(const [dx,dy] of DIR){const nx=a+dx,ny=b+dy,k=key(nx,ny);if(!nodes.has(k)&&valid(nx,ny)&&nav.localElevationStep(map,a,b,nx,ny)&&nav.localElevationStep(map,nx,ny,a,b)){nodes.set(k,label);q.push([nx,ny]);}}}
@@ -76,7 +76,7 @@ function applyBatches(batches,createNav,{homeId=null}={}){
     const moved=new Set(p.r.operations.filter(o=>['move','behavior'].includes(o.type)).map(o=>o.key));
     for(const o of p.after.objects.filter(o=>moved.has(o.key)&&o.kind==='npc'))for(const q of [o.data,...(o.data.patrol||[])])if(!nav.valid({map:p.r.id,x:q.x,y:q.y},caps[1],o.data.id))throw Error('NPC position or patrol blocked: '+o.data.id);
     for(const o of p.after.objects.filter(o=>moved.has(o.key)&&o.kind==='npc'&&o.data.patrol?.length)){
-     const g=graph(nav,actual,caps[1]),points=[o.data,...o.data.patrol],label=g.nodes.get(key(points[0].x,points[0].y));if(!label||points.some(q=>g.nodes.get(key(q.x,q.y))!==label))throw Error('NPC patrol is disconnected: '+o.data.id);
+     const g=graph(nav,actual,caps[1],o.data.id),points=[o.data,...o.data.patrol],label=g.nodes.get(key(points[0].x,points[0].y));if(!label||points.some(q=>g.nodes.get(key(q.x,q.y))!==label))throw Error('NPC patrol is disconnected: '+o.data.id);
     }
     changed.add(p.r.id);
    }

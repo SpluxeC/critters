@@ -7,11 +7,11 @@ async function prepare(input,id){
  if(draft.format!=='critters-advanced-world-draft'||draft.version!==1||!W.same(draft.base,proof.manifest)||(manifest.advancedBatches||[]).some(d=>d.id===id))throw Error('Draft baseline or release ID mismatch');
  const batch=A.validate({format:'critters-advanced-world-batch',version:1,id,operations:draft.operations},id),data=bytes(batch),desc={id,path:'data/world-edits/advanced/'+id+'.json',bytes:data.length,sha256:sha(data)},next=bytes(W.validateManifest({...manifest,advancedBatches:[...(manifest.advancedBatches||[]),desc]}));
  const {chromium}=require('playwright'),browser=await chromium.launch({headless:true});try{
-  const result=await browserSession(browser,root,null,page=>page.evaluate(async()=>{const api=await document.getElementById('runtime').contentWindow.CRITTERS_HOSHINO_EDITOR_READONLY;return api.advancedReport();}),null,async page=>{
+  const result=await browserSession(browser,root,null,page=>page.evaluate(async ops=>{const api=await document.getElementById('runtime').contentWindow.CRITTERS_HOSHINO_EDITOR_READONLY;return {report:api.advancedReport(),actual:ops.map(o=>{if(o.type==='npc')return api.advancedActor(o.map,o.id);const p=api.project({map:o.map,x:o.x,y:o.y});return api.advancedCollision(p.x,p.y)?.mode;})};},batch.operations),null,async page=>{
    await page.route('**/'+W.MANIFEST,r=>r.fulfill({status:200,contentType:'application/json',body:next}));
    await page.route('**/'+desc.path,r=>r.fulfill({status:200,contentType:'application/json',body:data}));
   });
-  assert.deepEqual(result?.find(x=>x.id===id),{id,operations:batch.operations.length});
+  assert.deepEqual(result.report?.find(x=>x.id===id),{id,operations:batch.operations.length});assert.deepEqual(result.actual,batch.operations.map(o=>o.type==='npc'?{facing:o.facing,routine:o.routine,patrol:o.patrol}:o.mode));
  }finally{await browser.close();}
  if(!(await fs.readFile(p)).equals(old)||(await baseline(root)).revision!==proof.revision)throw Error('World changed during verification');
  return {desc,data,next,old,report:{id,operations:batch.operations.length,nativeBrowserVerified:true,draftSha256:sha(raw)}};

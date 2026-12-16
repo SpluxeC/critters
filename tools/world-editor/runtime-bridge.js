@@ -229,7 +229,8 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
  function advancedCollision(x,y){const p=surface.locate(x,y),v=p&&ADV.collisionTarget(advancedContext,p);return v?clone({map:p.map,x:p.x,y:p.y,mode:v.mode}):null;}
  function advancedNPC(x,y){const p=surface.locate(x,y);if(!p)return null;const n=population.actors(p.map).find(a=>a.x===p.x&&a.y===p.y)||objectsAt(x,y).filter(o=>o.kind==='npc').map(o=>population.actors(o.map).find(a=>'npc:'+o.map+':'+a.id===o.id)).find(Boolean);if(!n)return null;return clone({map:p.map,id:n.id,name:n.name,x:n.x,y:n.y,facing:n.facing||'S',routine:n.routine==='stationary'||!n.patrol?.length?'stationary':'loop',patrol:n.routine==='stationary'?[]:n.patrol||[]});}
  function advancedReport(){return clone(blueprint.worldEdits?.advancedReport||null);}
- function advancedValid(p){return nav.valid(p,ADV.FULL)||advancedDraft.get(p.map+':'+p.x+','+p.y)?.mode==='open';}
+ function advancedActor(map,id){const n=population.actors(map).find(o=>o.id===id);return n?clone({facing:n.facing,routine:n.routine,patrol:n.patrol}):null;}
+ function advancedValid(p){if(!p)return false;const a=advancedDraft.get(p.map+':'+p.x+','+p.y);return a?.mode==='block'?false:a?.mode==='open'?!!ADV.collisionTarget(advancedContext,p):nav.valid(p,ADV.FULL);}
  function collisionWindow(x,y,w,h){
   if(![x,y,w,h].every(Number.isInteger)||w<1||h<1||w*h>18000)throw Error('Invalid collision viewport');
   const result=[];const cap={badges:0,storyFlags:{},puzzles:{},defeated:{}};
@@ -900,7 +901,7 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
   return window.CrittersWorldAudit.capture({nav,surface,maps,createSession,graph:editorAuditGraph,graphTopology:topology,seams:auditSeams(),region,excludeEditorGates});
  }
  return Object.freeze({
-  advancedSet,advancedCollision,advancedNPC,advancedReport,advancedValid,auditNativeWorld,verifyPublishedBatch,regionalAuditSeeds,saveRecoveryReachable,saveRecoveryAccepted,
+  advancedSet,advancedCollision,advancedNPC,advancedActor,advancedReport,advancedValid,auditNativeWorld,verifyPublishedBatch,regionalAuditSeeds,saveRecoveryReachable,saveRecoveryAccepted,
   metadata:()=>clone({draftCapacity:250000,editorBuild:'release-review-13',width:terrain.width,height:terrain.height,cellSize:terrain.cellSize,tilePixels:S,charts:chartList,maps,connectors:layout.connections().length,seams:surface.seamLanes().length}),
   overview:()=>{const result=[];for(let y=0;y<blueprint.region.h;y++)for(let x=0;x<blueprint.region.w;x++){const c=terrain.cell(x,y);result.push(c?.terrain||blueprint.region.terrain[y*blueprint.region.w+x])}return clone({w:blueprint.region.w,h:blueprint.region.h,tiles:result})},
   interiorAt,interiorRooms,interiorSnapshot,interiorReleaseReport,secondMapReleaseReport,renderInterior,entranceCompilePlan,verifyCompiledEntrances,gameplayCompilePlan,verifyCompiledGameplay,forestCompilePlan,verifyCompiledForest,constructionCompilePlan,compiledConstructionAt,verifyCompiledTraversal,assetCompilePlan,regionalCompilePlan,verifyCompiledRegional,terrainCompilePlan,auditSeams,editCell,inspectCell,sceneryEvidence,habitatCompilePlan,prepareDraft,startWalk,stepWalk,stopWalk,gameplayCheck,gameplayFootprint,objectCheck,objectsAt,gateList,gateRequirements:()=>clone(gateRequirements),gameplayEntities:()=>clone(gameplayEntities),encounterProfiles:()=>clone(encounterProfiles),validateDraft,forestInfo:(x,y)=>clone(forestInfo(x,y)),nativeStructure:(x,y)=>clone(nativeStructure(x,y)),constructionInfo:(x,y)=>clone(constructionInfo(x,y)),setDraft,renderViewport,paintPreview,assetEntries:()=>clone(productionEntries),sample,sampleWindow,collisionWindow,detail,entities,project:p=>clone(surface.project(p)),locate:(x,y)=>clone(surface.locate(x,y)),assetRegistry:()=>clone(registry)

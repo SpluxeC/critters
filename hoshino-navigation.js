@@ -63,7 +63,7 @@ function create(blueprint,terrain,settlements,initial,{surface=null}={}){
   const override=surface?.localOverride(id,x,y),k=x+','+y,t=override?.kind||(ignoreYard&&m.hinodeSpatial?.woods?.[k])||m.terrain[y*m.w+x];
   if(override&&!override.requirements.every(r=>terrain.meets(r,cap)))return false;
   const collision=m.editorCollision?.[k];
-  if(collision==='block'||m.elevation[k]?.kind==='cliff'||m.restrictions[k]==='water')return false;
+  if(collision==='block'||m.elevation[k]?.kind==='cliff'||(!override?.pier&&!override?.openBoundary&&m.restrictions[k]==='water'))return false;
   if(collision!=='open'&&(m.editorWorldBlocks?.[k]||['wall','cavewall','forest','rock','counter'].includes(t)||(!override?.pier&&!override?.openBoundary&&['boundary','land'].includes(m.restrictions[k]))))return false;
   if(t==='water'&&!(cap.waterCritter&&cap.saddle))return false;
   if(collision!=='open'&&!endpoints(id).some(p=>p.x===x&&p.y===y)&&(footprints.get(id)||[]).some(b=>!['gate','landmark'].includes(b.type)&&x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h&&!m.facadeCollision?.[b.id]?.[k]))return false;
