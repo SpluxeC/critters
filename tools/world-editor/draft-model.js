@@ -4,7 +4,7 @@
 const key=(x,y)=>x+','+y,copy=v=>v==null?v:JSON.parse(JSON.stringify(v));
 const GROUND=Object.freeze(['grass','yard','path','road','plaza','stone']);
 const MATERIALS=Object.freeze([...GROUND,'forest','sand','desert','snow','swamp','rice','rock','mountain','volcanic','water','floor','wood','wall','cavefloor','cavewall','beach','bridge','door']);
-const LIMIT=250000, STROKE_LIMIT=10000, HISTORY=100, CHUNK=32;
+const LIMIT=250000, STROKE_LIMIT=25000, HISTORY=100, CHUNK=32;
 const topology=typeof module==='object'&&module.exports?require('./construction.js'):root.CrittersConstruction;
 const forest=typeof module==='object'&&module.exports?require('./forest.js'):root.CrittersForest;
 function create({baseCell,assets,width,height,nativeStructure=()=>null,gameplayCheck=()=>false,gameplayFootprint=()=>null,objectCheck=()=>false}){
@@ -47,7 +47,7 @@ function create({baseCell,assets,width,height,nativeStructure=()=>null,gameplayC
  function transaction(label,fn){
   const changes=new Map();
   const get=(x,y)=>{const k=key(x,y);return changes.has(k)?changes.get(k).value:current(x,y)};
-  const put=(x,y,value)=>{const b=baseline(x,y);const recovered=value.recoveryProposal&&recoveryAllowed(b,value),proposal=value.structuralProposal&&(recovered||structuralAllowed(b,value.asset)),ground=value.terrainProposal&&b?.terrainPreview&&MATERIALS.includes(value.terrain),obj=value.objectProposal&&objectCheck(b,value.objectProposal,{recovery:!!recovered});if(value.recoveryProposal&&!recovered)throw Error('Invalid recovered visual edit');if(value.terrainProposal&&!ground||value.objectProposal&&!obj)throw Error('Invalid visual proposal');if(!b||(!recovered&&!ground&&!obj&&!proposal&&!current(x,y)?.objectProposal&&!b.editable&&!b.forestEditable&&!b.gameplayEligible&&!(b.terrainEditable??b.editable)))throw Error('Protected or uninspected tile');if(value.structuralProposal&&!proposal)throw Error('Unsupported structural proposal');if(!recovered&&!proposal&&!b.editable&&JSON.stringify(value.asset??null)!==JSON.stringify(b.asset??null)&&!(b.forestEditable&&value.asset?.boundary&&definition(value.asset.assetId)?.forestSolid))throw Error('Protected asset');if(!recovered&&!ground&&!(b.terrainEditable??b.editable)&&value.terrain!==b.terrain)throw Error('Protected terrain');if(value.gameplay&&!gameplayCheck({...b,terrain:value.terrain},value.gameplay,value.asset))throw Error('Unsafe gameplay edit');const k=key(x,y);changes.set(k,{base:b,value:copy(value)})};
+  const put=(x,y,value)=>{const b=baseline(x,y);const recovered=value.recoveryProposal&&recoveryAllowed(b,value),proposal=value.structuralProposal&&(recovered||structuralAllowed(b,value.asset)),ground=value.terrainProposal&&b?.terrainPreview&&MATERIALS.includes(value.terrain),obj=value.objectProposal&&objectCheck(b,value.objectProposal,{recovery:!!recovered});if(value.recoveryProposal&&!recovered)throw Error('Invalid recovered visual edit');if(value.terrainProposal&&!ground||value.objectProposal&&!obj)throw Error('Invalid visual proposal');if(!b||(!recovered&&!ground&&!obj&&!proposal&&!current(x,y)?.objectProposal&&!b.editable&&!b.forestEditable&&!b.gameplayEligible&&!b.encounterEligible&&!(b.terrainEditable??b.editable)))throw Error('Protected or uninspected tile');if(value.structuralProposal&&!proposal)throw Error('Unsupported structural proposal');if(!recovered&&!proposal&&!b.editable&&JSON.stringify(value.asset??null)!==JSON.stringify(b.asset??null)&&!(b.forestEditable&&value.asset?.boundary&&definition(value.asset.assetId)?.forestSolid))throw Error('Protected asset');if(!recovered&&!ground&&!(b.terrainEditable??b.editable)&&value.terrain!==b.terrain)throw Error('Protected terrain');if(value.gameplay&&!gameplayCheck({...b,terrain:value.terrain},value.gameplay,value.asset))throw Error('Unsafe gameplay edit');const k=key(x,y);changes.set(k,{base:b,value:copy(value)})};
   const result=fn(get,put);
   const read=(x,y)=>{const c=get(x,y);return topology.spec(c?.asset?.assetId)||(c?.structuralProposal?null:nativeStructure(x,y))};
   for(const {value} of changes.values()){
@@ -151,8 +151,8 @@ function create({baseCell,assets,width,height,nativeStructure=()=>null,gameplayC
    if(operation.kind==='entity'){
     for(const d of overrides.values())if(d.gameplay?.entity?.id===operation.value?.id&&d.gameplay.entity.kind===operation.value.kind){const old=get(d.x,d.y),g={...old.gameplay};delete g.entity;put(d.x,d.y,{...old,gameplay:Object.keys(g).length?g:null})}
    }
-   for(const p of pts){const c=get(p.x,p.y);if(!c?.gameplayEligible){if(operation.kind==='entity')throw Error('Destination is protected');skipped++;continue}
-    const g={...c.gameplay};if(operation.kind==='entity'&&operation.value&&g.entity&&g.entity.id!==operation.value.id)throw Error('Destination already has a gameplay object');if(operation.value===null)delete g[operation.kind];else g[operation.kind]=copy(operation.value);
+   for(const p of pts){const c=get(p.x,p.y);if(!c||(operation.kind==='encounter'?!c.encounterEligible&&!c.gameplayEligible:!c.gameplayEligible)){if(operation.kind==='entity')throw Error('Destination is protected');skipped++;continue}
+    const g={...c.gameplay};if(operation.kind==='entity'&&operation.value&&g.entity&&g.entity.id!==operation.value.id)throw Error('Destination already has a gameplay object');if(operation.value===null||operation.kind==='encounter'&&operation.value==='none'&&!baseline(p.x,p.y)?.nativeEncounter)delete g[operation.kind];else g[operation.kind]=copy(operation.value);
     const next=Object.keys(g).length?g:null;
     if(next&&!gameplayCheck(c,next,c.asset)){if(operation.kind==='entity')throw Error('Invalid linked destination');skipped++;continue}
     if(JSON.stringify(c.gameplay)!==JSON.stringify(next)){put(p.x,p.y,{...c,gameplay:next});changed++}
@@ -200,6 +200,7 @@ function create({baseCell,assets,width,height,nativeStructure=()=>null,gameplayC
  }
  // Eraser accepts mixed ordinary and review-only scenery in one undoable stroke.
  function eraseMode(c,{allowProposals=false}={}){
+  if(c?.encounterEligible&&(c.gameplay?.encounter&&c.gameplay.encounter!=='none'||c.nativeEncounter&&c.gameplay?.encounter!=='none'))return 'encounter';
   if(!c?.asset||c.gameplay||c.objectProposal)return null;
   const b=baseline(c.x,c.y),a=definition(c.asset.assetId);
   if(!a)return null;
@@ -211,7 +212,7 @@ function create({baseCell,assets,width,height,nativeStructure=()=>null,gameplayC
  }
  function eraseBrush(cells,options={}){
   return transaction('Erase scenery',(get,put)=>{let deleted=0,proposals=0,skipped=0;
-   for(const {x,y} of points(cells)){const c=get(x,y),mode=eraseMode(c,options);
+   for(const {x,y} of points(cells)){const c=get(x,y);if(c?.encounterEligible&&(c.gameplay?.encounter&&c.gameplay.encounter!=='none'||c.nativeEncounter&&c.gameplay?.encounter!=='none')){const g={...c.gameplay};if(baseline(x,y)?.nativeEncounter)g.encounter='none';else delete g.encounter;const next=Object.keys(g).length?g:null;if(!next||gameplayCheck(c,next,c.asset)){put(x,y,{...c,gameplay:next});deleted++;continue}}const mode=eraseMode(c,options);
     if(!mode){skipped++;continue}
     put(x,y,{...c,asset:null,structuralProposal:mode==='proposal'});deleted++;if(mode==='proposal')proposals++;
    }return {deleted,proposals,skipped};
@@ -266,7 +267,7 @@ function create({baseCell,assets,width,height,nativeStructure=()=>null,gameplayC
     if(a&&!proposal&&(!def?.placeable||def.reviewOnly||b.routePaintEligible&&!a.assetId.startsWith('decor:')||a.boundary&&!def.forestSolid||!b.forestEditable&&(!def.terrain.includes(d.terrainProposal?b.terrain:kind)||def.forest&&!b.forestEligible)))throw Error('Incompatible imported asset');
     if(a){if(ids.has(a.id))throw Error('Duplicate asset');ids.add(a.id);const match=/^draft:(\d+)$/.exec(a.id);if(a.origin==='draft'&&!match)throw Error('Invalid draft identity');if(match){const n=Number(match[1]);if(!Number.isSafeInteger(n))throw Error('Invalid asset serial');maxSerial=Math.max(maxSerial,n)}}
    }
-   if(d.gameplay&&!gameplayCheck(b,d.gameplay,a))throw Error('Invalid gameplay record');
+   if(d.gameplay&&!gameplayCheck({...b,terrain:kind},d.gameplay,a))throw Error('Invalid gameplay record');
    if(d.gameplay?.entity){if(entities.has(d.gameplay.entity.id))throw Error('Duplicate entity relocation');entities.add(d.gameplay.entity.id)}
    next.set(k,copy(d));
   }
