@@ -32,6 +32,7 @@ function require(name){
 }
 function instrumentRenderer(source) {
   const edits = [
+    ["drawHoshinoTallGrass(x,y,sx,sy,false,cold,dry,grassEffect,sway);","if(hoshinoTallGrassTile(t,local,q.x,q.y)&&!actorTiles.has(cellKey)&&!occupiedLots.has(cellKey))editorView?.captureHabitatGround?.(x,y);\n    drawHoshinoTallGrass(x,y,sx,sy,false,cold,dry,grassEffect,sway);"],
     ["if(permanentFence){if(permanentFence.family==='fence'){const sx=x*S-ox,sy=y*S-oy;depth.push({y:y+1,draw:()=>window.HoshinoFences.draw(ctx,sx,sy,S,permanentFence.style,permanentFence.mask,permanentFence.gate)});}else if(permanentFence.family==='ledge')drawHoshinoLedge(x*S-ox,y*S-oy,permanentFence.direction,h,x,y,kind,[0,1,2,3].map(i=>!!(permanentFence.mask&1<<i)));continue;}","if(permanentFence){if(editorView?.captureStructure?.(x,y,permanentFence.asset.assetId))continue;if(permanentFence.family==='fence'){const sx=x*S-ox,sy=y*S-oy;depth.push({y:y+1,draw:()=>window.HoshinoFences.draw(ctx,sx,sy,S,permanentFence.style,permanentFence.mask,permanentFence.gate)});}else if(permanentFence.family==='ledge')drawHoshinoLedge(x*S-ox,y*S-oy,permanentFence.direction,h,x,y,kind,[0,1,2,3].map(i=>!!(permanentFence.mask&1<<i)));continue;}"],
     ["  if(publishedScenery){\n   const a=publishedScenery.after;","  if(publishedScenery){\n   if(editorView?.capturePublishedScenery?.(x,y,publishedScenery))continue;\n   const a=publishedScenery.after;"],
     ["if(t.naturalBorder==='pond'){","if(t.naturalBorder==='pond'){\n   if(editorView?.drainedWaterAt?.(x,y))continue;"],

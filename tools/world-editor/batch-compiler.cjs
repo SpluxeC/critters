@@ -39,11 +39,14 @@ function verifyBase(draft,root,published){
 }
 function evidenceIndex(draft,evidence){
  if(!evidence)return null;
- if(evidence.format!=='critters-native-scenery-evidence'||evidence.version!==1||!W.same(evidence.draft,draft)||!Array.isArray(evidence.baselines)||!Array.isArray(evidence.assets))throw Error('Scenery evidence is not bound to this exact draft');
+ if(evidence.format!=='critters-native-scenery-evidence'||evidence.version!==1||!evidence.draft||!Array.isArray(evidence.baselines)||!Array.isArray(evidence.assets))throw Error('Scenery evidence is not bound to this exact draft');
+ const exact=W.same(evidence.draft,draft);
+ const revisionOnly=!exact&&/^hosted-[a-f0-9]{64}$/.test(draft.sourceRevision||'')&&/^hosted-[a-f0-9]{64}$/.test(evidence.draft.sourceRevision||'')&&draft.base.length>0&&W.same({...evidence.draft,sourceRevision:draft.sourceRevision},draft);
+ if(!exact&&!revisionOnly)throw Error('Scenery evidence is not bound to this exact draft');
  const cells=new Map(),assets=new Map();
  for(const b of evidence.baselines){const k=coords(b);if(cells.has(k))throw Error('Duplicate scenery evidence');cells.set(k,b)}
  for(const a of evidence.assets){if(!a||typeof a.id!=='string'||assets.has(a.id))throw Error('Duplicate asset evidence');assets.set(a.id,a)}
- return {cells,assets};
+ return {cells,assets,...(revisionOnly?{evidenceSourceRevision:evidence.draft.sourceRevision}:{})};
 }
 const sceneryGroundPair=(cell,b)=>own(cell,'terrain')&&own(cell,'asset')&&ACTION.filter(k=>own(cell,k)).length===2&&!!b&&b.terrain!==cell.terrain&&['grass','yard','path','road','plaza','stone','sand','snow','beach'].includes(b.terrain)&&['grass','yard','path','road','plaza','stone','sand','snow','beach'].includes(cell.terrain)&&[b.asset,cell.asset].every(a=>!a||a.assetId?.startsWith('decor:')&&!a.boundary)&&!!(b.asset||cell.asset);
 const blockGroundPair=(cell,b)=>own(cell,'terrain')&&ACTION.filter(k=>own(cell,k)).length===2&&cell.gameplay?.collision==='block'&&Object.keys(cell.gameplay).length===1&&!!b&&b.terrain!==cell.terrain&&['grass','yard','path','road','plaza','stone'].includes(cell.terrain)&&!b.asset;
@@ -172,7 +175,7 @@ function plan(draft,{evidence=null,published=W.buildLayers({format:W.FORMAT,vers
  for(const rr of rules){const result=resultIndex.get((rr.kind==='gate'?'gate':'gameplay')+':'+coords(rr));for(const k of new Set([coords(rr),...(rr.kind==='gate'&&rr.after?[W.key(rr.map,rr.after.x,rr.after.y)]:[])])){if(claimed.has(k)&&!(rr.kind==='block'&&terrain.some(t=>coords(t)===k&&t.after===rr.terrain)&&blockGroundPair(draft.cells[result.index],proof?.cells.get(k)))){result.status='pending';result.phase=PHASE.layered;result.reason='Gameplay rule overlaps another compiled operation'}claimed.set(k,rr)}}
  for(const r of entrances){const result=resultIndex.get('entrance:'+coords(r));for(const k of [coords(r),W.key(r.map,r.source.x,r.source.y),W.key(r.map,r.localX,r.localY+1),W.key(r.map,r.source.x,r.source.y+1)]){if(claimed.has(k)){result.status='pending';result.phase=PHASE.object;result.reason='Entrance threshold or approach overlaps another edit'}claimed.set(k,r)}}
  const pending=results.filter(r=>r.status!=='compiled').length;
- return {format:'critters-complete-batch-plan',version:1,batchId,sourceRevision:draft.sourceRevision,counts:{cells:draft.cells.length,operations:operations.length,compiled:operations.length-pending,pending},operations:results,scenery:scenery.filter(r=>byCell.get(coords(r)).result.status==='compiled'),terrain,encounters,construction,objects,rules,layered,entrances,readyForCandidate:pending===0,productionReady:false};
+ return {format:'critters-complete-batch-plan',version:1,batchId,sourceRevision:draft.sourceRevision,...(proof?.evidenceSourceRevision?{evidenceSourceRevision:proof.evidenceSourceRevision}:{}),counts:{cells:draft.cells.length,operations:operations.length,compiled:operations.length-pending,pending},operations:results,scenery:scenery.filter(r=>byCell.get(coords(r)).result.status==='compiled'),terrain,encounters,construction,objects,rules,layered,entrances,readyForCandidate:pending===0,productionReady:false};
 }
 function candidateFiles(report,draftSha256,published){
  if(!report.readyForCandidate||report.counts.pending!==0||report.productionReady!==false)throw Error('Incomplete batch is not a release candidate');

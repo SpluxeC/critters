@@ -56,3 +56,12 @@ test('never treats an unaccounted erasure as a successful native change',()=>{
 });
 
 test('linked entrance compiles only exact one-tile facade evidence and reserves both approaches',()=>{const cell={x:103,y:10,map:'town',localX:3,localY:10,gameplay:{entity:{kind:'entrance',id:'door:a'}}},r={x:103,y:10,map:'town',localX:3,localY:10,terrain:'wall',source:{id:'door',exitId:'return',buildingId:'house',map:'interior:house',x:2,y:10}},d=draft([cell]),ev=evidence(d,[{...cell,entranceRecord:r}]);const p=B.plan(d,{evidence:ev});assert.equal(p.readyForCandidate,true);assert.equal(p.entrances.length,1);assert.deepEqual(p.entrances[0],r);assert.throws(()=>W.validateEntranceRecord({...r,localX:5}));const b={...batch('batch-one',[]),entrances:[r]};assert.equal(W.buildLayers({...empty,batches:[desc('batch-one')]},[b]).entrances.length,1);assert.throws(()=>W.validateBatch({...b,terrain:[{x:103,y:11,map:'town',localX:3,localY:11,before:'grass',after:'water'}]},'batch-one'));let saved=null;const nav={mapDetail:()=>({editorEntrances:{'3,10':{source:r.source}}}),valid:()=>true,restore:p=>{saved=p;return true}};assert.equal(W.recoverEntrance(nav,{map:'town',x:2,y:10},{}),true);assert.deepEqual(saved,{map:'town',x:2,y:11})});
+
+test('prior hosted draft binds newer evidence only when the entire original envelope except revision is identical',()=>{
+ const d={...draft([c(1,{asset:a('draft:1','decor:fern-cluster','draft')})]),sourceRevision:'hosted-'+'a'.repeat(64),base:[{path:'world.json',bytes:5,sha256:'c'.repeat(64)}]};
+ const newer={...d,sourceRevision:'hosted-'+'b'.repeat(64)},e=evidence(newer,[c(1,{asset:null})]);
+ const p=B.plan(d,{evidence:e});assert.equal(p.sourceRevision,d.sourceRevision);assert.equal(p.evidenceSourceRevision,newer.sourceRevision);assert.equal(p.counts.compiled,1);
+ assert.throws(()=>B.plan(d,{evidence:{...e,draft:{...newer,cells:[c(2,{asset:null})]}}}));
+ assert.throws(()=>B.plan(d,{evidence:{...e,draft:{...newer,base:[]}}}));
+ assert.throws(()=>B.plan(d,{evidence:{...e,draft:{...newer,sourceRevision:'local-fixture'}}}));
+});
