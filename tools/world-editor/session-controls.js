@@ -3,7 +3,7 @@
 'use strict';
 root.createEditorSession=function({api,model,meta,canvas,cam,proof,point,schedule,sync,update,resetSelection}){
  const el=id=>document.getElementById(id),P=root.CrittersPersistence,store=P.createLargeStore(root.indexedDB,localStorage);
- let importing=false,walk=null,armed=false,saveFailed=false,started=false,saving=0,saveQueue=Promise.resolve();
+ let importing=false,walk=null,armed=false,saveFailed=false,started=false,saving=false,pending=null,saveQueue=Promise.resolve();
  const packed=()=>P.pack(model.snapshot(),proof);
  async function refresh(){
   const v=await store.read(),list=el('revisionList');list.replaceChildren(new Option('Choose revision',''));
@@ -11,13 +11,16 @@ root.createEditorSession=function({api,model,meta,canvas,cam,proof,point,schedul
   el('recoverDraft').disabled=!v.current;el('backupAutosave').disabled=!v.current;el('restoreRevision').disabled=!v.revisions.length;el('backupStatus').textContent=v.current&&v.current.draft.sourceRevision!==proof.revision?'Saved draft is from an earlier revision. Download a backup, then try Recover autosave to check compatibility.':'';return v;
  }
  function save(){
-  const p=packed();saving++;el('saveStatus').textContent='Saving draft to IndexedDB…';
-  saveQueue=saveQueue.catch(()=>{}).then(async()=>{
-   try{const v=await store.read();if(!started&&v.current?.draft?.cells?.length&&!v.current.draft.cells.every((c,i)=>JSON.stringify(c)===JSON.stringify(p.cells[i]))){await store.checkpoint(v.current.draft,'Before new session')}
-    const r=await store.save(p);started=true;saveFailed=false;el('saveStatus').textContent='Autosaved '+r.at;await refresh();
+  pending=packed();el('saveStatus').textContent='Saving draft to IndexedDB…';
+  if(saving)return saveQueue;
+  saving=true;
+  saveQueue=(async()=>{
+   try{while(pending){const p=pending;pending=null;const v=await store.read();if(!started&&v.current?.draft?.cells?.length&&(v.current.draft.sourceRevision!==p.sourceRevision||v.current.draft.cells.length!==p.cells.length||!v.current.draft.cells.every((c,i)=>JSON.stringify(c)===JSON.stringify(p.cells[i])))){await store.checkpoint(v.current.draft,'Before new session')}
+    const r=await store.save(p);started=true;saveFailed=false;el('saveStatus').textContent='Autosaved '+r.at;
+   }await refresh();
    }catch(e){saveFailed=true;el('saveStatus').textContent='Autosave failed: '+e.message+' · Export a backup'}
-   finally{saving--}
-  });return saveQueue;
+   finally{saving=false;if(pending&&!saveFailed)save()}
+  })();return saveQueue;
  }
  function download(p,name){const url=URL.createObjectURL(new Blob([JSON.stringify(p,null,2)+'\n'],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
  async function checkRevision(){const now=root.readEditorBaseline?await root.readEditorBaseline():await fetch('/__editor/baseline',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Cannot verify current source revision');return r.json()});if(now.revision!==proof.revision)throw Error('Source changed while editor was open; export a backup and restart');}
