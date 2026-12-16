@@ -71,6 +71,79 @@ function assertSceneryTarget(r,{surface,nav,blueprint,visualKind,habitatRule}){
  if(!p||p.map!==r.map||p.x!==r.localX||p.y!==r.localY||visualKind(raw)!==r.terrain||!['grass','yard','path','road','plaza','stone','sand','snow','beach'].includes(r.terrain)||!nav.valid(p,cap)||habitatRule(t,m,p.x,p.y)||surface.localOverride(p.map,p.x,p.y)||t.overlay&&t.overlay!=='path'||t.bridge||t.waterRoute||t.naturalBorder||t.restriction||t.cutter||t.elevationKind||t.level||t.ledgeDirection||t.connectorIds?.length||m?.restrictions?.[k]||m?.elevation?.[k]||m?.residentialYards?.fences?.[k]||m?.hinodeLandscape?.solids?.[k]||m?.hinodeSpatial?.privateCells?.[k]||nav.endpoints(p.map).some(e=>e.x===p.x&&e.y===p.y&&e.kind!=='settlement')||(m?.places||[]).some(o=>p.x>=o.x&&p.x<o.x+o.w&&p.y>=o.y&&p.y<o.y+o.h)||[...(m?.interactive||[]),...(m?.npcs||[]),...(m?.gates||[]),...(m?.npcs||[]).flatMap(o=>o.patrol||[])].some(o=>o.x===p.x&&o.y===p.y))throw Error('Published scenery conflicts with protected world tile '+r.map+':'+k);
  return true;
 }
-const api={MANIFEST,FORMAT,VERSION,MAX,MATERIALS,forestSpec,key,same,validateManifest,validateBatch,buildLayers,load,assertSceneryTarget};
+// Physical changes retain native route requirements, elevation and seam rules.
+// The renderer consumes the same material and collision records as navigation.
+const LAND=['grass','yard','path','road','plaza','stone','sand','desert','snow','swamp','rice','beach','floor','wood','cavefloor'];
+const BLOCKED=['forest','rock','mountain','volcanic','wall','cavewall'];
+function physicalTarget(r,ctx,{forest=false,terrain=false}={}){
+ const {surface,nav,blueprint,visualKind,habitatRule}=ctx,raw=surface.sample(r.x,r.y),p=raw?.position,t=raw?.tile,m=p?.map==='region'?null:blueprint.details[p?.map],k=r.localX+','+r.localY;
+ if(!p||p.map!==r.map||p.x!==r.localX||p.y!==r.localY)throw Error('World coordinate mismatch');
+ const material=visualKind(raw),nativeForest=!!(t.naturalBorder==='forest'||typeof t==='string'&&t==='forest'||t.worldEditBlocked||m?.editorWorldBlocks?.[k]);
+ const endpoints=nav.endpoints(p.map);
+ if(surface.localOverride(p.map,p.x,p.y)||t.bridge||t.waterRoute||t.connectorIds?.length||t.ledgeDirection||t.elevationKind||t.level||t.cutter||t.restriction||t.naturalBorder&&!(forest&&t.naturalBorder==='forest')||t.waterfall||t.waterfallDirection||m?.restrictions?.[k]||m?.elevation?.[k]||m?.hinodeLandscape?.solids?.[k]||m?.hinodeSpatial?.privateCells?.[k]||m?.residentialYards?.fences?.[k]||endpoints.some(e=>Math.abs(e.x-p.x)+Math.abs(e.y-p.y)<=1)||(m?.places||[]).some(o=>p.x>=o.x&&p.x<o.x+(o.w||1)&&p.y>=o.y&&p.y<o.y+(o.h||1))||[...(m?.interactive||[]),...(m?.npcs||[]),...(m?.gates||[]),...(m?.npcs||[]).flatMap(o=>o.patrol||[])].some(o=>o.x===p.x&&o.y===p.y))throw Error('Protected physical tile');
+ if(p.map==='region'&&t.overlay&&t.overlay!=='path')throw Error('Protected regional overlay');
+ if(p.map==='region'&&(blueprint.region?.gates||[]).some(g=>g.x===t.cellX&&g.y===t.cellY))throw Error('Protected regional checkpoint');
+ const habitat=habitatRule(t,m,p.x,p.y);
+ return {raw,p,t,m,k,material,nativeForest,habitat};
+}
+function assertForestTarget(r,ctx){
+ const v=physicalTarget(r,ctx,{forest:true}),b=r.before,a=r.after;
+ if(v.material!==r.terrain||!forestSpec(b?.assetId)&&!forestSpec(a?.assetId))throw Error('Forest baseline changed');
+ if(v.habitat)throw Error('Remove encounter habitat before forest changes');
+ if(v.nativeForest&&!b?.boundary)throw Error('Unidentified native obstacle');
+ if(!v.nativeForest&&!LAND.includes(v.material))throw Error('Forest requires compatible ground');
+ if(v.p.map==='region'&&v.t.overlay==='path'&&a?.boundary)throw Error('Blocking forest cannot close authored route overlay before traversal review');
+ return v;
+}
+function assertTerrainTarget(r,ctx){
+ const v=physicalTarget(r,ctx,{terrain:true});
+ if(v.material!==r.before||v.nativeForest)throw Error('Terrain baseline changed or contains a forest boundary');
+ if(!MATERIALS.includes(r.after)||['bridge','door'].includes(r.after)||['bridge','door'].includes(r.before))throw Error('Bridge and doorway materials require their linked construction adapter');
+ if(v.p.map==='region'&&v.t.overlay==='path'&&(r.after==='water'||BLOCKED.includes(r.after)))throw Error('Cannot block authored route overlay');
+ if(v.habitat&&(v.habitat==='water'?r.after!=='water':!['grass','yard','snow','sand','beach','swamp','rice','desert','cavefloor'].includes(r.after)))throw Error('Incompatible habitat: erase encounters first');
+ return v;
+}
+function applyPhysical(layers,ctx){
+ const {surface,nav,blueprint,terrain}=ctx;
+ const wet={badges:8,starterReceived:true,rivalBattleCompleted:true,introComplete:true,vegetationCutter:true,waterCritter:true,saddle:true,storyFlags:{storyResolved:true},puzzles:{},defeated:{}},dry={...wet,waterCritter:false,saddle:false};
+ const setMaterial=(v,material,blocked)=>{
+  if(v.p.map==='region'){
+   const t={...v.t,terrain:material,worldEditMaterial:material,worldEditBlocked:!!blocked,naturalBorder:null};
+   surface.setWorldEditTile(v.p.x,v.p.y,t);
+  }else{
+   v.m.terrain[v.p.y*v.m.w+v.p.x]=material;
+   (v.m.editorWorldMaterials??=Object.create(null))[v.k]=material;
+   (v.m.editorWorldBlocks??=Object.create(null))[v.k]=!!blocked;
+  }
+ };
+ for(const batch of layers.history){
+  // Same-cell combinations are deliberately held for 11.32.11.
+  const occupied=new Set(batch.scenery.map(r=>key(r.map,r.localX,r.localY)));
+  for(const r of batch.terrain||[]){
+   if(occupied.has(key(r.map,r.localX,r.localY)))throw Error('Layered operation requires combined adapter');
+   const v=assertTerrainTarget(r,ctx);setMaterial(v,r.after,BLOCKED.includes(r.after));
+   if((r.after==='water'&&nav.valid(v.p,dry))||(BLOCKED.includes(r.after)&&nav.valid(v.p,wet)))throw Error('Terrain collision postcondition failed');
+  }
+  for(const r of batch.scenery){
+   if(!forestSpec(r.before?.assetId)&&!forestSpec(r.after?.assetId)){assertSceneryTarget(r,ctx);continue}
+   const v=assertForestTarget(r,ctx),blocked=!!r.after?.boundary;
+   // Removing a native forest exposes its original biome, not an arbitrary route.
+   const material=v.nativeForest?(typeof v.t==='object'&&LAND.includes(v.t.terrain)?v.t.terrain:'grass'):v.material;
+   setMaterial(v,material,blocked);
+   if(blocked&&nav.valid(v.p,wet))throw Error('Forest boundary collision postcondition failed');
+  }
+ }
+ return true;
+}
+// Fishing adapters query the same fine-grid water and habitat data as swimming.
+// Rod inventory, casting UI and encounter activation are owned by gameplay.
+function aquaticTarget(raw,detail,habitatRule){
+ if(!raw?.tile||!raw.position)return null;
+ const t=raw.tile,p=raw.position,k=p.x+','+p.y;
+ if((typeof t==='string'?t:t.terrain)!=='water'||t.overlay||t.bridge||t.naturalBorder||t.restriction||detail?.restrictions?.[k]||habitatRule(t,detail,p.x,p.y)!=='water')return null;
+ const config=typeof t==='object'?t.encounterConfig:detail?.encounterConfig?.[k];
+ return config&&Number.isFinite(config.rate)&&config.rate>0&&Array.isArray(config.entries)&&config.entries.length?{position:{...p},config:clone(config)}:null;
+}
+const api={MANIFEST,FORMAT,VERSION,MAX,MATERIALS,forestSpec,key,same,validateManifest,validateBatch,buildLayers,load,assertSceneryTarget,assertForestTarget,assertTerrainTarget,applyPhysical,aquaticTarget};
 if(typeof module==='object'&&module.exports)module.exports=api;else root.CRITTERS_WORLD_EDITS=api;
 })(typeof window==='undefined'?globalThis:window);
