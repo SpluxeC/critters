@@ -123,8 +123,15 @@ function validateExtra(kind,r){
  }else if(kind==='blocks'){
   if(r.map==='region'||r.action!=='block'||!['grass','yard','path','road','stone','plaza'].includes(r.terrain))throw Error('Invalid local collision block');
  }else if(kind==='layered'){
-  if(!r.ground||!r.habitat||!same(extraCoord(r),extraCoord(r.ground))||!same(extraCoord(r),extraCoord(r.habitat))||r.terrain!==r.ground.before||r.habitat.terrain!==r.ground.after)throw Error('Invalid layered operation');
-  validateTerrainRecord(r.ground);validateExtra('habitats',r.habitat);
+  const h=r.habitat,a=r.scenery,p=h||a;
+  if(!r.ground||!p||!!h===!!a||!same(extraCoord(r),extraCoord(r.ground))||!same(extraCoord(r),extraCoord(p))||r.terrain!==r.ground.before||p.terrain!==r.ground.after)throw Error('Invalid layered operation');
+  validateTerrainRecord(r.ground);
+  if(h)validateExtra('habitats',h);
+  else{
+   if(!['grass','yard','path','road','plaza','stone','sand','snow','beach'].includes(r.ground.before)||!['grass','yard'].includes(r.ground.after)||!own(a,'before')||!own(a,'after')||typeof a.depth!=='boolean'||same(a.before,a.after))throw Error('Invalid layered decoration');
+   validateAsset(a.before);validateAsset(a.after);
+   if(a.after&&!/^published:batch-[a-z0-9-]+:draft:[1-9][0-9]*$/.test(a.after.id))throw Error('Layered scenery moves need a dedicated identity adapter');
+  }
  }else if(kind==='habitats'){
   if(!validProfile(r.before)||!validProfile(r.after)||same(r.before,r.after)||typeof r.source!=='string'||r.source==='none'&&r.after!==null||r.source!=='none'&&(!r.after||!/^.+:\d+,\d+$/.test(r.source))||r.terrain==='water'&&r.after&&r.after.kind!=='water'||r.terrain!=='water'&&(!habitatLand.includes(r.terrain)||r.after&&r.after.kind!=='land'))throw Error('Invalid habitat record');
  }else if(kind==='construction'){
@@ -162,7 +169,13 @@ function objectSource(r,ctx){
 function checkExtraTarget(kind,r,ctx){
  if(kind==='gates')return checkGate(r,ctx);
  if(kind==='blocks'){assertSceneryTarget({...r,before:null,after:null},ctx);const v=physicalTarget(r,ctx);if(!v.m||v.material!==r.terrain||v.m.editorWorldBlocks?.[v.k]||ctx.nav.endpoints(r.map).some(e=>Math.abs(e.x-v.p.x)+Math.abs(e.y-v.p.y)<=2))throw Error('Protected collision target');return v;}
- if(kind==='layered'){const v=physicalTarget(r,ctx,{terrain:true}),g=r.ground,h=r.habitat;if(v.material!==g.before||v.nativeForest||!LAND.concat('water').includes(g.before)||!LAND.concat('water').includes(g.after)||v.t.overlay&&g.after==='water'||!same(readHabitat(v,ctx),h.before)||!same(sourceHabitat(h.source,ctx.blueprint),h.after))throw Error('Incompatible or stale layered habitat');return v;}
+ if(kind==='layered'){
+  const v=physicalTarget(r,ctx,{terrain:true}),g=r.ground,h=r.habitat;
+  if(v.material!==g.before||v.nativeForest||!LAND.concat('water').includes(g.before)||!LAND.concat('water').includes(g.after)||v.t.overlay&&g.after==='water')throw Error('Incompatible or stale layered terrain');
+  if(h){if(!same(readHabitat(v,ctx),h.before)||!same(sourceHabitat(h.source,ctx.blueprint),h.after))throw Error('Incompatible or stale layered habitat');}
+  else{assertTerrainTarget(g,ctx);assertSceneryTarget({...r.scenery,terrain:g.before},ctx);}
+  return v;
+ }
  if(kind==='objects'&&r.action==='delete'){
   const {m,n}=objectSource(r,ctx),raw=ctx.surface.sample(r.x,r.y),p=raw?.position,k=r.localX+','+r.localY;
   if(!p||p.map!==r.map||p.x!==n.x||p.y!==n.y||ctx.visualKind(raw)!==r.terrain||ctx.surface.localOverride(p.map,p.x,p.y))throw Error('Object deletion baseline changed');
@@ -542,10 +555,10 @@ function buildLayers(manifest,batches){
  for(let i=0;i<batches.length;i++){
   const b=validateBatch(batches[i],m.batches[i].id);
   // Compare against the preceding batch, retaining explicit null tombstones.
-  for(const r of b.scenery){const k=key(r.map,r.localX,r.localY),old=scenery.get(k);if(old&&!same(old.after,r.before))throw Error('World scenery baseline conflict at '+k)}
-  for(const r of b.scenery)scenery.set(key(r.map,r.localX,r.localY),clone(r));
+  for(const r of [...b.scenery,...(b.layered||[]).filter(r=>r.scenery).map(r=>r.scenery)]){const k=key(r.map,r.localX,r.localY),old=scenery.get(k);if(old&&!same(old.after,r.before))throw Error('World scenery baseline conflict at '+k)}
+  for(const r of [...b.scenery,...(b.layered||[]).filter(r=>r.scenery).map(r=>r.scenery)])scenery.set(key(r.map,r.localX,r.localY),clone(r));
   for(const r of [...(b.terrain||[]),...(b.layered||[]).map(r=>r.ground)]){const k=key(r.map,r.localX,r.localY),old=ground.get(k);if(old&&old.after!==r.before)throw Error('World terrain baseline conflict at '+k);ground.set(k,clone(r))}
-  for(const kind of EXTRA)for(const r of [...(b[kind]||[]),...(kind==='habitats'?(b.layered||[]).map(r=>r.habitat):[])]){const k=kind==='objects'?r.source.id:kind==='gates'?(r.before||r.after).id:key(r.map,r.localX,r.localY),old=extraLayers[kind].get(k);if(old&&(kind==='gates'&&!same(old.after,r.before)||kind==='construction'&&old.assetId!==(r.beforeAssetId??null)||kind==='habitats'&&!same(old.after,r.before)||kind==='objects'&&(r.action==='add'||old.action==='delete'||old.map!==r.map||old.localX!==r.source.x||old.localY!==r.source.y)))throw Error('Native layer history conflict at '+k);extraLayers[kind].set(k,clone(r))}
+  for(const kind of EXTRA)for(const r of [...(b[kind]||[]),...(kind==='habitats'?(b.layered||[]).filter(r=>r.habitat).map(r=>r.habitat):[])]){const k=kind==='objects'?r.source.id:kind==='gates'?(r.before||r.after).id:key(r.map,r.localX,r.localY),old=extraLayers[kind].get(k);if(old&&(kind==='gates'&&!same(old.after,r.before)||kind==='construction'&&old.assetId!==(r.beforeAssetId??null)||kind==='habitats'&&!same(old.after,r.before)||kind==='objects'&&(r.action==='add'||old.action==='delete'||old.map!==r.map||old.localX!==r.source.x||old.localY!==r.source.y)))throw Error('Native layer history conflict at '+k);extraLayers[kind].set(k,clone(r))}
  }
  linkedReservations(batches);
  const identities=new Set();
@@ -617,7 +630,7 @@ function applyPhysical(layers,ctx){
  for(const batch of layers.history){
   // Atomic compatible terrain/habitat pairs are validated against the same baseline.
   const pairs=(batch.layered||[]).map(r=>({r,v:checkExtraTarget('layered',r,ctx)}));
-  for(const {r,v} of pairs){if(currentScenery.get(key(r.map,r.localX,r.localY))?.after)throw Error('Layered habitat contains published scenery');const a=r.habitat.after;setMaterial(v,r.ground.after,false);if(v.m){v.m.encounters??={};v.m.encounterConfig??={};if(a){v.m.encounters[v.k]=a.kind;v.m.encounterConfig[v.k]=clone(a.config)}else{delete v.m.encounters[v.k];delete v.m.encounterConfig[v.k]}}else{const raw=surface.sample(r.x,r.y);surface.setWorldEditTile(r.x,r.y,{...raw.tile,landGrass:a?.kind==='land',encounter:a?.kind||null,encounterConfig:a?clone(a.config):null})}if(ctx.habitatRule(surface.sample(r.x,r.y).tile,v.m,v.p.x,v.p.y)!==(a?.kind||null)||!nav.valid(v.p,wet)||r.ground.after==='water'&&nav.valid(v.p,dry))throw Error('Layered habitat postcondition failed');}
+  for(const {r,v} of pairs){const k=key(r.map,r.localX,r.localY),prior=currentScenery.get(k);if(r.scenery){if(prior&&!same(prior.after,r.scenery.before))throw Error('Layered scenery baseline changed');setMaterial(v,r.ground.after,false);assertSceneryTarget(r.scenery,ctx);currentScenery.set(k,r.scenery);continue}if(prior?.after)throw Error('Layered habitat contains published scenery');const a=r.habitat.after;setMaterial(v,r.ground.after,false);if(v.m){v.m.encounters??={};v.m.encounterConfig??={};if(a){v.m.encounters[v.k]=a.kind;v.m.encounterConfig[v.k]=clone(a.config)}else{delete v.m.encounters[v.k];delete v.m.encounterConfig[v.k]}}else{const raw=surface.sample(r.x,r.y);surface.setWorldEditTile(r.x,r.y,{...raw.tile,landGrass:a?.kind==='land',encounter:a?.kind||null,encounterConfig:a?clone(a.config):null})}if(ctx.habitatRule(surface.sample(r.x,r.y).tile,v.m,v.p.x,v.p.y)!==(a?.kind||null)||!nav.valid(v.p,wet)||r.ground.after==='water'&&nav.valid(v.p,dry))throw Error('Layered habitat postcondition failed');}
   const occupied=new Set(batch.scenery.map(r=>key(r.map,r.localX,r.localY)));
   for(const r of batch.terrain||[]){
    if(occupied.has(key(r.map,r.localX,r.localY)))throw Error('Layered operation requires combined adapter');
