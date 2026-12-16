@@ -121,7 +121,7 @@ function validateExtra(kind,r){
   if(r.kind==='entrance'&&(typeof s.map!=='string'||s.map!=='interior:'+s.buildingId||s.y!==r.localY||Math.abs(s.x-r.localX)!==1||!['grass','yard','path','road','plaza','stone','wall','floor'].includes(r.terrain)))throw Error('Entrance must move one tile sideways on its own front facade');
   if(r.kind==='building'&&(![s.w,s.h,s.doorX,s.doorY].every(Number.isInteger)||s.w<2||s.h<2||s.w>20||s.h>20||s.doorY!==s.y+s.h-1||s.doorX<s.x||s.doorX>=s.x+s.w||r.localX<2||r.localY<2||overlaps({x:s.x,y:s.y,w:s.w,h:s.h},{x:r.localX,y:r.localY,w:s.w,h:s.h})))throw Error('Invalid detached building move');
  }else if(kind==='blocks'){
-  if(r.map==='region'||r.action!=='block'||!['grass','yard','path','road','stone','plaza'].includes(r.terrain))throw Error('Invalid local collision block');
+  if(r.map==='region'||!['block','unblock'].includes(r.action)||!['grass','yard','path','road','stone','plaza'].includes(r.terrain))throw Error('Invalid local collision block');
  }else if(kind==='layered'){
   const h=r.habitat,a=r.scenery,p=h||a;
   if(!r.ground||!p||!!h===!!a||!same(extraCoord(r),extraCoord(r.ground))||!same(extraCoord(r),extraCoord(p))||r.terrain!==r.ground.before||p.terrain!==r.ground.after)throw Error('Invalid layered operation');
@@ -168,7 +168,7 @@ function objectSource(r,ctx){
 }
 function checkExtraTarget(kind,r,ctx){
  if(kind==='gates')return checkGate(r,ctx);
- if(kind==='blocks'){assertSceneryTarget({...r,before:null,after:null},ctx);const v=physicalTarget(r,ctx);if(!v.m||v.material!==r.terrain||v.m.editorWorldBlocks?.[v.k]||ctx.nav.endpoints(r.map).some(e=>Math.abs(e.x-v.p.x)+Math.abs(e.y-v.p.y)<=2))throw Error('Protected collision target');return v;}
+ if(kind==='blocks'){const v=physicalTarget(r,ctx);if(!v.m||v.material!==r.terrain||ctx.nav.endpoints(r.map).some(e=>Math.abs(e.x-v.p.x)+Math.abs(e.y-v.p.y)<=2))throw Error('Protected collision target');if(r.action==='unblock'){if(!v.m.editorCollisionBlocks?.[v.k]||!v.m.editorWorldBlocks?.[v.k]||v.habitat||v.nativeForest)throw Error('Only an earlier editor collision block can be removed')}else{assertSceneryTarget({...r,before:null,after:null},ctx);if(v.m.editorWorldBlocks?.[v.k])throw Error('Collision already blocked')}return v;}
  if(kind==='layered'){
   const v=physicalTarget(r,ctx,{terrain:true}),g=r.ground,h=r.habitat;
   if(v.material!==g.before||v.nativeForest||!LAND.concat('water').includes(g.before)||!LAND.concat('water').includes(g.after)||v.t.overlay&&g.after==='water')throw Error('Incompatible or stale layered terrain');
@@ -379,19 +379,19 @@ function applyExtra(batch,ctx,currentScenery){
    if(v.p.map==='region')ctx.surface.setWorldEditTile(v.p.x,v.p.y,{...v.t,landGrass:a?.kind==='land',encounter:a?.kind||null,encounterConfig:a?clone(a.config):null});
    else{v.m.encounters??={};v.m.encounterConfig??={};if(a){v.m.encounters[v.k]=a.kind;v.m.encounterConfig[v.k]=clone(a.config)}else{delete v.m.encounters[v.k];delete v.m.encounterConfig[v.k]}}
    const raw=ctx.surface.sample(r.x,r.y);if(ctx.habitatRule(raw.tile,v.m,v.p.x,v.p.y)!==(a?.kind||null))throw Error('Native habitat postcondition failed');
-  }else if(kind==='blocks'){(v.m.editorWorldBlocks??=Object.create(null))[v.k]=true;
+  }else if(kind==='blocks'){(v.m.editorWorldBlocks??=Object.create(null))[v.k]=r.action==='block';(v.m.editorCollisionBlocks??=Object.create(null))[v.k]=r.action==='block';
   }else if(kind==='objects'){
    const list=['sign','prop'].includes(r.source.kind)?'interactive':'npcs';v.m[list]=r.action==='add'?[...(v.m[list]||[]),authoredObject(r.object,v.p.x,v.p.y)]:r.action==='delete'?v.m[list].filter(n=>n.id!==r.source.id):v.m[list].map(n=>n.id===r.source.id?{...n,x:v.p.x,y:v.p.y}:n);
   }
  }
  for(const [map,m] of maps)caps.forEach((c,i)=>{
-  const before=baseline.get(map)[i],after=chartConnectivity(m,map,ctx.nav,c,topology),opened=new Set(construction.filter(a=>a.r.map===map&&a.r.beforeAssetId).map(a=>a.r.localY*m.w+a.r.localX));
+  const before=baseline.get(map)[i],after=chartConnectivity(m,map,ctx.nav,c,topology),opened=new Set(all.filter(a=>a.r.map===map&&(a.kind==='construction'&&a.r.beforeAssetId||a.kind==='blocks'&&a.r.action==='unblock')).map(a=>a.r.localY*m.w+a.r.localX));
   for(const id of after.labels.keys())if(!before.labels.has(id)&&opened.has(id)){after.labels.delete(id);after.edges.delete(id)}
   for(const [id,edges] of after.edges)after.edges.set(id,edges.filter(n=>after.labels.has(n)));
   compareChartConnectivity(before,after);
  });
  for(const {kind,r,v} of all)if(kind!=='habitats'){
-  const a=kind==='construction'?spec(r.assetId):null,walkable=kind==='blocks'?false:kind==='construction'?(!a||!a.blocking&&a.family!=='ledge'):['sign','prop'].includes(r.source.kind);
+  const a=kind==='construction'?spec(r.assetId):null,walkable=kind==='blocks'?r.action==='unblock':kind==='construction'?(!a||!a.blocking&&a.family!=='ledge'):['sign','prop'].includes(r.source.kind);
   if(kind==='objects'&&r.action==='delete')continue;
   if(ctx.nav.valid(v.p,cap)!==walkable)throw Error('Native collision postcondition failed');
   if(kind==='objects'&&!CARD.some(([dx,dy])=>ctx.nav.valid({map:v.p.map,x:v.p.x+dx,y:v.p.y+dy},cap)))throw Error('Object destination has no accessible approach');
@@ -558,7 +558,7 @@ function buildLayers(manifest,batches){
   for(const r of [...b.scenery,...(b.layered||[]).filter(r=>r.scenery).map(r=>r.scenery)]){const k=key(r.map,r.localX,r.localY),old=scenery.get(k);if(old&&!same(old.after,r.before))throw Error('World scenery baseline conflict at '+k)}
   for(const r of [...b.scenery,...(b.layered||[]).filter(r=>r.scenery).map(r=>r.scenery)])scenery.set(key(r.map,r.localX,r.localY),clone(r));
   for(const r of [...(b.terrain||[]),...(b.layered||[]).map(r=>r.ground)]){const k=key(r.map,r.localX,r.localY),old=ground.get(k);if(old&&old.after!==r.before)throw Error('World terrain baseline conflict at '+k);ground.set(k,clone(r))}
-  for(const kind of EXTRA)for(const r of [...(b[kind]||[]),...(kind==='habitats'?(b.layered||[]).filter(r=>r.habitat).map(r=>r.habitat):[])]){const k=kind==='objects'?r.source.id:kind==='gates'?(r.before||r.after).id:key(r.map,r.localX,r.localY),old=extraLayers[kind].get(k);if(old&&(kind==='gates'&&!same(old.after,r.before)||kind==='construction'&&old.assetId!==(r.beforeAssetId??null)||kind==='habitats'&&!same(old.after,r.before)||kind==='objects'&&(r.action==='add'||old.action==='delete'||old.map!==r.map||old.localX!==r.source.x||old.localY!==r.source.y)))throw Error('Native layer history conflict at '+k);extraLayers[kind].set(k,clone(r))}
+  for(const kind of EXTRA)for(const r of [...(b[kind]||[]),...(kind==='habitats'?(b.layered||[]).filter(r=>r.habitat).map(r=>r.habitat):[])]){const k=kind==='objects'?r.source.id:kind==='gates'?(r.before||r.after).id:key(r.map,r.localX,r.localY),old=extraLayers[kind].get(k);if(old&&(kind==='blocks'&&old.action===r.action||kind==='gates'&&!same(old.after,r.before)||kind==='construction'&&old.assetId!==(r.beforeAssetId??null)||kind==='habitats'&&!same(old.after,r.before)||kind==='objects'&&(r.action==='add'||old.action==='delete'||old.map!==r.map||old.localX!==r.source.x||old.localY!==r.source.y)))throw Error('Native layer history conflict at '+k);extraLayers[kind].set(k,clone(r))}
  }
  linkedReservations(batches);
  const identities=new Set();
