@@ -265,6 +265,7 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
  function nativeFenceMask(x,y,style,mask){const a=topology.spec('build:fence:'+style);for(const [i,[dx,dy]] of topology.CARD.entries())if(draft.get(cellKey(x+dx,y+dy))?.structuralProposal)mask&=~(1<<i);return mask|topology.maskAt(x,y,a,draftStructure)}
  const groundIds=new Set(['flower-cluster','wildflower-grass','fern-cluster','leafy-shrub','cattails','lily-cluster','shore-debris','rope-coil','snow-shrub','moss-rock']);
  const safeGround=['grass','yard','path','road','plaza','stone'];
+ const looseFieldIds=new Set([...groundIds,'fallen-log','snow-boulder','mineral-outcrop']);
  const captured=new Map(),draft=new Map(),cellKey=(x,y)=>x+','+y;
  function editCell(x,y){return clone(captured.get(cellKey(x,y))||null)}
  // Terrain and asset eligibility are independent. Only the native scenery pass
@@ -306,14 +307,19 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
   if(regional||local){b.groundSource??=regional?'regional-path':'settlement-path';b.terrainEditable=true;b.editable=true;}
   return true;
  }
+ function fieldSceneryAllowed(b,id){
+  if(!b||!['grass','yard'].includes(b.terrain)||id&&!looseFieldIds.has(id)||nativeSceneOccupied(b.x,b.y)||nativeStructure(b.x,b.y))return false;
+  const raw=surface.sample(b.x,b.y),p=raw?.position,t=raw?.tile,m=p&&nav.mapDetail(p.map),k=p&&p.x+','+p.y;
+  return !!p&&!!t&&!t.naturalBorder&&!t.overlay&&!t.bridge&&!t.waterRoute&&!t.elevationKind&&!t.level&&!t.ledgeDirection&&!t.cutter&&!hoshinoTallGrassTile(t,m,p.x,p.y)&&!m?.elevation?.[k]&&!m?.hinodeLandscape?.solids?.[k]&&!m?.hinodeSpatial?.privateCells?.[k]&&!(m?.places||[]).some(o=>p.x>=o.x&&p.x<o.x+o.w&&p.y>=o.y&&p.y<o.y+o.h)&&![...(m?.interactive||[]),...(m?.gates||[]),...(m?.npcs||[])].some(o=>o.x===p.x&&o.y===p.y)&&!nav.endpoints(p.map).some(o=>o.x===p.x&&o.y===p.y&&o.kind!=='settlement');
+ }
  function captureGround(x,y,id,w,h,groundSource=null,stableId=null,stableOrigin=null){
   const k=cellKey(x,y),b=captureTerrain(x,y);if(!b)return false;
   if(!b.sceneryInspected){
-   b.sceneryInspected=true;b.groundSource=groundSource;b.asset=id?{id:stableId||'native:'+b.map+':'+b.localX+','+b.localY+':'+id,assetId:'decor:'+id,origin:stableOrigin||'native',w,h}:null;
+   b.sceneryInspected=true;b.groundSource=groundSource;b.fieldSceneryEligible=fieldSceneryAllowed(b,id);b.asset=id?{id:stableId||'native:'+b.map+':'+b.localX+','+b.localY+':'+id,assetId:'decor:'+id,origin:stableOrigin||'native',w,h}:null;
    b.editable=b.terrainEditable&&(!id||groundIds.has(id))&&!nativeSceneOccupied(x,y);b.structuralSource=!!id&&!b.editable&&entriesById.has('decor:'+id);b.flowerForestEligible=['flower-cluster','wildflower-grass'].includes(id)&&!nativeSceneOccupied(x,y)&&!nativeStructure(x,y)&&['grass','yard','path','road','plaza','stone','sand','snow'].includes(b.terrain);b.gameplayEligible=!!b.entranceTarget||b.map!=='region'&&b.editable&&!id;
   }
   if(!id&&!b.asset)captureRoutePath(x,y);
-  return (!!b.editable||(b.structuralSource||b.flowerForestEligible)&&draft.get(k)?.structuralProposal||draft.get(k)?.recoveryProposal)&&Object.hasOwn(draft.get(k)||{},'asset');
+  return (!!b.editable||(b.structuralSource||b.flowerForestEligible||b.fieldSceneryEligible)&&draft.get(k)?.structuralProposal||draft.get(k)?.recoveryProposal)&&Object.hasOwn(draft.get(k)||{},'asset');
  }
  function captureDepth(x,y,id,w,h){const k=cellKey(x,y),b=captureTerrain(x,y);if(!b||!entriesById.has('decor:'+id))return false;if(!b.sceneryInspected){b.sceneryInspected=true;b.editable=false;b.structuralSource=true;b.asset={id:'native-depth:'+b.map+':'+b.localX+','+b.localY+':'+id,assetId:'decor:'+id,origin:'native',w,h}}return !!draft.get(k)?.structuralProposal}
  function captureStructure(x,y,assetId){
@@ -551,8 +557,9 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
    const recovered=c.recoveryProposal===true&&b?.terrainPreview&&!c.gameplay&&(!Object.hasOwn(c,'terrain')||!!window.CRITTERS_TERRAIN_ART.slot(c.terrain))&&(!a||!!def&&(decor||def.forest||!!spec)&&(!a.boundary||def.forestSolid))&&(!c.objectProposal||objectCheck(b,c.objectProposal,{recovery:true}));
    if(c.recoveryProposal&&!recovered)throw Error('Unrecoverable visual edit at '+k);
    const flowerForest=(b?.editable||b?.flowerForestEligible)&&b.sceneryInspected&&b.asset&&!b.asset.boundary&&['decor:flower-cluster','decor:wildflower-grass','forest:understory:flower-cluster','forest:understory:wildflower-grass'].includes(b.asset.assetId)&&(!a||def?.placeable&&(def.terrain.includes(b.terrain)||def.forest&&['grass','yard','path','road','plaza','stone','sand','snow'].includes(b.terrain))&&(!a.boundary||def.forestSolid));
+   const fieldScenery=b?.fieldSceneryEligible&&b.sceneryInspected&&(!b.asset||!b.asset.boundary&&/^(decor:|forest:understory:)/.test(b.asset.assetId)&&looseFieldIds.has(b.asset.assetId.split(':').at(-1)))&&(!a||def?.placeable&&(def.terrain.includes(b.terrain)||def.forest&&['grass','yard'].includes(b.terrain))&&(!a.boundary||def.forestSolid));
    const routeForest=b?.sceneryInspected&&!b.asset&&(b.forestPathEligible||b.editable&&b.routePaintEligible)&&['path','road','plaza','stone'].includes(b.terrain)&&(!a||def?.forest&&def.placeable&&(!a.boundary||def.forestSolid));
-   const proposal=c.structuralProposal===true&&b&&(recovered||flowerForest||routeForest||(b.structuralSource?(!a||structural&&(b.asset?.boundary?!!a.boundary&&!!def?.forestSolid:b.asset?.assetId?.startsWith('decor:')?decor:!!spec&&spec.family===topology.spec(b.asset?.assetId)?.family)):b.editable&&!b.asset&&!b.routePaintEligible&&(!a||structural&&(decor||def?.placeable&&def.terrain.includes(b.terrain)&&(!def.forest||b.forestEligible||b.map!=='region'&&b.sceneryInspected)))));if(c.structuralProposal&&!proposal)throw Error('Invalid structural proposal');if(!b||(Object.hasOwn(c,'asset')&&!recovered&&!proposal&&!b.editable&&!(b.forestEditable&&c.asset?.boundary&&entriesById.get(c.asset.assetId)?.forestSolid))||(Object.hasOwn(c,'terrain')&&!b.terrainEditable&&!(c.terrainProposal===true&&b.terrainPreview))||b.map!==c.map||b.localX!==c.localX||b.localY!==c.localY||next.has(k))throw Error('Draft targets protected or stale coordinates');
+   const proposal=c.structuralProposal===true&&b&&(recovered||flowerForest||fieldScenery||routeForest||(b.structuralSource?(!a||structural&&(b.asset?.boundary?!!a.boundary&&!!def?.forestSolid:b.asset?.assetId?.startsWith('decor:')?decor:!!spec&&spec.family===topology.spec(b.asset?.assetId)?.family)):b.editable&&!b.asset&&!b.routePaintEligible&&(!a||structural&&(decor||def?.placeable&&def.terrain.includes(b.terrain)&&(!def.forest||b.forestEligible||b.map!=='region'&&b.sceneryInspected)))));if(c.structuralProposal&&!proposal)throw Error('Invalid structural proposal');if(!b||(Object.hasOwn(c,'asset')&&!recovered&&!proposal&&!b.editable&&!(b.forestEditable&&c.asset?.boundary&&entriesById.get(c.asset.assetId)?.forestSolid))||(Object.hasOwn(c,'terrain')&&!b.terrainEditable&&!(c.terrainProposal===true&&b.terrainPreview))||b.map!==c.map||b.localX!==c.localX||b.localY!==c.localY||next.has(k))throw Error('Draft targets protected or stale coordinates');
    if(Object.hasOwn(c,'terrain')&&!(c.terrainProposal===true?window.CRITTERS_TERRAIN_ART.slot(c.terrain):safeGround.includes(c.terrain)))throw Error('Unsupported terrain');
    if(c.terrainProposal&&(!b.terrainPreview||!Object.hasOwn(c,'terrain')))throw Error('Invalid terrain proposal');
    if(c.objectProposal&&!objectCheck(b,c.objectProposal,{recovery:!!recovered}))throw Error('Invalid object proposal at '+k);
@@ -639,7 +646,7 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
  for(const e of catalog.entries){
   if(e.status?.includes('excluded')||e.id==='white-fence')continue;
   const sprite=manifests.get(e.manifest)?.sprites?.[e.id];if(!sprite?.rect)continue;
-  entry('decor:'+e.id,e.id,'Decorations','assets/hoshino-decoration/'+e.atlas,{rect:sprite.rect,decorId:e.id,role:e.role,status:e.status,animated:!!motion.kinds[e.id],anchor:sprite.foot_anchor,placeable:groundIds.has(e.id),terrain:groundIds.has(e.id)?safeGround:[],footprint:groundIds.has(e.id)?{w:1,h:1}:null});
+  entry('decor:'+e.id,e.id,'Decorations','assets/hoshino-decoration/'+e.atlas,{rect:sprite.rect,decorId:e.id,role:e.role,status:e.status,animated:!!motion.kinds[e.id],anchor:sprite.foot_anchor,reviewOnly:looseFieldIds.has(e.id)&&!groundIds.has(e.id),placeable:looseFieldIds.has(e.id),terrain:looseFieldIds.has(e.id)?safeGround:[],footprint:looseFieldIds.has(e.id)?{w:1,h:1}:null});
  }
  const oldAnimated=new Map(registry.legacyAnimations.map(a=>[a.frames[0],a]));
  for(const art of registry.legacyPaths){
