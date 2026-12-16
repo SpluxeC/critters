@@ -5,9 +5,13 @@ root.createEditorSession=function({api,model,meta,canvas,cam,proof,point,schedul
  const el=id=>document.getElementById(id),P=root.CrittersPersistence,store=P.createLargeStore(root.indexedDB,localStorage);
  let importing=false,walk=null,armed=false,saveFailed=false,started=false,saving=false,pending=null,saveQueue=Promise.resolve();
  const packed=()=>P.pack(model.snapshot(),proof);
+ let revisionChoices=[];
+ const revisionIdentity=r=>JSON.stringify([r.at,r.label,r.draft.sourceRevision,r.draft.cells.length]);
  async function refresh(){
-  const v=await store.read(),list=el('revisionList');list.replaceChildren(new Option('Choose revision',''));
-  v.revisions.forEach((r,i)=>list.append(new Option(r.label+' · '+r.at,String(i))));
+  const v=await store.read(),list=el('revisionList'),selected=list.value===''?null:revisionChoices[Number(list.value)];
+  revisionChoices=v.revisions.slice();list.replaceChildren(new Option('Choose revision',''));
+  revisionChoices.forEach((r,i)=>list.append(new Option(r.label+' · '+r.at,String(i))));
+  if(selected){const exact=revisionChoices.indexOf(selected),matches=revisionChoices.map((r,i)=>revisionIdentity(r)===revisionIdentity(selected)?i:-1).filter(i=>i>=0);if(exact>=0)list.value=String(exact);else if(matches.length===1)list.value=String(matches[0]);}
   el('recoverDraft').disabled=!v.current;el('backupAutosave').disabled=!v.current;el('restoreRevision').disabled=!v.revisions.length;el('backupStatus').textContent=v.current&&v.current.draft.sourceRevision!==proof.revision?'Saved draft is from an earlier revision. Download a backup, then try Recover autosave to check compatibility.':'';return v;
  }
  function save(){
@@ -53,7 +57,7 @@ root.createEditorSession=function({api,model,meta,canvas,cam,proof,point,schedul
  }
  el('saveCheckpoint').onclick=async()=>{try{if(importing||walk||armed)return;await saveQueue;const r=await store.checkpoint(packed(),el('revisionName').value.trim()||'Checkpoint');started=true;saveFailed=false;el('saveStatus').textContent='Saved checkpoint '+r.at;await refresh()}catch(e){el('saveStatus').textContent=e.message}};
  el('recoverDraft').onclick=async()=>{try{await saveQueue;const v=await store.read();if(v.current&&(!model.status().cells||confirm('Replace current draft with autosave?')))restore(v.current.draft)}catch(e){el('saveStatus').textContent=e.message}};
- el('restoreRevision').onclick=async()=>{try{await saveQueue;const value=el('revisionList').value;if(value==='')return;const r=(await store.read()).revisions[Number(value)];if(r&&(!model.status().cells||confirm('Replace current draft with saved revision?')))restore(r.draft)}catch(e){el('saveStatus').textContent=e.message}};
+ el('restoreRevision').onclick=async()=>{try{const value=el('revisionList').value;if(value==='')return;const selected=revisionChoices[Number(value)];if(!selected)throw Error('Selected checkpoint is no longer available');await saveQueue;if(!model.status().cells||confirm('Replace current draft with saved revision?'))await restore(selected.draft)}catch(e){el('saveStatus').textContent=e.message}};
  el('draftImport').onchange=async()=>{const file=el('draftImport').files[0];el('draftImport').value='';if(!file)return;try{if(file.size>P.MAX_BYTES)throw Error('Draft file too large');const raw=JSON.parse(await file.text());const p=['critters-hoshino-reviewed-local-draft','critters-hoshino-reviewed-online-draft'].includes(raw.format)?raw.draft:raw;const merge=!!el('mergeDraft')?.checked;if(model.status().cells&&!merge&&!confirm('Replace the current draft?'))return;await restore(p,{merge})}catch(e){el('saveStatus').textContent=e.message;update('Import failed: '+e.message)}};
  el('draftExport').onclick=()=>{try{download(packed(),'hoshino-editor-draft.json');update('Draft exported. Keep the JSON file as a backup.')}catch(e){update(e.message)}};
  el('backupAutosave').onclick=async()=>{try{await saveQueue;const v=await store.read();if(v.current)download(v.current.draft,'hoshino-saved-draft-backup.json')}catch(e){el('backupStatus').textContent=e.message}};
