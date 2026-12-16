@@ -46,3 +46,5 @@ test('overlapping gate and collision proposals stay pending',()=>{
  const {ctx}=fixture(),at=c(4,4,{objectProposal:{action:'gate-add',id:'gate-draft:104,4',name:'Gate',requirement:'Badge 1',x:105,y:4}}),bl=c(5,4,{gameplay:{collision:'block'}}),d=draft([at,bl]);
  const p=B.plan(d,{evidence:evidence(d,[{...c(4,4),ruleRecord:W.gateRecord(at,at.objectProposal,ctx)},{...c(5,4),terrain:'grass',ruleRecord:W.blockRecord(bl,ctx)}])});assert.equal(p.readyForCandidate,false);
 });
+
+test('explicit block cannot be silently cleared by later terrain or forest edit',()=>{const {ctx}=fixture(),at=c(5,5);W.applyRules([W.blockRecord(at,ctx)],ctx);assert.throws(()=>W.assertTerrainTarget({...at,before:'grass',after:'sand'},ctx));assert.throws(()=>W.assertForestTarget({...at,terrain:'grass',before:null,after:{assetId:'forest:tree:woodland',boundary:true}},ctx))});

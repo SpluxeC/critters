@@ -112,7 +112,7 @@ function regionalForestGuard(blueprint,terrain,surface,nav,plants,caps){
  const markers=new Set([...(blueprint.region.places||[]),...(blueprint.region.gates||[]),...(blueprint.region.interactive||[]),...(blueprint.region.npcs||[]),...(blueprint.region.npcs||[]).flatMap(n=>n.patrol||[])].map(o=>key(o.x,o.y)));
  const endpoints=nav.endpoints('region'),cache=new Map();
  const read=(x,y)=>{const k=key(x,y);if(!cache.has(k)){if(cache.size>=200000)throw Error('Regional forest proof exceeds sample budget; split the draft');cache.set(k,surface.sample(x,y))}return cache.get(k)};
- const safe=t=>t&&t.terrain==='grass'&&!t.overlay&&!t.path&&!t.bridge&&!t.waterRoute&&!t.naturalBorder&&!t.restriction&&!t.cutter&&!t.elevationKind&&!t.level&&!t.ledgeDirection&&!t.encounter&&!t.encounterConfig&&!t.landGrass&&!t.connectorIds?.length&&!t.settlementBoundaryTheme&&!t.editorConstruction&&!t.editorGroundMaterial&&!markers.has(key(t.cellX,t.cellY));
+ const safe=t=>t&&['grass','yard','snow','sand','desert','rice','swamp','beach'].includes(t.terrain)&&!t.overlay&&!t.path&&!t.bridge&&!t.waterRoute&&!t.naturalBorder&&!t.restriction&&!t.cutter&&!t.elevationKind&&!t.level&&!t.ledgeDirection&&!t.encounter&&!t.encounterConfig&&!t.landGrass&&!t.connectorIds?.length&&!t.settlementBoundaryTheme&&!t.editorConstruction&&!t.editorGroundMaterial&&!markers.has(key(t.cellX,t.cellY));
  for(const o of plants){
   const p={map:'region',x:o.x,y:o.y},r=read(o.x,o.y);
   if(r?.position.map!=='region'||!safe(r.tile)||!caps.every(c=>nav.valid(p,c))||endpoints.some(e=>Math.abs(e.x-o.x)<=3&&Math.abs(e.y-o.y)<=4))throw Error('Protected regional forest target '+key(o.x,o.y));
@@ -167,11 +167,13 @@ function validateConstructionRecord(r){
  if(!r||typeof r.map!=='string'||!r.map||r.map.startsWith('interior:')||!['x','y','localX','localY'].every(k=>Number.isInteger(r[k])&&r[k]>=0)||r.map==='region'&&(r.x!==r.localX||r.y!==r.localY)||!['grass','yard'].includes(r.terrain)||!validFence(r.before)||!validFence(r.after)||r.before===null&&r.after===null)throw Error('Invalid persistent fence operation');
  return r;
 }
-function currentFence(v){return v.p.map==='region'?v.t.worldEditConstruction:v.m?.editorWorldConstruction?.[v.k]}
+function propertyFence(m,map,x,y){const f=m?.residentialYards?.fences?.[x+','+y];return f?{...fenceSpec('build:fence:'+f.style),asset:{id:'native-structure:'+map+':'+x+','+y,assetId:'build:fence:'+f.style,origin:'native'},mask:f.mask,property:f.property,nativeProperty:true}:null}
+function currentFence(v){return v.p.map==='region'?v.t.worldEditConstruction:v.m?.editorWorldConstruction?.[v.k]||propertyFence(v.m,v.p.map,v.p.x,v.p.y)}
 function constructionRecord(r,asset,ctx){
  const v=physicalTarget(r,ctx,{construction:true}),old=currentFence(v);
  if(!['grass','yard'].includes(v.material)||v.nativeForest||v.habitat||v.t.overlay||v.t.naturalBorder||v.m?.kind==='cave'||v.m?.kind==='interior'||v.m?.hinodeLandscape?.placements?.[v.k]||v.m?.hinodeLandscape?.materials?.[v.k]||v.m?.editorWorldBlocks?.[v.k]&&!old||v.t.worldEditBlocked&&!old||!old&&!CAPS.every(c=>ctx.nav.valid(v.p,c)))throw Error('Protected fence target');
  if(asset&&!fenceSpec(asset.assetId))throw Error('Elevation, pond and other construction require their native traversal adapter');
+ if(old?.property&&asset&&asset.id!==old.asset.id)throw Error('Property fence edits must retain the native segment identity');
  const before=old?clone(old.asset):null,after=asset?{id:asset.id,assetId:asset.assetId,origin:'native'}:null;
  return validateConstructionRecord({x:r.x,y:r.y,map:r.map,localX:r.localX,localY:r.localY,terrain:v.material,before,after});
 }
@@ -183,7 +185,7 @@ function fenceAt(ctx,map,x,y){
  if(map==='region'){
   const raw=ctx.surface.sample(x,y);return raw?.position.map==='region'?raw.tile?.worldEditConstruction:null;
  }
- return ctx.blueprint.details[map]?.editorWorldConstruction?.[x+','+y]||null;
+ const m=ctx.blueprint.details[map];return m?.editorWorldConstruction?.[x+','+y]||propertyFence(m,map,x,y);
 }
 function applyConstruction(records,ctx){
  if(!records.length)return;
@@ -193,11 +195,12 @@ function applyConstruction(records,ctx){
  if(newBlocks.length)regionalForestGuard(ctx.blueprint,ctx.terrain,ctx.surface,ctx.nav,newBlocks.map(({r})=>({x:r.x,y:r.y,boundary:true})),CAPS);
  const affected=new Map();
  for(const {r,v} of prepared){
-  const a=r.after?{...fenceSpec(r.after.assetId),asset:clone(r.after),mask:0}:null;
+  const old=currentFence(v),a=r.after?{...fenceSpec(r.after.assetId),asset:clone(r.after),mask:0,...(old?.property?{property:old.property}:{})}:null;
   if(v.p.map==='region')ctx.surface.setWorldEditTile(v.p.x,v.p.y,{...v.t,worldEditConstruction:a,worldEditBlocked:!!a?.blocking});
   else{
    (v.m.editorWorldConstruction??=Object.create(null))[v.k]=a;
    (v.m.editorWorldBlocks??=Object.create(null))[v.k]=!!a?.blocking;
+   if(old?.property){const yards=v.m.residentialYards;delete yards.fences[v.k];if(a?.blocking)yards.fences[v.k]={x:v.p.x,y:v.p.y,property:old.property,style:a.style,mask:0};const lot=yards.lots?.find(l=>l.id===old.property);if(lot&&!a)lot.fence=lot.fence.filter(k=>k!==v.k)}
   }
   for(const [dx,dy] of [[0,0],...CARD]){const x=v.p.x+dx,y=v.p.y+dy;affected.set(key(r.map,x,y),{map:r.map,x,y})}
  }
@@ -206,14 +209,13 @@ function applyConstruction(records,ctx){
   const a=fenceAt(ctx,map,x,y);if(!a)continue;
   let mask=0;
   for(let i=0;i<4;i++){
-   const [dx,dy]=CARD[i],n=fenceAt(ctx,map,x+dx,y+dy),native=map!=='region'&&ctx.blueprint.details[map]?.residentialYards?.fences?.[(x+dx)+','+(y+dy)];
-   if(native)throw Error('Joining an authored property fence requires property review');
-   if(n){if(!fenceNeighbor(a,n,i))throw Error('Incompatible adjacent fence styles or gate axis');mask|=1<<i}
+   const [dx,dy]=CARD[i],n=fenceAt(ctx,map,x+dx,y+dy);
+   if(n){if(a.property!==n.property){if(a.property&&n.property)continue;throw Error('Joining distinct property or public fence networks requires property review')}if(!fenceNeighbor(a,n,i))throw Error('Incompatible adjacent fence styles or gate axis');mask|=1<<i}
   }
   if(a.gate&&mask!==(a.axis==='horizontal'?10:5))throw Error('Fence gate requires compatible fence ends');
   const updated={...a,mask};
   if(map==='region'){const t=ctx.surface.sample(x,y).tile;ctx.surface.setWorldEditTile(x,y,{...t,worldEditConstruction:updated})}
-  else ctx.blueprint.details[map].editorWorldConstruction[x+','+y]=updated;
+  else{const m=ctx.blueprint.details[map],k=x+','+y;if(m.editorWorldConstruction?.[k])m.editorWorldConstruction[k]=updated;if(m.residentialYards?.fences?.[k])m.residentialYards.fences[k]={...m.residentialYards.fences[k],mask}}
  }
  for(const {r,v} of prepared)if(CAPS.some(c=>ctx.nav.valid(v.p,c)===!!fenceSpec(r.after?.assetId)?.blocking))throw Error('Native fence collision postcondition failed');
  checkGraphs(graphs,ctx);
@@ -230,9 +232,10 @@ function safeObject(kind,o){
  if(kind==='npc')return o.type==='resident'&&!(o.patrol||[]).length&&(!o.routine||o.routine==='stationary');
  return kind==='prop'&&o.type==='sign'&&o.repeatable===true;
 }
+function deletableResident(o){return safeObject('npc',o)&&!o.sceneDecoration&&!o.reward&&!o.rewards&&!o.event&&!o.script&&!o.shop&&!o.service&&!o.trigger&&!o.interactionFlag&&!o.dialogueFlag&&!o.trainerId&&!o.battle&&!o.gift&&!o.flags&&!o.condition&&!o.conditions&&!o.onInteract&&!o.dialogueTree}
 function validateObjectRecord(r){
  if(!r||typeof r.map!=='string'||!r.map||r.map==='region'||r.map.startsWith('interior:')||!['x','y','localX','localY'].every(k=>Number.isInteger(r[k])&&r[k]>=0)||!['npc','prop'].includes(r.kind)||!['proposal','gameplay'].includes(r.mode)||typeof r.sourceId!=='string'||!r.sourceId||!safeObject(r.kind,r.before)||r.before.id!==r.sourceId||!['x','y'].every(k=>Number.isInteger(r.before[k])&&r.before[k]>=0)||!r.sourceWorld||!['x','y'].every(k=>Number.isInteger(r.sourceWorld[k])&&r.sourceWorld[k]>=0))throw Error('Invalid native object record');
- if(r.after===null){if(r.kind!=='prop'||r.mode!=='proposal'||r.destWorld!==null)throw Error('Only plain signs may be deleted')}
+ if(r.after===null){if(r.mode!=='proposal'||r.destWorld!==null||r.kind==='npc'&&!deletableResident(r.before))throw Error('Only plain signs and independent ambient residents may be deleted')}
  else if(!r.destWorld||!['x','y'].every(k=>Number.isInteger(r.destWorld[k])&&r.destWorld[k]>=0&&Number.isInteger(r.after[k])&&r.after[k]>=0)||!same(r.after,{...r.before,x:r.after.x,y:r.after.y})||r.after.x===r.before.x&&r.after.y===r.before.y)throw Error('Native object move changes identity or content');
  return r;
 }
@@ -310,7 +313,7 @@ function applyRules(records,ctx){
   for(const k of new Set([key(r.map,r.localX,r.localY),...(p&&r.after?[key(r.map,r.after.x,r.after.y)]:[])])){if(cells.has(k))throw Error('Overlapping gameplay rules');cells.add(k)}
  }
  const graphs=graphBaselines(records,ctx);
- for(const r of records){const m=ctx.blueprint.details[r.map];if(r.kind==='block')(m.editorWorldBlocks??={})[r.localX+','+r.localY]=true;else{m.gates=m.gates.filter(g=>g.id!==r.id);if(r.after)m.gates.push(clone(r.after))}}
+ for(const r of records){const m=ctx.blueprint.details[r.map];if(r.kind==='block'){(m.editorWorldBlocks??={})[r.localX+','+r.localY]=true;(m.editorWorldRuleBlocks??={})[r.localX+','+r.localY]=true}else{m.gates=m.gates.filter(g=>g.id!==r.id);if(r.after)m.gates.push(clone(r.after))}}
  for(const r of records){const m=ctx.blueprint.details[r.map];if(r.kind==='block'){if(CAPS.some(c=>ctx.nav.valid({map:r.map,x:r.localX,y:r.localY},c)))throw Error('Collision postcondition failed')}else{if(!same(m.gates.find(g=>g.id===r.id)||null,r.after))throw Error('Gate identity postcondition failed');if(r.after)for(const c of CAPS)if(!!ctx.nav.valid({map:r.map,x:r.after.x,y:r.after.y},c)!==!!ctx.terrain.meets(r.after.requirement,c))throw Error('Gate requirement postcondition failed')}}
  checkGraphs(graphs,ctx);
 }
@@ -398,7 +401,7 @@ function physicalTarget(r,ctx,{forest=false,terrain=false,construction=false,ign
  const material=visualKind(raw),nativeForest=!!(t.naturalBorder==='forest'||typeof t==='string'&&t==='forest'||t.worldEditForest||m?.editorWorldForests?.[k]);
  const endpoints=nav.endpoints(p.map);
  if(!construction&&(t.worldEditConstruction||m?.editorWorldConstruction?.[k]))throw Error('Protected published construction');
- if(surface.localOverride(p.map,p.x,p.y)||t.bridge||t.waterRoute||t.connectorIds?.length||t.ledgeDirection||t.elevationKind||t.level||t.cutter||t.restriction||t.naturalBorder&&!(forest&&t.naturalBorder==='forest')&&!(terrain&&t.naturalBorder==='pond')||t.waterfall||t.waterfallDirection||m?.restrictions?.[k]||m?.elevation?.[k]||m?.hinodeLandscape?.solids?.[k]||m?.hinodeSpatial?.privateCells?.[k]||m?.residentialYards?.fences?.[k]||endpoints.some(e=>Math.abs(e.x-p.x)+Math.abs(e.y-p.y)<=1)||(m?.places||[]).some(o=>p.x>=o.x&&p.x<o.x+(o.w||1)&&p.y>=o.y&&p.y<o.y+(o.h||1))||[...(m?.interactive||[]),...(m?.npcs||[]),...(m?.gates||[]).filter(g=>g.id!==ignoreGate),...(m?.npcs||[]).flatMap(o=>o.patrol||[])].some(o=>o.x===p.x&&o.y===p.y))throw Error('Protected physical tile');
+ if(surface.localOverride(p.map,p.x,p.y)||t.bridge||t.waterRoute||t.connectorIds?.length||t.ledgeDirection||t.elevationKind||t.level||t.cutter||t.restriction||t.naturalBorder&&!(forest&&t.naturalBorder==='forest')&&!(terrain&&t.naturalBorder==='pond')||t.waterfall||t.waterfallDirection||m?.restrictions?.[k]||m?.elevation?.[k]||m?.hinodeLandscape?.solids?.[k]||m?.hinodeSpatial?.privateCells?.[k]||!construction&&m?.residentialYards?.fences?.[k]||endpoints.some(e=>Math.abs(e.x-p.x)+Math.abs(e.y-p.y)<=1)||(m?.places||[]).some(o=>p.x>=o.x&&p.x<o.x+(o.w||1)&&p.y>=o.y&&p.y<o.y+(o.h||1))||[...(m?.interactive||[]),...(m?.npcs||[]),...(m?.gates||[]).filter(g=>g.id!==ignoreGate),...(m?.npcs||[]).flatMap(o=>o.patrol||[])].some(o=>o.x===p.x&&o.y===p.y))throw Error('Protected physical tile');
  if(p.map==='region'&&t.overlay&&t.overlay!=='path')throw Error('Protected regional overlay');
  if(p.map==='region'&&(blueprint.region?.gates||[]).some(g=>g.x===t.cellX&&g.y===t.cellY))throw Error('Protected regional checkpoint');
  const habitat=habitatRule(t,m,p.x,p.y);
@@ -408,6 +411,7 @@ function assertForestTarget(r,ctx){
  const v=physicalTarget(r,ctx,{forest:true}),b=r.before,a=r.after;
  if(v.material!==r.terrain||!forestSpec(b?.assetId)&&!forestSpec(a?.assetId))throw Error('Forest baseline changed');
  if(v.habitat)throw Error('Remove encounter habitat before forest changes');
+ if(v.m?.editorWorldRuleBlocks?.[v.k]||v.t.worldEditRuleBlock)throw Error('Remove explicit collision rule before changing forest');
  if(v.nativeForest&&!b?.boundary)throw Error('Unidentified native obstacle');
  if(!v.nativeForest&&!LAND.includes(v.material))throw Error('Forest requires compatible ground');
  if(v.p.map==='region'&&v.t.overlay==='path'&&a?.boundary)throw Error('Blocking forest cannot close authored route overlay before traversal review');
@@ -416,6 +420,7 @@ function assertForestTarget(r,ctx){
 function assertTerrainTarget(r,ctx){
  const v=physicalTarget(r,ctx,{terrain:true});
  if(v.material!==r.before||v.nativeForest)throw Error('Terrain baseline changed or contains a forest boundary');
+ if(v.m?.editorWorldRuleBlocks?.[v.k]||v.t.worldEditRuleBlock)throw Error('Remove explicit collision rule before changing terrain');
  if(!MATERIALS.includes(r.after)||['bridge','door'].includes(r.after)||['bridge','door'].includes(r.before))throw Error('Bridge and doorway materials require their linked construction adapter');
  if(v.p.map==='region'&&v.t.overlay==='path'&&(r.after==='water'||BLOCKED.includes(r.after)))throw Error('Cannot block authored route overlay');
  if(v.habitat&&(v.habitat==='water'?r.after!=='water':!['grass','yard','snow','sand','beach','swamp','rice','desert','cavefloor'].includes(r.after)))throw Error('Incompatible habitat: erase encounters first');
@@ -448,6 +453,10 @@ function applyPhysical(layers,ctx){
   for(const r of batch.rules||[]){for(const k of new Set([key(r.map,r.localX,r.localY),...(r.kind==='gate'&&r.after?[key(r.map,r.after.x,r.after.y)]:[])])){if(changed.has(k)||currentScenery.get(k)?.after)throw Error('Rule overlaps another edit');changed.add(k)}}
   const snapshots=new Map();for(const r of [...(batch.encounters||[]),...(batch.layered||[])])if(!snapshots.has(r.source))snapshots.set(r.source,profileSource(ctx.blueprint,r.source));
   const replay={...ctx,profileSnapshots:snapshots};
+  const physicalScenery=batch.scenery.filter(r=>forestSpec(r.before?.assetId)||forestSpec(r.after?.assetId));
+  const chartProof=graphBaselines([...physicalScenery,...(batch.terrain||[]),...(batch.layered||[]),...(batch.construction||[]),...(batch.objects||[]),...(batch.rules||[])],ctx);
+  const regionalPlants=physicalScenery.filter(r=>r.map==='region'&&r.after?.boundary&&!r.before?.boundary).map(r=>({x:r.x,y:r.y,boundary:true}));
+  if(regionalPlants.length)regionalForestGuard(blueprint,terrain,surface,nav,regionalPlants,CAPS);
   applyEncounters(batch.encounters||[],replay);
   applyLayered(batch.layered||[],replay);
   applyRules(batch.rules||[],ctx);
@@ -468,6 +477,7 @@ function applyPhysical(layers,ctx){
    setMaterial(v,material,blocked,blocked);
    if(blocked&&nav.valid(v.p,wet))throw Error('Forest boundary collision postcondition failed');
   }
+  checkGraphs(chartProof,ctx);
  }
  return true;
 }

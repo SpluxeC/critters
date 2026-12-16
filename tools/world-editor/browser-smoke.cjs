@@ -141,9 +141,9 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright'),{cre
    }return null;
   });
   assert.ok(forestTarget,'Expected eligible empty woodland cell');
-  await page.selectOption('#forestPreset','woodland');await page.selectOption('#forestMode','boundary');await page.fill('#forestDensity','0');
-  await page.selectOption('#editTool','forest');await page.mouse.click(forestTarget.x,forestTarget.y);
-  await page.waitForFunction(()=>document.getElementById('map').dataset.draftCells==='1');
+  await page.selectOption('#forestPreset','woodland');await page.selectOption('#forestMode','boundary');await page.fill('#brushSize','1');await page.fill('#forestDensity','0');
+  await page.selectOption('#editTool','forest');const forestPos=await page.evaluate(p=>{const c=document.getElementById('map'),r=c.getBoundingClientRect();return {x:(p.wx+.5-cam.x)*cam.z*r.width/c.width,y:(p.wy+.5-cam.y)*cam.z*r.height/c.height}},forestTarget);await page.locator('#map').click({position:forestPos});
+  await page.waitForFunction(()=>document.getElementById('map').dataset.draftCells==='1').catch(async e=>{throw Error('Forest fixture failed: '+await page.locator('#editMessage').textContent()+'; '+e.message)});
   const forestProof=await page.evaluate(async p=>{const a=await document.getElementById('runtime').contentWindow.CRITTERS_HOSHINO_EDITOR_READONLY;return {forest:a.forestInfo(p.wx,p.wy),blocked:a.collisionWindow(p.wx,p.wy,1,1)[0]}},forestTarget);
   assert.equal(forestProof.forest.kind,'understory');assert.equal(forestProof.forest.boundary,true);assert.equal(forestProof.blocked,true);
   await page.click('#editUndo');assert.equal(await page.locator('#map').getAttribute('data-draft-cells'),'0');

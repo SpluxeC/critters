@@ -10,8 +10,8 @@ function fixture(){
  const tile=(x,y)=>map.get(x+','+y)||{terrain:'grass',routeIds:[],cellX:Math.floor(x/25),cellY:Math.floor(y/25)};
  const surface={sample(x,y){return x>=100?{position:{map:'town',x:x-100,y:y-10},tile:local.terrain[(y-10)*8+x-100]}:{position:{map:'region',x,y},tile:tile(x,y)}},localOverride:()=>null,setWorldEditTile:(x,y,t)=>map.set(x+','+y,t)};
  const pass=(t,cap)=>!t.naturalBorder&&!t.worldEditBlocked&&t.terrain!=='forest'&&t.terrain!=='rock'&&(t.terrain!=='water'||!!(cap.waterCritter&&cap.saddle));
- const nav={endpoints:()=>[],valid(p,cap){return p.map==='region'?pass(tile(p.x,p.y),cap):!local.editorWorldBlocks?.[p.x+','+p.y]&&pass({terrain:local.terrain[p.y*8+p.x]},cap)}};
- const ctx={surface,nav,blueprint:{region:{gates:[]},details:{town:local}},visualKind:r=>typeof r.tile==='string'?r.tile:r.tile.worldEditMaterial||r.tile.overlay||(r.tile.naturalBorder==='forest'?'forest':r.tile.naturalBorder==='pond'?'water':r.tile.terrain),habitatRule:(t,m,x,y)=>typeof t==='object'?t.encounter||null:m?.encounters?.[x+','+y]||null};
+ const nav={endpoints:()=>[],localElevationStep:()=>true,valid(p,cap){return p.map==='region'?pass(tile(p.x,p.y),cap):p.x>=0&&p.x<8&&p.y>=0&&p.y<8&&!local.editorWorldBlocks?.[p.x+','+p.y]&&pass({terrain:local.terrain[p.y*8+p.x]},cap)}};
+ const ctx={surface,nav,terrain:{elevationStep:()=>true},blueprint:{region:{gates:[]},details:{town:local}},visualKind:r=>typeof r.tile==='string'?r.tile:r.tile.worldEditMaterial||r.tile.overlay||(r.tile.naturalBorder==='forest'?'forest':r.tile.naturalBorder==='pond'?'water':r.tile.terrain),habitatRule:(t,m,x,y)=>typeof t==='object'?t.encounter||null:m?.encounters?.[x+','+y]||null};
  const apply=(scenery,terrain=[])=>W.applyPhysical(W.buildLayers(manifest('batch-a'),[batch('batch-a',scenery,terrain)]),ctx);
  return {ctx,local,map,tile,nav,apply};
 }
