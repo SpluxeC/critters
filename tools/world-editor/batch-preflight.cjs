@@ -44,12 +44,14 @@ function auditDraft(draft){
   const m=/^native(?:-depth)?:([^:]+):(\d+),(\d+):(.+)$/.exec(id);
   if(!m){summary.issues.push({type:'native-identity-needs-review',id,world:[c.x,c.y]});continue}
   const source=byLocal.get(m[1]+':'+m[2]+','+m[3]);
-  if(!source||!own(source,'asset')||source.asset?.id===id)fail(c,'Moved native scenery has no matching source removal');
+  if(!source||!own(source,'asset')||source.asset?.id===id){if(draft.base.some(b=>b.path==='data/world-edits/manifest.json'))summary.issues.push({type:'published-native-move-needs-baseline',id,world:[c.x,c.y]});else fail(c,'Moved native scenery has no matching source removal')}
  }
  return summary;
 }
 function verifyBase(draft,root){
  const expected=['data/hoshino-world-design-09.critters.json','data/hoshino-world-connectors.json'];
+ const layerPath='data/world-edits/manifest.json';
+ const layers=JSON.parse(fs.readFileSync(path.join(root,layerPath),'utf8'));if(layers.batches.length)expected.push(layerPath);
  if(draft.base.length!==expected.length)throw Error('Incomplete baseline proof');
  return expected.map(name=>{const entry=draft.base.find(p=>p.path===name);if(!entry)throw Error('Missing baseline '+name);const b=fs.readFileSync(path.join(root,name));if(b.length!==entry.bytes||hash(b)!==entry.sha256)throw Error('Baseline mismatch: '+name+'; reconcile before compilation');return {path:name,bytes:b.length,sha256:hash(b)}});
 }
