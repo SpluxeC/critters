@@ -133,12 +133,12 @@ function plan(draft,{evidence=null,published=W.buildLayers({format:W.FORMAT,vers
   else r.depth=!!W.forestSpec(r.after.assetId)||!!old.depth||r.after.h>24;
  }
  // Retain explicit pending results for invalid moves and overlapping destinations.
- const constructionByCell=new Map(construction.map(r=>[coords(r),r])),sourcesById=new Map(construction.filter(r=>r.before).map(r=>[r.before.id,r]));
- const mark=(r,reason,phase)=>{const result=results.find(o=>W.same(o.coordinate,coord(r))&&(phase===PHASE.object?o.kind==='object':o.kind==='construction'));if(result){result.status='pending';result.phase=phase;result.reason=reason}};
+ const sourcesById=new Map(construction.filter(r=>r.before).map(r=>[r.before.id,r])),resultIndex=new Map(results.map(o=>[o.kind+':'+coords(o.coordinate),o]));
+ const mark=(r,reason,phase)=>{const result=resultIndex.get((phase===PHASE.object?'object':'construction')+':'+coords(r));if(result){result.status='pending';result.phase=phase;result.reason=reason}};
  for(const r of construction){if(r.after&&!r.after.id.startsWith('published:'+batchId+':draft:')&&r.after.id!==r.before?.id){const source=sourcesById.get(r.after.id);if(!source||source.after?.id===r.after.id||!W.same(source.before,r.after))mark(r,'Fence relocation requires its matching source removal',PHASE.construction)}}
  const claimed=new Map(),all=[...scenery,...terrain,...encounters,...construction];for(const r of all)claimed.set(coords(r),r);
  const objectIds=new Set();
- for(const r of objects){if(objectIds.has(r.sourceId))mark(r,'Duplicate object source',PHASE.object);objectIds.add(r.sourceId);for(const p of [r.before,r.after].filter(Boolean)){const k=W.key(r.map,p.x,p.y);if(claimed.has(k))mark(r,'Object overlaps another compiled operation',PHASE.layered===PHASE.object?PHASE.layered:PHASE.object);claimed.set(k,r)}}
+ for(const r of objects){if(objectIds.has(r.sourceId))mark(r,'Duplicate object source',PHASE.object);objectIds.add(r.sourceId);for(const p of [r.before,r.after].filter(Boolean)){const k=W.key(r.map,p.x,p.y);if(claimed.has(k))mark(r,'Object overlaps another compiled operation',PHASE.object);claimed.set(k,r)}}
  const pending=results.filter(r=>r.status!=='compiled').length;
  return {format:'critters-complete-batch-plan',version:1,batchId,sourceRevision:draft.sourceRevision,counts:{cells:draft.cells.length,operations:operations.length,compiled:operations.length-pending,pending},operations:results,scenery:scenery.filter(r=>byCell.get(coords(r)).result.status==='compiled'),terrain,encounters,construction,objects,readyForCandidate:pending===0,productionReady:false};
 }
