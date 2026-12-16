@@ -1,0 +1,15 @@
+{
+  "format": "critters-map-intake",
+  "version": 1,
+  "id": "batch-second-map",
+  "originalSha256": "6e2e7540060d272d6dd09ce978374853d8358c315cc08785a32f6744c8fe29d7",
+  "originalBytes": 7890875,
+  "cells": 42968,
+  "operations": 43419,
+  "asset": 23395,
+  "terrain": 2147,
+  "encounter": 17869,
+  "objects": 8,
+  "design": "requested by owner",
+  "published": false
+}

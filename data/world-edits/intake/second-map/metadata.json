@@ -1,0 +1,161 @@
+{
+  "format": "critters-hoshino-editor-draft",
+  "version": 2,
+  "base": [
+    {
+      "path": "data/hoshino-world-design-09.critters.json",
+      "bytes": 5508096,
+      "sha256": "6ef529d7fc4ac997c3e41a4f79a9a63e6eac825f58505c13dbe31a2fba1745f2"
+    },
+    {
+      "path": "data/hoshino-world-connectors.json",
+      "bytes": 212265,
+      "sha256": "a62482cc29c60de1fa435ccc47d732e0be5eea33e13de1da64e0cdbb4427bb90"
+    },
+    {
+      "path": "data/world-edits/manifest.json",
+      "bytes": 560,
+      "sha256": "bbcf57898e794cc15a68ca1e248569ff843eca063e13176a829238f5ef9c44e7"
+    }
+  ],
+  "sourceRevision": "hosted-2dcd30610cb385ce09bbbc5cf531abdd3c82fd3d96daf1706324edf1095763da",
+  "maps": [
+    "0d5f6b6d-ae76-4f69-9a67-6d8bf2424a31",
+    "region",
+    "29076a8a-1935-4865-9855-e466f7af7305"
+  ],
+  "types": [
+    "forest:tree:woodland:small",
+    "forest:understory:leafy-shrub",
+    "forest:tree:woodland",
+    "forest:tree:lakeside",
+    "forest:tree:orchard",
+    "forest:tree:garden-market",
+    "build:fence:brown",
+    "decor:market-stall",
+    "decor:stacked-crates",
+    "decor:produce-basket",
+    "decor:fountain"
+  ],
+  "shapes": [
+    [
+      "terrain",
+      "terrainProposal"
+    ],
+    [
+      "asset",
+      "structuralProposal"
+    ],
+    [
+      "terrain",
+      "terrainProposal",
+      "asset",
+      "structuralProposal"
+    ],
+    [
+      "gameplay"
+    ],
+    [
+      "objectProposal"
+    ],
+    [
+      "terrain"
+    ],
+    [
+      "asset"
+    ],
+    [
+      "terrain",
+      "asset",
+      "structuralProposal"
+    ],
+    [
+      "gameplay",
+      "asset",
+      "structuralProposal"
+    ],
+    [
+      "terrain",
+      "terrainProposal",
+      "objectProposal"
+    ],
+    [
+      "terrain",
+      "terrainProposal",
+      "gameplay"
+    ]
+  ],
+  "terrains": [
+    "",
+    "grass",
+    "path",
+    "road",
+    "plaza"
+  ],
+  "extras": {
+    "13053": {
+      "id": "npc:region:hoshino-0ed40e4e4d8b53bea0ec",
+      "action": "move",
+      "x": 664,
+      "y": 2556
+    },
+    "27333": {
+      "id": "npc:region:hoshino-b9e4bbc72b255f0f8917",
+      "action": "move",
+      "x": 505,
+      "y": 2786
+    },
+    "30536": {
+      "w": 30,
+      "h": 40
+    },
+    "30569": {
+      "w": 30,
+      "h": 40
+    },
+    "30584": {
+      "id": "npc:29076a8a-1935-4865-9855-e466f7af7305:hoshino-171710042cc65d3a9f72",
+      "action": "move",
+      "x": 517,
+      "y": 2831
+    },
+    "30607": {
+      "w": 30,
+      "h": 40
+    },
+    "30692": {
+      "id": "npc:29076a8a-1935-4865-9855-e466f7af7305:hoshino-fdad422cf7085c599808",
+      "action": "move",
+      "x": 514,
+      "y": 2834
+    },
+    "30693": {
+      "id": "furniture:29076a8a-1935-4865-9855-e466f7af7305:ambient-scene:hoshino-fdad422cf7085c599808",
+      "action": "move",
+      "x": 532,
+      "y": 2833
+    },
+    "30738": {
+      "id": "prop:29076a8a-1935-4865-9855-e466f7af7305:hoshino-cf6bc9a50f645918b262",
+      "action": "move",
+      "x": 502,
+      "y": 2832
+    },
+    "30854": {
+      "w": 30,
+      "h": 40
+    },
+    "31250": {
+      "id": "building:29076a8a-1935-4865-9855-e466f7af7305:hoshino-48be58fba5775771a5a1",
+      "action": "move",
+      "x": 500,
+      "y": 2842
+    },
+    "31254": {
+      "id": "building:29076a8a-1935-4865-9855-e466f7af7305:hoshino-71228e4fafc650ac8e90",
+      "action": "move",
+      "x": 513,
+      "y": 2842
+    }
+  }
+}

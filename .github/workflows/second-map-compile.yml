@@ -1,0 +1,29 @@
+name: Second map native compilation
+on:
+  push:
+    branches: [main]
+    paths: ['data/world-edits/intake/second-map/**','tools/world-editor/second-map-*.cjs','.github/workflows/second-map-compile.yml']
+  workflow_dispatch:
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify exact second map source
+        run: node --test tools/world-editor/second-map-source.test.cjs
+      - run: npm install --no-save --no-package-lock playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Capture native evidence and compile complete second map
+        run: node tools/world-editor/second-map-stage.cjs "$RUNNER_TEMP/second-map-stage"
+      - name: Verify complete candidate without publishing
+        run: node tools/world-editor/release-batch.cjs check "$RUNNER_TEMP/second-map-stage"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: second-map-native-stage
+          path: ${{ runner.temp }}/second-map-stage/
+          retention-days: 30
