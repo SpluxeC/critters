@@ -3,6 +3,8 @@
 Updated 2026-12-13. Source snapshot before non-fence artwork handoff: [d52ed0c](https://github.com/SpluxeC/critters/commit/d52ed0cb4d77cca139331057a1bfac18c10601e2). Reconcile current main before new development.
 
 ## Current focus
+2026-12-15 — Blocking boundary selection activates Forest, replaces flowers and skips unrelated obstacles without cancelling the stroke; skipped cells are reported as potential gaps. Eraser handles mixed ordinary and review-only decorations in one undoable stroke without requiring structural mode for captured decorations. Procedural tufts and minor ground detail capture extended. All 18 forest/model cases passed in a JavaScript harness; hosted renderer and controls syntax checks passed. Live browser/deployment and native map compilation remain unverified.
+
 2026-12-15 — Flower placement follow-up: ordinary asset and construction brushes now share the ground-flower replacement exception with the forest brush. Captured procedural settlement and ambient flowers are suppressed when a replacement is drafted. Other occupied assets remain protected; replacements are review-only. Hosted and loopback instrumentation updated, cache version bumped. All 16 forest/model regression cases passed in a JavaScript harness, and hosted instrumented game plus runtime bridge compiled with three procedural flower hooks. Full browser and deployment verification pending.
 
 2026-12-15 — Forest brush may replace ground flower clusters and wildflower grass, while preserving other assets. Progression gate editor adds a checkpoint list, location markers, editable supported requirements, move/add/delete draft operations; local and regional semantics distinguished. Gate changes remain review-only, native progression unchanged. Tests pending.
