@@ -49,30 +49,39 @@ function compileScenery(op,cell,evidence,published,batchId){
  if(!evidence)return {reason:'Export native scenery evidence for this exact draft'};
  const b=evidence.cells.get(coords(cell));
  if(!b||!W.same(coord(b),coord(cell))||!b.inspected)return {reason:'Native scenery has not been inspected'};
- if(!b.safe)return {reason:b.reason||'Native target requires structural or traversal review'};
+ const before=b.asset??null,a=cell.asset,prior=published.sceneryAt(cell.map,cell.localX,cell.localY),forest=!!(W.forestSpec(before?.assetId)||W.forestSpec(a?.assetId));
+ if(!(forest?b.forestSafe:b.safe))return {reason:(forest?b.forestReason:b.reason)||'Native target requires structural or traversal review',phase:forest?PHASE.forest:'11.32.3'};
  if(ACTION.some(f=>f!=='asset'&&own(cell,f)))return {reason:'Combined same-cell changes require the layered adapter',phase:PHASE.layered};
- const before=b.asset??null,a=cell.asset,prior=published.sceneryAt(cell.map,cell.localX,cell.localY);
  if(before===null&&a===null&&!prior)return {reason:'Erasure baseline contains no captured native scenery; reconcile the original edit'};
  if(prior&&!W.same(prior.after,before))return {reason:'Earlier published scenery differs from the evidence'};
- if(before&&(!before.assetId?.startsWith('decor:')||before.boundary))return {reason:'Native forest or construction removal requires its collision adapter',phase:before.assetId?.startsWith('forest:')?PHASE.forest:PHASE.construction};
- if(a&&(!a.assetId.startsWith('decor:')||a.boundary))return {reason:'Not a nonblocking decoration'};
+ if([before,a].some(v=>v&&!W.forestSpec(v.assetId)&&(!v.assetId.startsWith('decor:')||v.boundary)))return {reason:'Native construction or unsupported asset needs its own adapter',phase:PHASE.construction};
  if(a&&!evidence.assets.has(a.assetId))return {reason:'Asset is not registered in native art catalog'};
  if(a?.origin==='draft'&&!evidence.assets.get(a.assetId).placeable)return {reason:'Asset is not supported for new scenery placement'};
- const normalize=(v,newAsset=false)=>v===null?null:{id:newAsset&&v.origin==='draft'?'published:'+batchId+':'+v.id:v.id,assetId:v.assetId,origin:'native',w:v.w??25,h:v.h??17};
+ const normalize=(v,newAsset=false)=>{if(v===null)return null;const common={id:newAsset&&v.origin==='draft'?'published:'+batchId+':'+v.id:v.id,assetId:v.assetId,origin:'native'};return W.forestSpec(v.assetId)?{...common,boundary:!!v.boundary}:{...common,w:v.w??25,h:v.h??17}};
  const after=normalize(a,true);
- return {record:{...coord(cell),terrain:b.terrain,before:normalize(before),after,depth:!!(a&&(a.h??17)>24||a&&b.depth&&a.origin==='native')}};
+ return {record:{...coord(cell),terrain:b.terrain,before:normalize(before),after,depth:!!(a&&(W.forestSpec(a.assetId)||(a.h??17)>24||b.depth&&a.origin==='native'))}};
+}
+function compileTerrain(cell,evidence,published){
+ const b=evidence?.cells.get(coords(cell)),phase=cell.terrain==='water'||b?.terrain==='water'?PHASE.water:PHASE.terrain;
+ if(!b||!W.same(coord(b),coord(cell))||!b.terrainSafe)return {reason:b?.terrainReason||'Export native terrain evidence for this exact draft',phase};
+ if(ACTION.some(f=>f!=='terrain'&&own(cell,f)))return {reason:'Combined same-cell changes require the layered adapter',phase:PHASE.layered};
+ if(!W.MATERIALS.includes(b.terrain)||!W.MATERIALS.includes(cell.terrain)||b.terrain===cell.terrain)return {reason:'Unsupported or unchanged terrain',phase};
+ const prior=published.terrainAt(cell.map,cell.localX,cell.localY);
+ if(prior&&prior.after!==b.terrain)return {reason:'Earlier published terrain differs from evidence',phase};
+ return {record:{...coord(cell),before:b.terrain,after:cell.terrain}};
 }
 function plan(draft,{evidence=null,published=W.buildLayers({format:W.FORMAT,version:1,batches:[]},[]),batchId='batch-preview',catalog=null}={}){
  if(!/^batch-[a-z0-9-]{1,64}$/.test(batchId))throw Error('Invalid batch ID');
- const operations=partition(draft),proof=evidenceIndex(draft,evidence),results=[],scenery=[];
+ const operations=partition(draft),proof=evidenceIndex(draft,evidence),results=[],scenery=[],terrain=[];
  const byId=new Map(),oldIds=new Map(),byCell=new Map();
  if(proof)for(const b of proof.cells.values())if(b.asset){if(oldIds.has(b.asset.id))throw Error('Duplicate native scenery identity in evidence');oldIds.set(b.asset.id,b)}
  for(const op of operations){
-  if(op.kind!=='scenery'){results.push({...op,status:'pending',phase:PHASE[op.kind],reason:'Native adapter not yet connected to the complete batch compiler'});continue}
+  if(op.field==='terrain'){const r=compileTerrain(draft.cells[op.index],proof,published);if(r.reason)results.push({...op,status:'pending',phase:r.phase,reason:r.reason});else{terrain.push(r.record);results.push({...op,kind:r.record.before==='water'||r.record.after==='water'?'water':'terrain',status:'compiled'})}continue}
+  if(!['scenery','forest'].includes(op.kind)){results.push({...op,status:'pending',phase:PHASE[op.kind],reason:'Native adapter not yet connected to the complete batch compiler'});continue}
   const c=draft.cells[op.index],r=compileScenery(op,c,proof,published,batchId);
   if(r.reason){results.push({...op,status:'pending',phase:r.phase||'11.32.3',reason:r.reason});continue}
   const record=r.record;
-  if(catalog&&[record.before,record.after].some(a=>a&&!catalog.has(a.assetId.slice(6)))){results.push({...op,status:'pending',phase:'11.32.3',reason:'Missing native decoration artwork'});continue}
+  if(catalog&&[record.before,record.after].some(a=>a&&!W.forestSpec(a.assetId)&&!catalog.has(a.assetId.slice(6)))){results.push({...op,status:'pending',phase:'11.32.3',reason:'Missing native decoration artwork'});continue}
   if(record.after&&byId.has(record.after.id))throw Error('Duplicate compiled destination identity');
   if(record.after)byId.set(record.after.id,record);
   const result={...op,status:'compiled'};results.push(result);scenery.push(record);byCell.set(coords(c),{record,result});
@@ -81,13 +90,13 @@ function plan(draft,{evidence=null,published=W.buildLayers({format:W.FORMAT,vers
  // and dimensions, and retain the stable identity across published sections.
  for(const entry of byCell.values()){
   const {record:r,result}=entry;if(!r.after||!proof||r.after.id.startsWith('published:'+batchId+':draft:'))continue;
-  if(r.before?.id===r.after.id&&W.same(r.before,r.after))continue;
+  if(r.before?.id===r.after.id&&(W.same(r.before,r.after)||W.forestSpec(r.before.assetId)&&W.forestSpec(r.after.assetId)&&r.before.boundary===r.after.boundary))continue;
   const old=oldIds.get(r.after.id),source=old&&byCell.get(coords(old));
   if(!old||!source||source.record.after?.id===r.after.id||old.asset.assetId!==r.after.assetId||!W.same(source.record.before,r.after)){result.status='pending';result.phase='11.32.3';result.reason='Native move lacks a matching compiled source removal or changed artwork'}
-  else r.depth=!!old.depth||r.after.h>24;
+  else r.depth=!!W.forestSpec(r.after.assetId)||!!old.depth||r.after.h>24;
  }
  const pending=results.filter(r=>r.status!=='compiled').length;
- return {format:'critters-complete-batch-plan',version:1,batchId,sourceRevision:draft.sourceRevision,counts:{cells:draft.cells.length,operations:operations.length,compiled:operations.length-pending,pending},operations:results,scenery:scenery.filter(r=>byCell.get(coords(r)).result.status==='compiled'),readyForCandidate:pending===0,productionReady:false};
+ return {format:'critters-complete-batch-plan',version:1,batchId,sourceRevision:draft.sourceRevision,counts:{cells:draft.cells.length,operations:operations.length,compiled:operations.length-pending,pending},operations:results,scenery:scenery.filter(r=>byCell.get(coords(r)).result.status==='compiled'),terrain,readyForCandidate:pending===0,productionReady:false};
 }
 function stage({root,output,draftFile,evidenceFile,batchId}){
  const bytes=fs.readFileSync(draftFile),draft=JSON.parse(bytes),published=loadPublished(root);
@@ -103,7 +112,7 @@ function stage({root,output,draftFile,evidenceFile,batchId}){
  fs.writeFileSync(path.join(out,'original-draft.json'),bytes,{flag:'wx'});
  fs.writeFileSync(path.join(out,'report.json'),JSON.stringify({...report,draftSha256:hash(bytes)},null,2)+'\n',{flag:'wx'});
  if(!report.readyForCandidate)return report;
- const batch={format:'critters-world-edit-batch',version:1,id:batchId,draftSha256:hash(bytes),scenery:report.scenery};
+ const batch={format:'critters-world-edit-batch',version:1,id:batchId,draftSha256:hash(bytes),scenery:report.scenery,terrain:report.terrain};
  const batchBytes=Buffer.from(JSON.stringify(batch)+'\n'),descriptor={id:batchId,path:'data/world-edits/batches/'+batchId+'.json',bytes:batchBytes.length,sha256:hash(batchBytes)};
  const manifest={...published.manifest,batches:[...published.manifest.batches,descriptor]};
  W.buildLayers(manifest,[...published.batches,batch]);
