@@ -122,3 +122,10 @@ test('native aquatic habitat reaches fishing configuration',()=>{
  const raw=ctx.surface.sample(8,8),target=W.aquaticTarget(raw,ctx.blueprint.details.chart,ctx.habitatRule);
  assert.equal(target.config.rate,12);assert.equal(target.config.entries[0].speciesId,'fixture');
 });
+
+test('eligible authored yard fence can be removed without changing ground',()=>{
+ const {m,ctx}=fixture();m.residentialYards.fences['4,4']={x:4,y:4,style:'brown',mask:2,property:'fixture'};m.residentialYards.fences['5,4']={x:5,y:4,style:'brown',mask:8,property:'fixture'};
+ const a={...record(4,4),beforeAssetId:'build:fence:brown',assetId:null,id:null};
+ assert.equal(W.readConstruction(a,ctx),a.beforeAssetId);W.applyPhysical(layers(batch({construction:[a]})),ctx);
+ assert.equal(m.residentialYards.fences['4,4'],undefined);assert.equal(m.residentialYards.fences['5,4'].mask,0);assert.equal(m.terrain[52],'grass');
+});
