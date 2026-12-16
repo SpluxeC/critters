@@ -31,7 +31,7 @@ function create({baseCell,assets,width,height,nativeStructure=()=>null,gameplayC
  function forestPath(b){return !!b?.sceneryInspected&&!b.asset&&(b.forestPathEligible||b.editable&&b.routePaintEligible)&&['path','road','plaza','stone'].includes(b.terrain)}
  function structuralAllowed(b,a){
   if(!b)return false;const def=a&&definition(a.assetId),spec=a&&topology.spec(a.assetId);
-  const decor=!!def&&a?.assetId?.startsWith('decor:'),structural=a&&(decor||def?.forest||['fence','cliff','ledge','stairs'].includes(spec?.family));
+  const decor=!!def&&a?.assetId?.startsWith('decor:'),structural=a&&(decor||def?.forest||!!spec);
   if(fieldTarget(b,a))return true;
   if((b.editable||b.flowerForestEligible)&&b.sceneryInspected&&flower(b.asset)&&(!a||flowerTarget(b,def)&&(!a.boundary||def.forestSolid)))return true;
   if(forestPath(b)&&(!a||def?.forest&&def.placeable&&(!a.boundary||def.forestSolid)))return true;
