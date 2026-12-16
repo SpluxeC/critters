@@ -13,7 +13,7 @@ function fixture(){
  let actorProvider=null;
  const regional=new Map(),blueprint={details:{chart:m},region:{encounters:{'0,0':'water'},encounterConfig:{'0,0':profile('water').config},gates:[]}};
  const surface={sample(x,y){if(x>=100)return {position:{map:'region',x,y},tile:regional.get(x+','+y)||{terrain:'water',cellX:4,cellY:4,landGrass:false}};return {position:{map:'chart',x,y},tile:m.terrain[y*m.w+x]}},localOverride:()=>null,setWorldEditTile(x,y,t){regional.set(x+','+y,t)}};
- const nav={endpoints:()=>[],localElevationStep:()=>true,setActorProvider(fn){actorProvider=fn},valid(p,cap){const {x,y}=p;if(p.map==='region')return !!(cap.waterCritter&&cap.saddle);if(x<0||y<0||x>=m.w||y>=m.h)return false;const k=x+','+y,t=m.terrain[y*m.w+x];return !m.residentialYards.fences[k]&&m.elevation[k]?.kind!=='cliff'&&t!=='wall'&&(t!=='water'||!!(cap.waterCritter&&cap.saddle))&&!(actorProvider?actorProvider(p.map):m.npcs).some(n=>n.x===x&&n.y===y)}};
+ const nav={endpoints:()=>[],localElevationStep:()=>true,setActorProvider(fn){actorProvider=fn},valid(p,cap){const {x,y}=p;if(p.map==='region')return !!(cap.waterCritter&&cap.saddle);if(x<0||y<0||x>=m.w||y>=m.h)return false;const k=x+','+y,t=m.terrain[y*m.w+x];return !m.residentialYards.fences[k]&&m.editorConstruction?.[k]?.family!=='ledge'&&m.elevation[k]?.kind!=='cliff'&&t!=='wall'&&(t!=='water'||!!(cap.waterCritter&&cap.saddle))&&!(actorProvider?actorProvider(p.map):m.npcs).some(n=>n.x===x&&n.y===y)}};
  const habitatRule=(t,d,x,y)=>typeof t==='object'?t.encounter||null:d?.encounters?.[x+','+y]||null;
  return {m,ctx:{surface,nav,blueprint,terrain:{},visualKind:r=>typeof r.tile==='string'?r.tile:r.tile.terrain,habitatRule},regional};
 }
@@ -65,4 +65,60 @@ test('whole-draft planner compiles exact evidence and preserves unsupported oper
 test('unsupported edit never becomes a candidate without proof',()=>{
  const d={format:'critters-hoshino-editor-draft',version:2,sourceRevision:'fixture',base:[],cells:[{...q(4,4),asset:{id:'draft:1',assetId:'build:fence:brown',origin:'draft'}}]};
  const p=B.plan(d);assert.equal(p.readyForCandidate,false);assert.equal(p.counts.pending,1);
+});
+
+test('regional modular fences join and a later batch restores original grass',()=>{
+ const tiles=new Map(),blueprint={details:{},region:{places:[],gates:[],interactive:[],npcs:[]}},tile=(x,y)=>tiles.get(x+','+y)||{x,y,cellX:4,cellY:4,terrain:'grass',level:0};
+ const surface={sample:(x,y)=>({position:{map:'region',x,y},tile:tile(x,y)}),localOverride:()=>null,setWorldEditTile:(x,y,t)=>tiles.set(x+','+y,t)};
+ const nav={endpoints:()=>[],valid:p=>!tile(p.x,p.y).worldEditBlocked};
+ const ctx={surface,nav,blueprint,terrain:{elevationStep:()=>true},visualKind:r=>r.tile.terrain,habitatRule:()=>null};
+ const a={...fence(100,100,1),map:'region'},b={...fence(101,100,2),map:'region'};
+ const one=batch({construction:[a,b]});W.applyPhysical(layers(one),ctx);
+ assert.equal(blueprint.editorRegionalConstruction['100,100'].mask,2);
+ assert.equal(nav.valid({map:'region',x:100,y:100}),false);
+ const two=batch({construction:[{...a,beforeAssetId:a.assetId,assetId:null,id:null}]});
+ W.applyPhysical(layers(two),ctx);
+ assert.equal(blueprint.editorRegionalConstruction['101,100'].mask,0);
+ assert.equal(nav.valid({map:'region',x:100,y:100}),true);
+ assert.equal(tile(100,100).terrain,'grass');
+});
+test('regional pond blocks traversal and preserves original material on removal',()=>{
+ const tiles=new Map(),blueprint={details:{},region:{places:[],gates:[],interactive:[],npcs:[]}},tile=(x,y)=>tiles.get(x+','+y)||{x,y,cellX:4,cellY:4,terrain:'grass',level:0};
+ const surface={sample:(x,y)=>({position:{map:'region',x,y},tile:tile(x,y)}),localOverride:()=>null,setWorldEditTile:(x,y,t)=>tiles.set(x+','+y,t)};
+ const nav={endpoints:()=>[],valid:p=>!tile(p.x,p.y).worldEditBlocked};
+ const ctx={surface,nav,blueprint,terrain:{elevationStep:()=>true},visualKind:r=>r.tile.terrain,habitatRule:()=>null};
+ const a={...fence(100,100,1),map:'region',assetId:'build:pond'};
+ W.applyPhysical(layers(batch({construction:[a]})),ctx);
+ assert.equal(tile(100,100).naturalBorder,'pond');assert.equal(nav.valid({map:'region',x:100,y:100}),false);
+ W.applyPhysical(layers(batch({construction:[{...a,beforeAssetId:a.assetId,assetId:null,id:null}]})),ctx);
+ assert.equal(tile(100,100).naturalBorder,undefined);
+});
+test('published local fences support replacement and removal with updated masks',()=>{
+ const {m,ctx}=fixture(),a=fence(4,4,1),b=fence(5,4,2);
+ W.applyPhysical(layers(batch({construction:[a,b]})),ctx);
+ const replacement={...a,beforeAssetId:a.assetId,assetId:'build:cliff:N:1',id:'published:batch-fixture:draft:3'};
+ W.applyPhysical(layers(batch({construction:[replacement]})),ctx);
+ assert.equal(m.residentialYards.fences['4,4'],undefined);assert.equal(m.residentialYards.fences['5,4'].mask,0);
+ W.applyPhysical(layers(batch({construction:[{...replacement,beforeAssetId:replacement.assetId,assetId:null,id:null}]})),ctx);
+ assert.equal(m.elevation['4,4'],undefined);assert.equal(ctx.nav.valid({map:'chart',x:4,y:4},{}),true);
+});
+test('native open fence gate keeps cardinal joins and walkability',()=>{
+ const {m,ctx}=fixture(),a=fence(3,4,1),b={...fence(4,4,2),assetId:'build:fence:brown:gate:horizontal:open'},c=fence(5,4,3);
+ W.applyPhysical(layers(batch({construction:[a,b,c]})),ctx);
+ assert.equal(m.editorConstruction['4,4'].mask,10);assert.equal(ctx.nav.valid({map:'chart',x:4,y:4},{}),true);
+});
+test('delete eligible residents and repeatable reward-free props without stale reservations',()=>{
+ const {m,ctx}=fixture();m.interactive[0].type='other';
+ const records=[{...record(9,5),source:{id:'resident',x:9,y:5},action:'delete'},{...record(10,7),source:{id:'sign',kind:'prop',x:10,y:7},action:'delete'}];
+ W.applyPhysical(layers(batch({objects:records})),ctx);assert.equal(m.npcs.length,0);assert.equal(m.interactive.length,0);
+ const cells=records.map(r=>({...q(r.x,r.y),objectProposal:{id:(r.source.kind==='prop'?'prop:':'npc:')+'chart:'+r.source.id,action:'delete'}}));
+ const draft={format:'critters-hoshino-editor-draft',version:2,sourceRevision:'fixture',base:[],cells};
+ const evidence={format:'critters-native-scenery-evidence',version:1,draft,assets:[],baselines:records.map(r=>({...q(r.x,r.y),extra:{kind:'objects',record:r}}))};
+ assert.equal(B.plan(draft,{evidence}).readyForCandidate,true);
+});
+test('native aquatic habitat reaches fishing configuration',()=>{
+ const {ctx}=fixture(),r=W.habitatRecord({...q(8,8),gameplay:{encounter:'chart:1,2'}},ctx);
+ W.applyPhysical(layers(batch({habitats:[r]})),ctx);
+ const raw=ctx.surface.sample(8,8),target=W.aquaticTarget(raw,ctx.blueprint.details.chart,ctx.habitatRule);
+ assert.equal(target.config.rate,12);assert.equal(target.config.entries[0].speciesId,'fixture');
 });
