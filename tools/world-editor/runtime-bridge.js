@@ -361,13 +361,17 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
     if(Object.hasOwn(c,'terrain'))try{W.assertTerrainTarget({...c,before:material,after:c.terrain},ctx);terrainSafe=true}catch(e){terrainReason=e.message}
    }
    let extra=null;
-   const kind=c.asset?.assetId?.startsWith('build:')?'construction':Object.hasOwn(c.gameplay||{},'encounter')?'habitats':c.gameplay?.entity?.kind==='npc'?'objects':null;
+   const kind=Object.hasOwn(c,'asset')&&(c.asset?.assetId?.startsWith('build:')||b?.asset?.assetId?.startsWith('build:')||W.readConstruction(c,ctx))?'construction':Object.hasOwn(c.gameplay||{},'encounter')?'habitats':c.gameplay?.entity?.kind==='npc'?'objects':null;
    if(kind){
     extra={kind};try{
-     if(!b||!raw||protectedReason||b.asset||c.objectProposal||c.recoveryProposal||c.structuralProposal||c.terrainProposal||['asset','terrain','gameplay','objectProposal'].filter(k=>Object.hasOwn(c,k)).length!==1)throw Error('Protected or layered native target');
+     if(!b||!raw||kind!=='construction'&&(protectedReason||b.asset||c.structuralProposal)||c.objectProposal||c.recoveryProposal||c.terrainProposal||['asset','terrain','gameplay','objectProposal'].filter(k=>Object.hasOwn(c,k)).length!==1)throw Error('Protected or layered native target');
      const q={x:c.x,y:c.y,map:c.map,localX:c.localX,localY:c.localY,terrain:ctx.visualKind(raw)};
      if(kind==='habitats'){if(!b.encounterEligible||!gameplayCheck(b,c.gameplay,null))throw Error('Unsupported native habitat target');extra.record=W.habitatRecord(c,ctx)}
-     if(kind==='construction'){if(!b.sceneryInspected||!b.editable||b.groundSource!=='settlement-ground'||c.asset.origin!=='draft'||c.asset.boundary)throw Error('Only clean native settlement ground supports new construction');extra.record=W.inspectExtra(kind,{...q,assetId:c.asset.assetId,id:'published:batch-preview:'+c.asset.id},ctx)}
+     if(kind==='construction'){
+      const before=W.readConstruction(c,ctx),native=before!==null;
+      if(!b.sceneryInspected||!native&&(!b.editable||b.asset||protectedReason||!(c.map==='region'?b.groundSource?.startsWith('regional-'):b.groundSource==='settlement-ground'))||native&&b.asset?.assetId!==before||c.asset&&c.asset.origin!=='draft'||c.asset?.boundary)throw Error('Construction requires inspected empty ground or an exact published structure');
+      extra.record=W.inspectExtra(kind,{...q,terrain:native?(nav.mapDetail(c.map)?.editorConstruction?.[c.localX+','+c.localY]?.terrain??q.terrain):q.terrain,beforeAssetId:before,assetId:c.asset?.assetId??null,id:c.asset?'published:batch-preview:'+c.asset.id:null},ctx)
+     }
      if(kind==='objects'){const n=entityById.get(c.gameplay.entity.id);if(!b.sceneryInspected||b.groundSource!=='settlement-ground'||!gameplayCheck(b,c.gameplay,null)||!n?.eligible||Object.keys(c.gameplay).length!==1)throw Error('Protected native resident destination');extra.record=W.inspectExtra(kind,{...q,source:{id:n.id,x:n.x,y:n.y}},ctx)}
     }catch(e){extra.reason=e.message}
    }
