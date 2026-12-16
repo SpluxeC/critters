@@ -107,15 +107,19 @@ function chartConnectivity(m,map,nav,cap,topology){
  return {labels,edges};
 }
 
+function checkpointMargin(blueprint,t,x,y){
+ const gates=(blueprint.region.gates||[]).filter(g=>g.x===t.cellX&&g.y===t.cellY);
+ return gates.length>0&&!t.overlay&&!t.path&&!t.bridge&&!t.waterRoute&&gates.every(g=>Math.abs(x-(g.x*25+12))+Math.abs(y-(g.y*25+12))>1);
+}
 function regionalForestGuard(blueprint,terrain,surface,nav,plants,caps){
  const key=(x,y)=>x+','+y,dirs=[[0,-1],[1,0],[0,1],[-1,0]],blocked=new Map(plants.filter(o=>o.boundary).map(o=>[key(o.x,o.y),o]));
- const markers=new Set([...(blueprint.region.places||[]),...(blueprint.region.gates||[]),...(blueprint.region.interactive||[]),...(blueprint.region.npcs||[]),...(blueprint.region.npcs||[]).flatMap(n=>n.patrol||[])].map(o=>key(o.x,o.y)));
+ const markers=new Set([...(blueprint.region.places||[]),...(blueprint.region.interactive||[]),...(blueprint.region.npcs||[]),...(blueprint.region.npcs||[]).flatMap(n=>n.patrol||[])].map(o=>key(o.x,o.y)));
  const endpoints=nav.endpoints('region'),cache=new Map();
  const read=(x,y)=>{const k=key(x,y);if(!cache.has(k)){if(cache.size>=200000)throw Error('Regional forest proof exceeds sample budget; split the draft');cache.set(k,surface.sample(x,y))}return cache.get(k)};
  const safe=t=>t&&['grass','yard','snow','sand','desert','rice','swamp','beach'].includes(t.terrain)&&!t.overlay&&!t.path&&!t.bridge&&!t.waterRoute&&!t.naturalBorder&&!t.restriction&&!t.cutter&&!t.elevationKind&&!t.level&&!t.ledgeDirection&&!t.encounter&&!t.encounterConfig&&!t.landGrass&&!t.connectorIds?.length&&!t.settlementBoundaryTheme&&!t.editorConstruction&&!t.editorGroundMaterial&&!markers.has(key(t.cellX,t.cellY));
  for(const o of plants){
   const p={map:'region',x:o.x,y:o.y},r=read(o.x,o.y);
-  if(r?.position.map!=='region'||!safe(r.tile)||!caps.every(c=>nav.valid(p,c))||endpoints.some(e=>Math.abs(e.x-o.x)<=3&&Math.abs(e.y-o.y)<=4))throw Error('Protected regional forest target '+key(o.x,o.y));
+  if(r?.position.map!=='region'||!safe(r.tile)||((blueprint.region.gates||[]).some(g=>g.x===r.tile.cellX&&g.y===r.tile.cellY)?!checkpointMargin(blueprint,r.tile,o.x,o.y)||!caps.some(c=>nav.valid(p,c)):!caps.every(c=>nav.valid(p,c)))||endpoints.some(e=>Math.abs(e.x-o.x)<=3&&Math.abs(e.y-o.y)<=4))throw Error('Protected regional forest target '+key(o.x,o.y));
   for(let dy=-3;dy<=3;dy++)for(let dx=-2;dx<=2;dx++){const n=read(o.x+dx,o.y+dy);if(n?.position.map!=='region'||!n.tile||n.tile.connectorIds?.length||n.tile.ledgeDirection||n.tile.settlementBoundaryTheme)throw Error('Regional forest touches protected chart or connector buffer')}
  }
  const seen=new Set();
@@ -129,6 +133,9 @@ function regionalForestGuard(blueprint,terrain,surface,nav,plants,caps){
    const step=(x,y,nx,ny)=>pass(x,y)&&pass(nx,ny)&&terrain.elevationStep(read(x,y).tile,read(nx,ny).tile,nx-x,ny-y)&&terrain.elevationStep(read(nx,ny).tile,read(x,y).tile,x-nx,y-ny);
    const neighbors=new Map();
    for(const o of group)for(const [dx,dy] of dirs){const x=o.x+dx,y=o.y+dy,k=key(x,y);if(!blocked.has(k)&&step(o.x,o.y,x,y))neighbors.set(k,{x,y})}
+   // A checkpoint that is still locked at this progression stage has no
+   // accessible planted cells to disconnect. Check it when unlocked instead.
+   if(!group.some(o=>pass(o.x,o.y)))continue;
    if(!neighbors.size)throw Error('Regional forest removes an isolated accessible area');
    const start=neighbors.values().next().value,queue=[start],visited=new Set([key(start.x,start.y)]);
    let remaining=neighbors.size-1;
@@ -569,7 +576,7 @@ function assertSceneryTarget(r,{surface,nav,blueprint,visualKind,habitatRule}){
 // The renderer consumes the same material and collision records as navigation.
 const LAND=['grass','yard','path','road','plaza','stone','sand','desert','snow','swamp','rice','beach','floor','wood','cavefloor'];
 const BLOCKED=['forest','rock','mountain','volcanic','wall','cavewall'];
-function physicalTarget(r,ctx,{forest=false,terrain=false,construction=false,ignoreGate=null}={}){
+function physicalTarget(r,ctx,{forest=false,terrain=false,construction=false,ignoreGate=null,checkpointPlant=false}={}){
  const {surface,nav,blueprint,visualKind,habitatRule}=ctx,raw=surface.sample(r.x,r.y),p=raw?.position,t=raw?.tile,m=p?.map==='region'?null:blueprint.details[p?.map],k=r.localX+','+r.localY;
  if(!p||p.map!==r.map||p.x!==r.localX||p.y!==r.localY)throw Error('World coordinate mismatch');
  const existingBuild=construction&&(p.map==='region'?t.worldEditConstruction:m?.editorWorldConstruction?.[k]),material=visualKind(raw),nativeForest=!!(t.naturalBorder==='forest'||typeof t==='string'&&t==='forest'||t.worldEditForest||m?.editorWorldForests?.[k]);
@@ -577,12 +584,12 @@ function physicalTarget(r,ctx,{forest=false,terrain=false,construction=false,ign
  if(!construction&&(t.worldEditConstruction||m?.editorWorldConstruction?.[k]))throw Error('Protected published construction');
  if(surface.localOverride(p.map,p.x,p.y)||t.bridge||t.waterRoute||t.connectorIds?.length||!existingBuild&&(t.ledgeDirection||t.elevationKind||t.level)||t.cutter||t.restriction||t.naturalBorder&&!(forest&&t.naturalBorder==='forest')&&!(terrain&&t.naturalBorder==='pond')||t.waterfall||t.waterfallDirection||m?.restrictions?.[k]||!existingBuild&&m?.elevation?.[k]||m?.hinodeLandscape?.solids?.[k]||m?.hinodeSpatial?.privateCells?.[k]||!construction&&m?.residentialYards?.fences?.[k]||endpoints.some(e=>Math.abs(e.x-p.x)+Math.abs(e.y-p.y)<=1)||(m?.places||[]).some(o=>p.x>=o.x&&p.x<o.x+(o.w||1)&&p.y>=o.y&&p.y<o.y+(o.h||1))||[...(m?.interactive||[]),...(m?.npcs||[]),...(m?.gates||[]).filter(g=>g.id!==ignoreGate),...(m?.npcs||[]).flatMap(o=>o.patrol||[])].some(o=>o.x===p.x&&o.y===p.y))throw Error('Protected physical tile');
  if(p.map==='region'&&t.overlay&&t.overlay!=='path')throw Error('Protected regional overlay');
- if(p.map==='region'&&(blueprint.region?.gates||[]).some(g=>g.x===t.cellX&&g.y===t.cellY))throw Error('Protected regional checkpoint');
+ if(p.map==='region'&&(blueprint.region?.gates||[]).some(g=>g.x===t.cellX&&g.y===t.cellY)&&!(checkpointPlant&&checkpointMargin(blueprint,t,r.x,r.y)))throw Error('Protected regional checkpoint');
  const habitat=habitatRule(t,m,p.x,p.y);
  return {raw,p,t,m,k,material,nativeForest,habitat};
 }
 function assertForestTarget(r,ctx){
- const v=physicalTarget(r,ctx,{forest:true}),b=r.before,a=r.after;
+ const b=r.before,a=r.after,v=physicalTarget(r,ctx,{forest:true,checkpointPlant:!!a?.boundary&&!b?.boundary});
  if(v.material!==r.terrain||!forestSpec(b?.assetId)&&!forestSpec(a?.assetId))throw Error('Forest baseline changed');
  if(v.habitat)throw Error('Remove encounter habitat before forest changes');
  if(v.m?.editorWorldRuleBlocks?.[v.k]||v.t.worldEditRuleBlock)throw Error('Remove explicit collision rule before changing forest');
@@ -621,8 +628,10 @@ function applyPhysical(layers,ctx){
   const groundCells=new Set((batch.terrain||[]).map(r=>key(r.map,r.localX,r.localY)));
   const byGround=new Map((batch.terrain||[]).map(r=>[key(r.map,r.localX,r.localY),r])),pairedScenery=new Set(),pairedRules=new Set();
   for(const r of batch.scenery){const k=key(r.map,r.localX,r.localY),t=byGround.get(k);if(!t)continue;
-   if(!['grass','yard','path','road','plaza','stone','sand','snow','beach'].includes(t.before)||!['grass','yard','path','road','plaza','stone','sand','snow','beach'].includes(t.after)||r.terrain!==t.after||[r.before,r.after].some(a=>a&&!a.assetId.startsWith('decor:')))throw Error('Unsupported terrain/scenery combination');
-   assertSceneryTarget({...r,terrain:t.before},ctx);pairedScenery.add(k);
+   const localForest=r.map!=='region'&&!r.before&&!!forestSpec(r.after?.assetId)&&['grass','yard','sand','snow'].includes(t.after);
+   if(!['grass','yard','path','road','plaza','stone','sand','snow','beach'].includes(t.before)||!['grass','yard','path','road','plaza','stone','sand','snow','beach'].includes(t.after)||r.terrain!==t.after||!localForest&&[r.before,r.after].some(a=>a&&!a.assetId.startsWith('decor:')))throw Error('Unsupported terrain/scenery combination');
+   if(localForest)assertForestTarget({...r,terrain:t.before},ctx);else assertSceneryTarget({...r,terrain:t.before},ctx);
+   pairedScenery.add(k);
   }
   for(const r of batch.rules||[]){const k=key(r.map,r.localX,r.localY),t=byGround.get(k);if(!t)continue;
    if(r.kind!=='block'||occupied.has(k)||r.terrain!==t.after||!['grass','yard','path','road','plaza','stone'].includes(t.after))throw Error('Unsupported terrain/rule combination');

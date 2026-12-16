@@ -53,3 +53,26 @@ test('fishing resolves only eligible native aquatic habitat with valid config',(
 });
 
 test('terrain plus decorative placement replays against original and final material',()=>{const fx=fixture(),at=c(10,{terrain:'sand',asset:{id:'draft:1',assetId:'decor:flower-cluster',origin:'draft'}}),d0=d([at]),ev=evidence(d0,[c(10,{terrain:'grass',asset:null})]);ev.assets.push({id:'decor:flower-cluster',placeable:true,terrain:['grass','sand']});const plan=B.plan(d0,{evidence:ev,batchId:'batch-a'});assert.equal(plan.readyForCandidate,true);assert.equal(plan.counts.compiled,2);fx.apply(plan.scenery,plan.terrain);assert.equal(fx.tile(10,10).terrain,'sand');assert.equal(plan.scenery[0].terrain,'sand');ev.assets[1].terrain=['grass'];assert.equal(B.plan(d0,{evidence:ev}).readyForCandidate,false)});
+
+test('checkpoint margin planting retains native access requirements and the marker',()=>{
+ const fx=fixture(),gate={id:'g',name:'Trail checkpoint',x:1,y:0,requirement:'Badge 1'};fx.ctx.blueprint.region.gates.push(gate);
+ const baseValid=fx.nav.valid;fx.nav.valid=(p,cap)=>baseValid(p,cap)&&!(p.map==='region'&&Math.floor(p.x/25)===1&&Math.floor(p.y/25)===0&&cap.badges<1);
+ const plant=c(26,{terrain:'grass',before:null,after:f('published:batch-a:draft:1'),depth:true});
+ assert.doesNotThrow(()=>W.assertForestTarget(plant,fx.ctx));
+ assert.throws(()=>W.assertForestTarget({...plant,x:37,y:12,localX:37,localY:12},fx.ctx),/checkpoint/);
+ fx.apply([plant]);assert.equal(fx.nav.valid({map:'region',x:26,y:10},{badges:8}),false);
+ assert.equal(fx.nav.valid({map:'region',x:27,y:10},{badges:0}),false);
+ assert.equal(fx.nav.valid({map:'region',x:27,y:10},{badges:8}),true);
+ assert.deepEqual(fx.ctx.blueprint.region.gates,[gate]);
+});
+test('local path repaint and forest placement compile atomically and retain navigation proof',()=>{
+ const fx=fixture(),at={x:103,y:13,map:'town',localX:3,localY:3,terrain:'grass',asset:f('draft:1'),structuralProposal:true,terrainProposal:true};
+ fx.local.terrain[27]='path';const d0=d([at]),ev=evidence(d0,[{...at,terrain:'path',asset:null}]);ev.assets[0].terrain=['grass','yard'];
+ const p=B.plan(d0,{evidence:ev,batchId:'batch-a'});assert.equal(p.readyForCandidate,true);assert.equal(p.counts.compiled,2);fx.apply(p.scenery,p.terrain);assert.equal(fx.local.terrain[27],'grass');assert.equal(fx.local.editorWorldBlocks['3,3'],true);
+});
+test('painting dry ground beneath a compatible decoration preserves its native identity',()=>{
+ const fx=fixture(),at=c(10,{terrain:'grass'}),d0=d([at]),a={id:'native:region:10,10:flower-cluster',assetId:'decor:flower-cluster',origin:'native',w:25,h:17};
+ fx.map.set('10,10',{terrain:'stone',routeIds:[]});const ev=evidence(d0,[c(10,{terrain:'stone',asset:a})]);ev.assets.push({id:a.assetId,placeable:true,terrain:['grass','stone']});
+ const p=B.plan(d0,{evidence:ev,batchId:'batch-a'});assert.equal(p.counts.compiled,1);assert.equal(p.scenery.length,1);assert.deepEqual(p.scenery[0].before,a);assert.deepEqual(p.scenery[0].after,a);fx.apply(p.scenery,p.terrain);assert.equal(fx.tile(10,10).terrain,'grass');
+ ev.assets[1].terrain=['stone'];assert.equal(B.plan(d0,{evidence:ev}).counts.pending,1);
+});

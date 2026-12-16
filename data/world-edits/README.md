@@ -75,3 +75,7 @@ If a mixed draft cannot be restored, use **Saved drafts → Export evidence dire
 ## First-draft evidence repair (11.32.17)
 
 The first original draft and the initial evidence have identical authored base and cell records but different hosted source revisions. The batch planner now explicitly records this exact revision-only reconciliation without rewriting either file; all other envelope changes still fail closed. Native tall grass previously returned from the renderer before the scenery-capture branch, leaving habitat erasure evidence uninspected. The editor instrumentation now captures the native grass branch without enabling ordinary scenery placement. Native encounter profile, protected terrain, and traversal checks remain mandatory. Fresh evidence and native release acceptance are required; no production map data is changed.
+
+## Approved first-draft compatibility expansion
+
+Checkpoint-margin woodland placement may be evaluated without removing or changing the underlying gate. The actual marker, native paths, bridges, seams and other protected features remain guarded; detour proof checks each accessible progression state. Local dry path-to-ground repaint paired with a new forest placement now compiles atomically and retains native chart graph checks. Terrain-only repaint beneath compatible native decorative art creates an explicit identity-preserving scenery record rather than discarding the decoration. These are adapter changes, not publication authorization. Fresh native evidence and complete replay remain required.

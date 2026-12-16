@@ -48,7 +48,7 @@ function evidenceIndex(draft,evidence){
  for(const a of evidence.assets){if(!a||typeof a.id!=='string'||assets.has(a.id))throw Error('Duplicate asset evidence');assets.set(a.id,a)}
  return {cells,assets,...(revisionOnly?{evidenceSourceRevision:evidence.draft.sourceRevision}:{})};
 }
-const sceneryGroundPair=(cell,b)=>own(cell,'terrain')&&own(cell,'asset')&&ACTION.filter(k=>own(cell,k)).length===2&&!!b&&b.terrain!==cell.terrain&&['grass','yard','path','road','plaza','stone','sand','snow','beach'].includes(b.terrain)&&['grass','yard','path','road','plaza','stone','sand','snow','beach'].includes(cell.terrain)&&[b.asset,cell.asset].every(a=>!a||a.assetId?.startsWith('decor:')&&!a.boundary)&&!!(b.asset||cell.asset);
+const sceneryGroundPair=(cell,b)=>own(cell,'terrain')&&own(cell,'asset')&&ACTION.filter(k=>own(cell,k)).length===2&&!!b&&b.terrain!==cell.terrain&&['grass','yard','path','road','plaza','stone','sand','snow','beach'].includes(b.terrain)&&['grass','yard','path','road','plaza','stone','sand','snow','beach'].includes(cell.terrain)&&([b.asset,cell.asset].every(a=>!a||a.assetId?.startsWith('decor:')&&!a.boundary)||cell.map!=='region'&&!b.asset&&!!W.forestSpec(cell.asset?.assetId)&&['grass','yard','sand','snow'].includes(cell.terrain))&&!!(b.asset||cell.asset);
 const blockGroundPair=(cell,b)=>own(cell,'terrain')&&ACTION.filter(k=>own(cell,k)).length===2&&cell.gameplay?.collision==='block'&&Object.keys(cell.gameplay).length===1&&!!b&&b.terrain!==cell.terrain&&['grass','yard','path','road','plaza','stone'].includes(cell.terrain)&&!b.asset;
 function compileScenery(op,cell,evidence,published,batchId){
  if(!evidence)return {reason:'Export native scenery evidence for this exact draft'};
@@ -67,15 +67,26 @@ function compileScenery(op,cell,evidence,published,batchId){
  const after=normalize(a,true);
  return {record:{...coord(cell),terrain:sceneryGroundPair(cell,b)?cell.terrain:b.terrain,before:normalize(before),after,depth:!!(a&&(W.forestSpec(a.assetId)||(a.h??17)>24||b.depth&&a.origin==='native'))}};
 }
+// Keep the exact native decoration identity when an explicit ground repaint
+// leaves an existing compatible decoration untouched. Material-sensitive art
+// may otherwise disappear as the procedural renderer changes its placement.
+function retainedDecoration(cell,b,evidence){
+ if(!b?.inspected||!b.asset||!b.asset.assetId?.startsWith('decor:')||b.asset.boundary||b.asset.origin!=='native'||ACTION.filter(f=>own(cell,f)).length!==1||!['grass','yard','path','road','plaza','stone','sand','snow','beach'].includes(b.terrain))return null;
+ const art=evidence.assets.get(b.asset.assetId);
+ if(!art?.terrain?.includes(cell.terrain))return null;
+ const a={id:b.asset.id,assetId:b.asset.assetId,origin:'native',w:b.asset.w??25,h:b.asset.h??17};
+ return {...coord(cell),terrain:cell.terrain,before:a,after:clone(a),depth:!!(b.depth||a.h>24)};
+}
 function compileTerrain(cell,evidence,published){
  const b=evidence?.cells.get(coords(cell)),phase=cell.terrain==='water'||b?.terrain==='water'?PHASE.water:PHASE.terrain;
  if(!b||!W.same(coord(b),coord(cell))||!b.terrainSafe)return {reason:b?.terrainReason||'Export native terrain evidence for this exact draft',phase};
  if(ACTION.some(f=>f!=='terrain'&&own(cell,f))&&!sceneryGroundPair(cell,b)&&!blockGroundPair(cell,b))return {reason:'Combined same-cell changes require the layered adapter',phase:PHASE.layered};
  if(!W.MATERIALS.includes(b.terrain)||!W.MATERIALS.includes(cell.terrain)||b.terrain===cell.terrain)return {reason:'Unsupported or unchanged terrain',phase};
- if(b.asset&&!sceneryGroundPair(cell,b))return {reason:'Terrain beneath existing scenery requires an explicit retained or erased asset record',phase:PHASE.layered};
+ const retained=retainedDecoration(cell,b,evidence);
+ if(b.asset&&!sceneryGroundPair(cell,b)&&!retained)return {reason:'Terrain beneath existing scenery requires an explicit retained or erased asset record',phase:PHASE.layered};
  const prior=published.terrainAt(cell.map,cell.localX,cell.localY);
  if(prior&&prior.after!==b.terrain)return {reason:'Earlier published terrain differs from evidence',phase};
- return {record:{...coord(cell),before:b.terrain,after:cell.terrain}};
+ return {record:{...coord(cell),before:b.terrain,after:cell.terrain},retained};
 }
 function compileEncounter(cell,evidence,published){
  const b=evidence?.cells.get(coords(cell));
@@ -142,7 +153,7 @@ function plan(draft,{evidence=null,published=W.buildLayers({format:W.FORMAT,vers
   }
   if(op.kind==='entrance'){const e=proof?.cells.get(coords(c0)),v=e?.entranceRecord;let reason='';try{if(ACTION.filter(k=>own(c0,k)).length!==1||Object.keys(c0.gameplay).length!==1||!v||!W.same(coord(v),coord(c0))||c0.gameplay.entity.id!==v.source.id+':a')throw Error(e?.entranceReason||'Export matching native entrance evidence');W.validateEntranceRecord(v)}catch(err){reason=err.message}if(reason)results.push({...op,status:'pending',phase:PHASE.object,reason});else{entrances.push(clone(v));results.push({...op,status:'compiled'})}continue}
   if(op.kind==='gate'||op.kind==='gameplay'&&c0.gameplay?.collision==='block'){const rr=compileRule(c0,proof,published);if(rr.reason)results.push({...op,status:'pending',phase:PHASE[op.kind],reason:rr.reason});else{rules.push(rr.record);results.push({...op,status:'compiled'})}continue}
-  if(op.field==='terrain'){const r=compileTerrain(draft.cells[op.index],proof,published);if(r.reason)results.push({...op,status:'pending',phase:r.phase,reason:r.reason});else{terrain.push(r.record);results.push({...op,kind:r.record.before==='water'||r.record.after==='water'?'water':'terrain',status:'compiled'})}continue}
+  if(op.field==='terrain'){const r=compileTerrain(draft.cells[op.index],proof,published);if(r.reason)results.push({...op,status:'pending',phase:r.phase,reason:r.reason});else{terrain.push(r.record);const result={...op,kind:r.record.before==='water'||r.record.after==='water'?'water':'terrain',status:'compiled'};results.push(result);if(r.retained){if(byId.has(r.retained.after.id))throw Error('Duplicate retained decoration identity');byId.set(r.retained.after.id,r.retained);scenery.push(r.retained);byCell.set(coords(r.retained),{record:r.retained,result});}}continue}
   if(op.kind==='construction'||op.field==='asset'&&W.constructionSpec(proof?.cells.get(coords(draft.cells[op.index]))?.asset?.assetId)){
    const r=compileConstruction(draft.cells[op.index],proof,published,batchId);if(r.reason)results.push({...op,kind:'construction',status:'pending',phase:r.phase,reason:r.reason});else{construction.push(r.record);results.push({...op,kind:'construction',status:'compiled'})}continue}
   if(op.kind==='object'){const r=compileObject(draft.cells[op.index],proof,published);if(r.reason)results.push({...op,status:'pending',phase:r.phase,reason:r.reason});else{objects.push(r.record);results.push({...op,status:'compiled'})}continue}
