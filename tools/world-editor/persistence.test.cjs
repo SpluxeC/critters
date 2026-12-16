@@ -38,3 +38,21 @@ test('IndexedDB store migrates legacy autosave and preserves checkpoint across n
  const p=P.pack({cells:[cell]},proof);P.createStore(legacy).save(p);
  const a=P.createLargeStore(idb,legacy,()=> 'test');assert.deepEqual((await a.read()).current.draft,p);await a.checkpoint(p,'First');await a.save({...p,cells:[]});const b=P.createLargeStore(idb,legacy);const v=await b.read();assert.equal(v.current.draft.cells.length,0);assert.equal(v.revisions[0].label,'First');assert.deepEqual(v.revisions[0].draft,p);assert.deepEqual(P.createStore(legacy).read().current.draft,p);
 });
+
+test('multiple strokes can exceed the previous 10000 changed-cell total',()=>{
+ const m=create({width:250,height:150,assets:[],baseCell:(x,y)=>({x,y,map:'region',localX:x,localY:y,terrain:'grass',terrainPreview:true,editable:true,asset:null})});
+ const pts=(start,n)=>Array.from({length:n},(_,i)=>({x:(start+i)%250,y:Math.floor((start+i)/250)}));
+ assert.equal(m.terrain(pts(0,12000),'yard').painted,12000);
+ assert.equal(m.terrain(pts(12000,12000),'yard').painted,12000);
+ assert.equal(m.status().cells,24000);m.undo();assert.equal(m.status().cells,12000);
+});
+test('encounter brush and eraser persist explicit native removal, erase new habitat, and skip protected areas',()=>{
+ const make=()=>create({width:10,height:10,assets:[],baseCell:(x,y)=>({x,y,map:'region',localX:x,localY:y,terrain:'grass',terrainPreview:true,waterEditable:true,editable:false,terrainEditable:false,encounterEligible:x!==4,nativeEncounter:x===1?'land':null,asset:null}),gameplayCheck:(b,g,a)=>b.encounterEligible&&!a&&['none','region:3,3'].includes(g.encounter)});
+ const m=make();assert.equal(m.gameplay([{x:2,y:1},{x:4,y:1}],{kind:'encounter',value:'region:3,3'}).edited,1);
+ assert.equal(m.eraseBrush([{x:1,y:1},{x:2,y:1},{x:4,y:1}]).deleted,2);
+ assert.equal(m.current(1,1).gameplay.encounter,'none');assert.equal(m.current(2,1).gameplay,null);
+ assert.equal(m.status().cells,1);const copy=make();copy.restore(m.snapshot().cells);assert.deepEqual(copy.snapshot().cells,m.snapshot().cells);
+ m.undo();assert.equal(m.current(1,1).gameplay,null);assert.equal(m.current(2,1).gameplay.encounter,'region:3,3');
+ assert.equal(m.gameplay([{x:1,y:1}],{kind:'encounter',value:'none'}).edited,1);
+ assert.equal(m.terrain([{x:1,y:1}],'water',{underAssets:true}).painted,1);
+});
