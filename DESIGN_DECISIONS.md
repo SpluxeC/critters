@@ -11,6 +11,7 @@ Preserve these established decisions; latest explicit owner instructions superse
 - Green perimeter trees in starting village; some pink trees inside. Tree shadows canopy-shaped, sized to widest canopy, not dark squares.
 
 ## World editing tools
+- 2026-12-15: Support whole-world drafts of up to 250,000 changed cells, IndexedDB recovery and conflict-safe merge. Identify clicked native artwork and terrain even if protected. Water/shoreline edits are visual drafts until a native water traversal/compiler adapter is verified; preserve bridges, linked objects and encounter semantics.
 - 2026-12-15: Forest brush may replace ground flowers. Progression gate requirements and positions should be editable, with add/delete support; keep separate from fence gates and validate progression before applying.
 - 2026-12-15: Permit planting trees and painting forest boundaries over empty route/path ground in the editor. Retain native travel until collision and connectivity review/compilation; no occupied-object overwrites.
 - 2026-12-15: Owner requested painting over existing route tiles. Terrain appearance may be changed and compatible assets placed on empty route tiles; preserve travel semantics and validate protected connections.
