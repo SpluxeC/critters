@@ -108,7 +108,7 @@ function checkExtraTarget(kind,r,ctx){
   return {raw,p,m,k,t:raw.tile,material:r.terrain};
  }
  const v=physicalTarget(r,ctx),{m,p,t,k}=v;
- if(v.material!==r.terrain||v.nativeForest||t.worldEditBlocked||m?.editorWorldBlocks?.[k]||t.overlay||m?.hinodeLandscape?.placements?.[k]||m?.hinodeLandscape?.materials?.[k])throw Error('Native target material or obstruction changed');
+ if(v.material!==r.terrain||v.nativeForest||t.editorConstruction||m?.editorConstruction?.[k]||t.worldEditBlocked||m?.editorWorldBlocks?.[k]||t.overlay||m?.hinodeLandscape?.placements?.[k]||m?.hinodeLandscape?.materials?.[k])throw Error('Native target material or obstruction changed');
  if(ctx.nav.endpoints(p.map).some(e=>Math.abs(e.x-p.x)+Math.abs(e.y-p.y)<=2))throw Error('Native endpoint safety buffer');
  if(kind==='habitats'){
   if(!same(readHabitat(v,ctx),r.before)||!same(sourceHabitat(r.source,ctx.blueprint),r.after))throw Error('Habitat source or target baseline changed');
@@ -196,8 +196,8 @@ function regionalForestGuard(blueprint,terrain,surface,nav,plants,caps){
 
 function regionalConstruction(all,ctx,caps){
  if(!all.length)return;
- const {surface,nav,blueprint,terrain}=ctx,records={...blueprint.editorRegionalConstruction},originals=new Map(),changed=new Set();
- const key=(x,y)=>x+','+y,read=(x,y)=>records[key(x,y)],ground=(x,y)=>read(x,y)?.baseTile||surface.sample(x,y)?.tile;
+ const {surface,nav,blueprint,terrain}=ctx,records=Object.fromEntries(Object.entries(blueprint.editorRegionalConstruction||{}).map(([k,a])=>[k,{...a}])),originals=new Map(),changed=new Set();
+ const key=(x,y)=>x+','+y,read=(x,y)=>records[key(x,y)],ground=(x,y)=>read(x,y)?.baseTile||originals.get(key(x,y))||surface.sample(x,y)?.tile;
  // Check new footprints before changing the surface, using the existing bounded detour certificate.
  const fresh=all.filter(a=>!a.r.beforeAssetId);
  if(fresh.length)regionalForestGuard(blueprint,terrain,surface,nav,fresh.map(({r})=>({x:r.x,y:r.y,boundary:true})),caps);
@@ -372,7 +372,7 @@ function physicalTarget(r,ctx,{forest=false,terrain=false}={}){
  if(!p||p.map!==r.map||p.x!==r.localX||p.y!==r.localY)throw Error('World coordinate mismatch');
  const material=visualKind(raw),nativeForest=!!(t.naturalBorder==='forest'||typeof t==='string'&&t==='forest'||t.worldEditForest||m?.editorWorldForests?.[k]);
  const endpoints=nav.endpoints(p.map);
- if(surface.localOverride(p.map,p.x,p.y)||t.bridge||t.waterRoute||t.connectorIds?.length||t.ledgeDirection||t.elevationKind||t.level||t.cutter||t.restriction||t.naturalBorder&&!(forest&&t.naturalBorder==='forest')&&!(terrain&&t.naturalBorder==='pond')||t.waterfall||t.waterfallDirection||m?.restrictions?.[k]||m?.elevation?.[k]||m?.hinodeLandscape?.solids?.[k]||m?.hinodeSpatial?.privateCells?.[k]||m?.residentialYards?.fences?.[k]||endpoints.some(e=>Math.abs(e.x-p.x)+Math.abs(e.y-p.y)<=1)||(m?.places||[]).some(o=>p.x>=o.x&&p.x<o.x+(o.w||1)&&p.y>=o.y&&p.y<o.y+(o.h||1))||[...(m?.interactive||[]),...(m?.npcs||[]),...(m?.gates||[]),...(m?.npcs||[]).flatMap(o=>o.patrol||[])].some(o=>o.x===p.x&&o.y===p.y))throw Error('Protected physical tile');
+ if(surface.localOverride(p.map,p.x,p.y)||t.editorConstruction||m?.editorConstruction?.[k]||t.bridge||t.waterRoute||t.connectorIds?.length||t.ledgeDirection||t.elevationKind||t.level||t.cutter||t.restriction||t.naturalBorder&&!(forest&&t.naturalBorder==='forest')&&!(terrain&&t.naturalBorder==='pond')||t.waterfall||t.waterfallDirection||m?.restrictions?.[k]||m?.elevation?.[k]||m?.hinodeLandscape?.solids?.[k]||m?.hinodeSpatial?.privateCells?.[k]||m?.residentialYards?.fences?.[k]||endpoints.some(e=>Math.abs(e.x-p.x)+Math.abs(e.y-p.y)<=1)||(m?.places||[]).some(o=>p.x>=o.x&&p.x<o.x+(o.w||1)&&p.y>=o.y&&p.y<o.y+(o.h||1))||[...(m?.interactive||[]),...(m?.npcs||[]),...(m?.gates||[]),...(m?.npcs||[]).flatMap(o=>o.patrol||[])].some(o=>o.x===p.x&&o.y===p.y))throw Error('Protected physical tile');
  if(p.map==='region'&&t.overlay&&t.overlay!=='path')throw Error('Protected regional overlay');
  if(p.map==='region'&&(blueprint.region?.gates||[]).some(g=>g.x===t.cellX&&g.y===t.cellY))throw Error('Protected regional checkpoint');
  const habitat=habitatRule(t,m,p.x,p.y);
