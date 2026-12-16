@@ -3,6 +3,8 @@
 Updated 2026-12-13. Source snapshot before non-fence artwork handoff: [d52ed0c](https://github.com/SpluxeC/critters/commit/d52ed0cb4d77cca139331057a1bfac18c10601e2). Reconcile current main before new development.
 
 ## Current focus
+2026-12-15 — Flower placement follow-up: ordinary asset and construction brushes now share the ground-flower replacement exception with the forest brush. Captured procedural settlement and ambient flowers are suppressed when a replacement is drafted. Other occupied assets remain protected; replacements are review-only. Hosted and loopback instrumentation updated, cache version bumped, model regression cases added. Browser and deployment verification pending.
+
 2026-12-15 — Forest brush may replace ground flower clusters and wildflower grass, while preserving other assets. Progression gate editor adds a checkpoint list, location markers, editable supported requirements, move/add/delete draft operations; local and regional semantics distinguished. Gate changes remain review-only, native progression unchanged. Tests pending.
 
 2026-12-15 — Route forest brush eligibility separated from native path compiler permissions. Empty dry route approaches and paths can show green and accept forest proposals even when protected for gameplay. Occupied tiles, water and physical structures remain excluded. Prior route editor and hosted CI passed at b7947b1; new tests pending.
