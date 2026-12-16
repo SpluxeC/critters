@@ -54,7 +54,7 @@ function chartConnectivity(m,map,nav,cap,topology){
  for(const id of nodes){const x=id%w,y=Math.floor(id/w);
   for(const [dx,dy] of topology.CARD){
    let nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=w||ny>=h)continue;
-   const a=m.editorConstruction?.[nx+','+ny];
+   const a=m.editorWorldConstruction?.[nx+','+ny]||m.editorConstruction?.[nx+','+ny];
    if(a?.family==='ledge'){
     if(topology.CARD[['N','E','S','W'].indexOf(a.direction)]?.join(',')!==[dx,dy].join(',')||(m.elevation?.[x+','+y]?.level||0)!==a.level)continue;
     nx+=dx;ny+=dy;if(nx<0||ny<0||nx>=w||ny>=h||(m.elevation?.[nx+','+ny]?.level||0)!==a.level-1)continue;

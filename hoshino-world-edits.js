@@ -269,14 +269,15 @@ function objectSource(m,kind,id){
  return list?.find(o=>o.id===id)||null;
 }
 function safeObject(kind,o){
- if(!o||o.requirement||o.quest||o.team||o.sight||o.legendarySpeciesId||o.destination||o.item||o.storyFlag||o.flag)return false;
- if(kind==='npc')return o.type==='resident'&&!(o.patrol||[]).length&&(!o.routine||o.routine==='stationary');
- return kind==='prop'&&o.type==='sign'&&o.repeatable===true;
+ if(!o||o.quest||o.team||o.sight||o.legendarySpeciesId||o.destination)return false;
+ if(kind==='npc')return !o.requirement&&!o.item&&!o.storyFlag&&!o.flag&&o.type==='resident'&&!(o.patrol||[]).length&&(!o.routine||o.routine==='stationary');
+ return kind==='prop'&&['sign','furniture','container','hidden','resource','other','switch'].includes(o.type)&&typeof o.id==='string'&&!!o.id;
 }
+function deletableProp(o){return safeObject('prop',o)&&['sign','furniture','other'].includes(o.type)&&o.repeatable===true&&!o.item&&!o.requirement&&!o.storyFlag&&!o.flag&&!o.quest&&!o.script&&!o.event&&!o.trigger&&!o.reward&&!o.rewards;}
 function deletableResident(o){return safeObject('npc',o)&&!o.sceneDecoration&&!o.reward&&!o.rewards&&!o.event&&!o.script&&!o.shop&&!o.service&&!o.trigger&&!o.interactionFlag&&!o.dialogueFlag&&!o.trainerId&&!o.battle&&!o.gift&&!o.flags&&!o.condition&&!o.conditions&&!o.onInteract&&!o.dialogueTree}
 function validateObjectRecord(r){
  if(!r||typeof r.map!=='string'||!r.map||r.map==='region'||r.map.startsWith('interior:')||!['x','y','localX','localY'].every(k=>Number.isInteger(r[k])&&r[k]>=0)||!['npc','prop'].includes(r.kind)||!['proposal','gameplay'].includes(r.mode)||typeof r.sourceId!=='string'||!r.sourceId||!safeObject(r.kind,r.before)||r.before.id!==r.sourceId||!['x','y'].every(k=>Number.isInteger(r.before[k])&&r.before[k]>=0)||!r.sourceWorld||!['x','y'].every(k=>Number.isInteger(r.sourceWorld[k])&&r.sourceWorld[k]>=0))throw Error('Invalid native object record');
- if(r.after===null){if(r.mode!=='proposal'||r.destWorld!==null||r.kind==='npc'&&!deletableResident(r.before))throw Error('Only plain signs and independent ambient residents may be deleted')}
+ if(r.after===null){if(r.mode!=='proposal'||r.destWorld!==null||(r.kind==='npc'?!deletableResident(r.before):!deletableProp(r.before)))throw Error('Only independent decorative objects and ambient residents may be deleted')}
  else if(!r.destWorld||!['x','y'].every(k=>Number.isInteger(r.destWorld[k])&&r.destWorld[k]>=0&&Number.isInteger(r.after[k])&&r.after[k]>=0)||!same(r.after,{...r.before,x:r.after.x,y:r.after.y})||r.after.x===r.before.x&&r.after.y===r.before.y)throw Error('Native object move changes identity or content');
  return r;
 }
