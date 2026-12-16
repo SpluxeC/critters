@@ -7676,6 +7676,10 @@ function drawHoshino(){
   const benchmarkScope=!inside&&(benchmark?.scope(q,t)||(expandedScope?'settlement':null)),cellKey=x+','+y;
   const benchmarkGroundFree=!entranceBuffer.has(cellKey)&&!propTiles.has(cellKey)&&!occupiedLots.has(cellKey);
   const benchmarkFree=benchmarkGroundFree&&!actorTiles.has(cellKey);
+  const permanentConstruction=!inside&&(q.map==='region'?blueprint.editorRegionalConstruction?.[k]:local?.editorConstruction?.[k]);
+  if(permanentConstruction?.family==='fence'){const sx=x*S-ox,sy=y*S-oy;depth.push({y:y+1,draw:()=>window.HoshinoFences.draw(ctx,sx,sy,S,permanentConstruction.style,permanentConstruction.mask,permanentConstruction.gate)});continue;}
+  if(permanentConstruction?.family==='ledge'){drawHoshinoLedge(x*S-ox,y*S-oy,permanentConstruction.direction,h,x,y,kind,[0,1,2,3].map(i=>!!(permanentConstruction.mask&1<<i)));continue;}
+  if(permanentConstruction)continue;
   const publishedScenery=!inside&&blueprint.worldEdits?.sceneryAt(q.map,q.x,q.y);
   if(publishedScenery){
    const a=publishedScenery.after;
@@ -7687,10 +7691,6 @@ function drawHoshino(){
    }
    continue;
   }
-  const permanentConstruction=!inside&&(q.map==='region'?blueprint.editorRegionalConstruction?.[k]:local?.editorConstruction?.[k]);
-  if(permanentConstruction?.family==='fence'){const sx=x*S-ox,sy=y*S-oy;depth.push({y:y+1,draw:()=>window.HoshinoFences.draw(ctx,sx,sy,S,permanentConstruction.style,permanentConstruction.mask,permanentConstruction.gate)});continue;}
-  if(permanentConstruction?.family==='ledge'){drawHoshinoLedge(x*S-ox,y*S-oy,permanentConstruction.direction,h,x,y,kind,[0,1,2,3].map(i=>!!(permanentConstruction.mask&1<<i)));continue;}
-  if(permanentConstruction)continue;
   const yardFence=!inside&&window.CRITTERS_RESIDENTIAL_YARDS.placement(local,q.x,q.y);
   if(yardFence){const sx=x*S-ox,sy=y*S-oy;depth.push({y:y+1,draw:()=>window.HoshinoFences.draw(ctx,sx,sy,S,yardFence.style,yardFence.mask)});continue;}
   const landscape=!inside&&window.CRITTERS_RESIDENTIAL_YARDS.landscapePlacement(local,q.x,q.y);
