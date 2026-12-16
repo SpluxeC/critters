@@ -84,7 +84,7 @@ function plan(draft,{evidence=null,published=W.buildLayers({format:W.FORMAT,vers
   if(catalog&&[record.before,record.after].some(a=>a&&!W.forestSpec(a.assetId)&&!catalog.has(a.assetId.slice(6)))){results.push({...op,status:'pending',phase:'11.32.3',reason:'Missing native decoration artwork'});continue}
   if(record.after&&byId.has(record.after.id))throw Error('Duplicate compiled destination identity');
   if(record.after)byId.set(record.after.id,record);
-  const result={...op,status:'compiled'};results.push(result);scenery.push(record);byCell.set(coords(c),{record,result});
+  const result={...op,kind:W.forestSpec(record.before?.assetId)||W.forestSpec(record.after?.assetId)?'forest':'scenery',status:'compiled'};results.push(result);scenery.push(record);byCell.set(coords(c),{record,result});
  }
  // Native moves must remove their exact source in the SAME batch, preserve art
  // and dimensions, and retain the stable identity across published sections.
