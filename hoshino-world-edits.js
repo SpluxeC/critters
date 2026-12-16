@@ -86,7 +86,8 @@ function validateExtra(kind,r){
 function readConstruction(c,ctx){
  const p=ctx.surface.sample(c.x,c.y)?.position;if(!p||p.map!==c.map||p.x!==c.localX||p.y!==c.localY)return null;
  const k=p.x+','+p.y,m=ctx.blueprint.details[p.map],a=p.map==='region'?ctx.blueprint.editorRegionalConstruction?.[k]:m?.editorConstruction?.[k];
- return a?.assetId||null;
+ const fence=m?.residentialYards?.fences?.[k];
+ return a?.assetId||(fence&&['brown','white'].includes(fence.style)&&['grass','yard'].includes(m.terrain[p.y*m.w+p.x])?'build:fence:'+fence.style:null);
 }
 function objectSource(r,ctx){
  const s=r.source,m=ctx.blueprint.details[r.map],prop=s.kind==='sign'||s.kind==='prop',list=prop?'interactive':'npcs',n=m?.[list]?.find(o=>o.id===s.id);
@@ -104,7 +105,7 @@ function checkExtraTarget(kind,r,ctx){
  if(kind==='construction'&&r.beforeAssetId){
   const raw=ctx.surface.sample(r.x,r.y),p=raw?.position,m=ctx.blueprint.details[r.map],k=r.localX+','+r.localY;
   if(r.map==='region'){const a=ctx.blueprint.editorRegionalConstruction?.[k];if(!p||p.map!=='region'||p.x!==r.x||p.y!==r.y||a?.assetId!==r.beforeAssetId||a.terrain!==r.terrain)throw Error('Regional construction baseline changed');return {raw,p,m:null,k,t:raw.tile,material:r.terrain}}
-  if(!p||p.map!==r.map||p.x!==r.localX||p.y!==r.localY||readConstruction(r,ctx)!==r.beforeAssetId||m?.editorConstruction?.[k]?.terrain!==r.terrain||ctx.surface.localOverride(p.map,p.x,p.y)||m.hinodeSpatial?.privateCells?.[k]||ctx.nav.endpoints(p.map).some(e=>Math.abs(e.x-p.x)+Math.abs(e.y-p.y)<=2)||[...(m.npcs||[]),...(m.gates||[]),...(m.interactive||[])].some(o=>o.x===p.x&&o.y===p.y))throw Error('Published construction baseline changed or protected');
+  if(!p||p.map!==r.map||p.x!==r.localX||p.y!==r.localY||readConstruction(r,ctx)!==r.beforeAssetId||(m?.editorConstruction?.[k]?.terrain??ctx.visualKind(raw))!==r.terrain||ctx.surface.localOverride(p.map,p.x,p.y)||m.hinodeSpatial?.privateCells?.[k]||(!m.editorConstruction?.[k]&&(!m.residentialYards?.fences?.[k]||m.restrictions?.[k]||m.elevation?.[k]||m.hinodeLandscape?.solids?.[k]||m.encounters?.[k]||(m.places||[]).some(b=>p.x>=b.x&&p.x<b.x+b.w&&p.y>=b.y&&p.y<b.y+b.h)))||ctx.nav.endpoints(p.map).some(e=>Math.abs(e.x-p.x)+Math.abs(e.y-p.y)<=2)||[...(m.npcs||[]),...(m.gates||[]),...(m.interactive||[])].some(o=>o.x===p.x&&o.y===p.y))throw Error('Published construction baseline changed or protected');
   return {raw,p,m,k,t:raw.tile,material:r.terrain};
  }
  const v=physicalTarget(r,ctx),{m,p,t,k}=v;
@@ -244,6 +245,7 @@ function localConstruction(all,ctx,caps){
   group.changed.add(v.k);
   const previous=group.records[v.k];
   if(previous){delete group.records[v.k];if(previous.family==='fence')delete group.fences[v.k];else delete group.elevation[v.k];}
+  else if(r.beforeAssetId&&spec(r.beforeAssetId)?.family==='fence')delete group.fences[v.k];
   if(r.assetId!==null){
    const a=spec(r.assetId);group.records[v.k]={...a,id:r.id,assetId:r.assetId,terrain:r.terrain,x:v.p.x,y:v.p.y,blocking:a.blocking||a.family==='ledge'};
    if(a.family==='fence'){if(!group.m.residentialYards)throw Error('Native fence layer unavailable');if(a.blocking)group.fences[v.k]={x:v.p.x,y:v.p.y,style:a.style,mask:0,property:'editor:'+r.id}}
