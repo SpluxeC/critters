@@ -25,11 +25,12 @@ function create({baseCell,assets,width,height,nativeStructure=()=>null,gameplayC
  }
  function checkReservations(records){const edits=new Map(records.map(c=>[key(c.x,c.y),c])),used=new Set();for(const c of records){if(c.gameplay?.entity?.kind!=='building')continue;const area=gameplayFootprint(c,c.gameplay.entity);if(!area?.length)throw Error('Building footprint unavailable');for(const p of area){const k=key(p.x,p.y);if(used.has(k)||edits.has(k)&&edits.get(k)!==c)throw Error('Building footprint overlaps another edit');used.add(k)}}}
  const flower=a=>!!a&&!a.boundary&&['decor:flower-cluster','decor:wildflower-grass','forest:understory:flower-cluster','forest:understory:wildflower-grass'].includes(a.assetId);
+ const flowerTarget=(b,a)=>!!a?.placeable&&(a.terrain.includes(b.terrain)||a.forest&&['grass','yard','path','road','plaza','stone','sand','snow'].includes(b.terrain));
  function forestPath(b){return !!b?.sceneryInspected&&!b.asset&&(b.forestPathEligible||b.editable&&b.routePaintEligible)&&['path','road','plaza','stone'].includes(b.terrain)}
  function structuralAllowed(b,a){
   if(!b)return false;const def=a&&definition(a.assetId),spec=a&&topology.spec(a.assetId);
   const decor=!!def&&a?.assetId?.startsWith('decor:'),structural=a&&(decor||def?.forest||['fence','cliff','ledge','stairs'].includes(spec?.family));
-  if((b.editable||b.flowerForestEligible)&&b.sceneryInspected&&flower(b.asset)&&(!a||def?.forest&&def.placeable&&(!a.boundary||def.forestSolid)))return true;
+  if((b.editable||b.flowerForestEligible)&&b.sceneryInspected&&flower(b.asset)&&(!a||flowerTarget(b,def)&&(!a.boundary||def.forestSolid)))return true;
   if(forestPath(b)&&(!a||def?.forest&&def.placeable&&(!a.boundary||def.forestSolid)))return true;
   if(b.structuralSource)return !a||!!structural&&(b.asset?.boundary?!!a.boundary&&!!def?.forestSolid:b.asset?.assetId?.startsWith('decor:')?decor:!!spec&&spec.family===topology.spec(b.asset?.assetId)?.family);
   return !!b.editable&&!b.asset&&!b.routePaintEligible&&(!a||!!structural&&(decor||def?.placeable&&def.terrain.includes(b.terrain)&&(!def.forest||b.forestEligible||b.map!=='region'&&b.sceneryInspected)));
@@ -61,10 +62,11 @@ function create({baseCell,assets,width,height,nativeStructure=()=>null,gameplayC
  function apply(edits,side){for(const e of edits){if(e[side])overrides.set(e.k,copy(e[side]));else overrides.delete(e.k)}revision++}
  const points=cells=>{if(!Array.isArray(cells)||cells.length>LIMIT)throw Error('Brush exceeds '+LIMIT+' cells');return [...new Map(cells.filter(p=>inBounds(p.x,p.y)).map(p=>[key(p.x,p.y),p])).values()]};
  const definition=id=>catalog.get(id);
- function placement(c,a,{allowProposals=false,boundary=false,overwriteFlowers=false}={}){
+ function placement(c,a,{allowProposals=false,boundary=false,overwriteFlowers=true}={}){
   if(!c||c.gameplay||c.objectProposal||!a?.placeable)return null;
-  if(c.asset){if(!overwriteFlowers||!a.forest||!flower(c.asset)||boundary&&!a.forestSolid)return null;const b=baseline(c.x,c.y);if((b?.editable||b?.flowerForestEligible)&&b.sceneryInspected&&flower(b.asset))return 'proposal';return placement({...c,asset:null},a,{allowProposals,boundary});}
+  if(c.asset){if(!overwriteFlowers||!flower(c.asset)||boundary&&!a.forestSolid)return null;const b=baseline(c.x,c.y);if(!flowerTarget(c,a))return null;if((b?.editable||b?.flowerForestEligible)&&b.sceneryInspected&&flower(b.asset))return 'proposal';return placement({...c,asset:null},a,{allowProposals,boundary});}
   const b=baseline(c.x,c.y),spec=topology.spec(a.id);
+  if(overwriteFlowers&&(b?.editable||b?.flowerForestEligible)&&b.sceneryInspected&&flower(b.asset)&&flowerTarget(c,a)&&(!boundary||a.forestSolid))return 'proposal';
   if(c.editable&&!c.routePaintEligible&&a.terrain.includes(c.terrain)&&(!a.forest||c.forestEligible)){
    if(!spec||!['fence'].includes(spec.family)||['grass','yard'].includes(b.terrain))return c.terrainProposal?'proposal':'native';
   }
