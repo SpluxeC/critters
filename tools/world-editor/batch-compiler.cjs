@@ -105,7 +105,7 @@ function plan(draft,{evidence=null,published=W.buildLayers({format:W.FORMAT,vers
    try{const r=p?.extra?.record,e=c.gameplay.entity;if(!p||p.extra?.kind!=='linked'||!r||!W.same(coord(p),coord(c))||!W.same(coord(r),coord(c))||fields.length!==1||Object.keys(c.gameplay).length!==1||c.recoveryProposal||c.terrainProposal||c.structuralProposal||r.kind!==e.kind||e.id!==(r.kind==='entrance'?r.source.id+':a':'building:'+r.source.buildingId))throw Error(p?.extra?.reason||'Export exact linked object evidence');W.validateExtra('linked',r);extras.linked.push(r);results.push({...op,status:'compiled'});}
    catch(e){results.push({...op,status:'pending',phase:PHASE.gameplay,reason:e.message})}continue;
   }
-  if(op.kind==='gate'||op.field==='gameplay'&&c.gameplay?.collision==='block'){
+  if(op.kind==='gate'||op.field==='gameplay'&&['block','unblock'].includes(c.gameplay?.collision)){
    const kind=op.kind==='gate'?'gates':'blocks';
    try{const r=p?.extra?.record;if(!p||!W.same(coord(p),coord(c))||p.extra?.kind!==kind||!r||!W.same(coord(r),coord(c))||fields.length!==1||c.recoveryProposal||c.structuralProposal||c.terrainProposal||kind==='gates'&&!W.same(c.objectProposal,r.proposal)||kind==='blocks'&&(Object.keys(c.gameplay).length!==1||r.action!==c.gameplay.collision))throw Error(p?.extra?.reason||'Export current native checkpoint or collision evidence');W.validateExtra(kind,r);extras[kind].push(r);results.push({...op,status:'compiled'});}
    catch(e){results.push({...op,status:'pending',phase:PHASE[op.kind],reason:e.message})}continue;
