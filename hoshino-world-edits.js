@@ -391,12 +391,17 @@ function validateBatch(b,id){
   if(r.after){if(ids.has(r.after.id))throw Error('Duplicate destination scenery identity');ids.add(r.after.id)}
  }
  const terrainSeen=new Set();for(const r of b.terrain||[]){validateTerrainRecord(r);const k=key(r.map,r.localX,r.localY);if(terrainSeen.has(k))throw Error('Duplicate terrain cell');terrainSeen.add(k)}
- const occupied=new Set([...seen,...terrainSeen]),moved=new Set();
+ const occupied=new Set([...seen,...terrainSeen]),moved=new Set(),gateAreas=new Set();
  for(const kind of EXTRA)for(const r of b[kind]||[]){
   validateExtra(kind,r);const k=key(r.map,r.localX,r.localY);
   if(occupied.has(k))throw Error('Overlapping native layers require combined adapter');occupied.add(k);
   if(kind==='objects'){const src=key(r.map,r.source.x,r.source.y);if(!['add','delete'].includes(r.action)&&occupied.has(src)||moved.has(r.source.id))throw Error('Conflicting resident source');occupied.add(src);moved.add(r.source.id)}
  }
+ // Reject checkpoint target overlaps even when the checkpoint draft anchor differs.
+ for(const r of b.gates||[])for(const g of [r.before,r.after].filter(Boolean)){
+  const k=key(r.map,g.x,g.y);if(gateAreas.has(k)&&!(r.before&&r.after&&r.before.x===r.after.x&&r.before.y===r.after.y&&g===r.after))throw Error('Conflicting checkpoint coverage');gateAreas.add(k);
+ }
+ for(const k of occupied){const i=k.lastIndexOf(':'),map=k.slice(0,i),[x,y]=k.slice(i+1).split(',').map(Number),gk=key(map,map==='region'?Math.floor(x/25):x,map==='region'?Math.floor(y/25):y);if(gateAreas.has(gk)&&!(b.gates||[]).some(r=>key(r.map,r.localX,r.localY)===k))throw Error('Native layer intersects checkpoint coverage')}
  return b;
 }
 function buildLayers(manifest,batches){
@@ -407,8 +412,8 @@ function buildLayers(manifest,batches){
   // Compare against the preceding batch, retaining explicit null tombstones.
   for(const r of b.scenery){const k=key(r.map,r.localX,r.localY),old=scenery.get(k);if(old&&!same(old.after,r.before))throw Error('World scenery baseline conflict at '+k)}
   for(const r of b.scenery)scenery.set(key(r.map,r.localX,r.localY),clone(r));
-  for(const r of b.terrain||[]){const k=key(r.map,r.localX,r.localY),old=ground.get(k);if(old&&old.after!==r.before)throw Error('World terrain baseline conflict at '+k);ground.set(k,clone(r))}
-  for(const kind of EXTRA)for(const r of b[kind]||[]){const k=kind==='objects'?r.source.id:kind==='gates'?(r.before||r.after).id:key(r.map,r.localX,r.localY),old=extraLayers[kind].get(k);if(old&&(kind==='construction'&&old.assetId!==(r.beforeAssetId??null)||kind==='habitats'&&!same(old.after,r.before)||kind==='objects'&&(r.action==='add'||old.action==='delete'||old.map!==r.map||old.localX!==r.source.x||old.localY!==r.source.y)))throw Error('Native layer history conflict at '+k);extraLayers[kind].set(k,clone(r))}
+  for(const r of [...(b.terrain||[]),...(b.layered||[]).map(r=>r.ground)]){const k=key(r.map,r.localX,r.localY),old=ground.get(k);if(old&&old.after!==r.before)throw Error('World terrain baseline conflict at '+k);ground.set(k,clone(r))}
+  for(const kind of EXTRA)for(const r of [...(b[kind]||[]),...(kind==='habitats'?(b.layered||[]).map(r=>r.habitat):[])]){const k=kind==='objects'?r.source.id:kind==='gates'?(r.before||r.after).id:key(r.map,r.localX,r.localY),old=extraLayers[kind].get(k);if(old&&(kind==='gates'&&!same(old.after,r.before)||kind==='construction'&&old.assetId!==(r.beforeAssetId??null)||kind==='habitats'&&!same(old.after,r.before)||kind==='objects'&&(r.action==='add'||old.action==='delete'||old.map!==r.map||old.localX!==r.source.x||old.localY!==r.source.y)))throw Error('Native layer history conflict at '+k);extraLayers[kind].set(k,clone(r))}
  }
  const identities=new Set();
  for(const r of scenery.values())if(r.after){if(identities.has(r.after.id))throw Error('Duplicate published scenery identity');identities.add(r.after.id)}
