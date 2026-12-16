@@ -328,23 +328,38 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
   return (!!b.editable||(b.structuralSource||b.flowerForestEligible||b.fieldSceneryEligible)&&draft.get(k)?.structuralProposal||draft.get(k)?.recoveryProposal)&&Object.hasOwn(draft.get(k)||{},'asset');
  }
  function capturePublishedScenery(x,y,record){
-  const a=record.after,k=cellKey(x,y),suppressed=captureGround(x,y,a?.assetId.slice(6)||null,a?.w||25,a?.h||17,'published-scenery',a?.id,'native');
+  const a=record.after,k=cellKey(x,y),f=window.CRITTERS_WORLD_EDITS.forestSpec(a?.assetId);
+  if(f){
+   const b=captureTerrain(x,y);if(!b)return false;
+   if(!b.sceneryInspected){b.sceneryInspected=true;b.asset=clone(a);b.groundSource='published-scenery';b.publishedDepth=true;b.structuralSource=!!a.boundary||!b.terrainEditable;b.forestEditable=!!a.boundary;b.editable=!a.boundary&&b.terrainEditable;b.biome=b.terrain;}
+   return Object.hasOwn(draft.get(k)||{},'asset');
+  }
+  const suppressed=captureGround(x,y,a?.assetId.slice(6)||null,a?.w||25,a?.h||17,'published-scenery',a?.id,'native');
   const b=captured.get(k);if(b&&b.groundSource==='published-scenery')b.publishedDepth=record.depth;
   return suppressed;
  }
  async function sceneryEvidence(cells){
   if(!Array.isArray(cells)||cells.length>250000)throw Error('Invalid evidence target');
   await prepareDraft(cells);
-  const baselines=[],needed=new Set();
+  const baselines=[],needed=new Set(),W=window.CRITTERS_WORLD_EDITS,ctx={surface,nav,blueprint,terrain,visualKind:r=>hoshinoVisualKind(hoshinoProjectedVisualTile(context,r)),habitatRule:hoshinoHabitatRule};
   for(const c of cells){
-   if(!Object.hasOwn(c,'asset'))continue;
-   const b=editCell(c.x,c.y),raw=surface.sample(c.x,c.y);let safe=false,reason='';
-   if(!b?.sceneryInspected||!raw)reason='Native scenery has not been fully inspected';
-   else if(b.map!==c.map||b.localX!==c.localX||b.localY!==c.localY)reason='Stale coordinates';
-   else if(nativeSceneOccupied(c.x,c.y)||nativeStructure(c.x,c.y))reason='Protected scene or construction';
-   else try{window.CRITTERS_WORLD_EDITS.assertSceneryTarget({...c,terrain:b.terrain},{surface,nav,blueprint,visualKind:r=>hoshinoVisualKind(hoshinoProjectedVisualTile(context,r)),habitatRule:hoshinoHabitatRule});safe=true}catch(e){reason=e.message}
+   if(!Object.hasOwn(c,'asset')&&!Object.hasOwn(c,'terrain'))continue;
+   const b=editCell(c.x,c.y),raw=surface.sample(c.x,c.y);let safe=false,reason='',forestSafe=false,forestReason='',terrainSafe=false,terrainReason='';
+   const protectedReason=!b||!raw?'Native cell not inspected':b.map!==c.map||b.localX!==c.localX||b.localY!==c.localY?'Stale coordinates':nativeSceneOccupied(c.x,c.y)||nativeStructure(c.x,c.y)?'Protected scene or construction':'';
+   if(protectedReason){reason=forestReason=terrainReason=protectedReason;}
+   else{
+    const material=ctx.visualKind(raw),record={...c,terrain:material,before:b.asset??null,after:c.asset??null};
+    if(Object.hasOwn(c,'asset')){
+     if(!b.sceneryInspected)reason=forestReason='Native scenery has not been fully inspected';
+     else{
+      try{W.assertSceneryTarget(record,ctx);safe=true}catch(e){reason=e.message}
+      if(W.forestSpec(b.asset?.assetId)||W.forestSpec(c.asset?.assetId))try{W.assertForestTarget(record,ctx);forestSafe=true}catch(e){forestReason=e.message}
+     }
+    }
+    if(Object.hasOwn(c,'terrain'))try{W.assertTerrainTarget({...c,before:material,after:c.terrain},ctx);terrainSafe=true}catch(e){terrainReason=e.message}
+   }
    if(b?.asset)needed.add(b.asset.assetId);if(c.asset)needed.add(c.asset.assetId);
-   baselines.push({x:c.x,y:c.y,map:c.map,localX:c.localX,localY:c.localY,terrain:b?.terrain??null,asset:b?.asset??null,inspected:!!b?.sceneryInspected,safe,reason,depth:!!(b?.publishedDepth||b?.asset?.id?.startsWith('native-depth:'))});
+   baselines.push({x:c.x,y:c.y,map:c.map,localX:c.localX,localY:c.localY,terrain:raw?ctx.visualKind(raw):b?.terrain??null,asset:b?.asset??null,inspected:!!b?.sceneryInspected,safe,reason,forestSafe,forestReason,terrainSafe,terrainReason,depth:!!(b?.publishedDepth||b?.asset?.id?.startsWith('native-depth:'))});
   }
   return clone({baselines,assets:[...needed].map(id=>entriesById.get(id)).filter(Boolean).map(a=>({id:a.id,placeable:!!a.placeable,art:a.art}))});
  }
