@@ -369,7 +369,7 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
    }
    let ruleRecord=null,ruleReason='',layeredRecord=null,layeredReason='';
    if(c.objectProposal?.action.startsWith('gate-')||c.gameplay?.collision==='block')try{
-    if(c.objectProposal){const p=c.objectProposal;if(!gateCheck(b,p))throw Error('Gate proposal no longer matches native source');if(p.action!=='gate-delete'){const target=editCell(p.x,p.y);if(!target?.sceneryInspected||target.asset)throw Error('Gate destination requires inspected empty ground')}ruleRecord=W.gateRecord(c,p,ctx)}
+    if(c.objectProposal){const p=c.objectProposal;if(!gateCheck(b,p))throw Error('Gate proposal no longer matches native source');if(p.action!=='gate-delete'){const target=editCell(p.x,p.y);if((p.action==='gate-add'||p.x!==c.x||p.y!==c.y)&&(!target?.sceneryInspected||target.asset))throw Error('Gate destination requires inspected empty ground')}ruleRecord=W.gateRecord(c,p,ctx)}
     else{if(protectedReason||!b?.sceneryInspected||b.asset)throw Error('Collision requires inspected empty ground');ruleRecord=W.blockRecord(c,ctx)}
    }catch(err){ruleReason=err.message}
    if(Object.hasOwn(c,'terrain')&&Object.hasOwn(c.gameplay||{},'encounter'))try{if(protectedReason||!b?.sceneryInspected||b.asset)throw Error('Combined habitat requires inspected empty ground');layeredRecord=W.layeredRecord(c,c.terrain,c.gameplay.encounter,ctx)}catch(err){layeredReason=err.message}

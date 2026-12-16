@@ -23,7 +23,7 @@ function checkRollback(root,id){
  if(!last||last.id!==id)throw Error('Only the latest active batch can be rolled back; later dependencies must be removed first');
  const manifest={...published.manifest,batches:published.manifest.batches.slice(0,-1)};
  W.buildLayers(manifest,published.batches.slice(0,-1));
- return {id,manifestBytes:Buffer.from(JSON.stringify(manifest,null,2)+'\n'),archivedBatch:last.path};
+ return {id,manifestBytes:Buffer.from(JSON.stringify(manifest,null,2)+'\n'),archivedBatch:last.path,batch:published.batches.at(-1)};
 }
 function cleanHead(root){
  if(git(root,['status','--porcelain','--untracked-files=no']))throw Error('Commit or discard tracked changes before preparing a release');
@@ -50,7 +50,8 @@ async function prepare(root,arg,{rollback=false,gitIdentity=null}={}){
    const native=rollback?null:await page.evaluate(async batch=>{const api=await document.getElementById('runtime').contentWindow.CRITTERS_HOSHINO_EDITOR_READONLY;return api.verifyPublishedBatch(batch)},c.batch);
    return {native,audit:await audit(page)};
   });
-  const global=Audit.compare(before,candidate.audit);
+  const gateEdits=(c.batch.rules||[]).filter(r=>r.kind==='gate').map(r=>rollback?{...r,before:r.after,after:r.before}:r);
+  const global=Audit.compare(before,candidate.audit,new Map(),gateEdits);
   if(!rollback){
    const expected=Object.fromEntries(['scenery','terrain','encounters','construction','objects','rules','layered'].map(k=>[k,c.batch[k]?.length||0]));
    if(!W.same(candidate.native?.checks,expected)||candidate.native.batchId!==id||candidate.native.capabilityProfiles!==13)throw Error('Incomplete native per-record acceptance');

@@ -51,7 +51,7 @@ function expectedDoorMoves(operations,categories){
   out.set(s.id,{map:o.map,from:{map:o.map,x:building?s.doorX:s.x,y:building?s.doorY:s.y},to:{map:o.map,x:building?o.x+s.doorX-s.x:o.x,y:building?o.y+s.doorY-s.y:o.y}});
  }return out;
 }
-function compare(before,after,moves=new Map()){
+function compare(before,after,moves=new Map(),gateEdits=[]){
  const equal=(a,b,msg)=>{if(JSON.stringify(a)!==JSON.stringify(b))throw Error(msg)};
  if(before?.version!==1||after?.version!==1)throw Error('Missing native world audit');
  for(const k of ['mapCount','detailCells','linkCount','profileCount'])equal(before[k],after[k],'Native audit coverage changed: '+k);
@@ -59,7 +59,17 @@ function compare(before,after,moves=new Map()){
  if(moves.size)throw Error('Audited native door move was not found');
  equal(expected,after.links,'Native world link identity, coordinates or requirements changed');
  equal(before.linkResults,after.linkResults,'Native progression transition behavior changed');
- equal(before.maps,after.maps,'Native detail anchor accessibility changed');
+ const changes=new Map();
+ for(const r of gateEdits){if(r.kind!=='gate'||r.map==='region'||r.before?.editorWorldGate||r.after?.editorWorldGate)continue;const id=r.map+':'+r.id;if(changes.has(id))throw Error('Duplicate authored gate delta');changes.set(id,r)}
+ const normalize=(maps,side)=>maps.map(m=>{
+  const selected=[...changes.values()].filter(r=>r.map===m.id);if(!selected.length)return m;
+  const ids=new Set(selected.map(r=>r.id)),gates=m.gates||[];
+  for(const r of selected){const g=r[side],actual=gates.find(g=>g.id===r.id)||null,expected=g?{id:g.id,x:g.x,y:g.y,requirement:g.requirement||''}:null;equal(actual,expected,'Authored gate differs from explicit edit: '+r.id);}
+  const editedAnchors=new Set(selected.flatMap(r=>[r.before,r.after].filter(Boolean).map(g=>'gate:'+g.id+':'+key(g))));
+  return {...m,gates:gates.filter(g=>!ids.has(g.id)),matrices:m.matrices.map(v=>({...v,anchors:v.anchors.filter(q=>!editedAnchors.has(q.id)).map(q=>({...q,reaches:q.reaches.filter(id=>!editedAnchors.has(id))}))}))};
+ });
+ for(const r of changes.values())if(!before.maps.some(m=>m.id===r.map)||!after.maps.some(m=>m.id===r.map))throw Error('Edited gate map absent from audit');
+ equal(normalize(before.maps,'before'),normalize(after.maps,'after'),'Native detail anchor accessibility changed');
  equal(before.seams,after.seams,'Native chart seam behavior changed');
  equal(before.region,after.region,'Native regional route or progression metadata changed');
  if(before.seams.issues.length||after.seams.issues.length)throw Error('Native seam audit contains unresolved issues');

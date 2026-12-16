@@ -316,10 +316,11 @@ const knownRequirement=q=>typeof q==='string'&&q.length<=300&&(REQS.includes(q)|
 const coordinates=c=>({x:c.x,y:c.y,map:c.map,localX:c.localX,localY:c.localY});
 function validCoord(c){return c&&typeof c.map==='string'&&!!c.map&&['x','y','localX','localY'].every(k=>Number.isInteger(c[k])&&c[k]>=0)&&(c.map!=='region'||c.x===c.localX&&c.y===c.localY)}
 function validateRuleRecord(r){
- const validGate=g=>g===null||g&&g.editorWorldGate===true&&g.oneWay===false&&g.id===r.id&&typeof g.id==='string'&&g.id.startsWith('editor-gate:')&&typeof g.name==='string'&&g.name.trim()&&g.name.length<=100&&knownRequirement(g.requirement)&&['x','y'].every(k=>Number.isInteger(g[k])&&g[k]>=0);
+ const validGate=g=>g===null||g&&g.oneWay===false&&g.id===r.id&&typeof g.id==='string'&&!!g.id&&(g.editorWorldGate===true?g.id.startsWith('editor-gate:'):!g.id.startsWith('editor-gate:'))&&typeof g.name==='string'&&g.name.trim()&&g.name.length<=100&&knownRequirement(g.requirement)&&['x','y'].every(k=>Number.isInteger(g[k])&&g[k]>=0);
  if(!validCoord(r)||r.map==='region'||r.map.startsWith('interior:')||!['gate','block'].includes(r.kind))throw Error('Invalid native rule coordinate');
  if(r.kind==='block'){if(r.before!==false||r.after!==true||!['grass','yard','path','road','plaza','stone'].includes(r.terrain))throw Error('Invalid collision rule')}
  else if(!validGate(r.before)||!validGate(r.after)||!['gate-add','gate-update','gate-delete'].includes(r.action)||r.action==='gate-add'&&(r.before!==null||!r.after)||r.action==='gate-update'&&(!r.before||!r.after)||r.action==='gate-delete'&&(!r.before||r.after!==null)||r.after&&(!r.destination||!['x','y'].every(k=>Number.isInteger(r.destination[k])&&r.destination[k]>=0))||!r.after&&r.destination!==null)throw Error('Invalid gate rule');
+ if(r.kind==='gate'&&(r.action==='gate-add'&&r.after.editorWorldGate!==true||r.before&&r.after&&!same(r.after,{...r.before,name:r.after.name,x:r.after.x,y:r.after.y,requirement:r.after.requirement})))throw Error('Gate edit changes protected native identity or metadata');
  return r;
 }
 function ruleTarget(c,ctx,ignoreGate=null){
@@ -333,14 +334,15 @@ function gateRecord(c,p,ctx){
  const m=ctx.blueprint.details[c.map],add=p.action==='gate-add',del=p.action==='gate-delete';
  if(!m)throw Error('Unknown gate map');
  const id=add?'editor-gate:'+c.map+':'+c.localX+','+c.localY:p.id.slice(('gate:'+c.map+':').length),old=(m.gates||[]).find(g=>g.id===id)||null;
- if(add?(p.id!=='gate-draft:'+c.x+','+c.y||old):p.id!=='gate:'+c.map+':'+id||!old?.editorWorldGate||old.x!==c.localX||old.y!==c.localY)throw Error('Authored progression gate requires separate native review');
- ruleTarget(c,ctx,old?.id);
+ if(add?(p.id!=='gate-draft:'+c.x+','+c.y||old):p.id!=='gate:'+c.map+':'+id||!old||old.oneWay!==false||old.x!==c.localX||old.y!==c.localY)throw Error('Gate identity or one-way rule is protected');
+ const authored=!!old&&!old.editorWorldGate,samePosition=!!old&&!del&&p.x===c.x&&p.y===c.y;
+ if(!authored||!samePosition)ruleTarget(c,ctx,old?.id);
  let after=null,destination=null;
  if(!del){
   const q=ctx.surface.sample(p.x,p.y)?.position;
   if(q?.map!==c.map||!knownRequirement(p.requirement)||typeof p.name!=='string'||!p.name.trim()||p.name.length>100)throw Error('Invalid gate target or requirement');
-  ruleTarget({map:c.map,x:p.x,y:p.y,localX:q.x,localY:q.y},ctx,old&&old.x===q.x&&old.y===q.y?id:null);
-  after={id,type:'editor',name:p.name,x:q.x,y:q.y,requirement:p.requirement,notes:'Permanent editor gate',oneWay:false,direction:'',editorWorldGate:true};destination={x:p.x,y:p.y};
+  if(!authored||!samePosition)ruleTarget({map:c.map,x:p.x,y:p.y,localX:q.x,localY:q.y},ctx,old&&old.x===q.x&&old.y===q.y?id:null);
+  after=old?{...clone(old),name:p.name,x:q.x,y:q.y,requirement:p.requirement}:{id,type:'editor',name:p.name,x:q.x,y:q.y,requirement:p.requirement,notes:'Permanent editor gate',oneWay:false,direction:'',editorWorldGate:true};destination={x:p.x,y:p.y};
  }
  return validateRuleRecord({...coordinates(c),kind:'gate',id,action:p.action,before:old?clone(old):null,after,destination});
 }

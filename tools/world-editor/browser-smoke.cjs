@@ -184,7 +184,7 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright'),{cre
    await page.locator('#draftImport').setInputFiles({name:'previous-draft.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(previous))});
    await page.waitForFunction(()=>document.getElementById('editMessage').textContent.includes('Earlier draft imported'),{},{timeout:120000});
    assert.equal(await page.locator('#map').getAttribute('data-draft-cells'),'1');
-   const recovery=await page.evaluate(async()=>await CrittersPersistence.createLargeStore(indexedDB,localStorage).read());
+   await page.waitForFunction(async expected=>{const v=await CrittersPersistence.createLargeStore(indexedDB,localStorage).read();return v.current?.draft.sourceRevision===expected},data.sourceRevision);const recovery=await page.evaluate(async()=>await CrittersPersistence.createLargeStore(indexedDB,localStorage).read());
    assert.equal(recovery.current.draft.sourceRevision,data.sourceRevision);assert.ok(recovery.revisions.some(r=>r.draft.sourceRevision===previous.sourceRevision));
    assert.deepEqual(recovery.current.draft.cells,data.cells);
    // Changed world bytes must still fail with the currently loaded draft intact.
@@ -194,12 +194,14 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright'),{cre
    await page.waitForFunction(()=>document.getElementById('editMessage').textContent.includes('Underlying world data changed'),{},{timeout:120000});
    assert.equal(await page.locator('#map').getAttribute('data-draft-cells'),'1');
   }
+  const savedCell=data.cells[0];assert.equal(savedCell.gameplay?.collision,'block');const walkTarget={wx:savedCell.x,wy:savedCell.y};
+  assert.equal(await page.evaluate(async p=>{const a=await document.getElementById('runtime').contentWindow.CRITTERS_HOSHINO_EDITOR_READONLY;return a.collisionWindow(p.wx,p.wy,1,1)[0]},walkTarget),true);
   const walkProof=await page.evaluate(async p=>{
    const a=await document.getElementById('runtime').contentWindow.CRITTERS_HOSHINO_EDITOR_READONLY;
    for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
     try{a.startWalk(p.wx-dx,p.wy-dy);const r=a.stepWalk(dx,dy);a.stopWalk();return {moved:r.moved,position:r.position}}catch(_){}
    }return null;
-  },gameplayTarget);assert.ok(walkProof);assert.equal(walkProof.moved,false);
+  },walkTarget);assert.ok(walkProof);assert.equal(walkProof.moved,false);
   await page.reload({waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>!document.getElementById('editTool').disabled,{},{timeout:120000});
   await page.click('#recoverDraft');await page.waitForFunction(()=>document.getElementById('map').dataset.draftCells==='1',{},{timeout:120000});
