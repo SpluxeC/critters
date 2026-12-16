@@ -30,7 +30,7 @@ function validateTerrainRecord(r){
  if(!r||typeof r.map!=='string'||!r.map||!['x','y','localX','localY'].every(k=>Number.isInteger(r[k])&&r[k]>=0)||r.map==='region'&&(r.x!==r.localX||r.y!==r.localY)||!MATERIALS.includes(r.before)||!MATERIALS.includes(r.after)||r.before===r.after)throw Error('Invalid terrain edit');
 }
 
-const EXTRA=['construction','habitats','objects'];
+const EXTRA=['construction','habitats','objects','gates','blocks','layered'];
 const CARD=[[0,-1],[1,0],[0,1],[-1,0]];
 function spec(id){
  if(id==='build:pond')return {family:'pond',axis:null,blocking:true};
@@ -78,10 +78,49 @@ function authoredObject(o,x,y){
  const common={id:o.id,name:o.name,x,y,notes:'Editor-authored optional object',requirement:''};
  return o.kind==='npc'?{...common,type:'resident',routine:'stationary',facing:'S',patrol:[],dialogue:o.text,team:'',quest:'',sight:0}:{...common,type:'sign',item:'',quantity:1,repeatable:true,interaction:o.text,destination:''};
 }
+const requirementAtoms=['First Critter received','Starter received and rival battle completed',...Array.from({length:8},(_,i)=>'Badge '+(i+1)),'Vegetation cutter learned','Water Critter + saddle','Paragon registered','homestead owned','ruinsOpened','archiveOpened','eclipseIntroduced','eclipseOperationsComplete','dragonStoryComplete','primordialStoryComplete','beastStoryComplete','storyResolved','Tutorial complete; Badge 1; regionalHistoryRevealed (both ancient tablets)',...Array.from({length:4},(_,i)=>'Paragon trial '+(i+1)+' completed'),...['guard','research','commander'].map(n=>'eclipse-hq-'+n+' defeated')];
+function validRequirement(v){return typeof v==='string'&&v.length<=300&&!!v&&(requirementAtoms.includes(v)||v.replaceAll('Water Critter + saddle','Water Critter and saddle').split(' + ').every(q=>requirementAtoms.includes(q==='Water Critter and saddle'?'Water Critter + saddle':q)))}
+function gateListFor(map,ctx){return map==='region'?ctx.blueprint.region.gates:ctx.blueprint.details[map]?.gates}
+function gatePoint(raw,ctx){const p=raw.position,scale=ctx.terrain.cellSize||25;return p.map==='region'?{x:Math.floor(p.x/scale),y:Math.floor(p.y/scale)}:{x:p.x,y:p.y}}
+function gateRecord(c,ctx){
+ const raw=ctx.surface.sample(c.x,c.y),p=c.objectProposal,list=gateListFor(c.map,ctx);
+ if(!raw||!list||!p||raw.position.map!==c.map||raw.position.x!==c.localX||raw.position.y!==c.localY)throw Error('Gate source projection changed');
+ const add=p.action==='gate-add',old=add?null:list.find(g=>'gate:'+c.map+':'+g.id===p.id),src=gatePoint(raw,ctx);
+ if(add?p.id!=='gate-draft:'+c.x+','+c.y:!old||old.x!==src.x||old.y!==src.y||old.oneWay||/admission$/i.test(old.name))throw Error('Protected or stale checkpoint');
+ const dest=p.action==='gate-delete'?null:ctx.surface.sample(p.x,p.y);
+ if(dest&&dest.position.map!==c.map||p.action!=='gate-delete'&&!dest)throw Error('Checkpoint destination projection changed');
+ const q=dest&&gatePoint(dest,ctx),after=q&&{...(old||{id:'editor-gate:'+c.x+','+c.y,type:'story',notes:'Editor checkpoint',oneWay:false,direction:''}),...q,name:p.name.trim(),requirement:p.requirement};
+ return inspectExtra('gates',{...extraCoord(c),terrain:ctx.visualKind(raw),proposal:clone(p),before:old?clone(old):null,after:after||null},ctx);
+}
+function checkGate(r,ctx){
+ const raw=ctx.surface.sample(r.x,r.y),p=raw?.position,list=gateListFor(r.map,ctx),proposal=r.proposal;
+ if(!p||!list||p.map!==r.map||p.x!==r.localX||p.y!==r.localY||ctx.visualKind(raw)!==r.terrain)throw Error('Checkpoint baseline changed');
+ const src=gatePoint(raw,ctx),old=r.before&&list.find(g=>g.id===r.before.id);
+ if(r.before&&(!same(old,r.before)||old.x!==src.x||old.y!==src.y||old.oneWay||/admission$/i.test(old.name)))throw Error('Protected or stale checkpoint');
+ if(!r.after)return {raw,p};
+ const dest=ctx.surface.sample(proposal.x,proposal.y),q=dest?.position,t=dest?.tile,m=ctx.blueprint.details[r.map];
+ if(!q||q.map!==r.map||!same(gatePoint(dest,ctx),{x:r.after.x,y:r.after.y})||list.some(g=>g.id!==old?.id&&(g.id===r.after.id||g.x===r.after.x&&g.y===r.after.y)))throw Error('Checkpoint destination conflict');
+ if(old&&old.x===r.after.x&&old.y===r.after.y)return {raw,p};
+ const k=q.x+','+q.y;
+ if(!['grass','yard','path','road','stone','plaza'].includes(ctx.visualKind(dest))||t.bridge||t.waterRoute||t.naturalBorder||t.restriction||t.elevationKind||t.level||t.ledgeDirection||t.connectorIds?.length||t.worldEditBlocked||ctx.surface.localOverride(q.map,q.x,q.y)||m?.editorWorldBlocks?.[k]||m?.editorConstruction?.[k]||m?.restrictions?.[k]||m?.elevation?.[k]||m?.residentialYards?.fences?.[k]||m?.hinodeLandscape?.solids?.[k]||m?.hinodeSpatial?.privateCells?.[k]||[...(m?.npcs||[]),...(m?.interactive||[])].some(o=>o.x===q.x&&o.y===q.y)||(m?.places||[]).some(o=>q.x>=o.x&&q.x<o.x+o.w&&q.y>=o.y&&q.y<o.y+o.h)||ctx.nav.endpoints(q.map).some(e=>Math.abs(e.x-q.x)+Math.abs(e.y-q.y)<=1))throw Error('Protected checkpoint destination');
+ if(r.map==='region'&&[...(ctx.blueprint.region.places||[]),...(ctx.blueprint.region.npcs||[]),...(ctx.blueprint.region.interactive||[])].some(o=>o.x===r.after.x&&o.y===r.after.y))throw Error('Checkpoint conflicts with regional marker');
+ return {raw,p};
+}
 function validateExtra(kind,r){
  checkCoord(r);
  if(!MATERIALS.includes(r.terrain))throw Error('Invalid native layer material');
- if(kind==='habitats'){
+ if(kind==='gates'){
+  const p=r.proposal,b=r.before,a=r.after;
+  if(!p||!['gate-add','gate-update','gate-delete'].includes(p.action)||typeof p.id!=='string'||(p.action==='gate-add'?(b!==null||p.id!=='gate-draft:'+r.x+','+r.y):!b||p.id!=='gate:'+r.map+':'+b.id)||(p.action==='gate-delete'?a!==null:!a||!validRequirement(p.requirement)||typeof p.name!=='string'||!p.name.trim()||p.name.length>100||/[<>]/.test(p.name)||!Number.isInteger(p.x)||!Number.isInteger(p.y)||a.name!==p.name.trim()||a.requirement!==p.requirement||a.id!==(b?.id||'editor-gate:'+r.x+','+r.y)||a.oneWay||/admission$/i.test(a.name)||!Number.isInteger(a.x)||!Number.isInteger(a.y)))throw Error('Invalid checkpoint operation');
+  if(b&&(b.oneWay||/admission$/i.test(b.name)))throw Error('Protected checkpoint');
+  if(a&&b&&!same({...b,x:a.x,y:a.y,name:a.name,requirement:a.requirement},a))throw Error('Checkpoint metadata changed');
+  if(a&&!b&&!same(a,{id:'editor-gate:'+r.x+','+r.y,type:'story',notes:'Editor checkpoint',oneWay:false,direction:'',x:a.x,y:a.y,name:a.name,requirement:a.requirement}))throw Error('Unexpected checkpoint metadata');
+ }else if(kind==='blocks'){
+  if(r.map==='region'||r.action!=='block'||!['grass','yard','path','road','stone','plaza'].includes(r.terrain))throw Error('Invalid local collision block');
+ }else if(kind==='layered'){
+  if(!r.ground||!r.habitat||!same(extraCoord(r),extraCoord(r.ground))||!same(extraCoord(r),extraCoord(r.habitat))||r.terrain!==r.ground.before||r.habitat.terrain!==r.ground.after)throw Error('Invalid layered operation');
+  validateTerrainRecord(r.ground);validateExtra('habitats',r.habitat);
+ }else if(kind==='habitats'){
   if(!validProfile(r.before)||!validProfile(r.after)||same(r.before,r.after)||typeof r.source!=='string'||r.source==='none'&&r.after!==null||r.source!=='none'&&(!r.after||!/^.+:\d+,\d+$/.test(r.source))||r.terrain==='water'&&r.after&&r.after.kind!=='water'||r.terrain!=='water'&&(!habitatLand.includes(r.terrain)||r.after&&r.after.kind!=='land'))throw Error('Invalid habitat record');
  }else if(kind==='construction'){
   const before=r.beforeAssetId??null,a=spec(r.assetId);
@@ -116,6 +155,9 @@ function objectSource(r,ctx){
  return {m,n,list};
 }
 function checkExtraTarget(kind,r,ctx){
+ if(kind==='gates')return checkGate(r,ctx);
+ if(kind==='blocks'){assertSceneryTarget({...r,before:null,after:null},ctx);const v=physicalTarget(r,ctx);if(!v.m||v.material!==r.terrain||v.m.editorWorldBlocks?.[v.k]||ctx.nav.endpoints(r.map).some(e=>Math.abs(e.x-v.p.x)+Math.abs(e.y-v.p.y)<=2))throw Error('Protected collision target');return v;}
+ if(kind==='layered'){const v=physicalTarget(r,ctx,{terrain:true}),g=r.ground,h=r.habitat;if(v.material!==g.before||v.nativeForest||!LAND.concat('water').includes(g.before)||!LAND.concat('water').includes(g.after)||v.t.overlay&&g.after==='water'||!same(readHabitat(v,ctx),h.before)||!same(sourceHabitat(h.source,ctx.blueprint),h.after))throw Error('Incompatible or stale layered habitat');return v;}
  if(kind==='objects'&&r.action==='delete'){
   const {m,n}=objectSource(r,ctx),raw=ctx.surface.sample(r.x,r.y),p=raw?.position,k=r.localX+','+r.localY;
   if(!p||p.map!==r.map||p.x!==n.x||p.y!==n.y||ctx.visualKind(raw)!==r.terrain||ctx.surface.localOverride(p.map,p.x,p.y))throw Error('Object deletion baseline changed');
@@ -151,6 +193,7 @@ function checkExtraTarget(kind,r,ctx){
 function inspectExtra(kind,record,ctx){
  validateExtra(kind,record);checkExtraTarget(kind,record,ctx);return clone(record);
 }
+function layeredRecord(c,ctx){const v=physicalTarget(c,ctx,{terrain:true}),source=c.gameplay.encounter,q=extraCoord(c);return inspectExtra('layered',{...q,terrain:v.material,ground:{...q,before:v.material,after:c.terrain},habitat:{...q,terrain:c.terrain,before:readHabitat(v,ctx),after:sourceHabitat(source,ctx.blueprint),source}},ctx)}
 function habitatRecord(c,ctx){
  const v=physicalTarget(c,ctx),source=c.gameplay.encounter;
  return inspectExtra('habitats',{...extraCoord(c),terrain:v.material,before:readHabitat(v,ctx),after:sourceHabitat(source,ctx.blueprint),source},ctx);
@@ -295,7 +338,7 @@ function localConstruction(all,ctx,caps){
  }
 }
 function applyExtra(batch,ctx,currentScenery){
- const all=EXTRA.flatMap(kind=>(batch[kind]||[]).map(r=>{
+ const all=EXTRA.filter(k=>!['gates','layered'].includes(k)).flatMap(kind=>(batch[kind]||[]).map(r=>{
   if(currentScenery.get(key(r.map,r.localX,r.localY))?.after)throw Error('Native target contains published scenery');
   return {kind,r,v:checkExtraTarget(kind,r,ctx)};
  }));
@@ -318,6 +361,7 @@ function applyExtra(batch,ctx,currentScenery){
    if(v.p.map==='region')ctx.surface.setWorldEditTile(v.p.x,v.p.y,{...v.t,landGrass:a?.kind==='land',encounter:a?.kind||null,encounterConfig:a?clone(a.config):null});
    else{v.m.encounters??={};v.m.encounterConfig??={};if(a){v.m.encounters[v.k]=a.kind;v.m.encounterConfig[v.k]=clone(a.config)}else{delete v.m.encounters[v.k];delete v.m.encounterConfig[v.k]}}
    const raw=ctx.surface.sample(r.x,r.y);if(ctx.habitatRule(raw.tile,v.m,v.p.x,v.p.y)!==(a?.kind||null))throw Error('Native habitat postcondition failed');
+  }else if(kind==='blocks'){(v.m.editorWorldBlocks??=Object.create(null))[v.k]=true;
   }else if(kind==='objects'){
    const list=['sign','prop'].includes(r.source.kind)?'interactive':'npcs';v.m[list]=r.action==='add'?[...(v.m[list]||[]),authoredObject(r.object,v.p.x,v.p.y)]:r.action==='delete'?v.m[list].filter(n=>n.id!==r.source.id):v.m[list].map(n=>n.id===r.source.id?{...n,x:v.p.x,y:v.p.y}:n);
   }
@@ -329,7 +373,7 @@ function applyExtra(batch,ctx,currentScenery){
   compareChartConnectivity(before,after);
  });
  for(const {kind,r,v} of all)if(kind!=='habitats'){
-  const a=kind==='construction'?spec(r.assetId):null,walkable=kind==='construction'?(!a||!a.blocking&&a.family!=='ledge'):['sign','prop'].includes(r.source.kind);
+  const a=kind==='construction'?spec(r.assetId):null,walkable=kind==='blocks'?false:kind==='construction'?(!a||!a.blocking&&a.family!=='ledge'):['sign','prop'].includes(r.source.kind);
   if(kind==='objects'&&r.action==='delete')continue;
   if(ctx.nav.valid(v.p,cap)!==walkable)throw Error('Native collision postcondition failed');
   if(kind==='objects'&&!CARD.some(([dx,dy])=>ctx.nav.valid({map:v.p.map,x:v.p.x+dx,y:v.p.y+dy},cap)))throw Error('Object destination has no accessible approach');
@@ -364,7 +408,7 @@ function buildLayers(manifest,batches){
   for(const r of b.scenery){const k=key(r.map,r.localX,r.localY),old=scenery.get(k);if(old&&!same(old.after,r.before))throw Error('World scenery baseline conflict at '+k)}
   for(const r of b.scenery)scenery.set(key(r.map,r.localX,r.localY),clone(r));
   for(const r of b.terrain||[]){const k=key(r.map,r.localX,r.localY),old=ground.get(k);if(old&&old.after!==r.before)throw Error('World terrain baseline conflict at '+k);ground.set(k,clone(r))}
-  for(const kind of EXTRA)for(const r of b[kind]||[]){const k=kind==='objects'?r.source.id:key(r.map,r.localX,r.localY),old=extraLayers[kind].get(k);if(old&&(kind==='construction'&&old.assetId!==(r.beforeAssetId??null)||kind==='habitats'&&!same(old.after,r.before)||kind==='objects'&&(r.action==='add'||old.action==='delete'||old.map!==r.map||old.localX!==r.source.x||old.localY!==r.source.y)))throw Error('Native layer history conflict at '+k);extraLayers[kind].set(k,clone(r))}
+  for(const kind of EXTRA)for(const r of b[kind]||[]){const k=kind==='objects'?r.source.id:kind==='gates'?(r.before||r.after).id:key(r.map,r.localX,r.localY),old=extraLayers[kind].get(k);if(old&&(kind==='construction'&&old.assetId!==(r.beforeAssetId??null)||kind==='habitats'&&!same(old.after,r.before)||kind==='objects'&&(r.action==='add'||old.action==='delete'||old.map!==r.map||old.localX!==r.source.x||old.localY!==r.source.y)))throw Error('Native layer history conflict at '+k);extraLayers[kind].set(k,clone(r))}
  }
  const identities=new Set();
  for(const r of scenery.values())if(r.after){if(identities.has(r.after.id))throw Error('Duplicate published scenery identity');identities.add(r.after.id)}
@@ -433,7 +477,9 @@ function applyPhysical(layers,ctx){
   }
  };
  for(const batch of layers.history){
-  // Same-cell combinations are deliberately held for 11.32.11.
+  // Atomic compatible terrain/habitat pairs are validated against the same baseline.
+  const pairs=(batch.layered||[]).map(r=>({r,v:checkExtraTarget('layered',r,ctx)}));
+  for(const {r,v} of pairs){if(currentScenery.get(key(r.map,r.localX,r.localY))?.after)throw Error('Layered habitat contains published scenery');const a=r.habitat.after;setMaterial(v,r.ground.after,false);if(v.m){v.m.encounters??={};v.m.encounterConfig??={};if(a){v.m.encounters[v.k]=a.kind;v.m.encounterConfig[v.k]=clone(a.config)}else{delete v.m.encounters[v.k];delete v.m.encounterConfig[v.k]}}else{const raw=surface.sample(r.x,r.y);surface.setWorldEditTile(r.x,r.y,{...raw.tile,landGrass:a?.kind==='land',encounter:a?.kind||null,encounterConfig:a?clone(a.config):null})}if(ctx.habitatRule(surface.sample(r.x,r.y).tile,v.m,v.p.x,v.p.y)!==(a?.kind||null)||!nav.valid(v.p,wet)||r.ground.after==='water'&&nav.valid(v.p,dry))throw Error('Layered habitat postcondition failed');}
   const occupied=new Set(batch.scenery.map(r=>key(r.map,r.localX,r.localY)));
   for(const r of batch.terrain||[]){
    if(occupied.has(key(r.map,r.localX,r.localY)))throw Error('Layered operation requires combined adapter');
@@ -451,6 +497,8 @@ function applyPhysical(layers,ctx){
    if(blocked&&nav.valid(v.p,wet))throw Error('Forest boundary collision postcondition failed');
   }
   applyExtra(batch,ctx,currentScenery);
+  // Check every gate against the actual live baseline; native route/zone rules remain intact.
+  for(const r of batch.gates||[]){checkGate(r,ctx);const list=gateListFor(r.map,ctx),i=r.before?list.findIndex(g=>g.id===r.before.id):-1;if(i>=0)list.splice(i,1);if(r.after)list.push(clone(r.after));if(r.map==='region')terrain.refreshGates();}
  }
  return true;
 }
@@ -463,6 +511,6 @@ function aquaticTarget(raw,detail,habitatRule){
  const config=typeof t==='object'?t.encounterConfig:detail?.encounterConfig?.[k];
  return config&&Number.isFinite(config.rate)&&config.rate>0&&Array.isArray(config.entries)&&config.entries.length?{position:{...p},config:clone(config)}:null;
 }
-const api={MANIFEST,FORMAT,VERSION,MAX,MATERIALS,forestSpec,key,same,validateManifest,validateBatch,buildLayers,load,assertSceneryTarget,assertForestTarget,assertTerrainTarget,applyPhysical,aquaticTarget,EXTRA,validateExtra,inspectExtra,habitatRecord,readConstruction,validObjectAdd,authoredObject};
+const api={MANIFEST,FORMAT,VERSION,MAX,MATERIALS,forestSpec,key,same,validateManifest,validateBatch,buildLayers,load,assertSceneryTarget,assertForestTarget,assertTerrainTarget,applyPhysical,aquaticTarget,EXTRA,validateExtra,inspectExtra,habitatRecord,readConstruction,validObjectAdd,authoredObject,validRequirement,gateRecord,layeredRecord};
 if(typeof module==='object'&&module.exports)module.exports=api;else root.CRITTERS_WORLD_EDITS=api;
 })(typeof window==='undefined'?globalThis:window);
