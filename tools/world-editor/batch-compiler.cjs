@@ -72,10 +72,24 @@ function compileTerrain(cell,evidence,published){
 }
 function plan(draft,{evidence=null,published=W.buildLayers({format:W.FORMAT,version:1,batches:[]},[]),batchId='batch-preview',catalog=null}={}){
  if(!/^batch-[a-z0-9-]{1,64}$/.test(batchId))throw Error('Invalid batch ID');
- const operations=partition(draft),proof=evidenceIndex(draft,evidence),results=[],scenery=[],terrain=[],extras={construction:[],habitats:[],objects:[]};
+ const operations=partition(draft),proof=evidenceIndex(draft,evidence),results=[],scenery=[],terrain=[],extras=Object.fromEntries(W.EXTRA.map(k=>[k,[]]));
  const byId=new Map(),oldIds=new Map(),byCell=new Map();
  if(proof)for(const b of proof.cells.values())if(b.asset){if(oldIds.has(b.asset.id))throw Error('Duplicate native scenery identity in evidence');oldIds.set(b.asset.id,b)}
+ const grouped=new Map();
  for(const op of operations){
+  const c=draft.cells[op.index],p=proof?.cells.get(coords(c)),fields=ACTION.filter(k=>own(c,k));
+  if(fields.length===2&&own(c,'terrain')&&own(c.gameplay||{},'encounter')&&Object.keys(c.gameplay).length===1){
+   if(!grouped.has(op.index)){
+    try{const r=p?.extra?.record;if(!p||!W.same(coord(p),coord(c))||p.extra?.kind!=='layered'||!r||!W.same(coord(r),coord(c))||r.ground.before!==p.terrain||r.ground.after!==c.terrain||r.habitat.source!==c.gameplay.encounter||c.recoveryProposal)throw Error(p?.extra?.reason||'Export exact layered habitat evidence');W.validateExtra('layered',r);extras.layered.push(r);grouped.set(op.index,{status:'compiled'})}
+    catch(e){grouped.set(op.index,{status:'pending',phase:PHASE.layered,reason:e.message})}
+   }
+   results.push({...op,...grouped.get(op.index),group:'layered:'+op.index});continue;
+  }
+  if(op.kind==='gate'||op.field==='gameplay'&&c.gameplay?.collision==='block'){
+   const kind=op.kind==='gate'?'gates':'blocks';
+   try{const r=p?.extra?.record;if(!p||!W.same(coord(p),coord(c))||p.extra?.kind!==kind||!r||!W.same(coord(r),coord(c))||fields.length!==1||c.recoveryProposal||c.structuralProposal||c.terrainProposal||kind==='gates'&&!W.same(c.objectProposal,r.proposal)||kind==='blocks'&&(Object.keys(c.gameplay).length!==1||r.action!==c.gameplay.collision))throw Error(p?.extra?.reason||'Export current native checkpoint or collision evidence');W.validateExtra(kind,r);extras[kind].push(r);results.push({...op,status:'compiled'});}
+   catch(e){results.push({...op,status:'pending',phase:PHASE[op.kind],reason:e.message})}continue;
+  }
   if(op.field==='terrain'){const r=compileTerrain(draft.cells[op.index],proof,published);if(r.reason)results.push({...op,status:'pending',phase:r.phase,reason:r.reason});else{terrain.push(r.record);results.push({...op,kind:r.record.before==='water'||r.record.after==='water'?'water':'terrain',status:'compiled'})}continue}
   if(['construction','encounter','object','gameplay'].includes(op.kind)||op.field==='asset'&&proof?.cells.get(coords(op.coordinate))?.extra?.kind==='construction'){
    const c=draft.cells[op.index],p=proof?.cells.get(coords(c)),kind=op.field==='asset'?'construction':op.kind==='encounter'?'habitats':'objects',record=p?.extra?.record;
@@ -96,7 +110,7 @@ function plan(draft,{evidence=null,published=W.buildLayers({format:W.FORMAT,vers
    results.push({...op,status:'pending',phase:kind==='construction'?PHASE.construction:kind==='objects'&&(op.kind==='object'||c.gameplay?.entity?.kind==='npc')?PHASE.object:PHASE[op.kind],reason});continue;
   }
   if(!['scenery','forest'].includes(op.kind)){results.push({...op,status:'pending',phase:PHASE[op.kind],reason:'Native adapter not yet connected to the complete batch compiler'});continue}
-  const c=draft.cells[op.index],r=compileScenery(op,c,proof,published,batchId);
+  const r=compileScenery(op,c,proof,published,batchId);
   if(r.reason){results.push({...op,status:'pending',phase:r.phase||'11.32.3',reason:r.reason});continue}
   const record=r.record;
   if(catalog&&[record.before,record.after].some(a=>a&&!W.forestSpec(a.assetId)&&!catalog.has(a.assetId.slice(6)))){results.push({...op,status:'pending',phase:'11.32.3',reason:'Missing native decoration artwork'});continue}
@@ -116,8 +130,12 @@ function plan(draft,{evidence=null,published=W.buildLayers({format:W.FORMAT,vers
  // Detect destination and source conflicts before writing any candidate.
  const reservations=new Map(),conflicts=new Set();
  for(const op of results.filter(o=>o.status==='compiled')){
-  const k=coords(op.nativeDestination||op.coordinate),prior=reservations.get(k);if(prior){conflicts.add(prior);conflicts.add(op)}else reservations.set(k,op)
+  const k=coords(op.nativeDestination||op.coordinate),prior=reservations.get(k);if(prior&&!(op.group&&prior.group===op.group)){conflicts.add(prior);conflicts.add(op)}else if(!prior)reservations.set(k,op)
  }
+ // Check moved checkpoint destinations as well as anchors; regional gates cover entire coarse cells.
+ const gateOps=results.filter(o=>o.status==='compiled'&&o.kind==='gate'),gateAreas=new Map();
+ for(let i=0;i<extras.gates.length;i++){const r=extras.gates[i],op=gateOps[i];for(const g of [r.before,r.after].filter(Boolean)){const k=r.map+':'+g.x+','+g.y,old=gateAreas.get(k);if(old&&old!==op){conflicts.add(old);conflicts.add(op)}gateAreas.set(k,op)}}
+ for(const op of results.filter(o=>o.status==='compiled'&&o.kind!=='gate')){for(const q of [op.coordinate,op.nativeDestination].filter(Boolean)){const k=q.map+':'+(q.map==='region'?Math.floor(q.localX/25)+','+Math.floor(q.localY/25):q.localX+','+q.localY),g=gateAreas.get(k);if(g){conflicts.add(g);conflicts.add(op)}}}
  const objectOps=results.filter(o=>o.status==='compiled'&&o.residentId),moved=new Map();
  for(let i=0;i<extras.objects.length;i++){
   const r=extras.objects[i],op=objectOps[i],k=W.key(r.map,r.source.x,r.source.y),prior=reservations.get(k),old=moved.get(r.source.id);
