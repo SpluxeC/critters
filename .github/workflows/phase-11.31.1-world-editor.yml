@@ -39,7 +39,7 @@ jobs:
           - group: regional
             scripts: regional-compiler-browser regional-forest-browser regional-construction-browser
           - group: acceptance
-            scripts: world-audit-browser browser-smoke
+            scripts: native-layer-7-9-browser world-audit-browser browser-smoke
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
