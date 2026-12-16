@@ -1,0 +1,24 @@
+name: Building interior editor verification
+on:
+  push:
+    branches: [main]
+    paths: ['tools/world-editor/**', 'editor/**', '.github/workflows/interior-editor.yml']
+  workflow_dispatch:
+jobs:
+  interior:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tools/world-editor/interior-model.test.cjs
+      - run: npm install --no-save --no-package-lock playwright
+      - run: npx playwright install --with-deps chromium
+      - run: node tools/world-editor/interior-browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: interior-editor
+          path: interior-editor.png
