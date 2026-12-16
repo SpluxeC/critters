@@ -171,7 +171,7 @@ function checkExtraTarget(kind,r,ctx){
  if(kind==='blocks'){const v=physicalTarget(r,ctx);if(!v.m||v.material!==r.terrain||ctx.nav.endpoints(r.map).some(e=>Math.abs(e.x-v.p.x)+Math.abs(e.y-v.p.y)<=2))throw Error('Protected collision target');if(r.action==='unblock'){if(!v.m.editorCollisionBlocks?.[v.k]||!v.m.editorWorldBlocks?.[v.k]||v.habitat||v.nativeForest)throw Error('Only an earlier editor collision block can be removed')}else{assertSceneryTarget({...r,before:null,after:null},ctx);if(v.m.editorWorldBlocks?.[v.k])throw Error('Collision already blocked')}return v;}
  if(kind==='layered'){
   const v=physicalTarget(r,ctx,{terrain:true}),g=r.ground,h=r.habitat;
-  if(v.material!==g.before||v.nativeForest||!LAND.concat('water').includes(g.before)||!LAND.concat('water').includes(g.after)||v.t.overlay&&g.after==='water')throw Error('Incompatible or stale layered terrain');
+  if(v.material!==g.before||v.nativeForest||v.m?.editorCollisionBlocks?.[v.k]||!LAND.concat('water').includes(g.before)||!LAND.concat('water').includes(g.after)||v.t.overlay&&g.after==='water')throw Error('Incompatible or stale layered terrain');
   if(h){if(!same(readHabitat(v,ctx),h.before)||!same(sourceHabitat(h.source,ctx.blueprint),h.after))throw Error('Incompatible or stale layered habitat');}
   else{assertTerrainTarget(g,ctx);assertSceneryTarget({...r.scenery,terrain:g.before},ctx);}
   return v;
@@ -598,7 +598,7 @@ function physicalTarget(r,ctx,{forest=false,terrain=false}={}){
 function assertForestTarget(r,ctx){
  const v=physicalTarget(r,ctx,{forest:true}),b=r.before,a=r.after;
  if(v.material!==r.terrain||!forestSpec(b?.assetId)&&!forestSpec(a?.assetId))throw Error('Forest baseline changed');
- if(v.habitat)throw Error('Remove encounter habitat before forest changes');
+ if(v.habitat||v.m?.editorCollisionBlocks?.[v.k])throw Error('Remove encounter habitat or editor collision block before forest changes');
  if(v.nativeForest&&!b?.boundary)throw Error('Unidentified native obstacle');
  if(!v.nativeForest&&!LAND.includes(v.material))throw Error('Forest requires compatible ground');
  if(v.p.map==='region'&&v.t.overlay==='path'&&a?.boundary)throw Error('Blocking forest cannot close authored route overlay before traversal review');
@@ -606,7 +606,7 @@ function assertForestTarget(r,ctx){
 }
 function assertTerrainTarget(r,ctx){
  const v=physicalTarget(r,ctx,{terrain:true});
- if(v.material!==r.before||v.nativeForest)throw Error('Terrain baseline changed or contains a forest boundary');
+ if(v.material!==r.before||v.nativeForest||v.m?.editorCollisionBlocks?.[v.k])throw Error('Terrain baseline changed or contains a forest boundary or editor collision block');
  if(!MATERIALS.includes(r.after)||['bridge','door'].includes(r.after)||['bridge','door'].includes(r.before))throw Error('Bridge and doorway materials require their linked construction adapter');
  if(v.p.map==='region'&&v.t.overlay==='path'&&(r.after==='water'||BLOCKED.includes(r.after)))throw Error('Cannot block authored route overlay');
  if(v.habitat&&(v.habitat==='water'?r.after!=='water':!['grass','yard','snow','sand','beach','swamp','rice','desert','cavefloor'].includes(r.after)))throw Error('Incompatible habitat: erase encounters first');
