@@ -98,8 +98,15 @@ function validateExtra(kind,r){
 function readConstruction(c,ctx){
  const p=ctx.surface.sample(c.x,c.y)?.position;if(!p||p.map!==c.map||p.x!==c.localX||p.y!==c.localY)return null;
  const k=p.x+','+p.y,m=ctx.blueprint.details[p.map],a=p.map==='region'?ctx.blueprint.editorRegionalConstruction?.[k]:m?.editorConstruction?.[k];
- const fence=m?.residentialYards?.fences?.[k];
- return a?.assetId||(fence&&['brown','white'].includes(fence.style)&&['grass','yard'].includes(m.terrain[p.y*m.w+p.x])?'build:fence:'+fence.style:null);
+ const fence=m?.residentialYards?.fences?.[k],e=m?.elevation?.[k],ground=m?.terrain[p.y*m.w+p.x];
+ if(a)return a.assetId;
+ if(!['grass','yard'].includes(ground))return null;
+ if(fence&&['brown','white'].includes(fence.style)&&!e)return 'build:fence:'+fence.style;
+ if(e&&Number.isInteger(e.level)&&e.level>=1&&e.level<=3&&!fence){
+  if(e.kind==='high')return 'build:raised:'+e.level;
+  if(['cliff','stairs'].includes(e.kind)&&['N','E','S','W'].includes(e.direction))return 'build:'+e.kind+':'+e.direction+':'+e.level;
+ }
+ return null;
 }
 function objectSource(r,ctx){
  const s=r.source,m=ctx.blueprint.details[r.map],prop=s.kind==='sign'||s.kind==='prop',list=prop?'interactive':'npcs',n=m?.[list]?.find(o=>o.id===s.id);
@@ -117,7 +124,7 @@ function checkExtraTarget(kind,r,ctx){
  if(kind==='construction'&&r.beforeAssetId){
   const raw=ctx.surface.sample(r.x,r.y),p=raw?.position,m=ctx.blueprint.details[r.map],k=r.localX+','+r.localY;
   if(r.map==='region'){const a=ctx.blueprint.editorRegionalConstruction?.[k];if(!p||p.map!=='region'||p.x!==r.x||p.y!==r.y||a?.assetId!==r.beforeAssetId||a.terrain!==r.terrain)throw Error('Regional construction baseline changed');return {raw,p,m:null,k,t:raw.tile,material:r.terrain}}
-  if(!p||p.map!==r.map||p.x!==r.localX||p.y!==r.localY||readConstruction(r,ctx)!==r.beforeAssetId||(m?.editorConstruction?.[k]?.terrain??ctx.visualKind(raw))!==r.terrain||ctx.surface.localOverride(p.map,p.x,p.y)||m.hinodeSpatial?.privateCells?.[k]||(!m.editorConstruction?.[k]&&(!m.residentialYards?.fences?.[k]||m.restrictions?.[k]||m.elevation?.[k]||m.hinodeLandscape?.solids?.[k]||m.encounters?.[k]||(m.places||[]).some(b=>p.x>=b.x&&p.x<b.x+b.w&&p.y>=b.y&&p.y<b.y+b.h)))||ctx.nav.endpoints(p.map).some(e=>Math.abs(e.x-p.x)+Math.abs(e.y-p.y)<=2)||[...(m.npcs||[]),...(m.gates||[]),...(m.interactive||[])].some(o=>o.x===p.x&&o.y===p.y))throw Error('Published construction baseline changed or protected');
+  if(!p||p.map!==r.map||p.x!==r.localX||p.y!==r.localY||readConstruction(r,ctx)!==r.beforeAssetId||(m?.editorConstruction?.[k]?.terrain??ctx.visualKind(raw))!==r.terrain||ctx.surface.localOverride(p.map,p.x,p.y)||m.hinodeSpatial?.privateCells?.[k]||(!m.editorConstruction?.[k]&&((!m.residentialYards?.fences?.[k]&&!m.elevation?.[k])||m.restrictions?.[k]||m.hinodeLandscape?.solids?.[k]||m.hinodeLandscape?.placements?.[k]||m.hinodeLandscape?.materials?.[k]||m.encounters?.[k]||(m.places||[]).some(b=>p.x>=b.x&&p.x<b.x+b.w&&p.y>=b.y&&p.y<b.y+b.h)))||ctx.nav.endpoints(p.map).some(e=>Math.abs(e.x-p.x)+Math.abs(e.y-p.y)<=2)||[...(m.npcs||[]),...(m.gates||[]),...(m.interactive||[])].some(o=>o.x===p.x&&o.y===p.y))throw Error('Published construction baseline changed or protected');
   return {raw,p,m,k,t:raw.tile,material:r.terrain};
  }
  const v=physicalTarget(r,ctx),{m,p,t,k}=v;
@@ -258,7 +265,7 @@ function localConstruction(all,ctx,caps){
   group.changed.add(v.k);
   const previous=group.records[v.k];
   if(previous){delete group.records[v.k];if(previous.family==='fence')delete group.fences[v.k];else delete group.elevation[v.k];}
-  else if(r.beforeAssetId&&spec(r.beforeAssetId)?.family==='fence')delete group.fences[v.k];
+  else if(r.beforeAssetId){if(spec(r.beforeAssetId)?.family==='fence')delete group.fences[v.k];else delete group.elevation[v.k];}
   if(r.assetId!==null){
    const a=spec(r.assetId);group.records[v.k]={...a,id:r.id,assetId:r.assetId,terrain:r.terrain,x:v.p.x,y:v.p.y,blocking:a.blocking||a.family==='ledge'};
    if(a.family==='fence'){if(!group.m.residentialYards)throw Error('Native fence layer unavailable');if(a.blocking)group.fences[v.k]={x:v.p.x,y:v.p.y,style:a.style,mask:0,property:'editor:'+r.id}}
@@ -375,7 +382,7 @@ async function load({fetcher=fetch,hash=async bytes=>[...new Uint8Array(await cr
 function assertSceneryTarget(r,{surface,nav,blueprint,visualKind,habitatRule}){
  const raw=surface.sample(r.x,r.y),p=raw?.position,t=raw?.tile,m=p?.map==='region'?null:blueprint.details[p?.map],k=r.localX+','+r.localY;
  const cap={badges:0,storyFlags:{},puzzles:{},defeated:{}};
- if(!p||p.map!==r.map||p.x!==r.localX||p.y!==r.localY||visualKind(raw)!==r.terrain||!['grass','yard','path','road','plaza','stone','sand','snow','beach'].includes(r.terrain)||!nav.valid(p,cap)||habitatRule(t,m,p.x,p.y)||surface.localOverride(p.map,p.x,p.y)||t.overlay&&t.overlay!=='path'||t.bridge||t.waterRoute||t.naturalBorder||t.restriction||t.cutter||t.elevationKind||t.level||t.ledgeDirection||t.connectorIds?.length||m?.restrictions?.[k]||m?.elevation?.[k]||m?.residentialYards?.fences?.[k]||m?.hinodeLandscape?.solids?.[k]||m?.hinodeSpatial?.privateCells?.[k]||nav.endpoints(p.map).some(e=>e.x===p.x&&e.y===p.y&&e.kind!=='settlement')||(m?.places||[]).some(o=>p.x>=o.x&&p.x<o.x+o.w&&p.y>=o.y&&p.y<o.y+o.h)||[...(m?.interactive||[]),...(m?.npcs||[]),...(m?.gates||[]),...(m?.npcs||[]).flatMap(o=>o.patrol||[])].some(o=>o.x===p.x&&o.y===p.y))throw Error('Published scenery conflicts with protected world tile '+r.map+':'+k);
+ if(!p||p.map!==r.map||p.x!==r.localX||p.y!==r.localY||visualKind(raw)!==r.terrain||!['grass','yard','path','road','plaza','stone','sand','snow','beach'].includes(r.terrain)||!nav.valid(p,cap)||t.editorConstruction||m?.editorConstruction?.[k]||habitatRule(t,m,p.x,p.y)||surface.localOverride(p.map,p.x,p.y)||t.overlay&&t.overlay!=='path'||t.bridge||t.waterRoute||t.naturalBorder||t.restriction||t.cutter||t.elevationKind||t.level||t.ledgeDirection||t.connectorIds?.length||m?.restrictions?.[k]||m?.elevation?.[k]||m?.residentialYards?.fences?.[k]||m?.hinodeLandscape?.solids?.[k]||m?.hinodeSpatial?.privateCells?.[k]||nav.endpoints(p.map).some(e=>e.x===p.x&&e.y===p.y&&e.kind!=='settlement')||(m?.places||[]).some(o=>p.x>=o.x&&p.x<o.x+o.w&&p.y>=o.y&&p.y<o.y+o.h)||[...(m?.interactive||[]),...(m?.npcs||[]),...(m?.gates||[]),...(m?.npcs||[]).flatMap(o=>o.patrol||[])].some(o=>o.x===p.x&&o.y===p.y))throw Error('Published scenery conflicts with protected world tile '+r.map+':'+k);
  return true;
 }
 // Physical changes retain native route requirements, elevation and seam rules.
