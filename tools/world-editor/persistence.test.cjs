@@ -29,3 +29,12 @@ test('water and reclaimed land are reversible review-only terrain edits; protect
  const m=create({width:10,height:10,assets:[],baseCell:(x,y)=>({x,y,map:'region',localX:x,localY:y,terrain:x===1?'water':x===3?'bridge':'grass',waterEditable:x!==3,terrainPreview:true,editable:x===2,terrainEditable:x===2,asset:null})});
  assert.equal(m.terrainMode(m.current(1,1),'grass',{underAssets:true}),'proposal');assert.equal(m.terrain([{x:1,y:1}],'grass',{underAssets:true}).painted,1);assert.equal(m.terrain([{x:2,y:1},{x:3,y:1}],'water',{underAssets:true}).painted,1);assert.ok(m.snapshot().cells.every(c=>c.terrainProposal));assert.equal(m.current(3,1).terrain,'bridge');m.undo();m.undo();assert.equal(m.current(1,1).terrain,'water');
 });
+
+test('IndexedDB store migrates legacy autosave and preserves checkpoint across new instances',async()=>{
+ const records=new Map(),legacyMap=new Map(),legacy={getItem:k=>legacyMap.get(k),setItem:(k,v)=>legacyMap.set(k,v)};
+ // Minimal asynchronous IndexedDB contract fake; browser durability tested separately.
+ const db={createObjectStore(){},transaction(){const tx={objectStore:()=>({get:k=>{const r={};queueMicrotask(()=>{r.result=records.get(k);r.onsuccess?.()});return r},put:(v,k)=>{queueMicrotask(()=>{records.set(k,JSON.parse(JSON.stringify(v)));tx.oncomplete?.()})}})};return tx}};
+ const idb={open(){const r={result:db};queueMicrotask(()=>{r.onsuccess?.()});return r}};
+ const p=P.pack({cells:[cell]},proof);P.createStore(legacy).save(p);
+ const a=P.createLargeStore(idb,legacy,()=> 'test');assert.deepEqual((await a.read()).current.draft,p);await a.checkpoint(p,'First');await a.save({...p,cells:[]});const b=P.createLargeStore(idb,legacy);const v=await b.read();assert.equal(v.current.draft.cells.length,0);assert.equal(v.revisions[0].label,'First');assert.deepEqual(v.revisions[0].draft,p);assert.deepEqual(P.createStore(legacy).read().current.draft,p);
+});
