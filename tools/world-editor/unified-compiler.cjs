@@ -142,4 +142,14 @@ function compileUnified(source,plans){
  new(require('node:vm').Script)(candidate);
  return {candidate,operations,sourceSha256:hash(source),candidateSha256:hash(candidate),categories:kinds,layers};
 }
-module.exports={ORDER,MARK,partitionDraft,resolveLayers,extractInsertions,compileUnified,unifiedGraph};
+// Legacy source-injection adapters remain available for their existing narrow
+// verification suites. New complete drafts use the lossless batch planner.
+const completeBatch=require('./batch-compiler.cjs');
+module.exports={ORDER,MARK,partitionDraft,resolveLayers,extractInsertions,compileUnified,unifiedGraph,partitionCompleteDraft:completeBatch.partition,planCompleteDraft:completeBatch.plan,stageCompleteDraft:completeBatch.stage};
+if(require.main===module){
+ const path=require('node:path'),[draftFile,output,batchId,evidenceFile]=process.argv.slice(2);
+ if(!draftFile||!output||!batchId)throw Error('Usage: node unified-compiler.cjs draft.json /outside/staging-folder batch-0001 [scenery-evidence.json]');
+ const report=completeBatch.stage({root:path.resolve(__dirname,'../..'),draftFile,output,batchId,evidenceFile});
+ console.log(JSON.stringify({counts:report.counts,readyForCandidate:report.readyForCandidate,productionReady:false}));
+ if(!report.readyForCandidate)process.exitCode=2;
+}
