@@ -1,6 +1,8 @@
 import { chromium, devices } from 'playwright';
 import assert from 'node:assert/strict';
 import { readFile, mkdir, writeFile } from 'node:fs/promises';
+import '../hoshino-navigation.js';
+import '../hoshino-atlas.js';
 const url=process.env.CRITTERS_URL||'http://127.0.0.1:8765/';
 assert.equal(new URL(url).hostname,'127.0.0.1');
 const out='hoshino-acceptance';
@@ -18,6 +20,20 @@ assert.equal(openingDesigns.length,14);
 const settlementIds=new Set(settlementDesigns.map(q=>q.id));
 const home=blueprint.region.places.find(p=>p.type==='start');
 const village=blueprint.region.places.find(p=>p.name==='Village');
+// Expected relief atlas, rendered in Node from unmodified authored geography.
+// Chromium renders the loaded runtime separately. The atlas unit suite checks
+// fog, discovery, marker coordinates, route geometry and relief art.
+const authoredAtlas=globalThis.CRITTERS_HOSHINO_ATLAS.create(blueprint,
+ {cellSize:blueprint.tileScale,cell:(x,y)=>({terrain:blueprint.region.terrain[y*blueprint.region.w+x]})},
+ {links:()=>[],buildingLinks:()=>[]},{portals:()=>[]});
+let authoredAtlasPixels;
+const atlasCanvas={getContext:()=>({
+ createImageData:(width,height)=>({width,height,data:new Uint8ClampedArray(width*height*4)}),
+ putImageData:image=>{authoredAtlasPixels=image.data.slice();}
+})};
+authoredAtlas.draw(atlasCanvas,{hoshinoAtlas:{cells:Object.fromEntries(blueprint.region.terrain.map((_,i)=>[i,true]))}});
+assert.equal(authoredAtlasPixels.length,blueprint.region.w*blueprint.region.h*36);
+const authoredAtlasBase64=Buffer.from(authoredAtlasPixels).toString('base64');
 // Read-only test bridge: route planning and observations. All opening gameplay
 // is performed via the actual controls; no state setters or battle shortcuts.
 const hook=`
@@ -31,14 +47,23 @@ window.hoshinoAcceptance={
  },
 
  recoveryFixture:id=>{
-  const {nav}=hoshinoRuntime,cap=hoshinoCapabilities(),m=nav.mapDetail(id);
+  const {nav,blueprint,terrain,settlements,surface,population}=hoshinoRuntime,cap=hoshinoCapabilities(),m=nav.mapDetail(id);
+  // Separate navigator: inspecting recovery must not move the active player.
+  // Yard/woodland migration precedes opening-layout recovery on overlapping cells.
+  const scratch=window.CRITTERS_HOSHINO_NAVIGATION.create(blueprint,terrain,settlements,nav.position(),{surface});
+  scratch.setActorProvider(map=>population.actors(map));
+  const fixtures=new Map();
   for(const k of m.openingRecovery||[]){
    const [x,y]=k.split(',').map(Number),p={map:id,x,y};
    if(nav.valid(p,cap))continue;
-   const expected=window.CRITTERS_HOSHINO_OPENING_DESIGN.recover(nav,p,cap);
-   if(expected)return {position:p,expected};
+   let expected=null,kind='opening';
+   if(window.CRITTERS_WORLD_EDITS?.recoverEntrance?.(scratch,p,cap)){expected=scratch.position();kind='entrance';}
+   else if(scratch.recoverResidentialYard(p,cap)){expected=scratch.position();kind='yard';}
+   else if(scratch.recoverHinodeSpatial?.(p,cap)){expected=scratch.position();kind='spatial';}
+   else expected=window.CRITTERS_HOSHINO_OPENING_DESIGN.recover(scratch,p,cap);
+   if(expected&&!fixtures.has(kind))fixtures.set(kind,{position:p,expected,kind});
   }
-  return null;
+  return [...fixtures.values()];
  },
  actor:name=>{const a=hoshinoRuntime.population.actors().find(a=>a.name===name);return a&&{x:a.x,y:a.y}},
  seam:id=>{
@@ -366,12 +391,16 @@ try{
       await shot(name);
       row.openingSettlementReview.push({settlement:settlement.name,building:building.name,position,image:device+'-'+name+'-game.png',capture:'pass',visualReview:'pending'});
      }
-     const fixture=await page.evaluate(id=>window.hoshinoAcceptance.recoveryFixture(id),settlement.id);
-     assert.ok(fixture,settlement.name+' missing genuinely obstructed recovery fixture');
-     const oldPosition=fixture.position;
-     await restoreFixture({...advanced,hoshinoPosition:oldPosition});
-     const recovered=(await state()).pos;assert.deepEqual(recovered,fixture.expected);assert.equal(recovered.map,settlement.id);assert.notDeepEqual(recovered,oldPosition);
-     row.openingSettlementReview.push({settlement:settlement.name,oldPosition,recovered,recovery:'pass'});
+     const recoveryFixtures=await page.evaluate(id=>window.hoshinoAcceptance.recoveryFixture(id),settlement.id);
+     assert.ok(recoveryFixtures.length,settlement.name+' missing genuinely obstructed recovery fixture');
+     for(const fixture of recoveryFixtures){
+      const oldPosition=fixture.position;
+      await restoreFixture({...advanced,hoshinoPosition:oldPosition});
+      const recovered=(await state()).pos;
+      assert.deepEqual(recovered,fixture.expected,settlement.name+' '+fixture.kind+' recovery from '+JSON.stringify(oldPosition));
+      assert.equal(recovered.map,settlement.id);assert.notDeepEqual(recovered,oldPosition);
+      row.openingSettlementReview.push({settlement:settlement.name,kind:fixture.kind,oldPosition,recovered,recovery:'pass'});
+     }
     }
     await writeFile(out+'/'+device+'-opening-settlements.json',JSON.stringify(row.openingSettlementReview,null,2)+'\n');
     await restoreFixture(advanced);
@@ -517,28 +546,19 @@ try{
    row.steps.push('40000 regional cells and 136 local maps audited against independently rebuilt approved geometry, immutable batch layers and allowed cave redesigns');
    const data=await page.evaluate(()=>window.hoshinoAcceptance.atlasImage());
    await writeFile(out+'/'+device+'-atlas-full-discovery-fixture.png',Buffer.from(data.split(',')[1],'base64'));
-   const reference=await page.evaluate(async({r,actual})=>{
-    const palette={water:'#548ea9',beach:'#dac698',mountain:'#827d75',grass:'#78a568',volcanic:'#79564a',desert:'#c8a76e',forest:'#477958',rock:'#777b75',snow:'#e1eaf0',rice:'#a0b879',swamp:'#617c69',path:'#e9d0a2',bridge:'#b58d59'};
-    const c=document.createElement('canvas');c.width=r.w*3;c.height=r.h*3;const g=c.getContext('2d');
-    const paint=(x,y,k)=>{g.fillStyle=palette[k];g.fillRect(x*3,y*3,3,3)};
-    r.terrain.forEach((t,i)=>paint(i%r.w,Math.floor(i/r.w),t));
-    // Independently rasterize authored line segments; bridge art wins over paths.
-    for(const type of ['path','bridge'])for(const route of r.routes.filter(q=>q.type===type)){
-     let previous=route.points[0];paint(previous.x,previous.y,type);
-     for(const point of route.points.slice(1)){
-      let x=previous.x,y=previous.y,dx=Math.abs(point.x-x),dy=Math.abs(point.y-y),sx=x<point.x?1:-1,sy=y<point.y?1:-1,err=dx-dy;
-      while(x!==point.x||y!==point.y){const e=2*err;if(e>=-dy){err-=dy;x+=sx}if(e<=dx){err+=dx;y+=sy}paint(x,y,type);}
-      previous=point;
-     }
-    }
+   const reference=await page.evaluate(async({width,height,expected,actual})=>{
+    const c=document.createElement('canvas');c.width=width;c.height=height;const g=c.getContext('2d');
+    const bytes=Uint8ClampedArray.from(atob(expected),v=>v.charCodeAt(0));
+    g.putImageData(new ImageData(bytes,width,height),0,0);
     const im=new Image();im.src=actual;await im.decode();
-    const other=document.createElement('canvas');other.width=c.width;other.height=c.height;const o=other.getContext('2d');o.drawImage(im,0,0);
-    const a=g.getImageData(0,0,c.width,c.height).data,b=o.getImageData(0,0,c.width,c.height).data;
-    let mismatch=0;for(let i=0;i<a.length;i+=4)if(a[i]!==b[i]||a[i+1]!==b[i+1]||a[i+2]!==b[i+2]||a[i+3]!==b[i+3])mismatch++;
+    if(im.naturalWidth!==width||im.naturalHeight!==height)throw Error('Atlas raster dimensions changed');
+    const other=document.createElement('canvas');other.width=width;other.height=height;const o=other.getContext('2d');o.drawImage(im,0,0);
+    const b=o.getImageData(0,0,width,height).data;
+    let mismatch=0;for(let i=0;i<bytes.length;i+=4)if(bytes[i]!==b[i]||bytes[i+1]!==b[i+1]||bytes[i+2]!==b[i+2]||bytes[i+3]!==b[i+3])mismatch++;
     return {png:c.toDataURL(),mismatch};
-   },{r:{w:blueprint.region.w,h:blueprint.region.h,terrain:blueprint.region.terrain,routes:blueprint.region.routes},actual:data});
+   },{width:atlasCanvas.width,height:atlasCanvas.height,expected:authoredAtlasBase64,actual:data});
    await writeFile(out+'/'+device+'-atlas-source-reference.png',Buffer.from(reference.png.split(',')[1],'base64'));
-   assert.equal(reference.mismatch,0,'Source-derived regional atlas raster mismatch');row.steps.push('regional source and game atlas pixel comparison');
+   assert.equal(reference.mismatch,0,'Authored relief atlas differs from runtime raster');row.steps.push('source-derived relief atlas and runtime atlas pixel comparison');
    const links=await page.evaluate(()=>window.hoshinoAcceptance.links());
    const homeLink=links.buildings.find(l=>l.b.map===home.id),lab=links.buildings.find(l=>l.a.map===village.id&&l.name==='Research laboratory'),portal=links.portals.find(l=>l.detailId===village.id&&l.local.y===33);
    assert.ok(homeLink&&lab&&portal);
