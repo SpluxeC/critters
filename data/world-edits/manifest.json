@@ -15,5 +15,12 @@
       "path": "preview/metadata.txt",
       "sha256": "ea363178671c150dab9c02a6c6a1fd9a6966f653b24432d285a93f465eb76f6f"
     }
+  },
+  "secondMap": {
+    "id": "batch-second-map",
+    "path": "data/world-edits/second-map/release.txt",
+    "originalSha256": "6e2e7540060d272d6dd09ce978374853d8358c315cc08785a32f6744c8fe29d7",
+    "bytes": 477672,
+    "sha256": "4be935e460ad9fcac56e1a01e2a58ba534dff1189f8d51e970b00843524fa334"
   }
 }
