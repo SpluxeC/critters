@@ -341,7 +341,7 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
  async function sceneryEvidence(cells){
   if(!Array.isArray(cells)||cells.length>250000)throw Error('Invalid evidence target');
   await prepareDraft(cells);
-  const objectDestinations=cells.filter(c=>c.objectProposal?.action==='move'&&c.objectProposal.id.startsWith('npc:')).map(c=>({x:c.objectProposal.x,y:c.objectProposal.y,gameplay:{}}));
+  const objectDestinations=cells.filter(c=>c.objectProposal?.action==='move'&&/^(npc|prop):/.test(c.objectProposal.id)).map(c=>({x:c.objectProposal.x,y:c.objectProposal.y,gameplay:{}}));
   if(objectDestinations.length)await prepareDraft(objectDestinations);
   const baselines=[],needed=new Set(),W=window.CRITTERS_WORLD_EDITS,ctx={surface,nav,blueprint,terrain,visualKind:r=>hoshinoVisualKind(hoshinoProjectedVisualTile(context,r)),habitatRule:hoshinoHabitatRule};
   for(const c of cells){
@@ -367,15 +367,15 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
      if(!b||!raw||protectedReason||b.asset||c.objectProposal||c.recoveryProposal||c.structuralProposal||c.terrainProposal||['asset','terrain','gameplay','objectProposal'].filter(k=>Object.hasOwn(c,k)).length!==1)throw Error('Protected or layered native target');
      const q={x:c.x,y:c.y,map:c.map,localX:c.localX,localY:c.localY,terrain:ctx.visualKind(raw)};
      if(kind==='habitats'){if(!b.encounterEligible||!gameplayCheck(b,c.gameplay,null))throw Error('Unsupported native habitat target');extra.record=W.habitatRecord(c,ctx)}
-     if(kind==='construction'){if(!b.sceneryInspected||!b.editable||b.groundSource!=='settlement-ground'||c.asset.origin!=='draft'||c.asset.boundary)throw Error('Only clean native settlement ground supports new fences');extra.record=W.inspectExtra(kind,{...q,assetId:c.asset.assetId,id:'published:batch-preview:'+c.asset.id},ctx)}
+     if(kind==='construction'){if(!b.sceneryInspected||!b.editable||b.groundSource!=='settlement-ground'||c.asset.origin!=='draft'||c.asset.boundary)throw Error('Only clean native settlement ground supports new construction');extra.record=W.inspectExtra(kind,{...q,assetId:c.asset.assetId,id:'published:batch-preview:'+c.asset.id},ctx)}
      if(kind==='objects'){const n=entityById.get(c.gameplay.entity.id);if(!b.sceneryInspected||b.groundSource!=='settlement-ground'||!gameplayCheck(b,c.gameplay,null)||!n?.eligible||Object.keys(c.gameplay).length!==1)throw Error('Protected native resident destination');extra.record=W.inspectExtra(kind,{...q,source:{id:n.id,x:n.x,y:n.y}},ctx)}
     }catch(e){extra.reason=e.message}
    }
-   if(c.objectProposal?.action==='move'&&c.objectProposal.id.startsWith('npc:')){
+   if(c.objectProposal?.action==='move'&&/^(npc|prop):/.test(c.objectProposal.id)){
     extra={kind:'objects'};try{
-     const p=c.objectProposal,o=sceneObjects.get(p.id),n=o&&entityById.get(p.id.slice(('npc:'+c.map+':').length)),dest=editCell(p.x,p.y),sample=surface.sample(p.x,p.y);
-     if(!b||!o||o.kind!=='npc'||o.map!==c.map||o.x!==c.x||o.y!==c.y||o.localX!==c.localX||o.localY!==c.localY||!n?.eligible||n.map!==c.map||!objectCheck(b,p)||!dest||!sample||dest.map!==c.map||dest.asset||!dest.sceneryInspected||dest.groundSource!=='settlement-ground'||!dest.gameplayEligible||nativeSceneOccupied(p.x,p.y)||nativeStructure(p.x,p.y)||c.recoveryProposal||Object.hasOwn(c,'asset')||Object.hasOwn(c,'terrain')||Object.hasOwn(c,'gameplay'))throw Error('Protected resident move proposal');
-     extra.record=W.inspectExtra('objects',{x:p.x,y:p.y,map:dest.map,localX:dest.localX,localY:dest.localY,terrain:ctx.visualKind(sample),source:{id:n.id,x:n.x,y:n.y}},ctx);
+     const p=c.objectProposal,o=sceneObjects.get(p.id),sign=o?.kind==='prop',nativeId=p.id.slice(((sign?'prop:':'npc:')+c.map+':').length),n=o&&(sign?(nav.mapDetail(c.map)?.interactive||[]).find(v=>v.id===nativeId&&v.type==='sign'):entityById.get(nativeId)),dest=editCell(p.x,p.y),sample=surface.sample(p.x,p.y);
+     if(!b||!o||!['npc','prop'].includes(o.kind)||o.map!==c.map||o.x!==c.x||o.y!==c.y||o.localX!==c.localX||o.localY!==c.localY||!n||!sign&&(!n.eligible||n.map!==c.map)||!objectCheck(b,p)||!dest||!sample||dest.map!==c.map||dest.asset||!dest.sceneryInspected||dest.groundSource!=='settlement-ground'||!dest.gameplayEligible||nativeSceneOccupied(p.x,p.y)||nativeStructure(p.x,p.y)||c.recoveryProposal||Object.hasOwn(c,'asset')||Object.hasOwn(c,'terrain')||Object.hasOwn(c,'gameplay'))throw Error('Protected resident move proposal');
+     extra.record=W.inspectExtra('objects',{x:p.x,y:p.y,map:dest.map,localX:dest.localX,localY:dest.localY,terrain:ctx.visualKind(sample),source:{id:n.id,x:n.x,y:n.y,...(sign?{kind:'sign'}:{})}},ctx);
     }catch(e){extra.reason=e.message}
    }
    if(b?.asset)needed.add(b.asset.assetId);if(c.asset)needed.add(c.asset.assetId);
