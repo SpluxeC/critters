@@ -6032,12 +6032,14 @@ async function loadHoshino(){
    }
   }
   const worldEdits=await window.CRITTERS_WORLD_EDITS.load();
-  if(worldEdits.scenery.length){
+  if(worldEdits.scenery.length||worldEdits.terrain.length){
    const editNav=window.CRITTERS_HOSHINO_NAVIGATION.create(blueprint,terrain,settlements,{map:'region',x:0,y:0},{surface});
    const visualKind=raw=>hoshinoVisualKind(hoshinoProjectedVisualTile({nav:editNav,surface},raw));
-   for(const record of worldEdits.scenery)window.CRITTERS_WORLD_EDITS.assertSceneryTarget(record,{surface,nav:editNav,blueprint,visualKind,habitatRule:hoshinoHabitatRule});
-   const ids=[...new Set(worldEdits.scenery.filter(r=>r.after).map(r=>r.after.assetId.slice(6)))];
-   if(ids.length&&!await window.CRITTERS_DECOR_BENCHMARK.loadArt(ids))throw Error('Published scenery artwork unavailable');
+   window.CRITTERS_WORLD_EDITS.applyPhysical(worldEdits,{surface,nav:editNav,blueprint,terrain,visualKind,habitatRule:hoshinoHabitatRule});
+   const decorIds=new Set(),treePaths=new Set(),town=window.CRITTERS_TOWN_ART;
+   for(const r of worldEdits.scenery){const a=r.after;if(!a)continue;const f=window.CRITTERS_WORLD_EDITS.forestSpec(a.assetId);if(f?.tree){const path=town.asset(f.theme,'tree');if(!path||!Object.hasOwn(town.themes,f.theme))throw Error('Unknown published forest theme');treePaths.add(path)}else decorIds.add(f?.naturalId||a.assetId.slice(6))}
+   if(decorIds.size&&!await window.CRITTERS_DECOR_BENCHMARK.loadArt([...decorIds]))throw Error('Published scenery artwork unavailable');
+   for(const path of treePaths){const im=uploadedArt(path);if(!im)throw Error('Published tree artwork unavailable: '+path)}
   }
   blueprint.worldEdits=worldEdits;
   return {blueprint,terrain,settlements,overlay,layout,surface};
@@ -7200,7 +7202,7 @@ function drawHoshinoInteriorFurniture(asset,name,x,y){
  ctx.fillStyle='rgba(49,42,34,.16)';ctx.fillRect(x+4,y+29,24,2);
  ctx.drawImage(art,x+Math.round((32-w)/2),y+30-h,w,h);return true;
 }
-function hoshinoVisualKind(tile){return typeof tile==='string'?tile:tile?.overlay||(tile?.naturalBorder==='forest'?(tile.terrain==='snow'?'snow':'forest'):tile?.naturalBorder==='cliff'?(['volcanic','snow','rice','desert'].includes(tile.terrain)?tile.terrain:'rock'):tile?.naturalBorder==='pond'?'water':tile?.terrain)||null;}
+function hoshinoVisualKind(tile){return typeof tile==='string'?tile:tile?.worldEditMaterial||tile?.overlay||(tile?.naturalBorder==='forest'?(tile.terrain==='snow'?'snow':'forest'):tile?.naturalBorder==='cliff'?(['volcanic','snow','rice','desert'].includes(tile.terrain)?tile.terrain:'rock'):tile?.naturalBorder==='pond'?'water':tile?.terrain)||null;}
 function hoshinoGroundAsset(kind,x,y){
  const options=HOSHINO_GROUND_ART[kind];if(!options)return null;
  return 'assets/'+options[((Math.imul(x,73856093)^Math.imul(y,19349663))>>>0)%options.length]+'.png';
@@ -7506,7 +7508,7 @@ function hoshinoProjectedVisualTile(r,sample){
  if(!sample?.tile)return null;
  const q=sample.position;if(!q||q.map==='region')return sample.tile;
  const detail=r.nav.mapDetail(q.map),townArt=typeof window!=='undefined'?window.CRITTERS_TOWN_ART:null;
- return window.CRITTERS_RESIDENTIAL_YARDS?.landscapeMaterial(detail,q.x,q.y)||townArt?.groundMaterial(detail,q.x,q.y)||hoshinoSettlementRestrictionKind(detail,sample.tile,q.x,q.y);
+ return detail?.editorWorldMaterials?.[q.x+','+q.y]||window.CRITTERS_RESIDENTIAL_YARDS?.landscapeMaterial(detail,q.x,q.y)||townArt?.groundMaterial(detail,q.x,q.y)||hoshinoSettlementRestrictionKind(detail,sample.tile,q.x,q.y);
 }
 function hoshinoOutdoorTile(r,p,x,y){
  return p.map==='outdoor'?r.surface.sample(x,y)?.tile||null:r.nav.tile(x,y);
@@ -7675,7 +7677,12 @@ function drawHoshino(){
   const publishedScenery=!inside&&blueprint.worldEdits?.sceneryAt(q.map,q.x,q.y);
   if(publishedScenery){
    const a=publishedScenery.after;
-   if(a){const sx=x*S-ox,sy=y*S-oy,draw=()=>benchmark.draw(ctx,a.assetId.slice(6),sx,sy,S,a.w,a.h);if(publishedScenery.depth)depth.push({y:y+1,draw});else draw();}
+   if(a){
+    const sx=x*S-ox,sy=y*S-oy,f=window.CRITTERS_WORLD_EDITS.forestSpec(a.assetId);
+    if(f?.tree){const town=window.CRITTERS_TOWN_ART,art=window.CRITTERS_ENVIRONMENT_ART,seed=naturalSeed(x,y),plan={tree:true,theme:f.theme,width:f.small?54:80+seed%8,height:f.small?70:98+seed%10,dx:seed%7-3,seed};art.drawTreeShadow(ctx,uploadedArt,plan,sx,sy,town,kind);depth.push({y:y+1,draw:()=>art.drawTree(ctx,uploadedArt,plan,sx,sy,town)});}
+    else if(f){depth.push({y:y+1,draw:()=>window.CRITTERS_NATURAL_ART.draw(ctx,uploadedArt,f.naturalId,sx,sy,{w:30,h:a.boundary?27:20,foot:31})});}
+    else {const draw=()=>benchmark.draw(ctx,a.assetId.slice(6),sx,sy,S,a.w,a.h);if(publishedScenery.depth)depth.push({y:y+1,draw});else draw();}
+   }
    continue;
   }
   const yardFence=!inside&&window.CRITTERS_RESIDENTIAL_YARDS.placement(local,q.x,q.y);
