@@ -214,3 +214,12 @@ test('linked building proof requires separate lot, real front door and stable in
  const r={...record(6,6),kind:'building',source:{id:'door',exitId:'exit',buildingId:'house',x:2,y:2,w:3,h:3,doorX:3,doorY:4}};
  W.validateExtra('linked',r);assert.throws(()=>W.validateExtra('linked',{...r,localX:3,localY:3}),/detached building/);
 });
+
+test('only previously published editor collision blocks can be removed',()=>{
+ const {m,ctx}=fixture(),r={...record(4,4),action:'block'};
+ assert.throws(()=>W.inspectExtra('blocks',{...r,action:'unblock'},ctx),/earlier editor/);
+ W.applyPhysical(layers(batch({blocks:[r]})),ctx);
+ assert.equal(m.editorCollisionBlocks['4,4'],true);
+ W.applyPhysical(layers(batch({blocks:[{...r,action:'unblock'}]})),ctx);
+ assert.equal(ctx.nav.valid({map:'chart',x:4,y:4},{}),true);assert.equal(m.terrain[52],'grass');
+});
