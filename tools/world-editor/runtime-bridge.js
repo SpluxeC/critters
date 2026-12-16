@@ -408,6 +408,9 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
    if(c.gameplay?.collision==='block'){
     extra={kind:'blocks'};try{if(!b||!raw||protectedReason||!b.sceneryInspected||b.asset||b.groundSource!=='settlement-ground'||!gameplayCheck(b,c.gameplay,null)||Object.keys(c.gameplay).length!==1||['asset','terrain','objectProposal'].some(k=>Object.hasOwn(c,k))||c.recoveryProposal)throw Error('Protected or layered collision target');extra.record=W.inspectExtra('blocks',{x:c.x,y:c.y,map:c.map,localX:c.localX,localY:c.localY,terrain:ctx.visualKind(raw),action:'block'},ctx)}catch(e){extra.reason=e.message}
    }
+   if(['entrance','building'].includes(c.gameplay?.entity?.kind)){
+    extra={kind:'linked'};try{if(!b||!raw||c.recoveryProposal||c.terrainProposal||c.structuralProposal||c.objectProposal||Object.hasOwn(c,'asset')||Object.hasOwn(c,'terrain')||Object.keys(c.gameplay).length!==1)throw Error('Protected linked object draft');const [op]=await entranceCompilePlan([c]);const r={x:c.x,y:c.y,map:c.map,localX:c.localX,localY:c.localY,terrain:op.terrain??raw.tile,source:op.source,kind:c.gameplay.entity.kind};W.validateExtra('linked',r);extra.record=r}catch(e){extra.reason=e.message}
+   }
    if(b?.asset)needed.add(b.asset.assetId);if(c.asset)needed.add(c.asset.assetId);
    baselines.push({x:c.x,y:c.y,map:c.map,localX:c.localX,localY:c.localY,terrain:raw?ctx.visualKind(raw):b?.terrain??null,asset:b?.asset??null,inspected:!!b?.sceneryInspected,safe,reason,forestSafe,forestReason,terrainSafe,terrainReason,extra,depth:!!(b?.publishedDepth||b?.asset?.id?.startsWith('native-depth:'))});
   }
