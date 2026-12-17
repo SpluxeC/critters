@@ -127,6 +127,33 @@ function create(terrain,layout,baked){
   const w=layout.project({map,x,y});if(!w||map==='region')return null;
   const v=local.get(key(w.x,w.y));return v?{...v,requirements:[...v.requirements]}:null;
  }
+ // The approved second map relocates Komorebi's north road westward.
+ // Rebind that entrance to the actual painted road instead of the old portal lanes.
+ function reconcileEditedTownEntrance(){
+  const id='hoshino-066e3863e12e5dc9a58e',p=baked.plans.find(v=>v.id===id),c=byId.get(id),chart=c&&chartMap.get(c.placeId);
+  if(!p||!chart||p.requirements.length||c.outward.dy!==-1)return [];
+  const replacements=[];
+  for(let lx=0;lx<chart.w;lx++){
+   const x=chart.x+lx,y=chart.y-1,inside=layout.localInfo(chart.id,lx,0),t=regionalTile(x,y);
+   if(!inside||!['path','road'].includes(inside.terrain)||inside.occupied||inside.elevation||inside.encounter||
+    ![null,'boundary','land'].includes(inside.restriction)||!t||!['path','road'].includes(t.worldEditMaterial)||
+    t.worldEditBlocked||t.worldEditConstruction?.blocking||t.naturalBorder||t.ledgeDirection||t.elevationKind==='cliff'||t.cutter||
+    t.restriction||!regionalPassable(x,y,{badges:0,starterReceived:true,rivalBattleCompleted:true,introComplete:true}))continue;
+   replacements.push({id,placeId:chart.id,local:{x:lx,y:0},exterior:{x,y}});
+  }
+  if(!replacements.length)return [];
+  // Keep other entrances, and their requirements, entirely unchanged.
+  for(const [k,v] of edges)if(v.id===id)edges.delete(k);
+  for(const [k,v] of local)if(v.id===id)local.delete(k);
+  for(let i=lanes.length-1;i>=0;i--)if(lanes[i].id===id)lanes.splice(i,1);
+  for(const lane of replacements){
+   const a={x:chart.x+lane.local.x,y:chart.y},b=lane.exterior;
+   edges.set(edgeKey(a,b),p);edges.set(edgeKey(b,a),p);
+   local.set(key(a.x,a.y),{id,kind:'path',pier:false,openBoundary:true,requirements:[...p.requirements]});
+   lanes.push(lane);
+  }
+  return JSON.parse(JSON.stringify(replacements));
+ }
  function crossing(from,to,cap={}){
   const a=layout.project(from),b=layout.project(to);
   if(!a||!b||Math.abs(a.x-b.x)+Math.abs(a.y-b.y)!==1||from.map===to.map)return null;
@@ -142,7 +169,7 @@ function create(terrain,layout,baked){
   if(p.map==='region')return {position:p,tile:regionalTile(x,y)};
   return {position:p,tile:localOverride(p.map,p.x,p.y)?.kind||layout.sample(x,y).tile};
  }
- return {seamLanes:()=>JSON.parse(JSON.stringify(lanes)),project:layout.project,locate:layout.locate,visible:layout.visible,sample,regionalTile,regionalPassable,localOverride,crossing,setWorldEditTile};
+ return {seamLanes:()=>JSON.parse(JSON.stringify(lanes)),project:layout.project,locate:layout.locate,visible:layout.visible,sample,regionalTile,regionalPassable,localOverride,crossing,setWorldEditTile,reconcileEditedTownEntrance};
 }
 root.CRITTERS_HOSHINO_WORLD_SURFACE={create};
 })(typeof window==='undefined'?globalThis:window);
