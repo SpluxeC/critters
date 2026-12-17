@@ -16274,13 +16274,13 @@ function bindWorldDialogueTap(){
  });
 }
 bindWorldDialogueTap();bindWatchHUD();if($('talk'))$('talk').onclick=interact;$('dialog').onclick=advance;$('close').onclick=close;
-window.addEventListener('keydown',e=>{if(window.CRITTERS_EVOLUTION_CINEMATIC?.isActive())return;if(playtestSession&&e.code==='F8'){e.preventDefault();playtestTools();return}if(playtestSession&&e.code==='F9'){e.preventDefault();finishPlaytest();return}if(mapEditor?.active)return;if((document.activeElement===$('index2')||document.activeElement===$('worldDialogueTap'))&&['Enter','Space'].includes(e.code))return;if(['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName)||document.activeElement?.isContentEditable)return;const d={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right'}[e.code];if(d){e.preventDefault();held[d]=true;if(Date.now()-last>movementStepInterval()){move(d);last=Date.now()}}else if(['KeyE','Enter','Space'].includes(e.code)&&!modal){e.preventDefault();interact()}else if(e.code==='KeyI'&&!modal)index();else if(e.code==='Escape'&&modal&&!battle)close()});
-window.addEventListener('keyup',e=>{const d={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right'}[e.code];if(d)held[d]=false});// Mobile joystick uses a pointer captured by the joystick base; keyboard controls stay unchanged.
-// Invisible, floating touch origin: each drag starts wherever the player touches.
+window.addEventListener('keydown',e=>{if(window.CRITTERS_EVOLUTION_CINEMATIC?.isActive())return;if(playtestSession&&e.code==='F8'){e.preventDefault();playtestTools();return}if(playtestSession&&e.code==='F9'){e.preventDefault();finishPlaytest();return}if(mapEditor?.active)return;if((document.activeElement===$('index2')||document.activeElement===$('worldDialogueTap'))&&['Enter','Space'].includes(e.code))return;if(['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName)||document.activeElement?.isContentEditable)return;const d={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right'}[e.code];if(d){e.preventDefault();held[d]=true;if(!stickActive&&Date.now()-last>movementStepInterval()){move(d);last=Date.now()}}else if(['KeyE','Enter','Space'].includes(e.code)&&!modal){e.preventDefault();interact()}else if(e.code==='KeyI'&&!modal)index();else if(e.code==='Escape'&&modal&&!battle)close()});
+window.addEventListener('keyup',e=>{const d={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right'}[e.code];if(d)held[d]=false});// Invisible four-way D-pad: each world touch establishes a floating center.
+// No analog magnitude or diagonal directions; touch and keyboard share step pacing.
 const stick=C;
 let stickPointer=null,stickDirection=null,stickActive=false,stickRepeatAt=0;
 let touchStarted=0,touchStartX=0,touchStartY=0,touchDragged=false,lastWorldTap=null,pendingWorldTapTimer=null;
-const WORLD_DOUBLE_TAP_MS=330,WORLD_DRAG_DEADZONE=12;
+const WORLD_DOUBLE_TAP_MS=330,DPAD_ENGAGE=5,DPAD_RELEASE=2,DPAD_DIAGONAL_RATIO=1.35,DPAD_HELD_RATIO=1.2,DPAD_TAP_SLOP=7;
 function endStick(pointerId){
  if(pointerId!==undefined&&stickPointer!==pointerId)return;
  const captured=stickPointer;stickPointer=null;stickDirection=null;stickActive=false;stickRepeatAt=0;
@@ -16288,9 +16288,21 @@ function endStick(pointerId){
 }
 function clearWorldTap(){clearTimeout(pendingWorldTapTimer);pendingWorldTapTimer=null;lastWorldTap=null}
 function releaseMovement(){held={};endStick();clearWorldTap()}
-function touchDirection(dx,dy){
- if(Math.hypot(dx,dy)<WORLD_DRAG_DEADZONE)return null;
- return Math.abs(dx)>=Math.abs(dy)?(dx>=0?'right':'left'):(dy>=0?'down':'up');
+function touchDirection(dx,dy,previous=null){
+ const ax=Math.abs(dx),ay=Math.abs(dy),horizontal=dx>=0?'right':'left',vertical=dy>=0?'down':'up';
+ // Small return-to-center hysteresis filters finger jitter without delaying a new turn.
+ if(previous===horizontal&&ax>=DPAD_RELEASE&&ax>=ay*DPAD_HELD_RATIO)return horizontal;
+ if(previous===vertical&&ay>=DPAD_RELEASE&&ay>=ax*DPAD_HELD_RATIO)return vertical;
+ if(ax>=DPAD_ENGAGE&&ax>=ay*DPAD_DIAGONAL_RATIO)return horizontal;
+ if(ay>=DPAD_ENGAGE&&ay>=ax*DPAD_DIAGONAL_RATIO)return vertical;
+ return null; // Center and diagonal sectors are neutral, never an arbitrary axis.
+}
+function tickTouchDpad(now=Date.now()){
+ if(!stickActive||!stickDirection||screen!=='game'||modal||battle||watchGesture||doorTransition||worldTransitionBusy||narratorBlocking()||trainerApproachLocked()||mapEditor?.active||snowSlideDirection)return false;
+ if(now<stickRepeatAt||now-last<movementStepInterval())return false;
+ // Reserve the step before moving: move() may synchronously cancel the gesture.
+ const direction=stickDirection;
+ stickRepeatAt=now+movementStepInterval();last=now;move(direction);return true;
 }
 // A captured world gesture always passes through the Index watch, even during its fade.
 function worldDragHitsControl(target){
@@ -16300,9 +16312,11 @@ function worldDragHitsControl(target){
 function aimStick(e){
  if(stickPointer!==e.pointerId)return;
  const dx=e.clientX-touchStartX,dy=e.clientY-touchStartY;
- const next=touchDirection(dx,dy);
- if(next){touchDragged=true;clearWorldTap()}
- if(next!==stickDirection){stickDirection=next;stickRepeatAt=0}
+ const next=touchDirection(dx,dy,stickDirection);
+ if(next||Math.hypot(dx,dy)>=DPAD_TAP_SLOP){touchDragged=true;clearWorldTap()}
+ if(next!==stickDirection)stickDirection=next;
+ // A clean cardinal press responds immediately, even for a short swipe.
+ if(next)tickTouchDpad();
 }
 stick.addEventListener('pointerdown',e=>{
  if(screen!=='game'||modal||watchGesture||narratorBlocking()||doorTransition||worldTransitionBusy||trainerApproachLocked()||stickPointer!==null)return;
@@ -16324,7 +16338,9 @@ stick.addEventListener('pointerup',e=>{
  e.preventDefault();
  const now=performance.now(),distance=Math.hypot(e.clientX-touchStartX,e.clientY-touchStartY);
  const target=document.elementFromPoint(e.clientX,e.clientY);
- if(!touchDragged&&distance<WORLD_DRAG_DEADZONE&&now-touchStarted<=240&&target===stick&&!modal&&!narratorBlocking()){
+ if(!touchDragged&&distance>=DPAD_ENGAGE&&!worldDragHitsControl(target))aimStick(e);
+ if(stickPointer!==e.pointerId)return;
+ if(!touchDragged&&distance<DPAD_TAP_SLOP&&now-touchStarted<=240&&target===stick&&!modal&&!narratorBlocking()){
   // A double tap anywhere on the world takes priority over a single direct tap.
   if(lastWorldTap&&now-lastWorldTap.time<=WORLD_DOUBLE_TAP_MS){
    clearWorldTap();endStick(e.pointerId);handleWorldDoubleTap();return;
@@ -16380,7 +16396,7 @@ function loop(now=performance.now()){
    if(typeof window!=='undefined'&&window.CRITTERS_EVOLUTION_CINEMATIC&&!modal&&!battle&&!narratorBlocking()&&!doorTransition&&!worldTransitionBusy&&startEvolutionCinematics(close))return;
    if(!modal&&!battle&&!narratorBlocking()&&!doorTransition&&!worldTransitionBusy&&showPendingMoveChoice())return;
    finishDoorAnimation();if(!hoshinoActive()){tickStoryScenes();tickNpcRoutines();tickEditorTriggers(now);}else tickHoshinoPopulation(now);
-   if(snowSlideTick(now)){}else if(stickActive&&stickDirection&&!modal&&!narratorBlocking()&&Date.now()>=stickRepeatAt){move(stickDirection);stickRepeatAt=Date.now()+movementStepInterval();last=Date.now()}
+   if(snowSlideTick(now)){}else if(stickActive){tickTouchDpad()}
    else if(!stickActive){for(const d of ['up','down','left','right'])if(held[d]&&Date.now()-last>movementStepInterval()){move(d);last=Date.now();break}}
    if(!battle)renderWorldFrame(now);else{tickBattleWeather(now);atmospherePreviousFrame=0;lastWorldRender=-Infinity}
   }else{atmospherePreviousFrame=0;lastWorldRender=-Infinity}
