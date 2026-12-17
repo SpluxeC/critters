@@ -3204,7 +3204,9 @@ test('Tufto branch selection consumes only matching stone, no auto-evolution, an
  assert.equal(ctx.evolutionReady(p,true),false);assert.equal(ctx.evolutionReady(p,true,beast.speciesId),true);
  assert.equal(ctx.tryEvolveChain(p,2,true,beast.speciesId).length,1);assert.equal(p.name,'Crownmane');
  assert.equal(ctx.partyEvolutionControls(fresh(),0).match(/data-evolve-target=/g).length,15);
- assert.ok(ctx.evolutionChainInfo(base).includes('Brawlmane'));assert.ok(ctx.evolutionChainInfo(registry.get(beast.speciesId)).includes('Tufto'));
+ const numberLabel=sp=>sp.speciesId.slice(3,6);
+ assert.ok(ctx.evolutionChainInfo(base,numberLabel).includes('Brawlmane'));
+ assert.ok(ctx.evolutionChainInfo(registry.get(beast.speciesId),numberLabel).includes('Tufto'));
 });
 
 
