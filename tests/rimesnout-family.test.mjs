@@ -9,13 +9,13 @@ const main=json('data/critters.json');
 const id=['cr-119-rimesnout','cr-212-rimesnout-middle','cr-120-snowwhisk'];
 const registry=new Map(main.species.map(sp=>[sp.speciesId,sp]));
 test('Rimesnout gains only the #212 middle slot, keeping existing Critter IDs and both catalog entries in parity',()=>{
- assert.equal(main.species.length,212);
+ assert.equal(main.species.length,213);
  const alt=json('data/critters-rebalanced.json');
  assert.deepEqual(alt.species,main.species);
  assert.equal(main.species[211].speciesId,id[1]);
  assert.equal(registry.get(id[0]).legacySpeciesId,'cr-089-rimesnout');
  assert.equal(registry.get(id[2]).legacySpeciesId,'cr-090-snowwhisk');
- assert.equal(registry.get('cr-148-sootsprite').name,'Cinderwisp');
+ assert.equal(registry.get('cr-148-sootsprite').name,'Thawrath');
  assert.deepEqual(registry.get(id[0]).evolvesTo,{speciesId:id[1],minLevel:18});
  assert.equal(registry.get(id[1]).evolvesFrom,id[0]);
  assert.deepEqual(registry.get(id[1]).evolvesTo,{speciesId:id[2],minLevel:30,stone:'Ice Stone'});

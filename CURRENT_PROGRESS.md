@@ -2,6 +2,8 @@
 
 Updated 2026-12-13. Source snapshot before non-fence artwork handoff: [d52ed0c](https://github.com/SpluxeC/critters/commit/d52ed0cb4d77cca139331057a1bfac18c10601e2). Reconcile current main before new development.
 
+2026-12-16 — Grass/Fighting boxer Briarjab occupies #174 (formerly Psychelet). The existing #174 save IDs are retained. Female-only in wild rolls and on save reload. Both battle PNGs are 96×96 RGBA; available in native Route 9 wild grass and the legacy Garden Town Outskirts. Volcanic and Veil teams retain thematic substitutes at their old levels, and Marshal Kael fields Briarjab at Lv70. Browser verification remains pending.
+2026-12-16 — Shadow/Fighting boxer Gloamclinch is male-only and uses the new #213 slot, found as an uncommon native Route 18 grass encounter. Its front and rear sprites are transparent 96×96 RGBA. Existing Index numbers, evolution families and save IDs remain intact. Total: 213 species, 211 with battle sprite pairs. Both boxer variants derive from owner-approved original Critters concepts; no player artwork or map edits.
 2026-12-16 — Owner-approved Brumbral replaces the unfinished Veiloo design in Index #085 as a standalone Shadow Critter, encountered in Hidden Forest. The roster remains 212, and #085 and its legacy save alias are preserved. Both 96×96 battle views are the unchanged approved artwork. Archive Keeper and Warden Veyra retain a Ghost team member at the same levels using Wispcoil and Wraithmane respectively. No map or player sprite changes.
 
 ## Current focus
@@ -143,19 +145,14 @@ Phase 11.28.1 source audit completed; [audit report](docs/phase-11.28.1-outdoor-
 
 | Metric | Count |
 | --- | ---: |
-| Total species | 212 |
-| Ready, both front and rear files present | 208 |
-| Awaiting upload/integration | 4 |
-| Remaining front/rear assignments | 8 |
+| Total species | 213 |
+| Ready, both front and rear files present | 213 |
+| Awaiting upload/integration | 0 |
+| Remaining front/rear assignments | 0 |
+
+Candidate branch: Thawrath (#148, former Cinderwisp) and Kickquill (#206) use their approved original 96×96 battle art, alongside the approved Briarjab (#174) and Gloamclinch (#213) pairs. Thawrath has a second front/rear pair for its Fire battle form. Public release is not assumed from this branch.
 
 Both roster files agree on counts. The approved [ivory-and-red Whitefire Drakoryn](data/approved-drakoryn-mapping.json) now has its original 96×96 front and rear battle sprites mapped to the existing Dragon/Fire species. Its Route 61 encounter, moves, stats, and save IDs are unchanged. The approved [Reef Crown Eonolith](data/approved-eonolith-mapping.json) uses its exact original 96×96 front and rear art; the Route 65 island sanctuary encounter and save IDs are unchanged. The approved [Flipped D Carcazahn](data/approved-carcazahn-mapping.json) replaces the unfinished Polarip in Index #191, keeping the stable save IDs and 211 entries. It is an optional level-70 Water/Steel encounter while swimming on Route 58 after Badge 8; already captured saves do not reroll it. Wraithmane fills the two former Polarip trainer positions so the legendary does not appear on NPC teams. The three original legendary encounters are unchanged. Pending artwork may already exist outside the repository.
-
-| Stable ID | Name | Types |
-| --- | --- | --- |
-| cr-085-veiloo | Veiloo | Ghost |
-| cr-148-sootsprite | Cinderwisp | Fire / Ice |
-| cr-174-psychelet | Psychelet | Psychic / Fire |
-| cr-206-kickquill | Kickquill | Fighting / Ghost |
 
 ## Recent milestones
 

@@ -14,7 +14,7 @@ test('Octopus battle assets fill two existing slots, with exact art dimensions a
  const hashes=new Set();
  for(const filename of files){
   const roster=JSON.parse(read(filename)).species;
-  assert.equal(new Set(roster.map(q=>q.speciesId)).size,212);
+  assert.equal(new Set(roster.map(q=>q.speciesId)).size,213);
   const lookup=new Map(roster.map(q=>[q.speciesId,q]));
   for(const [id,name,types,alias,legacyId] of [[base,'Plip',['Water'],'Fumefin','cr-155-fumefin'],[evolved,'Oculurker',['Water','Psychic'],'Acidillo','cr-156-acidillo']]){
    const q=lookup.get(id);

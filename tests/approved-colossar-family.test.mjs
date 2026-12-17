@@ -10,7 +10,7 @@ const registry=f=>new Map(JSON.parse(read('data/'+f)).species.map(p=>[p.speciesI
 test('Bajik, Pugnar and Colossar replace exactly three draft slots with the approved 28/42 evolution line and original sprite pairs',()=>{
  for(const f of registryFiles){
   const reg=registry(f);
-  assert.equal(reg.size,212);
+  assert.equal(reg.size,213);
   for(let i=0;i<3;i++){
    const p=reg.get(ids[i]);assert.equal(p.name,names[i]);assert.deepEqual(p.types,['Steel','Fighting']);
    assert.equal(p.art.status,'ready');

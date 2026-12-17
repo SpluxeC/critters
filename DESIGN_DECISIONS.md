@@ -40,3 +40,8 @@ Preserve these established decisions; latest explicit owner instructions superse
 - Mobile fit without scrolling where required; separate party detail screen with sprite, empty slots do nothing, no party/module slot numbering, red module sockets, larger party/encyclopedia sprites.
 - Map pinch-to-zoom, location markers and clear legend, no overview/plus/minus or redundant discovered list. Preserve map fidelity to Hoshino.
 - Narrator typewriter text, selected typography, approved weather icons including night/sheltered. Maintain reduced-motion and accessibility support.
+
+## Hoshino boxing Critters
+- 2026-12-16: The lime boxer is Grass/Fighting and female-only; the teal boxer is Shadow/Fighting and male-only. #174 replaces Psychelet with the lime boxer. One new Index slot (#213) is reserved for the teal boxer; existing #148 and #206 remain unchanged.
+
+- Thawrath keeps the stable #148 species and legacy IDs, existing habitats and stats. It begins each battle as pure Ice; Reignite or Flash Freeze spends the current action resting, then changes its type and battle artwork at the next turn boundary without another skipped turn. The current form is battle-only and never written to a save. The approved pixel-art front and rear are provided per form. Kickquill keeps its identity, Fighting/Ghost types, habitats, learnset and stats; only its approved golem wrestler sprites and visual description are added.

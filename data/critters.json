@@ -1,6 +1,6 @@
 {
   "schemaVersion": 8,
-  "description": "212 Critters with stable Index IDs, including a new middle form for the Rimesnout family.",
+  "description": "213 Critters with stable Index IDs, including a new middle form for the Rimesnout family.",
   "species": [
     {
       "speciesId": "cr-001-starter-water-1",
@@ -14024,9 +14024,8 @@
     },
     {
       "speciesId": "cr-148-sootsprite",
-      "name": "Cinderwisp",
+      "name": "Thawrath",
       "types": [
-        "Fire",
         "Ice"
       ],
       "role": "defender",
@@ -14064,8 +14063,16 @@
           "moveId": "cinder-tap"
         },
         {
-          "level": 12,
+          "level": 1,
           "moveId": "frost-nip"
+        },
+        {
+          "level": 1,
+          "moveId": "thawrath-reignite"
+        },
+        {
+          "level": 1,
+          "moveId": "thawrath-flash-freeze"
         },
         {
           "level": 13,
@@ -14101,14 +14108,22 @@
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/thawrath/ice-front.png",
+        "rearSpritePath": "assets/critters/thawrath/ice-rear.png",
+        "battleForms": {
+          "Fire": {
+            "spritePath": "assets/critters/thawrath/fire-front.png",
+            "rearSpritePath": "assets/critters/thawrath/fire-rear.png"
+          }
+        }
       },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
+      "notes": "A snow macaque that rests before igniting its coat. Its alternate battle form is pure Fire; both forms are the same Critter.",
       "legacySpeciesId": "cr-048-sootsprite",
       "genderRatio": {
         "malePercent": 50
-      }
+      },
+      "legacyDisplayName": "Cinderwisp"
     },
     {
       "speciesId": "cr-149-rubblit",
@@ -16724,17 +16739,17 @@
     },
     {
       "speciesId": "cr-174-psychelet",
-      "name": "Psychelet",
+      "name": "Briarjab",
       "types": [
-        "Psychic",
-        "Fire"
+        "Grass",
+        "Fighting"
       ],
-      "role": "swift",
+      "role": "attacker",
       "baseStats": {
         "hp": 63,
-        "attack": 63,
+        "attack": 88,
         "defense": 44,
-        "specialAttack": 88,
+        "specialAttack": 63,
         "specialDefense": 65,
         "speed": 89
       },
@@ -16745,74 +16760,64 @@
           "minLevel": 12,
           "maxLevel": 19,
           "rarity": "uncommon"
-        },
-        {
-          "areaId": "volcanicRoute",
-          "areaName": "Route 8 · Volcanic Trail",
-          "minLevel": 29,
-          "maxLevel": 35,
-          "rarity": "uncommon"
         }
       ],
       "levelUp": [
         {
           "level": 1,
-          "moveId": "measured-blow"
+          "moveId": "training-jab"
         },
         {
           "level": 1,
-          "moveId": "mind-tap"
+          "moveId": "leaf-nudge"
         },
         {
-          "level": 12,
-          "moveId": "cinder-tap"
+          "level": 8,
+          "moveId": "battle-breath"
         },
         {
           "level": 13,
-          "moveId": "clairvoyant-beat"
+          "moveId": "briar-swipe"
         },
         {
-          "level": 22,
-          "moveId": "neuron-prism"
+          "level": 18,
+          "moveId": "breaker-kick"
         },
         {
-          "level": 22,
-          "moveId": "blazeline"
+          "level": 23,
+          "moveId": "challenge-ring"
         },
         {
-          "level": 27,
-          "moveId": "kindle-heart"
+          "level": 29,
+          "moveId": "rootbound-tempo"
         },
         {
-          "level": 36,
-          "moveId": "blurred-senses"
+          "level": 34,
+          "moveId": "final-roundhouse"
         },
         {
-          "level": 38,
-          "moveId": "cerebral-crash"
-        },
-        {
-          "level": 38,
-          "moveId": "volcanic-rend"
-        },
-        {
-          "level": 42,
-          "moveId": "flare-torrent"
+          "level": 40,
+          "moveId": "comet-uppercut"
         },
         {
           "level": 44,
-          "moveId": "infinite-focus"
+          "moveId": "elderbloom"
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/hoshino-boxers/grass-front.png",
+        "rearSpritePath": "assets/critters/hoshino-boxers/grass-rear.png"
       },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
+      "notes": "A female-only Hoshino boxer. She practices quick jabs between reeds and wears a crowned-frog championship belt.",
       "legacySpeciesId": "cr-180-psychelet",
       "genderRatio": {
-        "malePercent": 50
-      }
+        "malePercent": 0
+      },
+      "legacyDisplayName": "Psychelet",
+      "hoshinoHabitats": [
+        "Route 9 — wild habitat"
+      ]
     },
     {
       "speciesId": "cr-175-marshling",
@@ -20543,10 +20548,11 @@
         }
       ],
       "art": {
-        "status": "awaiting-upload",
-        "spritePath": null
+        "status": "ready",
+        "spritePath": "assets/critters/kickquill/front.png",
+        "rearSpritePath": "assets/critters/kickquill/rear.png"
       },
-      "notes": "Draft species: Cody and Kyle may replace name, design, stats, habitats, and moves.",
+      "notes": "A Fighting/Ghost wrestler whose spirit holds its limestone head above its shoulders.",
       "legacySpeciesId": "cr-189-kickquill",
       "genderRatio": {
         "malePercent": 50
@@ -21135,6 +21141,82 @@
       "genderRatio": {
         "malePercent": 50
       }
+    },
+    {
+      "speciesId": "cr-213-gloamclinch",
+      "name": "Gloamclinch",
+      "types": [
+        "Shadow",
+        "Fighting"
+      ],
+      "role": "attacker",
+      "baseStats": {
+        "hp": 73,
+        "attack": 92,
+        "defense": 59,
+        "specialAttack": 61,
+        "specialDefense": 57,
+        "speed": 73
+      },
+      "habitats": [
+        {
+          "areaId": "coastRoute",
+          "areaName": "Route 5 · Coastal Trail",
+          "minLevel": 17,
+          "maxLevel": 20,
+          "rarity": "uncommon"
+        }
+      ],
+      "levelUp": [
+        {
+          "level": 1,
+          "moveId": "training-jab"
+        },
+        {
+          "level": 1,
+          "moveId": "shade-scratch"
+        },
+        {
+          "level": 8,
+          "moveId": "quiet-resolve"
+        },
+        {
+          "level": 12,
+          "moveId": "dusk-thread"
+        },
+        {
+          "level": 16,
+          "moveId": "force-palm"
+        },
+        {
+          "level": 21,
+          "moveId": "umbral-talon"
+        },
+        {
+          "level": 26,
+          "moveId": "pressure-lock"
+        },
+        {
+          "level": 34,
+          "moveId": "comet-uppercut"
+        },
+        {
+          "level": 42,
+          "moveId": "nocturne-rend"
+        }
+      ],
+      "art": {
+        "status": "ready",
+        "spritePath": "assets/critters/hoshino-boxers/shadow-front.png",
+        "rearSpritePath": "assets/critters/hoshino-boxers/shadow-rear.png"
+      },
+      "notes": "A male-only Hoshino boxer. He feints from the shade and waits for an opening before throwing a punch.",
+      "genderRatio": {
+        "malePercent": 100
+      },
+      "hoshinoHabitats": [
+        "Route 18 — wild habitat"
+      ]
     }
   ],
   "encounterBalanceVersion": 3,

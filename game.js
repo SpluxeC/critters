@@ -1685,9 +1685,9 @@ const GYM_CHALLENGES=Object.freeze([
  trainers:[
  {id:'volcanic-g1',name:'Furnace Technician',x:7,y:19,award:250,team:[{speciesId:'cr-103-charhoof',level:33},{speciesId:'cr-178-flarefox',level:34}],dialogue:['Control the heat before it controls you.']},
  {id:'volcanic-g2',name:'Spring Engineer',x:23,y:19,award:265,team:[{speciesId:'cr-161-torchmink',level:34},{speciesId:'cr-148-sootsprite',level:35}],dialogue:['Even extreme temperatures can be balanced.']},
- {id:'volcanic-g3',name:'Thermal Researcher',x:7,y:12,award:280,team:[{speciesId:'cr-174-psychelet',level:35},{speciesId:'cr-177-cindlet',level:36}],dialogue:['Pressure and timing are everything.']},
+ {id:'volcanic-g3',name:'Thermal Researcher',x:7,y:12,award:280,team:[{speciesId:'cr-106-flametip',level:35},{speciesId:'cr-177-cindlet',level:36}],dialogue:['Pressure and timing are everything.']},
  {id:'volcanic-g4',name:'Foundry Veteran',x:23,y:12,award:295,team:[{speciesId:'cr-178-flarefox',level:36},{speciesId:'cr-103-charhoof',level:37},{speciesId:'cr-161-torchmink',level:37}],dialogue:['Show me a team that can withstand the heat.']}
- ],leader:{id:'volcanic-leader',name:'Volcanic Gym Leader',x:15,y:6,award:480,team:[{speciesId:'cr-148-sootsprite',level:37},{speciesId:'cr-161-torchmink',level:38},{speciesId:'cr-174-psychelet',level:39},{speciesId:'cr-177-cindlet',level:40}],dialogue:['Fire is not simply destruction. Master its energy and you can accomplish anything.']}},
+ ],leader:{id:'volcanic-leader',name:'Volcanic Gym Leader',x:15,y:6,award:480,team:[{speciesId:'cr-148-sootsprite',level:37},{speciesId:'cr-161-torchmink',level:38},{speciesId:'cr-106-flametip',level:39},{speciesId:'cr-177-cindlet',level:40}],dialogue:['Fire is not simply destruction. Master its energy and you can accomplish anything.']}},
  {id:'snowTown',room:'snowTownGym',town:'snowTown',number:6,type:'Ice',active:true,badgeName:'Glacier Badge',trainerIds:['snow-g1','snow-g2','snow-g3','snow-g4'],leaderId:'snow-leader',puzzle:'ice-beacons',
  trainers:[
  {id:'snow-g1',name:'Winter Guide',x:5,y:19,award:310,team:[{speciesId:'cr-117-glacibun',level:39},{speciesId:'cr-116-frostip',level:40}],dialogue:['Learn to stop on the rough stone before crossing the ice.']},
@@ -2738,17 +2738,22 @@ const defaultMoveIds=(type,level)=>{
 };
 function validMove(id){return moveRegistry.get(id)||null}
 function speciesFor(p){return p?.speciesId?speciesRegistry.get(p.speciesId):null}
+const THAWRATH_ID='cr-148-sootsprite';
+const THAWRATH_FORM_MOVES=Object.freeze({'thawrath-reignite':'Fire','thawrath-flash-freeze':'Ice'});
+function activeCritterBattleArt(p,art){
+ return art?.battleForms?.[battle?.critterForms?.get(p)]||null;
+}
 // Render only approved local sprite paths. Legacy/non-art Critters retain their type icons.
 function completeCritterArt(art){
  const valid=p=>typeof p==='string'&&/^assets\/critters\/[a-z0-9/_-]+\.png$/.test(p);
  const pair=v=>v&&valid(v.spritePath)&&valid(v.rearSpritePath);
- return art?.status==='ready'&&!!pair(art)&&Object.values(art.genderVariants||{}).every(pair);
+ return art?.status==='ready'&&!!pair(art)&&Object.values(art.genderVariants||{}).every(pair)&&Object.values(art.battleForms||{}).every(pair);
 }
 function critterSpritePath(p){
  const spec=p?.art?p:speciesFor(p);
  const art=spec?.art;
  const variant=p?.gender&&art?.genderVariants?.[p.gender];
- const path=completeCritterArt(art)?(variant?.spritePath||art.spritePath):null;
+ const path=completeCritterArt(art)?(activeCritterBattleArt(p,art)?.spritePath||variant?.spritePath||art.spritePath):null;
  return typeof path==='string'&&/^assets\/critters\/[a-z0-9/_-]+\.png$/.test(path)?path:null;
 }
 function critterSpriteTag(p,cssClass){
@@ -2855,6 +2860,18 @@ function normalizeMoves(p){
  if(!ids.length)ids=['opening-flick'];
  if(!mapped.length&&!ids.some(id=>{const m=validMove(id);return m?.target==='enemy'&&m.category!=='status'&&m.power>0})){const inherited=inheritedMoveFor(p);ids=inherited?['opening-flick',...ids.filter(id=>id!=='opening-flick'&&id!==inherited).slice(-2),inherited]:['opening-flick',...ids.filter(id=>id!=='opening-flick')].slice(0,4)}
  const prevPP=savedMovePP(p);
+ // Give legacy Cinderwisp saves the two approved form moves once; never refill PP
+ // or force a move back after a player deliberately forgets it.
+ if(p.speciesId===THAWRATH_ID&&!p.thawrathLoadoutReady&&moveDataReady&&speciesDataReady&&!opponentLoadouts.has(p)){
+  const forms=Object.keys(THAWRATH_FORM_MOVES).filter(id=>validMove(id));
+  if(forms.length===2){
+   const candidates=[...new Set([...ids,...target])];
+   const attacks=candidates.filter(id=>{const m=validMove(id);return m?.power>0&&m.target==='enemy'});
+   const preferred=['Ice','Fire'].map(type=>attacks.find(id=>validMove(id).type===type)).filter(Boolean);
+   ids=[...new Set([...preferred,...attacks,...candidates.filter(id=>!forms.includes(id))])].slice(0,2).concat(forms);
+   p.thawrathLoadoutReady=true;
+  }
+ }
  p.moves=ids;
  p.movePP=Object.fromEntries(ids.map(id=>[id,prevPP.get(id)??(validMove(id)?.pp||35)]));
  normalizeMajorStatus(p);
@@ -2908,7 +2925,7 @@ function getMove(p,id){
 function refillMovePP(p){if(!p||isEgg(p))return;normalizeMoves(p);for(const id of p.moves)p.movePP[id]=getMove(p,id).pp}
 async function loadCritterMoveData(){
  try{
-  const res=await fetch('data/moves.json?v=2.76-spread-combat',{cache:'no-store'});
+  const res=await fetch('data/moves.json?v=12.17-thawrath',{cache:'no-store'});
   if(!res.ok)throw Error('moves HTTP '+res.status);
   const data=await res.json();
   if(!Array.isArray(data.moves)||data.moves.length<315)throw Error('move catalog missing moves');
@@ -2918,7 +2935,7 @@ async function loadCritterMoveData(){
   moveDataReady=true;
  }catch(err){moveDataReady=false;console.warn('Critter move database unavailable',err)}
  try{
-  const res=await fetch('data/critters.json?v=12.16-brumbral',{cache:'no-store'});
+  const res=await fetch('data/critters.json?v=12.17-approved-battle-sprites',{cache:'no-store'});
   if(!res.ok)throw Error('species HTTP '+res.status);
   const data=await res.json();
   const validated=validateActiveStatCatalog(data);
@@ -2944,6 +2961,8 @@ function normalizeCritterGender(p){
  if(!p||isEgg(p))return p;
  const sp=speciesFor(p);
  if(sp&&speciesGenderRatio(sp)===null)p.gender='genderless';
+ else if(sp?.speciesId==='cr-174-psychelet'&&sp.name==='Briarjab')p.gender='female';
+ else if(sp?.speciesId==='cr-213-gloamclinch')p.gender='male';
  else if(!['male','female'].includes(p.gender)&&!(p.gender==='genderless'&&!sp)){
   // A legacy save may load before the species catalog. Defer its first roll.
   if(p.speciesId&&!sp&&!speciesDataReady)return p;
@@ -2955,6 +2974,8 @@ function normalizeEggGender(e){
  const sp=speciesRegistry.get(e.speciesId);
  if(!sp)return e.gender;
  if(speciesGenderRatio(sp)===null)e.gender='genderless';
+ else if(sp.speciesId==='cr-174-psychelet'&&sp.name==='Briarjab')e.gender='female';
+ else if(sp.speciesId==='cr-213-gloamclinch')e.gender='male';
  else if(!['male','female'].includes(e.gender))e.gender=rollSpeciesGender(sp);
  return e.gender;
 }
@@ -9830,7 +9851,7 @@ const CHAMPIONSHIP_ROOMS=[{x:3,y:5,w:13,h:9,name:'Paragon Chamber I'},{x:22,y:5,
 // Phase 13.2: checkpoint-based challenge. Individual teams are authored in later phases.
 const PARAGON_MEMBERS=Object.freeze([
  {id:'paragon-1',slot:0,active:true,name:'Warden Veyra',strategy:'Defensive Strategist',award:1100,dialogue:['A strong defense is not hesitation. It is preparation.','Show me how you break a carefully built defense.'],team:[{speciesId:'cr-046-flitwing',level:63,moves:['steel-iron-guard','metal-clang','gear-grind','restore-spark']},{speciesId:'cr-073-petaloor',level:63,moves:['bark-shelter','septic-sting','sunpetal','corrode-claw']},{speciesId:'cr-072-miasmoth',level:64,moves:['antidote-skin','drench-mark','breaker-fang','miasma-lance']},{speciesId:'cr-176-spooklet',level:65,moves:['graveglass-ward','moonlit-echo','ectoshard','restore-spark']},{speciesId:'cr-017-barkwarden',level:65,moves:['battle-breath','breaker-kick','force-palm','feint-stare']},{speciesId:'cr-144-gemhorn',level:66,moves:['bedrock-brace','geode-burst','boulderfall','second-breath']}]},
- {id:'paragon-2',slot:1,active:true,name:'Marshal Kael',strategy:'Offensive Strategist',award:1250,dialogue:['Momentum wins battles. Every opening is an opportunity.','Show me whether your team can withstand relentless pressure.'],team:[{speciesId:'cr-012-falgrath',level:67,moves:['feather-jab','gale-whisper','updraft-poise','wingline-cut']},{speciesId:'cr-105-ignifawn',level:67,moves:['pyre-talon','flare-torrent','kindle-heart','cyclone-sweep']},{speciesId:'cr-184-zappet',level:68,moves:['thunderhook','skywire-flash','cyclone-sweep','tempest-conduit']},{speciesId:'cr-206-kickquill',level:68,moves:['comet-uppercut','focused-impact','hollow-star','victory-burst']},{speciesId:'cr-161-torchmink',level:69,moves:['pyre-talon','flare-torrent','breaker-fang','volcanic-rend']},{speciesId:'cr-174-psychelet',level:70,moves:['cerebral-crash','infinite-focus','volcanic-rend','kindle-heart']}]},
+ {id:'paragon-2',slot:1,active:true,name:'Marshal Kael',strategy:'Offensive Strategist',award:1250,dialogue:['Momentum wins battles. Every opening is an opportunity.','Show me whether your team can withstand relentless pressure.'],team:[{speciesId:'cr-012-falgrath',level:67,moves:['feather-jab','gale-whisper','updraft-poise','wingline-cut']},{speciesId:'cr-105-ignifawn',level:67,moves:['pyre-talon','flare-torrent','kindle-heart','cyclone-sweep']},{speciesId:'cr-184-zappet',level:68,moves:['thunderhook','skywire-flash','cyclone-sweep','tempest-conduit']},{speciesId:'cr-206-kickquill',level:68,moves:['comet-uppercut','focused-impact','hollow-star','victory-burst']},{speciesId:'cr-161-torchmink',level:69,moves:['pyre-talon','flare-torrent','breaker-fang','volcanic-rend']},{speciesId:'cr-174-psychelet',level:70,moves:['briar-swipe','comet-uppercut','challenge-ring','final-roundhouse']}]},
  {id:'paragon-3',slot:2,active:true,name:'Sage Nyra',strategy:'Battlefield Control Strategist',award:1400,dialogue:['Power alone cannot decide the outcome of every battle.','Control the field, read the conditions, and make every turn count.'],team:[{speciesId:'cr-202-vialisk',level:71,moves:['septic-sting','corrode-claw','sporegas','poison-marsh']},{speciesId:'cr-112-chargill',level:71,moves:['nerve-jolt','ion-rush','plasma-needle','storm-net']},{speciesId:'cr-195-veilwhisk',level:72,moves:['dread-whisper','eclipse-slice','magma-whorl','long-shadow']},{speciesId:'cr-146-flurryfin',level:72,moves:['chillbind','sleet-slash','magma-whorl','whiteout']},{speciesId:'cr-158-dewfin',level:73,moves:['drench-mark','undertow-grip','rainneedle','floodplain']},{speciesId:'cr-061-synapip',level:74,moves:['confound','mindscythe','starlit-idea','dreamfield']}]},
  {id:'paragon-4',slot:3,active:true,name:'Arbiter Soren',strategy:'Adaptive Strategist',award:1600,dialogue:['Every strategy has a weakness. Every weakness has an answer.','Show me that you can adapt when your first plan fails.'],team:[{speciesId:'cr-137-strikeling',level:75,moves:['spiral-elbow','magma-whorl','coalguard','pressure-lock']},{speciesId:'cr-190-hailhorn',level:75,moves:['prism-flurry','avalanche-rush','steel-iron-guard','restore-spark']},{speciesId:'cr-197-spectrill',level:76,moves:['soulhook','crystal-fault','spirit-focus','haunt-mark']},{speciesId:'cr-093-prismew',level:76,moves:['thought-needle','snowmelt-ray','confound','dreamfield']},{speciesId:'cr-029-venomwake',level:77,moves:['ripple-jab','mire-spray','tidal-calm','second-breath']},{speciesId:'cr-176-spooklet',level:78,moves:['moonlit-echo','hollow-star','graveglass-ward','second-breath']}]}
 ]);
@@ -11096,7 +11117,7 @@ function safeBaseStat(v,defaultValue){
  return Number.isFinite(v)&&v>0?Math.min(250,Math.max(1,v)):defaultValue;
 }
 function validateActiveStatCatalog(data){
- if(data?.baseStatBalanceVersion!==2||!Array.isArray(data.species)||data.species.length!==212)return null;
+ if(data?.baseStatBalanceVersion!==2||!Array.isArray(data.species)||data.species.length!==213)return null;
  const ids=new Set();
  for(const sp of data.species){
   if(typeof sp?.speciesId!=='string'||!sp.speciesId||ids.has(sp.speciesId)||!Array.isArray(sp.types)||!sp.types.length||!sp.types.every(isKnownType))return null;
@@ -11184,6 +11205,8 @@ const EFFORT_YIELD_GROUPS=Object.freeze({
   "cr-083-shadeleaf"
  ],
  "attack:2": [
+  "cr-174-psychelet",
+  "cr-213-gloamclinch",
   "cr-212-rimesnout-middle",
   "cr-094-lucibun",
   "cr-096-dimling",
@@ -11406,7 +11429,6 @@ const EFFORT_YIELD_GROUPS=Object.freeze({
   "cr-129-phantip",
   "cr-150-buzzmink",
   "cr-172-flashbun",
-  "cr-174-psychelet",
   "cr-185-sparkleap",
   "cr-198-glimmergeist",
   "cr-204-shiverkin",
@@ -11609,7 +11631,8 @@ function syncGeneticHP(p){
 }
 function defendTypes(p){
  // A second type is considered only if it is a valid distinct elemental type.
- const arr=Array.isArray(p)?p:(Array.isArray(p?.types)&&p.types.length?p.types:[p?.type]);
+ const form=typeof battle!=='undefined'&&battle?.critterForms?.get(p);
+ const arr=form?[form]:Array.isArray(p)?p:(Array.isArray(p?.types)&&p.types.length?p.types:[p?.type]);
  const chosen=[];
  for(const t of arr)if(isKnownType(t)&&!chosen.includes(t)&&chosen.length<2)chosen.push(t);
  return chosen.length?chosen:['Grass']; // unavailable old-save metadata remains playable
@@ -11833,6 +11856,7 @@ const SPECIES_ABILITY_GROUPS=Object.freeze({
   "cr-082-nightquill"
  ],
  "Fighting": [
+  "cr-174-psychelet",
   "cr-015-scruffin",
   "cr-016-ruffguard",
   "cr-017-barkwarden",
@@ -11920,10 +11944,10 @@ const SPECIES_ABILITY_GROUPS=Object.freeze({
   "cr-167-clairling",
   "cr-168-astralkip",
   "cr-169-mesmeric",
-  "cr-174-psychelet",
   "cr-100-visifin"
  ],
  "Shadow": [
+  "cr-213-gloamclinch",
   "cr-085-veiloo",
   "cr-035-duskhound",
   "cr-036-noctirush",
@@ -13824,8 +13848,8 @@ function beastStoryPanel(state=s){
 // Phase 14.9: headquarters, sequential battles, and a durable shutdown.
 const ECLIPSE_HQ_OPPONENTS=Object.freeze([
  {id:'eclipse-hq-guard',name:'Veil Security Captain',x:14,y:19,award:900,team:[['cr-164-circuitip',55],['cr-182-quartzling',56],['cr-188-arcquill',57]],lines:['Security captain: The survey records were never meant to leave this facility.','You will not reach the research division.'],after:'The security captain steps aside. The research division is accessible.'},
- {id:'eclipse-hq-research',name:'Veil Research Chief',x:14,y:12,award:1100,team:[['cr-167-clairling',57],['cr-169-mesmeric',58],['cr-174-psychelet',59],['cr-195-veilwhisk',60]],lines:['Research chief: We built a resonance device from our sanctuary surveys. We believed its readings could help predict another regional upheaval.','The commander has ignored every warning about forcing the signal. I cannot allow you to interfere with our work.'],after:'The chief steps away from the controls. The command chamber is accessible.'},
- {id:'eclipse-hq-commander',name:'Veil Commander',x:14,y:6,award:1600,team:[['cr-188-arcquill',60],['cr-190-hailhorn',61],['cr-174-psychelet',62],['cr-183-rockoon',62],['cr-195-veilwhisk',63],['cr-196-darklilt',64]],lines:['Commander: The ancient upheaval scattered entire communities. I will not wait helplessly for history to repeat itself.','With the resonance device I intended to control the forces we detected at the sanctuaries. The risks were acceptable to me.','You protected the three legendary Critters from our interference. If you believe my approach is wrong, prove it in battle.'],after:'The commander yields. The resonance device remains active. Shut it down at the control terminal.'}
+ {id:'eclipse-hq-research',name:'Veil Research Chief',x:14,y:12,award:1100,team:[['cr-167-clairling',57],['cr-169-mesmeric',58],['cr-060-trancelot',59],['cr-195-veilwhisk',60]],lines:['Research chief: We built a resonance device from our sanctuary surveys. We believed its readings could help predict another regional upheaval.','The commander has ignored every warning about forcing the signal. I cannot allow you to interfere with our work.'],after:'The chief steps away from the controls. The command chamber is accessible.'},
+ {id:'eclipse-hq-commander',name:'Veil Commander',x:14,y:6,award:1600,team:[['cr-188-arcquill',60],['cr-190-hailhorn',61],['cr-060-trancelot',62],['cr-183-rockoon',62],['cr-195-veilwhisk',63],['cr-196-darklilt',64]],lines:['Commander: The ancient upheaval scattered entire communities. I will not wait helplessly for history to repeat itself.','With the resonance device I intended to control the forces we detected at the sanctuaries. The risks were acceptable to me.','You protected the three legendary Critters from our interference. If you believe my approach is wrong, prove it in battle.'],after:'The commander yields. The resonance device remains active. Shut it down at the control terminal.'}
 ]);
 function eclipseHQPrerequisites(state=s){
  return state.introComplete===true&&state.badges>=6&&['eclipseOperationsComplete','dragonStoryComplete','primordialStoryComplete','beastStoryComplete'].every(id=>storyFlag(id,state));
@@ -14331,6 +14355,7 @@ function strategicTrainerLoadout(p,data){
  const spec=speciesFor(p),tier=trainerDifficulty(data,p.level);
  if(!tier||!spec||opponentLoadouts.has(p))return null;
  const types=spec.types||[p.type],role=spec.role;
+ if(spec.speciesId==='cr-148-sootsprite')return null; // Keep its two shared form moves.
  const legal=registeredLearnset(spec).filter(q=>q.level<=p.level&&moveAllowedFor(p,validMove(q.moveId))).map(q=>validMove(q.moveId));
  const unique=[...new Map(legal.map(m=>[m.id,m])).values()];
  const attacks=unique.filter(m=>m.target==='enemy'&&m.category!=='status'&&m.power>0).sort((a,b)=>trainerAttackQuality(b,types)-trainerAttackQuality(a,types)||a.id.localeCompare(b.id));
@@ -14433,7 +14458,7 @@ function battleFigureArtwork(p,side){
 
  const art=speciesFor(p)?.art;
  const variant=p?.gender&&art?.genderVariants?.[p.gender];
- const rearPath=side==='ally'&&completeCritterArt(art)?(variant?.rearSpritePath||art.rearSpritePath):null;
+ const rearPath=side==='ally'&&completeCritterArt(art)?(activeCritterBattleArt(p,art)?.rearSpritePath||variant?.rearSpritePath||art.rearSpritePath):null;
  if(typeof rearPath==='string'&&rearPath.startsWith('assets/critters/')&&rearPath.endsWith('.png')&&!rearPath.includes('..')){
   const fallback=critterSpritePath(p);
   return '<img class="combatSprite combatSpriteRear" src="'+escapeHtml(rearPath)+'" alt="'+escapeHtml(p.name||speciesFor(p)?.name||'Critter')+' (rear view)" decoding="async"'+
@@ -15331,6 +15356,8 @@ function performMove(actor,move,side,actorIndex,targetIndex,log){
  else if(fallback)log.push(name+' has no remaining PP and uses Last Resort!');else actor.movePP[moveId]--;
  if(!charging&&(move.chargeState||move.solarCharge&&effectiveBattleWeather()!=='sun')){battle.charges[side][actorIndex]={moveId,target:targetIndex,hidden:move.chargeState||null};log.push(name+(move.chargeState==='airborne'?' took to the air!':move.chargeState==='underground'?' burrowed underground!':' is gathering sunlight for '+move.name+'!'));return;}
  log.push(name+' uses '+move.name+'.');
+ const nextForm=actor.speciesId==='cr-148-sootsprite'?THAWRATH_FORM_MOVES[moveId]:null;
+ if(nextForm){queueThawrathForm(actor,nextForm,log);return;}
  if(move.spread){performSpreadMove(actor,move,side,actorIndex,log);return;}
  // Store the final animated action only; the damage and turn system are unchanged.
  battle.lastVfx={name:move.name,type:move.type,side,actorIndex,targetSide,targetIndex,category:move.category,effect:move.effect?.id,missed:false};
@@ -15750,6 +15777,23 @@ function recentBattleLog(){
   +'<ol>'+battle.lastTurnLog.slice(-18).map(entry=>'<li>'+escapeHtml(entry)+'</li>').join('')+'</ol></details>';
 }
 
+function queueThawrathForm(actor,type,log){
+ const current=battle.critterForms?.get(actor)||'Ice';
+ if(current===type){log.push(actor.name+' is already in its '+type+' form.');return;}
+ (battle.pendingCritterForms||=new Map()).set(actor,{type,turn:battle.turn+1});
+ log.push(actor.name+' curls up to rest.');
+}
+function applyThawrathForms(log){
+ if(!battle.pendingCritterForms?.size)return;
+ const active=new Set([...activeAllies().map(i=>s.party[i]),...activeEnemies().map(i=>battle.enemies[i])]);
+ for(const [actor,form] of battle.pendingCritterForms){
+  if(form.turn>battle.turn)continue;
+  battle.pendingCritterForms.delete(actor);
+  if(!active.has(actor)||actor.hp<=0)continue;
+  (battle.critterForms||=new Map()).set(actor,form.type);
+  log.push(actor.name+(form.type==='Fire'?' catches fire!':' freezes over!'));
+ }
+}
 async function resolveTeamTurn(){
  if(!battle)return;
  const currentBattle=battle,log=[];
@@ -15794,8 +15838,12 @@ async function resolveTeamTurn(){
  await narrateCombatEvents(log.slice(beforeEntry),null);if(battle!==currentBattle)return;
  if(!s.party.some(p=>!isEgg(p)&&p.hp>0))return blackout();
  if(!battle.enemies.some(p=>p.hp>0)){await narrateCombatEvents(['Victory!'],null);if(battle===currentBattle)return endBattle(true,'Victory!',true);return;}
+ battle.turn++;
+ const beforeForms=log.length;
+ if(battle.pendingCritterForms?.size)applyThawrathForms(log);
+ if(log.length>beforeForms){await narrateCombatEvents(log.slice(beforeForms),null);if(battle!==currentBattle)return;}
  battle.lastTurnLog=log.slice(-30);
- battle.switchRedirects={ally:{},enemy:{}};battle.turn++;battle.acted={ally:{},enemy:{}};battle.acting=0;battle.phase='choose';battle.uiMenu='root';
+ battle.switchRedirects={ally:{},enemy:{}};battle.acted={ally:{},enemy:{}};battle.acting=0;battle.phase='choose';battle.uiMenu='root';
  save();
  renderBattle('Choose an action.');
 }

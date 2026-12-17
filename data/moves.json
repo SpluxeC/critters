@@ -24,8 +24,8 @@
     "Typeless"
   ],
   "typeNotes": "18 creature types, including Normal, Steel, Ground. Typeless is for universal moves only.",
-  "moveCount": 318,
-  "mechanicsNote": "All 318 catalog moves use in-game PP, accuracy, power and supported effects. Damaging move categories follow the type-based split. Seven additional weather moves are registered by game.js.",
+  "moveCount": 320,
+  "mechanicsNote": "All 320 catalog moves use in-game PP, accuracy, power and supported effects. Damaging move categories follow the type-based split. Seven additional weather moves are registered by game.js.",
   "moves": [
     {
       "id": "cinder-tap",
@@ -5508,6 +5508,42 @@
       "fixedDamage": "halfHP",
       "effect": null,
       "description": "Divides the target's remaining HP in half, dealing at least 1 damage unless the target is immune."
+    },
+    {
+      "id": "thawrath-reignite",
+      "name": "Reignite",
+      "type": "Fire",
+      "category": "status",
+      "power": 0,
+      "accuracy": null,
+      "pp": 10,
+      "target": "self",
+      "priority": 0,
+      "requiredLevelGuide": 1,
+      "exclusive": true,
+      "signatureMinLevel": 1,
+      "exclusiveSpeciesIds": [
+        "cr-148-sootsprite"
+      ],
+      "description": "Rest this turn. At the start of the next turn, Thawrath becomes pure Fire."
+    },
+    {
+      "id": "thawrath-flash-freeze",
+      "name": "Flash Freeze",
+      "type": "Ice",
+      "category": "status",
+      "power": 0,
+      "accuracy": null,
+      "pp": 10,
+      "target": "self",
+      "priority": 0,
+      "requiredLevelGuide": 1,
+      "exclusive": true,
+      "signatureMinLevel": 1,
+      "exclusiveSpeciesIds": [
+        "cr-148-sootsprite"
+      ],
+      "description": "Rest this turn. At the start of the next turn, Thawrath becomes pure Ice."
     }
   ],
   "damageCategorySystem": "gen3-type-v1"

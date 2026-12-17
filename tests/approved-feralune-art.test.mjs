@@ -14,7 +14,7 @@ const expectedArt={
 test('Feralune loads the owner-approved Storm Blue front and angled rear sprite in both registries',()=>{
  const live=json('data/critters.json').species;
  const rebalanced=json('data/critters-rebalanced.json').species;
- assert.equal(live.length,212);
+ assert.equal(live.length,213);
  assert.deepEqual(rebalanced.map(s=>s.speciesId),live.map(s=>s.speciesId));
  const feralune=live.find(s=>s.speciesId===id);
  assert.equal(feralune.legacySpeciesId,'cr-200-feralune');
