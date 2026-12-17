@@ -5,10 +5,10 @@ const DIR={N:[0,-1],S:[0,1],E:[1,0],W:[-1,0]};
 const FACE={N:'up',S:'down',E:'right',W:'left'};
 const hash=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0;};
 const full={badges:8,starterReceived:true,rivalBattleCompleted:true,vegetationCutter:true,waterCritter:true,saddle:true};
-function create(blueprint,nav,terrain,legendaryVisible=()=>false){
+function create(blueprint,nav,terrain,legendaryVisible=()=>false,constructionStage=()=>4){
  const maps=new Map(),objects=new Map(),placements=new Map();
  // Reevaluate story/capture state for every actor query, including collision.
- const visibleActors=out=>out.filter(n=>!n.legendarySpeciesId||legendaryVisible(n));
+ const visibleActors=out=>out.filter(n=>(!n.legendarySpeciesId||legendaryVisible(n))&&(!n.constructionVisibility||constructionStage()>=n.constructionVisibility.min&&constructionStage()<=n.constructionVisibility.max));
  const regionalPoint=(p,dx=0,dy=0)=>({x:p.x*25+12+dx,y:p.y*25+12+dy});
  const reserved=new Set([...nav.links().map(l=>l.regional),...nav.buildingLinks().map(l=>l.a).filter(p=>p.map==='region')].map(p=>p.x+','+p.y));
  const explicit=blueprint.region.editorWorldActorPositions||{},used=new Set([...reserved,...Object.values(explicit).map(p=>p.x+','+p.y)]);
