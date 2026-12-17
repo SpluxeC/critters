@@ -13,13 +13,16 @@
  const solids=[[5,7,'mailbox'],[17,8,'flower-planter'],[16,15,'wood-bench'],[13,26,'woodpile']];
  const fences=[[14,29],[15,29],[16,29],[17,29],[18,29],[18,28],[18,27]];
  const index=new Map([...gardens.map(([x,y,id])=>[key(x,y),{id,layer:'ground'}]),...solids.map(([x,y,id])=>[key(x,y),{id,layer:'depth'}]),...fences.map(([x,y])=>[key(x,y),{id:'white-fence',layer:'depth'}])]);
+ const standalone=new Map(),homesteadAsset=id=>root.CRITTERS_HOMESTEAD_CONSTRUCTION?.asset(id)||null;
+ function standaloneImage(id){const a=homesteadAsset(id);if(!a?.placeable||typeof root.Image!=='function')return null;if(!standalone.has(id)){const im=new root.Image();im.src=a.art;standalone.set(id,im);}return standalone.get(id);}
  const images={},motion=root.CRITTERS_DECOR_MOTION,motionFrame=motion?.frameController(),motionCache=new Map();
  function beginMotionFrame(ox,oy,now,still,dark){motionFrame?.begin(ox,oy,now,still,dark);}
  function preload(){if(typeof root.Image!=='function')return;for(const v of [1,2,3,4])if(!images[v]){const im=new root.Image();images[v]=im;im.src='assets/hoshino-decoration/v'+v+'/atlas.png?v=11.28.5';}}
- async function loadArt(ids){preload();try{await Promise.all([...new Set(ids.map(id=>sprites[id]?.v))].map(v=>{const im=images[v];if(!im)throw Error("Missing decoration atlas");return im.decode();}));return ids.every(ready);}catch{return false;}}
- function ready(id){const a=sprites[id],im=a&&images[a.v];return !!(im?.complete&&im.naturalWidth===160&&im.naturalHeight===160);}
+ async function loadArt(ids){preload();try{await Promise.all([...new Set(ids.filter(id=>!homesteadAsset(id)).map(id=>sprites[id]?.v))].map(v=>{const im=images[v];if(!im)throw Error("Missing decoration atlas");return im.decode();}).concat([...new Set(ids.filter(id=>homesteadAsset(id)))].map(id=>{const im=standaloneImage(id);if(!im)throw Error('Not placeable: '+id);return im.decode();})));return ids.every(ready);}catch{return false;}}
+ function ready(id){if(homesteadAsset(id)){const im=standaloneImage(id);return !!(im?.complete&&im.naturalWidth>0&&im.naturalHeight>0);}const a=sprites[id],im=a&&images[a.v];return !!(im?.complete&&im.naturalWidth===160&&im.naturalHeight===160);}
  function draw(ctx,id,sx,sy,size=32,limitW=30,limitH=42){
   if(!ready(id))return false;
+  const native=homesteadAsset(id);if(native){const im=standaloneImage(id),scale=Math.min(native.w/im.naturalWidth,native.h/im.naturalHeight),dw=Math.max(1,Math.round(im.naturalWidth*scale)),dh=Math.max(1,Math.round(im.naturalHeight*scale)),k=size/32;ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(im,sx+(32-dw)/2*k,sy+(31-dh)*k,dw*k,dh*k);ctx.restore();return true;}
   const a=sprites[id],[x,y,w,h]=a.rect,scale=Math.min(limitW/w,limitH/h),dw=Math.max(1,Math.round(w*scale)),dh=Math.max(1,Math.round(h*scale)),k=size/32;
   const phase=motionFrame?.take(id,sx,sy,size)||0,frame=phase?motion.sourceFrame(root,motionCache,id,images[a.v],a.rect,phase):null;
   ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(frame||images[a.v],frame?0:x,frame?0:y,w,h,sx+Math.floor((32-dw)/2)*k,sy+(31-dh)*k,dw*k,dh*k);ctx.restore();return true;

@@ -7744,7 +7744,7 @@ function drawHoshino(){
     const sx=x*S-ox,sy=y*S-oy,f=window.CRITTERS_WORLD_EDITS.forestSpec(a.assetId);
     if(f?.tree){const town=window.CRITTERS_TOWN_ART,art=window.CRITTERS_ENVIRONMENT_ART,seed=naturalSeed(x,y),plan={tree:true,theme:f.theme,width:f.small?54:80+seed%8,height:f.small?70:98+seed%10,dx:seed%7-3,seed};art.drawTreeShadow(ctx,uploadedArt,plan,sx,sy,town,kind);depth.push({y:y+1,draw:()=>art.drawTree(ctx,uploadedArt,plan,sx,sy,town)});}
     else if(f){depth.push({y:y+1,draw:()=>window.CRITTERS_NATURAL_ART.draw(ctx,uploadedArt,f.naturalId,sx,sy,{w:30,h:a.boundary?27:20,foot:31})});}
-    else {const draw=()=>benchmark.draw(ctx,a.assetId.slice(6),sx,sy,S,a.w,a.h);if(publishedScenery.depth)depth.push({y:y+1,draw});else draw();}
+    else {const draw=()=>benchmark.draw(ctx,a.assetId.slice(6),sx,sy,S,a.w,a.h);if(publishedScenery.depth||window.CRITTERS_HOMESTEAD_CONSTRUCTION?.asset(a.assetId.slice(6))?.depth)depth.push({y:y+1,draw});else draw();}
    }
    continue;
   }

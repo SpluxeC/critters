@@ -39,6 +39,12 @@ function configure(blueprint){
  }
  return {added,skipped};
 }
-const api={BASE,MAP,HOME,milestones,workers,props,stage,isHome,visible,dialogue,sprite,configure};
+// Native art registry: stable IDs are distinct from the older decoration atlas.
+const berries=Object.freeze(['amber','bloom','dusk','frost']),growth=Object.freeze(['seedling','growing','blossom','unripe','ripe','harvested']);
+const farmNames=["compost-bin","harvest-basket","harvest-crates","plot-sign","potting-bench","rain-barrel","soil-compost","soil-dry","soil-fallow","soil-watered","tool-rack","trellis","watering-can","watering-trough"].concat(berries.flatMap(b=>['shrub','tree'].flatMap(k=>growth.map(g=>b+'-'+k+'-'+g))));
+const assets=Object.freeze([...props.map(p=>({id:'homestead-construction-'+p.id,art:p.art,category:'Homestead construction',placeable:true,construction:true,depth:true,w:30,h:42})),...farmNames.map(n=>({id:'homestead-farm-'+n,art:BASE+'farm/'+n+'.png',category:'Homestead farm',placeable:true,depth:!n.startsWith('soil-'),w:30,h:n.startsWith('soil-')?24:n.includes('-tree-')?48:36})),...milestones.map((m,i)=>({id:'homestead-farmhouse-stage-'+i,art:m.art,category:'Homestead farmhouse',placeable:false})),{id:'homestead-worker-tools',art:BASE+'workers/hand-tools.png',category:'Homestead workers',placeable:false}].map(Object.freeze));
+const byId=new Map(assets.map(a=>[a.id,a]));
+const asset=id=>byId.get(id)||null;
+const api={BASE,MAP,HOME,milestones,workers,props,stage,isHome,visible,dialogue,sprite,configure,assets,asset,berries,growth};
 if(typeof module==='object'&&module.exports)module.exports=api;else root.CRITTERS_HOMESTEAD_CONSTRUCTION=Object.freeze(api);
 })(typeof window==='undefined'?globalThis:window);

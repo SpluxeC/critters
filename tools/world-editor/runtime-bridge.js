@@ -333,7 +333,8 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
  function nativeFenceMask(x,y,style,mask){const a=topology.spec('build:fence:'+style);for(const [i,[dx,dy]] of topology.CARD.entries())if(draft.get(cellKey(x+dx,y+dy))?.structuralProposal)mask&=~(1<<i);return mask|topology.maskAt(x,y,a,draftStructure)}
  const groundIds=new Set(['flower-cluster','wildflower-grass','fern-cluster','leafy-shrub','cattails','lily-cluster','shore-debris','rope-coil','snow-shrub','moss-rock']);
  const safeGround=['grass','yard','path','road','plaza','stone'];
- const looseFieldIds=new Set([...groundIds,'fallen-log','snow-boulder','mineral-outcrop']);
+ const homesteadArt=window.CRITTERS_HOMESTEAD_CONSTRUCTION;
+ const looseFieldIds=new Set([...groundIds,'fallen-log','snow-boulder','mineral-outcrop',...(homesteadArt?.assets||[]).filter(a=>a.placeable).map(a=>a.id)]);
  const captured=new Map(),draft=new Map(),draftChunks=new Map(),objectEdits=new Map(),npcMoves=new Map(),cellKey=(x,y)=>x+','+y;
  function editCell(x,y){return clone(captured.get(cellKey(x,y))||null)}
  function inspectCell(x,y){const raw=sample(x,y);if(!raw)return null;if(!captured.get(cellKey(x,y))?.sceneryInspected){const target=document.createElement('canvas');target.width=target.height=160;renderViewport(target,{x:Math.max(0,x-3),y:Math.max(0,y-3),z:20},{still:true,layers:{}})}const base=editCell(x,y),c=draft.get(cellKey(x,y)),asset=c&&Object.hasOwn(c,'asset')?c.asset:base?.asset,def=asset&&entriesById.get(asset.assetId),kind=c?.terrain||base?.terrain||raw.visual,objects=objectsAt(x,y),structure=constructionInfo(x,y);const gate=gateList().filter(g=>g.span===1?g.x===x&&g.y===y:Math.floor(g.x/g.span)===Math.floor(x/g.span)&&Math.floor(g.y/g.span)===Math.floor(y/g.span)&&raw.position.map==='region');return clone({terrain:kind,originalTerrain:raw.visual,asset:asset?{...asset,label:def?.label||asset.assetId,source:def?.art||null,category:def?.category||'Scenery'}:null,objects,structure,gates:gate,encounterGrass:c?.gameplay?.encounter!==undefined?profileById.get(c.gameplay.encounter)?.kind==='land':hoshinoTallGrassTile(raw.tile,nav.mapDetail(raw.position.map),raw.position.x,raw.position.y),encounterProfile:c?.gameplay?.encounter==='none'?'None':profileById.get(c?.gameplay?.encounter)?.name||null,location:nav.mapDetail(raw.position.map)?.name||raw.position.map,water:kind==='water'?{route:!!raw.tile?.waterRoute,waterfall:!!(raw.tile?.waterfall||raw.tile?.waterfallDirection),boundary:raw.tile?.naturalBorder||null}:null,sample:raw,inspected:!!base?.sceneryInspected})}
@@ -742,7 +743,7 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
     continue;
    }
    const a=topology.spec(c.asset.assetId);
-   if(!a){const draw=()=>b.draw(ctx,c.asset.assetId.slice(6),x,y,S,c.asset.w||25,c.asset.h||17);if(c.structuralProposal&&(c.asset.h||0)>24)depth.push({y:c.y+1,draw});else draw();continue;}
+   if(!a){const draw=()=>b.draw(ctx,c.asset.assetId.slice(6),x,y,S,c.asset.w||25,c.asset.h||17);if(woodland?.id?.startsWith('decor:homestead-')?homesteadArt.asset(woodland.id.slice(6))?.depth:c.structuralProposal&&(c.asset.h||0)>24)depth.push({y:c.y+1,draw});else draw();continue;}
    const mask=topology.maskAt(c.x,c.y,a,structureAt),joins=topology.joinArray(mask);
    if(a.family==='fence'){depth.push({y:c.y+1,draw:()=>fences.draw(ctx,x,y,S,a.style,mask,a.gate)});continue;}
    const biome=c.terrain||captured.get(cellKey(c.x,c.y))?.terrain||'grass';
@@ -797,8 +798,11 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
   const sprite=manifests.get(e.manifest)?.sprites?.[e.id];if(!sprite?.rect)continue;
   entry('decor:'+e.id,e.id,'Decorations','assets/hoshino-decoration/'+e.atlas,{rect:sprite.rect,decorId:e.id,role:e.role,status:e.status,animated:!!motion.kinds[e.id],anchor:sprite.foot_anchor,reviewOnly:looseFieldIds.has(e.id)&&!groundIds.has(e.id),placeable:looseFieldIds.has(e.id),terrain:looseFieldIds.has(e.id)?safeGround:[],footprint:looseFieldIds.has(e.id)?{w:1,h:1}:null});
  }
+ for(const a of homesteadArt?.assets||[])entry((a.placeable?'decor:':'reference:')+a.id,a.id.replace(/^homestead-(construction-|farm-)?/,'').replace(/-/g,' '),a.category,a.art,{status:a.placeable?'native-source':'runtime-managed',placeable:a.placeable,reviewOnly:a.placeable,terrain:a.placeable?['grass','yard']:[],footprint:a.placeable?{w:1,h:1}:null});
  const oldAnimated=new Map(registry.legacyAnimations.map(a=>[a.frames[0],a]));
+ const homesteadPaths=new Set((homesteadArt?.assets||[]).map(a=>a.art));
  for(const art of registry.legacyPaths){
+  if(homesteadPaths.has(art))continue;
   const a=oldAnimated.get(art);
   productionEntries.push({id:'inventory:'+art,label:art.split('/').pop().replace(/\.[^.]+$/,''),category:'Legacy inventory',art,status:'unreviewed-inventory',animated:!!a,animation:a||null});
  }

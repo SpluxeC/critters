@@ -79,7 +79,7 @@ async function apply(data,ctx,W){
    if(a?.assetId.startsWith('decor:')){a.w??=25;a.h??=17;if(a.assetId==='decor:fountain'||a.assetId==='decor:market-stall')setBlock(true,false);}
    // Always leave a scenery tombstone under new construction so no older
    // published tree or decoration leaks through the new fence.
-   scenery.set(id,{...pos,terrain:finalMaterial,before,after:b?null:a,depth:!!(f||a?.h>24)});
+   scenery.set(id,{...pos,terrain:finalMaterial,before,after:b?null:a,depth:!!(f||a?.h>24||root.CRITTERS_HOMESTEAD_CONSTRUCTION?.asset(a?.assetId?.slice(6))?.depth)});
   }
   if(own(c.gameplay||{},'encounter')){
    counts.encounter++;const src=c.gameplay.encounter,profile=src==='none'?null:profiles.get(src);

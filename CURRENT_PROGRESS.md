@@ -176,3 +176,5 @@ Both roster files agree on counts. The approved [ivory-and-red Whitefire Drakory
 - No account memory or background automation is enabled by these files.
 
 - **11.32.18 first map live release:** Owner approved the isolated playtest. Native browser report: 18,637 cells / 18,707 operations, zero warnings. Promoted identical packed candidate via active manifest and normal game startup, with one-time pre-release save backup and manifest rollback. Full post-promotion CI/deployment confirmation pending.
+
+- **11.33.6 homestead artwork integration:** All 95 uploaded PNGs accounted for; 89 construction/farm props and crop-state images registered as native editor scenery, five farmhouse stages and one worker tool sheet runtime-managed. Standalone PNGs use the existing native decoration renderer and depth ordering; layout remains owner-authored. Farm/prop placements are reviewable structural drafts; functional planting, growth and harvest, collision authoring, publication and live visual acceptance are not claimed. Regression coverage added; CI pending.
