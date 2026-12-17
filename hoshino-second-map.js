@@ -118,6 +118,7 @@ async function apply(data,ctx,W){
  // Reconnect fences, including neighbors surviving the earlier map.
  const fence=(map,x,y)=>map==='region'?surface.sample(x,y)?.tile?.worldEditConstruction:blueprint.details[map]?.editorWorldConstruction?.[x+','+y]||blueprint.details[map]?.residentialYards?.fences?.[x+','+y];
  for(const p of fences)for(const [dx,dy] of [[0,0],...CARD]){const x=p.x+dx,y=p.y+dy,f=fence(p.map,x,y);if(!f||f.family&&f.family!=='fence')continue;const mask=CARD.reduce((n,[a,b],i)=>{const v=fence(p.map,x+a,y+b);return v&&(!v.family||v.family==='fence')&&v.style===f.style?n|1<<i:n;},0);if(p.map==='region'){const t=surface.sample(x,y)?.tile;if(t?.worldEditConstruction)surface.setWorldEditTile(x,y,{...t,worldEditConstruction:{...f,mask}});}else f.mask=mask;}
+ const entranceLanes=surface.reconcileEditedTownEntrance();
  const nextNav=createNav();
  for(const v of bm){
   const l=nextNav.buildingLinks().find(l=>l.id===v.link.id),expectedDoor={map:v.c.map,x:v.door.x,y:v.door.y};
@@ -132,7 +133,7 @@ async function apply(data,ctx,W){
  for(const {c,m} of prepared){const raw=surface.sample(c.x,c.y),p=raw.position;if(c.asset?.boundary&&nextNav.valid(p,cap))warnings.push('Forest collision '+c.x+','+c.y);if(own(c.gameplay||{},'encounter')){const wanted=c.gameplay.encounter==='none'?null:profiles.get(c.gameplay.encounter).kind;if(habitatRule(raw.tile,m,p.x,p.y)!==wanted)warnings.push('Encounter eligibility '+c.x+','+c.y);}}
  counts.operations=counts.asset+counts.terrain+counts.encounter+counts.objects;
  for(const k of Object.keys(expected))if(counts[k]!==expected[k])throw Error('Incomplete second map installation '+k);
- const report={...counts,buildingChecks,warnings,playtest:true};
+ const report={...counts,buildingChecks,entranceLanes,warnings,playtest:true};
  const lookup=rows=>(m,x,y)=>rows.get(K(m,x,y))||null;
  return {scenery:[...scenery.values()],terrain:[...ground.values()],encounters:[...encounters.values()],construction:[...construction.values()],objects:[...objects.values()],sceneryAt:lookup(scenery),terrainAt:lookup(ground),encounterAt:lookup(encounters),constructionAt:lookup(construction),objectById:id=>objects.get(id)||null,batches:['batch-second-map'],rules:[],entrances:[],history:[],ruleAt:()=>null,report};
 }
