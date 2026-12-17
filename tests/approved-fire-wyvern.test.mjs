@@ -13,7 +13,7 @@ const game=read('game.js').toString();
 const ids=['cr-177-cindlet','cr-178-flarefox','cr-179-coalbit'];
 test('Pompom, Gustle and Skorvyr use the exact approved battle art and preserve old IDs',()=>{
  const staged=json('data/critters-rebalanced.json').species;
- assert.equal(reg.size,212);
+ assert.equal(reg.size,213);
  assert.deepEqual(staged.map(s=>s.speciesId),rows.map(s=>s.speciesId));
  const expected=[
   ['Pompom','Cindlet','6fc6a883333d','9160b13dc153'],

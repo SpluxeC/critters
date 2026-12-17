@@ -10,7 +10,7 @@ const registry=f=>new Map(JSON.parse(read('data/'+f)).species.map(p=>[p.speciesI
 const game=read('game.js').toString();
 test('Rivvo, Chisarn and Tecturion occupy three existing slots with original battle sprites and 18/32 evolution',()=>{
  for(const file of ['critters.json','critters-rebalanced.json']){
-  const reg=registry(file);assert.equal(reg.size,212);
+  const reg=registry(file);assert.equal(reg.size,213);
   for(let i=0;i<3;i++){
    const p=reg.get(ids[i]);assert.equal(p.name,names[i]);assert.equal(p.legacyDisplayName,aliases[i]);
    assert.deepEqual(p.types,['Steel','Ground']);assert.equal(p.role,'defender');

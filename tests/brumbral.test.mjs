@@ -10,7 +10,7 @@ const roster=json('data/critters.json').species;
 const registry=new Map(roster.map(s=>[s.speciesId,s]));
 const id='cr-085-veiloo';
 test('Brumbral fills only #085 with original battle PNGs and stable IDs',()=>{
- assert.equal(roster.length,212);
+ assert.equal(roster.length,213);
  assert.deepEqual(roster,json('data/critters-rebalanced.json').species);
  const sp=roster[84];
  assert.equal(sp.name,'Brumbral');
