@@ -4,10 +4,24 @@ import { readFile } from 'node:fs/promises';
 const url=process.env.CRITTERS_URL||'http://127.0.0.1:8765/';
 assert.equal(new URL(url).hostname,'127.0.0.1','QA must target a local checkout');
 const source=await readFile(new URL('../game.js',import.meta.url),'utf8');
+const catalog=JSON.parse(await readFile(new URL('../data/critters.json',import.meta.url),'utf8'));
+const revision=catalog.baseStatBalanceRevision==='pokemon-scale-v1';
+const changedId='cr-174-psychelet';
+const auditedBase=catalog.species.find(sp=>sp.speciesId===changedId).baseStats;
 // Fixture setup and read-only observations only. All player actions use real UI.
 const hook=`
 window.combatQA={
  ready:()=>speciesDataReady&&moveDataReady,
+ stageLegacyStats:()=>{
+  clearWorldNarrator();
+  s.introComplete=true;s.starter='Water';
+  s.party=[critter('cr-174-psychelet',25),critter('cr-174-psychelet',25)];
+  for(const [i,p] of s.party.entries()){
+   p.baseStats={hp:63,attack:88,defense:44,specialAttack:63,specialDefense:65,speed:89};
+   p.hp=i===0?92:0;p.maxHp=100;
+  }
+  return save();
+ },
  setup:(kind,levels,enemyLevels)=>{
   clearWorldNarrator();
   s.party=levels.map(l=>critter('cr-001-starter-water-1',l));
@@ -35,6 +49,19 @@ try{
   await page.locator('#new').tap();await page.locator('#playerName').fill('Combat QA');await page.locator('#begin').tap();
   await page.locator('#game.show').waitFor();
   const state=()=>page.evaluate(()=>window.combatQA.state());
+  if(revision){
+   assert.equal(await page.evaluate(()=>window.combatQA.stageLegacyStats()),true);
+   await page.reload({waitUntil:'domcontentloaded'});
+   await page.waitForFunction(()=>window.combatQA?.ready());
+   await page.locator('#continue').tap();
+   await page.locator('#game.show').waitFor();
+   await page.waitForFunction(()=>window.combatQA.state().party[0]?.baseStats?.hp===64);
+   const {party}=await state();
+   assert.deepEqual(party[0].baseStats,auditedBase);
+   assert.equal(party[0].maxHp-party[0].hp,8);
+   assert.equal(party[1].hp,0);
+   console.log(name+': older save reloaded with revised stats; HP deficit and fainted state preserved');
+  }
   const start=async(kind,levels,foes)=>{
    await page.evaluate(({kind,levels,foes})=>{window.combatQA.setup(kind,levels,foes);window.combatQA.rng()},{kind,levels,foes});
    await page.locator('#menuBattle').waitFor({state:'visible'});

@@ -14,7 +14,7 @@ const draft=()=>{
 const fields=standards.statKeys;
 const total=stats=>fields.reduce((sum,k)=>sum+stats[k],0);
 
-test('The review draft enumerates all six stats for each active Critter without changing the active catalog',()=>{
+test('The review draft enumerates all six stats for each active Critter and preserves the protected stats in the proposal',()=>{
  const p=draft();
  assert.equal(p.status,'proposal-not-loaded-by-game');
  assert.equal(p.entries.length,213);
@@ -25,7 +25,6 @@ test('The review draft enumerates all six stats for each active Critter without 
   const species=byId.get(row.speciesId);
   assert.ok(species,row.speciesId);
   assert.equal(species.name,row.name);
-  assert.deepEqual(species.baseStats,row.current);
   assert.deepEqual(Object.keys(row.proposed),fields);
   for(const value of Object.values(row.proposed))assert.ok(Number.isInteger(value)&&value>=15&&value<=180,row.name);
   if(fields.some(k=>row.current[k]!==row.proposed[k]))changed++;
@@ -35,7 +34,7 @@ test('The review draft enumerates all six stats for each active Critter without 
  assert.deepEqual(load('critters-rebalanced.json').species,active.species);
 });
 
-test('The proposal lists the twelve tier-cap exceptions and thirteen linear evolution conflicts before activation',()=>{
+test('The original proposal retains its twelve tier-cap exceptions and thirteen linear evolution conflicts for audit',()=>{
  const p=draft(),rows=new Map(p.entries.map(row=>[row.speciesId,row]));
  const candidate=active.species.map(sp=>({...sp,baseStats:rows.get(sp.speciesId).proposed}));
  const {issues}=auditBaseStats(candidate);
