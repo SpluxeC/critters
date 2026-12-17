@@ -1,0 +1,411 @@
+{
+  "schemaVersion": 1,
+  "status": "proposal-not-loaded-by-game",
+  "sourceCommit": "a38a61b06856a7f9af58db64e993a3ea499d7395",
+  "summary": {
+    "rosterSize": 213,
+    "changedEntries": 198,
+    "evolutionEdgesChecked": 115,
+    "duelsPerBuild": 541872
+  },
+  "review": {
+    "tierCapExceptions": [
+      {
+        "id": "cr-067-sapshrew",
+        "rule": "total",
+        "actual": 421,
+        "min": 340,
+        "max": 420
+      },
+      {
+        "id": "cr-082-nightquill",
+        "rule": "total",
+        "actual": 554,
+        "min": 470,
+        "max": 550
+      },
+      {
+        "id": "cr-089-rotwhisk",
+        "rule": "total",
+        "actual": 504,
+        "min": 410,
+        "max": 500
+      },
+      {
+        "id": "cr-092-telekin",
+        "rule": "total",
+        "actual": 421,
+        "min": 340,
+        "max": 420
+      },
+      {
+        "id": "cr-105-ignifawn",
+        "rule": "total",
+        "actual": 504,
+        "min": 410,
+        "max": 500
+      },
+      {
+        "id": "cr-110-stonewisp",
+        "rule": "total",
+        "actual": 553,
+        "min": 470,
+        "max": 550
+      },
+      {
+        "id": "cr-124-gustwing",
+        "rule": "total",
+        "actual": 504,
+        "min": 410,
+        "max": 500
+      },
+      {
+        "id": "cr-146-flurryfin",
+        "rule": "total",
+        "actual": 324,
+        "min": 240,
+        "max": 320
+      },
+      {
+        "id": "cr-170-fistip",
+        "rule": "total",
+        "actual": 421,
+        "min": 340,
+        "max": 420
+      },
+      {
+        "id": "cr-193-umbrapip",
+        "rule": "total",
+        "actual": 321,
+        "min": 240,
+        "max": 320
+      },
+      {
+        "id": "cr-195-veilwhisk",
+        "rule": "total",
+        "actual": 421,
+        "min": 340,
+        "max": 420
+      },
+      {
+        "id": "cr-196-darklilt",
+        "rule": "total",
+        "actual": 554,
+        "min": 470,
+        "max": 550
+      }
+    ],
+    "linearEvolutionConflicts": [
+      {
+        "from": "cr-026-emberpuff",
+        "to": "cr-160-ashwhirl",
+        "stats": [
+          "speed"
+        ]
+      },
+      {
+        "from": "cr-038-brinefin",
+        "to": "cr-113-stormew",
+        "stats": [
+          "speed"
+        ]
+      },
+      {
+        "from": "cr-056-thoughtip",
+        "to": "cr-057-mindlet",
+        "stats": [
+          "attack"
+        ]
+      },
+      {
+        "from": "cr-078-breezlet",
+        "to": "cr-079-plumehop",
+        "stats": [
+          "attack",
+          "speed"
+        ]
+      },
+      {
+        "from": "cr-121-chillume",
+        "to": "cr-190-hailhorn",
+        "stats": [
+          "specialAttack",
+          "speed"
+        ]
+      },
+      {
+        "from": "cr-128-wispkin",
+        "to": "cr-129-phantip",
+        "stats": [
+          "defense",
+          "specialDefense"
+        ]
+      },
+      {
+        "from": "cr-131-booquill",
+        "to": "cr-163-thundrill",
+        "stats": [
+          "specialAttack"
+        ]
+      },
+      {
+        "from": "cr-154-thistlehop",
+        "to": "cr-155-barkling",
+        "stats": [
+          "attack"
+        ]
+      },
+      {
+        "from": "cr-177-cindlet",
+        "to": "cr-178-flarefox",
+        "stats": [
+          "speed"
+        ]
+      },
+      {
+        "from": "cr-182-quartzling",
+        "to": "cr-144-gemhorn",
+        "stats": [
+          "specialAttack",
+          "speed"
+        ]
+      },
+      {
+        "from": "cr-184-zappet",
+        "to": "cr-185-sparkleap",
+        "stats": [
+          "defense"
+        ]
+      },
+      {
+        "from": "cr-185-sparkleap",
+        "to": "cr-186-voltrit",
+        "stats": [
+          "defense"
+        ]
+      },
+      {
+        "from": "cr-202-vialisk",
+        "to": "cr-112-chargill",
+        "stats": [
+          "defense"
+        ]
+      }
+    ]
+  },
+  "entries": [
+    {"speciesId":"cr-001-starter-water-1","name":"Drizzlet","current":{"hp":58,"attack":43,"defense":49,"specialAttack":65,"specialDefense":56,"speed":39},"proposed":{"hp":58,"attack":43,"defense":49,"specialAttack":65,"specialDefense":56,"speed":39}},
+    {"speciesId":"cr-002-starter-water-2","name":"Riptalon","current":{"hp":75,"attack":56,"defense":64,"specialAttack":85,"specialDefense":73,"speed":52},"proposed":{"hp":75,"attack":56,"defense":64,"specialAttack":85,"specialDefense":73,"speed":52}},
+    {"speciesId":"cr-003-starter-water-3","name":"Tidalisk","current":{"hp":95,"attack":72,"defense":82,"specialAttack":110,"specialDefense":95,"speed":66},"proposed":{"hp":95,"attack":72,"defense":82,"specialAttack":110,"specialDefense":95,"speed":66}},
+    {"speciesId":"cr-004-starter-rock-1","name":"Craglet","current":{"hp":66,"attack":61,"defense":75,"specialAttack":32,"specialDefense":48,"speed":28},"proposed":{"hp":66,"attack":61,"defense":75,"specialAttack":32,"specialDefense":48,"speed":28}},
+    {"speciesId":"cr-005-starter-rock-2","name":"Granibuck","current":{"hp":86,"attack":80,"defense":98,"specialAttack":42,"specialDefense":63,"speed":36},"proposed":{"hp":86,"attack":80,"defense":98,"specialAttack":42,"specialDefense":63,"speed":36}},
+    {"speciesId":"cr-006-starter-rock-3","name":"Monolithorn","current":{"hp":110,"attack":103,"defense":126,"specialAttack":54,"specialDefense":81,"speed":46},"proposed":{"hp":110,"attack":103,"defense":126,"specialAttack":54,"specialDefense":81,"speed":46}},
+    {"speciesId":"cr-007-starter-electric-1","name":"Sparkin","current":{"hp":44,"attack":50,"defense":36,"specialAttack":65,"specialDefense":38,"speed":77},"proposed":{"hp":44,"attack":50,"defense":36,"specialAttack":65,"specialDefense":38,"speed":77}},
+    {"speciesId":"cr-008-starter-electric-2","name":"Voltrix","current":{"hp":57,"attack":66,"defense":47,"specialAttack":85,"specialDefense":50,"speed":100},"proposed":{"hp":57,"attack":66,"defense":47,"specialAttack":85,"specialDefense":50,"speed":100}},
+    {"speciesId":"cr-009-starter-electric-3","name":"Tempestrike","current":{"hp":73,"attack":85,"defense":60,"specialAttack":109,"specialDefense":64,"speed":129},"proposed":{"hp":73,"attack":85,"defense":60,"specialAttack":109,"specialDefense":64,"speed":129}},
+    {"speciesId":"cr-010-falquill","name":"Falquill","current":{"hp":43,"attack":49,"defense":27,"specialAttack":38,"specialDefense":28,"speed":68},"proposed":{"hp":41,"attack":54,"defense":30,"specialAttack":40,"specialDefense":30,"speed":72}},
+    {"speciesId":"cr-011-falrift","name":"Falrift","current":{"hp":62,"attack":74,"defense":40,"specialAttack":58,"specialDefense":43,"speed":101},"proposed":{"hp":59,"attack":75,"defense":41,"specialAttack":59,"specialDefense":44,"speed":101}},
+    {"speciesId":"cr-012-falgrath","name":"Falgrath","current":{"hp":82,"attack":101,"defense":55,"specialAttack":79,"specialDefense":60,"speed":136},"proposed":{"hp":79,"attack":104,"defense":56,"specialAttack":80,"specialDefense":62,"speed":136}},
+    {"speciesId":"cr-013-toxidot","name":"Toxidot","current":{"hp":54,"attack":48,"defense":41,"specialAttack":41,"specialDefense":43,"speed":41},"proposed":{"hp":52,"attack":53,"defense":44,"specialAttack":43,"specialDefense":45,"speed":45}},
+    {"speciesId":"cr-014-mothoxin","name":"Mothoxin","current":{"hp":88,"attack":80,"defense":66,"specialAttack":71,"specialDefense":75,"speed":71},"proposed":{"hp":85,"attack":83,"defense":67,"specialAttack":72,"specialDefense":77,"speed":71}},
+    {"speciesId":"cr-015-scruffin","name":"Scruffin","current":{"hp":56,"attack":55,"defense":41,"specialAttack":29,"specialDefense":37,"speed":43},"proposed":{"hp":54,"attack":60,"defense":44,"specialAttack":31,"specialDefense":39,"speed":47}},
+    {"speciesId":"cr-016-ruffguard","name":"Ruffguard","current":{"hp":79,"attack":75,"defense":61,"specialAttack":52,"specialDefense":56,"speed":63},"proposed":{"hp":76,"attack":76,"defense":62,"specialAttack":53,"specialDefense":57,"speed":63}},
+    {"speciesId":"cr-017-barkwarden","name":"Barkwarden","current":{"hp":102,"attack":98,"defense":80,"specialAttack":69,"specialDefense":73,"speed":82},"proposed":{"hp":99,"attack":101,"defense":81,"specialAttack":70,"specialDefense":75,"speed":82}},
+    {"speciesId":"cr-018-mossplate","name":"Mossplate","current":{"hp":71,"attack":33,"defense":59,"specialAttack":33,"specialDefense":58,"speed":25},"proposed":{"hp":69,"attack":38,"defense":62,"specialAttack":35,"specialDefense":60,"speed":29}},
+    {"speciesId":"cr-019-bramblevault","name":"Bramblevault","current":{"hp":112,"attack":55,"defense":95,"specialAttack":57,"specialDefense":96,"speed":44},"proposed":{"hp":109,"attack":58,"defense":96,"specialAttack":58,"specialDefense":98,"speed":44}},
+    {"speciesId":"cr-020-sparkhorn","name":"Sparkhorn","current":{"hp":45,"attack":45,"defense":28,"specialAttack":50,"specialDefense":32,"speed":72},"proposed":{"hp":43,"attack":50,"defense":31,"specialAttack":52,"specialDefense":34,"speed":76}},
+    {"speciesId":"cr-021-thundelope","name":"Thundelope","current":{"hp":72,"attack":76,"defense":48,"specialAttack":84,"specialDefense":54,"speed":118},"proposed":{"hp":69,"attack":79,"defense":49,"specialAttack":85,"specialDefense":56,"speed":118}},
+    {"speciesId":"cr-022-pebblusk","name":"Pebblusk","current":{"hp":73,"attack":40,"defense":68,"specialAttack":27,"specialDefense":55,"speed":19},"proposed":{"hp":71,"attack":45,"defense":71,"specialAttack":29,"specialDefense":57,"speed":19}},
+    {"speciesId":"cr-023-mastolith","name":"Mastolith","current":{"hp":116,"attack":66,"defense":110,"specialAttack":47,"specialDefense":90,"speed":33},"proposed":{"hp":113,"attack":69,"defense":111,"specialAttack":48,"specialDefense":92,"speed":33}},
+    {"speciesId":"cr-024-quilldash","name":"Quilldash","current":{"hp":46,"attack":49,"defense":29,"specialAttack":46,"specialDefense":31,"speed":74},"proposed":{"hp":44,"attack":54,"defense":32,"specialAttack":48,"specialDefense":33,"speed":78}},
+    {"speciesId":"cr-025-aerosaur","name":"Aerosaur","current":{"hp":74,"attack":81,"defense":49,"specialAttack":78,"specialDefense":52,"speed":121},"proposed":{"hp":71,"attack":84,"defense":50,"specialAttack":79,"specialDefense":54,"speed":121}},
+    {"speciesId":"cr-026-emberpuff","name":"Emberpuff","current":{"hp":66,"attack":54,"defense":46,"specialAttack":59,"specialDefense":50,"speed":25},"proposed":{"hp":64,"attack":59,"defense":49,"specialAttack":61,"specialDefense":52,"speed":29}},
+    {"speciesId":"cr-027-sludgip","name":"Sludgip","current":{"hp":58,"attack":42,"defense":40,"specialAttack":47,"specialDefense":45,"speed":41},"proposed":{"hp":56,"attack":47,"defense":43,"specialAttack":49,"specialDefense":47,"speed":45}},
+    {"speciesId":"cr-028-toxotter","name":"Toxotter","current":{"hp":78,"attack":59,"defense":56,"specialAttack":65,"specialDefense":63,"speed":57},"proposed":{"hp":75,"attack":60,"defense":57,"specialAttack":66,"specialDefense":64,"speed":57}},
+    {"speciesId":"cr-029-venomwake","name":"Venomwake","current":{"hp":104,"attack":80,"defense":76,"specialAttack":89,"specialDefense":86,"speed":78},"proposed":{"hp":101,"attack":83,"defense":77,"specialAttack":90,"specialDefense":88,"speed":78}},
+    {"speciesId":"cr-030-thornix","name":"Thornix","current":{"hp":72,"attack":39,"defense":62,"specialAttack":36,"specialDefense":62,"speed":29},"proposed":{"hp":70,"attack":44,"defense":65,"specialAttack":38,"specialDefense":64,"speed":33}},
+    {"speciesId":"cr-031-wispurr","name":"Wispurr","current":{"hp":46,"attack":44,"defense":32,"specialAttack":52,"specialDefense":36,"speed":66},"proposed":{"hp":44,"attack":49,"defense":35,"specialAttack":54,"specialDefense":38,"speed":70}},
+    {"speciesId":"cr-032-phantompaw","name":"Phantompaw","current":{"hp":73,"attack":74,"defense":54,"specialAttack":88,"specialDefense":60,"speed":107},"proposed":{"hp":70,"attack":77,"defense":55,"specialAttack":89,"specialDefense":62,"speed":107}},
+    {"speciesId":"cr-033-mindwink","name":"Mindwink","current":{"hp":57,"attack":39,"defense":41,"specialAttack":54,"specialDefense":51,"speed":44},"proposed":{"hp":55,"attack":44,"defense":44,"specialAttack":56,"specialDefense":53,"speed":48}},
+    {"speciesId":"cr-034-seerclaw","name":"Seerclaw","current":{"hp":86,"attack":62,"defense":65,"specialAttack":87,"specialDefense":79,"speed":70},"proposed":{"hp":83,"attack":65,"defense":66,"specialAttack":88,"specialDefense":81,"speed":70}},
+    {"speciesId":"cr-035-duskhound","name":"Duskhound","current":{"hp":50,"attack":50,"defense":31,"specialAttack":49,"specialDefense":31,"speed":68},"proposed":{"hp":48,"attack":55,"defense":34,"specialAttack":51,"specialDefense":33,"speed":72}},
+    {"speciesId":"cr-036-noctirush","name":"Noctirush","current":{"hp":79,"attack":83,"defense":52,"specialAttack":82,"specialDefense":52,"speed":111},"proposed":{"hp":76,"attack":86,"defense":53,"specialAttack":83,"specialDefense":54,"speed":111}},
+    {"speciesId":"cr-037-froststoat","name":"Froststoat","current":{"hp":54,"attack":50,"defense":33,"specialAttack":55,"specialDefense":39,"speed":69},"proposed":{"hp":52,"attack":55,"defense":36,"specialAttack":57,"specialDefense":41,"speed":73}},
+    {"speciesId":"cr-038-brinefin","name":"Bloomtail","current":{"hp":64,"attack":47,"defense":47,"specialAttack":54,"specialDefense":52,"speed":36},"proposed":{"hp":62,"attack":52,"defense":50,"specialAttack":56,"specialDefense":54,"speed":40}},
+    {"speciesId":"cr-039-coraloo","name":"Foamlark","current":{"hp":63,"attack":41,"defense":44,"specialAttack":55,"specialDefense":52,"speed":45},"proposed":{"hp":61,"attack":46,"defense":47,"specialAttack":57,"specialDefense":54,"speed":49}},
+    {"speciesId":"cr-040-driftkip","name":"Granipup","current":{"hp":67,"attack":59,"defense":60,"specialAttack":36,"specialDefense":46,"speed":32},"proposed":{"hp":65,"attack":64,"defense":63,"specialAttack":38,"specialDefense":48,"speed":36}},
+    {"speciesId":"cr-041-glintgill","name":"Luminix","current":{"hp":58,"attack":48,"defense":41,"specialAttack":53,"specialDefense":45,"speed":55},"proposed":{"hp":56,"attack":53,"defense":44,"specialAttack":55,"specialDefense":47,"speed":59}},
+    {"speciesId":"cr-042-wavetail","name":"Reeflet","current":{"hp":65,"attack":46,"defense":47,"specialAttack":48,"specialDefense":50,"speed":44},"proposed":{"hp":63,"attack":51,"defense":50,"specialAttack":50,"specialDefense":52,"speed":48}},
+    {"speciesId":"cr-043-icicleaf","name":"Fire Bat (Stage 1)","current":{"hp":58,"attack":47,"defense":39,"specialAttack":52,"specialDefense":42,"speed":47},"proposed":{"hp":56,"attack":52,"defense":42,"specialAttack":54,"specialDefense":44,"speed":51}},
+    {"speciesId":"cr-044-kiteclaw","name":"Jewel Beetle (Stage 1)","current":{"hp":58,"attack":52,"defense":50,"specialAttack":35,"specialDefense":43,"speed":35},"proposed":{"hp":56,"attack":57,"defense":53,"specialAttack":37,"specialDefense":45,"speed":39}},
+    {"speciesId":"cr-045-soarwhisk","name":"Jewel Beetle (Stage 2)","current":{"hp":78,"attack":72,"defense":69,"specialAttack":50,"specialDefense":60,"speed":49},"proposed":{"hp":75,"attack":73,"defense":70,"specialAttack":51,"specialDefense":61,"speed":49}},
+    {"speciesId":"cr-046-flitwing","name":"Jewel Beetle (Stage 3)","current":{"hp":103,"attack":99,"defense":94,"specialAttack":69,"specialDefense":81,"speed":67},"proposed":{"hp":100,"attack":102,"defense":95,"specialAttack":70,"specialDefense":83,"speed":67}},
+    {"speciesId":"cr-047-skyfin","name":"Skyfin","current":{"hp":58,"attack":43,"defense":43,"specialAttack":93,"specialDefense":47,"speed":79},"proposed":{"hp":59,"attack":47,"defense":47,"specialAttack":97,"specialDefense":50,"speed":81}},
+    {"speciesId":"cr-048-dusklet","name":"Dusklet","current":{"hp":62,"attack":40,"defense":47,"specialAttack":30,"specialDefense":47,"speed":30},"proposed":{"hp":60,"attack":45,"defense":50,"specialAttack":32,"specialDefense":49,"speed":34}},
+    {"speciesId":"cr-049-shadepaw","name":"Shadepaw","current":{"hp":78,"attack":48,"defense":69,"specialAttack":60,"specialDefense":69,"speed":57},"proposed":{"hp":75,"attack":49,"defense":70,"specialAttack":61,"specialDefense":70,"speed":57}},
+    {"speciesId":"cr-050-gloomink","name":"Gloomink","current":{"hp":88,"attack":96,"defense":69,"specialAttack":92,"specialDefense":69,"speed":122},"proposed":{"hp":85,"attack":99,"defense":70,"specialAttack":93,"specialDefense":71,"speed":122}},
+    {"speciesId":"cr-051-crepuskit","name":"Crepuskit","current":{"hp":70,"attack":63,"defense":54,"specialAttack":50,"specialDefense":51,"speed":61},"proposed":{"hp":71,"attack":69,"defense":58,"specialAttack":52,"specialDefense":54,"speed":63}},
+    {"speciesId":"cr-052-sablefin","name":"Sablefin","current":{"hp":74,"attack":56,"defense":52,"specialAttack":104,"specialDefense":49,"speed":75},"proposed":{"hp":71,"attack":59,"defense":53,"specialAttack":105,"specialDefense":51,"speed":75}},
+    {"speciesId":"cr-053-poisonip","name":"Venolet","current":{"hp":67,"attack":91,"defense":46,"specialAttack":46,"specialDefense":53,"speed":56},"proposed":{"hp":68,"attack":97,"defense":50,"specialAttack":48,"specialDefense":56,"speed":58}},
+    {"speciesId":"cr-054-corrofin","name":"Corrofin","current":{"hp":87,"attack":39,"defense":65,"specialAttack":50,"specialDefense":70,"speed":36},"proposed":{"hp":88,"attack":43,"defense":69,"specialAttack":52,"specialDefense":75,"speed":38}},
+    {"speciesId":"cr-055-blightling","name":"Blightling","current":{"hp":56,"attack":54,"defense":48,"specialAttack":62,"specialDefense":49,"speed":83},"proposed":{"hp":57,"attack":58,"defense":52,"specialAttack":64,"specialDefense":52,"speed":87}},
+    {"speciesId":"cr-056-thoughtip","name":"Thoughtip","current":{"hp":48,"attack":42,"defense":40,"specialAttack":50,"specialDefense":47,"speed":35},"proposed":{"hp":46,"attack":47,"defense":43,"specialAttack":52,"specialDefense":49,"speed":39}},
+    {"speciesId":"cr-057-mindlet","name":"Mindlet","current":{"hp":61,"attack":42,"defense":47,"specialAttack":112,"specialDefense":67,"speed":58},"proposed":{"hp":58,"attack":43,"defense":48,"specialAttack":113,"specialDefense":68,"speed":58}},
+    {"speciesId":"cr-058-dreamquill","name":"Dreamquill","current":{"hp":103,"attack":62,"defense":86,"specialAttack":112,"specialDefense":104,"speed":58},"proposed":{"hp":100,"attack":65,"defense":87,"specialAttack":113,"specialDefense":106,"speed":58}},
+    {"speciesId":"cr-059-starwhisp","name":"Starwhisp","current":{"hp":73,"attack":36,"defense":58,"specialAttack":57,"specialDefense":76,"speed":55},"proposed":{"hp":74,"attack":40,"defense":62,"specialAttack":59,"specialDefense":81,"speed":57}},
+    {"speciesId":"cr-060-trancelot","name":"Trancelot","current":{"hp":61,"attack":48,"defense":38,"specialAttack":85,"specialDefense":54,"speed":74},"proposed":{"hp":62,"attack":52,"defense":42,"specialAttack":89,"specialDefense":57,"speed":76}},
+    {"speciesId":"cr-061-synapip","name":"Synapip","current":{"hp":53,"attack":30,"defense":49,"specialAttack":99,"specialDefense":59,"speed":58},"proposed":{"hp":54,"attack":34,"defense":53,"specialAttack":103,"specialDefense":62,"speed":60}},
+    {"speciesId":"cr-062-parryfin","name":"Ironknuck","current":{"hp":79,"attack":63,"defense":80,"specialAttack":31,"specialDefense":72,"speed":28},"proposed":{"hp":80,"attack":67,"defense":86,"specialAttack":33,"specialDefense":75,"speed":30}},
+    {"speciesId":"cr-063-martialet","name":"Rooshido","current":{"hp":76,"attack":69,"defense":63,"specialAttack":31,"specialDefense":64,"speed":55},"proposed":{"hp":77,"attack":75,"defense":67,"specialAttack":33,"specialDefense":67,"speed":57}},
+    {"speciesId":"cr-064-grapplet","name":"Grapplet","current":{"hp":67,"attack":74,"defense":45,"specialAttack":55,"specialDefense":39,"speed":83},"proposed":{"hp":68,"attack":78,"defense":49,"specialAttack":57,"specialDefense":42,"speed":87}},
+    {"speciesId":"cr-065-feintling","name":"Feintling","current":{"hp":65,"attack":52,"defense":54,"specialAttack":74,"specialDefense":48,"speed":58},"proposed":{"hp":66,"attack":56,"defense":58,"specialAttack":78,"specialDefense":51,"speed":60}},
+    {"speciesId":"cr-066-cloverkin","name":"Sprigadon","current":{"hp":60,"attack":39,"defense":45,"specialAttack":33,"specialDefense":39,"speed":65},"proposed":{"hp":58,"attack":44,"defense":48,"specialAttack":35,"specialDefense":41,"speed":69}},
+    {"speciesId":"cr-067-sapshrew","name":"Veloraptor","current":{"hp":75,"attack":65,"defense":49,"specialAttack":65,"specialDefense":59,"speed":107},"proposed":{"hp":72,"attack":66,"defense":50,"specialAttack":66,"specialDefense":60,"speed":107}},
+    {"speciesId":"cr-068-willowink","name":"Willowink","current":{"hp":73,"attack":85,"defense":57,"specialAttack":59,"specialDefense":53,"speed":82},"proposed":{"hp":74,"attack":91,"defense":61,"specialAttack":61,"specialDefense":56,"speed":84}},
+    {"speciesId":"cr-069-streamink","name":"Streamink","current":{"hp":93,"attack":36,"defense":75,"specialAttack":72,"specialDefense":79,"speed":59},"proposed":{"hp":94,"attack":40,"defense":79,"specialAttack":74,"specialDefense":84,"speed":61}},
+    {"speciesId":"cr-070-thermalet","name":"Thermalet","current":{"hp":69,"attack":79,"defense":56,"specialAttack":65,"specialDefense":70,"speed":80},"proposed":{"hp":70,"attack":83,"defense":60,"specialAttack":67,"specialDefense":73,"speed":84}},
+    {"speciesId":"cr-071-ebonkip","name":"Geckolt","current":{"hp":64,"attack":67,"defense":46,"specialAttack":83,"specialDefense":48,"speed":99},"proposed":{"hp":65,"attack":71,"defense":50,"specialAttack":85,"specialDefense":51,"speed":103}},
+    {"speciesId":"cr-072-miasmoth","name":"Bluum","current":{"hp":78,"attack":59,"defense":75,"specialAttack":56,"specialDefense":85,"speed":59},"proposed":{"hp":79,"attack":63,"defense":79,"specialAttack":58,"specialDefense":90,"speed":61}},
+    {"speciesId":"cr-073-petaloor","name":"Petaloor","current":{"hp":75,"attack":52,"defense":74,"specialAttack":42,"specialDefense":78,"speed":36},"proposed":{"hp":76,"attack":56,"defense":78,"specialAttack":44,"specialDefense":83,"speed":38}},
+    {"speciesId":"cr-074-reedrill","name":"Reedrill","current":{"hp":75,"attack":35,"defense":70,"specialAttack":53,"specialDefense":74,"speed":55},"proposed":{"hp":76,"attack":39,"defense":74,"specialAttack":55,"specialDefense":79,"speed":57}},
+    {"speciesId":"cr-075-junibun","name":"Verdarex","current":{"hp":92,"attack":88,"defense":65,"specialAttack":80,"specialDefense":75,"speed":130},"proposed":{"hp":89,"attack":91,"defense":66,"specialAttack":81,"specialDefense":77,"speed":130}},
+    {"speciesId":"cr-076-slatetail","name":"Slatetail","current":{"hp":60,"attack":73,"defense":67,"specialAttack":46,"specialDefense":47,"speed":62},"proposed":{"hp":61,"attack":79,"defense":71,"specialAttack":48,"specialDefense":50,"speed":64}},
+    {"speciesId":"cr-077-winterpaw","name":"Winterpaw","current":{"hp":57,"attack":57,"defense":41,"specialAttack":72,"specialDefense":44,"speed":89},"proposed":{"hp":58,"attack":61,"defense":45,"specialAttack":74,"specialDefense":47,"speed":93}},
+    {"speciesId":"cr-078-breezlet","name":"Breezlet","current":{"hp":41,"attack":61,"defense":31,"specialAttack":33,"specialDefense":38,"speed":49},"proposed":{"hp":39,"attack":66,"defense":34,"specialAttack":35,"specialDefense":40,"speed":53}},
+    {"speciesId":"cr-079-plumehop","name":"Plumehop","current":{"hp":81,"attack":61,"defense":66,"specialAttack":48,"specialDefense":71,"speed":51},"proposed":{"hp":78,"attack":62,"defense":67,"specialAttack":49,"specialDefense":72,"speed":51}},
+    {"speciesId":"cr-080-skylarkit","name":"Skylarkit","current":{"hp":103,"attack":82,"defense":83,"specialAttack":69,"specialDefense":93,"speed":103},"proposed":{"hp":100,"attack":85,"defense":84,"specialAttack":70,"specialDefense":95,"speed":103}},
+    {"speciesId":"cr-081-cloakmoth","name":"Wraithra","current":{"hp":85,"attack":82,"defense":72,"specialAttack":118,"specialDefense":95,"speed":58},"proposed":{"hp":82,"attack":85,"defense":73,"specialAttack":119,"specialDefense":97,"speed":58}},
+    {"speciesId":"cr-082-nightquill","name":"Carnaxe","current":{"hp":91,"attack":130,"defense":81,"specialAttack":52,"specialDefense":72,"speed":124},"proposed":{"hp":88,"attack":133,"defense":82,"specialAttack":53,"specialDefense":74,"speed":124}},
+    {"speciesId":"cr-083-shadeleaf","name":"Spikitt","current":{"hp":49,"attack":61,"defense":50,"specialAttack":32,"specialDefense":42,"speed":46},"proposed":{"hp":47,"attack":66,"defense":53,"specialAttack":34,"specialDefense":44,"speed":50}},
+    {"speciesId":"cr-084-blacket","name":"Tyranmire","current":{"hp":99,"attack":118,"defense":100,"specialAttack":62,"specialDefense":83,"speed":68},"proposed":{"hp":96,"attack":121,"defense":101,"specialAttack":63,"specialDefense":85,"speed":68}},
+    {"speciesId":"cr-085-veiloo","name":"Brumbral","current":{"hp":63,"attack":55,"defense":56,"specialAttack":63,"specialDefense":57,"speed":55},"proposed":{"hp":64,"attack":59,"defense":60,"specialAttack":67,"specialDefense":60,"speed":57}},
+    {"speciesId":"cr-086-spiritick","name":"Tuskitt","current":{"hp":50,"attack":65,"defense":42,"specialAttack":35,"specialDefense":42,"speed":66},"proposed":{"hp":48,"attack":70,"defense":45,"specialAttack":37,"specialDefense":44,"speed":70}},
+    {"speciesId":"cr-087-hollowkin","name":"Wispcoil","current":{"hp":45,"attack":42,"defense":40,"specialAttack":64,"specialDefense":55,"speed":34},"proposed":{"hp":43,"attack":47,"defense":43,"specialAttack":66,"specialDefense":57,"speed":38}},
+    {"speciesId":"cr-088-venomoss","name":"Vilemane","current":{"hp":82,"attack":60,"defense":78,"specialAttack":96,"specialDefense":92,"speed":62},"proposed":{"hp":79,"attack":63,"defense":79,"specialAttack":97,"specialDefense":94,"speed":62}},
+    {"speciesId":"cr-089-rotwhisk","name":"Ossivane","current":{"hp":78,"attack":92,"defense":65,"specialAttack":103,"specialDefense":79,"speed":83},"proposed":{"hp":75,"attack":95,"defense":66,"specialAttack":104,"specialDefense":81,"speed":83}},
+    {"speciesId":"cr-090-sludgekip","name":"Mirepuddle","current":{"hp":61,"attack":55,"defense":45,"specialAttack":41,"specialDefense":50,"speed":48},"proposed":{"hp":59,"attack":60,"defense":48,"specialAttack":43,"specialDefense":52,"speed":52}},
+    {"speciesId":"cr-091-oracub","name":"Plumlet","current":{"hp":43,"attack":37,"defense":40,"specialAttack":64,"specialDefense":48,"speed":66},"proposed":{"hp":41,"attack":42,"defense":43,"specialAttack":66,"specialDefense":50,"speed":70}},
+    {"speciesId":"cr-092-telekin","name":"Crestalon","current":{"hp":62,"attack":53,"defense":56,"specialAttack":92,"specialDefense":68,"speed":89},"proposed":{"hp":59,"attack":54,"defense":57,"specialAttack":93,"specialDefense":69,"speed":89}},
+    {"speciesId":"cr-093-prismew","name":"Pebblin","current":{"hp":48,"attack":31,"defense":39,"specialAttack":57,"specialDefense":49,"speed":36},"proposed":{"hp":46,"attack":36,"defense":42,"specialAttack":59,"specialDefense":51,"speed":40}},
+    {"speciesId":"cr-094-lucibun","name":"Pangoracle","current":{"hp":84,"attack":96,"defense":64,"specialAttack":76,"specialDefense":74,"speed":76},"proposed":{"hp":81,"attack":99,"defense":65,"specialAttack":77,"specialDefense":76,"speed":76}},
+    {"speciesId":"cr-095-leaflume","name":"Leaflume","current":{"hp":95,"attack":44,"defense":79,"specialAttack":61,"specialDefense":83,"speed":46},"proposed":{"hp":96,"attack":48,"defense":83,"specialAttack":63,"specialDefense":88,"speed":48}},
+    {"speciesId":"cr-096-dimling","name":"Chirronin","current":{"hp":85,"attack":112,"defense":72,"specialAttack":56,"specialDefense":65,"speed":82},"proposed":{"hp":82,"attack":115,"defense":73,"specialAttack":57,"specialDefense":67,"speed":82}},
+    {"speciesId":"cr-097-etherfin","name":"Bloommane","current":{"hp":95,"attack":62,"defense":86,"specialAttack":78,"specialDefense":94,"speed":55},"proposed":{"hp":92,"attack":65,"defense":87,"specialAttack":79,"specialDefense":96,"speed":55}},
+    {"speciesId":"cr-098-echomind","name":"Steelmaw","current":{"hp":96,"attack":100,"defense":108,"specialAttack":46,"specialDefense":65,"speed":45},"proposed":{"hp":93,"attack":103,"defense":109,"specialAttack":47,"specialDefense":67,"speed":45}},
+    {"speciesId":"cr-099-bitterbun","name":"Shroomini","current":{"hp":90,"attack":94,"defense":60,"specialAttack":65,"specialDefense":55,"speed":107},"proposed":{"hp":90,"attack":96,"defense":62,"specialAttack":66,"specialDefense":56,"speed":109}},
+    {"speciesId":"cr-100-visifin","name":"Mindmane","current":{"hp":68,"attack":45,"defense":62,"specialAttack":115,"specialDefense":110,"speed":70},"proposed":{"hp":65,"attack":48,"defense":63,"specialAttack":116,"specialDefense":112,"speed":70}},
+    {"speciesId":"cr-101-eonolith","name":"Eonolith","current":{"hp":130,"attack":92,"defense":132,"specialAttack":75,"specialDefense":120,"speed":51},"proposed":{"hp":130,"attack":92,"defense":132,"specialAttack":75,"specialDefense":120,"speed":51}},
+    {"speciesId":"cr-102-kindlisk","name":"Spinkip","current":{"hp":49,"attack":52,"defense":46,"specialAttack":65,"specialDefense":38,"speed":40},"proposed":{"hp":47,"attack":57,"defense":49,"specialAttack":67,"specialDefense":40,"speed":44}},
+    {"speciesId":"cr-103-charhoof","name":"Sailscald","current":{"hp":69,"attack":75,"defense":60,"specialAttack":89,"specialDefense":50,"speed":52},"proposed":{"hp":66,"attack":76,"defense":61,"specialAttack":90,"specialDefense":51,"speed":52}},
+    {"speciesId":"cr-104-furnacat","name":"Fangburrow","current":{"hp":72,"attack":87,"defense":75,"specialAttack":43,"specialDefense":60,"speed":68},"proposed":{"hp":69,"attack":88,"defense":76,"specialAttack":44,"specialDefense":61,"speed":68}},
+    {"speciesId":"cr-105-ignifawn","name":"Solcrest","current":{"hp":80,"attack":87,"defense":76,"specialAttack":104,"specialDefense":65,"speed":88},"proposed":{"hp":77,"attack":90,"defense":77,"specialAttack":105,"specialDefense":67,"speed":88}},
+    {"speciesId":"cr-106-flametip","name":"Embermane","current":{"hp":75,"attack":92,"defense":60,"specialAttack":105,"specialDefense":60,"speed":78},"proposed":{"hp":72,"attack":95,"defense":61,"specialAttack":106,"specialDefense":62,"speed":78}},
+    {"speciesId":"cr-107-sparkmoth","name":"Rhynarch","current":{"hp":100,"attack":115,"defense":115,"specialAttack":47,"specialDefense":79,"speed":52},"proposed":{"hp":97,"attack":118,"defense":116,"specialAttack":48,"specialDefense":81,"speed":52}},
+    {"speciesId":"cr-108-marblisk","name":"Cragmane","current":{"hp":94,"attack":90,"defense":125,"specialAttack":45,"specialDefense":76,"speed":40},"proposed":{"hp":91,"attack":93,"defense":126,"specialAttack":46,"specialDefense":78,"speed":40}},
+    {"speciesId":"cr-109-cliffmole","name":"Rivvo","current":{"hp":65,"attack":58,"defense":80,"specialAttack":30,"specialDefense":42,"speed":25},"proposed":{"hp":63,"attack":63,"defense":83,"specialAttack":32,"specialDefense":44,"speed":29}},
+    {"speciesId":"cr-110-stonewisp","name":"Aerovorn","current":{"hp":83,"attack":69,"defense":75,"specialAttack":126,"specialDefense":85,"speed":111},"proposed":{"hp":80,"attack":72,"defense":76,"specialAttack":127,"specialDefense":87,"speed":111}},
+    {"speciesId":"cr-111-gravelark","name":"Dunemane","current":{"hp":90,"attack":105,"defense":90,"specialAttack":45,"specialDefense":68,"speed":72},"proposed":{"hp":87,"attack":108,"defense":91,"specialAttack":46,"specialDefense":70,"speed":72}},
+    {"speciesId":"cr-112-chargill","name":"Pestrel","current":{"hp":60,"attack":46,"defense":54,"specialAttack":72,"specialDefense":53,"speed":65},"proposed":{"hp":57,"attack":47,"defense":55,"specialAttack":73,"specialDefense":54,"speed":65}},
+    {"speciesId":"cr-113-stormew","name":"Voltbloom","current":{"hp":100,"attack":63,"defense":95,"specialAttack":83,"specialDefense":75,"speed":36},"proposed":{"hp":97,"attack":66,"defense":96,"specialAttack":84,"specialDefense":77,"speed":36}},
+    {"speciesId":"cr-114-wirewhisk","name":"Ironmane","current":{"hp":75,"attack":98,"defense":120,"specialAttack":45,"specialDefense":82,"speed":50},"proposed":{"hp":72,"attack":101,"defense":121,"specialAttack":46,"specialDefense":84,"speed":50}},
+    {"speciesId":"cr-115-plasmip","name":"Waddlin","current":{"hp":53,"attack":49,"defense":42,"specialAttack":52,"specialDefense":44,"speed":52},"proposed":{"hp":51,"attack":54,"defense":45,"specialAttack":54,"specialDefense":46,"speed":56}},
+    {"speciesId":"cr-116-frostip","name":"Narlux","current":{"hp":59,"attack":43,"defense":48,"specialAttack":65,"specialDefense":43,"speed":32},"proposed":{"hp":57,"attack":48,"defense":51,"specialAttack":67,"specialDefense":45,"speed":36}},
+    {"speciesId":"cr-117-glacibun","name":"Narvolt","current":{"hp":80,"attack":61,"defense":65,"specialAttack":91,"specialDefense":57,"speed":42},"proposed":{"hp":77,"attack":62,"defense":66,"specialAttack":92,"specialDefense":58,"speed":42}},
+    {"speciesId":"cr-118-sleetlet","name":"Stormwhal","current":{"hp":102,"attack":80,"defense":90,"specialAttack":120,"specialDefense":72,"speed":50},"proposed":{"hp":99,"attack":83,"defense":91,"specialAttack":121,"specialDefense":74,"speed":50}},
+    {"speciesId":"cr-119-rimesnout","name":"Rimesnout","current":{"hp":54,"attack":37,"defense":43,"specialAttack":35,"specialDefense":51,"speed":34},"proposed":{"hp":52,"attack":42,"defense":46,"specialAttack":37,"specialDefense":53,"speed":38}},
+    {"speciesId":"cr-120-snowwhisk","name":"Snowwhisk","current":{"hp":83,"attack":98,"defense":57,"specialAttack":71,"specialDefense":62,"speed":99},"proposed":{"hp":80,"attack":101,"defense":58,"specialAttack":72,"specialDefense":64,"speed":99}},
+    {"speciesId":"cr-121-chillume","name":"Snowsnip","current":{"hp":55,"attack":36,"defense":36,"specialAttack":52,"specialDefense":44,"speed":41},"proposed":{"hp":53,"attack":41,"defense":39,"specialAttack":54,"specialDefense":46,"speed":45}},
+    {"speciesId":"cr-122-crystip","name":"Glacrust","current":{"hp":89,"attack":112,"defense":71,"specialAttack":55,"specialDefense":72,"speed":71},"proposed":{"hp":86,"attack":115,"defense":72,"specialAttack":56,"specialDefense":74,"speed":71}},
+    {"speciesId":"cr-123-updrift","name":"Pipruff","current":{"hp":51,"attack":35,"defense":36,"specialAttack":42,"specialDefense":40,"speed":36},"proposed":{"hp":49,"attack":40,"defense":39,"specialAttack":44,"specialDefense":42,"speed":40}},
+    {"speciesId":"cr-124-gustwing","name":"Lunavorn","current":{"hp":84,"attack":91,"defense":86,"specialAttack":74,"specialDefense":80,"speed":85},"proposed":{"hp":81,"attack":94,"defense":87,"specialAttack":75,"specialDefense":82,"speed":85}},
+    {"speciesId":"cr-125-zephip","name":"Driftkip","current":{"hp":54,"attack":31,"defense":44,"specialAttack":83,"specialDefense":44,"speed":64},"proposed":{"hp":55,"attack":35,"defense":48,"specialAttack":87,"specialDefense":47,"speed":66}},
+    {"speciesId":"cr-126-featherkin","name":"Owlish","current":{"hp":45,"attack":40,"defense":41,"specialAttack":56,"specialDefense":45,"speed":48},"proposed":{"hp":43,"attack":45,"defense":44,"specialAttack":58,"specialDefense":47,"speed":52}},
+    {"speciesId":"cr-127-aerobun","name":"Tufto","current":{"hp":50,"attack":45,"defense":40,"specialAttack":45,"specialDefense":40,"speed":60},"proposed":{"hp":48,"attack":50,"defense":43,"specialAttack":47,"specialDefense":42,"speed":64}},
+    {"speciesId":"cr-128-wispkin","name":"Stitchip","current":{"hp":51,"attack":33,"defense":46,"specialAttack":41,"specialDefense":52,"speed":42},"proposed":{"hp":49,"attack":38,"defense":49,"specialAttack":43,"specialDefense":54,"speed":46}},
+    {"speciesId":"cr-129-phantip","name":"Scarrow","current":{"hp":59,"attack":55,"defense":46,"specialAttack":72,"specialDefense":52,"speed":89},"proposed":{"hp":56,"attack":56,"defense":47,"specialAttack":73,"specialDefense":53,"speed":89}},
+    {"speciesId":"cr-130-hauntlet","name":"Wickerath","current":{"hp":95,"attack":91,"defense":74,"specialAttack":95,"specialDefense":84,"speed":89},"proposed":{"hp":92,"attack":94,"defense":75,"specialAttack":96,"specialDefense":86,"speed":89}},
+    {"speciesId":"cr-131-booquill","name":"Moolet","current":{"hp":49,"attack":26,"defense":34,"specialAttack":70,"specialDefense":38,"speed":46},"proposed":{"hp":47,"attack":31,"defense":37,"specialAttack":72,"specialDefense":40,"speed":50}},
+    {"speciesId":"cr-132-echomoth","name":"Revenaut","current":{"hp":94,"attack":64,"defense":92,"specialAttack":70,"specialDefense":93,"speed":60},"proposed":{"hp":91,"attack":67,"defense":93,"specialAttack":71,"specialDefense":95,"speed":60}},
+    {"speciesId":"cr-133-fogwisp","name":"Titanclad","current":{"hp":102,"attack":105,"defense":145,"specialAttack":42,"specialDefense":100,"speed":36},"proposed":{"hp":99,"attack":108,"defense":146,"specialAttack":43,"specialDefense":102,"speed":36}},
+    {"speciesId":"cr-134-lanternik","name":"Hallowhusk","current":{"hp":72,"attack":41,"defense":65,"specialAttack":62,"specialDefense":69,"speed":47},"proposed":{"hp":73,"attack":45,"defense":69,"specialAttack":64,"specialDefense":74,"speed":49}},
+    {"speciesId":"cr-135-shroudbun","name":"Triviper","current":{"hp":64,"attack":60,"defense":58,"specialAttack":88,"specialDefense":70,"speed":40},"proposed":{"hp":61,"attack":61,"defense":59,"specialAttack":89,"specialDefense":71,"speed":40}},
+    {"speciesId":"cr-136-brawlbit","name":"Makoji","current":{"hp":43,"attack":64,"defense":39,"specialAttack":38,"specialDefense":43,"speed":65},"proposed":{"hp":41,"attack":69,"defense":42,"specialAttack":40,"specialDefense":45,"speed":69}},
+    {"speciesId":"cr-137-strikeling","name":"Duskray","current":{"hp":58,"attack":89,"defense":54,"specialAttack":54,"specialDefense":61,"speed":89},"proposed":{"hp":55,"attack":90,"defense":55,"specialAttack":55,"specialDefense":62,"speed":89}},
+    {"speciesId":"cr-138-knucklepup","name":"Abyssark","current":{"hp":83,"attack":123,"defense":72,"specialAttack":77,"specialDefense":78,"speed":107},"proposed":{"hp":80,"attack":126,"defense":73,"specialAttack":78,"specialDefense":80,"speed":107}},
+    {"speciesId":"cr-139-sparlet","name":"Rumblit","current":{"hp":55,"attack":60,"defense":61,"specialAttack":25,"specialDefense":45,"speed":33},"proposed":{"hp":53,"attack":65,"defense":64,"specialAttack":27,"specialDefense":47,"speed":37}},
+    {"speciesId":"cr-140-dashkick","name":"Terrarhorn","current":{"hp":77,"attack":85,"defense":86,"specialAttack":36,"specialDefense":59,"speed":38},"proposed":{"hp":74,"attack":86,"defense":87,"specialAttack":37,"specialDefense":60,"speed":38}},
+    {"speciesId":"cr-141-jabmink","name":"Glint","current":{"hp":48,"attack":36,"defense":34,"specialAttack":56,"specialDefense":35,"speed":53},"proposed":{"hp":46,"attack":41,"defense":37,"specialAttack":58,"specialDefense":37,"speed":57}},
+    {"speciesId":"cr-142-pummelkin","name":"Kaleidra","current":{"hp":82,"attack":78,"defense":76,"specialAttack":93,"specialDefense":75,"speed":58},"proposed":{"hp":79,"attack":81,"defense":77,"specialAttack":94,"specialDefense":77,"speed":58}},
+    {"speciesId":"cr-143-boxibun","name":"Brawlmane","current":{"hp":75,"attack":120,"defense":75,"specialAttack":45,"specialDefense":65,"speed":90},"proposed":{"hp":72,"attack":123,"defense":76,"specialAttack":46,"specialDefense":67,"speed":90}},
+    {"speciesId":"cr-144-gemhorn","name":"Gemhorn","current":{"hp":94,"attack":64,"defense":112,"specialAttack":39,"specialDefense":80,"speed":26},"proposed":{"hp":91,"attack":67,"defense":113,"specialAttack":40,"specialDefense":82,"speed":26}},
+    {"speciesId":"cr-145-ohmlet","name":"Lumivolt","current":{"hp":80,"attack":75,"defense":65,"specialAttack":95,"specialDefense":65,"speed":95},"proposed":{"hp":77,"attack":78,"defense":66,"specialAttack":96,"specialDefense":67,"speed":95}},
+    {"speciesId":"cr-146-flurryfin","name":"Bajik","current":{"hp":62,"attack":79,"defense":65,"specialAttack":28,"specialDefense":41,"speed":35},"proposed":{"hp":60,"attack":84,"defense":68,"specialAttack":30,"specialDefense":43,"speed":39}},
+    {"speciesId":"cr-147-clouduck","name":"Cloudmane","current":{"hp":68,"attack":70,"defense":62,"specialAttack":95,"specialDefense":65,"speed":110},"proposed":{"hp":65,"attack":73,"defense":63,"specialAttack":96,"specialDefense":67,"speed":110}},
+    {"speciesId":"cr-148-sootsprite","name":"Thawrath","current":{"hp":103,"attack":69,"defense":90,"specialAttack":61,"specialDefense":94,"speed":61},"proposed":{"hp":103,"attack":71,"defense":92,"specialAttack":62,"specialDefense":96,"speed":62}},
+    {"speciesId":"cr-149-rubblit","name":"Chisarn","current":{"hp":84,"attack":82,"defense":110,"specialAttack":37,"specialDefense":62,"speed":35},"proposed":{"hp":81,"attack":83,"defense":111,"specialAttack":38,"specialDefense":63,"speed":35}},
+    {"speciesId":"cr-150-buzzmink","name":"Boltmane","current":{"hp":65,"attack":84,"defense":55,"specialAttack":75,"specialDefense":55,"speed":136},"proposed":{"hp":62,"attack":87,"defense":56,"specialAttack":76,"specialDefense":57,"speed":136}},
+    {"speciesId":"cr-151-midnibug","name":"Duskmane","current":{"hp":76,"attack":105,"defense":64,"specialAttack":64,"specialDefense":66,"speed":95},"proposed":{"hp":73,"attack":108,"defense":65,"specialAttack":65,"specialDefense":68,"speed":95}},
+    {"speciesId":"cr-152-roundpaw","name":"Crownmane","current":{"hp":110,"attack":150,"defense":110,"specialAttack":65,"specialDefense":95,"speed":70},"proposed":{"hp":110,"attack":150,"defense":110,"specialAttack":65,"specialDefense":95,"speed":70}},
+    {"speciesId":"cr-153-feralune","name":"Feralune","current":{"hp":90,"attack":128,"defense":73,"specialAttack":104,"specialDefense":70,"speed":135},"proposed":{"hp":90,"attack":128,"defense":73,"specialAttack":104,"specialDefense":70,"speed":135}},
+    {"speciesId":"cr-154-thistlehop","name":"Thistlehop","current":{"hp":54,"attack":46,"defense":37,"specialAttack":44,"specialDefense":42,"speed":36},"proposed":{"hp":52,"attack":51,"defense":40,"specialAttack":46,"specialDefense":44,"speed":40}},
+    {"speciesId":"cr-155-barkling","name":"Barkling","current":{"hp":98,"attack":46,"defense":61,"specialAttack":112,"specialDefense":68,"speed":74},"proposed":{"hp":95,"attack":49,"defense":62,"specialAttack":113,"specialDefense":70,"speed":74}},
+    {"speciesId":"cr-156-tidewhisk","name":"Tidemane","current":{"hp":78,"attack":72,"defense":65,"specialAttack":98,"specialDefense":94,"speed":63},"proposed":{"hp":75,"attack":75,"defense":66,"specialAttack":99,"specialDefense":96,"speed":63}},
+    {"speciesId":"cr-157-splashowl","name":"Pebblit","current":{"hp":54,"attack":51,"defense":78,"specialAttack":30,"specialDefense":49,"speed":28},"proposed":{"hp":52,"attack":56,"defense":81,"specialAttack":32,"specialDefense":51,"speed":32}},
+    {"speciesId":"cr-158-dewfin","name":"Quackdraw","current":{"hp":82,"attack":80,"defense":76,"specialAttack":83,"specialDefense":76,"speed":77},"proposed":{"hp":79,"attack":83,"defense":77,"specialAttack":84,"specialDefense":78,"speed":77}},
+    {"speciesId":"cr-159-brookettle","name":"Ferradon","current":{"hp":75,"attack":77,"defense":108,"specialAttack":37,"specialDefense":75,"speed":34},"proposed":{"hp":72,"attack":78,"defense":109,"specialAttack":38,"specialDefense":76,"speed":34}},
+    {"speciesId":"cr-160-ashwhirl","name":"Sootsnooze","current":{"hp":120,"attack":80,"defense":105,"specialAttack":65,"specialDefense":75,"speed":25},"proposed":{"hp":117,"attack":83,"defense":106,"specialAttack":66,"specialDefense":77,"speed":25}},
+    {"speciesId":"cr-161-torchmink","name":"Thermospine","current":{"hp":91,"attack":105,"defense":79,"specialAttack":120,"specialDefense":64,"speed":68},"proposed":{"hp":88,"attack":108,"defense":80,"specialAttack":121,"specialDefense":66,"speed":68}},
+    {"speciesId":"cr-162-pyrelark","name":"Trefoli","current":{"hp":55,"attack":44,"defense":60,"specialAttack":42,"specialDefense":51,"speed":28},"proposed":{"hp":53,"attack":49,"defense":63,"specialAttack":44,"specialDefense":53,"speed":32}},
+    {"speciesId":"cr-163-thundrill","name":"Mournatee","current":{"hp":64,"attack":57,"defense":47,"specialAttack":70,"specialDefense":59,"speed":60},"proposed":{"hp":61,"attack":58,"defense":48,"specialAttack":71,"specialDefense":60,"speed":60}},
+    {"speciesId":"cr-164-circuitip","name":"Scutalon","current":{"hp":78,"attack":70,"defense":93,"specialAttack":49,"specialDefense":61,"speed":32},"proposed":{"hp":75,"attack":71,"defense":94,"specialAttack":50,"specialDefense":62,"speed":32}},
+    {"speciesId":"cr-165-fumefin","name":"Plip","current":{"hp":41,"attack":40,"defense":29,"specialAttack":55,"specialDefense":36,"speed":62},"proposed":{"hp":39,"attack":45,"defense":32,"specialAttack":57,"specialDefense":38,"speed":66}},
+    {"speciesId":"cr-166-acidillo","name":"Oculurker","current":{"hp":90,"attack":68,"defense":69,"specialAttack":90,"specialDefense":72,"speed":74},"proposed":{"hp":87,"attack":71,"defense":70,"specialAttack":91,"specialDefense":74,"speed":74}},
+    {"speciesId":"cr-167-clairling","name":"Voltrasaul","current":{"hp":83,"attack":67,"defense":73,"specialAttack":124,"specialDefense":103,"speed":74},"proposed":{"hp":80,"attack":70,"defense":74,"specialAttack":125,"specialDefense":105,"speed":74}},
+    {"speciesId":"cr-168-astralkip","name":"Psybell","current":{"hp":90,"attack":48,"defense":72,"specialAttack":105,"specialDefense":100,"speed":50},"proposed":{"hp":87,"attack":51,"defense":73,"specialAttack":106,"specialDefense":102,"speed":50}},
+    {"speciesId":"cr-169-mesmeric","name":"Scalmind","current":{"hp":66,"attack":48,"defense":51,"specialAttack":75,"specialDefense":66,"speed":55},"proposed":{"hp":63,"attack":49,"defense":52,"specialAttack":76,"specialDefense":67,"speed":55}},
+    {"speciesId":"cr-170-fistip","name":"Ravorn","current":{"hp":69,"attack":95,"defense":63,"specialAttack":45,"specialDefense":56,"speed":92},"proposed":{"hp":66,"attack":96,"defense":64,"specialAttack":46,"specialDefense":57,"speed":92}},
+    {"speciesId":"cr-171-staticat","name":"Humlux","current":{"hp":47,"attack":36,"defense":44,"specialAttack":65,"specialDefense":56,"speed":43},"proposed":{"hp":45,"attack":41,"defense":47,"specialAttack":67,"specialDefense":58,"speed":47}},
+    {"speciesId":"cr-172-flashbun","name":"Resson","current":{"hp":63,"attack":51,"defense":58,"specialAttack":92,"specialDefense":78,"speed":57},"proposed":{"hp":60,"attack":52,"defense":59,"specialAttack":93,"specialDefense":79,"speed":57}},
+    {"speciesId":"cr-173-stinglet","name":"Emberwing","current":{"hp":76,"attack":60,"defense":55,"specialAttack":99,"specialDefense":62,"speed":95},"proposed":{"hp":73,"attack":63,"defense":56,"specialAttack":100,"specialDefense":64,"speed":95}},
+    {"speciesId":"cr-174-psychelet","name":"Briarjab","current":{"hp":63,"attack":88,"defense":44,"specialAttack":63,"specialDefense":65,"speed":89},"proposed":{"hp":64,"attack":92,"defense":48,"specialAttack":65,"specialDefense":68,"speed":93}},
+    {"speciesId":"cr-175-marshling","name":"Marshling","current":{"hp":87,"attack":122,"defense":65,"specialAttack":60,"specialDefense":70,"speed":73},"proposed":{"hp":84,"attack":125,"defense":66,"specialAttack":61,"specialDefense":72,"speed":73}},
+    {"speciesId":"cr-176-spooklet","name":"Wraithmane","current":{"hp":80,"attack":55,"defense":70,"specialAttack":108,"specialDefense":97,"speed":60},"proposed":{"hp":77,"attack":58,"defense":71,"specialAttack":109,"specialDefense":99,"speed":60}},
+    {"speciesId":"cr-177-cindlet","name":"Pompom","current":{"hp":39,"attack":38,"defense":29,"specialAttack":51,"specialDefense":32,"speed":66},"proposed":{"hp":37,"attack":43,"defense":32,"specialAttack":53,"specialDefense":34,"speed":70}},
+    {"speciesId":"cr-178-flarefox","name":"Gustle","current":{"hp":73,"attack":74,"defense":53,"specialAttack":61,"specialDefense":53,"speed":66},"proposed":{"hp":70,"attack":75,"defense":54,"specialAttack":62,"specialDefense":54,"speed":66}},
+    {"speciesId":"cr-179-coalbit","name":"Skorvyr","current":{"hp":89,"attack":74,"defense":62,"specialAttack":144,"specialDefense":77,"speed":89},"proposed":{"hp":86,"attack":77,"defense":63,"specialAttack":145,"specialDefense":79,"speed":89}},
+    {"speciesId":"cr-180-emberling","name":"Frondlet","current":{"hp":66,"attack":42,"defense":60,"specialAttack":40,"specialDefense":53,"speed":25},"proposed":{"hp":64,"attack":47,"defense":63,"specialAttack":42,"specialDefense":55,"speed":29}},
+    {"speciesId":"cr-181-glowpup","name":"Longbloom","current":{"hp":88,"attack":60,"defense":83,"specialAttack":53,"specialDefense":74,"speed":32},"proposed":{"hp":85,"attack":61,"defense":84,"specialAttack":54,"specialDefense":75,"speed":32}},
+    {"speciesId":"cr-182-quartzling","name":"Quartzling","current":{"hp":70,"attack":39,"defense":71,"specialAttack":39,"specialDefense":55,"speed":26},"proposed":{"hp":68,"attack":44,"defense":74,"specialAttack":41,"specialDefense":57,"speed":30}},
+    {"speciesId":"cr-183-rockoon","name":"Tecturion","current":{"hp":106,"attack":113,"defense":145,"specialAttack":39,"specialDefense":82,"speed":35},"proposed":{"hp":103,"attack":116,"defense":146,"specialAttack":40,"specialDefense":84,"speed":35}},
+    {"speciesId":"cr-184-zappet","name":"Kapsul","current":{"hp":55,"attack":42,"defense":60,"specialAttack":44,"specialDefense":49,"speed":50},"proposed":{"hp":53,"attack":47,"defense":63,"specialAttack":46,"specialDefense":51,"speed":54}},
+    {"speciesId":"cr-185-sparkleap","name":"Zirrun","current":{"hp":62,"attack":71,"defense":60,"specialAttack":56,"specialDefense":52,"speed":109},"proposed":{"hp":59,"attack":72,"defense":61,"specialAttack":57,"specialDefense":53,"speed":109}},
+    {"speciesId":"cr-186-voltrit","name":"Fulgaris","current":{"hp":74,"attack":113,"defense":60,"specialAttack":70,"specialDefense":66,"speed":167},"proposed":{"hp":74,"attack":113,"defense":60,"specialAttack":70,"specialDefense":66,"speed":167}},
+    {"speciesId":"cr-187-coilfin","name":"Snappit","current":{"hp":56,"attack":50,"defense":64,"specialAttack":39,"specialDefense":45,"speed":26},"proposed":{"hp":54,"attack":55,"defense":67,"specialAttack":41,"specialDefense":47,"speed":30}},
+    {"speciesId":"cr-188-arcquill","name":"Crocsteel","current":{"hp":100,"attack":99,"defense":125,"specialAttack":63,"specialDefense":82,"speed":41},"proposed":{"hp":97,"attack":102,"defense":126,"specialAttack":64,"specialDefense":84,"speed":41}},
+    {"speciesId":"cr-189-powderowl","name":"Verdantitan","current":{"hp":116,"attack":82,"defense":112,"specialAttack":72,"specialDefense":95,"speed":40},"proposed":{"hp":113,"attack":85,"defense":113,"specialAttack":73,"specialDefense":97,"speed":40}},
+    {"speciesId":"cr-190-hailhorn","name":"Crystclaw","current":{"hp":82,"attack":52,"defense":68,"specialAttack":52,"specialDefense":69,"speed":41},"proposed":{"hp":79,"attack":53,"defense":69,"specialAttack":53,"specialDefense":70,"speed":41}},
+    {"speciesId":"cr-191-polarip","name":"Carcazahn","current":{"hp":112,"attack":128,"defense":140,"specialAttack":65,"specialDefense":99,"speed":56},"proposed":{"hp":112,"attack":128,"defense":140,"specialAttack":65,"specialDefense":99,"speed":56}},
+    {"speciesId":"cr-192-geliduck","name":"Frostmane","current":{"hp":80,"attack":109,"defense":70,"specialAttack":65,"specialDefense":81,"speed":65},"proposed":{"hp":77,"attack":112,"defense":71,"specialAttack":66,"specialDefense":83,"speed":65}},
+    {"speciesId":"cr-193-umbrapip","name":"Piercifin","current":{"hp":45,"attack":65,"defense":40,"specialAttack":45,"specialDefense":43,"speed":69},"proposed":{"hp":43,"attack":70,"defense":43,"specialAttack":47,"specialDefense":45,"speed":73}},
+    {"speciesId":"cr-194-noctibun","name":"Sabrefin","current":{"hp":70,"attack":106,"defense":65,"specialAttack":70,"specialDefense":66,"speed":105},"proposed":{"hp":67,"attack":109,"defense":66,"specialAttack":71,"specialDefense":68,"speed":105}},
+    {"speciesId":"cr-195-veilwhisk","name":"Pugnar","current":{"hp":84,"attack":106,"defense":89,"specialAttack":35,"specialDefense":54,"speed":52},"proposed":{"hp":81,"attack":107,"defense":90,"specialAttack":36,"specialDefense":55,"speed":52}},
+    {"speciesId":"cr-196-darklilt","name":"Colossar","current":{"hp":106,"attack":142,"defense":120,"specialAttack":41,"specialDefense":78,"speed":63},"proposed":{"hp":103,"attack":145,"defense":121,"specialAttack":42,"specialDefense":80,"speed":63}},
+    {"speciesId":"cr-197-spectrill","name":"Ivickle","current":{"hp":53,"attack":25,"defense":50,"specialAttack":39,"specialDefense":49,"speed":37},"proposed":{"hp":51,"attack":30,"defense":53,"specialAttack":41,"specialDefense":51,"speed":41}},
+    {"speciesId":"cr-198-glimmergeist","name":"Reapace","current":{"hp":67,"attack":88,"defense":60,"specialAttack":82,"specialDefense":59,"speed":97},"proposed":{"hp":64,"attack":91,"defense":61,"specialAttack":83,"specialDefense":61,"speed":97}},
+    {"speciesId":"cr-199-mirelet","name":"Acornip","current":{"hp":52,"attack":55,"defense":55,"specialAttack":44,"specialDefense":47,"speed":26},"proposed":{"hp":50,"attack":60,"defense":58,"specialAttack":46,"specialDefense":49,"speed":30}},
+    {"speciesId":"cr-200-toxipup","name":"Snapbloom","current":{"hp":72,"attack":76,"defense":76,"specialAttack":67,"specialDefense":65,"speed":30},"proposed":{"hp":69,"attack":77,"defense":77,"specialAttack":68,"specialDefense":66,"speed":30}},
+    {"speciesId":"cr-201-sporefang","name":"Venomaw","current":{"hp":92,"attack":104,"defense":97,"specialAttack":95,"specialDefense":83,"speed":37},"proposed":{"hp":89,"attack":107,"defense":98,"specialAttack":96,"specialDefense":85,"speed":37}},
+    {"speciesId":"cr-202-vialisk","name":"Poyzi","current":{"hp":56,"attack":36,"defense":54,"specialAttack":39,"specialDefense":51,"speed":25},"proposed":{"hp":54,"attack":41,"defense":57,"specialAttack":41,"specialDefense":53,"speed":29}},
+    {"speciesId":"cr-203-noxmink","name":"Miastrut","current":{"hp":91,"attack":66,"defense":80,"specialAttack":72,"specialDefense":96,"speed":65},"proposed":{"hp":88,"attack":69,"defense":81,"specialAttack":73,"specialDefense":98,"speed":65}},
+    {"speciesId":"cr-204-shiverkin","name":"Venofrill","current":{"hp":105,"attack":65,"defense":100,"specialAttack":65,"specialDefense":96,"speed":39},"proposed":{"hp":102,"attack":68,"defense":101,"specialAttack":66,"specialDefense":98,"speed":39}},
+    {"speciesId":"cr-205-pallowl","name":"Grovestep","current":{"hp":71,"attack":63,"defense":88,"specialAttack":52,"specialDefense":63,"speed":43},"proposed":{"hp":68,"attack":64,"defense":89,"specialAttack":53,"specialDefense":64,"speed":43}},
+    {"speciesId":"cr-206-kickquill","name":"Kickquill","current":{"hp":86,"attack":61,"defense":72,"specialAttack":60,"specialDefense":74,"speed":66},"proposed":{"hp":87,"attack":65,"defense":76,"specialAttack":62,"specialDefense":79,"speed":68}},
+    {"speciesId":"cr-207-comboon","name":"Acerox","current":{"hp":96,"attack":101,"defense":118,"specialAttack":63,"specialDefense":85,"speed":47},"proposed":{"hp":93,"attack":104,"defense":119,"specialAttack":64,"specialDefense":87,"speed":47}},
+    {"speciesId":"cr-208-blizzlet","name":"Glacifang","current":{"hp":88,"attack":78,"defense":67,"specialAttack":78,"specialDefense":82,"speed":79},"proposed":{"hp":85,"attack":81,"defense":68,"specialAttack":79,"specialDefense":84,"speed":79}},
+    {"speciesId":"cr-209-drakoryn","name":"Drakoryn","current":{"hp":112,"attack":88,"defense":105,"specialAttack":140,"specialDefense":100,"speed":55},"proposed":{"hp":112,"attack":88,"defense":105,"specialAttack":140,"specialDefense":100,"speed":55}},
+    {"speciesId":"cr-210-magmole","name":"Magmole","current":{"hp":55,"attack":40,"defense":60,"specialAttack":70,"specialDefense":40,"speed":25},"proposed":{"hp":53,"attack":45,"defense":63,"specialAttack":72,"specialDefense":42,"speed":29}},
+    {"speciesId":"cr-211-volcanmole","name":"Volcanmole","current":{"hp":85,"attack":55,"defense":90,"specialAttack":112,"specialDefense":75,"speed":45},"proposed":{"hp":82,"attack":58,"defense":91,"specialAttack":113,"specialDefense":77,"speed":45}},
+    {"speciesId":"cr-212-rimesnout-middle","name":"Shivergrin","current":{"hp":68,"attack":68,"defense":47,"specialAttack":52,"specialDefense":56,"speed":69},"proposed":{"hp":65,"attack":69,"defense":48,"specialAttack":53,"specialDefense":57,"speed":69}},
+    {"speciesId":"cr-213-gloamclinch","name":"Gloamclinch","current":{"hp":73,"attack":92,"defense":59,"specialAttack":61,"specialDefense":57,"speed":73},"proposed":{"hp":74,"attack":98,"defense":63,"specialAttack":63,"specialDefense":60,"speed":75}}
+  ]
+}
