@@ -8021,7 +8021,9 @@ function drawHoshino(){
  const actors=view.actors.map(n=>{const m=actorVisuals.npcMotion(n.source||n,ambientNow);return {...n,x:n.x+m.x-n.localX,y:n.y+m.y-n.localY,walking:m.moving,gaitPhase:window.CRITTERS_PLAYER_STYLES.stridePhase(m.distance,'walk')};}).filter(n=>visible(n.x*S-ox,n.y*S-oy-48,S,S+48)).sort((a,b)=>a.y-b.y);
  const drawActor=n=>{
   const x=n.x*S-ox+16,y=n.y*S-oy+32,artId=n.editorArt||uploadedNpcName(n,n.sourceMap);
+  if(!window.CRITTERS_HOMESTEAD_WORKERS?.draw(ctx,n,x,y,ambientNow,{stage:homesteadConstructionStage(),reduced:ambientStill,blocked:!worldInteractionAllowed()})){
   if(n.legendarySpeciesId||artId)drawNpc(n,x,y,n.sourceMap);else drawHoshinoGenericNpc(n,x,y);
+  }
   if(hoshinoRuntime.approach?.actor===n.source)actorVisuals.marker(ctx,x,y,'alert');
  };
  for(const n of actors)depth.push({y:n.y+1,draw:()=>drawActor(n)});
