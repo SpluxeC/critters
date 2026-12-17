@@ -2941,6 +2941,7 @@ async function loadCritterMoveData(){
   const validated=validateActiveStatCatalog(data);
   if(!validated)throw Error('Invalid or stale scaled species catalog');
   speciesRegistry.clear();
+  indexCatalogCache=null;
   for(const sp of validated){
    if(sp.art?.status==='ready'&&!completeCritterArt(sp.art))sp.art={...sp.art,status:'awaiting-upload'};
    speciesRegistry.set(sp.speciesId,sp);
@@ -13219,14 +13220,50 @@ function indexAcquisitionNote(sp,native){
  }
  return breedingLegendary(sp)?'Story encounter · Translate both ancient tablets.':'No confirmed wild catch location in Hoshino.';
 }
+// Number the catalog view only; stable species IDs still key saves and gameplay.
+function indexEvolutionOrder(registry){
+ const bySlot=[...registry.values()].sort((a,b)=>critterIndexNumber(a)-critterIndexNumber(b));
+ const descendants=new Set(bySlot.flatMap(sp=>evolutionRules(sp).map(rule=>rule.speciesId)));
+ const ordered=[],visited=new Set();
+ function append(sp){
+  if(!sp||visited.has(sp.speciesId))return;
+  visited.add(sp.speciesId);ordered.push(sp);
+  for(const rule of evolutionRules(sp))append(registry.get(rule.speciesId));
+ }
+ for(const sp of bySlot)if(!descendants.has(sp.speciesId))append(sp);
+ for(const sp of bySlot)append(sp); // Keep entries visible even if a future family has a cycle.
+ return ordered;
+}
+let indexCatalogCache=null;
+function indexCatalog(){
+ if(!indexCatalogCache){
+  const entries=indexEvolutionOrder(speciesRegistry);
+  indexCatalogCache={entries,numbers:new Map(entries.map((sp,i)=>[sp.speciesId,i+1]))};
+ }
+ return indexCatalogCache;
+}
+function indexSpeciesNumber(id){
+ const number=indexCatalog().numbers.get(id);
+ return number===undefined?'':String(number).padStart(3,'0');
+}
+function indexBattleForms(sp){
+ const forms=Object.entries(sp.art?.battleForms||{});
+ if(!forms.length)return '';
+ const rows=[[sp.types.join('/'),sp.art],...forms];
+ return '<div class="watchSectionTitle">Battle forms · same entry</div><div class="evoLine">'+rows.map(([type,art],i)=>
+  '<div class="evoStage"><span class="speciesMiniIcon">'+critterSpriteTag({...sp,art:{...art,status:sp.art.status}},'speciesMiniSprite')
+  +'</span><strong>'+escapeHtml(type)+' form</strong><small>'+(i===0?'Starting form':'Alternate battle form')+'</small></div>').join('')+'</div>';
+}
 function indexCritters(){
  const native=hoshinoIndexHabitats(),habitats=sp=>indexSpeciesHabitats(sp,native);
- const all=[...speciesRegistry.values()].sort((a,b)=>critterIndexNumber(a)-critterIndexNumber(b));
+ const {entries:all,numbers}=indexCatalog();
+ const displayNumber=sp=>indexSpeciesNumber(sp.speciesId);
+ const term=critterBookSearch.trim().toLowerCase(),numberQuery=/^#?\d+$/.test(term);
  const filtered=all.filter(sp=>{
   const byType=critterBookType==='All'||sp.types?.includes(critterBookType);
   const byArea=critterBookArea==='all'||habitats(sp).some(h=>h.areaId===critterBookArea);
-  const term=critterBookSearch.trim().toLowerCase();
-  const bySearch=!term||String(sp.name).toLowerCase().includes(term)||String(critterIndexNumber(sp)).includes(term)||String(sp.speciesId).includes(term);
+  const bySearch=numberQuery?numbers.get(sp.speciesId)===Number(term.replace(/^#/,'')):
+   !term||sp.name.toLowerCase().includes(term)||sp.speciesId.includes(term);
   return byType&&byArea&&bySearch&&(critterBookDiscovery==='all'||discoveryStatus(sp.speciesId)===critterBookDiscovery);
  });
  const selection=critterBookSelected?speciesRegistry.get(critterBookSelected):null;
@@ -13253,21 +13290,21 @@ function indexCritters(){
    return '<div class="speciesMoveLine"><span>Lv '+e.level+'</span><strong>'+escapeHtml(move?.name||e.moveId)+'</strong>'+critterColorBadge(move?.type||'Unknown',move?.type||'Typeless','critterTypeBadge')+'</div>';
   }).join('');
   body='<button class="btn speciesBack" type="button" id="critterBack">← Back to all Critters</button>'
-   +'<div class="speciesIdentity">'+critterArtwork(selection)+'<div><span class="speciesNumber">#'+String(critterIndexNumber(selection)).padStart(3,'0')+'</span>'
+   +'<div class="speciesIdentity">'+critterArtwork(selection)+'<div><span class="speciesNumber">#'+displayNumber(selection)+'</span>'
    +'<h3>'+escapeHtml(selection.name)+'</h3>'+critterTypeLabels(selection.types)
    +'<small>'+escapeHtml(selection.role||'balanced')+' · '+(completeCritterArt(selection.art)?'Art uploaded':'Awaiting front and rear art')+'</small>'
    +'<div class="collectionStatus '+discoveryStatus(selection.speciesId)+'">'+discoveryStatus(selection.speciesId).toUpperCase()+'</div></div></div>'
     +abilityHTML(selection)+'<div class="watchSectionTitle">Species base stats</div>'+critterStatTable(selection)
    +collectionSpeciesHistory(selection.speciesId)
    +'<div class="watchSectionTitle">Where to find it</div><ul class="speciesHabitats">'+locations+'</ul>'
-   +evolutionChainInfo(selection)
+   +evolutionChainInfo(selection,displayNumber)+indexBattleForms(selection)
    +'<div class="watchSectionTitle">Level-up learnset</div><div class="speciesLearnset">'+moveRows+'</div>'
    +'<div class="watchReadOnly">Draft species. Cody and Kyle can revise its name, types, stats, habitat and learnset in the species registry.</div>';
  }else{
   const list=filtered.map(sp=>{
    const first=habitats(sp)[0];
    return '<button type="button" class="speciesTile" data-critter-id="'+escapeHtml(sp.speciesId)+'">'
-    +'<span class="speciesMiniIcon">'+(critterSpriteTag(sp,'speciesMiniSprite')||symbols[sp.types?.[0]]||'◇')+'</span><span><small>#'+String(critterIndexNumber(sp)).padStart(3,'0')+'</small><strong>'+escapeHtml(sp.name)+'</strong>'
+    +'<span class="speciesMiniIcon">'+(critterSpriteTag(sp,'speciesMiniSprite')||symbols[sp.types?.[0]]||'◇')+'</span><span><small>#'+displayNumber(sp)+'</small><strong>'+escapeHtml(sp.name)+'</strong>'
     +critterTypeLabels(sp.types)+'<small>'+escapeHtml(first?.areaName||indexAcquisitionNote(sp,native)||'Undiscovered area')+'</small>'
     +'<small class="collectionStatus '+discoveryStatus(sp.speciesId)+'">'+discoveryStatus(sp.speciesId).toUpperCase()+'</small></span><span class="speciesArrow">›</span></button>';
   }).join('')||'<div class="watchEmpty">No Critters match these filters.</div>';
@@ -14429,8 +14466,9 @@ function claimParticipant(i){
 function hpCard(p,side,active=false){
  if(!p)return '';
  const pct=Math.max(0,Math.round(100*p.hp/Math.max(1,p.maxHp))),low=pct<=25;
+ const number=side==='enemy'&&battle?.kind==='wild'?indexSpeciesNumber(p.speciesId):'';
  return '<div class="combatCard '+side+(active?' active':'')+(p.hp<=0?' fainted':'')+'">'
-  +'<div class="combatCardHead"><strong>'+escapeHtml(p.name||p.type)+critterGenderLabel(p)+'</strong><small>Lv '+p.level+'</small></div>'+critterTypeLabels(p)
+  +'<div class="combatCardHead"><strong>'+escapeHtml(p.name||p.type)+critterGenderLabel(p)+'</strong><small>'+(number?'#'+number+' · ':'')+'Lv '+p.level+'</small></div>'+critterTypeLabels(p)
   +'<div class="health"><div class="'+(low?'low':'')+'" style="width:'+pct+'%"></div></div>'
   +'<div class="combatCardFoot">HP '+p.hp+'/'+p.maxHp+(p.hp===0?' · Fainted':'')+critterStatusLabels(p,side)+'</div></div>';
 }
@@ -15970,12 +16008,12 @@ function evolutionNotification(){
  s.evolutionNews=[];
  return records.length?'<div class="evoNotices"><div class="evoPulse" aria-hidden="true">✦</div><strong>✧ Evolution!</strong>'+records.map(e=>'<p>'+escapeHtml(e.from)+' evolved into <b>'+escapeHtml(e.to)+'</b> at Lv '+e.level+'!</p>').join('')+'</div>':'';
 }
-function evolutionChainInfo(sp){
+function evolutionChainInfo(sp,displayNumber){
  if(!sp)return '';
  const family=Array.isArray(sp.evolutionBranches)?sp:speciesRegistry.get(sp.evolvesFrom);
  if(Array.isArray(family?.evolutionBranches)){
-  const heading='<div class="watchSectionTitle">Evolution family</div><div class="evoLine"><div class="evoStage"><strong>'+escapeHtml(family.name)+'</strong>'+critterTypeLabels(family.types)+'<small>Base form</small></div>';
-  const rows=family.evolutionBranches.map(rule=>{const next=evolutionTarget(rule);return next?'<div class="evoStage"><strong>'+escapeHtml(next.name)+'</strong>'+critterTypeLabels(next.types)+'<small>'+escapeHtml(evolutionConditionLabel(rule))+'</small></div>':''}).join('');
+  const heading='<div class="watchSectionTitle">Evolution family</div><div class="evoLine"><div class="evoStage"><strong>#'+displayNumber(family)+' '+escapeHtml(family.name)+'</strong>'+critterTypeLabels(family.types)+'<small>Base form</small></div>';
+  const rows=family.evolutionBranches.map(rule=>{const next=evolutionTarget(rule);return next?'<div class="evoStage"><strong>#'+displayNumber(next)+' '+escapeHtml(next.name)+'</strong>'+critterTypeLabels(next.types)+'<small>'+escapeHtml(evolutionConditionLabel(rule))+'</small></div>':''}).join('');
   return heading+rows+'</div><div class="watchReadOnly">'+(sp.speciesId===family.speciesId?(family.speciesId==='cr-123-updrift'?'Evolve during daytime or nighttime from Lv 25, or after 15 lifetime faints. Ghost takes precedence.':'Choose one evolution using its matching stone in Party or Bag. Crownmane is a deliberate Party evolution after eight badges at Lv 45.'):'Final form; no further evolution.')+'</div>';
  }
  const seen=new Set(),backward=[];let cursor=sp;
@@ -15992,7 +16030,7 @@ function evolutionChainInfo(sp){
  const rows=[];
  for(let i=0;i<chain.length;i++){
   const stage=chain[i],rule=i<chain.length-1?chain[i].evolvesTo:null;
-  rows.push('<div class="evoStage"><strong>#'+String(critterIndexNumber(stage)).padStart(3,'0')+' '+escapeHtml(stage.name)+'</strong>'
+  rows.push('<div class="evoStage"><strong>#'+displayNumber(stage)+' '+escapeHtml(stage.name)+'</strong>'
    +critterTypeLabels(stage.types||[])+'</div>');
   if(rule&&i<chain.length-1)rows.push('<div class="evoArrow">↓ '+escapeHtml(evolutionConditionLabel(rule))+'</div>');
  }
@@ -16919,7 +16957,7 @@ function wildZoneAt(area,x,y,t){
  if(aquatic)return {pool:aquaticPool(area),aquatic:true,legacy:true};
  return legacyEncounterTile(area,t)?{pool:parent,legacy:true}:null;
 }
-function editorEncounterPools(){return Object.entries(WILD_AREA_BALANCE).map(([id,c])=>({id,rate:c.stepRate,levels:c.levels,species:[...speciesRegistry.values()].filter(sp=>![DRAGON_LEGEND.speciesId,PRIMORDIAL_LEGEND.speciesId,BEAST_LEGEND.speciesId].includes(sp.speciesId)&&sp.habitats?.some(h=>h.areaId===id)).map(sp=>({id:sp.speciesId,name:sp.name,water:sp.types?.includes('Water')===true}))}));}
+function editorEncounterPools(){return Object.entries(WILD_AREA_BALANCE).map(([id,c])=>({id,rate:c.stepRate,levels:c.levels,species:indexCatalog().entries.filter(sp=>![DRAGON_LEGEND.speciesId,PRIMORDIAL_LEGEND.speciesId,BEAST_LEGEND.speciesId].includes(sp.speciesId)&&sp.habitats?.some(h=>h.areaId===id)).map(sp=>({id:sp.speciesId,name:sp.name,indexNumber:indexSpeciesNumber(sp.speciesId),water:sp.types?.includes('Water')===true}))}));}
 function editorEncounterDefaultPool(area){const id=regionalEncounterPool(area);return WILD_AREA_BALANCE[id]?id:null;}
 function editorRenderChunk(area,ox,oy,vw,vh,detail){
  editorWithArea(area,()=>{
@@ -17039,7 +17077,7 @@ function editorProtected(area,x,y,w,h){
   const p=playtestSession,options=(list,selected)=>list.map(([v,l])=>'<option value="'+escapeHtml(v)+'" '+(String(v)===String(selected)?'selected':'')+'>'+escapeHtml(l)+'</option>').join('');
   const items=[...new Set(['Potion','PP Potion','Revive','Bloom Berry',SADDLE_NAME,...Object.keys(STATUS_REMEDIES),...Object.keys(EVOLUTION_STONES),...Object.keys(TRAINING_ITEMS),NATURE_STONE,...Object.keys(HELD_EQUIPMENT)])];
   const party=s.party.map((q,i)=>[i,(i+1)+'. '+q.name+' · Lv '+q.level]).filter(([i])=>!isEgg(s.party[i]));
-  const species=[...speciesRegistry.values()].filter(q=>q.speciesId).sort((a,b)=>a.name.localeCompare(b.name)).map(q=>[q.speciesId,q.name+' · '+q.types.join('/')]);
+  const species=indexCatalog().entries.map(q=>[q.speciesId,'#'+indexSpeciesNumber(q.speciesId)+' '+q.name+' · '+q.types.join('/')]);
   open('Playtest tools — temporary',
    '<p>Changes apply to this test only. Return to the editor to discard them.</p><p id="ptMessage" role="status"></p>'+
    '<h3>Environment</h3><label>Time <input id="ptTime" type="time" value="'+String(Math.floor(worldHour())).padStart(2,'0')+':'+String(Math.floor(s.worldMinutes||0)%60).padStart(2,'0')+'"></label><label> <input id="ptFreeze" type="checkbox" '+(p.freezeTime?'checked':'')+'> Freeze clock</label><label>Weather <select id="ptWeather">'+options([['','Regional default'],...WEATHER_NAMES.map(v=>[v,WEATHER_LABELS[v]])],p.weather||'')+'</select></label><button class="btn" id="ptEnvironment">Apply environment</button>'+

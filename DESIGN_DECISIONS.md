@@ -36,6 +36,8 @@ Preserve these established decisions; latest explicit owner instructions superse
 - Approved weather scope: natural rain, ground splashes, ripples, layered snow, drifting fog, transitions, battle overlays, improved audio and gradual storm lighting. Deferred: moving cloud shadows, general windblown leaves/particles, wet ground/puddles.
 
 ## Index and mobile
+
+- 2026-12-17: Order the Index by evolution family, with the base form first and branches in their authored order. Assign successive player-facing numbers across the complete roster before filtering. Use those same numbers in encounter displays; never interpret that label as a stable species or save ID. In-battle transformations share one entry.
 - Watch opens Map first. Main tabs Map, Party, Tools, Records; trainer and records merged, wardrobe removed. Tools may have subcategories.
 - Mobile fit without scrolling where required; separate party detail screen with sprite, empty slots do nothing, no party/module slot numbering, red module sockets, larger party/encyclopedia sprites.
 - Map pinch-to-zoom, location markers and clear legend, no overview/plus/minus or redundant discovered list. Preserve map fidelity to Hoshino.

@@ -1734,7 +1734,7 @@ window.createCrittersMapEditor=function(api){
  function syncEncounterSpecies(){
   const select=el('meEncounterSpecies'),pool=el('meEncounterPool').value;
   const p=(api.encounterPools?.()||[]).find(p=>p.id===pool),old=new Set([...select.selectedOptions].map(o=>o.value));select.replaceChildren();
-  for(const sp of p?.species||[]){const o=document.createElement('option');o.value=sp.id;o.textContent=sp.name+(sp.water?' · Water':'');o.selected=old.has(sp.id);select.append(o)}
+  for(const sp of p?.species||[]){const o=document.createElement('option');o.value=sp.id;o.textContent=(sp.indexNumber?'#'+sp.indexNumber+' ':'')+sp.name+(sp.water?' · Water':'');o.selected=old.has(sp.id);select.append(o)}
   select.disabled=!p;el('meEncounterPoolInfo').textContent=p?p.species.length+' regional species · '+Math.round(p.rate*1000)/10+'% base rate · levels '+p.levels.join('–'):'Inherit destination region. Water uses a suitable aquatic population automatically. Select an explicit pool for other new land.';
  }
  function syncEncounters(){if(!el('meEncounterPanel'))return;const n=region&&region.view===area?regionSize(region):null;el('meEncounterRegionInfo').textContent=n?'Selected '+n.w+' × '+n.h+' tiles.':'Use Q to select an area, or choose a Wild Encounter Asset in the master library.';for(const id of ['meEncounterPaint','meEncounterDisable','meEncounterReset'])el(id).disabled=!n||layerState.encounters.locked}
