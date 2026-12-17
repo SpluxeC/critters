@@ -5825,6 +5825,7 @@ function configureHoshinoStory(blueprint){
  if(lab){const used=new Set([...lab.npcs,...lab.interactive].map(o=>o.x+','+o.y));let tile;for(let y=2;y<lab.h-2&&!tile;y++)for(let x=2;x<lab.w-2&&!tile;x++)if(lab.terrain[y*lab.w+x]==='floor'&&!lab.restrictions[x+','+y]&&!used.has(x+','+y)&&[[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy])=>lab.terrain[(y+dy)*lab.w+x+dx]==='floor'&&!used.has((x+dx)+','+(y+dy))))tile={x,y};if(tile)lab.npcs.push({id:'hoshino-veteran-rival',type:'rival',name:'Veteran rival',...tile,routine:'stationary',facing:'S',patrol:[],dialogue:'Come back after the championship and the sanctuary restoration.',quest:'postgame-rival',requirement:'',sight:0});}
 }
 function hoshinoStoryNpc(n){
+ if(n.constructionDialogue&&window.CRITTERS_HOMESTEAD_CONSTRUCTION){say([window.CRITTERS_HOMESTEAD_CONSTRUCTION.dialogue(n,homesteadConstructionStage())]);return true;}
  const q=n.quest||'';
  const legend=hoshinoLegendForActor(n);
  if(legend){legend.dialogue();return true;}
@@ -5868,6 +5869,7 @@ function hoshinoStoryNpc(n){
  return false;
 }
 function hoshinoStoryObject(o){
+ if(o.name==='Property sale sign'&&window.CRITTERS_HOMESTEAD_CONSTRUCTION){say([s.homestead?.owned?'Your personal home.':window.CRITTERS_HOMESTEAD_CONSTRUCTION.milestones[homesteadConstructionStage()].sign]);return true;}
  if(o.storyRune){inspectExplorationObject({kind:o.storyRuneKind,rune:o.storyRune});return true;}
  if(o.name==='Founders Tablet'||o.name==='Keepers Tablet'){regionalHistoryDialogue(o.name==='Founders Tablet'?'history-ruins-tablet':'history-archive-tablet');return true;}
  if(o.name==='Resonance device terminal'){eclipseShutdownDialogue();return true;}
@@ -6065,6 +6067,8 @@ async function loadHoshino(){
    const interiorReport=window.CRITTERS_INTERIOR_EDITS.applyBatches(nativeEdits.interiorBatches,createNav,{homeId:blueprint.region.places.find(p=>p.type==='start')?.id});
    worldEdits=Object.freeze({...worldEdits,interiorReport});
   }
+  const constructionReport=window.CRITTERS_HOMESTEAD_CONSTRUCTION?.configure(blueprint);
+  if(constructionReport)worldEdits=Object.freeze({...worldEdits,constructionReport});
   blueprint.worldEdits=worldEdits;
   return {blueprint,terrain,settlements,overlay,layout,surface};
  })().catch(e=>{hoshinoLoading=null;throw e});
@@ -6158,7 +6162,7 @@ async function enterHoshino(restore=false,fresh=false){
   const cap=hoshinoCapabilities(),home=data.blueprint.region.places.find(p=>p.type==='start');
   const initial={map:home.id,x:8,y:6};
   const nav=window.CRITTERS_HOSHINO_NAVIGATION.create(data.blueprint,data.terrain,data.settlements,initial,{surface:data.surface});
-  const population=window.CRITTERS_HOSHINO_POPULATION.create(data.blueprint,nav,data.terrain,n=>hoshinoLegendForActor(n)?.available(owner)===true);
+  const population=window.CRITTERS_HOSHINO_POPULATION.create(data.blueprint,nav,data.terrain,n=>hoshinoLegendForActor(n)?.available(owner)===true,()=>window.CRITTERS_HOMESTEAD_CONSTRUCTION?.stage(owner)??4);
   const destination=hoshinoArrival(data.blueprint,nav,cap,s,fresh);
   if(!nav.restore(destination,cap))throw Error('Invalid Hoshino arrival');
   const atlas=window.CRITTERS_HOSHINO_ATLAS.create(data.blueprint,data.terrain,nav,data.settlements);
@@ -6757,6 +6761,8 @@ function drawHoshinoApprovedSolid(theme,sx,sy){
 }
 
 function drawHoshinoFacade(b,x,y,w,h,door){
+ const construction=window.CRITTERS_HOMESTEAD_CONSTRUCTION;
+ if(construction?.isHome(b)){const im=uploadedArt(construction.sprite(homesteadConstructionStage()));if(im){const drawH=w*im.naturalHeight/im.naturalWidth;ctx.save();ctx.imageSmoothingEnabled=true;ctx.drawImage(im,x,y+h-drawH,w,drawH);ctx.restore();return;}}
  const theme=hoshinoRuntime?.nav?.mapDetail?.(b.sourceMap)?.settlementTheme;
  const townArt=typeof window!=='undefined'?window.CRITTERS_TOWN_ART:null;
  const hasTownArt=!!townArt&&townArt.drawFacade(ctx,uploadedArt,theme,b,x,y,w,h,door);
@@ -10902,7 +10908,7 @@ function purchaseFarmUpgrade(next){
  if(!canUpgradeFarm(next))return false;
  s.money-=FARM_STAGES[next].price;s.homestead.stage=next;farmSlots();if(!hoshinoActive()){outdoorChunks.delete('homestead');build();}save();return true;
 }
-function homesteadConstructionStage(){return Math.max(0,Math.min(4,Math.floor(Number(s?.badges)||0)))}
+function homesteadConstructionStage(){return window.CRITTERS_HOMESTEAD_CONSTRUCTION?.stage(s)??Math.max(0,Math.min(4,Math.floor(Number(s?.badges)||0)))}
 function homesteadGeometryKey(){return homesteadConstructionStage()+':'+farmStage()}
 function migrateHomestead(){
  const old=s.homestead&&typeof s.homestead==='object'?s.homestead:{};
