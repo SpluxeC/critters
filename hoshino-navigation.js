@@ -55,9 +55,9 @@ function create(blueprint,terrain,settlements,initial,{surface=null}={}){
   ...buildingLinks.flatMap(l=>map===l.a.map?[{id:l.id,kind:l.kind,name:l.name,...(l.rear?{rear:true}:{}),...point(l.a)}]:map===l.b.map?[{id:l.exitId,kind:l.kind,name:l.name,...(l.rear?{rear:true}:{}),...point(l.b)}]:[])
  ];
  const localMap=id=>maps[id];
- let actorProvider=null;
+ let actorProvider=null,extraBlocker=()=>false;
  const actors=id=>actorProvider?actorProvider(id):(localMap(id)?.npcs||[]);
- const occupiedByActor=(id,x,y,ignore)=>actors(id).some(o=>o.id!==ignore&&o.x===x&&o.y===y);
+ const occupiedByActor=(id,x,y,ignore)=>extraBlocker({map:id,x,y})||actors(id).some(o=>o.id!==ignore&&o.x===x&&o.y===y);
  const localPassable=(id,x,y,cap,ignore,ignoreYard=false)=>{
   const m=localMap(id);if(!m||!Number.isInteger(x)||!Number.isInteger(y)||x<0||y<0||x>=m.w||y>=m.h)return false;
   const override=surface?.localOverride(id,x,y),k=x+','+y,t=override?.kind||(ignoreYard&&m.hinodeSpatial?.woods?.[k])||m.terrain[y*m.w+x];
@@ -189,7 +189,7 @@ function create(blueprint,terrain,settlements,initial,{surface=null}={}){
   if(world)return surface.sample(world.x,world.y)?.tile||null;
   return pos.map==='region'?terrain.tile(x,y):localTile(pos.map,x,y);
  }
- return {position:()=>({...pos}),surface,restore,recoverResidentialYard,recoverHinodeSpatial,recoverNaturalBorder,step,localElevationStep,options,transition,tile,valid,links:()=>JSON.parse(JSON.stringify(links)),endpoints:(map=pos.map)=>endpoints(map),detail:()=>localMap(pos.map)||null,mapName:()=>pos.map==='region'?'Hoshino Region':mapNames.get(pos.map)||'Hoshino',mapKind:()=>mapKinds.get(pos.map)||'region',buildingLinks:()=>JSON.parse(JSON.stringify(buildingLinks)),setActorProvider:fn=>{actorProvider=fn},actorStep,mapDetail:id=>localMap(id)||null,footprints:id=>(footprints.get(id)||[]).map(({id,type,name,x,y,w,h})=>({id,type,name,x,y,w,h,solid:!['gate','landmark'].includes(type)}))};
+ return {position:()=>({...pos}),surface,restore,recoverResidentialYard,recoverHinodeSpatial,recoverNaturalBorder,step,localElevationStep,options,transition,tile,valid,links:()=>JSON.parse(JSON.stringify(links)),endpoints:(map=pos.map)=>endpoints(map),detail:()=>localMap(pos.map)||null,mapName:()=>pos.map==='region'?'Hoshino Region':mapNames.get(pos.map)||'Hoshino',mapKind:()=>mapKinds.get(pos.map)||'region',buildingLinks:()=>JSON.parse(JSON.stringify(buildingLinks)),setActorProvider:fn=>{actorProvider=fn},setExtraBlocker:fn=>{extraBlocker=typeof fn==='function'?fn:()=>false},actorStep,mapDetail:id=>localMap(id)||null,footprints:id=>(footprints.get(id)||[]).map(({id,type,name,x,y,w,h})=>({id,type,name,x,y,w,h,solid:!['gate','landmark'].includes(type)}))};
 }
 root.CRITTERS_HOSHINO_NAVIGATION={create,placeName};
 })(typeof window==='undefined'?globalThis:window);
