@@ -4,7 +4,12 @@ const fs=require('node:fs/promises'),path=require('node:path'),crypto=require('n
 const I=require('../../hoshino-interior-edits.js'),M=require('./interior-model.js'),W=require('../../hoshino-world-edits.js'),{baseline}=require('./server.cjs'),{browserSession}=require('./compile-draft.cjs');
 const ROOT=path.resolve(__dirname,'../..'),MANIFEST=W.MANIFEST,sha=b=>crypto.createHash('sha256').update(b).digest('hex'),bytes=o=>Buffer.from(JSON.stringify(o,null,2)+'\n');
 function compile(raw,original,proof,manifest,snapshots,id){
- if(raw?.format!=='critters-interior-draft'||raw.version!==1||!M.same(raw.base,proof.manifest)||!Array.isArray(raw.rooms)||!raw.rooms.length)throw Error('Interior draft must match the current published world');
+ if(raw?.format!=='critters-interior-draft'||raw.version!==1||!Array.isArray(raw.rooms)||!raw.rooms.length)throw Error('Interior draft must match the current published world');
+ const exact=M.same(raw.base,proof.manifest),withoutLayer=a=>Array.isArray(a)?a.filter(v=>v.path!==W.MANIFEST):null;
+ // A room drafted before its parent building was published has an old manifest.
+ // Permit only generated rooms with the same source geography and byte-exact
+ // current room baseline; all existing room drafts retain the strict guard.
+ if(!exact&&(!Array.isArray(raw.base)||raw.base.length!==proof.manifest.length||!M.same(withoutLayer(raw.base),withoutLayer(proof.manifest))||!raw.rooms.every(r=>/^interior:editor-new-/.test(r.id))))throw Error('Interior draft must match the current published world');
  if(I.descriptors(manifest).some(d=>d.id===id))throw Error('Interior batch already published');
  for(const r of raw.rooms){const b=snapshots[r.id];if(!b||!M.same(b,r.before))throw Error('Native room baseline changed: '+r.id);}
  const batch=I.validateBatch({format:'critters-interior-batch',version:1,id,draftSha256:sha(original),rooms:raw.rooms.map(r=>({id:r.id,before:r.before,operations:r.operations,after:r.after}))},id);

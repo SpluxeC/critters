@@ -67,7 +67,7 @@ function verifyBuilding(r,nav,caps=[cap]){
 async function applyPublished(records,ctx){
  if(!records.length)return [];
  const {blueprint,createNav,town}=ctx,seen=new Set(),prepared=[];
- const nav=createNav(),saved=nav.position();
+ const nav=createNav();
  for(const r of records){validateRecord(r);const expected=record(r,{...ctx,nav});if(JSON.stringify(expected.ground)!==JSON.stringify(r.ground))throw Error('New building baseline changed');for(const q of reservedCells(r)){const k=q.map+':'+q.x+','+q.y;if(seen.has(k))throw Error('New building footprints overlap');seen.add(k);}const [,theme,role]=r.proposal.assetId.split(':');await ctx.loadFacade(town.asset(theme,role));prepared.push(r);}
  const backups=new Map();
  try{

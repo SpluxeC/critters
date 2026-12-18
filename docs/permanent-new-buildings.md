@@ -9,3 +9,5 @@ A `building-add` draft action is now supported by the existing evidence export a
 4. `node tools/world-editor/release-batch.cjs prepare /outside/stage` runs the candidate checks and creates a review branch; publish only after review. A new building alone does not add shop/Center functionality. Retain backups and do not roll back a building that contains an active saved position or has dependent interior edits.
 
 Status: source implementation; automated and real browser/owner review pending.
+
+An interior draft exported before its new parent building is published may be compiled/imported after publication only when the original geography files match and every generated room's native before-state matches exactly. Existing room drafts keep the strict manifest check. This does not merge conflicting room edits.

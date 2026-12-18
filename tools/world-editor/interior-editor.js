@@ -12,7 +12,7 @@ root.createInteriorEditor=function({api,proof,canvas,cam,point,schedule,nativeMo
  for(const v of M.FURNITURE)el('interiorFurniture').append(new Option(v,v));
  function bundle(){return {format:'critters-interior-draft',version:1,base,rooms:Object.entries(records).filter(([,r])=>r.ops.length).map(([id,r])=>({id,before:r.before,operations:r.ops,after:M.apply(r.before,r.ops)}))};}
  function verify(raw){
-  if(raw?.format!=='critters-interior-draft'||raw.version!==1||!M.same(raw.base,base)||!Array.isArray(raw.rooms)||raw.rooms.length>rooms.length)throw Error('Interior draft belongs to a different published world');
+  if(raw?.format!=='critters-interior-draft'||raw.version!==1||!Array.isArray(raw.rooms)||raw.rooms.length>api.interiorRooms().length)throw Error('Interior draft belongs to a different published world');const withoutLayer=a=>Array.isArray(a)?a.filter(v=>v.path!=='data/world-edits/manifest.json'):null;if(!M.same(raw.base,base)&&(!Array.isArray(raw.base)||raw.base.length!==base.length||!M.same(withoutLayer(raw.base),withoutLayer(base))||!raw.rooms.every(r=>/^interior:editor-new-/.test(r.id))))throw Error('Interior draft belongs to a different published world');
   const next={};for(const r of raw.rooms){const b=api.interiorSnapshot(r.id);if(next[r.id]||!b||!M.same(b,r.before)||!Array.isArray(r.operations)||r.operations.length>250000||!M.same(M.apply(b,r.operations),r.after))throw Error('Interior draft baseline or edits differ: '+r.id);next[r.id]={before:b,ops:r.operations};}return next;
  }
  try{const raw=localStorage.getItem(key);if(raw)records=verify(JSON.parse(raw));}catch(e){storageBlocked=true;}
