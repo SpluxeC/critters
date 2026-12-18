@@ -75,7 +75,7 @@ root.createInteriorEditor=function({api,proof,canvas,cam,point,schedule,nativeMo
   if(tool==='move'){if(!selection)throw Error('Select an object first');model.edit({type:'move',key:selection,...p});}
   update('Interior change recorded');
  }catch(e){status(e.message);}}
- canvas.addEventListener('dblclick',e=>{if(active||el('editTool').value!=='select'||!nativeMode())return;const p=point(e),b=api.interiorAt(Math.floor(cam.x+p.x/cam.z),Math.floor(cam.y+p.y/cam.z));if(b){e.preventDefault();e.stopImmediatePropagation();open(b.id);}},true);
+ canvas.addEventListener('dblclick',e=>{if(document.body.dataset.progressiveStage!==undefined||active||el('editTool').value!=='select'||!nativeMode())return;const p=point(e),b=api.interiorAt(Math.floor(cam.x+p.x/cam.z),Math.floor(cam.y+p.y/cam.z));if(b){e.preventDefault();e.stopImmediatePropagation();open(b.id);}},true);
  el('openInteriors').disabled=!rooms.length;el('openInteriors').onclick=()=>{const b=api.interiorAt(Math.floor(cam.x+canvas.width/cam.z/2),Math.floor(cam.y+canvas.height/cam.z/2));open(b?.id||api.interiorRooms()[0]?.id);};
  el('interiorBrush').onchange=()=>{el('interiorBrush').value=brushSize();draw();};
  el('interiorCopyLayout').onclick=()=>guarded(()=>{clipboard=M.copyLayout(model.room());refreshTemplates();status('Copied '+clipboard.w+'×'+clipboard.h+' room layout; doors, NPCs and story fixtures excluded');});
