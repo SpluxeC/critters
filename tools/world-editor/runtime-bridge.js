@@ -250,6 +250,15 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
  }
  function advancedRoster(){return clone(chartMaps.flatMap(map=>population.allActors(map).map(n=>advancedNpcRecord(map,n))).sort((a,b)=>a.name.localeCompare(b.name)||a.map.localeCompare(b.map)||a.id.localeCompare(b.id)));}
  function advancedSetBadgePreview(n){if(n!==null&&(!Number.isInteger(n)||n<0||n>8))throw Error('Invalid badge preview');advancedBadgePreview=n;}
+ let chestDraft=window.CRITTERS_TREASURE_CHESTS.create(native.chests?.records||[]);
+ function chestTarget(map,x,y){
+  const p={map,x,y},q=surface.project(p);if(!q)return hoshinoChestTarget(p,{nav,surface,population,terrain});
+  const c=draft.get(cellKey(q.x,q.y));if(c?.asset||c?.stack?.length||c?.gameplay?.collision==='block'||c?.objectProposal||draftBlocked(q.x,q.y))return 'Occupied by a draft asset or collision';
+  if(advancedDraft.get(map+':'+x+','+y)?.mode==='block')return 'Blocked by collision draft';
+  if(objectsAt(q.x,q.y).some(o=>o.kind!=='npc'||!o.deleted))return 'Occupied by a map object';
+  return hoshinoChestTarget(p,{nav,surface,population,terrain});
+ }
+ function chestSet(records){const raw=window.CRITTERS_TREASURE_CHESTS.validate({format:'critters-treasure-chests',version:1,base:[],chests:records},native.chestItems);chestDraft=window.CRITTERS_TREASURE_CHESTS.create(raw.chests);}
  function advancedReport(){return clone(blueprint.worldEdits?.advancedReport||null);}
  function advancedActor(map,id){const n=population.actors(map).find(o=>o.id===id);return n?clone({facing:n.facing,routine:n.routine,patrol:n.patrol}):null;}
  function advancedValid(p,ignore){if(!p||nav.endpoints(p.map).some(e=>e.x===p.x&&e.y===p.y))return false;const a=advancedDraft.get(p.map+':'+p.x+','+p.y);return a?.mode==='block'?false:a?.mode==='open'?!!ADV.collisionTarget(advancedContext,p):nav.valid(p,ADV.FULL,ignore);}
@@ -721,6 +730,7 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
  }
  function walkCheck(p,cap,{ignore=null,actors=true}={}){
   const q=surface.project(p);if(!q||surface.locate(q.x,q.y)?.map!==p.map)return 'Outside the projected outdoor world';
+  if(chestDraft.at(p.map,p.x,p.y))return 'Treasure chest collision';
   const g=walkGate(p,cap);if(g)return 'Gate: '+g.name+' · '+g.requirement;
   const c=draft.get(cellKey(q.x,q.y)),a=advancedDraft.get(walkKey(p)),raw=surface.sample(q.x,q.y),m=nav.mapDetail(p.map),k=p.x+','+p.y;
   if(c?.gameplay?.collision==='block'||a?.mode==='block')return 'Draft collision block';
@@ -755,7 +765,7 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
   if(['stairs','raised'].includes(structure?.family))return walkResult(false,'Draft elevation requires native compilation');
   w.p=next;return walkResult(true);
  }
- function walkRoomCheck(r,p){if(p.x<0||p.y<0||p.x>=r.w||p.y>=r.h)return 'Room boundary';if(window.CrittersInterior.collisionAt(r,p.x,p.y)==='block')return 'Interior collision';if(r.objects.some(o=>o.kind==='npc'&&o.data.x===p.x&&o.data.y===p.y))return 'Interior NPC occupies tile';return null}
+ function walkRoomCheck(r,p){if(chestDraft.at(p.map,p.x,p.y))return 'Treasure chest collision';if(p.x<0||p.y<0||p.x>=r.w||p.y>=r.h)return 'Room boundary';if(window.CrittersInterior.collisionAt(r,p.x,p.y)==='block')return 'Interior collision';if(r.objects.some(o=>o.kind==='npc'&&o.data.x===p.x&&o.data.y===p.y))return 'Interior NPC occupies tile';return null}
  function walkEntrance(){
   const w=walkSession;if(!w)return null;if(w.room){const door=w.room.objects.find(o=>o.data.type==='door'&&o.data.x===w.p.x&&o.data.y===w.p.y);if(!door)return {reason:'Stand on an interior door first'};return {exit:true,id:w.link.exitId,name:w.link.name};}
   const l=walkLinks().find(l=>l.a.map===w.p.map&&l.a.x===w.p.x&&l.a.y===w.p.y);if(!l)return {reason:'Stand on an entrance tile first'};
@@ -1052,7 +1062,7 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
   return window.CrittersWorldAudit.capture({nav,surface,maps,createSession,graph:editorAuditGraph,graphTopology:topology,seams:auditSeams(),region,excludeEditorGates});
  }
  return Object.freeze({
-  setConstructionPreview,progressiveHome,advancedSet,advancedCollision,advancedNPC,advancedRoster,advancedSetBadgePreview,advancedActor,advancedReport,advancedValid,auditNativeWorld,verifyPublishedBatch,regionalAuditSeeds,saveRecoveryReachable,saveRecoveryAccepted,
+  chestItems:()=>clone(native.chestItems),chestRecords:()=>clone(native.chests?.records||[]),chestTarget,chestSet,setConstructionPreview,progressiveHome,advancedSet,advancedCollision,advancedNPC,advancedRoster,advancedSetBadgePreview,advancedActor,advancedReport,advancedValid,auditNativeWorld,verifyPublishedBatch,regionalAuditSeeds,saveRecoveryReachable,saveRecoveryAccepted,
   metadata:()=>clone({draftCapacity:250000,editorBuild:'release-review-13',width:terrain.width,height:terrain.height,cellSize:terrain.cellSize,tilePixels:S,charts:chartList,maps,connectors:layout.connections().length,seams:surface.seamLanes().length}),
   overview:()=>{const result=[];for(let y=0;y<blueprint.region.h;y++)for(let x=0;x<blueprint.region.w;x++){const c=terrain.cell(x,y);result.push(c?.terrain||blueprint.region.terrain[y*blueprint.region.w+x])}return clone({w:blueprint.region.w,h:blueprint.region.h,tiles:result})},
   interiorAt,interiorRooms,interiorSnapshot,interiorReleaseReport,secondMapReleaseReport,renderInterior,entranceCompilePlan,verifyCompiledEntrances,gameplayCompilePlan,verifyCompiledGameplay,forestCompilePlan,verifyCompiledForest,constructionCompilePlan,compiledConstructionAt,verifyCompiledTraversal,assetCompilePlan,regionalCompilePlan,verifyCompiledRegional,terrainCompilePlan,auditSeams,editCell,inspectCell,sceneryEvidence,habitatCompilePlan,prepareDraft,startWalk,stepWalk,stopWalk,walkEntrance,walkEnter,walkRoom,walkNpcAudit,gameplayCheck,gameplayFootprint,objectCheck,newBuildingCheck,objectsAt,gateList,gateRequirements:()=>clone(gateRequirements),gameplayEntities:()=>clone(gameplayEntities),encounterProfiles:()=>clone(encounterProfiles),validateDraft,forestInfo:(x,y)=>clone(forestInfo(x,y)),nativeStructure:(x,y)=>clone(nativeStructure(x,y)),constructionInfo:(x,y)=>clone(constructionInfo(x,y)),setDraft,renderViewport,paintPreview,assetEntries:()=>clone(productionEntries),sample,sampleWindow,collisionWindow,collisionEdgesWindow,detail,entities,project:p=>clone(surface.project(p)),locate:(x,y)=>clone(surface.locate(x,y)),assetRegistry:()=>clone(registry)
