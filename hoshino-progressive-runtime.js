@@ -97,8 +97,8 @@ function create(raw,{blueprint,surface,nav,worldEdits,W,visualKind}){
     if(['cliff','raised','stairs'].includes(b.family)){const kind=b.family==='raised'?'high':b.family;if(m)(m.elevation??={})[l]={kind,level:b.level,direction:b.direction||'N'};else{t.elevationKind=kind;t.level=b.level;t.direction=b.direction||null;t.authoredElevation=null;t.landGrass=false;}}
     if(!m&&b.family==='ledge'){t.ledgeDirection=b.direction;t.level=b.level;}
    }
-   overrides.set(k,{after:b?null:a,stack:v.stack||[],depth:!!(a&&solidAsset(a))});
-  }else if(v.stack?.length){if(prior)overrides.set(k,{...prior,stack:[...(prior.stack||[]),...v.stack]});else extras.set(k,v.stack);}
+   overrides.set(k,{after:b?null:a,stack:b?[]:v.stack||[],depth:!!(a&&solidAsset(a))});if(b&&v.stack?.length)extras.set(k,v.stack);
+  }else if(v.stack?.length){if(prior&&!before)overrides.set(k,{...prior,stack:[...(prior.stack||[]),...v.stack]});else extras.set(k,v.stack);}
   if(v.stack?.some(solidAsset))setBlock(true);
   if(own(v,'habitat')){
    const h=v.habitat;if(h&&((material==='water')!==(h.kind==='water')||h.kind==='land'&&!['grass','yard','snow','sand','beach','swamp','rice','desert'].includes(material)))throw Error('Habitat does not match progressive terrain '+k);
@@ -124,7 +124,7 @@ function create(raw,{blueprint,surface,nav,worldEdits,W,visualKind}){
   for(const [dx,dy] of CARD){const q={map:p.map,x:p.x+dx,y:p.y+dy};if(!inMap(q)||protectedAt(q)||!nav.valid(q,cap)||p.map!=='region'&&!nav.localElevationStep(p.map,p.x,p.y,q.x,q.y))continue;if(nav.restore(q,cap))return q}
   return null;
  }
- return {layers,activate,active:()=>active,stageFor,recover,extraAt:(map,x,y)=>extras.get(key(map,x,y))||null,decorIds,treePaths,counts:[0,1,2,3,4].map(n=>stages.get(n).size),boundarySize:boundary.size};
+ return {layers,activate,active:()=>active,stageFor,recover,contains:p=>!!p&&boundary.has(cellKey(p)),extraAt:(map,x,y)=>extras.get(key(map,x,y))||null,decorIds,treePaths,counts:[0,1,2,3,4].map(n=>stages.get(n).size),boundarySize:boundary.size};
 }
 async function load(ctx){
  const r=await fetch(FILE+'?v=11.34.7',{cache:'no-store'});if(r.status===404)return null;if(!r.ok)throw Error('Progressive layout unavailable ('+r.status+')');
