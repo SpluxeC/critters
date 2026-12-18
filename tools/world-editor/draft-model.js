@@ -56,7 +56,7 @@ function create({baseCell,assets,width,height,nativeStructure=()=>null,gameplayC
   }
   const edits=[];
   for(const [k,{base,value}] of changes){const before=overrides.get(k)||null,after=normalized(base,value);if(JSON.stringify(before)!==JSON.stringify(after))edits.push({k,before:copy(before),after:copy(after)})}
-  const proposed=new Map(overrides);for(const e of edits){if(e.after)proposed.set(e.k,e.after);else proposed.delete(e.k)}checkReservations([...proposed.values()]);
+  const building=c=>c?.gameplay?.entity?.kind==='building'||c?.objectProposal?.action==='building-add';if(edits.some(e=>building(e.before)||building(e.after))){const proposed=new Map(overrides);for(const e of edits){if(e.after)proposed.set(e.k,e.after);else proposed.delete(e.k)}checkReservations([...proposed.values()]);}
   const size=overrides.size+edits.reduce((n,e)=>n+Number(!!e.after)-Number(!!e.before),0);
   if(size>LIMIT)throw Error('Draft exceeds '+LIMIT+' changed cells');
   if(edits.length){apply(edits,'after');undo.push({label,edits});if(undo.length>HISTORY)undo.shift();redo.length=0}
@@ -350,8 +350,9 @@ function create({baseCell,assets,width,height,nativeStructure=()=>null,gameplayC
   const edits=[];for(const k of new Set([...overrides.keys(),...next.keys()])){const before=overrides.get(k)||null,after=next.get(k)||null;if(JSON.stringify(before)!==JSON.stringify(after))edits.push({k,before:copy(before),after:copy(after)})}
   if(edits.length){apply(edits,'after');undo.push({label:'Restore draft',edits});if(undo.length>HISTORY)undo.shift();redo.length=0}serial=maxSerial;return {changed:edits.length};
  }
- function snapshot(){return {revision,cells:[...overrides.values()].map(copy).sort((a,b)=>a.y-b.y||a.x-b.x)}}
- return Object.freeze({current,original,placement,paint,construct,forestPaint,replantForest,thinForest,gameplay,terrain,terrainMode,selectRect,objectEdit,clearObjectEdit,replace,structuralEdit,erase,eraseMode,eraseBrush,move,clipboard,paste,areaBounds,areaPoints,floodArea,eraseArea,copyArea,transformArea,validateAreaClip,pasteArea,restore,snapshot,visibleCells,undo:()=>history(undo,redo,'before'),redo:()=>history(redo,undo,'after'),status:()=>({cells:overrides.size,undo:undo.length,redo:redo.length,revision}),clear:()=>{if(!overrides.size)return false;const edits=[...overrides].map(([k,before])=>({k,before:copy(before),after:null}));apply(edits,'after');undo.push({label:'Clear draft',edits});if(undo.length>HISTORY)undo.shift();redo.length=0;return true}})
+ let sortedRevision=-1,sorted=[];function snapshot(){if(sortedRevision!==revision){sorted=[...overrides.values()].sort((a,b)=>a.y-b.y||a.x-b.x);sortedRevision=revision;}return {revision,cells:sorted.map(copy)}}
+ function entityEdit(id){for(const c of overrides.values())if(c.gameplay?.entity?.id===id)return copy(c);return null;}
+ return Object.freeze({current,original,placement,paint,construct,forestPaint,replantForest,thinForest,gameplay,terrain,terrainMode,selectRect,objectEdit,clearObjectEdit,replace,structuralEdit,erase,eraseMode,eraseBrush,move,clipboard,paste,areaBounds,areaPoints,floodArea,eraseArea,copyArea,transformArea,validateAreaClip,pasteArea,restore,snapshot,entityEdit,visibleCells,undo:()=>history(undo,redo,'before'),redo:()=>history(redo,undo,'after'),status:()=>({cells:overrides.size,undo:undo.length,redo:redo.length,revision}),clear:()=>{if(!overrides.size)return false;const edits=[...overrides].map(([k,before])=>({k,before:copy(before),after:null}));apply(edits,'after');undo.push({label:'Clear draft',edits});if(undo.length>HISTORY)undo.shift();redo.length=0;return true}})
 }
 const api={create,GROUND,MATERIALS,LIMIT,STROKE_LIMIT};if(typeof module==='object'&&module.exports)module.exports=api;else root.CrittersDraft=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
