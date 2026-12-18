@@ -34,7 +34,7 @@ root.createAdvancedEditor=function({api,proof,canvas,ctx,cam,point,schedule,nati
  el('objectStack')?.addEventListener('change',()=>{const objectId=el('objectStack').value;if(lastPick&&objectId?.startsWith('npc:'))guard(()=>selectNpc(lastPick,objectId,true));});
  el('advancedTool').onchange=()=>{if(['open','block','native'].includes(tool()))el('collision').checked=true;status(tool()==='path'?'Click ordered waypoints; use Clear path to start over':tool()==='npc'?'Click an NPC':'Collision edits do not erase artwork');schedule();};
  el('editTool').addEventListener('change',()=>{el('advancedTool').value='off';drag=null;schedule();});
- el('advancedRotate').onclick=()=>guard(()=>{const n=current(),d=['N','E','S','W'];behavior(d[(d.indexOf(n.facing)+1)%4],n.routine,n.patrol);});
+ el('advancedRotate').onclick=()=>guard(()=>{const n=current(),d=['N','E','S','W'];if(!n)throw Error('Select an NPC first');behavior(d[(d.indexOf(n.facing)+1)%4],n.routine,n.patrol||[]);});
  el('advancedApply').onclick=()=>guard(()=>{const n=current(),r=el('advancedRoutine').value;behavior(el('advancedFace').value,r,r==='stationary'?[]:n.patrol);});
  el('advancedPathUndo').onclick=()=>guard(()=>{const n=current(),p=n.patrol.slice(0,-1);behavior(n.facing,p.length?'loop':'stationary',p);});
  el('advancedPathClear').onclick=()=>guard(()=>behavior(current().facing,'stationary',[]));

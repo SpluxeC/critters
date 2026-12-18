@@ -30,7 +30,7 @@ function create({baseCell,assets,width,height,nativeStructure=()=>null,gameplayC
  const fieldTarget=(b,a)=>!!b?.fieldSceneryEligible&&b.sceneryInspected&&(!b.asset||looseCover(b.asset))&&(!a||flowerTarget(b,definition(a.assetId))&&(!a.boundary||definition(a.assetId)?.forestSolid));
  function forestPath(b){return !!b?.sceneryInspected&&!b.asset&&(b.forestPathEligible||b.editable&&b.routePaintEligible)&&['path','road','plaza','stone'].includes(b.terrain)}
  function structuralAllowed(b,a){
-  if(!b)return false;const def=a&&definition(a.assetId),spec=a&&topology.spec(a.assetId);
+  if(!b)return false;const def=a&&definition(a.assetId),spec=a&&topology.spec(a.assetId);if(b.terrainPreview&&(!a||def?.placeable&&!def.building))return true;
   const decor=!!def&&a?.assetId?.startsWith('decor:'),structural=a&&(decor||def?.forest||['fence','cliff','ledge','stairs'].includes(spec?.family));
   if(fieldTarget(b,a))return true;
   if((b.editable||b.flowerForestEligible)&&b.sceneryInspected&&flower(b.asset)&&(!a||flowerTarget(b,def)&&(!a.boundary||def.forestSolid)))return true;
@@ -51,7 +51,7 @@ function create({baseCell,assets,width,height,nativeStructure=()=>null,gameplayC
   const result=fn(get,put);
   const read=(x,y)=>{const c=get(x,y);return topology.spec(c?.asset?.assetId)||(c?.structuralProposal?null:nativeStructure(x,y))};
   for(const {value} of changes.values()){
-   const a=topology.spec(value.asset?.assetId);if(!a||value.recoveryProposal||value.terrainProposal&&!value.structuralProposal&&JSON.stringify(baseline(value.x,value.y)?.asset)===JSON.stringify(value.asset))continue;
+   const a=topology.spec(value.asset?.assetId);if(!a||value.structuralProposal||value.recoveryProposal||value.terrainProposal&&!value.structuralProposal&&JSON.stringify(baseline(value.x,value.y)?.asset)===JSON.stringify(value.asset))continue;
    for(let i=0;i<4;i++){const [dx,dy]=topology.CARD[i],b=read(value.x+dx,value.y+dy);if((b?.native&&a.family!=='fence'&&a.family===b.family)||topology.conflicts(a,b,i))throw Error('Incompatible modular connection; no changes applied')}
   }
   const edits=[];
@@ -67,7 +67,7 @@ function create({baseCell,assets,width,height,nativeStructure=()=>null,gameplayC
  const points=cells=>{if(!Array.isArray(cells)||cells.length>STROKE_LIMIT)throw Error('Brush exceeds '+STROKE_LIMIT+' cells');return [...new Map(cells.filter(p=>inBounds(p.x,p.y)).map(p=>[key(p.x,p.y),p])).values()]};
  const definition=id=>catalog.get(id);
  function placement(c,a,{allowProposals=false,boundary=false,overwriteFlowers=true}={}){
-  if(!c||c.gameplay||c.objectProposal||!a?.placeable||a.building)return null;
+  if(!c||!a?.placeable||a.building)return null;if(c.terrainPreview)return 'proposal';
   if(c.asset){if(c.asset.origin==='draft'&&!a.forest||!overwriteFlowers||!(flower(c.asset)||c.fieldSceneryEligible&&looseCover(c.asset))||boundary&&!a.forestSolid)return null;const b=baseline(c.x,c.y);if(!flowerTarget(c,a))return null;if(fieldTarget(b,{assetId:a.id,boundary}))return 'proposal';if((b?.editable||b?.flowerForestEligible)&&b.sceneryInspected&&flower(b.asset))return 'proposal';return placement({...c,asset:null},a,{allowProposals,boundary});}
   const b=baseline(c.x,c.y),spec=topology.spec(a.id);
   if(overwriteFlowers&&(b?.editable||b?.flowerForestEligible)&&b.sceneryInspected&&flower(b.asset)&&flowerTarget(c,a)&&(!boundary||a.forestSolid))return 'proposal';
@@ -101,7 +101,7 @@ function create({baseCell,assets,width,height,nativeStructure=()=>null,gameplayC
     const c=get(x,y),existing=topology.spec(c?.asset?.assetId)||(c?.structuralProposal?null:nativeStructure(x,y));
     if(existing&&spec.gate&&c?.editable&&c.asset&&existing.family==='fence'&&existing.style===spec.style){put(x,y,{...c,asset:{...c.asset,assetId}});placed++;continue}
     if(existing&&(!existing.native||spec.family==='fence')&&existing.family===spec.family&&existing.style===spec.style&&existing.level===spec.level&&existing.direction===spec.direction&&!spec.gate){joined++;continue}
-    const mode=placement(c,a,{allowProposals});if(existing||!mode)throw Error('Construction blocked: choose empty compatible tiles; no cells changed');
+    const mode=placement(c,a,{allowProposals});if(!mode)throw Error('Construction outside editable map');
     put(x,y,{...c,asset:{id:'draft:'+ ++serial,assetId,origin:'draft'},structuralProposal:mode==='proposal'});placed++;
    }return {placed,joined}
   })
@@ -160,7 +160,7 @@ function create({baseCell,assets,width,height,nativeStructure=()=>null,gameplayC
   })
  }
  function terrainMode(c,kind,{underAssets=false}={}){
-  if(!c||!(underAssets?MATERIALS:GROUND).includes(kind))return null;
+  if(!c||!MATERIALS.includes(kind))return null;if(c.terrainPreview)return 'proposal';
   const b=baseline(c.x,c.y),a=c.asset&&definition(c.asset.assetId);
   const waterChange=kind==='water'||c.terrain==='water'||b.terrain==='water',onlyErase=c.gameplay?.encounter==='none'&&Object.keys(c.gameplay).length===1;
   if(waterChange&&(c.waterEditable===false||c.asset?.boundary||c.gameplay&&!onlyErase||c.nativeEncounter&&!onlyErase||c.objectProposal||topology.spec(c.asset?.assetId)))return null;
@@ -168,14 +168,14 @@ function create({baseCell,assets,width,height,nativeStructure=()=>null,gameplayC
   return safe?'native':underAssets&&c.terrainPreview&&(!c.gameplay||waterChange&&onlyErase)?'proposal':null;
  }
  function terrain(cells,kind,{underAssets=false}={}){
-  if(!(underAssets?MATERIALS:GROUND).includes(kind))throw Error('Only compatible ground materials can be edited in this phase');
+  if(!MATERIALS.includes(kind))throw Error('Only compatible ground materials can be edited in this phase');
   return transaction('Paint terrain',(get,put)=>{let painted=0,skipped=0;for(const {x,y} of points(cells)){
    const c=get(x,y),mode=terrainMode(c,kind,{underAssets});
    if(!mode){skipped++;continue}
    if(c.terrain!==kind){put(x,y,{...c,terrain:kind,terrainProposal:mode==='proposal'});painted++}
   }return {painted,skipped}})
  }
- function objectEdit(x,y,proposal){return transaction('Object layout proposal',(get,put)=>{const c=get(x,y);if(!c||!objectCheck(baseline(x,y),proposal,{recovery:!!c.recoveryProposal})||c.gameplay||c.objectProposal&&c.objectProposal.id!==proposal.id)throw Error('Invalid object proposal or another object already edited at this anchor');put(x,y,{...c,objectProposal:copy(proposal)});return {edited:1}})}
+ function objectEdit(x,y,proposal){return transaction('Object layout proposal',(get,put)=>{const c=get(x,y);if(!c||!objectCheck(baseline(x,y),proposal,{recovery:!!c.recoveryProposal})||c.objectProposal&&c.objectProposal.id!==proposal.id)throw Error('Invalid object proposal or another object already edited at this anchor');put(x,y,{...c,objectProposal:copy(proposal)});return {edited:1}})}
  function clearObjectEdit(x,y,id){return transaction('Remove draft object',(get,put)=>{const c=get(x,y);if(c?.objectProposal?.id!==id)throw Error('No matching draft object');put(x,y,{...c,objectProposal:null});return {edited:1}})}
  function selectRect(x1,y1,x2,y2,{includeBoundary=false,includeStructural=false}={}){const minX=Math.min(x1,x2),maxX=Math.max(x1,x2),minY=Math.min(y1,y2),maxY=Math.max(y1,y2);if((maxX-minX+1)*(maxY-minY+1)>STROKE_LIMIT)throw Error('Selection exceeds '+STROKE_LIMIT+' tiles');const out=[];for(let y=minY;y<=maxY;y++)for(let x=minX;x<=maxX;x++){const c=current(x,y);if(c?.asset&&definition(c.asset.assetId)&&(includeStructural&&(c.structuralSource||c.structuralProposal)||(definition(c.asset.assetId)?.placeable&&(c.asset.boundary?includeBoundary&&(c.editable||c.forestEditable):c.editable))))out.push({x,y,id:c.asset.id})}return out}
  function getSelection(selection,get){if(selection.some(p=>!inBounds(p.x,p.y)))throw Error('Selection outside world');return points(selection).map(p=>{const c=get(p.x,p.y);if(!c?.editable||!c.asset||c.asset.id!==p.id||!definition(c.asset.assetId)?.placeable||c.asset.boundary&&c.asset.origin!=='draft')throw Error('Selection changed or contains protected asset');return c})}
@@ -273,7 +273,7 @@ function create({baseCell,assets,width,height,nativeStructure=()=>null,gameplayC
    next.set(k,copy(d));
   }
   const read=(x,y)=>{const d=next.get(key(x,y)),b=baseline(x,y);return topology.spec((d&&Object.hasOwn(d,'asset')?d.asset:b?.asset)?.assetId)||(d?.structuralProposal?null:nativeStructure(x,y))};
-  for(const d of next.values()){const a=topology.spec(d.asset?.assetId);if(a&&!d.recoveryProposal)for(let i=0;i<4;i++){const [dx,dy]=topology.CARD[i],b=read(d.x+dx,d.y+dy);if((b?.native&&a.family!=='fence'&&a.family===b.family)||topology.conflicts(a,b,i))throw Error('Incompatible imported construction')}}
+  for(const d of next.values()){const a=topology.spec(d.asset?.assetId);if(a&&!d.structuralProposal&&!d.recoveryProposal)for(let i=0;i<4;i++){const [dx,dy]=topology.CARD[i],b=read(d.x+dx,d.y+dy);if((b?.native&&a.family!=='fence'&&a.family===b.family)||topology.conflicts(a,b,i))throw Error('Incompatible imported construction')}}
   // A moved native identity must have its original coordinate explicitly cleared or replaced.
   const removedNative=new Set();for(const q of next.values()){const b=baseline(q.x,q.y);if(b?.asset&&Object.hasOwn(q,'asset')&&q.asset?.id!==b.asset.id)removedNative.add(b.asset.id)}
   for(const d of next.values()){const a=d.asset;if(a?.origin!=='native')continue;const b=baseline(d.x,d.y);if(b?.asset?.id!==a.id&&!removedNative.has(a.id)){const source=next.values();const match=/^native(?:-depth)?:([^:]+):(\d+),(\d+):(.+)$/.exec(a.id);const cleared=d.recoveryProposal&&match&&a.assetId==='decor:'+match[4]&&[...source].some(q=>q.map===match[1]&&q.localX===Number(match[2])&&q.localY===Number(match[3])&&Object.hasOwn(q,'asset')&&q.asset?.id!==a.id);if(!cleared)throw Error('Native asset original location is missing at '+key(d.x,d.y))}}
