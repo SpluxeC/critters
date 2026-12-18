@@ -50,6 +50,13 @@ root.createChestEditor=function({api,proof,canvas,ctx,cam,point,schedule,nativeM
  document.addEventListener('keydown',e=>{if(armed&&e.key==='Escape'&&!dialog.open){e.preventDefault();e.stopImmediatePropagation();setTool(false)}},true);
  root.CrittersChestEditor={at,interiorClick(p,room){try{const q={map:room.id,x:p.x,y:p.y};if(at(q.map,q.x,q.y)){selected=at(q.map,q.x,q.y).id;configure(get())}else{positionCheck(q,room);configure({...q,id:id(),name:'Treasure chest',rewards:[{item:byId.has('Potion')?'Potion':items[0].id,quantity:1}],badges:0,keyItem:'',consumeKey:false,respawnDays:0})}}catch(e){status(e.message);throw e}},drawInterior(g,room,camera){for(const c of records)if(c.map===room.id)C.draw(g,(c.x-camera.x)*camera.z,(c.y-camera.y)*camera.z,camera.z,0)}};
  refresh();
- return {draw(){if(document.body.dataset.walkTest||!nativeMode())return;for(const c of records){const p=api.project({map:c.map,x:c.x,y:c.y});if(!p)continue;const x=(p.x-cam.x)*cam.z,y=(p.y-cam.y)*cam.z;if(x<-cam.z||y<-cam.z||x>canvas.width||y>canvas.height)continue;C.draw(ctx,x,y,cam.z,0);if(c.id===selected){ctx.save();ctx.strokeStyle='#f6cc76';ctx.strokeRect(x,y,cam.z,cam.z);ctx.restore()}}}};
+ const projectChests={
+  busy:()=>dialog.open,
+  read:bundle,
+  prepare(raw){return C.validate(raw,items,proof.manifest).chests;},
+  apply(next){api.chestSet(next);records=next;history=[];redo=[];selected=null;moveId=null;setTool(false);refresh();schedule();},
+  persist(){try{localStorage.setItem(storageKey,JSON.stringify(bundle()));storageBlocked=false;status('Project chest draft saved');return true}catch(e){status('Chest autosave failed: '+e.message);return false;}}
+ };
+ return {projectChests,draw(){if(document.body.dataset.walkTest||!nativeMode())return;for(const c of records){const p=api.project({map:c.map,x:c.x,y:c.y});if(!p)continue;const x=(p.x-cam.x)*cam.z,y=(p.y-cam.y)*cam.z;if(x<-cam.z||y<-cam.z||x>canvas.width||y>canvas.height)continue;C.draw(ctx,x,y,cam.z,0);if(c.id===selected){ctx.save();ctx.strokeStyle='#f6cc76';ctx.strokeRect(x,y,cam.z,cam.z);ctx.restore()}}}};
 };
 })(window);
