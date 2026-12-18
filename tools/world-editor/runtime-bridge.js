@@ -781,7 +781,7 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
  for(const id of ['leafy-shrub','snow-shrub','fern-cluster','wildflower-grass','flower-cluster','moss-rock','cattails']){
   const a=window.CRITTERS_NATURAL_ART.source(id);if(a)entry('forest:understory:'+id,id.replace(/-/g,' '),'Forest brush',a.path,{rect:a.rect,naturalId:id,forest:true,forestKind:'understory',forestSolid:['leafy-shrub','snow-shrub'].includes(id),placeable:true,terrain:['grass','yard'],footprint:{w:1,h:1}});
  }
- for(const kind of [...terrainArt.MATERIALS,'yard','stone']){const p=terrainArt.slot(kind);entry('terrain:'+kind,kind,'Terrain',terrainArt.ATLAS,{rect:[p.x,p.y,terrainArt.SIZE,terrainArt.SIZE]});}
+ for(const kind of new Set([...terrainArt.MATERIALS,'yard','stone'])){const p=terrainArt.slot(kind);entry('terrain:'+kind,kind,'Terrain',terrainArt.ATLAS,{rect:[p.x,p.y,terrainArt.SIZE,terrainArt.SIZE]});}
  for(const [style,art] of Object.entries(fences.STYLES)){
   for(const [mask,name] of Object.entries(fences.MASKS))entry('fence:'+style+':'+mask,style+' '+name,'Fences',art,{fenceStyle:style,mask:Number(mask)});
   entry('fence:'+style+':0',style+' isolated post','Fences',art,{fenceStyle:style,mask:0});
@@ -797,6 +797,9 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
  entry('cliff:atlas','Cliffs, ledges and stairs atlas','Elevation','assets/hoshino-cliff-art/v1/cliff-atlas.webp',{atlas:true});
  entry('cave:atlas','Natural cave entrances','Elevation','assets/hoshino-cave-art/v1/cave-entrances.webp',{atlas:true});
  entry('waterfront:atlas','Bridge, bank and reef atlas','Water',window.CRITTERS_WATERFRONT_ART.ATLAS,{atlas:true});
+ for(const [col,name] of ['Horizontal bridge','Vertical bridge','Bridge junction'].entries())entry('waterfront:bridge:'+col,name,'Water',window.CRITTERS_WATERFRONT_ART.ATLAS,{rect:[col*32,0,32,32]});
+ for(const [row,name] of [[2,'Grass'],[3,'Sand'],[4,'Rock'],[5,'Snow'],[6,'Stone']])for(const [col,variant] of ['Edge A','Edge B','Corner'].entries())entry('waterfront:bank:'+row+':'+col,name+' bank '+variant,'Water',window.CRITTERS_WATERFRONT_ART.ATLAS,{rect:[col*32,row*32,32,32]});
+ for(const [col,name] of ['Reef A','Reef B','Reef edge','Reef corner'].entries())entry('waterfront:reef:'+col,name,'Water',window.CRITTERS_WATERFRONT_ART.ATLAS,{rect:[col*32,224,32,32]});
  entry('waterfront:waterfall','Waterfall','Water',window.CRITTERS_WATERFRONT_ART.ATLAS,{animated:true,waterfall:true});
  entry('mechanism:atlas','Interactive mechanisms atlas','Interactive',window.CRITTERS_INTERACTIVE_ART.ATLAS,{atlas:true});
  for(const [name,row] of Object.entries(window.CRITTERS_INTERACTIVE_ART.ROWS))entry('mechanism:'+name,name+' mechanism','Interactive',window.CRITTERS_INTERACTIVE_ART.ATLAS,{rect:[0,row*32,32,32],mechanismState:true,animated:false});
@@ -813,13 +816,29 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
   const sprite=manifests.get(e.manifest)?.sprites?.[e.id];if(!sprite?.rect)continue;
   const simple=groundIds.has(e.id),solid=!simple&&!['crop-seedling','crop-ripe','crop-harvested','vegetable-bed','fishing-net','produce-basket','chest-open'].includes(e.id);entry('decor:'+e.id,e.id,'Decorations','assets/hoshino-decoration/'+e.atlas,{rect:sprite.rect,decorId:e.id,role:e.role,status:e.status,animated:!!motion.kinds[e.id],anchor:sprite.foot_anchor,reviewOnly:!simple,placeable:true,solid,terrain:simple?safeGround:['grass','yard'],footprint:{w:1,h:1}});
  }
- for(const a of homesteadArt?.assets||[])entry('decor:'+a.id,a.id.replace(/^homestead-(construction-|farm-)?/,'').replace(/-/g,' '),a.category,a.art,{status:a.placeable?'native-source':'runtime-managed',placeable:true,reviewOnly:true,solid:a.depth&&!a.id.includes('-seedling')&&!a.id.includes('-shrub-'),terrain:['grass','yard','path','road','stone','wood'],footprint:{w:1,h:1}});
- const oldAnimated=new Map(registry.legacyAnimations.map(a=>[a.frames[0],a]));
- const homesteadPaths=new Set((homesteadArt?.assets||[]).map(a=>a.art));
- for(const art of registry.legacyPaths){
-  if(homesteadPaths.has(art))continue;
+ for(const a of homesteadArt?.assets||[]){
+  const stage=a.id.match(/farmhouse-stage-(\d)$/),label=stage?'Farmhouse '+stage[1]+' · '+homesteadArt.milestones[Number(stage[1])].name:a.id.replace(/^homestead-(construction-|farm-)?/,'').replace(/-/g,' ');
+  entry('decor:'+a.id,label,a.category,a.art,{status:a.editorScenery?'visual-proposal':'native-source',placeable:!!(a.placeable||a.editorScenery),reviewOnly:true,solid:!!a.depth&&!a.id.includes('-seedling')&&!a.id.includes('-shrub-'),terrain:['grass','yard','path','road','stone','wood'],footprint:{w:1,h:1},visualSize:{w:a.w,h:a.h},role:stage?'construction stage '+stage[1]:undefined});
+ }
+ for(const id of ['rice','cave-crystal']){const a=window.CRITTERS_NATURAL_ART.source(id);if(a)entry('natural:'+id,id.replace(/-/g,' '),'Vegetation',a.path,{rect:a.rect,status:'native-reference'});}
+ const oldAnimated=new Map(registry.legacyAnimations.filter(a=>a.frames?.length).map(a=>[a.frames[0],a]));
+ const animationFrames=new Set(registry.legacyAnimations.flatMap(a=>(a.frames||[]).slice(1)));
+ const knownPaths=new Set(productionEntries.map(a=>a.art));
+ function inventoryCategory(art){
+  if(art.includes('/residential-furniture/'))return 'Inventory · residential furniture';
+  if(art.includes('/outdoor-scenery/'))return 'Inventory · outdoor scenery';
+  if(art.includes('/critter-center/'))return 'Inventory · center';
+  if(art.includes('/critter-shop/'))return 'Inventory · shop';
+  if(art.includes('/grass-gym/'))return 'Inventory · gym';
+  if(art.includes('/laboratory/'))return 'Inventory · laboratory';
+  if(art.includes('/interactive-animated/'))return 'Inventory · animated';
+  if(art.includes('/editor-terrain/'))return 'Inventory · terrain';
+  return 'Inventory · miscellaneous';
+ }
+ for(const art of new Set([...registry.legacyPaths,...oldAnimated.keys()])){
+  if(knownPaths.has(art)||animationFrames.has(art)&&!oldAnimated.has(art))continue;
   const a=oldAnimated.get(art);
-  productionEntries.push({id:'inventory:'+art,label:art.split('/').pop().replace(/\.[^.]+$/,''),category:'Legacy inventory',art,status:'unreviewed-inventory',animated:!!a,animation:a||null});
+  productionEntries.push({id:'inventory:'+art,label:a?.label||art.split('/').pop().replace(/\.[^.]+$/,'').replace(/[-_]/g,' '),category:inventoryCategory(art),art,status:'unreviewed-inventory',inventory:true,animated:!!a,animation:a||null});
  }
  const previewImages=new Map(),motionCache=new Map();
  function previewImage(path){
