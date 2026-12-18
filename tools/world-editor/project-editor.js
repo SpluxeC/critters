@@ -42,7 +42,7 @@ root.createProjectEditor=function({proof,adapters,canvas,schedule}){
  function lock(on){busy=on;if(on)document.body.dataset.projectBusy='true';else delete document.body.dataset.projectBusy;for(const e of [el('workspace'),document.querySelector('header')])if(e)e.inert=on;show();}
  async function refresh(){checkpoints=await db.read();const list=el('projectHistory'),v=list.value;list.replaceChildren(new Option('Choose checkpoint',''),...checkpoints.map(c=>new Option(c.label+' · '+c.at,c.id)));if(checkpoints.some(c=>c.id===v))list.value=v;historyButtons();}
  function historyButtons(){const yes=!!checkpoints.find(c=>c.id===el('projectHistory').value);for(const id of ['projectRecover','projectDownload','projectDelete'])el(id).disabled=!yes;}
- async function run(fn,{locked=false}={}){if(busy)return;try{await adapters.progressive.ready();readiness();if(locked)lock(true);await fn();}catch(e){status(e.message)}finally{if(locked)lock(false);schedule()}}
+ async function run(fn,{locked=false}={}){if(busy)return;busy=true;try{await adapters.progressive.ready();readiness();if(locked)lock(true);await fn();}catch(e){status(e.message)}finally{if(locked)lock(false);else{busy=false;show()}schedule()}}
  async function restore(p){
   validate(p,proof);jsonBlob(p);const before=capture();
   // Preparation of interiors is deliberately after exterior application, since
@@ -53,7 +53,7 @@ root.createProjectEditor=function({proof,adapters,canvas,schedule}){
   status('Recovery checkpoint saved. Applying project in dependency order…');
   const applied=[];
   try{
-   for(const k of keys){if(k==='interiors')prepared[k]=await adapters[k].prepare(p.sections[k]);applied.push(k);await adapters[k].apply(prepared[k]);}
+   for(const k of keys){if(k==='interiors')prepared[k]=await adapters[k].prepare(p.sections[k]);if(adapters[k].check)await adapters[k].check(prepared[k]);applied.push(k);await adapters[k].apply(prepared[k]);}
   }catch(e){
    const failures=[];for(const k of keys.filter(k=>applied.includes(k)))try{await adapters[k].apply(await adapters[k].prepare(before.sections[k]))}catch(err){failures.push(labels[k]+': '+err.message)}
    try{await refresh()}catch(err){}
