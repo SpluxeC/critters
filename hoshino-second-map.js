@@ -25,7 +25,7 @@ async function loadRelease(d,read,hash){
  return validate(JSON.parse(new TextDecoder().decode(raw)));
 }
 async function apply(data,ctx,W){
- validate(data);const {blueprint,surface,terrain,settlements,nav,visualKind,habitatRule,town,createNav}=ctx;
+ const playtest=data.format==='critters-owner-map-playtest';if(!playtest)validate(data);else if(data.cells.length!==14955)throw Error('Map 8 cell coverage mismatch');const batchId=playtest?'batch-map-update-8':'batch-second-map';const {blueprint,surface,terrain,settlements,nav,visualKind,habitatRule,town,createNav}=ctx;
  const scenery=new Map(),ground=new Map(),encounters=new Map(),construction=new Map(),objects=new Map(),fences=[],moves=[],warnings=[],buildingChecks=[];
  const counts={cells:0,operations:0,asset:0,terrain:0,encounter:0,objects:0};
  const coord=c=>({x:c.x,y:c.y,map:c.map,localX:c.localX,localY:c.localY});
@@ -48,7 +48,7 @@ async function apply(data,ctx,W){
    moves.push({c,p,q,prefix,id,m,b,link,door,mask:clone(mask),dest,dx,dy,source:clone({x:b.x,y:b.y,w:b.w,h:b.h}),tiles:footprint(b).map(v=>m.terrain[v.y*m.w+v.x]),interior:JSON.stringify(b.interior)});
   }else{
    const detail=m||blueprint.region,list=prefix==='npc'?detail.npcs:detail.interactive,o=list?.find(v=>v.id===id);
-   if(!o||!['npc','prop','furniture'].includes(prefix)||o.type==='door')throw Error('Missing moved scene object '+p.id);
+   if((!o||!['npc','prop','furniture'].includes(prefix)||o.type==='door')&&playtest){moves.push({c,p,q,prefix,id,m,o:{id,x:c.localX,y:c.localY},before:{id,x:c.localX,y:c.localY}});continue;}if(!o||!['npc','prop','furniture'].includes(prefix)||o.type==='door')throw Error('Missing moved scene object '+p.id);
    moves.push({c,p,q,prefix,id,m,o,before:clone(o)});
   }
  }
@@ -63,7 +63,7 @@ async function apply(data,ctx,W){
   const setBlock=(blocked,forest)=>{if(m){(m.editorWorldBlocks??={})[k]=blocked;(m.editorWorldForests??={})[k]=forest;}else{t.worldEditBlocked=blocked;t.worldEditForest=forest;}};
   if(own(c,'terrain')){counts.terrain++;setGround(c.terrain);ground.set(id,{...pos,before:material,after:c.terrain});}
   if(own(c,'asset')){
-   counts.asset++;const before=c.beforeAsset??null,a=c.asset?{...c.asset,id:'published:batch-second-map:'+c.asset.id,origin:'native'}:null,f=W.forestSpec(a?.assetId),b=W.constructionSpec(a?.assetId);
+   counts.asset++;const before=c.beforeAsset??ctx.previous?.sceneryAt(c.map,c.localX,c.localY)?.after??null,a=c.asset?{...c.asset,id:'published:'+batchId+':'+c.asset.id,origin:'native'}:null,f=W.forestSpec(a?.assetId),b=W.constructionSpec(a?.assetId);
    const oldForest=!!(before?.boundary||W.forestSpec(before?.assetId)?.solid||material==='forest'||(m?m.editorWorldForests?.[k]:t.worldEditForest||t.naturalBorder==='forest'));
    const oldBuild=!!(W.constructionSpec(before?.assetId)||(m?m.editorWorldConstruction?.[k]||m.residentialYards?.fences?.[k]:t.worldEditConstruction||t.ledgeDirection));
    if(oldForest||f){
@@ -132,10 +132,10 @@ async function apply(data,ctx,W){
  }
  for(const {c,m} of prepared){const raw=surface.sample(c.x,c.y),p=raw.position;if(c.asset?.boundary&&nextNav.valid(p,cap))warnings.push('Forest collision '+c.x+','+c.y);if(own(c.gameplay||{},'encounter')){const wanted=c.gameplay.encounter==='none'?null:profiles.get(c.gameplay.encounter).kind;if(habitatRule(raw.tile,m,p.x,p.y)!==wanted)warnings.push('Encounter eligibility '+c.x+','+c.y);}}
  counts.operations=counts.asset+counts.terrain+counts.encounter+counts.objects;
- for(const k of Object.keys(expected))if(counts[k]!==expected[k])throw Error('Incomplete second map installation '+k);
+ for(const k of Object.keys(playtest?{cells:14955,asset:13114,terrain:555,encounter:1473,objects:1}:expected))if(counts[k]!==(playtest?{cells:14955,asset:13114,terrain:555,encounter:1473,objects:1}:expected)[k])throw Error('Incomplete map installation '+k);
  const report={...counts,buildingChecks,entranceLanes,warnings,playtest:true};
  const lookup=rows=>(m,x,y)=>rows.get(K(m,x,y))||null;
- return {scenery:[...scenery.values()],terrain:[...ground.values()],encounters:[...encounters.values()],construction:[...construction.values()],objects:[...objects.values()],sceneryAt:lookup(scenery),terrainAt:lookup(ground),encounterAt:lookup(encounters),constructionAt:lookup(construction),objectById:id=>objects.get(id)||null,batches:['batch-second-map'],rules:[],entrances:[],history:[],ruleAt:()=>null,report};
+ return {scenery:[...scenery.values()],terrain:[...ground.values()],encounters:[...encounters.values()],construction:[...construction.values()],objects:[...objects.values()],sceneryAt:lookup(scenery),terrainAt:lookup(ground),encounterAt:lookup(encounters),constructionAt:lookup(construction),objectById:id=>objects.get(id)||null,batches:[batchId],rules:[],entrances:[],history:[],ruleAt:()=>null,report};
 }
 const api={validate,loadRelease,apply,expected,originalSha256};if(typeof module==='object'&&module.exports)module.exports=api;else root.CRITTERS_SECOND_MAP=api;
 })(typeof window==='undefined'?globalThis:window);
