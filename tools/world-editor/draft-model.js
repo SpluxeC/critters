@@ -10,6 +10,8 @@ const forest=typeof module==='object'&&module.exports?require('./forest.js'):roo
 function create({baseCell,assets,width,height,nativeStructure=()=>null,gameplayCheck=()=>false,gameplayFootprint=()=>null,objectCheck=()=>false}){
  const catalog=new Map(assets.map(a=>[a.id,a])),overrides=new Map(),chunks=new Map(),undo=[],redo=[];
  let serial=0,revision=0;
+ // Keep the most recent transaction even if it is large; cap retained edit records.
+ const HISTORY_CELLS=500000;function remember(stack,item){stack.push(item);let count=0,keep=0;for(let i=stack.length-1;i>=0;i--){count+=stack[i].edits.length;if(keep&&count>HISTORY_CELLS||keep>=HISTORY)break;keep++;}if(stack.length>keep)stack.splice(0,stack.length-keep);}
  const inBounds=(x,y)=>Number.isInteger(x)&&Number.isInteger(y)&&x>=0&&y>=0&&x<width&&y<height;
  const baseline=(x,y)=>inBounds(x,y)?baseCell(x,y):null;
  function current(x,y){const b=baseline(x,y);if(!b)return null;const d=overrides.get(key(x,y));return {...copy(b),terrain:d?.terrain??b.terrain,asset:d&&Object.hasOwn(d,'asset')?copy(d.asset):copy(b.asset),stack:copy(d?.stack||[]),gameplay:copy(d?.gameplay||null),structuralProposal:!!d?.structuralProposal,terrainProposal:!!d?.terrainProposal,objectProposal:copy(d?.objectProposal||null),recoveryProposal:!!d?.recoveryProposal}}
@@ -59,7 +61,7 @@ function create({baseCell,assets,width,height,nativeStructure=()=>null,gameplayC
   const building=c=>c?.gameplay?.entity?.kind==='building'||c?.objectProposal?.action==='building-add';if(edits.some(e=>building(e.before)||building(e.after))){const proposed=new Map(overrides);for(const e of edits){if(e.after)proposed.set(e.k,e.after);else proposed.delete(e.k)}checkReservations([...proposed.values()]);}
   const size=overrides.size+edits.reduce((n,e)=>n+Number(!!e.after)-Number(!!e.before),0);
   if(size>LIMIT)throw Error('Draft exceeds '+LIMIT+' changed cells');
-  if(edits.length){apply(edits,'after');undo.push({label,edits});if(undo.length>HISTORY)undo.shift();redo.length=0}
+  if(edits.length){apply(edits,'after');remember(undo,{label,edits});redo.length=0}
   return {...result,changed:edits.length};
  }
  function apply(edits,side){for(const e of edits){const old=overrides.get(e.k),v=e[side],p=v||old;if(!p)continue;const ck=key(Math.floor(p.x/CHUNK),Math.floor(p.y/CHUNK));let chunk=chunks.get(ck);if(v){const record=copy(v);overrides.set(e.k,record);if(!chunk)chunks.set(ck,chunk=new Map());chunk.set(e.k,record)}else{overrides.delete(e.k);chunk?.delete(e.k);if(chunk&&!chunk.size)chunks.delete(ck)}}revision++}
@@ -322,7 +324,7 @@ function create({baseCell,assets,width,height,nativeStructure=()=>null,gameplayC
    }return {pasted,scenery,skipped};
   });
  }
- function history(from,to,side){const item=from.pop();if(!item)return false;apply(item.edits,side);to.push(item);return true}
+ function history(from,to,side){const item=from.pop();if(!item)return false;apply(item.edits,side);remember(to,item);return true}
  function restore(cells){
   if(!Array.isArray(cells)||cells.length>LIMIT)throw Error('Invalid imported draft');
   const next=new Map(),ids=new Set(),entities=new Set();let maxSerial=serial;
@@ -348,11 +350,11 @@ function create({baseCell,assets,width,height,nativeStructure=()=>null,gameplayC
   for(const d of next.values()){const a=d.asset;if(a?.origin!=='native')continue;const b=baseline(d.x,d.y);if(b?.asset?.id!==a.id&&!removedNative.has(a.id)){const source=next.values();const match=/^native(?:-depth)?:([^:]+):(\d+),(\d+):(.+)$/.exec(a.id);const cleared=d.recoveryProposal&&match&&a.assetId==='decor:'+match[4]&&[...source].some(q=>q.map===match[1]&&q.localX===Number(match[2])&&q.localY===Number(match[3])&&Object.hasOwn(q,'asset')&&q.asset?.id!==a.id);if(!cleared)throw Error('Native asset original location is missing at '+key(d.x,d.y))}}
   checkReservations([...next.values()]);
   const edits=[];for(const k of new Set([...overrides.keys(),...next.keys()])){const before=overrides.get(k)||null,after=next.get(k)||null;if(JSON.stringify(before)!==JSON.stringify(after))edits.push({k,before:copy(before),after:copy(after)})}
-  if(edits.length){apply(edits,'after');undo.push({label:'Restore draft',edits});if(undo.length>HISTORY)undo.shift();redo.length=0}serial=maxSerial;return {changed:edits.length};
+  if(edits.length){apply(edits,'after');remember(undo,{label:'Restore draft',edits});redo.length=0}serial=maxSerial;return {changed:edits.length};
  }
  let sortedRevision=-1,sorted=[];function snapshot(){if(sortedRevision!==revision){sorted=[...overrides.values()].sort((a,b)=>a.y-b.y||a.x-b.x);sortedRevision=revision;}return {revision,cells:sorted.map(copy)}}
  function entityEdit(id){for(const c of overrides.values())if(c.gameplay?.entity?.id===id)return copy(c);return null;}
- return Object.freeze({current,original,placement,paint,construct,forestPaint,replantForest,thinForest,gameplay,terrain,terrainMode,selectRect,objectEdit,clearObjectEdit,replace,structuralEdit,erase,eraseMode,eraseBrush,move,clipboard,paste,areaBounds,areaPoints,floodArea,eraseArea,copyArea,transformArea,validateAreaClip,pasteArea,restore,snapshot,entityEdit,visibleCells,undo:()=>history(undo,redo,'before'),redo:()=>history(redo,undo,'after'),status:()=>({cells:overrides.size,undo:undo.length,redo:redo.length,revision}),clear:()=>{if(!overrides.size)return false;const edits=[...overrides].map(([k,before])=>({k,before:copy(before),after:null}));apply(edits,'after');undo.push({label:'Clear draft',edits});if(undo.length>HISTORY)undo.shift();redo.length=0;return true}})
+ return Object.freeze({current,original,placement,paint,construct,forestPaint,replantForest,thinForest,gameplay,terrain,terrainMode,selectRect,objectEdit,clearObjectEdit,replace,structuralEdit,erase,eraseMode,eraseBrush,move,clipboard,paste,areaBounds,areaPoints,floodArea,eraseArea,copyArea,transformArea,validateAreaClip,pasteArea,restore,snapshot,entityEdit,visibleCells,undo:()=>history(undo,redo,'before'),redo:()=>history(redo,undo,'after'),status:()=>({cells:overrides.size,undo:undo.length,redo:redo.length,revision}),clear:()=>{if(!overrides.size)return false;const edits=[...overrides].map(([k,before])=>({k,before:copy(before),after:null}));apply(edits,'after');remember(undo,{label:'Clear draft',edits});redo.length=0;return true}})
 }
 const api={create,GROUND,MATERIALS,LIMIT,STROKE_LIMIT};if(typeof module==='object'&&module.exports)module.exports=api;else root.CrittersDraft=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
