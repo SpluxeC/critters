@@ -253,6 +253,75 @@ function create({baseCell,assets,width,height,nativeStructure=()=>null,gameplayC
    const selection=[];for(const {t,a,p} of targets){const asset={id:'draft:'+ ++serial,assetId:a.id,origin:'draft',...(p.w&&p.h?{w:p.w,h:p.h}:{})};put(t.x,t.y,{...t,asset});selection.push({x:t.x,y:t.y,id:asset.id})}return {pasted:selection.length,selection}
   })
  }
+ // Bulk exterior operations deliberately copy scenery and terrain, not linked gameplay identities.
+ function areaBounds(a,b){
+  if(!a||!b||![a.x,a.y,b.x,b.y].every(Number.isInteger))throw Error('Choose a rectangular tile area');
+  const x=Math.max(0,Math.min(a.x,b.x)),y=Math.max(0,Math.min(a.y,b.y)),xx=Math.min(width-1,Math.max(a.x,b.x)),yy=Math.min(height-1,Math.max(a.y,b.y));
+  const w=xx-x+1,h=yy-y+1;if(w<1||h<1||w*h>STROKE_LIMIT)throw Error('Area must contain 1–'+STROKE_LIMIT+' world tiles');
+  return {x,y,w,h};
+ }
+ function areaPoints(area){
+  const {x,y,w,h}=area||{};if(![x,y,w,h].every(Number.isInteger)||w<1||h<1||w*h>STROKE_LIMIT||!inBounds(x,y)||!inBounds(x+w-1,y+h-1))throw Error('Invalid or oversized area');
+  const out=[];for(let dy=0;dy<h;dy++)for(let dx=0;dx<w;dx++)out.push({x:x+dx,y:y+dy});return out;
+ }
+ function floodArea(area,seed){
+  areaPoints(area);const {x,y,w,h}=area,inside=(p)=>p.x>=x&&p.y>=y&&p.x<x+w&&p.y<y+h;
+  if(!seed||!inside(seed))throw Error('Click a seed tile inside the selected rectangle');
+  const start=current(seed.x,seed.y);if(!start)throw Error('No terrain at seed');
+  const out=[],queue=[seed],seen=new Set([key(seed.x,seed.y)]);
+  for(let i=0;i<queue.length;i++){const p=queue[i],c=current(p.x,p.y);if(!c||c.map!==start.map||c.terrain!==start.terrain)continue;out.push(p);for(const [dx,dy] of topology.CARD){const q={x:p.x+dx,y:p.y+dy},k=key(q.x,q.y);if(inside(q)&&!seen.has(k)){seen.add(k);queue.push(q)}}}
+  return out;
+ }
+ function eraseArea(cells,{allowProposals=false}={}){
+  return transaction('Clear area scenery',(get,put)=>{let deleted=0,skipped=0;for(const p of points(cells)){const c=get(p.x,p.y);if(!c||c.entranceTarget||c.objectProposal||c.gameplay?.entity){skipped++;continue}
+   const mode=eraseMode(c,{allowProposals});if(c.asset&&mode&&mode!=='encounter'){deleted+=1+c.stack.length;put(p.x,p.y,{...c,asset:null,stack:[],structuralProposal:mode==='proposal'});}else if(c.stack.length){deleted+=c.stack.length;put(p.x,p.y,{...c,stack:[]});}else skipped++;
+  }return {deleted,skipped}});
+ }
+ function copyArea(area,{terrain:ground=true,scenery=true}={}){
+  const cells=[];for(const p of areaPoints(area)){const c=current(p.x,p.y);if(!c||c.entranceTarget||c.objectProposal||c.gameplay?.entity)continue;
+   const v={dx:p.x-area.x,dy:p.y-area.y};if(ground&&MATERIALS.includes(c.terrain))v.terrain=c.terrain;
+   if(scenery&&c.sceneryInspected){const list=[c.asset,...c.stack].filter(Boolean);if(list.every(a=>{const def=definition(a.assetId);return def?.placeable&&!def.building})){
+    const shape=a=>({assetId:a.assetId,...(a.boundary?{boundary:true}:{}),...(a.w&&a.h?{w:a.w,h:a.h}:{})});
+    v.scenery=list.map(shape);
+   }}
+   if(Object.hasOwn(v,'terrain')||Object.hasOwn(v,'scenery'))cells.push(v);
+  }return {format:'critters-exterior-stamp',version:1,w:area.w,h:area.h,cells};
+ }
+ function validateAreaClip(clip){
+  if(clip?.format!=='critters-exterior-stamp'||clip.version!==1||!Number.isInteger(clip.w)||!Number.isInteger(clip.h)||clip.w<1||clip.h<1||clip.w*clip.h>STROKE_LIMIT||!Array.isArray(clip.cells)||clip.cells.length>clip.w*clip.h)throw Error('Invalid area clipboard');
+  const seen=new Set();for(const c of clip.cells){if(!c||!Number.isInteger(c.dx)||!Number.isInteger(c.dy)||c.dx<0||c.dy<0||c.dx>=clip.w||c.dy>=clip.h||seen.has(key(c.dx,c.dy))||Object.hasOwn(c,'terrain')&&!MATERIALS.includes(c.terrain)||Object.hasOwn(c,'scenery')&&(!Array.isArray(c.scenery)||c.scenery.length>33||c.scenery.some((a,i)=>{const d=definition(a?.assetId);return !d?.placeable||d.building||a.boundary&&(!d.forestSolid||i>0)||((a.w!==undefined||a.h!==undefined)&&(!Number.isFinite(a.w)||!Number.isFinite(a.h)||a.w<=0||a.h<=0||a.w>512||a.h>512))})))throw Error('Invalid or unavailable stamp artwork');seen.add(key(c.dx,c.dy))}
+  return clip;
+ }
+ function transformArea(clip,operation){
+  const t=validateAreaClip(clip);if(!['rotate','flipX','flipY'].includes(operation))throw Error('Unknown stamp transform');
+  const rotate=operation==='rotate',dirMap=rotate?{N:'E',E:'S',S:'W',W:'N'}:operation==='flipX'?{N:'N',E:'W',S:'S',W:'E'}:{N:'S',E:'E',S:'N',W:'W'};
+  const transform=a=>{let assetId=a.assetId;const spec=topology.spec(assetId);
+   if(spec?.direction)assetId=assetId.replace(':'+spec.direction+':',':'+dirMap[spec.direction]+':');
+   if(rotate&&spec?.gate)assetId=assetId.replace(/:(horizontal|vertical):/,(_,v)=>':'+(v==='horizontal'?'vertical':'horizontal')+':');
+   return {...a,assetId};
+  };
+  return validateAreaClip({...t,w:rotate?t.h:t.w,h:rotate?t.w:t.h,cells:t.cells.map(c=>({...c,dx:rotate?t.h-1-c.dy:operation==='flipX'?t.w-1-c.dx:c.dx,dy:rotate?c.dx:operation==='flipY'?t.h-1-c.dy:c.dy,...(c.scenery?{scenery:c.scenery.map(transform)}:{})}))});
+ }
+ function pasteArea(clip,x,y,{replace=false,allowProposals=false}={}){
+  const t=validateAreaClip(clip);if(!Number.isInteger(x)||!Number.isInteger(y))throw Error('Choose a tile destination');
+  return transaction('Stamp exterior area',(get,put)=>{let pasted=0,skipped=0,scenery=0;
+   for(const p of t.cells){const tx=x+p.dx,ty=y+p.dy,c=get(tx,ty);if(!c||c.entranceTarget||c.objectProposal||c.gameplay?.entity){skipped++;continue}
+    let next={...c},changed=false,art=Object.hasOwn(p,'scenery')&&c.sceneryInspected&&(replace||!c.asset&&!c.stack.length);
+    if(Object.hasOwn(p,'terrain')&&p.terrain!==c.terrain){const mode=terrainMode(c,p.terrain,{underAssets:true});if(!mode||mode==='proposal'&&!allowProposals){skipped++;continue}next.terrain=p.terrain;next.terrainProposal=mode==='proposal';changed=true;}
+    if(art){
+     const old=!!c.asset||!!c.stack.length,empty={...next,asset:null,stack:[]};
+     if(old){const mode=eraseMode(c,{allowProposals});if(c.asset&&(!mode||mode==='encounter'||mode==='proposal'&&!allowProposals)){skipped++;continue}empty.structuralProposal=mode==='proposal';}
+     if(p.scenery.length){
+      const [first,...rest]=p.scenery,a=definition(first.assetId),mode=placement(empty,a,{allowProposals,boundary:!!first.boundary,overwriteFlowers:false});
+      if(!mode||mode==='proposal'&&!allowProposals||rest.length&&!allowProposals){skipped++;continue}
+      const make=v=>({...v,id:'draft:'+ ++serial,origin:'draft'});
+      next={...empty,asset:make(first),stack:rest.map(make),structuralProposal:mode==='proposal'};scenery+=p.scenery.length;changed=true;
+     }else if(old&&replace){next=empty;changed=true}
+    }else if(p.scenery?.length){skipped++;continue}
+    if(changed){put(tx,ty,next);pasted++}
+   }return {pasted,scenery,skipped};
+  });
+ }
  function history(from,to,side){const item=from.pop();if(!item)return false;apply(item.edits,side);to.push(item);return true}
  function restore(cells){
   if(!Array.isArray(cells)||cells.length>LIMIT)throw Error('Invalid imported draft');
@@ -282,7 +351,7 @@ function create({baseCell,assets,width,height,nativeStructure=()=>null,gameplayC
   if(edits.length){apply(edits,'after');undo.push({label:'Restore draft',edits});if(undo.length>HISTORY)undo.shift();redo.length=0}serial=maxSerial;return {changed:edits.length};
  }
  function snapshot(){return {revision,cells:[...overrides.values()].map(copy).sort((a,b)=>a.y-b.y||a.x-b.x)}}
- return Object.freeze({current,original,placement,paint,construct,forestPaint,replantForest,thinForest,gameplay,terrain,terrainMode,selectRect,objectEdit,clearObjectEdit,replace,structuralEdit,erase,eraseMode,eraseBrush,move,clipboard,paste,restore,snapshot,visibleCells,undo:()=>history(undo,redo,'before'),redo:()=>history(redo,undo,'after'),status:()=>({cells:overrides.size,undo:undo.length,redo:redo.length,revision}),clear:()=>{if(!overrides.size)return false;const edits=[...overrides].map(([k,before])=>({k,before:copy(before),after:null}));apply(edits,'after');undo.push({label:'Clear draft',edits});if(undo.length>HISTORY)undo.shift();redo.length=0;return true}})
+ return Object.freeze({current,original,placement,paint,construct,forestPaint,replantForest,thinForest,gameplay,terrain,terrainMode,selectRect,objectEdit,clearObjectEdit,replace,structuralEdit,erase,eraseMode,eraseBrush,move,clipboard,paste,areaBounds,areaPoints,floodArea,eraseArea,copyArea,transformArea,validateAreaClip,pasteArea,restore,snapshot,visibleCells,undo:()=>history(undo,redo,'before'),redo:()=>history(redo,undo,'after'),status:()=>({cells:overrides.size,undo:undo.length,redo:redo.length,revision}),clear:()=>{if(!overrides.size)return false;const edits=[...overrides].map(([k,before])=>({k,before:copy(before),after:null}));apply(edits,'after');undo.push({label:'Clear draft',edits});if(undo.length>HISTORY)undo.shift();redo.length=0;return true}})
 }
 const api={create,GROUND,MATERIALS,LIMIT,STROKE_LIMIT};if(typeof module==='object'&&module.exports)module.exports=api;else root.CrittersDraft=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
