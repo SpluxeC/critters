@@ -153,7 +153,7 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
  }
  function validateDraft(snapshot,{maxWindows=24}={}){
   const V=window.CrittersValidation,proposed=clone(links),issues=[];
-  for(const c of snapshot.cells)if(c.structuralProposal||c.terrainProposal||c.objectProposal||c.recoveryProposal)issues.push({severity:'error',code:'structural-proposal',message:(c.objectProposal?.action.startsWith('gate-')?'Progression gate proposal':c.recoveryProposal?'Recovered visual edit':c.structuralProposal?'Structural layout proposal':c.terrainProposal?'Ground appearance proposal':'Object layout proposal')+': native collision and progression adapter required before publication',point:c});
+  for(const c of snapshot.cells)if(c.stack?.length||c.structuralProposal||c.terrainProposal||c.objectProposal||c.recoveryProposal)issues.push({severity:'error',code:'structural-proposal',message:(c.objectProposal?.action.startsWith('gate-')?'Progression gate proposal':c.recoveryProposal?'Recovered visual edit':c.structuralProposal?'Structural layout proposal':c.terrainProposal?'Ground appearance proposal':'Object layout proposal')+': native collision and progression adapter required before publication',point:c});
   for(const l of links){for(const side of ['a','b']){const p=l[side],id=side==='a'?l.id:l.exitId;if(!nav.endpoints(p.map).some(e=>e.id===id&&e.x===p.x&&e.y===p.y))issues.push({severity:'error',code:'missing-reciprocal',message:'Native reciprocal endpoint missing for '+l.id,point:p})}}
   for(const c of snapshot.cells){const e=entityById.get(c.gameplay?.entity?.id);if(e?.linkId){const l=proposed.find(l=>l.id===e.linkId);if(l)l[e.side]={map:c.map,x:c.localX,y:c.localY}}}
   issues.push(...V.issuesForLinks(proposed,p=>{const m=nav.mapDetail(p.map);return Number.isInteger(p.x)&&Number.isInteger(p.y)&&p.x>=0&&p.y>=0&&(p.map==='region'?p.x<terrain.width&&p.y<terrain.height:!!m&&p.x<m.w&&p.y<m.h)}));
@@ -712,7 +712,7 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
    if(c.terrainProposal&&(!b.terrainPreview||!Object.hasOwn(c,'terrain')))throw Error('Invalid terrain proposal');
    if(c.objectProposal&&!objectCheck(b,c.objectProposal,{recovery:!!recovered}))throw Error('Invalid object proposal at '+k);
    if(c.asset&&(!proposal&&(!entriesById.get(c.asset.assetId)?.placeable||def?.reviewOnly)||!recovered&&!proposal&&b.routePaintEligible&&!c.asset.assetId.startsWith('decor:')))throw Error('Unsupported asset');
-   if(c.gameplay&&!gameplayCheck({...b,terrain:c.terrain??b.terrain},c.gameplay,Object.hasOwn(c,'asset')?c.asset:b.asset))throw Error('Invalid gameplay record');
+   if(c.stack&&(!Array.isArray(c.stack)||c.stack.length>32||c.stack.some(a=>!entriesById.get(a.assetId)?.placeable||entriesById.get(a.assetId)?.building)))throw Error('Invalid stacked artwork');if(c.gameplay&&!gameplayCheck({...b,terrain:c.terrain??b.terrain},c.gameplay,Object.hasOwn(c,'asset')?c.asset:b.asset))throw Error('Invalid gameplay record');
    if(c.asset?.boundary&&!entriesById.get(c.asset.assetId)?.forestSolid)throw Error('Boundary needs solid woodland art');
    next.set(k,clone(c));
   }
@@ -743,8 +743,8 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
   const b=window.CRITTERS_DECOR_BENCHMARK;
   b.beginMotionFrame(ox,oy,still?0:performance.now(),still,night);
   for(const c of visibleDraft(ox/S-2,oy/S-2,vw/S+4,vh/S+4)){
-   if(!c.asset)continue;const x=c.x*S-ox,y=c.y*S-oy;if(x<-S||y<-S||x>vw+S||y>vh+S)continue;
-   const woodland=entriesById.get(c.asset.assetId);
+   for(const item of [c.asset,...(c.stack||[])]){if(!item)continue;const cell={...c,asset:item};const x=c.x*S-ox,y=c.y*S-oy;if(x<-S||y<-S||x>vw+S||y>vh+S)continue;
+   const woodland=entriesById.get(cell.asset.assetId);
    if(woodland?.forest){
     const art=window.CRITTERS_ENVIRONMENT_ART,natural=window.CRITTERS_NATURAL_ART,seed=window.CrittersForest.hash(c.x,c.y,17);
     const base=captured.get(cellKey(c.x,c.y)),biome=base?.biome||'grass';
@@ -753,12 +753,12 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
      if(uploadedArt(woodland.art)){art.drawTreeShadow(ctx,uploadedArt,plan,x,y,town,biome);depth.push({y:c.y+1,draw:()=>art.drawTree(ctx,uploadedArt,plan,x,y,town)});}
     }else{
      const id=woodland.naturalId==='leafy-shrub'&&biome==='snow'?'snow-shrub':woodland.naturalId;
-     depth.push({y:c.y+1,draw:()=>natural.draw(ctx,uploadedArt,id,x,y,{w:30,h:c.asset.boundary?27:20,foot:31})});
+     depth.push({y:c.y+1,draw:()=>natural.draw(ctx,uploadedArt,id,x,y,{w:30,h:cell.asset.boundary?27:20,foot:31})});
     }
     continue;
    }
-   const a=topology.spec(c.asset.assetId);
-   if(!a){const draw=()=>b.draw(ctx,c.asset.assetId.slice(6),x,y,S,c.asset.w||25,c.asset.h||17);if(woodland?.solid||(woodland?.id?.startsWith('decor:homestead-')?homesteadArt.asset(woodland.id.slice(6))?.depth:c.structuralProposal&&(c.asset.h||0)>24))depth.push({y:c.y+1,draw});else draw();continue;}
+   const a=topology.spec(cell.asset.assetId);
+   if(!a){const draw=()=>b.draw(ctx,cell.asset.assetId.slice(6),x,y,S,cell.asset.w||25,cell.asset.h||17);if(woodland?.solid||(woodland?.id?.startsWith('decor:homestead-')?homesteadArt.asset(woodland.id.slice(6))?.depth:c.structuralProposal&&(cell.asset.h||0)>24))depth.push({y:c.y+1,draw});else draw();continue;}
    const mask=topology.maskAt(c.x,c.y,a,structureAt),joins=topology.joinArray(mask);
    if(a.family==='fence'){depth.push({y:c.y+1,draw:()=>fences.draw(ctx,x,y,S,a.style,mask,a.gate)});continue;}
    const biome=c.terrain||captured.get(cellKey(c.x,c.y))?.terrain||'grass';
@@ -767,7 +767,7 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
    drawHoshinoCliffSprites(a.family,a.direction,x,y,joins,biome);
    // Direction and elevation are semantic draft records, not live movement changes.
  
-  }
+  }}
  }
  // Native asset source registry, retaining the original catalog's provenance.
  const productionEntries=[];
