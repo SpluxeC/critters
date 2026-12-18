@@ -5,7 +5,7 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
  const {blueprint,terrain,settlements,surface,layout}=native;
  const nav=window.CRITTERS_HOSHINO_NAVIGATION.create(blueprint,terrain,settlements,{map:'region',x:0,y:0},{surface});
  let constructionPreview=null,advancedBadgePreview=null;
- const population=window.CRITTERS_HOSHINO_POPULATION.create(blueprint,nav,terrain,()=>false,()=>constructionPreview??4,()=>constructionPreview??advancedBadgePreview??8);
+ const population=window.CRITTERS_HOSHINO_POPULATION.create(blueprint,nav,terrain,()=>false,()=>constructionPreview??(advancedBadgePreview===null?4:Math.min(4,advancedBadgePreview)),()=>constructionPreview??advancedBadgePreview??8);
  const clone=v=>v==null?v:JSON.parse(JSON.stringify(v));
  const chartList=layout.charts();
  const chartIds=new Set(chartList.map(c=>c.id));
@@ -293,7 +293,7 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
   if(![x,y,z,width,height].every(Number.isFinite)||z<12||z>64||width<1||height<1||width>4096||height>2160||width*height/(z*z)>18000)throw Error('Native viewport exceeds safe render bounds');
   const oldS=s,oldRuntime=hoshinoRuntime,oldOwner=hoshinoOwner;
   try{
-   s=previewState;s.badges=constructionPreview??0;s.worldMinutes=options.night?1320:720;hoshinoRuntime=renderRuntime;hoshinoOwner=null;
+   s=previewState;s.badges=constructionPreview??advancedBadgePreview??0;s.worldMinutes=options.night?1320:720;hoshinoRuntime=renderRuntime;hoshinoOwner=null;
    if(C.width!==width||C.height!==height){C.width=width;C.height=height;}
    resetTerrainFrame();
    drawHoshino({zoom:z/S,vw:width*S/z,vh:height*S/z,ox:x*S,oy:y*S,now:options.still?0:performance.now(),still:!!options.still,layers:options.layers||{},captureTerrain,captureGround,captureFieldEmpty,captureHabitatGround,captureDepth,capturePublishedScenery,captureRoutePath,drainedWaterAt:(x,y)=>{const b=captured.get(cellKey(x,y)),c=draft.get(cellKey(x,y));return b?.terrain==='water'&&!!c?.terrain&&c.terrain!=='water'},captureStructure,captureForest,captureCompiledForest,captureCompiledRegional,nativeFenceMask,previewObjects,previewActors,encounterAt:(x,y)=>{const e=draft.get(cellKey(x,y))?.gameplay?.encounter;return e===undefined?undefined:e!=='none'&&profileById.get(e)?.kind==='land'},drawDraft:(ox,oy,vw,vh,depth)=>drawDraft(ox,oy,vw,vh,!!options.still,!!options.night,options.layers,depth)});
@@ -708,16 +708,16 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
  }
  function walkGate(p,cap){
   const q=surface.project(p);if(!q)return null;
-  return gateList().find(g=>g.map===p.map&&(g.span===1?g.x===q.x&&g.y===q.y:Math.floor(g.x/g.span)===Math.floor(q.x/g.span)&&Math.floor(g.y/g.span)===Math.floor(q.y/g.span))&&!terrain.meets(g.requirement,cap))||null;
+  return (walkSession?.gates||gateList()).find(g=>g.map===p.map&&(g.span===1?g.x===q.x&&g.y===q.y:Math.floor(g.x/g.span)===Math.floor(q.x/g.span)&&Math.floor(g.y/g.span)===Math.floor(q.y/g.span))&&!terrain.meets(g.requirement,cap))||null;
  }
  function walkActors(map,cap){
-  const count=cap.badges,stage=Math.min(4,count);return population.allActors(map).flatMap(n=>{
+  if(walkSession?.actors.has(map))return walkSession.actors.get(map);const count=cap.badges,stage=Math.min(4,count);const actors=population.allActors(map).flatMap(n=>{
    const d=advancedDraft.get(map+':npc:'+n.id),range=d?.minBadge!==undefined?{min:d.minBadge,max:d.maxBadge}:n.editorBadgeVisibility;
    if(n.legendarySpeciesId||range&&(count<range.min||count>range.max)||n.constructionVisibility&&(stage<n.constructionVisibility.min||stage>n.constructionVisibility.max))return [];
    const edit=objectEdits.get('npc:'+map+':'+n.id);if(edit?.action==='delete')return [];
    const moved=npcMoves.get(n.id),q=edit?.action==='move'?surface.locate(edit.x,edit.y):moved?{map,x:moved.localX,y:moved.localY}:n;
    if(!q)return [];return [{...n,...d,x:q.x,y:q.y,home:{x:q.x,y:q.y},patrol:d?.patrol??(edit||moved?[]:n.patrol||[])}];
-  });
+  });if(walkSession)walkSession.actors.set(map,actors);return actors;
  }
  function walkCheck(p,cap,{ignore=null,actors=true}={}){
   const q=surface.project(p);if(!q||surface.locate(q.x,q.y)?.map!==p.map)return 'Outside the projected outdoor world';
@@ -740,7 +740,7 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
  function walkResult(moved,reason='',extra={}){return {moved,position:walkPosition(),reason,encounter:walkSession?walkHabitat(walkSession.p):null,...extra}}
  function startWalk(x,y,options={}){
   const p=surface.locate(x,y);if(!p)throw Error('Choose a projected outdoor tile');const cap=walkCapabilities(options),probe=window.CRITTERS_HOSHINO_NAVIGATION.create(blueprint,terrain,settlements,p,{surface});probe.setActorProvider(()=>[]);
-  const prev=walkSession;walkSession={p,cap,probe,room:null,link:null,spawn:{...p},options:clone(options),oldBadge:advancedBadgePreview};const why=walkCheck(p,cap);if(why){walkSession=prev;throw Error('Starting tile blocked: '+why)}advancedBadgePreview=cap.badges;return clone(walkPosition());
+  const prev=walkSession;walkSession={p,cap,probe,room:null,link:null,spawn:{...p},options:clone(options),oldBadge:advancedBadgePreview,gates:gateList(),actors:new Map()};const why=walkCheck(p,cap);if(why){walkSession=prev;throw Error('Starting tile blocked: '+why)}advancedBadgePreview=cap.badges;return clone(walkPosition());
  }
  function stepWalk(dx,dy){
   if(!walkSession)return null;const w=walkSession,p=w.p;if(![dx,dy].every(Number.isInteger)||Math.abs(dx)+Math.abs(dy)!==1)return walkResult(false,'Use cardinal movement');
