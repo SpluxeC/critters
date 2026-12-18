@@ -2,7 +2,8 @@
 (function(root){
 'use strict';
 root.createDraftControls=function({api,meta,canvas,ctx,cam,proof,getAsset,point,schedule,nativeMode}){
- const el=id=>document.getElementById(id),model=CrittersDraft.create({baseCell:api.editCell,assets:api.assetEntries(),width:meta.width,height:meta.height,nativeStructure:api.nativeStructure,gameplayCheck:api.gameplayCheck,gameplayFootprint:api.gameplayFootprint,objectCheck:api.objectCheck});
+ const el=id=>document.getElementById(id),mainModel=CrittersDraft.create({baseCell:api.editCell,assets:api.assetEntries(),width:meta.width,height:meta.height,nativeStructure:api.nativeStructure,gameplayCheck:api.gameplayCheck,gameplayFootprint:api.gameplayFootprint,objectCheck:api.objectCheck});
+ let model=mainModel;
  const forestAssets=api.assetEntries().filter(a=>a.forest),forestWeights=new Map();
  const preset={woodland:{'forest:tree:woodland':55,'forest:tree:woodland:small':25,'forest:tree:lakeside':10,'forest:understory:leafy-shrub':55,'forest:understory:fern-cluster':18,'forest:understory:wildflower-grass':10},blossom:{'forest:tree:orchard':55,'forest:tree:garden-market':25,'forest:tree:woodland:small':15,'forest:understory:leafy-shrub':55,'forest:understory:flower-cluster':20},alpine:{'forest:tree:alpine':65,'forest:tree:alpine:small':25,'forest:understory:snow-shrub':70}};
  for(const a of forestAssets){const row=document.createElement('label'),input=document.createElement('input');row.className='forestWeight';input.type='number';input.min='0';input.max='100';input.value='0';input.dataset.assetId=a.id;input.addEventListener('input',()=>{el('forestPreset').value='custom';schedule()});row.append(document.createTextNode(a.label+' '),input);el('forestWeights').append(row);forestWeights.set(a.id,input)}
@@ -28,14 +29,15 @@ root.createDraftControls=function({api,meta,canvas,ctx,cam,proof,getAsset,point,
   schedule();
  }catch(e){el('validationSummary').textContent=e.message}};
  let session=null,selection=[],linkedSelection=null,objectSelection=null,clip=[],area=null,areaClip=null,clipboardKind='assets',gesture=null,hover=null,space=false;
- const tool=()=>el('editTool').value,canEdit=()=>tool()==='select'||nativeMode()&&(tool()==='terrain'||tool()==='objectMove'||tool()==='gateEdit'||el('showScenery').checked);
+ const PA=root.CrittersProgressiveArea,stageModels=new Map();let stageBoundary=new Map(),stageDrafts=Array.from({length:5},()=>[]),activeStage=null,progressiveBusy=false,progressiveReady=false,progressiveSave=Promise.resolve(),progressiveStorageFailed=false;
+ const tool=()=>el('editTool').value,canEdit=()=>!progressiveBusy&&(tool()==='select'||nativeMode()&&(tool()==='terrain'||tool()==='objectMove'||tool()==='gateEdit'||el('showScenery').checked));
  const cell=p=>({x:Math.floor(cam.x+p.x/cam.z),y:Math.floor(cam.y+p.y/cam.z)});
  const key=p=>p.x+','+p.y,brush=()=>Math.max(1,Math.min(32,Math.trunc(Number(el('brushSize').value)||1)));
  function refreshTool(){const t=tool();el('buildingOptions').hidden=t!=='buildingAdd';const hints={buildingAdd:'Click the upper-left corner of a clear building lot. Set width, height and name above.',gateEdit:'Select a progression gate or click the map after choosing Add or Move.',pan:'Drag to pan; scroll to zoom.',select:'Click an object or tile. Shift adds scenery to the selection.',box:'Drag a rectangle to select scenery.',area:'Drag a rectangle to select all tiles, including empty terrain. Use the Bulk panel.',areaPaste:'Click the upper-left corner to stamp the copied area. Escape cancels.',areaFlood:'Click a seed tile inside the selected area to fill connected tiles of the same terrain.',move:'Drag selected scenery to an empty destination.',objectMove:'Click a destination for the selected object preview.',paint:'Click or drag to place selected artwork; overlaps are review proposals.',terrain:'Paint ground, water or shoreline materials. Water changes are review-only; native swimming and collision are unchanged.',line:'Drag a connected fence, cliff or ledge line.',outline:'Drag a rectangle for a connected enclosure.',forest:'Paint using the forest settings on the right.',thinForest:'Brush trees to thin the canopy.',replantForest:'Brush boundary vegetation to change its artwork.',erase:'Erase scenery without removing terrain or gameplay layers; empty habitat tiles can still be cleared.',paste:'Click a destination to paste copied assets.',entityEdit:'Click a destination for a supported linked object.',collisionEdit:'Brush collision independently of terrain and scenery; review before publishing.',encounterEdit:'Choose a land or aquatic habitat and paint it, or choose Erase encounters to remove native habitat.'};el('toolHint').textContent=hints[t]||'Choose a tool.';canvas.dataset.tool=t;for(const b of document.querySelectorAll('button[data-tool]'))b.setAttribute('aria-pressed',String(b.dataset.tool===t))}
  for(const b of document.querySelectorAll('button[data-tool]'))b.onclick=()=>{if(session?.busy())return;el('editTool').value=b.dataset.tool;el('editTool').dispatchEvent(new Event('change'));canvas.focus()};
  el('showReviewMarks').onchange=schedule;
- function update(message){refreshTool();const st=model.status();el('editCount').textContent=(selection.length+Number(!!objectSelection))+' selected · '+st.cells.toLocaleString()+' / '+CrittersDraft.LIMIT.toLocaleString()+' changed cells'+(st.cells>=CrittersDraft.LIMIT*.9?' · Capacity warning':'');el('editUndo').disabled=!st.undo;el('editRedo').disabled=!st.redo;const ordinary=selection.length>0&&selection.every(p=>{const c=model.current(p.x,p.y);return (!c?.asset?.boundary||c.asset.origin==='draft')&&!c?.structuralSource&&!c?.structuralProposal});const structural=selection.length>0&&selection.every(p=>{const c=model.current(p.x,p.y);return c?.structuralSource||c?.structuralProposal});el('editCopy').disabled=!ordinary&&!area;refreshBulk();el('editDelete').disabled=!(ordinary||structural&&el('structuralMode').checked||objectSelection);el('selectSame').disabled=el('editReplace').disabled=!selection.length;el('linkedMove').disabled=!linkedSelection?.eligible;el('objectMove').disabled=!objectSelection||!!objectSelection.added;el('editClear').disabled=!st.cells;el('draftExport').disabled=!st.cells;canvas.dataset.draftCells=String(st.cells);canvas.dataset.selectionCount=String(selection.length+Number(!!objectSelection));if(message)el('editMessage').textContent=message;schedule()}
- function sync(message){api.setDraft(model.snapshot());refreshGates();session?.save();lastValidation=null;el('validationSummary').textContent='Draft changed · revalidate';el('validationIssues').replaceChildren();update(message)}
+ function update(message){refreshTool();const st=model.status();el('editCount').textContent=(selection.length+Number(!!objectSelection))+' selected · '+st.cells.toLocaleString()+' / '+CrittersDraft.LIMIT.toLocaleString()+' changed cells'+(st.cells>=CrittersDraft.LIMIT*.9?' · Capacity warning':'');el('editUndo').disabled=!st.undo;el('editRedo').disabled=!st.redo;const ordinary=selection.length>0&&selection.every(p=>{const c=model.current(p.x,p.y);return (!c?.asset?.boundary||c.asset.origin==='draft')&&!c?.structuralSource&&!c?.structuralProposal});const structural=selection.length>0&&selection.every(p=>{const c=model.current(p.x,p.y);return c?.structuralSource||c?.structuralProposal});el('editCopy').disabled=!ordinary&&!area;refreshBulk();refreshProgressive();el('editDelete').disabled=!(ordinary||structural&&el('structuralMode').checked||objectSelection);el('selectSame').disabled=el('editReplace').disabled=!selection.length;el('linkedMove').disabled=!linkedSelection?.eligible;el('objectMove').disabled=!objectSelection||!!objectSelection.added;el('editClear').disabled=!st.cells;el('draftExport').disabled=activeStage!==null||!st.cells;canvas.dataset.draftCells=String(st.cells);canvas.dataset.selectionCount=String(selection.length+Number(!!objectSelection));if(message)el('editMessage').textContent=message;schedule()}
+ function sync(message){if(activeStage!==null){api.setDraft(model.snapshot());stageDrafts[activeStage]=model.snapshot().cells;saveProgressive();update('Stage '+activeStage+' · '+(message||'draft changed'));return}api.setDraft(model.snapshot());refreshGates();session?.save();lastValidation=null;el('validationSummary').textContent='Draft changed · revalidate';el('validationIssues').replaceChildren();update(message)}
  let gatePending=null,gateSelected='',gateCache=[];
  function gateAt(p){return gateCache.find(g=>g.span===1?g.x===p.x&&g.y===p.y:Math.floor(g.x/g.span)===Math.floor(p.x/g.span)&&Math.floor(g.y/g.span)===Math.floor(p.y/g.span)&&api.locate(p.x,p.y)?.map==='region')}
  function chooseGate(id){gateSelected=id;el('gateList').value=id;const g=gateCache.find(g=>g.id===id);if(g){el('gateName').value=g.name;el('gateRequirement').value=g.requirement;el('gateInfo').textContent=g.span>1?'Regional checkpoint: '+g.span+' × '+g.span+' tiles.':'Local checkpoint: one tile.';if(g.oneWay)el('gateInfo').textContent+=' One-way source is read-only.'}for(const id of ['gateApply','gateMove','gateDelete','gateLocate'])el(id).disabled=!g||g.oneWay&&id!=='gateLocate';schedule()}
@@ -52,7 +54,7 @@ root.createDraftControls=function({api,meta,canvas,ctx,cam,proof,getAsset,point,
  el('gateLocate').onclick=()=>execute(()=>{const g=gateCache.find(g=>g.id===gateSelected);if(!g)return;const q=model.original(g.anchorX,g.anchorY)?g:{x:g.anchorX,y:g.anchorY};cam.z=Math.min(64,Math.max(20,Math.sqrt(canvas.width*canvas.height/18000)+1));cam.x=Math.max(0,Math.min(meta.width-canvas.width/cam.z,q.x-canvas.width/cam.z/2));cam.y=Math.max(0,Math.min(meta.height-canvas.height/cam.z,q.y-canvas.height/cam.z/2));gateTool(null)});
  el('showGates').onchange=schedule;
  refreshGates();
- function execute(fn){if(session?.busy())return;try{fn()}catch(e){update(e.message)}}
+ function execute(fn){if(session?.busy()||progressiveBusy)return;try{fn()}catch(e){update(e.message)}}
  function resetSelection(){area=null;selection=[];linkedSelection=null;objectSelection=null;el('objectStack').replaceChildren(new Option('Select an object on the map',''));el('linkedInfo').textContent='Select a building, door, NPC or scenery on the map.';}
  function linkedAt(p){
   const q=api.locate(p.x,p.y);if(!q)return null;
@@ -75,7 +77,7 @@ root.createDraftControls=function({api,meta,canvas,ctx,cam,proof,getAsset,point,
  }
  const placementGhost=document.createElement('canvas');placementGhost.width=placementGhost.height=160;
  function buildingProposal(p){const a=getAsset(),w=Number(el('buildingWidth').value),h=Number(el('buildingHeight').value),name=el('buildingName').value.trim();return {id:'building-draft:'+p.x+','+p.y,action:'building-add',assetId:a?.id,w,h,name,x:p.x,y:p.y};}
- function commit(g,p){const chosen=getAsset();
+ function commit(g,p){const chosen=getAsset();if(activeStage!==null&&['buildingAdd','gateEdit','objectMove','entityEdit'].includes(g.tool))throw Error('Linked structures, NPCs and gates use the ordinary world editor; stage edits are terrain, scenery and tile rules only.');
   if(g.tool==='buildingAdd'){const proposal=buildingProposal(p);if(!api.newBuildingCheck(model.original(p.x,p.y),proposal))throw Error('Choose a clear settlement lot including a one-tile approach; zoom out slightly if the footprint is not inspected.');model.objectEdit(p.x,p.y,proposal);resetSelection();return sync('Building placed with generated room and entrance. Double-click it with Select to edit the room.');}
   if(g.tool==='gateEdit')return gateClick(p);
   if(g.tool==='select')return selectAt(p,g.add);
@@ -104,7 +106,78 @@ root.createDraftControls=function({api,meta,canvas,ctx,cam,proof,getAsset,point,
  canvas.addEventListener('pointercancel',e=>{if(gesture){stop(e);gesture=null;schedule()}},{capture:true});
  canvas.addEventListener('pointerleave',()=>{hover=null;schedule()});
  function history(dir){if(session?.busy())return;if(model[dir]()){resetSelection();sync(dir==='undo'?'Last operation undone':'Operation restored')}}
- function remove(){execute(()=>{if(objectSelection){if(objectSelection.added)model.clearObjectEdit(objectSelection.x,objectSelection.y,objectSelection.id);else model.objectEdit(objectSelection.x,objectSelection.y,{id:objectSelection.id,action:'delete'});resetSelection();return sync('Object removed in preview; native collision and links unchanged')}if(el('structuralMode').checked&&selection.some(p=>{const c=model.current(p.x,p.y);return c?.structuralSource||c?.structuralProposal})){const r=model.structuralEdit(selection,'delete');resetSelection();return sync(r.changedAssets+' structural assets removed in proposal; native collision unchanged')}const r=model.erase(selection);resetSelection();sync(r.deleted+' assets deleted')})}
+ function remove(){execute(()=>{if(objectSelection){if(activeStage!==null)throw Error('Linked objects cannot be removed in a construction stage');if(objectSelection.added)model.clearObjectEdit(objectSelection.x,objectSelection.y,objectSelection.id);else model.objectEdit(objectSelection.x,objectSelection.y,{id:objectSelection.id,action:'delete'});resetSelection();return sync('Object removed in preview; native collision and links unchanged')}if(el('structuralMode').checked&&selection.some(p=>{const c=model.current(p.x,p.y);return c?.structuralSource||c?.structuralProposal})){const r=model.structuralEdit(selection,'delete');resetSelection();return sync(r.changedAssets+' structural assets removed in proposal; native collision unchanged')}const r=model.erase(selection);resetSelection();sync(r.deleted+' assets deleted')})}
+ function stageStatus(message){el('progressiveStatus').textContent=message;}
+ function stageEnvelope(only=null){return {format:'critters-progressive-area-draft',version:1,id:'homestead',base:proof.manifest,boundary:[...stageBoundary.values()].sort((a,b)=>a.y-b.y||a.x-b.x),stages:PA.stages.filter(s=>only===null||s.badge===only).map(s=>({...s,cells:stageDrafts[s.badge]}))};}
+ const stageContext=()=>({base:proof.manifest,width:meta.width,height:meta.height,locate:api.locate,assets:api.assetEntries()});
+ function saveProgressive(){const data=stageBoundary.size?stageEnvelope():null;progressiveSave=progressiveSave.catch(()=>{}).then(()=>PA.write(data)).then(()=>{progressiveStorageFailed=false;el('progressiveStorage').textContent='Progressive draft autosaved';},e=>{progressiveStorageFailed=true;el('progressiveStorage').textContent='Autosave unavailable: '+e.message+' · Export a backup';});}
+ function refreshProgressive(){
+  const live=activeStage!==null,locked=stageDrafts.some(c=>c.length>0),ready=progressiveReady&&!progressiveBusy;
+  el('progressiveBoundaryCount').textContent=stageBoundary.size.toLocaleString()+' boundary tiles'+(locked?' · boundary locked by stage edits':'');
+  el('progressiveMode').textContent=live?'Editing stage '+activeStage+' · '+PA.stages[activeStage].name:'Ordinary map draft';
+  el('progressiveStageCounts').textContent=stageDrafts.map((c,i)=>i+': '+c.length.toLocaleString()).join('  ·  ');
+  for(const id of ['progressiveReplace','progressiveAdd','progressiveRemove'])el(id).disabled=!ready||live||locked||!area;
+  el('progressiveBoundarySelect').disabled=!ready||live||locked;
+  el('progressiveReset').disabled=!ready||live||!stageBoundary.size;
+  el('progressiveEnter').disabled=!ready||!stageBoundary.size;
+  el('progressiveExit').disabled=!ready||!live;
+  el('progressiveCopyStage').disabled=!ready||!live;
+  el('progressiveClearStage').disabled=!ready||!live;
+  for(const id of ['progressiveExportAll','progressiveExportStage'])el(id).disabled=!ready||!stageBoundary.size;
+  el('progressiveImport').disabled=!ready||live;
+  el('progressiveStage').disabled=!ready;
+  if(live)el('progressiveStage').value=String(activeStage);
+ }
+ function changeBoundary(op){
+  if(activeStage!==null||stageDrafts.some(c=>c.length))throw Error('Boundary is locked once stages contain edits. Export a backup and reset all stages to redefine it.');
+  if(!area)throw Error('Select a tile rectangle first');const next=op==='replace'?new Map():new Map(stageBoundary);
+  for(const p of mainModel.areaPoints(area)){const k=PA.key(p);if(op==='remove'){next.delete(k);continue}const q=api.locate(p.x,p.y);if(q)next.set(k,{...p,map:q.map,localX:q.x,localY:q.y});}
+  if(next.size>PA.LIMIT)throw Error('Progressive boundary exceeds '+PA.LIMIT+' tiles');stageBoundary=next;stageModels.clear();saveProgressive();update('Progressive area boundary updated');stageStatus(next.size+' tiles defined. Choose a stage and enter its editor.');
+ }
+ function setStageMode(on){
+  if(on)document.body.dataset.progressiveStage=String(activeStage);else delete document.body.dataset.progressiveStage;
+  for(const q of ['.filebar','#draftPanel','#gatePanel','#advancedPanel']){const e=document.querySelector(q);if(e)e.inert=on;}
+  for(const id of ['openInteriors','openDrafts','walkStart','validateDraft']){const e=el(id);if(e)e.inert=on;}
+  el('advancedTool').value='off';el('editTool').value='select';gesture=null;resetSelection();refreshProgressive();
+ }
+ function stageModel(){return CrittersDraft.create({baseCell:(x,y)=>stageBoundary.has(x+','+y)?api.editCell(x,y):null,assets:api.assetEntries(),width:meta.width,height:meta.height,nativeStructure:api.nativeStructure,gameplayCheck:(b,g,a)=>!g?.entity&&api.gameplayCheck(b,g,a),gameplayFootprint:()=>null,objectCheck:()=>false});}
+ async function enterStage(n){
+  if(progressiveBusy||session?.busy()||!progressiveReady)return;if(!stageBoundary.size||!Number.isInteger(n)||n<0||n>4)throw Error('Define a boundary and choose a stage');
+  const prev=activeStage,prevModel=model;progressiveBusy=true;refreshProgressive();
+  try{
+   if(prev!==null)stageDrafts[prev]=model.snapshot().cells;
+   api.setConstructionPreview(n);
+   let next=stageModels.get(n);
+   if(!next){const records=stageDrafts[n];await api.prepareDraft(records);next=stageModel();if(records.length)next.restore(records);stageModels.set(n,next)}
+   api.setDraft(next.snapshot());activeStage=n;model=next;setStageMode(true);
+   stageStatus('Stage '+n+' · '+PA.stages[n].name+' · edits are restricted to the gold boundary. Ordinary map draft is temporarily hidden.');update('Editing independent construction stage '+n);
+  }catch(e){api.setConstructionPreview(prev);api.setDraft(prevModel.snapshot());activeStage=prev;model=prevModel;el('progressiveStage').value=String(prev??n);stageStatus('Cannot open stage: '+e.message);}
+  finally{progressiveBusy=false;refreshProgressive();schedule();}
+ }
+ function exitStage(){if(activeStage===null||progressiveBusy)return;stageDrafts[activeStage]=model.snapshot().cells;saveProgressive();api.setConstructionPreview(null);api.setDraft(mainModel.snapshot());activeStage=null;model=mainModel;setStageMode(false);refreshGates();update('Ordinary map draft restored');stageStatus('Construction stages saved separately.');}
+ function locateHome(){const home=api.progressiveHome();if(!home)throw Error('Native Personal Home not found');cam.z=Math.min(64,Math.max(20,Math.sqrt(canvas.width*canvas.height/18000)+1));cam.x=Math.max(0,Math.min(meta.width-canvas.width/cam.z,home.x+home.w/2-canvas.width/cam.z/2));cam.y=Math.max(0,Math.min(meta.height-canvas.height/cam.z,home.y+home.h/2-canvas.height/cam.z/2));schedule();stageStatus('Centered on Personal Home. Select the tiles you want to include.');}
+ function stageDownload(only){const raw=PA.validate(stageEnvelope(only),stageContext()),url=URL.createObjectURL(new Blob([JSON.stringify(raw,null,2)+'\\n'],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download=only===null?'hoshino-progressive-areas.json':'hoshino-homestead-stage-'+only+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);stageStatus('Exported '+(only===null?'all five stages':'stage '+only)+' · upload to repository for runtime integration');}
+ async function importProgressive(raw){
+  const v=PA.validate(raw,stageContext());const existing=stageBoundary.size>0;
+  if(v.stages.length===1&&existing&&!PA.equal(v.boundary,stageEnvelope().boundary))throw Error('Individual stage import requires identical boundary tiles');
+  if(existing&&!confirm('Replace '+(v.stages.length===5?'all progressive drafts':'the imported stage')+'?'))return;
+  const next=v.stages.length===5||!existing?Array.from({length:5},()=>[]):stageDrafts.slice();for(const st of v.stages)next[st.badge]=st.cells;
+  stageBoundary=new Map(v.boundary.map(p=>[PA.key(p),p]));stageDrafts=next;stageModels.clear();saveProgressive();update('Progressive area imported');stageStatus('Imported '+v.stages.length+' stage(s). Open a stage to inspect and edit its native draft.');
+ }
+ const stageGuard=fn=>{try{const r=fn();if(r?.catch)r.catch(e=>stageStatus(e.message))}catch(e){stageStatus(e.message)}};
+ el('progressiveLocate').onclick=()=>stageGuard(locateHome);
+ el('progressiveBoundarySelect').onclick=()=>execute(()=>bulkTool('area','Drag a tile rectangle, then use Replace / Add / Remove in Progressive areas'));
+ for(const [id,op] of [['progressiveReplace','replace'],['progressiveAdd','add'],['progressiveRemove','remove']])el(id).onclick=()=>stageGuard(()=>changeBoundary(op));
+ el('progressiveEnter').onclick=()=>stageGuard(()=>enterStage(Number(el('progressiveStage').value)));
+ el('progressiveStage').onchange=()=>{if(activeStage!==null)stageGuard(()=>enterStage(Number(el('progressiveStage').value)));};
+ el('progressiveExit').onclick=()=>stageGuard(exitStage);
+ el('progressiveCopyStage').onclick=()=>stageGuard(async()=>{if(activeStage===null)return;const src=Number(el('progressiveCopyFrom').value),dest=activeStage;if(src===dest)throw Error('Choose a different source stage');if(!confirm('Replace all edits in stage '+dest+' with stage '+src+'?'))return;progressiveBusy=true;refreshProgressive();try{await api.prepareDraft(stageDrafts[src]);const next=stageModel();if(stageDrafts[src].length)next.restore(PA.clone(stageDrafts[src]));api.setDraft(next.snapshot());stageModels.set(dest,next);model=next;stageDrafts[dest]=next.snapshot().cells;saveProgressive();resetSelection();update('Copied stage '+src+' to stage '+dest+'; source unchanged');}finally{progressiveBusy=false;refreshProgressive();schedule();}});
+ el('progressiveClearStage').onclick=()=>stageGuard(()=>{if(activeStage!==null&&confirm('Clear all edits in this stage only?')){model.clear();sync('Current stage reset to native baseline')}});
+ el('progressiveReset').onclick=()=>stageGuard(()=>{if(activeStage===null&&confirm('Remove boundary and all five stage drafts? Export a backup first.')){stageBoundary.clear();stageDrafts=Array.from({length:5},()=>[]);stageModels.clear();saveProgressive();update('Progressive area reset')}});
+ el('progressiveExportAll').onclick=()=>stageGuard(()=>stageDownload(null));el('progressiveExportStage').onclick=()=>stageGuard(()=>stageDownload(Number(el('progressiveStage').value)));
+ el('progressiveImport').onclick=()=>el('progressiveFile').click();
+ el('progressiveFile').onchange=async()=>{const file=el('progressiveFile').files[0];el('progressiveFile').value='';if(!file||activeStage!==null)return;try{if(file.size>64*1024*1024)throw Error('Progressive draft exceeds 64 MiB');await importProgressive(JSON.parse(await file.text()))}catch(e){stageStatus(e.message)}};
+ PA.read().then(raw=>{if(raw){const v=PA.validate(raw,stageContext());stageBoundary=new Map(v.boundary.map(p=>[PA.key(p),p]));for(const st of v.stages)stageDrafts[st.badge]=st.cells;stageStatus('Recovered saved progressive area.');}}).catch(e=>{progressiveStorageFailed=true;el('progressiveStorage').textContent='Saved progressive area unavailable: '+e.message+' · Import exported backup';}).finally(()=>{progressiveReady=true;refreshProgressive();schedule()});
  function refreshBulk(){
   el('bulkSummary').textContent=area?area.w+' × '+area.h+' · '+(area.w*area.h).toLocaleString()+' tiles':'No area selected';
   el('bulkClipboard').textContent=areaClip?areaClip.w+' × '+areaClip.h+' stamp · '+areaClip.cells.length.toLocaleString()+' recorded tiles':'No area copied';
@@ -138,9 +211,9 @@ root.createDraftControls=function({api,meta,canvas,ctx,cam,proof,getAsset,point,
  el('bulkFile').onchange=async()=>{const file=el('bulkFile').files[0];el('bulkFile').value='';if(!file)return;try{if(file.size>64*1024*1024)throw Error('Stamp file too large');const raw=JSON.parse(await file.text());areaClip=model.validateAreaClip(raw);clipboardKind='area';update('Stamp imported · choose Paste stamp')}catch(e){update(e.message)}};
  function copy(){execute(()=>{if(area)return copyArea();clip=model.clipboard(selection);clipboardKind='assets';update(clip.length+' copied. Select Paste or Ctrl+V, then click a destination.')})}
  el('editReplace').onclick=()=>execute(()=>{const a=getAsset();if(!a)throw Error('Choose replacement artwork from the asset library');if(el('structuralMode').checked&&selection.some(p=>{const c=model.current(p.x,p.y);return c?.structuralSource||c?.structuralProposal})){const r=model.structuralEdit(selection,'replace',a.id);selection=r.selection;return sync(r.changedAssets+' structural assets replaced in proposal; native collision unchanged')}const r=model.replace(selection,a.id);selection=r.selection;sync(r.replaced+' existing assets replaced; terrain and boundary collision preserved')});
- el('objectMove').onclick=()=>execute(()=>{if(!objectSelection)throw Error('Select an object first');el('editTool').value='objectMove';update('Click the new upper-left tile for '+objectSelection.name)});
+ el('objectMove').onclick=()=>execute(()=>{if(activeStage!==null)throw Error('Linked object relocation belongs to the ordinary map draft');if(!objectSelection)throw Error('Select an object first');el('editTool').value='objectMove';update('Click the new upper-left tile for '+objectSelection.name)});
  el('objectStack').onchange=()=>{const id=el('objectStack').value;if(!id){objectSelection=null;linkedSelection=null;update('Click the scenery to select it again');return}const o=lastObjectStack.find(o=>o.id===id);if(o){objectSelection=o;selection=[];linkedSelection=gameplayEntities.find(e=>e.map===o.map&&e.x===o.localX&&e.y===o.localY&&((o.kind==='door'&&['entrance','warp'].includes(e.kind))||e.kind===o.kind))||null;update(o.name+' selected. Use Move object preview or Delete.')}};
- el('linkedMove').onclick=()=>execute(()=>{if(!linkedSelection?.eligible)throw Error('This linked object is protected');el('gameplayEntity').value=linkedSelection.id;el('editTool').value='entityEdit';update('Click a valid destination'+(linkedSelection.kind==='building'?' (upper-left footprint anchor)':'')+' for '+linkedSelection.name)});
+ el('linkedMove').onclick=()=>execute(()=>{if(activeStage!==null)throw Error('Linked object relocation belongs to the ordinary map draft');if(!linkedSelection?.eligible)throw Error('This linked object is protected');el('gameplayEntity').value=linkedSelection.id;el('editTool').value='entityEdit';update('Click a valid destination'+(linkedSelection.kind==='building'?' (upper-left footprint anchor)':'')+' for '+linkedSelection.name)});
  el('structuralMode').onchange=()=>{resetSelection();update(el('structuralMode').checked?'Structural proposal mode: select existing trees, fences, cliffs or ledges. Native collision remains unchanged; validation blocks publication.':'Standard editing mode')};
  el('editUndo').onclick=()=>history('undo');el('editRedo').onclick=()=>history('redo');el('editDelete').onclick=remove;el('editCopy').onclick=copy;
  el('editClear').onclick=()=>{if(session?.busy())return;if(confirm('Clear all draft edits? This can be undone.')){model.clear();resetSelection();sync('Draft cleared')}};
@@ -156,6 +229,7 @@ root.createDraftControls=function({api,meta,canvas,ctx,cam,proof,getAsset,point,
   if(linkedSelection&&!objectSelection){const d=model.snapshot().cells.find(c=>c.gameplay?.entity?.id===linkedSelection.id),q=d||api.project({map:linkedSelection.map,x:linkedSelection.x,y:linkedSelection.y});if(q){ctx.strokeStyle='#9deaff';ctx.strokeRect((q.x-cam.x)*cam.z,(q.y-cam.y)*cam.z,(linkedSelection.w||1)*cam.z,(linkedSelection.h||1)*cam.z)}}
   if(el('showReviewMarks').checked)for(const c of visible)if(c.structuralProposal||c.terrainProposal||c.objectProposal||c.recoveryProposal){ctx.strokeStyle='#f4b35b';rect(c,'#f4b35b');}
   for(const p of selection){rect(p,'#9deaff');const a=CrittersConstruction.spec(model.current(p.x,p.y)?.asset?.assetId);if(a?.directional){ctx.fillStyle='#fff5b0';ctx.font=Math.max(12,cam.z*.65)+'px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(({N:'↑',E:'→',S:'↓',W:'←'})[a.direction],(p.x+.5-cam.x)*cam.z,(p.y+.5-cam.y)*cam.z)}}
+  if(stageBoundary.size&&el('progressiveShowBoundary').checked){ctx.save();ctx.strokeStyle='#f6cc76';ctx.fillStyle='#f6cc7618';ctx.lineWidth=2;const left=Math.floor(cam.x)-1,top=Math.floor(cam.y)-1,right=Math.ceil(cam.x+canvas.width/cam.z)+1,bottom=Math.ceil(cam.y+canvas.height/cam.z)+1;for(const p of stageBoundary.values()){if(p.x<left||p.y<top||p.x>right||p.y>bottom)continue;const x=(p.x-cam.x)*cam.z,y=(p.y-cam.y)*cam.z;ctx.fillRect(x,y,cam.z,cam.z);ctx.beginPath();if(!stageBoundary.has((p.x-1)+','+p.y)){ctx.moveTo(x,y);ctx.lineTo(x,y+cam.z)}if(!stageBoundary.has((p.x+1)+','+p.y)){ctx.moveTo(x+cam.z,y);ctx.lineTo(x+cam.z,y+cam.z)}if(!stageBoundary.has(p.x+','+(p.y-1))){ctx.moveTo(x,y);ctx.lineTo(x+cam.z,y)}if(!stageBoundary.has(p.x+','+(p.y+1))){ctx.moveTo(x,y+cam.z);ctx.lineTo(x+cam.z,y+cam.z)}ctx.stroke()}ctx.restore()}
   if(area){ctx.save();ctx.strokeStyle='#9deaff';ctx.fillStyle='#9deaff18';const x=(area.x-cam.x)*cam.z,y=(area.y-cam.y)*cam.z,w=area.w*cam.z,h=area.h*cam.z;ctx.fillRect(x,y,w,h);ctx.strokeRect(x,y,w,h);ctx.restore();}
   if(tool()==='areaPaste'&&hover&&areaClip){ctx.save();ctx.strokeStyle='#f0d68c';ctx.fillStyle='#f0d68c22';const x=(hover.x-cam.x)*cam.z,y=(hover.y-cam.y)*cam.z,w=areaClip.w*cam.z,h=areaClip.h*cam.z;ctx.fillRect(x,y,w,h);ctx.strokeRect(x,y,w,h);ctx.restore();}
   if(gesture?.tool==='box'||gesture?.tool==='area'){const a=gesture.start,b=gesture.last;ctx.strokeStyle='#9deaff';ctx.setLineDash([5,3]);ctx.strokeRect((Math.min(a.x,b.x)-cam.x)*cam.z,(Math.min(a.y,b.y)-cam.y)*cam.z,(Math.abs(a.x-b.x)+1)*cam.z,(Math.abs(a.y-b.y)+1)*cam.z)}
@@ -166,8 +240,9 @@ root.createDraftControls=function({api,meta,canvas,ctx,cam,proof,getAsset,point,
   if(tool()==='paint'&&hover&&getAsset()?.placeable&&!getAsset().building){const a=getAsset(),ghost=placementGhost;if(api.paintPreview(a.id,ghost,performance.now(),true)){ctx.globalAlpha=.65;ctx.drawImage(ghost,(hover.x-cam.x)*cam.z,(hover.y-cam.y-1)*cam.z,cam.z,cam.z*2);ctx.globalAlpha=1;}}
   session?.draw(ctx);ctx.restore();
  }
- window.addEventListener('beforeunload',e=>{if(session?.unsaved()){e.preventDefault();e.returnValue='';}});
- session=root.createEditorSession({api,model,meta,canvas,cam,proof,point,schedule,sync,update,resetSelection});
+ window.addEventListener('beforeunload',e=>{if(session?.unsaved()||progressiveStorageFailed&&stageBoundary.size){e.preventDefault();e.returnValue='';}});
+ session=root.createEditorSession({api,model:mainModel,meta,canvas,cam,proof,point,schedule,sync,update,resetSelection});
+ el('progressiveShowBoundary').onchange=schedule;
  el('editTool').disabled=false;update();return {draw,model};
 };
 })(window);
