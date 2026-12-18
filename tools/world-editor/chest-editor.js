@@ -20,15 +20,15 @@ root.createChestEditor=function({api,proof,canvas,ctx,cam,point,schedule,nativeM
  function positionCheck(p,room,ignore){
   if(at(p.map,p.x,p.y)?.id!==ignore&&at(p.map,p.x,p.y))throw Error('A chest already occupies this tile');
   if(room){const M=root.CrittersInterior;if(p.x<0||p.y<0||p.x>=room.w||p.y>=room.h||M.protectedAt(room,p.x,p.y)||M.at(room,p.x,p.y)||M.collisionAt(room,p.x,p.y)==='block')throw Error('Choose an unoccupied walkable room tile');return}
-  const why=api.chestTarget(p.map,p.x,p.y);if(why)throw Error(why);
+  const why=api.chestTarget(p.map,p.x,p.y,ignore);if(why)throw Error(why);
  }
  function filterItems(){const q=el('chestItemSearch').value.trim().toLowerCase(),list=el('chestRewardItem'),old=list.value;list.replaceChildren(...items.filter(i=>i.name.toLowerCase().includes(q)).map(i=>new Option(i.name+(i.kind==='module'?' · module':''),i.id)));if([...list.options].some(o=>o.value===old))list.value=old;quantityLimit()}
  function quantityLimit(){const i=byId.get(el('chestRewardItem').value),qty=el('chestQuantity');qty.max=i?.unique?1:999;if(i?.unique)qty.value=1;}
  function rewards(){const list=el('chestRewards');list.replaceChildren(...pending.rewards.map(r=>new Option(byId.get(r.item)?.name+' ×'+r.quantity,r.item)))}
  function preview(frame=0){const c=el('chestPreview'),g=c.getContext('2d');g.clearRect(0,0,96,96);C.draw(g,0,0,96,frame)}
  function configure(c){pending=JSON.parse(JSON.stringify(c));el('chestPosition').textContent=c.map+' · '+c.x+', '+c.y;el('chestName').value=c.name;el('chestBadges').value=c.badges;el('chestDays').value=c.respawnDays;el('chestKey').replaceChildren(new Option('No key required',''),...items.filter(i=>i.kind==='inventory').map(i=>new Option(i.name,i.id)));el('chestKey').value=c.keyItem;el('chestConsume').checked=c.consumeKey;el('chestItemSearch').value='';filterItems();rewards();preview();el('chestDialogStatus').textContent='';dialog.showModal()}
- function createAt(p,room){positionCheck(p,room);const source=moveId&&get();const c=source?{...source,...p,id:armed==='duplicate'?id():source.id}:{...p,id:id(),name:'Treasure chest',rewards:[{item:byId.has('Potion')?'Potion':items[0].id,quantity:1}],badges:0,keyItem:'',consumeKey:false,respawnDays:0};moveId=null;setTool(false);configure(c)}
- function clickAt(p,room=null){if(document.body.dataset.walkTest||document.body.dataset.progressiveStage!==undefined)return false;const hit=at(p.map,p.x,p.y);if(armed==='select'){selected=hit?.id||null;refresh();if(hit)configure(hit);return true}if(armed){createAt(p,room);return true}return false;}
+ function createAt(p,room){const source=moveId&&get();positionCheck(p,room,armed==='move'?source?.id:undefined);const c=source?{...source,...p,id:armed==='duplicate'?id():source.id}:{...p,id:id(),name:'Treasure chest',rewards:[{item:byId.has('Potion')?'Potion':items[0].id,quantity:1}],badges:0,keyItem:'',consumeKey:false,respawnDays:0};moveId=null;setTool(false);configure(c)}
+ function clickAt(p,room=null){if(document.body.dataset.projectBusy||document.body.dataset.walkTest||document.body.dataset.progressiveStage!==undefined)return false;const hit=at(p.map,p.x,p.y);if(armed==='select'){selected=hit?.id||null;refresh();if(hit)configure(hit);return true}if(armed){createAt(p,room);return true}return false;}
  // Registered before other capture listeners; the dedicated chest tool owns its click.
  canvas.addEventListener('pointerdown',e=>{if(!armed||e.button!==0||document.body.dataset.walkTest||document.body.dataset.progressiveStage!==undefined)return;e.preventDefault();e.stopImmediatePropagation();guard(()=>{if(!nativeMode())throw Error('Zoom in to native artwork');const p=point(e),q=api.locate(Math.floor(cam.x+p.x/cam.z),Math.floor(cam.y+p.y/cam.z));if(!q)throw Error('Choose a map tile');clickAt(q)});},true);
  canvas.addEventListener('dblclick',e=>{if(armed){e.preventDefault();e.stopImmediatePropagation()}},true);
@@ -54,6 +54,7 @@ root.createChestEditor=function({api,proof,canvas,ctx,cam,point,schedule,nativeM
   busy:()=>dialog.open,
   read:bundle,
   prepare(raw){return C.validate(raw,items,proof.manifest).chests;},
+  check(next){for(const c of next){const room=root.CrittersPlaytestInterior?.(c.map);if(room){const M=root.CrittersInterior;if(c.x<0||c.y<0||c.x>=room.w||c.y>=room.h||M.protectedAt(room,c.x,c.y)||M.at(room,c.x,c.y)||M.collisionAt(room,c.x,c.y)==='block')throw Error(c.name+': incompatible interior position');}else{const why=api.chestTarget(c.map,c.x,c.y,c.id);if(why)throw Error(c.name+': '+why);}}},
   apply(next){api.chestSet(next);records=next;history=[];redo=[];selected=null;moveId=null;setTool(false);refresh();schedule();},
   persist(){try{localStorage.setItem(storageKey,JSON.stringify(bundle()));storageBlocked=false;status('Project chest draft saved');return true}catch(e){status('Chest autosave failed: '+e.message);return false;}}
  };
