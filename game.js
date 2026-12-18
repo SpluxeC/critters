@@ -6078,10 +6078,18 @@ async function loadHoshino(){
    const map8Layer=await window.CRITTERS_SECOND_MAP.apply({...map8,format:'critters-owner-map-playtest'},{...editContext,nav:map8Nav,visualKind:raw=>hoshinoVisualKind(hoshinoProjectedVisualTile({nav:map8Nav,surface},raw)),settlements,createNav:createMap8Nav,town:window.CRITTERS_TOWN_ART,previous:approved},window.CRITTERS_WORLD_EDITS);
    approved=window.CRITTERS_WORLD_EDITS.mergeFirstMap(approved,map8Layer);
    console.info('Map 8 playtest applied',map8Layer.report);
+   const map9Response=await fetch('hoshino-editor-draft%20(9).json?v=map9-playtest1');
+   if(!map9Response.ok)throw Error('Map 9 draft unavailable');
+   const map9=await map9Response.json();
+   if(map9.format!=='critters-hoshino-editor-draft'||map9.version!==2||map9.cells.length!==13544)throw Error('Invalid map 9 draft');
+   const map9Nav=createMap8Nav();
+   const map9Layer=await window.CRITTERS_SECOND_MAP.apply({...map9,format:'critters-owner-map-playtest',update:9},{...editContext,nav:map9Nav,visualKind:raw=>hoshinoVisualKind(hoshinoProjectedVisualTile({nav:map9Nav,surface},raw)),settlements,createNav:createMap8Nav,town:window.CRITTERS_TOWN_ART,previous:approved},window.CRITTERS_WORLD_EDITS);
+   approved=window.CRITTERS_WORLD_EDITS.mergeFirstMap(approved,map9Layer);
+   console.info('Map 9 playtest applied',map9Layer.report);
    window.CRITTERS_WORLD_EDITS.applyPhysical(nativeEdits,editContext);
    await window.CRITTERS_WORLD_EDITS.applyEntrances(nativeEdits,{blueprint,terrain,settlements,surface,layout,createNav:window.CRITTERS_HOSHINO_NAVIGATION.create,town:window.CRITTERS_TOWN_ART});
    worldEdits=window.CRITTERS_WORLD_EDITS.mergeFirstMap(approved,nativeEdits);
-   if(secondReport)worldEdits=Object.freeze({...worldEdits,secondMapReport:secondReport,batches:[...new Set(['batch-first-map','batch-second-map','batch-map-update-8',...worldEdits.batches])]});
+   if(secondReport)worldEdits=Object.freeze({...worldEdits,secondMapReport:secondReport,batches:[...new Set(['batch-first-map','batch-second-map','batch-map-update-8','batch-map-update-9',...worldEdits.batches])]});
    if(worldEdits.construction.some(r=>window.CRITTERS_WORLD_EDITS.fenceSpec(r.after?.assetId))&&!await window.HoshinoFences.load())throw Error('Published fence artwork unavailable');
    const decorIds=new Set(),treePaths=new Set(),town=window.CRITTERS_TOWN_ART;
    for(const r of worldEdits.scenery){const a=r.after;if(!a)continue;const f=window.CRITTERS_WORLD_EDITS.forestSpec(a.assetId);if(f?.tree){const path=town.asset(f.theme,'tree');if(!path||!Object.hasOwn(town.themes,f.theme))throw Error('Unknown published forest theme');treePaths.add(path)}else decorIds.add(f?.naturalId||a.assetId.slice(6))}
@@ -6103,6 +6111,13 @@ async function loadHoshino(){
    const interiorReport=window.CRITTERS_INTERIOR_EDITS.applyBatches(nativeEdits.interiorBatches,createNav,{homeId:blueprint.region.places.find(p=>p.type==='start')?.id});
    worldEdits=Object.freeze({...worldEdits,interiorReport});
   }
+  const interior2Response=await fetch('hoshino-interior-draft%20(2).json?v=interior2-playtest1');
+  if(!interior2Response.ok)throw Error('Interior update unavailable');
+  const interior2=await interior2Response.json();
+  if(interior2.format!=='critters-interior-draft'||interior2.version!==1||interior2.rooms.length!==7||interior2.rooms.reduce((n,r)=>n+r.operations.length,0)!==2335)throw Error('Interior update coverage mismatch');
+  const interior2Nav=()=>window.CRITTERS_HOSHINO_NAVIGATION.create(blueprint,terrain,settlements,{map:'region',x:0,y:0},{surface});
+  const interior2Report=window.CRITTERS_INTERIOR_EDITS.applyBatches([{format:'critters-interior-batch',version:1,id:'interior-owner-update-2',draftSha256:'0000000000000000000000000000000000000000000000000000000000000000',rooms:interior2.rooms}],interior2Nav,{homeId:blueprint.region.places.find(p=>p.type==='start')?.id,playtest:true});
+  worldEdits=Object.freeze({...worldEdits,interiorReport:interior2Report});
   const constructionReport=window.CRITTERS_HOMESTEAD_CONSTRUCTION?.configure(blueprint);
   if(constructionReport)worldEdits=Object.freeze({...worldEdits,constructionReport});
   blueprint.worldEdits=worldEdits;

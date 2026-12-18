@@ -25,7 +25,7 @@ async function loadRelease(d,read,hash){
  return validate(JSON.parse(new TextDecoder().decode(raw)));
 }
 async function apply(data,ctx,W){
- const playtest=data.format==='critters-owner-map-playtest';if(!playtest)validate(data);else if(data.cells.length!==14955)throw Error('Map 8 cell coverage mismatch');const batchId=playtest?'batch-map-update-8':'batch-second-map';const {blueprint,surface,terrain,settlements,nav,visualKind,habitatRule,town,createNav}=ctx;
+ const playtest=data.format==='critters-owner-map-playtest',map9=playtest&&data.update===9,coverage=map9?{cells:13544,asset:12453,terrain:1202,encounter:0,objects:9}:{cells:14955,asset:13114,terrain:555,encounter:1473,objects:1};if(!playtest)validate(data);else if(data.cells.length!==coverage.cells)throw Error('Map playtest cell coverage mismatch');const batchId=playtest?'batch-map-update-'+(map9?9:8):'batch-second-map';const {blueprint,surface,terrain,settlements,nav,visualKind,habitatRule,town,createNav}=ctx;
  const scenery=new Map(),ground=new Map(),encounters=new Map(),construction=new Map(),objects=new Map(),fences=[],moves=[],warnings=[],buildingChecks=[];
  const counts={cells:0,operations:0,asset:0,terrain:0,encounter:0,objects:0};
  const coord=c=>({x:c.x,y:c.y,map:c.map,localX:c.localX,localY:c.localY});
@@ -112,7 +112,7 @@ async function apply(data,ctx,W){
  for(const v of moves){counts.objects++;if(v.prefix==='building'){objects.set(v.id,{...coord(v.c),sourceId:v.id,kind:'building',before:v.source,after:{x:v.b.x,y:v.b.y,w:v.b.w,h:v.b.h}});continue;}
   const {o,q,m,before}=v;
   if(!m){(blueprint.region.editorWorldActorPositions??={})[o.id]={x:q.x,y:q.y};}
-  else{const dx=q.x-o.x,dy=q.y-o.y;o.x=q.x;o.y=q.y;if(Array.isArray(o.patrol))o.patrol=o.patrol.map(p=>({...p,x:p.x+dx,y:p.y+dy}));}
+  else{const dx=q.x-o.x,dy=q.y-o.y;o.x=q.x;o.y=q.y;if(o.ambientScene){const actor=m.npcs?.find(a=>a.ambientDialogue?.anchorId===o.id||'ambient-scene:'+a.id===o.id);if(actor?.sceneDecoration)actor.sceneDecoration={...actor.sceneDecoration,x:q.x,y:q.y};}if(Array.isArray(o.patrol))o.patrol=o.patrol.map(p=>({...p,x:p.x+dx,y:p.y+dy}));}
   objects.set(o.id,{...coord(v.c),sourceId:o.id,kind:v.prefix,before,after:{...clone(o),x:q.x,y:q.y}});
  }
  // Reconnect fences, including neighbors surviving the earlier map.
@@ -132,7 +132,7 @@ async function apply(data,ctx,W){
  }
  for(const {c,m} of prepared){const raw=surface.sample(c.x,c.y),p=raw.position;if(c.asset?.boundary&&nextNav.valid(p,cap))warnings.push('Forest collision '+c.x+','+c.y);if(own(c.gameplay||{},'encounter')){const wanted=c.gameplay.encounter==='none'?null:profiles.get(c.gameplay.encounter).kind;if(habitatRule(raw.tile,m,p.x,p.y)!==wanted)warnings.push('Encounter eligibility '+c.x+','+c.y);}}
  counts.operations=counts.asset+counts.terrain+counts.encounter+counts.objects;
- for(const k of Object.keys(playtest?{cells:14955,asset:13114,terrain:555,encounter:1473,objects:1}:expected))if(counts[k]!==(playtest?{cells:14955,asset:13114,terrain:555,encounter:1473,objects:1}:expected)[k])throw Error('Incomplete map installation '+k);
+ for(const k of Object.keys(playtest?coverage:expected))if(counts[k]!==(playtest?coverage:expected)[k])throw Error('Incomplete map installation '+k);
  const report={...counts,buildingChecks,entranceLanes,warnings,playtest:true};
  const lookup=rows=>(m,x,y)=>rows.get(K(m,x,y))||null;
  return {scenery:[...scenery.values()],terrain:[...ground.values()],encounters:[...encounters.values()],construction:[...construction.values()],objects:[...objects.values()],sceneryAt:lookup(scenery),terrainAt:lookup(ground),encounterAt:lookup(encounters),constructionAt:lookup(construction),objectById:id=>objects.get(id)||null,batches:[batchId],rules:[],entrances:[],history:[],ruleAt:()=>null,report};

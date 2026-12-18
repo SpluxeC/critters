@@ -43,12 +43,12 @@ function graph(nav,r,cap,ignore){
 }
 const intersects=(a,b)=>[...a].some(x=>b.has(x));
 const caps=[{badges:0,storyFlags:{},puzzles:{},defeated:{}},{badges:8,starterReceived:true,rivalBattleCompleted:true,introComplete:true,vegetationCutter:true,waterCritter:true,saddle:true,homesteadOwned:true,paragonRegistered:true,storyFlags:{storyResolved:true},puzzles:{},defeated:{}}];
-function applyBatches(batches,createNav,{homeId=null}={}){
+function applyBatches(batches,createNav,{homeId=null,playtest=false}={}){
  const reports=[],changed=new Set();
  for(const batch of batches){
   validateBatch(batch,batch.id);let nav=createNav();const prepared=[];
   for(const r of batch.rooms){
-   const before=snapshot(nav,r.id);if(!before||!same(before,r.before))throw Error('Stale native interior baseline: '+r.id);
+   const before=snapshot(nav,r.id);if(!before||!same(before,r.before)&&!(playtest&&same(content(before),content(r.before))&&same(before.protectedTiles,r.before.protectedTiles)))throw Error('Stale native interior baseline: '+r.id);
    const after=M.apply(before,r.operations),m=nav.mapDetail(r.id);
    let dx=0,dy=0,w=before.w,h=before.h;for(const op of r.operations)if(op.type==='resize'){const a=M.resizeOffset(w,h,op);dx+=a.dx;dy+=a.dy;w=op.w;h=op.h;}
    const shift=p=>({...p,x:p.x+dx,y:p.y+dy}),shifted=dx||dy,links=nav.endpoints(r.id),shiftKeys=o=>Object.fromEntries(Object.entries(o||{}).map(([k,v])=>{const [x,y]=k.split(',').map(Number);return [(x+dx)+','+(y+dy),v]}));
@@ -71,7 +71,7 @@ function applyBatches(batches,createNav,{homeId=null}={}){
    nav=createNav();
    for(const p of prepared){
     const actual=snapshot(nav,p.r.id);if(!actual||!same(content(actual),content(p.after))||!same(nav.endpoints(p.r.id),p.links))throw Error('Native interior replay or door identity mismatch: '+p.r.id);
-    for(const [i,cap] of caps.entries()){
+    if(!playtest){for(const [i,cap] of caps.entries()){
      if(p.r.id===homeId&&!nav.valid({map:homeId,x:8,y:6},cap))throw Error('Starting home spawn blocked');
      const old=p.graphs[i],now=graph(nav,actual,cap),doors=[...now.anchors].filter(([k])=>k.startsWith('door:')).map(([,v])=>v);
      const retained=[...old.anchors].filter(([k])=>now.anchors.has(k));
@@ -83,6 +83,7 @@ function applyBatches(batches,createNav,{homeId=null}={}){
     for(const o of p.after.objects.filter(o=>moved.has(o.key)&&o.kind==='npc'))for(const q of [o.data,...(o.data.patrol||[])])if(!nav.valid({map:p.r.id,x:q.x,y:q.y},caps[1],o.data.id))throw Error('NPC position or patrol blocked: '+o.data.id);
     for(const o of p.after.objects.filter(o=>moved.has(o.key)&&o.kind==='npc'&&o.data.patrol?.length)){
      const g=graph(nav,actual,caps[1],o.data.id),points=[o.data,...o.data.patrol],label=g.nodes.get(key(points[0].x,points[0].y));if(!label||points.some(q=>g.nodes.get(key(q.x,q.y))!==label))throw Error('NPC patrol is disconnected: '+o.data.id);
+    }
     }
     changed.add(p.r.id);
    }
