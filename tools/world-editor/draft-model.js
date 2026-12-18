@@ -314,7 +314,7 @@ function create({baseCell,assets,width,height,nativeStructure=()=>null,gameplayC
      if(p.scenery.length){
       const [first,...rest]=p.scenery,a=definition(first.assetId),mode=placement(empty,a,{allowProposals,boundary:!!first.boundary,overwriteFlowers:false});
       if(!mode||mode==='proposal'&&!allowProposals||rest.length&&!allowProposals){skipped++;continue}
-      const make=v=>({...v,id:'draft:'+ ++serial,origin:'draft'});
+      const make=v=>({assetId:v.assetId,id:'draft:'+ ++serial,origin:'draft',...(v.boundary?{boundary:true}:{}),...(v.w!==undefined&&v.h!==undefined?{w:v.w,h:v.h}:{})});
       next={...empty,asset:make(first),stack:rest.map(make),structuralProposal:mode==='proposal'};scenery+=p.scenery.length;changed=true;
      }else if(old&&replace){next=empty;changed=true}
     }else if(p.scenery?.length){skipped++;continue}
