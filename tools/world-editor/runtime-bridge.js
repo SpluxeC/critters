@@ -4,8 +4,8 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
  const native=await loadHoshino();
  const {blueprint,terrain,settlements,surface,layout}=native;
  const nav=window.CRITTERS_HOSHINO_NAVIGATION.create(blueprint,terrain,settlements,{map:'region',x:0,y:0},{surface});
- let constructionPreview=null;
- const population=window.CRITTERS_HOSHINO_POPULATION.create(blueprint,nav,terrain,()=>false,()=>constructionPreview??4,()=>constructionPreview??8);
+ let constructionPreview=null,advancedBadgePreview=null;
+ const population=window.CRITTERS_HOSHINO_POPULATION.create(blueprint,nav,terrain,()=>false,()=>constructionPreview??4,()=>constructionPreview??advancedBadgePreview??8);
  const clone=v=>v==null?v:JSON.parse(JSON.stringify(v));
  const chartList=layout.charts();
  const chartIds=new Set(chartList.map(c=>c.id));
@@ -140,6 +140,7 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
    if(kind==='npc')q.source={...o.source,x:q.localX,y:q.localY,home:{x:q.localX,y:q.localY},patrol:[]};
    return [q];
   });
+  if(advancedBadgePreview!==null&&constructionPreview===null)view.actors=(view.actors||[]).filter(o=>{const a=advancedDraft.get(o.sourceMap+':npc:'+o.id);return a?.minBadge===undefined||advancedBadgePreview>=a.minBadge&&advancedBadgePreview<=a.maxBadge;});
   for(const o of view.actors||[]){const a=advancedDraft.get(o.sourceMap+':npc:'+o.id);if(a){o.face=({N:'up',E:'right',S:'down',W:'left'})[a.facing];o.source={...o.source,face:o.face,facing:a.facing,routine:a.routine,patrol:a.patrol};}}
   return view;
  }
@@ -245,9 +246,10 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
   if(!n)return null;
   return advancedNpcRecord(map,n,hit?{x:p.x,y:p.y}:n);
  }
- function advancedNpcRecord(map,n,p=n){return clone({map,id:n.id,name:n.name||n.id,type:n.type,ordinary:ADV.ordinary(n),dialogue:n.editorDialogue??n.dialogue??'',minBadge:n.editorBadgeVisibility?.min??0,maxBadge:n.editorBadgeVisibility?.max??8,stepMs:n.editorStepMs??null,waitMs:n.editorWaitMs??null,x:p.x,y:p.y,facing:['N','E','S','W'].includes(n.facing)?n.facing:({up:'N',right:'E',down:'S',left:'W'})[n.face]||'S',routine:n.routine==='stationary'||!n.patrol?.length?'stationary':n.routine==='pingpong'?'pingpong':'loop',patrol:n.routine==='stationary'?[]:n.patrol||[]});
+ function advancedNpcRecord(map,n,p=n){return clone({map,id:n.id,name:n.name||n.id,mapName:nav.mapName&&map==='region'?'Hoshino Region':blueprint.region.places.find(p=>p.id===map)?.name||map,type:n.type,ordinary:ADV.ordinary(n),dialogue:n.editorDialogue??n.dialogue??'',minBadge:n.editorBadgeVisibility?.min??0,maxBadge:n.editorBadgeVisibility?.max??8,stepMs:n.editorStepMs??null,waitMs:n.editorWaitMs??null,x:p.x,y:p.y,facing:['N','E','S','W'].includes(n.facing)?n.facing:({up:'N',right:'E',down:'S',left:'W'})[n.face]||'S',routine:n.routine==='stationary'||!n.patrol?.length?'stationary':n.routine==='pingpong'?'pingpong':'loop',patrol:n.routine==='stationary'?[]:n.patrol||[]});
  }
- function advancedRoster(){return clone(chartMaps.flatMap(map=>population.actors(map).map(n=>advancedNpcRecord(map,n))).sort((a,b)=>a.name.localeCompare(b.name)||a.map.localeCompare(b.map)||a.id.localeCompare(b.id)));}
+ function advancedRoster(){return clone(chartMaps.flatMap(map=>population.allActors(map).map(n=>advancedNpcRecord(map,n))).sort((a,b)=>a.name.localeCompare(b.name)||a.map.localeCompare(b.map)||a.id.localeCompare(b.id)));}
+ function advancedSetBadgePreview(n){if(n!==null&&(!Number.isInteger(n)||n<0||n>8))throw Error('Invalid badge preview');advancedBadgePreview=n;}
  function advancedReport(){return clone(blueprint.worldEdits?.advancedReport||null);}
  function advancedActor(map,id){const n=population.actors(map).find(o=>o.id===id);return n?clone({facing:n.facing,routine:n.routine,patrol:n.patrol}):null;}
  function advancedValid(p,ignore){if(!p||nav.endpoints(p.map).some(e=>e.x===p.x&&e.y===p.y))return false;const a=advancedDraft.get(p.map+':'+p.x+','+p.y);return a?.mode==='block'?false:a?.mode==='open'?!!ADV.collisionTarget(advancedContext,p):nav.valid(p,ADV.FULL,ignore);}
@@ -976,7 +978,7 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
   return window.CrittersWorldAudit.capture({nav,surface,maps,createSession,graph:editorAuditGraph,graphTopology:topology,seams:auditSeams(),region,excludeEditorGates});
  }
  return Object.freeze({
-  setConstructionPreview,progressiveHome,advancedSet,advancedCollision,advancedNPC,advancedRoster,advancedActor,advancedReport,advancedValid,auditNativeWorld,verifyPublishedBatch,regionalAuditSeeds,saveRecoveryReachable,saveRecoveryAccepted,
+  setConstructionPreview,progressiveHome,advancedSet,advancedCollision,advancedNPC,advancedRoster,advancedSetBadgePreview,advancedActor,advancedReport,advancedValid,auditNativeWorld,verifyPublishedBatch,regionalAuditSeeds,saveRecoveryReachable,saveRecoveryAccepted,
   metadata:()=>clone({draftCapacity:250000,editorBuild:'release-review-13',width:terrain.width,height:terrain.height,cellSize:terrain.cellSize,tilePixels:S,charts:chartList,maps,connectors:layout.connections().length,seams:surface.seamLanes().length}),
   overview:()=>{const result=[];for(let y=0;y<blueprint.region.h;y++)for(let x=0;x<blueprint.region.w;x++){const c=terrain.cell(x,y);result.push(c?.terrain||blueprint.region.terrain[y*blueprint.region.w+x])}return clone({w:blueprint.region.w,h:blueprint.region.h,tiles:result})},
   interiorAt,interiorRooms,interiorSnapshot,interiorReleaseReport,secondMapReleaseReport,renderInterior,entranceCompilePlan,verifyCompiledEntrances,gameplayCompilePlan,verifyCompiledGameplay,forestCompilePlan,verifyCompiledForest,constructionCompilePlan,compiledConstructionAt,verifyCompiledTraversal,assetCompilePlan,regionalCompilePlan,verifyCompiledRegional,terrainCompilePlan,auditSeams,editCell,inspectCell,sceneryEvidence,habitatCompilePlan,prepareDraft,startWalk,stepWalk,stopWalk,gameplayCheck,gameplayFootprint,objectCheck,newBuildingCheck,objectsAt,gateList,gateRequirements:()=>clone(gateRequirements),gameplayEntities:()=>clone(gameplayEntities),encounterProfiles:()=>clone(encounterProfiles),validateDraft,forestInfo:(x,y)=>clone(forestInfo(x,y)),nativeStructure:(x,y)=>clone(nativeStructure(x,y)),constructionInfo:(x,y)=>clone(constructionInfo(x,y)),setDraft,renderViewport,paintPreview,assetEntries:()=>clone(productionEntries),sample,sampleWindow,collisionWindow,collisionEdgesWindow,detail,entities,project:p=>clone(surface.project(p)),locate:(x,y)=>clone(surface.locate(x,y)),assetRegistry:()=>clone(registry)
