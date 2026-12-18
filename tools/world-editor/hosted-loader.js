@@ -53,7 +53,7 @@ async function start(){
   const name=raw.replace(/^\//,'');
   const file=await read(name);script.setAttribute('src',blobScript(file.text));
  }));
- await Promise.all(['tools/world-editor/hosted-adapter.js','tools/world-editor/hosted-loader.js','tools/world-editor/viewer.js','tools/world-editor/session-controls.js','tools/world-editor/editor-controls.js','tools/world-editor/progressive-area.js','tools/world-editor/chest-editor.js','tools/world-editor/project-editor.js','tools/world-editor/persistence.js','tools/world-editor/draft-model.js','tools/world-editor/advanced-editor.js','tools/world-editor/interior-editor.js','assets/hoshino-decoration/catalog.json'].map(read));
+ await Promise.all(['tools/world-editor/hosted-adapter.js','tools/world-editor/hosted-loader.js','tools/world-editor/viewer.js','tools/world-editor/session-controls.js','tools/world-editor/editor-controls.js','tools/world-editor/progressive-area.js','tools/world-editor/chest-editor.js','tools/world-editor/project-editor.js','tools/world-editor/persistence.js','tools/world-editor/runtime-bridge.js','tools/world-editor/draft-model.js','tools/world-editor/advanced-editor.js','tools/world-editor/interior-editor.js','assets/hoshino-decoration/catalog.json'].map(read));
  const all=(await Promise.all(files.values())).map(({path,bytes,sha256})=>({path,bytes,sha256})).sort((a,b)=>a.path.localeCompare(b.path));
  const manifest=world.map(({path,bytes,sha256})=>({path,bytes,sha256}));
  const fingerprint=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(all)));
