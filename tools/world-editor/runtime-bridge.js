@@ -72,6 +72,8 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
   return {id:link.id+':a',source:{id:link.id,exitId:link.exitId,buildingId:b.id,map:link.b.map,x:link.a.x,y:link.a.y},terrain:t};
  }
  function gameplayCheck(b,g,asset){
+  // Draft layers may overlap; publication still checks traversal and native adapters.
+  if(b?.terrainPreview&&g&&!g.entity&&Object.keys(g).length&&Object.keys(g).every(k=>['collision','encounter'].includes(k)))return (g.collision===undefined||g.collision==='block')&&(g.encounter===undefined||g.encounter==='none'||profileById.has(g.encounter));
   if(g?.entity?.kind==='building')return !asset&&Object.keys(g).length===1&&buildingTarget(b,g.entity);
   if(g?.entity?.kind==='entrance')return !asset&&Object.keys(g).length===1&&b?.entranceTarget?.id===g.entity.id;
   if(g&&Object.keys(g).length===1&&g.encounter!==undefined&&b?.encounterEligible&&!asset){const p=profileById.get(g.encounter);return g.encounter==='none'||!!p&&(p.kind==='water'?b.terrain==='water':['grass','yard','snow','sand','beach','swamp','rice','desert'].includes(b.terrain))}

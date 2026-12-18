@@ -23,7 +23,7 @@ function create({baseCell,assets,width,height,nativeStructure=()=>null,gameplayC
   if(v.recoveryProposal&&(Object.hasOwn(d,'terrain')||Object.hasOwn(d,'asset')||Object.hasOwn(d,'objectProposal')))d.recoveryProposal=true;
   return Object.hasOwn(d,'terrain')||Object.hasOwn(d,'asset')||Object.hasOwn(d,'gameplay')||Object.hasOwn(d,'objectProposal')?d:null;
  }
- function checkReservations(records){if(!records.some(c=>c.gameplay?.entity?.kind==='building'||c.objectProposal?.action==='building-add'))return;const edits=new Map(records.map(c=>[key(c.x,c.y),c])),used=new Set();for(const c of records){const p=c.objectProposal;let area;if(p?.action==='building-add'){area=[];for(let y=c.y-1;y<=c.y+p.h;y++)for(let x=c.x-1;x<=c.x+p.w;x++)area.push({x,y});}else if(c.gameplay?.entity?.kind==='building')area=gameplayFootprint(c,c.gameplay.entity);else continue;if(!area?.length)throw Error('Building footprint unavailable');for(const p of area){const k=key(p.x,p.y);if(used.has(k)||edits.has(k)&&edits.get(k)!==c)throw Error('Building footprint overlaps another edit');used.add(k)}}}
+ function checkReservations(records){if(!records.some(c=>c.gameplay?.entity?.kind==='building'||c.objectProposal?.action==='building-add'))return;const edits=new Map(records.map(c=>[key(c.x,c.y),c])),used=new Set();for(const c of records){const p=c.objectProposal;let area;if(p?.action==='building-add'){area=[];for(let y=c.y-1;y<=c.y+p.h;y++)for(let x=c.x-1;x<=c.x+p.w;x++)area.push({x,y});}else if(c.gameplay?.entity?.kind==='building')area=gameplayFootprint(c,c.gameplay.entity);else continue;if(!area?.length)throw Error('Building footprint unavailable');for(const p of area){const k=key(p.x,p.y);if(used.has(k))throw Error('Building footprints overlap');used.add(k)}}}
  const flower=a=>!!a&&!a.boundary&&['decor:flower-cluster','decor:wildflower-grass','forest:understory:flower-cluster','forest:understory:wildflower-grass'].includes(a.assetId);
  const flowerTarget=(b,a)=>!!a?.placeable&&(a.terrain.includes(b.terrain)||a.forest&&['grass','yard','path','road','plaza','stone','sand','snow'].includes(b.terrain));
  const looseCover=a=>!!a&&!a.boundary&&(/^(decor:|forest:understory:)/.test(a.assetId))&&['flower-cluster','wildflower-grass','fern-cluster','leafy-shrub','snow-shrub','moss-rock','snow-boulder','fallen-log','cattails','lily-cluster','shore-debris','rope-coil','mineral-outcrop'].includes(a.assetId.split(':').at(-1));
@@ -151,7 +151,7 @@ function create({baseCell,assets,width,height,nativeStructure=()=>null,gameplayC
    if(operation.kind==='entity'){
     for(const d of overrides.values())if(d.gameplay?.entity?.id===operation.value?.id&&d.gameplay.entity.kind===operation.value.kind){const old=get(d.x,d.y),g={...old.gameplay};delete g.entity;put(d.x,d.y,{...old,gameplay:Object.keys(g).length?g:null})}
    }
-   for(const p of pts){const c=get(p.x,p.y);if(!c||(operation.kind==='encounter'?!c.encounterEligible&&!c.gameplayEligible:!c.gameplayEligible)){if(operation.kind==='entity')throw Error('Destination is protected');skipped++;continue}
+   for(const p of pts){const c=get(p.x,p.y);if(!c||(!c.terrainPreview&&(operation.kind==='encounter'?!c.encounterEligible&&!c.gameplayEligible:!c.gameplayEligible))){if(operation.kind==='entity')throw Error('Destination is protected');skipped++;continue}
     const g={...c.gameplay};if(operation.kind==='entity'&&operation.value&&g.entity&&g.entity.id!==operation.value.id)throw Error('Destination already has a gameplay object');if(operation.value===null||operation.kind==='encounter'&&operation.value==='none'&&!baseline(p.x,p.y)?.nativeEncounter)delete g[operation.kind];else g[operation.kind]=copy(operation.value);
     const next=Object.keys(g).length?g:null;
     if(next&&!gameplayCheck(c,next,c.asset)){if(operation.kind==='entity')throw Error('Invalid linked destination');skipped++;continue}
@@ -202,7 +202,7 @@ function create({baseCell,assets,width,height,nativeStructure=()=>null,gameplayC
  // Eraser accepts mixed ordinary and review-only scenery in one undoable stroke.
  function eraseMode(c,{allowProposals=false}={}){
   if(c?.encounterEligible&&!c.asset&&(c.gameplay?.encounter&&c.gameplay.encounter!=='none'||c.nativeEncounter&&c.gameplay?.encounter!=='none'))return 'encounter';
-  if(!c?.asset||c.gameplay||c.objectProposal)return null;
+  if(!c?.asset)return null;if(c.terrainPreview)return 'proposal';
   const b=baseline(c.x,c.y),a=definition(c.asset.assetId);
   if(!a)return null;
   const decoration=!c.asset.boundary&&(c.asset.assetId.startsWith('decor:')||a.forestKind==='understory');
@@ -213,7 +213,7 @@ function create({baseCell,assets,width,height,nativeStructure=()=>null,gameplayC
  }
  function eraseBrush(cells,options={}){
   return transaction('Erase scenery',(get,put)=>{let deleted=0,proposals=0,skipped=0;
-   for(const {x,y} of points(cells)){const c=get(x,y);if(c?.encounterEligible&&(c.gameplay?.encounter&&c.gameplay.encounter!=='none'||c.nativeEncounter&&c.gameplay?.encounter!=='none')){const g={...c.gameplay};if(baseline(x,y)?.nativeEncounter)g.encounter='none';else delete g.encounter;const next=Object.keys(g).length?g:null;if(!next||gameplayCheck(c,next,c.asset)){put(x,y,{...c,gameplay:next});deleted++;continue}}const mode=eraseMode(c,options);
+   for(const {x,y} of points(cells)){const c=get(x,y);if(!c?.asset&&c?.encounterEligible&&(c.gameplay?.encounter&&c.gameplay.encounter!=='none'||c.nativeEncounter&&c.gameplay?.encounter!=='none')){const g={...c.gameplay};if(baseline(x,y)?.nativeEncounter)g.encounter='none';else delete g.encounter;const next=Object.keys(g).length?g:null;if(!next||gameplayCheck(c,next,c.asset)){put(x,y,{...c,gameplay:next});deleted++;continue}}const mode=eraseMode(c,options);
     if(!mode||mode==='encounter'){skipped++;continue}
     put(x,y,{...c,asset:null,structuralProposal:mode==='proposal'});deleted++;if(mode==='proposal')proposals++;
    }return {deleted,proposals,skipped};
