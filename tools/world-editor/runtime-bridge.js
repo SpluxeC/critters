@@ -4,7 +4,8 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
  const native=await loadHoshino();
  const {blueprint,terrain,settlements,surface,layout}=native;
  const nav=window.CRITTERS_HOSHINO_NAVIGATION.create(blueprint,terrain,settlements,{map:'region',x:0,y:0},{surface});
- const population=window.CRITTERS_HOSHINO_POPULATION.create(blueprint,nav,terrain,()=>false);
+ let constructionPreview=null;
+ const population=window.CRITTERS_HOSHINO_POPULATION.create(blueprint,nav,terrain,()=>false,()=>constructionPreview??4);
  const clone=v=>v==null?v:JSON.parse(JSON.stringify(v));
  const chartList=layout.charts();
  const chartIds=new Set(chartList.map(c=>c.id));
@@ -287,7 +288,7 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
   if(![x,y,z,width,height].every(Number.isFinite)||z<12||z>64||width<1||height<1||width>4096||height>2160||width*height/(z*z)>18000)throw Error('Native viewport exceeds safe render bounds');
   const oldS=s,oldRuntime=hoshinoRuntime,oldOwner=hoshinoOwner;
   try{
-   s=previewState;s.worldMinutes=options.night?1320:720;hoshinoRuntime=renderRuntime;hoshinoOwner=null;
+   s=previewState;s.badges=constructionPreview??0;s.worldMinutes=options.night?1320:720;hoshinoRuntime=renderRuntime;hoshinoOwner=null;
    if(C.width!==width||C.height!==height){C.width=width;C.height=height;}
    resetTerrainFrame();
    drawHoshino({zoom:z/S,vw:width*S/z,vh:height*S/z,ox:x*S,oy:y*S,now:options.still?0:performance.now(),still:!!options.still,layers:options.layers||{},captureTerrain,captureGround,captureFieldEmpty,captureHabitatGround,captureDepth,capturePublishedScenery,captureRoutePath,drainedWaterAt:(x,y)=>{const b=captured.get(cellKey(x,y)),c=draft.get(cellKey(x,y));return b?.terrain==='water'&&!!c?.terrain&&c.terrain!=='water'},captureStructure,captureForest,captureCompiledForest,captureCompiledRegional,nativeFenceMask,previewObjects,previewActors,encounterAt:(x,y)=>{const e=draft.get(cellKey(x,y))?.gameplay?.encounter;return e===undefined?undefined:e!=='none'&&profileById.get(e)?.kind==='land'},drawDraft:(ox,oy,vw,vh,depth)=>drawDraft(ox,oy,vw,vh,!!options.still,!!options.night,options.layers,depth)});
@@ -344,6 +345,8 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
  const groundIds=new Set(['flower-cluster','wildflower-grass','fern-cluster','leafy-shrub','cattails','lily-cluster','shore-debris','rope-coil','snow-shrub','moss-rock']);
  const safeGround=['grass','yard','path','road','plaza','stone'];
  const homesteadArt=window.CRITTERS_HOMESTEAD_CONSTRUCTION;
+ function setConstructionPreview(value){if(value!==null&&(!Number.isInteger(value)||value<0||value>4))throw Error('Invalid construction stage');constructionPreview=value;previewState.badges=value??0;renderRuntime.groundLayer=null;}
+ function progressiveHome(){const m=blueprint.details[homesteadArt?.MAP],b=m?.places?.find(p=>homesteadArt.isHome({...p,sourceMap:homesteadArt.MAP}));if(!b)return null;const q=surface.project({map:homesteadArt.MAP,x:b.x,y:b.y});return q?clone({...q,w:b.w,h:b.h,map:homesteadArt.MAP,buildingId:b.id}):null;}
  const looseFieldIds=new Set([...groundIds,'fallen-log','snow-boulder','mineral-outcrop',...(homesteadArt?.assets||[]).filter(a=>a.placeable).map(a=>a.id)]);
  const captured=new Map(),draft=new Map(),draftChunks=new Map(),objectEdits=new Map(),npcMoves=new Map(),cellKey=(x,y)=>x+','+y;
  function editCell(x,y){return clone(captured.get(cellKey(x,y))||captureTerrain(x,y)||null)}
@@ -970,7 +973,7 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
   return window.CrittersWorldAudit.capture({nav,surface,maps,createSession,graph:editorAuditGraph,graphTopology:topology,seams:auditSeams(),region,excludeEditorGates});
  }
  return Object.freeze({
-  advancedSet,advancedCollision,advancedNPC,advancedActor,advancedReport,advancedValid,auditNativeWorld,verifyPublishedBatch,regionalAuditSeeds,saveRecoveryReachable,saveRecoveryAccepted,
+  setConstructionPreview,progressiveHome,advancedSet,advancedCollision,advancedNPC,advancedActor,advancedReport,advancedValid,auditNativeWorld,verifyPublishedBatch,regionalAuditSeeds,saveRecoveryReachable,saveRecoveryAccepted,
   metadata:()=>clone({draftCapacity:250000,editorBuild:'release-review-13',width:terrain.width,height:terrain.height,cellSize:terrain.cellSize,tilePixels:S,charts:chartList,maps,connectors:layout.connections().length,seams:surface.seamLanes().length}),
   overview:()=>{const result=[];for(let y=0;y<blueprint.region.h;y++)for(let x=0;x<blueprint.region.w;x++){const c=terrain.cell(x,y);result.push(c?.terrain||blueprint.region.terrain[y*blueprint.region.w+x])}return clone({w:blueprint.region.w,h:blueprint.region.h,tiles:result})},
   interiorAt,interiorRooms,interiorSnapshot,interiorReleaseReport,secondMapReleaseReport,renderInterior,entranceCompilePlan,verifyCompiledEntrances,gameplayCompilePlan,verifyCompiledGameplay,forestCompilePlan,verifyCompiledForest,constructionCompilePlan,compiledConstructionAt,verifyCompiledTraversal,assetCompilePlan,regionalCompilePlan,verifyCompiledRegional,terrainCompilePlan,auditSeams,editCell,inspectCell,sceneryEvidence,habitatCompilePlan,prepareDraft,startWalk,stepWalk,stopWalk,gameplayCheck,gameplayFootprint,objectCheck,newBuildingCheck,objectsAt,gateList,gateRequirements:()=>clone(gateRequirements),gameplayEntities:()=>clone(gameplayEntities),encounterProfiles:()=>clone(encounterProfiles),validateDraft,forestInfo:(x,y)=>clone(forestInfo(x,y)),nativeStructure:(x,y)=>clone(nativeStructure(x,y)),constructionInfo:(x,y)=>clone(constructionInfo(x,y)),setDraft,renderViewport,paintPreview,assetEntries:()=>clone(productionEntries),sample,sampleWindow,collisionWindow,collisionEdgesWindow,detail,entities,project:p=>clone(surface.project(p)),locate:(x,y)=>clone(surface.locate(x,y)),assetRegistry:()=>clone(registry)
