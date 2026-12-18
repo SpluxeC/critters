@@ -6039,6 +6039,7 @@ function hoshinoChestItems(blueprint){
  const inspect=m=>{for(const o of m?.interactive||[])if(o.item&&typeof o.item==='string')names.add(o.item);for(const b of m?.places||[])if(b.interior)inspect(b.interior)};
  if(blueprint){inspect(blueprint.region);for(const m of Object.values(blueprint.details||{}))inspect(m)}
  for(const o of EXPLORATION_OBJECTS)if(o.reward)names.add(o.reward);
+ for(const q of SIDE_QUESTS)if(typeof q.reward?.item==='string'&&q.reward.item)names.add(q.reward.item);
  const modules=['Power Coil','Guard Plate','Weakening Field'];
  return [...[...names].filter(n=>n.trim()&&n.length<=100&&!modules.includes(n)&&!['__proto__','prototype','constructor'].includes(n)).map(id=>({id,name:id,kind:'inventory',unique:[SADDLE_NAME,FISHING_ROD].includes(id)})),...modules.map(id=>({id,name:id,kind:'module',unique:false}))].sort((a,b)=>a.name.localeCompare(b.name));
 }
