@@ -3,7 +3,7 @@
 'use strict';
 root.createEditorSession=function({api,model,meta,canvas,cam,proof,point,schedule,sync,update,resetSelection}){
  const el=id=>document.getElementById(id),P=root.CrittersPersistence,store=P.createLargeStore(root.indexedDB,localStorage);
- let importing=false,walk=null,armed=false,saveFailed=false,started=false,saving=false,pending=null,saveQueue=Promise.resolve();
+ let importing=false,walk=null,armed=false,saveFailed=false,started=false,saving=false,pending=false,saveTimer=null,saveQueue=Promise.resolve();
  const packed=()=>P.pack(model.snapshot(),proof);
  let revisionChoices=[];
  const revisionIdentity=r=>JSON.stringify([r.at,r.label,r.draft.sourceRevision,r.draft.cells.length]);
@@ -14,24 +14,21 @@ root.createEditorSession=function({api,model,meta,canvas,cam,proof,point,schedul
   if(selected){const exact=revisionChoices.indexOf(selected),matches=revisionChoices.map((r,i)=>revisionIdentity(r)===revisionIdentity(selected)?i:-1).filter(i=>i>=0);if(exact>=0)list.value=String(exact);else if(matches.length===1)list.value=String(matches[0]);}
   el('recoverDraft').disabled=!v.current;el('backupAutosave').disabled=!v.current;el('restoreRevision').disabled=!v.revisions.length;el('backupStatus').textContent=v.current&&v.current.draft.sourceRevision!==proof.revision?'Saved draft is from an earlier revision. Download a backup, then try Recover autosave to check compatibility.':'';return v;
  }
- function save(){
-  pending=packed();el('saveStatus').textContent='Saving draft to IndexedDB…';
-  if(saving)return saveQueue;
-  saving=true;
-  saveQueue=(async()=>{
-   try{while(pending){const p=pending;pending=null;const v=await store.read();if(!started&&v.current?.draft?.cells?.length&&(v.current.draft.sourceRevision!==p.sourceRevision||v.current.draft.cells.length!==p.cells.length||!v.current.draft.cells.every((c,i)=>JSON.stringify(c)===JSON.stringify(p.cells[i])))){await store.checkpoint(v.current.draft,'Before new session')}
-    const r=await store.save(p);started=true;saveFailed=false;el('saveStatus').textContent='Autosaved '+r.at;await refresh();
-   }
-   }catch(e){saveFailed=true;el('saveStatus').textContent='Autosave failed: '+e.message+' · Export a backup'}
-   finally{saving=false}
-  })();return saveQueue;
+ // Coalesce rapid edits before allocating a full snapshot. Explicit backup,
+ // restore and checkpoint actions flush the pending revision immediately.
+ function save(){pending=true;el('saveStatus').textContent='Autosave pending…';if(saveTimer!==null)clearTimeout(saveTimer);saveTimer=setTimeout(()=>{saveTimer=null;flushSave()},350);return saveQueue;}
+ async function flushSave(){
+  if(saveTimer!==null){clearTimeout(saveTimer);saveTimer=null;}
+  if(saving){await saveQueue;if(pending)return flushSave();return;}
+  if(!pending)return;
+  saving=true;saveQueue=(async()=>{try{while(pending){pending=false;const p=packed();const v=await store.read();if(!started&&v.current?.draft?.cells?.length&&(v.current.draft.sourceRevision!==p.sourceRevision||v.current.draft.cells.length!==p.cells.length||!v.current.draft.cells.every((c,i)=>JSON.stringify(c)===JSON.stringify(p.cells[i]))))await store.checkpoint(v.current.draft,'Before new session');const r=await store.save(p);started=true;saveFailed=false;el('saveStatus').textContent='Autosaved '+r.at;}await refresh();}catch(e){saveFailed=true;el('saveStatus').textContent='Autosave failed: '+e.message+' · Export a backup'}finally{saving=false;}})();await saveQueue;if(pending)return flushSave();
  }
  function download(p,name){const url=URL.createObjectURL(new Blob([JSON.stringify(p,null,2)+'\n'],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
  async function checkRevision(){const now=root.readEditorBaseline?await root.readEditorBaseline():await fetch('/__editor/baseline',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Cannot verify current source revision');return r.json()});if(now.revision!==proof.revision)throw Error('Source changed while editor was open; export a backup and restart');}
  async function restore(p,{merge=false}={}){
   if(importing||walk||armed)return;importing=true;el('saveStatus').textContent='Checking native occupancy and revision…';
   const old=model.snapshot();let applied=false;
-  try{await saveQueue;await checkRevision();const {cells:incoming,migrated}=proof.hosted?P.prepareHostedImport(p,proof,meta.width,meta.height):{cells:P.validate(p,proof,meta.width,meta.height),migrated:false};
+  try{await flushSave();await checkRevision();const {cells:incoming,migrated}=proof.hosted?P.prepareHostedImport(p,proof,meta.width,meta.height):{cells:P.validate(p,proof,meta.width,meta.height),migrated:false};
    const cells=merge?P.mergeCells(old.cells,incoming):incoming;
    // Choosing a file already authorizes import into an empty workspace. Avoid a
    // second native confirmation dialog (some embedded browsers suppress it).
@@ -55,13 +52,13 @@ root.createEditorSession=function({api,model,meta,canvas,cam,proof,point,schedul
   catch(e){if(applied&&model.status().revision!==old.revision){model.undo();api.setDraft(old)}el('saveStatus').textContent='Restore rejected: '+e.message;update('Import failed: '+e.message+' · Original file unchanged.')}
   finally{importing=false}
  }
- el('saveCheckpoint').onclick=async()=>{try{if(importing||walk||armed)return;await saveQueue;const r=await store.checkpoint(packed(),el('revisionName').value.trim()||'Checkpoint');started=true;saveFailed=false;el('saveStatus').textContent='Saved checkpoint '+r.at;await refresh()}catch(e){el('saveStatus').textContent=e.message}};
- el('recoverDraft').onclick=async()=>{try{await saveQueue;const v=await store.read();if(v.current&&(!model.status().cells||confirm('Replace current draft with autosave?')))restore(v.current.draft)}catch(e){el('saveStatus').textContent=e.message}};
- el('restoreRevision').onclick=async()=>{try{const value=el('revisionList').value;if(value==='')return;const selected=revisionChoices[Number(value)];if(!selected)throw Error('Selected checkpoint is no longer available');await saveQueue;if(!model.status().cells||confirm('Replace current draft with saved revision?'))await restore(selected.draft)}catch(e){el('saveStatus').textContent=e.message}};
+ el('saveCheckpoint').onclick=async()=>{try{if(importing||walk||armed)return;await flushSave();const r=await store.checkpoint(packed(),el('revisionName').value.trim()||'Checkpoint');started=true;saveFailed=false;el('saveStatus').textContent='Saved checkpoint '+r.at;await refresh()}catch(e){el('saveStatus').textContent=e.message}};
+ el('recoverDraft').onclick=async()=>{try{await flushSave();const v=await store.read();if(v.current&&(!model.status().cells||confirm('Replace current draft with autosave?')))restore(v.current.draft)}catch(e){el('saveStatus').textContent=e.message}};
+ el('restoreRevision').onclick=async()=>{try{const value=el('revisionList').value;if(value==='')return;const selected=revisionChoices[Number(value)];if(!selected)throw Error('Selected checkpoint is no longer available');await flushSave();if(!model.status().cells||confirm('Replace current draft with saved revision?'))await restore(selected.draft)}catch(e){el('saveStatus').textContent=e.message}};
  el('draftImport').onchange=async()=>{const file=el('draftImport').files[0];el('draftImport').value='';if(!file)return;try{if(file.size>P.MAX_BYTES)throw Error('Draft file too large');const raw=JSON.parse(await file.text());const p=['critters-hoshino-reviewed-local-draft','critters-hoshino-reviewed-online-draft'].includes(raw.format)?raw.draft:raw;const merge=!!el('mergeDraft')?.checked;if(model.status().cells&&!merge&&!confirm('Replace the current draft?'))return;await restore(p,{merge})}catch(e){el('saveStatus').textContent=e.message;update('Import failed: '+e.message)}};
  el('draftExport').onclick=()=>{try{download(packed(),'hoshino-editor-draft.json');update('Draft exported. Keep the JSON file as a backup.')}catch(e){update(e.message)}};
- el('backupAutosave').onclick=async()=>{try{await saveQueue;const v=await store.read();if(v.current)download(v.current.draft,'hoshino-saved-draft-backup.json')}catch(e){el('backupStatus').textContent=e.message}};
- el('sceneryEvidenceExport').onclick=async()=>{try{if(importing||walk||armed)return;importing=true;await saveQueue;await checkRevision();const draft=packed();el('reviewStatus').textContent='Inspecting native scenery, terrain, habitats, construction, objects and gameplay rules…';const evidence=await api.sceneryEvidence(draft.cells);download({format:'critters-native-scenery-evidence',version:1,draft,...evidence},'hoshino-native-scenery-evidence.json');el('reviewStatus').textContent='Exported '+evidence.baselines.length+' native world-edit baselines · not published'}catch(e){el('reviewStatus').textContent=e.message}finally{importing=false}};
+ el('backupAutosave').onclick=async()=>{try{await flushSave();const v=await store.read();if(v.current)download(v.current.draft,'hoshino-saved-draft-backup.json')}catch(e){el('backupStatus').textContent=e.message}};
+ el('sceneryEvidenceExport').onclick=async()=>{try{if(importing||walk||armed)return;importing=true;await flushSave();await checkRevision();const draft=packed();el('reviewStatus').textContent='Inspecting native scenery, terrain, habitats, construction, objects and gameplay rules…';const evidence=await api.sceneryEvidence(draft.cells);download({format:'critters-native-scenery-evidence',version:1,draft,...evidence},'hoshino-native-scenery-evidence.json');el('reviewStatus').textContent='Exported '+evidence.baselines.length+' native world-edit baselines · not published'}catch(e){el('reviewStatus').textContent=e.message}finally{importing=false}};
  // Inspection-only input: keep the original envelope, never restore, migrate,
  // autosave, or change the active workspace. Matching world bytes are mandatory.
  el('evidenceDraftFile').onchange=async()=>{
@@ -72,7 +69,7 @@ root.createEditorSession=function({api,model,meta,canvas,cam,proof,point,schedul
    if(file.size>P.MAX_BYTES)throw Error('Draft file too large');
    status.textContent='Checking original draft and native baseline…';
    const raw=JSON.parse(await file.text()),original=['critters-hoshino-reviewed-local-draft','critters-hoshino-reviewed-online-draft'].includes(raw.format)?raw.draft:raw;
-   await saveQueue;await checkRevision();
+   await flushSave();await checkRevision();
    // Unlike workspace import, the exact original source revision is retained.
    // validate still checks the original envelope against the current world proof.
    if(typeof original?.sourceRevision!=='string'||!original.sourceRevision)throw Error('Missing original draft revision');
@@ -117,11 +114,11 @@ root.createEditorSession=function({api,model,meta,canvas,cam,proof,point,schedul
  controls(false);
  const projectExterior={
   read:packed,
-  async prepare(p){if(importing||armed||walk)throw Error('End the current import or walk test first');await saveQueue;await checkRevision();if(!p?.sourceRevision||typeof p.sourceRevision!=='string')throw Error('Missing exterior source revision');const cells=P.validate(p,{...proof,revision:p.sourceRevision},meta.width,meta.height);if(cells.length&&!await api.prepareDraft(cells))throw Error('Could not inspect exterior draft cells');return cells;},
+  async prepare(p){if(importing||armed||walk)throw Error('End the current import or walk test first');await flushSave();await checkRevision();if(!p?.sourceRevision||typeof p.sourceRevision!=='string')throw Error('Missing exterior source revision');const cells=P.validate(p,{...proof,revision:p.sourceRevision},meta.width,meta.height);if(cells.length&&!await api.prepareDraft(cells))throw Error('Could not inspect exterior draft cells');return cells;},
   apply(cells){const old=model.snapshot();try{model.restore(cells);api.setDraft(model.snapshot());resetSelection();update('Project exterior restored in memory');}catch(e){if(model.snapshot().revision!==old.revision){model.undo();api.setDraft(old);}throw e;}},
-  async persist(){await save();return !saveFailed;},
+  async persist(){save();await flushSave();return !saveFailed;},
   busy:()=>!!(importing||armed||walk||saving)
  };
- return {projectExterior,save,pointer,keyboard,draw,busy:()=>!!(importing||armed||walk),unsaved:()=>!!saving||saveFailed&&model.status().cells>0};
+ return {projectExterior,save,pointer,keyboard,draw,busy:()=>!!(importing||armed||walk),unsaved:()=>!!pending||!!saving||saveFailed&&model.status().cells>0};
 };
 })(window);
