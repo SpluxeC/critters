@@ -51,6 +51,55 @@ function apply(base,ops){
  }
  return r;
 }
-function create(base,ops=[]){let history=clone(ops),redo=[];apply(base,history);return {room:()=>apply(base,history),ops:()=>clone(history),edit(op){apply(base,[...history,op]);history.push(clone(op));redo=[]},undo(){if(history.length)redo.push(history.pop())},redo(){if(redo.length)history.push(redo.pop())},canUndo:()=>!!history.length,canRedo:()=>!!redo.length};}
-const api={create,apply,MATERIALS,FURNITURE,free,at,same,removable,collisionAt,behavior,resizeOffset};if(typeof module==='object'&&module.exports)module.exports=api;else root.CrittersInterior=api;
+// Keep exported operations flat for the native compiler; undo groups are session-local.
+function create(base,ops=[]){
+ let history=clone(ops),groups=history.map(()=>1),redo=[],room=apply(base,history);
+ function editMany(operations,{extend=false}={}){
+  if(!operations.length)return;
+  if(history.length+operations.length>250000)throw Error('Interior draft operation limit reached');
+  const next=apply(room,operations);
+  history.push(...clone(operations));room=next;
+  if(extend&&groups.length)groups[groups.length-1]+=operations.length;else groups.push(operations.length);
+  redo=[];
+ }
+ return {room:()=>clone(room),ops:()=>clone(history),edit:op=>editMany([op]),editMany,
+  undo(){if(groups.length){redo.push(history.splice(-groups.pop()));room=apply(base,history)}},
+  redo(){if(redo.length){const batch=redo[redo.length-1],next=apply(room,batch);redo.pop();history.push(...batch);groups.push(batch.length);room=next}},
+  canUndo:()=>!!groups.length,canRedo:()=>!!redo.length};
+}
+function brushTiles(r,p,size){
+ size=Math.max(1,Math.min(32,Math.trunc(Number(size)||1)));
+ const start=Math.floor((size-1)/2),out=[];
+ for(let y=p.y-start;y<p.y-start+size;y++)for(let x=p.x-start;x<p.x-start+size;x++)if(inside(r,x,y))out.push({x,y});
+ return out;
+}
+function copyLayout(r){
+ return {version:1,w:r.w,h:r.h,terrain:clone(r.terrain),
+  protectedTiles:clone(r.protectedTiles),
+  furniture:r.objects.filter(o=>removable(o)&&FURNITURE.includes(o.data.name)&&!protectedAt(r,o.data.x,o.data.y)).map(o=>({name:o.data.name,x:o.data.x,y:o.data.y})),
+  collision:clone(r.collision||{})};
+}
+function validateLayout(t){
+ if(t?.version!==1||!Number.isInteger(t.w)||!Number.isInteger(t.h)||t.w<1||t.h<1||t.w>140||t.h>140||t.w*t.h>18000||
+ !Array.isArray(t.terrain)||t.terrain.length!==t.w*t.h||!t.terrain.every(v=>typeof v==='string')||
+ !Array.isArray(t.protectedTiles)||t.protectedTiles.some(p=>!p||!inside(t,p.x,p.y))||
+ !Array.isArray(t.furniture)||t.furniture.length>250000||t.furniture.some(p=>!p||!inside(t,p.x,p.y)||!FURNITURE.includes(p.name))||
+ !t.collision||typeof t.collision!=='object'||Array.isArray(t.collision)||Object.entries(t.collision).some(([k,v])=>{const a=k.split(',').map(Number);return a.length!==2||!inside(t,...a)||k!==a.join(',')||!['open','block'].includes(v)}))throw Error('Invalid interior layout template');
+ return t;
+}
+function pasteLayout(r,template,origin,nextKey){
+ const t=validateLayout(template),ops=[],safe=new Set(),skip=new Set(),sourceProtected=new Set(t.protectedTiles.map(p=>p.x+','+p.y));
+ for(let y=0;y<t.h;y++)for(let x=0;x<t.w;x++){
+  const sx=x+','+y,dx=x+origin.x,dy=y+origin.y,k=dx+','+dy;
+  if(sourceProtected.has(sx)||!inside(r,dx,dy)||protectedAt(r,dx,dy)||r.objects.some(o=>o.data.x===dx&&o.data.y===dy&&!removable(o))){skip.add(sx);continue}
+  const material=t.terrain[y*t.w+x];if(!MATERIALS.includes(material)){skip.add(sx);continue}
+  safe.add(sx);
+  if(r.terrain[dy*r.w+dx]!==material)ops.push({type:'terrain',x:dx,y:dy,material});
+  const mode=t.collision[sx]||'native';if((r.collision?.[k]||'native')!==mode)ops.push({type:'collision',x:dx,y:dy,mode});
+  for(const o of r.objects)if(o.data.x===dx&&o.data.y===dy&&removable(o))ops.push({type:'delete',key:o.key});
+ }
+ for(const f of t.furniture)if(safe.has(f.x+','+f.y))ops.push({type:'place',key:nextKey(),name:f.name,x:f.x+origin.x,y:f.y+origin.y});
+ return {ops,skipped:skip.size};
+}
+const api={create,apply,MATERIALS,FURNITURE,free,at,same,removable,collisionAt,behavior,resizeOffset,brushTiles,copyLayout,validateLayout,pasteLayout,protectedAt};if(typeof module==='object'&&module.exports)module.exports=api;else root.CrittersInterior=api;
 })(typeof window==='undefined'?globalThis:window);
