@@ -6046,6 +6046,7 @@ function hoshinoChestItems(blueprint){
 function hoshinoChestTarget(c,{nav,surface,population,terrain}){
  const p={map:c.map,x:c.x,y:c.y},cap={badges:8,starterReceived:true,rivalBattleCompleted:true,introComplete:true,vegetationCutter:true,waterCritter:false,saddle:false,homesteadOwned:true,paragonRegistered:true,storyFlags:{storyResolved:true},puzzles:{},defeated:{}};
  const m=nav.mapDetail(c.map),k=c.x+','+c.y,q=surface.project(p);
+ if(nav.mapDetail(c.map)&&c.x===8&&c.y===6&&!q&&/start|home/i.test(c.map))return 'Reserved adventure arrival tile';
  if(c.map==='region'&&(!q||surface.locate(q.x,q.y)?.map!=='region')||c.map!=='region'&&(!m||c.x>=m.w||c.y>=m.h))return 'Tile is outside its map';
  if(nav.endpoints(c.map).some(e=>Math.abs(e.x-c.x)+Math.abs(e.y-c.y)<=1)||q&&surface.localOverride(c.map,c.x,c.y)||m?.gates?.some(g=>g.x===c.x&&g.y===c.y)||m?.elevation?.[k]||m?.restrictions?.[k]||m?.hinodeSpatial?.privateCells?.[k])return 'Doorway, gate, elevation or progression tile is protected';
  const t=c.map==='region'?surface.regionalTile(c.x,c.y):m.terrain[c.y*m.w+c.x];
