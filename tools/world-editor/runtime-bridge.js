@@ -110,7 +110,8 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
  function newBuildingCheck(b,p){if(!b||b.map==='region'||!chartIds.has(b.map)||!buildingTools.validNew(p,b.x,b.y)||!entriesById.get(p.assetId)?.building)return false;
   return buildingTools.footprint(b.x,b.y,p.w,p.h,1).every(q=>{const t=captured.get(cellKey(q.x,q.y));return t?.map===b.map&&t.sceneryInspected&&!t.asset&&t.terrainEditable&&['grass','yard','path','road','plaza','stone'].includes(t.terrain)&&!nativeSceneOccupied(q.x,q.y)&&!nativeStructure(q.x,q.y);});
  }
- function newBuildings(records=draft){return [...records.values()].filter(c=>c.objectProposal?.action==='building-add');}
+ let newBuildingCache=[];
+ function newBuildings(records=draft){return records===draft?(draft.size?newBuildingCache:[]):[...records.values()].filter(c=>c.objectProposal?.action==='building-add');}
  function newBuildingRoom(c){return buildingTools.plan(c.objectProposal,c.map,c.localX,c.localY);}
  function objectCheck(b,p,{recovery=false}={}){if(p?.action==='building-add')return newBuildingCheck(b,p);if(p?.action?.startsWith('gate-'))return gateCheck(b,p);
   const o=sceneObjects.get(p?.id);if(!b||!o||!recovery&&(o.x!==b.x||o.y!==b.y)||o.map!==b.map||!['delete','move'].includes(p.action))return false;
@@ -716,6 +717,7 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
   const reserved=new Set(),anchors=new Map([...next.values()].map(c=>[cellKey(c.x,c.y),c]));for(const c of newBuildings(next))for(const p of buildingTools.footprint(c.x,c.y,c.objectProposal.w,c.objectProposal.h,1)){const k=cellKey(p.x,p.y);if(reserved.has(k)||anchors.has(k)&&anchors.get(k)!==c)throw Error('New building overlaps another draft edit');reserved.add(k);}
   const gates=gateList(next);for(const g of gates.filter(g=>g.edited)){if(gates.some(o=>o.id!==g.id&&o.map===g.map&&Math.floor(o.x/g.span)===Math.floor(g.x/g.span)&&Math.floor(o.y/g.span)===Math.floor(g.y/g.span)))throw Error('Checkpoint overlaps an existing gate');}
   draft.clear();draftChunks.clear();objectEdits.clear();npcMoves.clear();for(const [k,v] of next){draft.set(k,v);if(v.objectProposal)objectEdits.set(v.objectProposal.id,v.objectProposal);if(v.gameplay?.entity?.kind==='npc')npcMoves.set(v.gameplay.entity.id,v);const ck=cellKey(Math.floor(v.x/32),Math.floor(v.y/32));let chunk=draftChunks.get(ck);if(!chunk)draftChunks.set(ck,chunk=[]);chunk.push(v)}
+  newBuildingCache=[...next.values()].filter(c=>c.objectProposal?.action==='building-add');
   renderRuntime.groundLayer=null;
  }
  function* visibleDraft(x,y,w,h){if(!draft.size)return;for(let cy=Math.floor(y/32);cy<=Math.floor((y+h)/32);cy++)for(let cx=Math.floor(x/32);cx<=Math.floor((x+w)/32);cx++)yield* draftChunks.get(cellKey(cx,cy))||[]}
