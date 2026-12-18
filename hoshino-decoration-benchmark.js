@@ -14,7 +14,7 @@
  const fences=[[14,29],[15,29],[16,29],[17,29],[18,29],[18,28],[18,27]];
  const index=new Map([...gardens.map(([x,y,id])=>[key(x,y),{id,layer:'ground'}]),...solids.map(([x,y,id])=>[key(x,y),{id,layer:'depth'}]),...fences.map(([x,y])=>[key(x,y),{id:'white-fence',layer:'depth'}])]);
  const standalone=new Map(),homesteadAsset=id=>root.CRITTERS_HOMESTEAD_CONSTRUCTION?.asset(id)||null;
- function standaloneImage(id){const a=homesteadAsset(id);if(!a?.placeable||typeof root.Image!=='function')return null;if(!standalone.has(id)){const im=new root.Image();im.src=a.art;standalone.set(id,im);}return standalone.get(id);}
+ function standaloneImage(id){const a=homesteadAsset(id);if(!(a?.placeable||a?.editorScenery)||typeof root.Image!=='function')return null;if(!standalone.has(id)){const im=new root.Image();im.src=a.art;standalone.set(id,im);}return standalone.get(id);}
  const images={},motion=root.CRITTERS_DECOR_MOTION,motionFrame=motion?.frameController(),motionCache=new Map();
  function beginMotionFrame(ox,oy,now,still,dark){motionFrame?.begin(ox,oy,now,still,dark);}
  function preload(){if(typeof root.Image!=='function')return;for(const v of [1,2,3,4])if(!images[v]){const im=new root.Image();images[v]=im;im.src='assets/hoshino-decoration/v'+v+'/atlas.png?v=11.28.5';}}
