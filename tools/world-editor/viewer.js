@@ -34,7 +34,8 @@ function zoom(factor,x=canvas.width/2,y=canvas.height/2){if(!meta)return;const w
 function point(e){const r=canvas.getBoundingClientRect();return {x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height}}
 canvas.addEventListener('wheel',e=>{if(!meta)return;e.preventDefault();const p=point(e);zoom(Math.exp(-e.deltaY*.0015),p.x,p.y)},{passive:false});
 canvas.addEventListener('pointerdown',e=>{if(!meta||![0,1].includes(e.button))return;e.preventDefault();canvas.focus();canvas.setPointerCapture(e.pointerId);const p=point(e);drag={x:p.x,y:p.y,cx:cam.x,cy:cam.y,moved:false,id:e.pointerId,button:e.button}});
-canvas.addEventListener('pointermove',e=>{if(!meta)return;const p=point(e);el('coordinates').textContent=Math.floor(cam.x+p.x/cam.z)+', '+Math.floor(cam.y+p.y/cam.z);if(!drag||e.pointerId!==drag.id)return;const dx=p.x-drag.x,dy=p.y-drag.y;drag.moved ||= Math.hypot(dx,dy)>3;cam.x=drag.cx-dx/cam.z;cam.y=drag.cy-dy/cam.z;limit();schedule()});
+canvas.addEventListener('pointermove',e=>{if(!meta)return;const p=point(e);el('coordinates').textContent=Math.floor(cam.x+p.x/cam.z)+', '+Math.floor(cam.y+p.y/cam.z);},{capture:true});
+canvas.addEventListener('pointermove',e=>{if(!meta)return;const p=point(e);if(!drag||e.pointerId!==drag.id)return;const dx=p.x-drag.x,dy=p.y-drag.y;drag.moved ||= Math.hypot(dx,dy)>3;cam.x=drag.cx-dx/cam.z;cam.y=drag.cy-dy/cam.z;limit();schedule()});
 canvas.addEventListener('pointerup',e=>{if(!drag||e.pointerId!==drag.id)return;if(!drag.moved&&drag.button===0){const p=point(e),x=Math.floor(cam.x+p.x/cam.z),y=Math.floor(cam.y+p.y/cam.z);const s=api.sample(x,y);el('tileSummary').textContent='Tile '+x+', '+y+' · '+(typeof s?.tile==='string'?s.tile:s?.tile?.overlay||s?.tile?.terrain||'outside map');el('tile').textContent=JSON.stringify({world:{x,y},sample:s},null,2)}drag=null});
 canvas.addEventListener('pointercancel',()=>drag=null);
 canvas.addEventListener('contextmenu',e=>e.preventDefault());
@@ -102,6 +103,7 @@ document.addEventListener('fullscreenchange',()=>{el('fullscreen').setAttribute(
  if(e.key==='Home'){e.preventDefault();fit()}else if(e.key==='+'||e.key==='='){e.preventDefault();zoom(1.5)}else if(e.key==='-'){e.preventDefault();zoom(1/1.5)}else if(e.key==='/'&&!e.shiftKey){e.preventDefault();showPanel('library');el('assetSearch').focus()}else if(e.key==='['||e.key===']'){e.preventDefault();const b=el('brushSize');b.value=String(clamp((Number(b.value)||1)+(e.key===']'?1:-1),1,32));b.dispatchEvent(new Event('input'));schedule()}});
  el('shortcutHelp').onclick=()=>{const d=el('shortcutDialog');if(!d.open)d.showModal()};
  el('shortcutClose').onclick=()=>el('shortcutDialog').close();
+ el('shortcutDialog').addEventListener('keydown',e=>e.stopPropagation());
 el('export').onclick=()=>{if(!proof)return;const blob=new Blob([JSON.stringify(proof.patch,null,2)+'\n'],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='hoshino-empty-editor-patch.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
 const paletteKey='critters-editor-asset-favorites-v1';
 let favorites=new Set(),recent=[];
