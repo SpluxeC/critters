@@ -66,7 +66,7 @@ function create(blueprint,nav,terrain,legendaryVisible=()=>false,constructionSta
   const moves=Math.abs(dx)>=Math.abs(dy)?[[Math.sign(dx),0],[0,Math.sign(dy)]]:[[0,Math.sign(dy)],[Math.sign(dx),0]];
   for(const [vx,vy] of moves){
    if(!vx&&!vy||!nav.actorStep(map,a.x,a.y,a.x+vx,a.y+vy,cap,a.id))continue;
-   a.walkDistance=(a.walkDistance||0)+(a.walking?Math.hypot(a.x-a.fromX,a.y-a.fromY):0);a.fromX=a.x;a.fromY=a.y;a.x+=vx;a.y+=vy;a.face=vx>0?'right':vx<0?'left':vy>0?'down':'up';a.walkStart=now;a.walkDuration=220;a.walking=true;return true;
+   a.walkDistance=(a.walkDistance||0)+(a.walking?Math.hypot(a.x-a.fromX,a.y-a.fromY):0);a.fromX=a.x;a.fromY=a.y;a.x+=vx;a.y+=vy;a.face=vx>0?'right':vx<0?'left':vy>0?'down':'up';a.walkStart=now;a.walkDuration=Math.min(220,a.editorStepMs??220);a.walking=true;return true;
   }
   return false;
  }
@@ -91,7 +91,7 @@ function create(blueprint,nav,terrain,legendaryVisible=()=>false,constructionSta
   for(let i=1;i<distance;i++)if(!nav.valid({map:p.map,x:a.x+i*v[0],y:a.y+i*v[1]},cap,a.id))return false;
   return true;
  }
- return {actors:(map=nav.position().map)=>list(map),props:(map=nav.position().map)=>props(map),placements:()=>[...placements].map(([id,p])=>({id,...p,source:{...p.source},runtime:{...p.runtime}})),tick,walk,sight};
+ return {actors:(map=nav.position().map)=>list(map),allActors:(map=nav.position().map)=>{list(map);return maps.get(map)||[];},props:(map=nav.position().map)=>props(map),placements:()=>[...placements].map(([id,p])=>({id,...p,source:{...p.source},runtime:{...p.runtime}})),tick,walk,sight};
 }
 root.CRITTERS_HOSHINO_POPULATION={create,hash};
 })(typeof window==='undefined'?globalThis:window);
