@@ -72,7 +72,13 @@ root.createAdvancedEditor=function({api,proof,canvas,ctx,cam,point,schedule,nati
  el('advancedExport').onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(bundle(),null,2)+'\n'],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='hoshino-collision-npc-draft.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
  el('advancedImport').onclick=()=>el('advancedFile').click();el('advancedFile').onchange=async()=>{const f=el('advancedFile').files[0];el('advancedFile').value='';if(!f)return;try{if(f.size>64*1024*1024)throw Error('Draft too large');if(ops.size&&!confirm('Replace current collision / NPC draft?'))return;const b=JSON.parse(await f.text()),next=verify(b);storageBlocked=false;change(next,'Imported draft');}catch(e){status(e.message);}};
  controls();
- return {draw(){if(document.body.dataset.walkTest||!nativeMode())return;ctx.save();const box=(p,color)=>{ctx.fillStyle=color;ctx.fillRect((p.x-cam.x)*cam.z,(p.y-cam.y)*cam.z,cam.z,cam.z);};if(drag)for(const p of drag.points.values())box(p,tool()==='open'?'#55e3a577':'#ed535577');
+ const projectAdvanced={
+  read:bundle,
+  prepare(b){if(b?.format!=='critters-advanced-world-draft'||b.version!==1||!same(b.base,base)||!Array.isArray(b.operations)||b.operations.length>250000||new Set(b.operations.map(id)).size!==b.operations.length)throw Error('Invalid or duplicate NPC/collision records');return new Map(b.operations.map(o=>[id(o),o]));},
+  apply(next){api.advancedSet([...next.values()]);ops=next;history=[];redo=[];selected=null;waypointIndex=-1;roster=null;controls();schedule();},
+  persist(){try{localStorage.setItem(key,JSON.stringify(bundle()));storageBlocked=false;status('Project NPC/collision draft saved');return true}catch(e){status('NPC/collision autosave failed: '+e.message);return false;}}
+ };
+ return {projectAdvanced,draw(){if(document.body.dataset.walkTest||!nativeMode())return;ctx.save();const box=(p,color)=>{ctx.fillStyle=color;ctx.fillRect((p.x-cam.x)*cam.z,(p.y-cam.y)*cam.z,cam.z,cam.z);};if(drag)for(const p of drag.points.values())box(p,tool()==='open'?'#55e3a577':'#ed535577');
  const n=current();if(n&&selected){const points=[{x:selected.x,y:selected.y},...n.patrol].map(p=>api.project({map:selected.map,...p})).filter(Boolean);if(points.length){ctx.strokeStyle='#61e9f5';ctx.lineWidth=2;ctx.beginPath();for(const [i,p] of (n.routine==='pingpong'?[...points,...points.slice(0,-1).reverse()]:[...points,points[0]]).entries()){const x=(p.x+.5-cam.x)*cam.z,y=(p.y+.5-cam.y)*cam.z;i?ctx.lineTo(x,y):ctx.moveTo(x,y);}ctx.stroke();for(const [i,p] of points.entries()){box(p,i===waypointIndex+1&&waypointIndex>=0?'#f6cc7688':'#61e9f544');ctx.fillStyle='#e8ffff';ctx.fillText(String(i),(p.x+.2-cam.x)*cam.z,(p.y+.7-cam.y)*cam.z);}}}ctx.restore();}};
 };
 })(window);
