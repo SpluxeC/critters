@@ -507,13 +507,14 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
  function forestInfo(x,y){const k=cellKey(x,y),b=captured.get(k),d=draft.get(k),a=d&&Object.hasOwn(d,'asset')?d.asset:b?.asset;return a&&entriesById.get(a.assetId)?.forest?{...a,kind:entriesById.get(a.assetId).forestKind,blocking:!!a.boundary}:null}
  async function prepareDraft(cells){
   if(!Array.isArray(cells)||cells.length>250000)throw Error('Invalid import');
-  const expanded=cells.flatMap(c=>c.objectProposal?.action==='building-add'?[c,...buildingTools.footprint(c.x,c.y,c.objectProposal.w,c.objectProposal.h,1).map(p=>({...p,asset:null}))]:c.gameplay?.entity?.kind==='building'?[c,...(gameplayFootprint(c,c.gameplay.entity)||[]).map(p=>({...p,asset:null}))]:[c]);
-  const blocks=new Map();for(const c of expanded){if(!Number.isInteger(c.x)||!Number.isInteger(c.y)||c.x<0||c.y<0||c.x>=terrain.width||c.y>=terrain.height)throw Error('Invalid import coordinate');if(c.objectProposal||!captured.has(cellKey(c.x,c.y))||(!captured.get(cellKey(c.x,c.y)).sceneryInspected&&(Object.hasOwn(c,'asset')||Object.hasOwn(c,'gameplay')))){const x=Math.floor(c.x/32)*32,y=Math.floor(c.y/32)*32;blocks.set(cellKey(x,y),{x,y})}}
+  const blocks=new Map();
+  function add(c){if(!Number.isInteger(c.x)||!Number.isInteger(c.y)||c.x<0||c.y<0||c.x>=terrain.width||c.y>=terrain.height)throw Error('Invalid import coordinate');const base=captured.get(cellKey(c.x,c.y));if(c.objectProposal||!base||!base.sceneryInspected&&(Object.hasOwn(c,'asset')||Object.hasOwn(c,'gameplay'))){const x=Math.floor(c.x/32)*32,y=Math.floor(c.y/32)*32,k=cellKey(x,y);if(!blocks.has(k))blocks.set(k,{x,y});}}
+  for(const c of cells){add(c);const area=c.objectProposal?.action==='building-add'?buildingTools.footprint(c.x,c.y,c.objectProposal.w,c.objectProposal.h,1):c.gameplay?.entity?.kind==='building'?gameplayFootprint(c,c.gameplay.entity)||[]:[];for(const p of area)add({...p,asset:null});}
   // Reinspect spatial chunks incrementally; the total draft cap is independent of viewport size.
-  const saved=[...draft];draft.clear();renderRuntime.groundLayer=null;
+  const saved=[...draft];draft.clear();renderRevision++;renderRuntime.groundLayer=null;
   try{const target=document.createElement('canvas');target.width=target.height=32*20;
    let count=0,started=performance.now();for(const b of blocks.values()){renderViewport(target,{...b,z:20},{still:true,layers:{}});if(++count%4===0||performance.now()-started>=12){await new Promise(resolve=>setTimeout(resolve,0));started=performance.now();}}
-  }finally{draft.clear();for(const [k,v] of saved)draft.set(k,v);renderRuntime.groundLayer=null}
+  }finally{draft.clear();for(const [k,v] of saved)draft.set(k,v);renderRevision++;renderRuntime.groundLayer=null}
   // A valid projected ground tile can still be outside the scenery pass (e.g. a
   // blocked forest edge). Capture ground independently without claiming emptiness.
   for(const c of cells)if(!captured.has(cellKey(c.x,c.y)))captureTerrain(c.x,c.y);
