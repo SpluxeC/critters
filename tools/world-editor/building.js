@@ -32,5 +32,48 @@ function plan(p,map,x,y){
 }
 function blocked(p,x,y){const dx=x-p.x,dy=y-p.y;return dx>=0&&dx<p.w&&dy>=Math.floor(p.h/3)&&dy<p.h&&!(dx===Math.floor(p.w/2)&&dy===p.h-1);}
 function materialize(m,p,map,x,y){const v=plan(p,map,x,y);if(!m||x<1||y<1||x+p.w>=m.w||y+p.h>=m.h||m.places.some(b=>overlaps(b,v.building))||m.places.some(b=>b.id===v.building.id||b.name===p.name))throw Error('New building conflicts with map');for(const q of footprint(x,y,p.w,p.h,1)){const k=q.x+','+q.y;if(!['grass','yard','path','road','plaza','stone'].includes(m.terrain[q.y*m.w+q.x])||m.restrictions?.[k]||m.elevation?.[k]||m.editorWorldBlocks?.[k]||m.residentialYards?.fences?.[k]||m.hinodeLandscape?.solids?.[k]||[...(m.interactive||[]),...(m.gates||[]),...(m.npcs||[]),...(m.npcs||[]).flatMap(n=>n.patrol||[])].some(o=>o.x===q.x&&o.y===q.y))throw Error('New building footprint or approach is protected');}m.places.push(v.building);m.interactive.push(v.door);(m.facadeCollision??={})[v.building.id]=v.open;return v;}
-const api={footprint,overlaps,detachedBuilding,reservationConflict,validNew,plan,blocked,materialize};if(typeof module==='object'&&module.exports)module.exports=api;else root.CrittersBuilding=api;
+const dry=new Set(['grass','yard','path','road','plaza','stone']);
+const cap={badges:0,storyFlags:{},puzzles:{},defeated:{}};
+const coordinates=c=>({x:c.x,y:c.y,map:c.map,localX:c.localX,localY:c.localY});
+function validateRecord(r){
+ if(!r||Object.keys(r).sort().join(',')!=='ground,localX,localY,map,proposal,x,y'||typeof r.map!=='string'||!r.map||r.map==='region'||r.map.startsWith('interior:')||![r.x,r.y,r.localX,r.localY].every(v=>Number.isSafeInteger(v)&&v>=1)||!validNew(r.proposal,r.x,r.y)||['player home','personal home','starting home'].includes(r.proposal.name.toLowerCase())||!Array.isArray(r.ground)||r.ground.length!==(r.proposal.w+2)*(r.proposal.h+2)||r.ground.some(v=>!dry.has(v)))throw Error('Invalid permanent new building record');
+ return r;
+}
+function reservedCells(r){return footprint(r.localX,r.localY,r.proposal.w,r.proposal.h,1).map(p=>({map:r.map,...p}));}
+function record(c,ctx){
+ const p=c.objectProposal||c.proposal,{surface,nav,blueprint,town,benchmark,settlementDecor,layers,visualKind,habitatRule}=ctx,m=blueprint.details[c.map],q=surface.locate(c.x,c.y);
+ if(!validNew(p,c.x,c.y)||!m||q?.map!==c.map||q.x!==c.localX||q.y!==c.localY||c.localX<1||c.localY<1||c.localX+p.w>=m.w||c.localY+p.h>=m.h)throw Error('Building anchor is not a valid outdoor chart lot');
+ const [,theme,role]=p.assetId.split(':');if(!town.asset(theme,role))throw Error('Unknown building facade');
+ const v=plan(p,c.map,c.localX,c.localY),lot={x:c.localX-1,y:c.localY-1,w:p.w+2,h:p.h+2};
+ if(m.places.some(b=>overlaps(b,lot)||b.id===v.building.id||b.name.toLowerCase()===p.name.toLowerCase()))throw Error('Building overlaps an existing lot or duplicate name');
+ const ground=reservedCells({...coordinates(c),proposal:p}).map(({x,y})=>{
+  const k=x+','+y,global=surface.project({map:c.map,x,y}),raw=global&&surface.sample(global.x,global.y),pos=raw?.position,t=raw?.tile,material=m.terrain[y*m.w+x];
+  if(!pos||pos.map!==c.map||pos.x!==x||pos.y!==y||global.x!==c.x+x-c.localX||global.y!==c.y+y-c.localY||!dry.has(material)||visualKind(raw)!==material||!nav.valid(pos,cap)||surface.localOverride(c.map,x,y)||t?.overlay||t?.naturalBorder||t?.connectorIds?.length||m.restrictions?.[k]||m.elevation?.[k]||m.encounters?.[k]||m.encounterConfig?.[k]||habitatRule(t,m,x,y)||m.editorWorldBlocks?.[k]||m.editorWorldConstruction?.[k]||m.hinodeSpatial?.privateCells?.[k]||m.residentialYards?.fences?.[k]||m.hinodeLandscape?.solids?.[k]||m.hinodeLandscape?.placements?.[k]||m.hinodeLandscape?.materials?.[k]||nav.endpoints(c.map).some(e=>e.x===x&&e.y===y)||[...(m.interactive||[]),...(m.gates||[]),...(m.npcs||[]),...(m.npcs||[]).flatMap(n=>n.patrol||[])].some(o=>o.x===x&&o.y===y))throw Error('Protected building footprint or approach '+c.map+':'+k);
+  const published=layers?.sceneryAt?.(c.map,x,y);
+  if(published?published.after:((benchmark?.scope(pos,t)==='village'&&(!m.hinodeLandscape||m.hinodeLandscape.legacyKeep?.[k]))?benchmark.localPlacement(m,x,y):settlementDecor?.placement(c.map,m,x,y)))throw Error('Building would overwrite scenery '+k);
+  return material;
+ });
+ return validateRecord({...coordinates(c),proposal:{...p},ground});
+}
+function verifyBuilding(r,nav,caps=[cap]){
+ const v=plan(r.proposal,r.map,r.localX,r.localY),b=nav.mapDetail(r.map)?.places.find(b=>b.id===v.building.id),l=nav.buildingLinks().find(l=>l.id===v.door.id),a={map:r.map,x:v.door.x,y:v.door.y},z={map:v.room.id,x:v.exit.x,y:v.exit.y},approach={...a,y:a.y+1},inside={...z,y:z.y-1},same=(p,q)=>p?.map===q.map&&p?.x===q.x&&p?.y===q.y;
+ if(!b||b.name!==v.building.name||b.w!==v.building.w||b.h!==v.building.h||b.x!==v.building.x||b.y!==v.building.y||b.editorFacadeTheme!==v.building.editorFacadeTheme||b.editorFacadeRole!==v.building.editorFacadeRole||!l||l.exitId!==v.exit.id||l.requirement||!same(l.a,a)||!same(l.b,z))throw Error('New building identity or reciprocal link differs');
+ for(const c of caps){
+  for(const q of footprint(r.localX,r.localY,b.w,b.h)){const blocked=!(q.x===a.x&&q.y===a.y)&&!v.open[q.x+','+q.y];if(!!nav.valid({map:r.map,...q},c)===blocked)throw Error('New building collision differs');}
+  if(!nav.restore(approach,c)||!nav.step(0,-1,c)||!same(nav.position(),a)||!nav.transition(l.id,c)||!same(nav.position(),z)||!nav.step(0,-1,c)||!same(nav.position(),inside)||!nav.step(0,1,c)||!nav.transition(l.exitId,c)||!same(nav.position(),a)||!nav.step(0,1,c)||!same(nav.position(),approach)||!nav.restore(inside,c))throw Error('New building traversal or save restore failed');
+ }
+ return {id:b.id,doorId:l.id,exitId:l.exitId,roomId:v.room.id};
+}
+async function applyPublished(records,ctx){
+ if(!records.length)return [];
+ const {blueprint,createNav,town}=ctx,seen=new Set(),prepared=[];
+ const nav=createNav(),saved=nav.position();
+ for(const r of records){validateRecord(r);const expected=record(r,{...ctx,nav});if(JSON.stringify(expected.ground)!==JSON.stringify(r.ground))throw Error('New building baseline changed');for(const q of reservedCells(r)){const k=q.map+':'+q.x+','+q.y;if(seen.has(k))throw Error('New building footprints overlap');seen.add(k);}const [,theme,role]=r.proposal.assetId.split(':');await ctx.loadFacade(town.asset(theme,role));prepared.push(r);}
+ const backups=new Map();
+ try{
+  for(const r of prepared){const m=blueprint.details[r.map];if(!backups.has(m)){backups.set(m,{places:m.places.slice(),interactive:m.interactive.slice(),terrain:m.terrain.slice(),facadeCollision:m.facadeCollision,editorNewBuildings:m.editorNewBuildings});m.facadeCollision={...m.facadeCollision};m.editorNewBuildings={...m.editorNewBuildings};}const v=materialize(m,r.proposal,r.map,r.localX,r.localY);m.terrain[v.door.y*m.w+v.door.x]='door';m.editorNewBuildings[v.building.id]={...r,doorId:v.door.id,exitId:v.exit.id};}
+  const after=createNav();return prepared.map(r=>verifyBuilding(r,after));
+ }catch(e){for(const [m,v] of backups)Object.assign(m,v);throw e;}
+}
+const api={footprint,overlaps,detachedBuilding,reservationConflict,validNew,plan,blocked,materialize,validateRecord,reservedCells,record,verifyBuilding,applyPublished};if(typeof module==='object'&&module.exports)module.exports=api;else root.CrittersBuilding=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

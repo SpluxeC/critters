@@ -92,3 +92,5 @@ Read these documents at the start of new development conversations; reconcile ag
 Forest brush flower replacement exception and progression gate draft panel: projected local gates and regional checkpoints, supported requirement expressions, add/move/delete and save/undo. Native compilation and independent route/link requirements remain separate.
 
 Large-draft editor now targets 250,000 changed cells with 10,000 per stroke, spatial chunk display, IndexedDB autosave/legacy migration, nonconflicting draft merge, native inspection and water/land/shoreline appearance brushes. The game map, swimming and collision semantics are not published by this editor change. Full browser and performance acceptance remain pending.
+
+Permanent new building workflow: export the map draft and native world edit evidence, stage/review via existing batch compiler, then publish the reviewed immutable batch; building-add creates a stable native room and doorway. No automatic online publication or service NPCs. Interior edits may be published separately after the building is live. See docs/permanent-new-buildings.md.

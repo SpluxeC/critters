@@ -8,6 +8,7 @@ const canonical=v=>Array.isArray(v)?v.map(canonical):v&&typeof v==='object'?Obje
 const same=(a,b)=>JSON.stringify(canonical(a))===JSON.stringify(canonical(b));
 const digestPattern=/^[a-f0-9]{64}$/;
 const batchId=/^batch-[a-z0-9-]{1,64}$/;
+const Buildings=()=>typeof module==='object'&&module.exports?require('./tools/world-editor/building.js'):root.CrittersBuilding;
 function validateManifest(m){
  if(!m||m.format!==FORMAT||m.version!==VERSION||!Array.isArray(m.batches)||m.batches.length>10000)throw Error('Invalid world edits manifest');
  if(m.firstMap!==undefined){const f=m.firstMap;
@@ -524,7 +525,7 @@ function recoverEntrance(nav,p,cap){
  return !!(nav.valid(q,cap)&&nav.restore(q,cap));
 }
 function validateBatch(b,id){
- if(!b||b.format!=='critters-world-edit-batch'||b.version!==VERSION||b.id!==id||!digestPattern.test(b.draftSha256)||!Array.isArray(b.scenery)||!Array.isArray(b.terrain??[])||!Array.isArray(b.encounters??[])||!Array.isArray(b.construction??[])||!Array.isArray(b.objects??[])||!Array.isArray(b.rules??[])||!Array.isArray(b.layered??[])||!Array.isArray(b.entrances??[])||[b.scenery,b.terrain,b.encounters,b.construction,b.objects,b.rules,b.layered,b.entrances].reduce((n,a)=>n+(a?.length||0),0)===0||[b.scenery,b.terrain,b.encounters,b.construction,b.objects,b.rules,b.layered,b.entrances].reduce((n,a)=>n+(a?.length||0),0)>MAX*4)throw Error('Invalid compiled world batch '+id);
+ if(!b||b.format!=='critters-world-edit-batch'||b.version!==VERSION||b.id!==id||!digestPattern.test(b.draftSha256)||!Array.isArray(b.scenery)||!Array.isArray(b.terrain??[])||!Array.isArray(b.encounters??[])||!Array.isArray(b.construction??[])||!Array.isArray(b.objects??[])||!Array.isArray(b.rules??[])||!Array.isArray(b.layered??[])||!Array.isArray(b.entrances??[])||!Array.isArray(b.buildings??[])||[b.scenery,b.terrain,b.encounters,b.construction,b.objects,b.rules,b.layered,b.entrances,b.buildings].reduce((n,a)=>n+(a?.length||0),0)===0||[b.scenery,b.terrain,b.encounters,b.construction,b.objects,b.rules,b.layered,b.entrances,b.buildings].reduce((n,a)=>n+(a?.length||0),0)>MAX*4)throw Error('Invalid compiled world batch '+id);
  const seen=new Set(),ids=new Set();
  for(const r of b.scenery){
   if(!r||typeof r.map!=='string'||!r.map||!['x','y','localX','localY'].every(k=>Number.isInteger(r[k])&&r[k]>=0)||typeof r.terrain!=='string'||!own(r,'before')||!own(r,'after')||typeof r.depth!=='boolean')throw Error('Invalid compiled scenery coordinate');
@@ -540,8 +541,16 @@ function validateBatch(b,id){
  const rs=new Set(),ls=new Set();for(const r of b.rules||[]){validateRuleRecord(r);const k=key(r.map,r.localX,r.localY);if(rs.has(k))throw Error('Duplicate rule');rs.add(k)}
  for(const r of b.layered||[]){validateLayeredRecord(r);const k=key(r.map,r.localX,r.localY);if(ls.has(k)||terrainSeen.has(k)||habitatSeen.has(k)||seen.has(k)||buildSeen.has(k))throw Error('Overlapping layered edit');ls.add(k)}
  const es=new Set();for(const r of b.entrances||[]){validateEntranceRecord(r);if(es.has(r.source.id))throw Error('Duplicate entrance identity');es.add(r.source.id)}
- checkEntranceReservations([b]);checkRegionalGateReservations([b]);
+ checkEntranceReservations([b]);checkRegionalGateReservations([b]);checkBuildingReservations([b]);
  return b;
+}
+function checkBuildingReservations(batches){
+ const lots=new Set(),names=new Set();
+ for(const batch of batches){
+  const edited=new Set();for(const type of ['scenery','terrain','encounters','construction','objects','rules','layered','entrances'])for(const r of batch[type]||[]){edited.add(key(r.map,r.localX,r.localY));if(type==='objects'||type==='rules'){for(const p of [r.before,r.after])if(p&&Number.isInteger(p.x)&&Number.isInteger(p.y))edited.add(key(r.map,p.x,p.y));}if(type==='entrances'){for(const p of [{x:r.localX,y:r.localY+1},{x:r.source.x,y:r.source.y},{x:r.source.x,y:r.source.y+1}])edited.add(key(r.map,p.x,p.y));}}
+  for(const k of edited)if(lots.has(k))throw Error('World edit overlaps a permanent building footprint or approach');
+  for(const r of batch.buildings||[]){Buildings().validateRecord(r);const n=r.map+':'+r.proposal.name.toLowerCase();if(names.has(n))throw Error('Duplicate new building name');names.add(n);for(const q of Buildings().reservedCells(r)){const k=key(q.map,q.x,q.y);if(lots.has(k)||edited.has(k))throw Error('New building footprint overlaps another edit');lots.add(k);}}
+ }
 }
 function buildLayers(manifest,batches){
  const m=validateManifest(manifest),scenery=new Map(),ground=new Map(),habitats=new Map(),construction=new Map(),objects=new Map(),rules=new Map();
@@ -558,11 +567,11 @@ function buildLayers(manifest,batches){
   for(const r of b.rules||[]){const k=r.kind==='gate'?'gate:'+r.id:'block:'+key(r.map,r.localX,r.localY),old=rules.get(k);if(old&&!same(old.after,r.before))throw Error('Gameplay rule baseline conflict');rules.set(k,clone(r))}
   for(const r of b.layered||[]){const k=key(r.map,r.localX,r.localY),old=ground.get(k),hab=habitats.get(k);if(old&&old.after!==r.beforeTerrain||hab&&!same(hab.after,r.before))throw Error('Layered baseline conflict');ground.set(k,{...coordinates(r),before:r.beforeTerrain,after:r.afterTerrain});habitats.set(k,{...coordinates(r),terrain:r.afterTerrain,before:r.before,after:r.after,source:r.source})}
  }
- checkEntranceReservations(batches);checkRegionalGateReservations(batches);
+ checkEntranceReservations(batches);checkRegionalGateReservations(batches);checkBuildingReservations(batches);
  const identities=new Set();
  for(const r of scenery.values())if(r.after){if(identities.has(r.after.id))throw Error('Duplicate published scenery identity');identities.add(r.after.id)}
  for(const r of construction.values())if(r.after){if(identities.has(r.after.id))throw Error('Duplicate published construction identity');identities.add(r.after.id)}
- return Object.freeze({sceneryAt:(map,x,y)=>scenery.get(key(map,x,y))||null,scenery:[...scenery.values()],terrainAt:(map,x,y)=>ground.get(key(map,x,y))||null,terrain:[...ground.values()],encounterAt:(map,x,y)=>habitats.get(key(map,x,y))||null,encounters:[...habitats.values()],constructionAt:(map,x,y)=>construction.get(key(map,x,y))||null,construction:[...construction.values()],objectById:id=>objects.get(id)||null,objects:[...objects.values()],rules:[...rules.values()],entrances:batches.flatMap(b=>b.entrances||[]).map(clone),ruleAt:id=>rules.get(id)||null,history:batches.map(clone),batches:m.batches.map(b=>b.id)});
+ return Object.freeze({sceneryAt:(map,x,y)=>scenery.get(key(map,x,y))||null,scenery:[...scenery.values()],terrainAt:(map,x,y)=>ground.get(key(map,x,y))||null,terrain:[...ground.values()],encounterAt:(map,x,y)=>habitats.get(key(map,x,y))||null,encounters:[...habitats.values()],constructionAt:(map,x,y)=>construction.get(key(map,x,y))||null,construction:[...construction.values()],objectById:id=>objects.get(id)||null,objects:[...objects.values()],rules:[...rules.values()],entrances:batches.flatMap(b=>b.entrances||[]).map(clone),buildings:batches.flatMap(b=>b.buildings||[]).map(clone),ruleAt:id=>rules.get(id)||null,history:batches.map(clone),batches:m.batches.map(b=>b.id)});
 }
 async function load({fetcher=fetch,hash=async bytes=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))].map(n=>n.toString(16).padStart(2,'0')).join('')}={}){
  const read=async p=>{if(root.CRITTERS_PINNED_WORLD_EDITS){if(!own(root.CRITTERS_PINNED_WORLD_EDITS,p))throw Error('World layer not pinned: '+p);return new TextEncoder().encode(root.CRITTERS_PINNED_WORLD_EDITS[p])}const response=await fetcher(p,{cache:'no-store'});if(!response.ok)throw Error('World edits unavailable: '+p);return new Uint8Array(await response.arrayBuffer())};

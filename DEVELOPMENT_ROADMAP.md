@@ -150,3 +150,5 @@ Owner authorized browser-based access on 2026-12-15. [Hosted workspace](docs/pha
 | F | Player trades/battles and shared homestead visits | Future / proposed |
 
 Deferred weather scope: moving cloud shadows, general windblown leaves/particles, puddles/wet ground. Title petals are separate. No automatic implementation of these proposals. Update status upon actual changes; note tests and separate visual/owner acceptance.
+
+- New building creation: permanent native batch adapter implemented; owner layout publication and browser acceptance pending. See [permanent new buildings](docs/permanent-new-buildings.md).

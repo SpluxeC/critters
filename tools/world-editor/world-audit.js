@@ -51,7 +51,20 @@ function expectedDoorMoves(operations,categories){
   out.set(s.id,{map:o.map,from:{map:o.map,x:building?s.doorX:s.x,y:building?s.doorY:s.y},to:{map:o.map,x:building?o.x+s.doorX-s.x:o.x,y:building?o.y+s.doorY-s.y:o.y}});
  }return out;
 }
-function compare(before,after,moves=new Map(),gateEdits=[]){
+function compare(before,after,moves=new Map(),gateEdits=[],buildings=[],rollback=false){
+ if(buildings.length){
+  const B=typeof module==='object'&&module.exports?require('./building.js'):root.CrittersBuilding;
+  const added=rollback?before:after,ids=new Set(),rooms=new Set();
+  for(const r of buildings){const v=B.plan(r.proposal,r.map,r.localX,r.localY),l=added.links.find(l=>l.id===v.door.id),m=added.maps.find(m=>m.id===v.room.id),result=added.linkResults.find(q=>q.id===v.door.id);
+   if(!l||l.kind!=='building'||l.rear||l.requirement||l.name!==r.proposal.name||l.exitId!==v.exit.id||!same(l.a,{map:r.map,x:v.door.x,y:v.door.y})||!same(l.b,{map:v.room.id,x:v.exit.x,y:v.exit.y})||!m||m.w!==v.room.w||m.h!==v.room.h||!result||result.stages.length!==added.profileCount||result.stages.some(s=>s.a.length!==4||s.b.length!==4||s.a.some(x=>x!==true)||s.b.some(x=>x!==true)))throw Error('New building audit coverage or traversal differs');
+   if(ids.has(l.id)||rooms.has(m.id))throw Error('Duplicate new building audit identity');ids.add(l.id);rooms.add(m.id);
+  }
+  const anchors=new Set([...ids].flatMap(id=>['link:'+id+':a','link:'+id+':b']));
+  const removed=added.maps.filter(m=>rooms.has(m.id));
+  const normalized={...added,mapCount:added.mapCount-rooms.size,linkCount:added.linkCount-ids.size,detailCells:added.detailCells-removed.reduce((n,m)=>n+m.w*m.h,0),links:added.links.filter(l=>!ids.has(l.id)),linkResults:added.linkResults.filter(l=>!ids.has(l.id)),maps:added.maps.filter(m=>!rooms.has(m.id)).map(m=>({...m,matrices:m.matrices.map(v=>({...v,anchors:v.anchors.filter(a=>!anchors.has(a.id)).map(a=>({...a,reaches:a.reaches.filter(id=>!anchors.has(id))}))}))}))};
+  const result=rollback?compare(normalized,after,moves,gateEdits):compare(before,normalized,moves,gateEdits);
+  return {...result,newBuildings:buildings.length,rollback,actualMaps:after.mapCount,actualLinks:after.linkCount};
+ }
  const equal=(a,b,msg)=>{if(JSON.stringify(a)!==JSON.stringify(b))throw Error(msg)};
  if(before?.version!==1||after?.version!==1)throw Error('Missing native world audit');
  for(const k of ['mapCount','detailCells','linkCount','profileCount'])equal(before[k],after[k],'Native audit coverage changed: '+k);

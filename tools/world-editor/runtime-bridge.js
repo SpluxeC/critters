@@ -424,7 +424,7 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
   if(!Array.isArray(cells)||cells.length>250000)throw Error('Invalid evidence target');
   const extra=cells.filter(c=>['move','gate-add','gate-update'].includes(c.objectProposal?.action)).map(c=>({x:c.objectProposal.x,y:c.objectProposal.y,asset:null})).filter(p=>Number.isInteger(p.x)&&Number.isInteger(p.y)&&p.x>=0&&p.y>=0&&p.x<terrain.width&&p.y<terrain.height&&surface.sample(p.x,p.y));
   await prepareDraft(cells);if(extra.length)await prepareDraft(extra);
-  const baselines=[],needed=new Set(),W=window.CRITTERS_WORLD_EDITS,ctx={surface,nav,blueprint,terrain,visualKind:r=>hoshinoVisualKind(hoshinoProjectedVisualTile(context,r)),habitatRule:hoshinoHabitatRule};
+  const baselines=[],needed=new Set(),W=window.CRITTERS_WORLD_EDITS,ctx={surface,nav,blueprint,terrain,town,benchmark:window.CRITTERS_DECOR_BENCHMARK,settlementDecor:window.CRITTERS_SETTLEMENT_DECOR,layers:blueprint.worldEdits,visualKind:r=>hoshinoVisualKind(hoshinoProjectedVisualTile(context,r)),habitatRule:hoshinoHabitatRule};
   for(const c of cells){
    if(!Object.hasOwn(c,'asset')&&!Object.hasOwn(c,'terrain')&&!Object.hasOwn(c.gameplay||{},'encounter')&&!c.objectProposal&&!['npc','entrance'].includes(c.gameplay?.entity?.kind)&&c.gameplay?.collision!=='block')continue;
    const b=editCell(c.x,c.y),raw=surface.sample(c.x,c.y);let safe=false,reason='',forestSafe=false,forestReason='',terrainSafe=false,terrainReason='';
@@ -445,7 +445,8 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
    if(c.asset?.assetId?.startsWith('build:')||b?.asset?.assetId?.startsWith('build:')&&Object.hasOwn(c,'asset')){
     try{const old=raw?.position.map==='region'?raw.tile?.worldEditConstruction:blueprint.details[c.map]?.editorWorldConstruction?.[c.localX+','+c.localY];if(!b?.sceneryInspected||nativeSceneOccupied(c.x,c.y)||b.asset&&!old&&!blueprint.details[c.map]?.residentialYards?.fences?.[c.localX+','+c.localY]||old&&!W.same(b.asset,old.asset))throw Error('Uninspected or protected construction is not editable');if(c.asset&&!entriesById.get(c.asset.assetId)?.placeable)throw Error('Construction art unavailable');constructionRecord=W.constructionRecord(c,c.asset,ctx);if(!W.same(constructionRecord.before,b.asset??null))throw Error('Native construction identity changed')}catch(e){constructionReason=e.message}
    }
-   if(c.objectProposal&&!c.objectProposal.action.startsWith('gate-')||c.gameplay?.entity?.kind==='npc'){
+   let buildingRecord=null,buildingReason='';if(c.objectProposal?.action==='building-add'){try{if(!newBuildingCheck(b,c.objectProposal))throw Error('Building footprint requires inspected empty ground');buildingRecord=buildingTools.record(c,ctx);needed.add(c.objectProposal.assetId);}catch(e){buildingReason=e.message}}
+   if(c.objectProposal&&c.objectProposal.action!=='building-add'&&!c.objectProposal.action.startsWith('gate-')||c.gameplay?.entity?.kind==='npc'){
     try{const proposal=c.objectProposal,entity=c.gameplay?.entity,o=proposal?sceneObjects.get(proposal.id):entityById.get(entity.id),kind=proposal?o?.kind:'npc',id=proposal?proposal.id.slice((kind+':'+c.map+':').length):entity.id,dest=proposal?(proposal.action==='move'?{x:proposal.x,y:proposal.y}:null):{x:c.x,y:c.y};if(!o||o.map!==c.map||!['npc','prop'].includes(kind))throw Error('Protected or unsupported scene object');if(dest){const target=editCell(dest.x,dest.y);if(!target?.sceneryInspected||target.asset||nativeSceneOccupied(dest.x,dest.y)||nativeStructure(dest.x,dest.y))throw Error('Object destination requires inspected empty ground')}objectRecord=W.objectRecord(c,kind,id,proposal?'proposal':'gameplay',dest,ctx)}catch(e){objectReason=e.message}
    }
    let entranceRecord=null,entranceReason='';
@@ -461,9 +462,9 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
     try{if(protectedReason||!b?.sceneryInspected||b.asset||!b.encounterEligible)throw Error(protectedReason||'Encounter target requires inspected, empty eligible ground');encounterRecord=W.encounterRecord(c,c.gameplay.encounter,ctx)}catch(e){encounterReason=e.message}
    }
    if(b?.asset)needed.add(b.asset.assetId);if(c.asset)needed.add(c.asset.assetId);
-   baselines.push({x:c.x,y:c.y,map:c.map,localX:c.localX,localY:c.localY,terrain:raw?ctx.visualKind(raw):b?.terrain??null,asset:b?.asset??null,inspected:!!b?.sceneryInspected,safe,reason,forestSafe,forestReason,terrainSafe,terrainReason,encounterRecord,encounterReason,constructionRecord,constructionReason,objectRecord,objectReason,entranceRecord,entranceReason,ruleRecord,ruleReason,layeredRecord,layeredReason,depth:!!(b?.publishedDepth||b?.asset?.id?.startsWith('native-depth:'))});
+   baselines.push({x:c.x,y:c.y,map:c.map,localX:c.localX,localY:c.localY,terrain:raw?ctx.visualKind(raw):b?.terrain??null,asset:b?.asset??null,inspected:!!b?.sceneryInspected,safe,reason,forestSafe,forestReason,terrainSafe,terrainReason,encounterRecord,encounterReason,constructionRecord,constructionReason,objectRecord,objectReason,buildingRecord,buildingReason,entranceRecord,entranceReason,ruleRecord,ruleReason,layeredRecord,layeredReason,depth:!!(b?.publishedDepth||b?.asset?.id?.startsWith('native-depth:'))});
   }
-  return clone({baselines,assets:[...needed].map(id=>entriesById.get(id)).filter(Boolean).map(a=>({id:a.id,placeable:!!a.placeable,art:a.art,terrain:a.terrain||[]}))});
+  return clone({baselines,assets:[...needed].map(id=>entriesById.get(id)).filter(Boolean).map(a=>({id:a.id,placeable:!!a.placeable,...(a.building?{building:true}:{}),art:a.art,terrain:a.terrain||[]}))});
  }
  function captureDepth(x,y,id,w,h){const k=cellKey(x,y),b=captureTerrain(x,y);if(!b||!entriesById.has('decor:'+id))return false;if(!b.sceneryInspected){b.sceneryInspected=true;b.editable=false;b.structuralSource=true;b.asset={id:'native-depth:'+b.map+':'+b.localX+','+b.localY+':'+id,assetId:'decor:'+id,origin:'native',w,h}}return !!draft.get(k)?.structuralProposal}
  function captureStructure(x,y,assetId){
@@ -891,7 +892,7 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
   const coordinate=r=>{const raw=surface.sample(r.x,r.y),p=raw?.position;if(!p||p.map!==r.map||p.x!==r.localX||p.y!==r.localY)throw Error('Published projection mismatch '+W.key(r.map,r.localX,r.localY));return {raw,p,m:p.map==='region'?null:nav.mapDetail(p.map),k:p.x+','+p.y}};
   const fail=(message,r)=>{throw Error(message+' '+W.key(r.map,r.localX,r.localY))};
   const vis=raw=>hoshinoVisualKind(hoshinoProjectedVisualTile(context,raw));
-  const checks={scenery:0,terrain:0,encounters:0,construction:0,objects:0,rules:0,layered:0,entrances:0};
+  const checks={scenery:0,terrain:0,encounters:0,construction:0,objects:0,rules:0,layered:0,entrances:0,...(batch.buildings?.length?{buildings:0}:{})};
   const inspect=[...batch.scenery,...(batch.construction||[])].map(r=>({x:r.x,y:r.y,asset:null}));
   if(inspect.length)await prepareDraft(inspect);
   for(const r of batch.scenery){
@@ -935,6 +936,7 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
    }checks.rules++;
   }
   for(const r of batch.entrances||[]){coordinate(r);verifyCompiledEntrances([{...r,gameplay:{entity:{kind:'entrance',id:r.source.id+':a'}}}]);const old={map:r.map,x:r.source.x,y:r.source.y},session=window.CRITTERS_HOSHINO_NAVIGATION.create(blueprint,terrain,settlements,old,{surface});session.setActorProvider(map=>population.actors(map));if(!W.recoverEntrance(session,old,initialCap))fail('Old doorway save recovery failed',r);checks.entrances++}
+  for(const r of batch.buildings||[]){coordinate(r);const session=window.CRITTERS_HOSHINO_NAVIGATION.create(blueprint,terrain,settlements,{map:'region',x:0,y:0},{surface});session.setActorProvider(map=>population.actors(map));buildingTools.verifyBuilding(r,session,caps.map(({cap})=>cap));checks.buildings++;}
   return clone({batchId:batch.id,checks,capabilityProfiles:caps.length,records:Object.values(checks).reduce((a,b)=>a+b,0)});
  }
 

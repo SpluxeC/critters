@@ -99,7 +99,7 @@ function instrumentGame(source, bridge) {
 function instrumentIndex(source) {
   const re = /<script src="game\.js\?[^"]+" defer><\/script>/g;
   if ([...source.matchAll(re)].length !== 1 || !source.includes('<head>')) throw Error('Production entry changed; audit the editor bridge.');
-  return source.replace('<head>', '<head><base href="/">').replace(re, '<script src="/tools/world-editor/construction.js" defer></script><script src="/tools/world-editor/forest.js" defer></script><script src="/tools/world-editor/building.js" defer></script><script src="/tools/world-editor/validation.js" defer></script><script src="/tools/world-editor/world-audit.js" defer></script><script src="/__editor/game.js" defer></script>');
+  return source.replace('<head>', '<head><base href="/">').replace(re, '<script src="/tools/world-editor/construction.js" defer></script><script src="/tools/world-editor/forest.js" defer></script><script src="/tools/world-editor/validation.js" defer></script><script src="/tools/world-editor/world-audit.js" defer></script><script src="/__editor/game.js" defer></script>');
 }
 async function sourceBundle(root = ROOT) {
   const published=JSON.parse(await fs.readFile(path.join(root,'data/world-edits/manifest.json'),'utf8'));

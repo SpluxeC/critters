@@ -53,9 +53,9 @@ async function prepare(root,arg,{rollback=false,gitIdentity=null}={}){
   const gateEdits=(c.batch.rules||[]).filter(r=>r.kind==='gate').map(r=>rollback?{...r,before:r.after,after:r.before}:r);
   const moves=Audit.expectedDoorMoves((c.batch.entrances||[]).map(v=>({map:v.map,x:v.localX,y:v.localY,source:v.source})),['entrance']);
   if(rollback)for(const v of moves.values()){const p=v.from;v.from=v.to;v.to=p}
-  const global=Audit.compare(before,candidate.audit,moves,gateEdits);
+  const global=Audit.compare(before,candidate.audit,moves,gateEdits,c.batch.buildings||[],rollback);
   if(!rollback){
-   const expected=Object.fromEntries(['scenery','terrain','encounters','construction','objects','rules','layered','entrances'].map(k=>[k,c.batch[k]?.length||0]));
+   const expected=Object.fromEntries(['scenery','terrain','encounters','construction','objects','rules','layered','entrances',...(c.batch.buildings?.length?['buildings']:[])].map(k=>[k,c.batch[k]?.length||0]));
    if(!W.same(candidate.native?.checks,expected)||candidate.native.batchId!==id||candidate.native.capabilityProfiles!==13)throw Error('Incomplete native per-record acceptance');
   }
   if(cleanHead(root)!==base)throw Error('Source checkout changed during candidate review');

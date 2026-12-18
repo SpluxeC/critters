@@ -6057,7 +6057,7 @@ async function loadHoshino(){
   const nativeEdits=await window.CRITTERS_WORLD_EDITS.load();
   const firstMap=window.CRITTERS_FIRST_MAP_PREVIEW_DATA||nativeEdits.firstMap;
   let worldEdits=nativeEdits;
-  if(firstMap||worldEdits.scenery.length||worldEdits.terrain.length||worldEdits.encounters.length||worldEdits.construction.length||worldEdits.objects.length||worldEdits.rules.length||worldEdits.entrances.length){
+  if(firstMap||worldEdits.scenery.length||worldEdits.terrain.length||worldEdits.encounters.length||worldEdits.construction.length||worldEdits.objects.length||worldEdits.rules.length||worldEdits.entrances.length||worldEdits.buildings?.length){
    const editNav=window.CRITTERS_HOSHINO_NAVIGATION.create(blueprint,terrain,settlements,{map:'region',x:0,y:0},{surface});
    const visualKind=raw=>hoshinoVisualKind(hoshinoProjectedVisualTile({nav:editNav,surface},raw));
    const editContext={surface,nav:editNav,blueprint,terrain,visualKind,habitatRule:hoshinoHabitatRule};
@@ -6077,6 +6077,11 @@ async function loadHoshino(){
    for(const r of worldEdits.scenery){const a=r.after;if(!a)continue;const f=window.CRITTERS_WORLD_EDITS.forestSpec(a.assetId);if(f?.tree){const path=town.asset(f.theme,'tree');if(!path||!Object.hasOwn(town.themes,f.theme))throw Error('Unknown published forest theme');treePaths.add(path)}else decorIds.add(f?.naturalId||a.assetId.slice(6))}
    if(decorIds.size&&!await window.CRITTERS_DECOR_BENCHMARK.loadArt([...decorIds]))throw Error('Published scenery artwork unavailable');
    for(const path of treePaths){uploadedArt(path);const im=uploadedArtCache.get(path);if(!im)throw Error('Published tree artwork unavailable: '+path);await im.decode();if(!uploadedArt(path))throw Error('Published tree artwork unavailable: '+path)}
+  }
+  if(nativeEdits.buildings?.length){
+   const createNav=()=>window.CRITTERS_HOSHINO_NAVIGATION.create(blueprint,terrain,settlements,{map:'region',x:0,y:0},{surface});
+   const town=window.CRITTERS_TOWN_ART,buildingNav=createNav(),buildingReport=await window.CrittersBuilding.applyPublished(nativeEdits.buildings,{blueprint,surface,createNav,town,layers:worldEdits,benchmark:window.CRITTERS_DECOR_BENCHMARK,settlementDecor:window.CRITTERS_SETTLEMENT_DECOR,habitatRule:hoshinoHabitatRule,visualKind:raw=>hoshinoVisualKind(hoshinoProjectedVisualTile({nav:buildingNav,surface},raw)),loadFacade:async path=>{uploadedArt(path);const im=uploadedArtCache.get(path);if(!im)throw Error('New facade unavailable: '+path);await im.decode();if(!uploadedArt(path))throw Error('New facade unavailable: '+path);}});
+   worldEdits=Object.freeze({...worldEdits,buildingReport});
   }
   if(nativeEdits.advancedBatches?.length){
    const nav=window.CRITTERS_HOSHINO_NAVIGATION.create(blueprint,terrain,settlements,{map:'region',x:0,y:0},{surface});
