@@ -115,6 +115,13 @@ root.createEditorSession=function({api,model,meta,canvas,cam,proof,point,schedul
  function draw(ctx){if(!walk)return;const camera=walk.inside?roomCamera:cam;if(walk.inside&&room){api.renderInterior(canvas,room.id,room,camera,{still:el('animation').getAttribute('aria-pressed')==='false',night:el('lighting').getAttribute('aria-pressed')==='true'});root.CrittersChestEditor?.drawInterior(ctx,room,camera);}const x=(walk.x+.5-camera.x)*camera.z,y=(walk.y+.5-camera.y)*camera.z;ctx.save();ctx.fillStyle='#ffdd86';ctx.strokeStyle='#34291d';ctx.beginPath();ctx.arc(x,y,Math.max(5,camera.z*.32),0,Math.PI*2);ctx.fill();ctx.stroke();ctx.restore()}
  refresh().then(v=>{if(!saving)el('saveStatus').textContent=v.current?'Saved draft available · Recover autosave':'IndexedDB autosave ready'}).catch(e=>{el('saveStatus').textContent=e.message;saveFailed=true});
  controls(false);
- return {save,pointer,keyboard,draw,busy:()=>!!(importing||armed||walk),unsaved:()=>!!saving||saveFailed&&model.status().cells>0};
+ const projectExterior={
+  read:packed,
+  async prepare(p){if(importing||armed||walk)throw Error('End the current import or walk test first');await saveQueue;await checkRevision();if(!p?.sourceRevision||typeof p.sourceRevision!=='string')throw Error('Missing exterior source revision');const cells=P.validate(p,{...proof,revision:p.sourceRevision},meta.width,meta.height);if(cells.length&&!await api.prepareDraft(cells))throw Error('Could not inspect exterior draft cells');return cells;},
+  apply(cells){const old=model.snapshot();try{model.restore(cells);api.setDraft(model.snapshot());resetSelection();update('Project exterior restored in memory');}catch(e){if(model.snapshot().revision!==old.revision){model.undo();api.setDraft(old);}throw e;}},
+  async persist(){await save();return !saveFailed;},
+  busy:()=>!!(importing||armed||walk||saving)
+ };
+ return {projectExterior,save,pointer,keyboard,draw,busy:()=>!!(importing||armed||walk),unsaved:()=>!!saving||saveFailed&&model.status().cells>0};
 };
 })(window);
