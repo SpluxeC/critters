@@ -6086,13 +6086,14 @@ async function loadHoshino(){
    const map9Layer=await window.CRITTERS_SECOND_MAP.apply({...map9,format:'critters-owner-map-playtest',update:9},{...editContext,nav:map9Nav,visualKind:raw=>hoshinoVisualKind(hoshinoProjectedVisualTile({nav:map9Nav,surface},raw)),settlements,createNav:createMap8Nav,town:window.CRITTERS_TOWN_ART,previous:approved},window.CRITTERS_WORLD_EDITS);
    approved=window.CRITTERS_WORLD_EDITS.mergeFirstMap(approved,map9Layer);
    console.info('Map 9 playtest applied',map9Layer.report);
+   const layeredResponse=await fetch('hoshino-layered-playtest.json?v=15.5');if(layeredResponse.ok){const draft=await layeredResponse.json();if(draft.format!=='critters-hoshino-editor-draft'||draft.version!==2||!Array.isArray(draft.cells))throw Error('Invalid layered playtest draft');const n=createMap8Nav();const layer=await window.CRITTERS_SECOND_MAP.apply({...draft,format:'critters-owner-map-playtest',update:'layered'},{...editContext,nav:n,visualKind:raw=>hoshinoVisualKind(hoshinoProjectedVisualTile({nav:n,surface},raw)),settlements,createNav:createMap8Nav,town:window.CRITTERS_TOWN_ART,previous:approved},window.CRITTERS_WORLD_EDITS);approved=window.CRITTERS_WORLD_EDITS.mergeFirstMap(approved,layer);}
    window.CRITTERS_WORLD_EDITS.applyPhysical(nativeEdits,editContext);
    await window.CRITTERS_WORLD_EDITS.applyEntrances(nativeEdits,{blueprint,terrain,settlements,surface,layout,createNav:window.CRITTERS_HOSHINO_NAVIGATION.create,town:window.CRITTERS_TOWN_ART});
    worldEdits=window.CRITTERS_WORLD_EDITS.mergeFirstMap(approved,nativeEdits);
    if(secondReport)worldEdits=Object.freeze({...worldEdits,secondMapReport:secondReport,batches:[...new Set(['batch-first-map','batch-second-map','batch-map-update-8','batch-map-update-9',...worldEdits.batches])]});
    if(worldEdits.construction.some(r=>window.CRITTERS_WORLD_EDITS.fenceSpec(r.after?.assetId))&&!await window.HoshinoFences.load())throw Error('Published fence artwork unavailable');
    const decorIds=new Set(),treePaths=new Set(),town=window.CRITTERS_TOWN_ART;
-   for(const r of worldEdits.scenery){const a=r.after;if(!a)continue;const f=window.CRITTERS_WORLD_EDITS.forestSpec(a.assetId);if(f?.tree){const path=town.asset(f.theme,'tree');if(!path||!Object.hasOwn(town.themes,f.theme))throw Error('Unknown published forest theme');treePaths.add(path)}else decorIds.add(f?.naturalId||a.assetId.slice(6))}
+   for(const r of worldEdits.scenery)for(const a of [r.after,...(r.stack||[])]){if(!a)continue;const f=window.CRITTERS_WORLD_EDITS.forestSpec(a.assetId);if(f?.tree){const path=town.asset(f.theme,'tree');if(!path||!Object.hasOwn(town.themes,f.theme))throw Error('Unknown published forest theme');treePaths.add(path)}else decorIds.add(f?.naturalId||a.assetId.slice(6))}
    if(decorIds.size&&!await window.CRITTERS_DECOR_BENCHMARK.loadArt([...decorIds]))throw Error('Published scenery artwork unavailable');
    for(const path of treePaths){uploadedArt(path);const im=uploadedArtCache.get(path);if(!im)throw Error('Published tree artwork unavailable: '+path);await im.decode();if(!uploadedArt(path))throw Error('Published tree artwork unavailable: '+path)}
   }
@@ -7769,13 +7770,13 @@ function drawHoshino(){
   if(permanentFence){if(permanentFence.family==='fence'){const sx=x*S-ox,sy=y*S-oy;depth.push({y:y+1,draw:()=>window.HoshinoFences.draw(ctx,sx,sy,S,permanentFence.style,permanentFence.mask,permanentFence.gate)});}else if(permanentFence.family==='ledge')drawHoshinoLedge(x*S-ox,y*S-oy,permanentFence.direction,h,x,y,kind,[0,1,2,3].map(i=>!!(permanentFence.mask&1<<i)));continue;}
   const publishedScenery=!inside&&blueprint.worldEdits?.sceneryAt(q.map,q.x,q.y);
   if(publishedScenery){
-   const a=publishedScenery.after;
+   for(const a of [publishedScenery.after,...(publishedScenery.stack||[])]){
    if(a){
     const sx=x*S-ox,sy=y*S-oy,f=window.CRITTERS_WORLD_EDITS.forestSpec(a.assetId);
     if(f?.tree){const town=window.CRITTERS_TOWN_ART,art=window.CRITTERS_ENVIRONMENT_ART,seed=naturalSeed(x,y),plan={tree:true,theme:f.theme,width:f.small?54:80+seed%8,height:f.small?70:98+seed%10,dx:seed%7-3,seed};art.drawTreeShadow(ctx,uploadedArt,plan,sx,sy,town,kind);depth.push({y:y+1,draw:()=>art.drawTree(ctx,uploadedArt,plan,sx,sy,town)});}
     else if(f){depth.push({y:y+1,draw:()=>window.CRITTERS_NATURAL_ART.draw(ctx,uploadedArt,f.naturalId,sx,sy,{w:30,h:a.boundary?27:20,foot:31})});}
     else {const draw=()=>benchmark.draw(ctx,a.assetId.slice(6),sx,sy,S,a.w,a.h);if(publishedScenery.depth||window.CRITTERS_HOMESTEAD_CONSTRUCTION?.asset(a.assetId.slice(6))?.depth)depth.push({y:y+1,draw});else draw();}
-   }
+   }}
    continue;
   }
   const yardFence=!inside&&window.CRITTERS_RESIDENTIAL_YARDS.placement(local,q.x,q.y);

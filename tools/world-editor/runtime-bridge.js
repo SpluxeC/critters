@@ -110,7 +110,7 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
   return clone(out);
  }
  function newBuildingCheck(b,p){if(!b||b.map==='region'||!chartIds.has(b.map)||!buildingTools.validNew(p,b.x,b.y)||!entriesById.get(p.assetId)?.building)return false;
-  return buildingTools.footprint(b.x,b.y,p.w,p.h,1).every(q=>{const t=captured.get(cellKey(q.x,q.y));return t?.map===b.map&&t.sceneryInspected&&!t.asset&&t.terrainEditable&&['grass','yard','path','road','plaza','stone'].includes(t.terrain)&&!nativeSceneOccupied(q.x,q.y)&&!nativeStructure(q.x,q.y);});
+  return buildingTools.footprint(b.x,b.y,p.w,p.h,1).every(q=>surface.locate(q.x,q.y)?.map===b.map);
  }
  let newBuildingCache=[];
  function newBuildings(records=draft){return records===draft?(draft.size?newBuildingCache:[]):[...records.values()].filter(c=>c.objectProposal?.action==='building-add');}

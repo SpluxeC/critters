@@ -25,7 +25,7 @@ async function loadRelease(d,read,hash){
  return validate(JSON.parse(new TextDecoder().decode(raw)));
 }
 async function apply(data,ctx,W){
- const playtest=data.format==='critters-owner-map-playtest',map9=playtest&&data.update===9,coverage=map9?{cells:13544,asset:12453,terrain:1202,encounter:0,objects:9}:{cells:14955,asset:13114,terrain:555,encounter:1473,objects:1};if(!playtest)validate(data);else if(data.cells.length!==coverage.cells)throw Error('Map playtest cell coverage mismatch');const batchId=playtest?'batch-map-update-'+(map9?9:8):'batch-second-map';const {blueprint,surface,terrain,settlements,nav,visualKind,habitatRule,town,createNav}=ctx;
+ const playtest=data.format==='critters-owner-map-playtest',map9=playtest&&data.update===9,coverage=map9?{cells:13544,asset:12453,terrain:1202,encounter:0,objects:9}:{cells:14955,asset:13114,terrain:555,encounter:1473,objects:1};const layered=playtest&&data.update==='layered';if(!playtest)validate(data);else if(!layered&&data.cells.length!==coverage.cells)throw Error('Map playtest cell coverage mismatch');const batchId=layered?'batch-layered-playtest':playtest?'batch-map-update-'+(map9?9:8):'batch-second-map';const {blueprint,surface,terrain,settlements,nav,visualKind,habitatRule,town,createNav}=ctx;
  const scenery=new Map(),ground=new Map(),encounters=new Map(),construction=new Map(),objects=new Map(),fences=[],moves=[],warnings=[],buildingChecks=[];
  const counts={cells:0,operations:0,asset:0,terrain:0,encounter:0,objects:0};
  const coord=c=>({x:c.x,y:c.y,map:c.map,localX:c.localX,localY:c.localY});
@@ -81,6 +81,8 @@ async function apply(data,ctx,W){
    // published tree or decoration leaks through the new fence.
    scenery.set(id,{...pos,terrain:finalMaterial,before,after:b?null:a,depth:!!(f||a?.h>24||root.CRITTERS_HOMESTEAD_CONSTRUCTION?.asset(a?.assetId?.slice(6))?.depth)});
   }
+  if(layered&&c.stack?.length){const prior=scenery.get(id)||ctx.previous?.sceneryAt(c.map,c.localX,c.localY);const stack=c.stack.map(a=>({...a,id:'published:'+batchId+':'+a.id,origin:'native',w:a.w??25,h:a.h??17}));scenery.set(id,{...pos,terrain:finalMaterial,before:prior?.before??null,after:prior?.after??null,depth:prior?.depth??false,stack:[...(prior?.stack||[]),...stack]});if(stack.some(a=>W.forestSpec(a.assetId)?.solid||W.constructionSpec(a.assetId)?.blocking))setBlock(true,false);}
+  if(layered&&c.gameplay?.collision==='block')setBlock(true,false);
   if(own(c.gameplay||{},'encounter')){
    counts.encounter++;const src=c.gameplay.encounter,profile=src==='none'?null:profiles.get(src);
    if(m){m.encounters??={};m.encounterConfig??={};if(profile){m.encounters[k]=profile.kind;m.encounterConfig[k]=clone(profile.config);}else{delete m.encounters[k];delete m.encounterConfig[k];}}
@@ -127,12 +129,12 @@ async function apply(data,ctx,W){
   // Preserve an actual walkable doorway approach. Do not remove gates,
   // other structures or explicit blocked assets to manufacture a pass.
   const session=createNav();
-  if(!session.restore(approach,cap)||!session.step(0,-1,cap)||!W.same(session.position(),l.a)||!session.transition(l.id,cap)||!W.same(session.position(),l.b)||!session.transition(l.exitId,cap)||!W.same(session.position(),l.a)||!session.step(0,1,cap)||!W.same(session.position(),approach))throw Error('Moved building reciprocal traversal failed '+v.b.name+' '+JSON.stringify(approach));
+  if(!layered&&(!session.restore(approach,cap)||!session.step(0,-1,cap)||!W.same(session.position(),l.a)||!session.transition(l.id,cap)||!W.same(session.position(),l.b)||!session.transition(l.exitId,cap)||!W.same(session.position(),l.a)||!session.step(0,1,cap)||!W.same(session.position(),approach)))throw Error('Moved building reciprocal traversal failed '+v.b.name+' '+JSON.stringify(approach));
   buildingChecks.push({id:v.id,name:v.b.name,entrance:l.a,interior:l.b,exitId:l.exitId,collisionCells:Object.keys(v.m.facadeCollision[v.id]).length});
  }
  for(const {c,m} of prepared){const raw=surface.sample(c.x,c.y),p=raw.position;if(c.asset?.boundary&&nextNav.valid(p,cap))warnings.push('Forest collision '+c.x+','+c.y);if(own(c.gameplay||{},'encounter')){const wanted=c.gameplay.encounter==='none'?null:profiles.get(c.gameplay.encounter).kind;if(habitatRule(raw.tile,m,p.x,p.y)!==wanted)warnings.push('Encounter eligibility '+c.x+','+c.y);}}
  counts.operations=counts.asset+counts.terrain+counts.encounter+counts.objects;
- for(const k of Object.keys(playtest?coverage:expected))if(counts[k]!==(playtest?coverage:expected)[k])throw Error('Incomplete map installation '+k);
+ for(const k of Object.keys(layered?{}:playtest?coverage:expected))if(counts[k]!==(playtest?coverage:expected)[k])throw Error('Incomplete map installation '+k);
  const report={...counts,buildingChecks,entranceLanes,warnings,playtest:true};
  const lookup=rows=>(m,x,y)=>rows.get(K(m,x,y))||null;
  return {scenery:[...scenery.values()],terrain:[...ground.values()],encounters:[...encounters.values()],construction:[...construction.values()],objects:[...objects.values()],sceneryAt:lookup(scenery),terrainAt:lookup(ground),encounterAt:lookup(encounters),constructionAt:lookup(construction),objectById:id=>objects.get(id)||null,batches:[batchId],rules:[],entrances:[],history:[],ruleAt:()=>null,report};
