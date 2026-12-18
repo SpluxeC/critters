@@ -6121,6 +6121,10 @@ async function loadHoshino(){
   worldEdits=Object.freeze({...worldEdits,interiorReport:interior2Report});
   const constructionReport=window.CRITTERS_HOMESTEAD_CONSTRUCTION?.configure(blueprint);
   if(constructionReport)worldEdits=Object.freeze({...worldEdits,constructionReport});
+  if(window.CRITTERS_ADVANCED_EDITS?.loadOwner){
+   try{const nav=window.CRITTERS_HOSHINO_NAVIGATION.create(blueprint,terrain,settlements,{map:'region',x:0,y:0},{surface});const ownerAdvancedReport=await window.CRITTERS_ADVANCED_EDITS.loadOwner({blueprint,surface,nav});if(ownerAdvancedReport)worldEdits=Object.freeze({...worldEdits,ownerAdvancedReport});}
+   catch(e){console.warn('Owner NPC/collision draft rejected; retaining native behavior',e);}
+  }
   blueprint.worldEdits=worldEdits;
   let progressive=null;
   if(window.CRITTERS_PROGRESSIVE_RUNTIME){
@@ -6226,7 +6230,7 @@ async function enterHoshino(restore=false,fresh=false){
   const cap=hoshinoCapabilities(),home=data.blueprint.region.places.find(p=>p.type==='start');
   const initial={map:home.id,x:8,y:6};
   const nav=window.CRITTERS_HOSHINO_NAVIGATION.create(data.blueprint,data.terrain,data.settlements,initial,{surface:data.surface});
-  const population=window.CRITTERS_HOSHINO_POPULATION.create(data.blueprint,nav,data.terrain,n=>hoshinoLegendForActor(n)?.available(owner)===true,()=>window.CRITTERS_HOMESTEAD_CONSTRUCTION?.stage(owner)??4);
+  const population=window.CRITTERS_HOSHINO_POPULATION.create(data.blueprint,nav,data.terrain,n=>hoshinoLegendForActor(n)?.available(owner)===true,()=>window.CRITTERS_HOMESTEAD_CONSTRUCTION?.stage(owner)??4,()=>Math.max(0,Math.min(8,Number(owner.badges)||0)));
   const destination=!fresh&&data.progressive?.recover(nav,s.hoshinoPosition,cap)||hoshinoArrival(data.blueprint,nav,cap,s,fresh);
   if(!nav.restore(destination,cap))throw Error('Invalid Hoshino arrival');
   const atlas=window.CRITTERS_HOSHINO_ATLAS.create(data.blueprint,data.terrain,nav,data.settlements);
@@ -6620,6 +6624,7 @@ function hoshinoInteract(){
   if(n.type==='healer')return openHoshinoCenter();
   if(n.type==='shopkeeper')return shop();
   if(n.name==='Researcher'&&nav.mapName()==='Research laboratory')return researcherStoryDialogue();
+  if(typeof n.editorDialogue==='string')return say([n.editorDialogue||n.name]);
   const ambient=window.CRITTERS_NPC_SCENES.dialogue(n,s,championRecognized(s));
   if(ambient)return say([ambient,...(n.dialogue&&!ambient.includes(n.dialogue)&&n.ambientDialogue?.before===ambient?[n.dialogue]:[])]);
   return say([n.dialogue||n.name]);
