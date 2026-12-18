@@ -75,7 +75,7 @@ root.createInteriorEditor=function({api,proof,canvas,cam,point,schedule,nativeMo
   if(tool==='move'){if(!selection)throw Error('Select an object first');model.edit({type:'move',key:selection,...p});}
   update('Interior change recorded');
  }catch(e){status(e.message);}}
- canvas.addEventListener('dblclick',e=>{if(document.body.dataset.progressiveStage!==undefined||active||el('editTool').value!=='select'||!nativeMode())return;const p=point(e),b=api.interiorAt(Math.floor(cam.x+p.x/cam.z),Math.floor(cam.y+p.y/cam.z));if(b){e.preventDefault();e.stopImmediatePropagation();open(b.id);}},true);
+ canvas.addEventListener('dblclick',e=>{if(document.body.dataset.walkTest||document.body.dataset.progressiveStage!==undefined||active||el('editTool').value!=='select'||!nativeMode())return;const p=point(e),b=api.interiorAt(Math.floor(cam.x+p.x/cam.z),Math.floor(cam.y+p.y/cam.z));if(b){e.preventDefault();e.stopImmediatePropagation();open(b.id);}},true);
  el('openInteriors').disabled=!rooms.length;el('openInteriors').onclick=()=>{const b=api.interiorAt(Math.floor(cam.x+canvas.width/cam.z/2),Math.floor(cam.y+canvas.height/cam.z/2));open(b?.id||api.interiorRooms()[0]?.id);};
  el('interiorBrush').onchange=()=>{el('interiorBrush').value=brushSize();draw();};
  el('interiorCopyLayout').onclick=()=>guarded(()=>{clipboard=M.copyLayout(model.room());refreshTemplates();status('Copied '+clipboard.w+'×'+clipboard.h+' room layout; doors, NPCs and story fixtures excluded');});
@@ -101,6 +101,7 @@ root.createInteriorEditor=function({api,proof,canvas,cam,point,schedule,nativeMo
  c.addEventListener('pointerup',e=>{if(drag?.id!==e.pointerId)return;const old=drag;drag=null;if(!old.pan&&!old.brush)edit(tile(loc(e)));else if(old.changed)update('Interior brush stroke recorded');});c.addEventListener('pointercancel',()=>{const old=drag;drag=null;if(old?.changed)update('Interior brush stroke recorded');});c.addEventListener('pointerleave',()=>{hover=null;draw();});
  window.addEventListener('keydown',e=>{if(!active||e.target.matches?.('input,select,textarea,button'))return;e.stopImmediatePropagation();if(e.key==='Escape'){e.preventDefault();close();}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?model.redo():model.undo();dimensions();npcControls();update('Interior history updated');}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='c'){e.preventDefault();el('interiorCopyLayout').click();}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='v'){e.preventDefault();if(clipboard)el('interiorPasteAt').click();}else if(e.key.toLowerCase()==='v')el('interiorTool').value='select';else if(e.key.toLowerCase()==='m')el('interiorTool').value='move';else if(e.key==='Delete'&&selection){e.preventDefault();try{model.edit({type:'delete',key:selection});selection=null;update('Furniture removed');}catch(err){status(err.message);}}},true);
  new ResizeObserver(()=>{if(active){resize();draw();}}).observe(c);
+ root.CrittersPlaytestInterior=id=>{const b=api.interiorSnapshot(id);if(!b)return null;return active?.id===id?model.room():M.apply(b,records[id]?.ops||[])};
  return {open,close};
 };
 })(window);
