@@ -19,3 +19,29 @@ body{background:#15211d;font-size:13px}header{gap:8px 12px;padding:8px 12px;back
 .interior-workspace{position:absolute;inset:0;z-index:25;display:flex;flex-direction:column;min-width:0;min-height:0;background:#192923}.interior-workspace[hidden]{display:none}.interior-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px;background:#253c30;border-bottom:1px solid #566e60}.interior-bar strong{flex:1;min-width:120px}.interior-bar select{max-width:190px}.interior-bar button,.interior-bar select{font-size:12px}.interior-canvas{flex:1 1 0;min-height:0;width:100%;height:0;display:block;touch-action:none;image-rendering:pixelated;background:#263d3c;cursor:crosshair}.interior-status{padding:8px 10px;margin:0;min-height:35px;background:#253c30;color:#e3eadb;font-size:12px}.interior-tools{padding:6px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}.interior-tools label{display:flex;align-items:center;gap:4px}.interior-tools button,.interior-tools select{font-size:12px}.interior-file{display:none}
 
 .advanced-tools{display:flex;flex-wrap:wrap;gap:5px;align-items:center;padding:6px 0}.advanced-tools label{display:flex;align-items:center;gap:4px}.advanced-tools input[type=number],.interior-tools input[type=number]{width:58px}.advanced-tools button,.advanced-tools select{font-size:12px}#advancedPanel{padding:7px;border:1px solid #566e60;margin:5px 0}#advancedPanel summary{cursor:pointer;font-weight:600}#advancedStatus{display:block;padding:4px 0}
+
+
+/* 11.34.5 desktop workspace: named grid tracks keep the map independent of sidebars. */
+#workspace,#workspace:not(.focus){--library-width:250px;--inspector-width:300px;display:grid;grid-template-columns:minmax(0,var(--library-width)) 6px minmax(0,1fr) 6px minmax(0,var(--inspector-width));grid-template-areas:"library leftsplit map rightsplit inspector"}
+#workspace>.library{grid-area:library;min-width:0;overflow:auto;overscroll-behavior:contain}
+#workspace>.viewport{grid-area:map}
+#workspace>#inspector{grid-area:inspector;display:block;min-width:0;overscroll-behavior:contain}
+#librarySplit{grid-area:leftsplit}#inspectorSplit{grid-area:rightsplit}
+.panel-split{background:#263a31;border-inline:1px solid #42594c;cursor:col-resize;touch-action:none;position:relative;z-index:2}
+.panel-split:hover,.panel-split:focus-visible,#workspace.resizing .panel-split{background:#b7d7a4}
+#workspace.resizing{user-select:none;cursor:col-resize}
+#workspace.hide-library:not(.focus){grid-template-columns:minmax(0,1fr) 6px minmax(0,var(--inspector-width));grid-template-areas:"map rightsplit inspector"}
+#workspace.hide-inspector:not(.focus){grid-template-columns:minmax(0,var(--library-width)) 6px minmax(0,1fr);grid-template-areas:"library leftsplit map"}
+#workspace.focus,#workspace.hide-library.hide-inspector:not(.focus){grid-template-columns:minmax(0,1fr);grid-template-areas:"map"}
+#workspace.focus>.library,#workspace.focus>#inspector,#workspace.focus>.panel-split,#workspace.hide-library>.library,#workspace.hide-library>#librarySplit,#workspace.hide-inspector>#inspector,#workspace.hide-inspector>#inspectorSplit{display:none}
+.library-shortcuts{flex:0 0 auto;border:1px solid var(--line);padding:6px;border-radius:5px}.library-shortcuts summary{font-weight:600;margin-bottom:5px}.library-shortcuts .paging{margin:4px 0}.library-shortcuts .help{margin-bottom:0}
+.library .asset-grid{grid-template-columns:repeat(auto-fit,minmax(92px,1fr));flex:1 1 220px;min-height:160px}
+.library input,.library select,#inspector input:not([type=checkbox]):not([type=radio]),#inspector select{min-width:0;max-width:100%}
+#locationSearch,#viewBookmarkName,#viewZoom{width:100%}#locationSearch{margin:5px 0 8px}
+#minimap{touch-action:none;cursor:crosshair}
+.nav-control{display:flex;flex-direction:column;gap:6px;margin-top:10px}.nav-control h3{margin:6px 0 0}.nav-control>label{display:flex;justify-content:space-between}.nav-control input[type=range]{accent-color:#b7d7a4;padding:0;cursor:ew-resize}.nav-control select{margin:0}.nav-control .paging button{flex:1}.coordinate-inputs{display:grid;grid-template-columns:1fr 1fr;gap:6px}.coordinate-inputs label{display:flex;align-items:center;gap:4px;min-width:0}.coordinate-inputs input{width:100%;padding:5px}
+#viewCenter,#viewZoomValue{font-variant-numeric:tabular-nums;color:#d3e8c6}
+#workspace.compact-tools .toolstrip{gap:3px;padding:3px}#workspace.compact-tools .toolstrip button{min-height:24px;padding:3px 5px}#workspace.compact-tools .toolstrip kbd{display:none}#workspace.compact-tools .editbar{padding:3px 5px;gap:3px}#workspace.compact-tools .toolcontext{min-height:0;padding:3px 5px}#workspace.compact-tools #toolHint{display:none}#workspace.compact-tools .mapmessage{min-height:0;padding:3px 5px}
+#shortcutDialog{background:#20342b;color:#e5ece5;border:1px solid #65816c;border-radius:8px;max-width:min(560px,94vw);max-height:90vh;overflow:auto;padding:20px}#shortcutDialog::backdrop{background:#07130bc9}.shortcut-list{display:grid;grid-template-columns:minmax(110px,auto) 1fr;gap:8px 15px;font-size:12px}.shortcut-list dt{font-weight:650;color:#cfe4b9}.shortcut-list dd{margin:0}
+#bulkPanel .paging{flex-wrap:wrap;margin:5px 0}#bulkPanel .paging button{flex:1 1 auto}
+@media(max-width:850px){#workspace:not(.focus){grid-template-columns:minmax(0,1fr);grid-template-areas:"map"}#workspace:not(.focus)>.library,#workspace:not(.focus)>#inspector{position:absolute;top:0;bottom:0;z-index:20;width:min(78vw,300px);box-shadow:0 0 18px #0008}#workspace{position:relative}#workspace:not(.focus)>.library{left:0}#workspace:not(.focus)>#inspector{right:0}#workspace:not(.focus)>.panel-split{display:none}}
