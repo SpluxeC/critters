@@ -135,8 +135,8 @@ root.createDraftControls=function({api,meta,canvas,ctx,cam,proof,getAsset,point,
   if(next.size>PA.LIMIT)throw Error('Progressive boundary exceeds '+PA.LIMIT+' tiles');stageBoundary=next;stageModels.clear();saveProgressive();update('Progressive area boundary updated');stageStatus(next.size+' tiles defined. Choose a stage and enter its editor.');
  }
  function setStageMode(on){
-  if(on)document.body.dataset.progressiveStage=String(activeStage);else delete document.body.dataset.progressiveStage;
-  for(const q of ['.filebar','#draftPanel','#gatePanel','#advancedPanel']){const e=document.querySelector(q);if(e)e.inert=on;}
+  if(on){el('chestCancel')?.click();document.body.dataset.progressiveStage=String(activeStage);}else delete document.body.dataset.progressiveStage;
+  for(const q of ['.filebar','#draftPanel','#gatePanel','#advancedPanel','#chestPanel']){const e=document.querySelector(q);if(e)e.inert=on;}
   for(const id of ['openInteriors','openDrafts','walkStart','validateDraft']){const e=el(id);if(e)e.inert=on;}
   el('advancedTool').value='off';el('editTool').value='select';gesture=null;resetSelection();refreshProgressive();
  }
