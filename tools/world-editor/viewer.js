@@ -27,7 +27,7 @@ function draw(){
  if(native&&el('collision').checked&&w>0&&h>0&&w*h<=18000){const cells=api.collisionWindow(x,y,w,h);let i=0;ctx.fillStyle='#df4b4b55';for(let yy=y;yy<y+h;yy++)for(let xx=x;xx<x+w;xx++)if(cells[i++])ctx.fillRect((xx-cam.x)*cam.z,(yy-cam.y)*cam.z,cam.z,cam.z);if(api.collisionEdgesWindow){ctx.strokeStyle='#ff9d45';ctx.lineWidth=Math.max(2,cam.z*.13);ctx.beginPath();for(const [xx,yy,dx,dy] of api.collisionEdgesWindow(x,y,w,h)){const px=(xx+dx-cam.x)*cam.z,py=(yy+dy-cam.y)*cam.z;ctx.moveTo(px,py);ctx.lineTo(px+(dy?cam.z:0),py+(dx?cam.z:0));}ctx.stroke();}}
  if(cam.z>=8&&el('grid').checked){ctx.strokeStyle='#e9efdc44';ctx.lineWidth=1;ctx.beginPath();for(let xx=x;xx<=x+w;xx++){const px=Math.round((xx-cam.x)*cam.z)+.5;ctx.moveTo(px,0);ctx.lineTo(px,canvas.height)}for(let yy=y;yy<=y+h;yy++){const py=Math.round((yy-cam.y)*cam.z)+.5;ctx.moveTo(0,py);ctx.lineTo(canvas.width,py)}ctx.stroke()}
  editingControls?.draw();advancedControls?.draw();
- canvas.dataset.frames=String(Number(canvas.dataset.frames||0)+1);el('status').textContent=(proof?.hosted?'Browser draft':'Local draft')+' · Build 16.1 · '+cam.z.toFixed(1)+' px/tile'+(native?' · editing ready':' · overview');lastView=performance.now();drawMinimap();refreshViewStatus();
+ canvas.dataset.frames=String(Number(canvas.dataset.frames||0)+1);el('status').textContent=(proof?.hosted?'Browser draft':'Local draft')+' · Build 16.2 · '+cam.z.toFixed(1)+' px/tile'+(native?' · editing ready':' · overview');lastView=performance.now();drawMinimap();refreshViewStatus();
 }
 function drawMinimap(){const m=el('minimap'),g=m.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(overview,0,0,m.width,m.height);g.strokeStyle='#fff5b0';g.lineWidth=2;g.strokeRect(cam.x/meta.width*m.width,cam.y/meta.height*m.height,Math.max(3,canvas.width/cam.z/meta.width*m.width),Math.max(3,canvas.height/cam.z/meta.height*m.height))}
 function zoom(factor,x=canvas.width/2,y=canvas.height/2){if(!meta)return;const wx=cam.x+x/cam.z,wy=cam.y+y/cam.z;cam.z=clamp(cam.z*factor,minZoom(),64);cam.x=wx-x/cam.z;cam.y=wy-y/cam.z;limit();schedule()}
@@ -89,7 +89,7 @@ el('fit').onclick=fit;
  el('locationSearch').addEventListener('keydown',e=>{if(e.key==='Enter'&&el('locations').options.length===2){e.preventDefault();el('locations').selectedIndex=1;el('locations').onchange()}});
  refreshBookmarks();
  el('zoomEdit').onclick=()=>{if(!meta)return;const target=Math.min(64,Math.max(20,Math.sqrt(canvas.width*canvas.height/18000)+1));if(cam.z<target)zoom(target/cam.z)};
- for(const b of document.querySelectorAll('[data-panel]'))b.onclick=()=>{showPanel('inspector');el(b.dataset.panel)?.scrollIntoView({block:'start',behavior:'auto'})};
+ for(const b of document.querySelectorAll('[data-panel]'))b.onclick=()=>{showPanel('inspector');const p=el(b.dataset.panel);if(p?.tagName==='DETAILS')p.open=true;p?.scrollIntoView({block:'start',behavior:'auto'})};
  el('openDrafts').onclick=()=>{showPanel('inspector');el('draftPanel').scrollIntoView({block:'start'})};
  el('importOpen').onclick=()=>el('draftImport').click();el('zoomIn').onclick=()=>zoom(1.5);el('zoomOut').onclick=()=>zoom(1/1.5);
 el('locations').onchange=()=>{const c=meta.charts.find(c=>c.id===el('locations').value);if(!c)return fit();cam.z=Math.max(16,Math.min(40,canvas.width/(c.w+8),canvas.height/(c.h+8)));cam.x=c.x+c.w/2-canvas.width/cam.z/2;cam.y=c.y+c.h/2-canvas.height/cam.z/2;limit();schedule()};
