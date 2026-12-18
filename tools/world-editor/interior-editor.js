@@ -104,6 +104,19 @@ root.createInteriorEditor=function({api,proof,canvas,cam,point,schedule,nativeMo
  new ResizeObserver(()=>{if(active){resize();draw();}}).observe(c);
  root.CrittersOpenChestRoom=open;
  root.CrittersPlaytestInterior=id=>{const b=api.interiorSnapshot(id);if(!b)return null;return active?.id===id?model.room():M.apply(b,records[id]?.ops||[])};
- return {open,close};
+ const projectInteriors={
+  busy:()=>!!active,
+  read:bundle,
+  prepare:verify,
+  apply(next){if(active)throw Error('Close the interior editor before restoring a project');records=next;selection=null;},
+  persist(){try{localStorage.setItem(key,JSON.stringify(bundle()));storageBlocked=false;return true}catch(e){return false;}}
+ };
+ const projectTemplates={
+  read:()=>JSON.parse(JSON.stringify(templates)),
+  prepare(raw){if(!raw||typeof raw!=='object'||Array.isArray(raw)||Object.keys(raw).length>500)throw Error('Invalid room templates');const next=Object.create(null);for(const [name,t] of Object.entries(raw)){if(!name.trim()||name.length>80)throw Error('Invalid template name');next[name]=M.validateLayout(t);}return next;},
+  apply(next){templates=next;clipboard=null;refreshTemplates();},
+  persist(){try{saveTemplates();return true}catch(e){return false;}}
+ };
+ return {open,close,projectInteriors,projectTemplates};
 };
 })(window);
