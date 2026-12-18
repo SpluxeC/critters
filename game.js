@@ -2664,7 +2664,7 @@ function backUpStatSaveBeforeMigration(storage=localStorage){
  }catch(err){console.warn('Could not back up pre-stat save',err);return false;}
 }
 let saveWarningShown=false;
-function save(){if(!s||!speciesDataReady||!moveDataReady)return false;try{if(hoshinoActive())hoshinoRuntime.atlas.record(s);normalizeStoryState(s);window.CRITTERS_PLAYER_STYLES.normalizeAppearance(s);s.version=4;s.statSchema=STAT_FORMULA_VERSION;if(playtestSession)return true;localStorage.setItem('critters-v1',JSON.stringify(s));$('continue').hidden=false;saveWarningShown=false;return true}catch(err){console.warn('Save unavailable',err);if(!saveWarningShown&&screen==='game'){saveWarningShown=true;notifyWorld('Save unavailable. Check browser storage before leaving the game.')}return false}}
+function save(){if(!s||!speciesDataReady||!moveDataReady)return false;try{normalizeStoryState(s);if(hoshinoActive()){refreshProgressiveHomestead();hoshinoRuntime.atlas.record(s);}window.CRITTERS_PLAYER_STYLES.normalizeAppearance(s);s.version=4;s.statSchema=STAT_FORMULA_VERSION;if(playtestSession)return true;localStorage.setItem('critters-v1',JSON.stringify(s));$('continue').hidden=false;saveWarningShown=false;return true}catch(err){console.warn('Save unavailable',err);if(!saveWarningShown&&screen==='game'){saveWarningShown=true;notifyWorld('Save unavailable. Check browser storage before leaving the game.')}return false}}
 function show(page){lastHoshinoCamera=null;playerInteractionUntil=0;if(page==='title'&&playtestSession){finishPlaytest();return}finishWatchGesture(false);watchLastStep=-Infinity;watchLayoutKey='';setWatchHUDMoving(false);cancelTrainerApproach();clearWorldNarrator();releaseMovement();if(page==='title'){outdoorChunks.clear();pastureActors.clear();}document.querySelectorAll('.screen').forEach(p=>p.classList.toggle('show',p.id===page));screen=page;if(page==='game'){resetOutdoorCamera();snapVisual();resizeGameCanvas();syncMovementToggle()}}
 
 // Editable Critter moves and species: authored in data/moves.json and data/critters.json.
@@ -6122,7 +6122,18 @@ async function loadHoshino(){
   const constructionReport=window.CRITTERS_HOMESTEAD_CONSTRUCTION?.configure(blueprint);
   if(constructionReport)worldEdits=Object.freeze({...worldEdits,constructionReport});
   blueprint.worldEdits=worldEdits;
-  return {blueprint,terrain,settlements,overlay,layout,surface};
+  let progressive=null;
+  if(window.CRITTERS_PROGRESSIVE_RUNTIME){
+   try{
+    const stageNav=window.CRITTERS_HOSHINO_NAVIGATION.create(blueprint,terrain,settlements,{map:'region',x:0,y:0},{surface});
+    progressive=await window.CRITTERS_PROGRESSIVE_RUNTIME.load({blueprint,surface,nav:stageNav,worldEdits,W:window.CRITTERS_WORLD_EDITS,visualKind:raw=>hoshinoVisualKind(hoshinoProjectedVisualTile({nav:stageNav,surface},raw))});
+    if(progressive){
+     for(const path of progressive.treePaths){uploadedArt(path);const im=uploadedArtCache.get(path);if(!im)throw Error('Missing progressive tree '+path);await im.decode();}
+     blueprint.worldEdits=progressive.layers;
+    }
+   }catch(e){progressive=null;console.warn('Progressive homestead layout rejected; using existing map',e);}
+  }
+  return {blueprint,terrain,settlements,overlay,layout,surface,progressive};
  })().catch(e=>{hoshinoLoading=null;throw e});
  return hoshinoLoading;
 }
@@ -6211,11 +6222,12 @@ async function enterHoshino(restore=false,fresh=false){
    if(raw!==null&&localStorage.getItem(key)===null){localStorage.setItem(key,raw);if(localStorage.getItem(key)!==raw)throw Error('First map save backup failed');}
   }
   prepareHoshinoOpening(s);
+  if(data.progressive){try{data.progressive.activate(data.progressive.stageFor(s));}catch(e){data.progressive.activate(null);console.warn('Progressive homestead stage unavailable',e)}}
   const cap=hoshinoCapabilities(),home=data.blueprint.region.places.find(p=>p.type==='start');
   const initial={map:home.id,x:8,y:6};
   const nav=window.CRITTERS_HOSHINO_NAVIGATION.create(data.blueprint,data.terrain,data.settlements,initial,{surface:data.surface});
   const population=window.CRITTERS_HOSHINO_POPULATION.create(data.blueprint,nav,data.terrain,n=>hoshinoLegendForActor(n)?.available(owner)===true,()=>window.CRITTERS_HOMESTEAD_CONSTRUCTION?.stage(owner)??4);
-  const destination=hoshinoArrival(data.blueprint,nav,cap,s,fresh);
+  const destination=!fresh&&data.progressive?.recover(nav,s.hoshinoPosition,cap)||hoshinoArrival(data.blueprint,nav,cap,s,fresh);
   if(!nav.restore(destination,cap))throw Error('Invalid Hoshino arrival');
   const atlas=window.CRITTERS_HOSHINO_ATLAS.create(data.blueprint,data.terrain,nav,data.settlements);
    hoshinoRuntime={...data,nav,population,atlas,initial,approach:null,trainerCooldown:0};hoshinoOwner=s;s.hoshinoPosition=nav.position();s.hoshinoWorldVersion=1;
@@ -6508,7 +6520,23 @@ function hoshinoVisualPosition(r,p,now=performance.now()){
  if(!r.motion||r.motion.map!==p.map||r.motion.toX!==p.x||r.motion.toY!==p.y)r.motion=hoshinoMotionReset(p,now);
  return hoshinoMotionSample(r.motion,now);
 }
+function refreshProgressiveHomestead(){
+ if(!hoshinoActive()||!hoshinoRuntime.progressive)return;
+ const r=hoshinoRuntime,plan=r.progressive,n=plan.stageFor(s),old=plan.active();
+ if(n===old)return;
+ const nav=r.nav,p=nav.position(),cap=hoshinoCapabilities();
+ try{
+  plan.activate(n);
+  if(plan.contains(p)&&!nav.valid(p,cap)){
+   const safe=plan.recover(nav,p,cap);
+   if(!safe){plan.activate(old);return;}
+   s.hoshinoPosition=nav.position();r.motion=hoshinoMotionReset(hoshinoMotionPoint(r,s.hoshinoPosition),performance.now());r.approach=null;r.ledgeLanding=null;r.walkEntrance=null;worldInteractionHits=[];
+  }
+  r.groundLayer=null;resetTerrainFrame();lastWorldRender=-Infinity;
+ }catch(e){console.warn('Progressive homestead stage could not be applied',e);}
+}
 function hoshinoMove(d){
+ refreshProgressiveHomestead();
  if(hoshinoRuntime.approach||hoshinoRuntime.ledgeLanding||hoshinoRuntime.walkEntrance)return;
  const v=dirs[d];if(!v)return;s.face=d;
  const r=hoshinoRuntime,nav=r.nav,cap=hoshinoCapabilities(),p=nav.position(),next=nav.tile(p.x+v[0],p.y+v[1]);
@@ -7745,6 +7773,15 @@ function drawHoshino(){
  const benchmark=window.CRITTERS_DECOR_BENCHMARK,settlementDecor=window.CRITTERS_SETTLEMENT_DECOR,routeDecor=window.CRITTERS_ROUTE_DECOR,biomeDecor=window.CRITTERS_BIOME_DECOR;
  benchmark?.beginMotionFrame(ox,oy,ambientNow,inside||ambientStill,ambientDark);
  const {endpoints,props,places}=view,depth=[],propTiles=new Set([...props,...view.furniture].map(o=>o.x+','+o.y)),actorTiles=new Map(view.actors.map(o=>[o.x+','+o.y,o.id]));
+ const drawPublishedScenery=(publishedScenery,x,y,kind)=>{
+   for(const a of [publishedScenery.after,...(publishedScenery.stack||[])]){
+   if(a){
+    const sx=x*S-ox,sy=y*S-oy,f=window.CRITTERS_WORLD_EDITS.forestSpec(a.assetId);
+    if(f?.tree){const town=window.CRITTERS_TOWN_ART,art=window.CRITTERS_ENVIRONMENT_ART,seed=naturalSeed(x,y),plan={tree:true,theme:f.theme,width:f.small?54:80+seed%8,height:f.small?70:98+seed%10,dx:seed%7-3,seed};art.drawTreeShadow(ctx,uploadedArt,plan,sx,sy,town,kind);depth.push({y:y+1,draw:()=>art.drawTree(ctx,uploadedArt,plan,sx,sy,town)});}
+    else if(f){depth.push({y:y+1,draw:()=>window.CRITTERS_NATURAL_ART.draw(ctx,uploadedArt,f.naturalId,sx,sy,{w:30,h:a.boundary?27:20,foot:31})});}
+    else {const draw=()=>benchmark.draw(ctx,a.assetId.slice(6),sx,sy,S,a.w,a.h);if(publishedScenery.depth||window.CRITTERS_HOMESTEAD_CONSTRUCTION?.asset(a.assetId.slice(6))?.depth)depth.push({y:y+1,draw});else draw();}
+   }}
+ };
  const entranceBuffer=new Set();for(const e of endpoints){entranceBuffer.add(e.x+','+e.y);for(const [dx,dy] of HOSHINO_CARDINALS)entranceBuffer.add((e.x+dx)+','+(e.y+dy));}
  const occupiedLots=new Set();for(const b of places)for(let ly=b.y;ly<b.y+b.h;ly++)for(let lx=b.x;lx<b.x+b.w;lx++)occupiedLots.add(lx+','+ly);
  // Both ends of every decorative fence connection must pass the same live guard.
@@ -7761,6 +7798,8 @@ function drawHoshino(){
    const joins=hoshinoLedgeJoins(t,HOSHINO_CARDINALS.map(([dx,dy])=>view.sample(x+dx,y+dy)?.tile));
    drawHoshinoLedge(x*S-ox,y*S-oy,t.ledgeDirection,h,x,y,kind,joins);continue;
   }
+  const stageExtras=!inside&&hoshinoRuntime.progressive?.extraAt(q.map,q.x,q.y);
+  if(stageExtras?.length)drawPublishedScenery({after:null,stack:stageExtras,depth:true},x,y,kind);
   if(typeof t==='object'&&t.overlay&&!blueprint.worldEdits?.sceneryAt(q.map,q.x,q.y))continue;
   const expandedScope=!inside&&settlementDecor?.scope(q,local),routeScope=!inside&&routeDecor?.scope(q,t),biomeScope=!inside&&biomeDecor?.profile(q,t,routeDecor);
   const benchmarkScope=!inside&&(benchmark?.scope(q,t)||(expandedScope?'settlement':null)),cellKey=x+','+y;
@@ -7769,16 +7808,7 @@ function drawHoshino(){
   const permanentFence=!inside&&(q.map==='region'?t.worldEditConstruction:local?.editorWorldConstruction?.[k]);
   if(permanentFence){if(permanentFence.family==='fence'){const sx=x*S-ox,sy=y*S-oy;depth.push({y:y+1,draw:()=>window.HoshinoFences.draw(ctx,sx,sy,S,permanentFence.style,permanentFence.mask,permanentFence.gate)});}else if(permanentFence.family==='ledge')drawHoshinoLedge(x*S-ox,y*S-oy,permanentFence.direction,h,x,y,kind,[0,1,2,3].map(i=>!!(permanentFence.mask&1<<i)));continue;}
   const publishedScenery=!inside&&blueprint.worldEdits?.sceneryAt(q.map,q.x,q.y);
-  if(publishedScenery){
-   for(const a of [publishedScenery.after,...(publishedScenery.stack||[])]){
-   if(a){
-    const sx=x*S-ox,sy=y*S-oy,f=window.CRITTERS_WORLD_EDITS.forestSpec(a.assetId);
-    if(f?.tree){const town=window.CRITTERS_TOWN_ART,art=window.CRITTERS_ENVIRONMENT_ART,seed=naturalSeed(x,y),plan={tree:true,theme:f.theme,width:f.small?54:80+seed%8,height:f.small?70:98+seed%10,dx:seed%7-3,seed};art.drawTreeShadow(ctx,uploadedArt,plan,sx,sy,town,kind);depth.push({y:y+1,draw:()=>art.drawTree(ctx,uploadedArt,plan,sx,sy,town)});}
-    else if(f){depth.push({y:y+1,draw:()=>window.CRITTERS_NATURAL_ART.draw(ctx,uploadedArt,f.naturalId,sx,sy,{w:30,h:a.boundary?27:20,foot:31})});}
-    else {const draw=()=>benchmark.draw(ctx,a.assetId.slice(6),sx,sy,S,a.w,a.h);if(publishedScenery.depth||window.CRITTERS_HOMESTEAD_CONSTRUCTION?.asset(a.assetId.slice(6))?.depth)depth.push({y:y+1,draw});else draw();}
-   }}
-   continue;
-  }
+  if(publishedScenery){drawPublishedScenery(publishedScenery,x,y,kind);continue;}
   const yardFence=!inside&&window.CRITTERS_RESIDENTIAL_YARDS.placement(local,q.x,q.y);
   if(yardFence){const sx=x*S-ox,sy=y*S-oy;depth.push({y:y+1,draw:()=>window.HoshinoFences.draw(ctx,sx,sy,S,yardFence.style,yardFence.mask)});continue;}
   const landscape=!inside&&window.CRITTERS_RESIDENTIAL_YARDS.landscapePlacement(local,q.x,q.y);
