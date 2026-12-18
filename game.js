@@ -6033,6 +6033,27 @@ function alignHoshinoBuildingThresholds(blueprint){
   }
  }
 }
+// Use actual gameplay item definitions, not unused icon concepts.
+function hoshinoChestItems(blueprint){
+ const names=new Set(['Potion','PP Potion','Revive','Bloom Berry',SADDLE_NAME,FISHING_ROD,NATURE_STONE,...Object.keys(STATUS_REMEDIES),...Object.keys(EVOLUTION_STONES),...Object.keys(TRAINING_ITEMS),...Object.keys(HELD_EQUIPMENT)]);
+ const inspect=m=>{for(const o of m?.interactive||[])if(o.item&&typeof o.item==='string')names.add(o.item);for(const b of m?.places||[])if(b.interior)inspect(b.interior)};
+ if(blueprint){inspect(blueprint.region);for(const m of Object.values(blueprint.details||{}))inspect(m)}
+ for(const o of EXPLORATION_OBJECTS)if(o.reward)names.add(o.reward);
+ const modules=['Power Coil','Guard Plate','Weakening Field'];
+ return [...[...names].filter(n=>n.trim()&&n.length<=100&&!modules.includes(n)&&!['__proto__','prototype','constructor'].includes(n)).map(id=>({id,name:id,kind:'inventory',unique:[SADDLE_NAME,FISHING_ROD].includes(id)})),...modules.map(id=>({id,name:id,kind:'module',unique:false}))].sort((a,b)=>a.name.localeCompare(b.name));
+}
+function hoshinoChestTarget(c,{nav,surface,population,terrain}){
+ const p={map:c.map,x:c.x,y:c.y},cap={badges:8,starterReceived:true,rivalBattleCompleted:true,introComplete:true,vegetationCutter:true,waterCritter:false,saddle:false,homesteadOwned:true,paragonRegistered:true,storyFlags:{storyResolved:true},puzzles:{},defeated:{}};
+ const m=nav.mapDetail(c.map),k=c.x+','+c.y,q=surface.project(p);
+ if(c.map==='region'&&(!q||surface.locate(q.x,q.y)?.map!=='region')||c.map!=='region'&&(!m||c.x>=m.w||c.y>=m.h))return 'Tile is outside its map';
+ if(nav.endpoints(c.map).some(e=>Math.abs(e.x-c.x)+Math.abs(e.y-c.y)<=1)||q&&surface.localOverride(c.map,c.x,c.y)||m?.gates?.some(g=>g.x===c.x&&g.y===c.y)||m?.elevation?.[k]||m?.restrictions?.[k]||m?.hinodeSpatial?.privateCells?.[k])return 'Doorway, gate, elevation or progression tile is protected';
+ const t=c.map==='region'?surface.regionalTile(c.x,c.y):m.terrain[c.y*m.w+c.x];
+ if(t?.connectorIds?.length||t?.bridge||t?.path&&t?.restriction||t?.restriction||t?.ledgeDirection||t?.cutter||t?.elevationKind||t==='water'||t?.terrain==='water')return 'Protected route, water or elevation tile';
+ if((m?.places||[]).some(b=>c.x>=b.x&&c.x<b.x+b.w&&c.y>=b.y&&c.y<b.y+b.h)||population.props(c.map).some(o=>o.x===c.x&&o.y===c.y)||(population.allActors?.(c.map)||population.actors(c.map)).some(n=>n.x===c.x&&n.y===c.y||n.patrol?.some(p=>p.x===c.x&&p.y===c.y)))return 'Occupied by a building, object or NPC route';
+ if(!nav.valid(p,cap))return 'Choose a walkable unoccupied tile';
+ if(![[0,-1],[1,0],[0,1],[-1,0]].some(([dx,dy])=>nav.valid({map:c.map,x:c.x+dx,y:c.y+dy},cap)))return 'Chest needs an accessible adjacent tile';
+ return '';
+}
 async function loadHoshino(){
  if(!hoshinoLoading)hoshinoLoading=(async()=>{
   const response=await fetch('data/hoshino-world-design-09.critters.json');
@@ -6137,7 +6158,9 @@ async function loadHoshino(){
     }
    }catch(e){progressive=null;console.warn('Progressive homestead layout rejected; using existing map',e);}
   }
-  return {blueprint,terrain,settlements,overlay,layout,surface,progressive};
+  const chestItems=hoshinoChestItems(blueprint),chestApi=window.CRITTERS_TREASURE_CHESTS;let chests=chestApi?.create([]);
+  if(chestApi){try{const nav=window.CRITTERS_HOSHINO_NAVIGATION.create(blueprint,terrain,settlements,{map:'region',x:0,y:0},{surface}),population=window.CRITTERS_HOSHINO_POPULATION.create(blueprint,nav,terrain);chests=await chestApi.load({items:chestItems,check:c=>hoshinoChestTarget(c,{nav,surface,population,terrain})});}catch(e){console.warn('Treasure chest layout rejected; existing world unchanged',e);}}
+  return {blueprint,terrain,settlements,overlay,layout,surface,progressive,chests,chestItems};
  })().catch(e=>{hoshinoLoading=null;throw e});
  return hoshinoLoading;
 }
@@ -6231,6 +6254,7 @@ async function enterHoshino(restore=false,fresh=false){
   const initial={map:home.id,x:8,y:6};
   const nav=window.CRITTERS_HOSHINO_NAVIGATION.create(data.blueprint,data.terrain,data.settlements,initial,{surface:data.surface});
   const population=window.CRITTERS_HOSHINO_POPULATION.create(data.blueprint,nav,data.terrain,n=>hoshinoLegendForActor(n)?.available(owner)===true,()=>window.CRITTERS_HOMESTEAD_CONSTRUCTION?.stage(owner)??4,()=>Math.max(0,Math.min(8,Number(owner.badges)||0)));
+  const nativeProps=population.props;population.props=(map=nav.position().map)=>[...nativeProps(map),...(data.chests?.props(map)||[])];nav.setExtraBlocker?.(p=>!!data.chests?.at(p.map,p.x,p.y));
   const destination=!fresh&&data.progressive?.recover(nav,s.hoshinoPosition,cap)||hoshinoArrival(data.blueprint,nav,cap,s,fresh);
   if(!nav.restore(destination,cap))throw Error('Invalid Hoshino arrival');
   const atlas=window.CRITTERS_HOSHINO_ATLAS.create(data.blueprint,data.terrain,nav,data.settlements);
@@ -6630,7 +6654,7 @@ function hoshinoInteract(){
   return say([n.dialogue||n.name]);
  }
  if(target.kind==='object'){
-  const o=target.object;
+  const o=target.object;if(o.editorChest)return openEditorTreasureChest(o);
   if(o.requirement&&!hoshinoRuntime.terrain.meets(o.requirement,cap))return notifyWorld('This interaction is not available yet.');
   if(o.gymAction)return hoshinoGymControl(o);
   if(hoshinoStoryObject(o))return;
@@ -7058,8 +7082,16 @@ function drawHoshinoSign(x,y,name=''){
  p(x+14,y+14,4,17,'#654b37');p(x+15,y+15,1,14,'#b18a5e');p(x+4,y+5,24,13,'#65513c');
  p(x+6,y+7,20,9,'#d6bc87');p(x+9,y+9,14,1,'#8b7253');p(x+9,y+12,10,1,'#8b7253');
 }
+function openEditorTreasureChest(o){
+ const result=window.CRITTERS_TREASURE_CHESTS.attempt(o,s,hoshinoRuntime.chestItems);
+ if(!result.ok)return notifyWorld(result.message);
+ const before={inventory:s.inventory,modules:s.modules,claims:s.editorChestClaims};
+ s.inventory=result.inventory;s.modules=result.modules;s.editorChestClaims=result.claims;
+ if(!save()){s.inventory=before.inventory;s.modules=before.modules;s.editorChestClaims=before.claims;return notifyWorld('Could not save chest collection. Try again.');}
+ hoshinoRuntime.openingChest={id:o.id,start:performance.now()};lastWorldRender=-Infinity;notifyWorld(result.message);
+}
 function hoshinoChestFrame(o,now=performance.now()){
- if(!s.discoveries?.[o.id])return 0;
+ if(o.editorChest?!window.CRITTERS_TREASURE_CHESTS.collected(o,s):!s.discoveries?.[o.id])return 0;
  const a=hoshinoRuntime?.openingChest;
  return a?.id===o.id?Math.min(3,Math.max(0,Math.floor((now-a.start)/90))):3;
 }
