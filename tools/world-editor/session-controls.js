@@ -119,6 +119,6 @@ root.createEditorSession=function({api,model,meta,canvas,cam,proof,point,schedul
   async persist(){save();await flushSave();return !saveFailed;},
   busy:()=>!!(importing||armed||walk||saving)
  };
- return {projectExterior,save,pointer,keyboard,draw,busy:()=>!!(importing||armed||walk),unsaved:()=>!!pending||!!saving||saveFailed&&model.status().cells>0};
+ return {projectExterior,save,pointer,keyboard,draw,busy:()=>!!(importing||armed||walk),unsaved:()=>!!pending||!!saving||saveFailed};
 };
 })(window);
