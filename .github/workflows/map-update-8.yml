@@ -1,0 +1,45 @@
+name: Compile map update 8
+on:
+  push:
+    paths:
+      - '.github/workflows/map-update-8.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  compile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright@1.56.1
+      - run: npx playwright install --with-deps chromium
+      - name: Collect native evidence and compile complete draft
+        run: |
+          mkdir -p "$RUNNER_TEMP/map8"
+          node <<'NODE'
+          const fs=require('fs'),{chromium}=require('playwright'),{browserSession}=require('./tools/world-editor/compile-draft.cjs'),B=require('./tools/world-editor/batch-compiler.cjs');
+          (async()=>{const file='hoshino-editor-draft (8).json',draft=JSON.parse(fs.readFileSync(file)),root=process.cwd(),out=process.env.RUNNER_TEMP+'/map8',browser=await chromium.launch({headless:true});try{
+          const ev=await browserSession(browser,root,null,page=>page.evaluate(async cells=>{const api=await document.getElementById('runtime').contentWindow.CRITTERS_HOSHINO_EDITOR_READONLY;return api.sceneryEvidence(cells)},draft.cells));
+          fs.writeFileSync(out+'/evidence.json',JSON.stringify({format:'critters-native-scenery-evidence',version:1,draft,...ev}));
+          const report=B.stage({root,output:out+'/stage',draftFile:file,evidenceFile:out+'/evidence.json',batchId:'batch-map-update-8'});
+          console.log(JSON.stringify(report.counts));if(!report.readyForCandidate){const reasons={};for(const op of report.operations)if(op.status!=='compiled')reasons[op.reason]=(reasons[op.reason]||0)+1;console.log(JSON.stringify(reasons));process.exitCode=2;}
+          }finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});
+          NODE
+      - name: Verify candidate against native world
+        run: |
+          git config user.name "Critters map compiler"
+          git config user.email "actions@users.noreply.github.com"
+          node tools/world-editor/release-batch.cjs prepare "$RUNNER_TEMP/map8/stage"
+      - name: Publish verified candidate
+        run: |
+          git push origin refs/heads/world-edit-review/batch-map-update-8:refs/heads/main
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: map-update-8-diagnostics
+          path: ${{ runner.temp }}/map8/stage/report.json
+          if-no-files-found: ignore
