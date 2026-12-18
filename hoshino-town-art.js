@@ -17,6 +17,7 @@
  const roles=new Set(['home','shop','center','landmark','tree','doors','civic']);
  function asset(theme,role){return Object.hasOwn(themes,theme)&&roles.has(role)&&(role!=='civic'||themes[theme].civic)?BASE+theme+'/'+role+'.png':null;}
  function facadeAsset(theme,b){
+  if(b?.editorFacadeTheme&&b.editorFacadeRole)return asset(b.editorFacadeTheme,b.editorFacadeRole);
   if(!Object.hasOwn(themes,theme)||!b)return null;
   let role;
   if(b.type==='home')role='home';

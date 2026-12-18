@@ -23,7 +23,7 @@ function create({baseCell,assets,width,height,nativeStructure=()=>null,gameplayC
   if(v.recoveryProposal&&(Object.hasOwn(d,'terrain')||Object.hasOwn(d,'asset')||Object.hasOwn(d,'objectProposal')))d.recoveryProposal=true;
   return Object.hasOwn(d,'terrain')||Object.hasOwn(d,'asset')||Object.hasOwn(d,'gameplay')||Object.hasOwn(d,'objectProposal')?d:null;
  }
- function checkReservations(records){if(!records.some(c=>c.gameplay?.entity?.kind==='building'))return;const edits=new Map(records.map(c=>[key(c.x,c.y),c])),used=new Set();for(const c of records){if(c.gameplay?.entity?.kind!=='building')continue;const area=gameplayFootprint(c,c.gameplay.entity);if(!area?.length)throw Error('Building footprint unavailable');for(const p of area){const k=key(p.x,p.y);if(used.has(k)||edits.has(k)&&edits.get(k)!==c)throw Error('Building footprint overlaps another edit');used.add(k)}}}
+ function checkReservations(records){if(!records.some(c=>c.gameplay?.entity?.kind==='building'||c.objectProposal?.action==='building-add'))return;const edits=new Map(records.map(c=>[key(c.x,c.y),c])),used=new Set();for(const c of records){const p=c.objectProposal;let area;if(p?.action==='building-add'){area=[];for(let y=c.y-1;y<=c.y+p.h;y++)for(let x=c.x-1;x<=c.x+p.w;x++)area.push({x,y});}else if(c.gameplay?.entity?.kind==='building')area=gameplayFootprint(c,c.gameplay.entity);else continue;if(!area?.length)throw Error('Building footprint unavailable');for(const p of area){const k=key(p.x,p.y);if(used.has(k)||edits.has(k)&&edits.get(k)!==c)throw Error('Building footprint overlaps another edit');used.add(k)}}}
  const flower=a=>!!a&&!a.boundary&&['decor:flower-cluster','decor:wildflower-grass','forest:understory:flower-cluster','forest:understory:wildflower-grass'].includes(a.assetId);
  const flowerTarget=(b,a)=>!!a?.placeable&&(a.terrain.includes(b.terrain)||a.forest&&['grass','yard','path','road','plaza','stone','sand','snow'].includes(b.terrain));
  const looseCover=a=>!!a&&!a.boundary&&(/^(decor:|forest:understory:)/.test(a.assetId))&&['flower-cluster','wildflower-grass','fern-cluster','leafy-shrub','snow-shrub','moss-rock','snow-boulder','fallen-log','cattails','lily-cluster','shore-debris','rope-coil','mineral-outcrop'].includes(a.assetId.split(':').at(-1));
@@ -67,12 +67,12 @@ function create({baseCell,assets,width,height,nativeStructure=()=>null,gameplayC
  const points=cells=>{if(!Array.isArray(cells)||cells.length>STROKE_LIMIT)throw Error('Brush exceeds '+STROKE_LIMIT+' cells');return [...new Map(cells.filter(p=>inBounds(p.x,p.y)).map(p=>[key(p.x,p.y),p])).values()]};
  const definition=id=>catalog.get(id);
  function placement(c,a,{allowProposals=false,boundary=false,overwriteFlowers=true}={}){
-  if(!c||c.gameplay||c.objectProposal||!a?.placeable)return null;
+  if(!c||c.gameplay||c.objectProposal||!a?.placeable||a.building)return null;
   if(c.asset){if(c.asset.origin==='draft'&&!a.forest||!overwriteFlowers||!(flower(c.asset)||c.fieldSceneryEligible&&looseCover(c.asset))||boundary&&!a.forestSolid)return null;const b=baseline(c.x,c.y);if(!flowerTarget(c,a))return null;if(fieldTarget(b,{assetId:a.id,boundary}))return 'proposal';if((b?.editable||b?.flowerForestEligible)&&b.sceneryInspected&&flower(b.asset))return 'proposal';return placement({...c,asset:null},a,{allowProposals,boundary});}
   const b=baseline(c.x,c.y),spec=topology.spec(a.id);
   if(overwriteFlowers&&(b?.editable||b?.flowerForestEligible)&&b.sceneryInspected&&flower(b.asset)&&flowerTarget(c,a)&&(!boundary||a.forestSolid))return 'proposal';
   if(fieldTarget(b,{assetId:a.id,boundary})&&b.asset)return 'proposal';
-  if(a.reviewOnly)return fieldTarget(b,{assetId:a.id,boundary})?'proposal':null;
+  if(a.reviewOnly)return fieldTarget(b,{assetId:a.id,boundary})||allowProposals&&b?.editable&&b.sceneryInspected&&!b.asset&&a.terrain.includes(b.terrain)?'proposal':null;
   if(c.editable&&!c.routePaintEligible&&a.terrain.includes(c.terrain)&&(!a.forest||c.forestEligible)){
    if(!spec||!['fence'].includes(spec.family)||['grass','yard'].includes(b.terrain))return c.terrainProposal?'proposal':'native';
   }
