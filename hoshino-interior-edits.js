@@ -56,7 +56,9 @@ function applyBatches(batches,createNav,{homeId=null,playtest=false}={}){
    const fields=['restrictions','elevation','encounters','encounterConfig','editorWorldMaterials','editorWorldBlocks','editorWorldForests','editorWorldConstruction','editorWorldRuleBlocks'];
    const translated=shifted?Object.fromEntries(fields.filter(k=>m[k]!==undefined).map(k=>[k,shiftKeys(m[k])])):{};
    if(shifted&&m.gates)translated.gates=m.gates.map(shift);
-   if(homeId===r.id&&after.terrain[6*after.w+8]!==before.terrain[6*before.w+8])throw Error('Starting home spawn terrain is protected');
+   // The spawn coordinate is fixed, not its decorative floor material. Allow
+   // repainting it, but never crop or obstruct it (including owner playtests).
+   if(homeId===r.id&&(after.w<=8||after.h<=6||!['floor','wood','stone'].includes(after.terrain[6*after.w+8])||M.collisionAt(after,8,6)==='block'||M.at(after,8,6)))throw Error('Starting home spawn must remain a clear walkable tile');
    if(after.w!==before.w||after.h!==before.h||shifted){
     if(nav.surface?.project({map:r.id,x:0,y:0}))throw Error('Projected outdoor chart cannot be resized as an interior');
     const keep=(x,y)=>x>=0&&y>=0&&x<after.w&&y<after.h;
@@ -71,8 +73,8 @@ function applyBatches(batches,createNav,{homeId=null,playtest=false}={}){
    nav=createNav();
    for(const p of prepared){
     const actual=snapshot(nav,p.r.id);if(!actual||!same(content(actual),content(p.after))||!same(nav.endpoints(p.r.id),p.links))throw Error('Native interior replay or door identity mismatch: '+p.r.id);
+    if(p.r.id===homeId&&caps.some(cap=>!nav.valid({map:homeId,x:8,y:6},cap)))throw Error('Starting home spawn blocked');
     if(!playtest){for(const [i,cap] of caps.entries()){
-     if(p.r.id===homeId&&!nav.valid({map:homeId,x:8,y:6},cap))throw Error('Starting home spawn blocked');
      const old=p.graphs[i],now=graph(nav,actual,cap),doors=[...now.anchors].filter(([k])=>k.startsWith('door:')).map(([,v])=>v);
      const retained=[...old.anchors].filter(([k])=>now.anchors.has(k));
      for(const [k,a] of retained){const b=now.anchors.get(k);if(a.size&&!b.size)throw Error('Interior anchor lost its approach: '+k);for(const [j,c] of retained)if(intersects(a,c)&&!intersects(b,now.anchors.get(j)))throw Error('Interior access disconnected: '+k+' / '+j);}
