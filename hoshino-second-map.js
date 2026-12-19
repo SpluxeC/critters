@@ -25,12 +25,13 @@ async function loadRelease(d,read,hash){
  return validate(JSON.parse(new TextDecoder().decode(raw)));
 }
 async function apply(data,ctx,W){
- const playtest=data.format==='critters-owner-map-playtest',map9=playtest&&data.update===9,coverage=map9?{cells:13544,asset:12453,terrain:1202,encounter:0,objects:9}:{cells:14955,asset:13114,terrain:555,encounter:1473,objects:1};const layered=playtest&&data.update==='layered';if(!playtest)validate(data);else if(!layered&&data.cells.length!==coverage.cells)throw Error('Map playtest cell coverage mismatch');const batchId=layered?'batch-layered-playtest':playtest?'batch-map-update-'+(map9?9:8):'batch-second-map';const {blueprint,surface,terrain,settlements,nav,visualKind,habitatRule,town,createNav}=ctx;
+ const playtest=data.format==='critters-owner-map-playtest',map9=playtest&&data.update===9,map10=playtest&&data.update===10,coverage=map10?{cells:50999,asset:44968,terrain:8909,encounter:460,objects:3}:map9?{cells:13544,asset:12453,terrain:1202,encounter:0,objects:9}:{cells:14955,asset:13114,terrain:555,encounter:1473,objects:1};const layered=playtest&&data.update==='layered';if(!playtest)validate(data);else if(!layered&&data.cells.length!==coverage.cells)throw Error('Map playtest cell coverage mismatch');const batchId=layered?'batch-layered-playtest':playtest?'batch-map-update-'+(map10?10:map9?9:8):'batch-second-map';const {blueprint,surface,terrain,settlements,nav,visualKind,habitatRule,town,createNav}=ctx;
  const scenery=new Map(),ground=new Map(),encounters=new Map(),construction=new Map(),objects=new Map(),fences=[],moves=[],warnings=[],buildingChecks=[];
  const counts={cells:0,operations:0,asset:0,terrain:0,encounter:0,objects:0};
  const coord=c=>({x:c.x,y:c.y,map:c.map,localX:c.localX,localY:c.localY});
  const pkey=c=>K(c.map,c.localX,c.localY),lk=c=>c.localX+','+c.localY;
- const prepared=data.cells.map(c=>{const raw=surface.sample(c.x,c.y),p=raw?.position,m=c.map==='region'?null:blueprint.details[c.map];if(!p||p.map!==c.map||p.x!==c.localX||p.y!==c.localY||c.map!=='region'&&!m)throw Error('Second map coordinate ownership changed '+c.x+','+c.y);return {c,raw,m,material:visualKind(raw)}});
+ const seen=new Set();
+ const prepared=data.cells.map(c=>{if(map10){const k=pkey(c);if(seen.has(k)||![c.x,c.y,c.localX,c.localY].every(Number.isInteger))throw Error('Duplicate or invalid map 10 coordinate '+k);seen.add(k);if(c.stack?.length||c.gameplay&&Object.keys(c.gameplay).some(k=>k!=='encounter')||c.objectProposal&&c.objectProposal.action!=='move')throw Error('Unsupported map 10 operation '+k);}const raw=surface.sample(c.x,c.y),p=raw?.position,m=c.map==='region'?null:blueprint.details[c.map];if(!p||p.map!==c.map||p.x!==c.localX||p.y!==c.localY||c.map!=='region'&&!m)throw Error('Second map coordinate ownership changed '+c.x+','+c.y);return {c,raw,m,material:visualKind(raw)}});
  // Resolve profiles and building links before any source cells are changed.
  const profiles=new Map();for(const {c} of prepared)if(c.gameplay?.encounter&&c.gameplay.encounter!=='none'&&!profiles.has(c.gameplay.encounter)){
   const src=c.gameplay.encounter,i=src.lastIndexOf(':'),map=src.slice(0,i),k=src.slice(i+1),m=map==='region'?blueprint.region:blueprint.details[map],profile={kind:m?.encounters?.[k],config:m?.encounterConfig?.[k]};
@@ -48,7 +49,7 @@ async function apply(data,ctx,W){
    moves.push({c,p,q,prefix,id,m,b,link,door,mask:clone(mask),dest,dx,dy,source:clone({x:b.x,y:b.y,w:b.w,h:b.h}),tiles:footprint(b).map(v=>m.terrain[v.y*m.w+v.x]),interior:JSON.stringify(b.interior)});
   }else{
    const detail=m||blueprint.region,list=prefix==='npc'?detail.npcs:detail.interactive,o=list?.find(v=>v.id===id);
-   if((!o||!['npc','prop','furniture'].includes(prefix)||o.type==='door')&&playtest){moves.push({c,p,q,prefix,id,m,o:{id,x:c.localX,y:c.localY},before:{id,x:c.localX,y:c.localY}});continue;}if(!o||!['npc','prop','furniture'].includes(prefix)||o.type==='door')throw Error('Missing moved scene object '+p.id);
+   if((!o||!['npc','prop','furniture'].includes(prefix)||o.type==='door')&&playtest&&!map10){moves.push({c,p,q,prefix,id,m,o:{id,x:c.localX,y:c.localY},before:{id,x:c.localX,y:c.localY}});continue;}if(!o||!['npc','prop','furniture'].includes(prefix)||o.type==='door')throw Error('Missing moved scene object '+p.id);
    moves.push({c,p,q,prefix,id,m,o,before:clone(o)});
   }
  }
@@ -61,14 +62,19 @@ async function apply(data,ctx,W){
   let finalMaterial=c.terrain||material;
   const setGround=value=>{if(m){m.terrain[c.localY*m.w+c.localX]=value;(m.editorWorldMaterials??={})[k]=value;}else{t.terrain=value;t.worldEditMaterial=value;if(!t.bridge&&!t.connectorIds?.length&&t.overlay==='path')t.overlay=['path','road'].includes(value)?'path':null;}};
   const setBlock=(blocked,forest)=>{if(m){(m.editorWorldBlocks??={})[k]=blocked;(m.editorWorldForests??={})[k]=forest;}else{t.worldEditBlocked=blocked;t.worldEditForest=forest;}};
-  if(own(c,'terrain')){counts.terrain++;setGround(c.terrain);ground.set(id,{...pos,before:material,after:c.terrain});}
+  if(own(c,'terrain')){counts.terrain++;setGround(c.terrain);ground.set(id,{...pos,before:material,after:c.terrain});if(map10){
+    // A terrain-only forest brush is a physical forest, even without a sprite.
+    // Retain authored gates, bridges, elevation and independently placed assets.
+    if(!own(c,'asset')){const prev=ctx.previous?.sceneryAt(c.map,c.localX,c.localY)?.after;if(c.terrain==='forest')setBlock(true,true);else if(!prev?.boundary&&(m?m.editorWorldForests?.[k]:t.worldEditForest||t.naturalBorder==='forest')){setBlock(false,false);if(m){if(['boundary','land'].includes(m.restrictions?.[k])&&material==='forest')delete m.restrictions[k];}else if(t.naturalBorder==='forest'){t.naturalBorder=null;if(t.restriction==='boundary')t.restriction=null;}}}
+    if(!m&&!t.bridge&&!t.connectorIds?.length){t.path=['path','road'].includes(c.terrain);if(t.overlay==='path'||t.path)t.overlay=t.path?'path':null;if(!['grass','yard','snow','sand','swamp','rice','desert'].includes(c.terrain))t.landGrass=false;}
+   }}
   if(own(c,'asset')){
    counts.asset++;const before=c.beforeAsset??ctx.previous?.sceneryAt(c.map,c.localX,c.localY)?.after??null,a=c.asset?{...c.asset,id:'published:'+batchId+':'+c.asset.id,origin:'native'}:null,f=W.forestSpec(a?.assetId),b=W.constructionSpec(a?.assetId);
    const oldForest=!!(before?.boundary||W.forestSpec(before?.assetId)?.solid||material==='forest'||(m?m.editorWorldForests?.[k]:t.worldEditForest||t.naturalBorder==='forest'));
    const oldBuild=!!(W.constructionSpec(before?.assetId)||(m?m.editorWorldConstruction?.[k]||m.residentialYards?.fences?.[k]:t.worldEditConstruction||t.ledgeDirection));
    if(oldForest||f){
     if(!c.terrain&&oldForest&&!dry(finalMaterial))finalMaterial=dry(t?.terrain)?t.terrain:'grass';
-    if(oldForest||a?.boundary){setGround(finalMaterial);setBlock(!!a?.boundary,!!a?.boundary);}
+    if(oldForest||a?.boundary){setGround(finalMaterial);setBlock(!!a?.boundary||map10&&finalMaterial==='forest',!!a?.boundary||map10&&finalMaterial==='forest');}
     if(oldForest){if(m&&['boundary','land'].includes(m.restrictions?.[k])&&(raw.tile==='forest'||before?.boundary))delete m.restrictions[k];else if(!m&&t.naturalBorder==='forest')t.naturalBorder=null;}
     if(a?.boundary&&!m)t.landGrass=false;
    }
@@ -104,9 +110,10 @@ async function apply(data,ctx,W){
   for(const [i,p] of footprint(dest).entries()){const k=p.x+','+p.y,j=p.y*m.w+p.x;
    // Native facade mask owns collision; keep painted ground where it is
    // already dry, but restore the doorway and remove obsolete walls.
-   if(!dry(m.terrain[j])){m.terrain[j]=dry(tiles[i])?tiles[i]:'grass';(m.editorWorldMaterials??={})[k]=m.terrain[j];}
+   if(!dry(m.terrain[j])&&!(map10&&m.terrain[j]==='wood')){m.terrain[j]=dry(tiles[i])||map10&&tiles[i]==='wood'?tiles[i]:'grass';(m.editorWorldMaterials??={})[k]=m.terrain[j];}
   }
   const dk=door.x+','+door.y;m.terrain[door.y*m.w+door.x]='door';delete m.editorWorldMaterials?.[dk];if(m.editorWorldBlocks)delete m.editorWorldBlocks[dk];
+  if(map10){delete m.editorWorldForests?.[dk];delete m.residentialYards?.fences?.[dk];delete m.hinodeLandscape?.solids?.[dk];delete m.hinodeLandscape?.placements?.[dk];delete m.editorWorldConstruction?.[dk];if(m.editorCollision?.[dk]==='block')delete m.editorCollision[dk];if(['boundary','land'].includes(m.restrictions?.[dk]))delete m.restrictions[dk];const pos=surface.project({map:v.c.map,x:door.x,y:door.y}),k=K(v.c.map,door.x,door.y);if(pos)scenery.set(k,{...pos,map:v.c.map,localX:door.x,localY:door.y,terrain:'door',before:ctx.previous?.sceneryAt(v.c.map,door.x,door.y)?.after??null,after:null,depth:false});}
   m.facadeCollision[b.id]=Object.fromEntries(Object.entries(mask).map(([k,val])=>{const [x,y]=k.split(',').map(Number);return [(x+dx)+','+(y+dy),val]}));
   (m.editorBuildings??={})[b.id]={map:v.c.map,x:b.x,y:b.y,w:b.w,h:b.h,source:{buildingId:b.id,id:v.link.id,exitId:v.link.exitId,x:v.source.x,y:v.source.y,w:b.w,h:b.h,doorX:door.x-dx,doorY:door.y-dy},door:{map:v.c.map,x:door.x,y:door.y},returnPoint:clone(v.link.b)};
   if(JSON.stringify(b.interior)!==v.interior)throw Error('Interior content changed '+b.id);
@@ -129,7 +136,7 @@ async function apply(data,ctx,W){
   // Preserve an actual walkable doorway approach. Do not remove gates,
   // other structures or explicit blocked assets to manufacture a pass.
   const session=createNav();
-  if(!layered&&(!session.restore(approach,cap)||!session.step(0,-1,cap)||!W.same(session.position(),l.a)||!session.transition(l.id,cap)||!W.same(session.position(),l.b)||!session.transition(l.exitId,cap)||!W.same(session.position(),l.a)||!session.step(0,1,cap)||!W.same(session.position(),approach)))throw Error('Moved building reciprocal traversal failed '+v.b.name+' '+JSON.stringify(approach));
+  if(!layered&&!map10&&(!session.restore(approach,cap)||!session.step(0,-1,cap)||!W.same(session.position(),l.a)||!session.transition(l.id,cap)||!W.same(session.position(),l.b)||!session.transition(l.exitId,cap)||!W.same(session.position(),l.a)||!session.step(0,1,cap)||!W.same(session.position(),approach)))throw Error('Moved building reciprocal traversal failed '+v.b.name+' '+JSON.stringify(approach));
   buildingChecks.push({id:v.id,name:v.b.name,entrance:l.a,interior:l.b,exitId:l.exitId,collisionCells:Object.keys(v.m.facadeCollision[v.id]).length});
  }
  for(const {c,m} of prepared){const raw=surface.sample(c.x,c.y),p=raw.position;if(c.asset?.boundary&&nextNav.valid(p,cap))warnings.push('Forest collision '+c.x+','+c.y);if(own(c.gameplay||{},'encounter')){const wanted=c.gameplay.encounter==='none'?null:profiles.get(c.gameplay.encounter).kind;if(habitatRule(raw.tile,m,p.x,p.y)!==wanted)warnings.push('Encounter eligibility '+c.x+','+c.y);}}
