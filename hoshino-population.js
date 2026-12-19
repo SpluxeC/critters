@@ -17,7 +17,7 @@ function create(blueprint,nav,terrain,legendaryVisible=()=>false,constructionSta
  const free=(x,y)=>!surface||surface.locate(x,y)?.map==='region'&&!surface.regionalTile(x,y)?.connectorIds?.length;
  const adjacent=q=>Object.values(DIR).some(([dx,dy])=>at(q.x+dx,q.y+dy)&&!used.has((q.x+dx)+','+(q.y+dy)));
  function place(p,preferred,actor){
-  if(actor&&explicit[p.id]){const home={...explicit[p.id]};if(surface?.locate(home.x,home.y)?.map!=='region'||reserved.has(home.x+','+home.y))throw Error('Invalid published regional actor destination '+p.id);placements.set(p.id,{source:{x:p.x,y:p.y},runtime:home,actor,exception:''});return home;}
+  if(explicit[p.id]){const home={...explicit[p.id]};if(surface?.locate(home.x,home.y)?.map!=='region'||reserved.has(home.x+','+home.y))throw Error('Invalid published regional object destination '+p.id);placements.set(p.id,{source:{x:p.x,y:p.y},runtime:home,actor,exception:''});return home;}
   const offsets=[...preferred];
   for(let d=0;d<=24;d++)for(let y=-12;y<=12;y++)for(let x=-12;x<=12;x++)if(Math.abs(x)+Math.abs(y)===d)offsets.push([x,y]);
   const candidates=offsets.map(([dx,dy])=>regionalPoint(p,dx,dy));
