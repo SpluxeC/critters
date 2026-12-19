@@ -5792,7 +5792,7 @@ function resizeGameCanvas(){
 
 /* Hoshino production navigation bridge. Legacy rooms retain their own coordinates
    until authored building and story integrations are available. */
-let hoshinoRuntime=null,hoshinoOwner=null,hoshinoLoading=null;
+let hoshinoRuntime=null,hoshinoOwner=null,hoshinoLoading=null,hoshinoLoadStep='startup',hoshinoLoadError='';
 const hoshinoActive=()=>!!(s&&hoshinoOwner===s&&hoshinoRuntime&&s.hoshinoPosition);
 const hoshinoCapabilities=()=>({badges:Number(s.badges)||0,starterReceived:!!s.starter,rivalBattleCompleted:s.hoshinoRivalCompleted===true,vegetationCutter:!!s.cut,waterCritter:!!waterMount(),saddle:ownsSaddle(),introComplete:!!s.introComplete,storyFlags:s.story?.flags,puzzles:s.puzzles,defeated:s.defeated,paragonCleared:s.paragonProgress?.cleared,paragonRegistered:!!s.paragonProgress?.registered,homesteadOwned:!!s.homestead?.owned});
 // Resolve legacy story area aliases against the authored map without mutating
@@ -6058,9 +6058,11 @@ function hoshinoChestTarget(c,{nav,surface,population,terrain}){
 }
 async function loadHoshino(){
  if(!hoshinoLoading)hoshinoLoading=(async()=>{
+  hoshinoLoadStep='Base world';
   const response=await fetch('data/hoshino-world-design-09.critters.json');
   if(!response.ok)throw Error('Hoshino map unavailable');
   const {blueprint,overlay}=configureHoshinoRuntime(await response.json());window.CRITTERS_HOSHINO_SETTLEMENT_DESIGN.apply(blueprint);window.CRITTERS_HOSHINO_OPENING_DESIGN.applyApproved(blueprint);alignHoshinoBuildingThresholds(blueprint);await window.CRITTERS_TOWN_ART.prepareCollision(blueprint);const terrain=window.CRITTERS_HOSHINO_TERRAIN.create(blueprint),settlements=window.CRITTERS_HOSHINO_SETTLEMENTS.create(blueprint,terrain);
+  hoshinoLoadStep='World connectors';
   const connectorResponse=await fetch('data/hoshino-world-connectors.json');
   if(!connectorResponse.ok)throw Error('Hoshino connector data unavailable');
   const layout=window.CRITTERS_HOSHINO_WORLD_LAYOUT.create(blueprint,terrain,settlements),surface=window.CRITTERS_HOSHINO_WORLD_SURFACE.create(terrain,layout,await connectorResponse.json());
@@ -6077,6 +6079,7 @@ async function loadHoshino(){
     window.CRITTERS_HINODE_SPATIAL.apply(blueprint,()=>window.CRITTERS_HOSHINO_NAVIGATION.create(blueprint,terrain,settlements,{map:'region',x:0,y:0},{surface}),surface,yardArt.caps);
    }
   }
+  hoshinoLoadStep='Published map manifest';
   const nativeEdits=await window.CRITTERS_WORLD_EDITS.load();
   const firstMap=window.CRITTERS_FIRST_MAP_PREVIEW_DATA||nativeEdits.firstMap;
   let worldEdits=nativeEdits;
@@ -6084,14 +6087,17 @@ async function loadHoshino(){
    const editNav=window.CRITTERS_HOSHINO_NAVIGATION.create(blueprint,terrain,settlements,{map:'region',x:0,y:0},{surface});
    const visualKind=raw=>hoshinoVisualKind(hoshinoProjectedVisualTile({nav:editNav,surface},raw));
    const editContext={surface,nav:editNav,blueprint,terrain,visualKind,habitatRule:hoshinoHabitatRule};
+   hoshinoLoadStep='First map layout';
    let approved=firstMap?window.CRITTERS_FIRST_MAP_PREVIEW.apply(firstMap,editContext,window.CRITTERS_WORLD_EDITS):null;
    let secondReport=null;
    if(nativeEdits.secondMap){
+    hoshinoLoadStep='Second map layout';
     const createNav=()=>window.CRITTERS_HOSHINO_NAVIGATION.create(blueprint,terrain,settlements,{map:'region',x:0,y:0},{surface});
     const second=await window.CRITTERS_SECOND_MAP.apply(nativeEdits.secondMap,{...editContext,settlements,createNav,town:window.CRITTERS_TOWN_ART},window.CRITTERS_WORLD_EDITS);
     secondReport=second.report;approved=window.CRITTERS_WORLD_EDITS.mergeFirstMap(approved,second);
    }
    // Owner-authorized map 8 playtest: replay every original cell after map 2.
+   hoshinoLoadStep='Map update 8';
    const map8Response=await fetch('hoshino-editor-draft%20(8).json?v=map8-playtest1');
    if(!map8Response.ok)throw Error('Map 8 draft unavailable');
    const map8=await map8Response.json();
@@ -6101,6 +6107,7 @@ async function loadHoshino(){
    const map8Layer=await window.CRITTERS_SECOND_MAP.apply({...map8,format:'critters-owner-map-playtest'},{...editContext,nav:map8Nav,visualKind:raw=>hoshinoVisualKind(hoshinoProjectedVisualTile({nav:map8Nav,surface},raw)),settlements,createNav:createMap8Nav,town:window.CRITTERS_TOWN_ART,previous:approved},window.CRITTERS_WORLD_EDITS);
    approved=window.CRITTERS_WORLD_EDITS.mergeFirstMap(approved,map8Layer);
    console.info('Map 8 playtest applied',map8Layer.report);
+   hoshinoLoadStep='Map update 9';
    const map9Response=await fetch('hoshino-editor-draft%20(9).json?v=map9-playtest1');
    if(!map9Response.ok)throw Error('Map 9 draft unavailable');
    const map9=await map9Response.json();
@@ -6109,32 +6116,40 @@ async function loadHoshino(){
    const map9Layer=await window.CRITTERS_SECOND_MAP.apply({...map9,format:'critters-owner-map-playtest',update:9},{...editContext,nav:map9Nav,visualKind:raw=>hoshinoVisualKind(hoshinoProjectedVisualTile({nav:map9Nav,surface},raw)),settlements,createNav:createMap8Nav,town:window.CRITTERS_TOWN_ART,previous:approved},window.CRITTERS_WORLD_EDITS);
    approved=window.CRITTERS_WORLD_EDITS.mergeFirstMap(approved,map9Layer);
    console.info('Map 9 playtest applied',map9Layer.report);
-   const layeredResponse=await fetch('hoshino-layered-playtest.json?v=15.5');if(layeredResponse.ok){const draft=await layeredResponse.json();if(draft.format!=='critters-hoshino-editor-draft'||draft.version!==2||!Array.isArray(draft.cells))throw Error('Invalid layered playtest draft');const n=createMap8Nav();const layer=await window.CRITTERS_SECOND_MAP.apply({...draft,format:'critters-owner-map-playtest',update:'layered'},{...editContext,nav:n,visualKind:raw=>hoshinoVisualKind(hoshinoProjectedVisualTile({nav:n,surface},raw)),settlements,createNav:createMap8Nav,town:window.CRITTERS_TOWN_ART,previous:approved},window.CRITTERS_WORLD_EDITS);approved=window.CRITTERS_WORLD_EDITS.mergeFirstMap(approved,layer);}
+   hoshinoLoadStep='Layered map draft';
+   let layeredDraft=null;try{const layeredResponse=await fetch('hoshino-layered-playtest.json?v=15.5');if(layeredResponse.ok){const draft=await layeredResponse.json();if(draft.format!=='critters-hoshino-editor-draft'||draft.version!==2||!Array.isArray(draft.cells))throw Error('Invalid layered playtest draft');if(draft.cells.length)layeredDraft=draft;}}catch(e){console.warn('Optional layered map draft unavailable; retaining published layout',e);}
+   if(layeredDraft){const n=createMap8Nav();const layer=await window.CRITTERS_SECOND_MAP.apply({...layeredDraft,format:'critters-owner-map-playtest',update:'layered'},{...editContext,nav:n,visualKind:raw=>hoshinoVisualKind(hoshinoProjectedVisualTile({nav:n,surface},raw)),settlements,createNav:createMap8Nav,town:window.CRITTERS_TOWN_ART,previous:approved},window.CRITTERS_WORLD_EDITS);approved=window.CRITTERS_WORLD_EDITS.mergeFirstMap(approved,layer);}
+   hoshinoLoadStep='Published physical map edits';
    window.CRITTERS_WORLD_EDITS.applyPhysical(nativeEdits,editContext);
    await window.CRITTERS_WORLD_EDITS.applyEntrances(nativeEdits,{blueprint,terrain,settlements,surface,layout,createNav:window.CRITTERS_HOSHINO_NAVIGATION.create,town:window.CRITTERS_TOWN_ART});
    worldEdits=window.CRITTERS_WORLD_EDITS.mergeFirstMap(approved,nativeEdits);
    if(secondReport)worldEdits=Object.freeze({...worldEdits,secondMapReport:secondReport,batches:[...new Set(['batch-first-map','batch-second-map','batch-map-update-8','batch-map-update-9',...worldEdits.batches])]});
    if(worldEdits.construction.some(r=>window.CRITTERS_WORLD_EDITS.fenceSpec(r.after?.assetId))&&!await window.HoshinoFences.load())throw Error('Published fence artwork unavailable');
+   hoshinoLoadStep='Published scenery artwork';
    const decorIds=new Set(),treePaths=new Set(),town=window.CRITTERS_TOWN_ART;
    for(const r of worldEdits.scenery)for(const a of [r.after,...(r.stack||[])]){if(!a)continue;const f=window.CRITTERS_WORLD_EDITS.forestSpec(a.assetId);if(f?.tree){const path=town.asset(f.theme,'tree');if(!path||!Object.hasOwn(town.themes,f.theme))throw Error('Unknown published forest theme');treePaths.add(path)}else decorIds.add(f?.naturalId||a.assetId.slice(6))}
    if(decorIds.size&&!await window.CRITTERS_DECOR_BENCHMARK.loadArt([...decorIds]))throw Error('Published scenery artwork unavailable');
    for(const path of treePaths){uploadedArt(path);const im=uploadedArtCache.get(path);if(!im)throw Error('Published tree artwork unavailable: '+path);await im.decode();if(!uploadedArt(path))throw Error('Published tree artwork unavailable: '+path)}
   }
+  hoshinoLoadStep='Published buildings';
   if(nativeEdits.buildings?.length){
    const createNav=()=>window.CRITTERS_HOSHINO_NAVIGATION.create(blueprint,terrain,settlements,{map:'region',x:0,y:0},{surface});
    const town=window.CRITTERS_TOWN_ART,buildingNav=createNav(),buildingReport=await window.CrittersBuilding.applyPublished(nativeEdits.buildings,{blueprint,surface,createNav,town,layers:worldEdits,benchmark:window.CRITTERS_DECOR_BENCHMARK,settlementDecor:window.CRITTERS_SETTLEMENT_DECOR,habitatRule:hoshinoHabitatRule,visualKind:raw=>hoshinoVisualKind(hoshinoProjectedVisualTile({nav:buildingNav,surface},raw)),loadFacade:async path=>{uploadedArt(path);const im=uploadedArtCache.get(path);if(!im)throw Error('New facade unavailable: '+path);await im.decode();if(!uploadedArt(path))throw Error('New facade unavailable: '+path);}});
    worldEdits=Object.freeze({...worldEdits,buildingReport});
   }
+  hoshinoLoadStep='Published NPC and collision edits';
   if(nativeEdits.advancedBatches?.length){
    const nav=window.CRITTERS_HOSHINO_NAVIGATION.create(blueprint,terrain,settlements,{map:'region',x:0,y:0},{surface});
    const advancedReport=window.CRITTERS_ADVANCED_EDITS.apply(nativeEdits.advancedBatches,{blueprint,surface,nav});
    worldEdits=Object.freeze({...worldEdits,advancedReport});
   }
+  hoshinoLoadStep='Published interiors';
   if(nativeEdits.interiorBatches?.length){
    const createNav=()=>window.CRITTERS_HOSHINO_NAVIGATION.create(blueprint,terrain,settlements,{map:'region',x:0,y:0},{surface});
    const interiorReport=window.CRITTERS_INTERIOR_EDITS.applyBatches(nativeEdits.interiorBatches,createNav,{homeId:blueprint.region.places.find(p=>p.type==='start')?.id});
    worldEdits=Object.freeze({...worldEdits,interiorReport});
   }
+  hoshinoLoadStep='Interior update 2';
   const interior2Response=await fetch('hoshino-interior-draft%20(2).json?v=interior2-playtest1');
   if(!interior2Response.ok)throw Error('Interior update unavailable');
   const interior2=await interior2Response.json();
@@ -6142,8 +6157,8 @@ async function loadHoshino(){
   const interior2Nav=()=>window.CRITTERS_HOSHINO_NAVIGATION.create(blueprint,terrain,settlements,{map:'region',x:0,y:0},{surface});
   const interior2Report=window.CRITTERS_INTERIOR_EDITS.applyBatches([{format:'critters-interior-batch',version:1,id:'interior-owner-update-2',draftSha256:'0000000000000000000000000000000000000000000000000000000000000000',rooms:interior2.rooms}],interior2Nav,{homeId:blueprint.region.places.find(p=>p.type==='start')?.id,playtest:true});
   worldEdits=Object.freeze({...worldEdits,interiorReport:interior2Report});
-  const constructionReport=window.CRITTERS_HOMESTEAD_CONSTRUCTION?.configure(blueprint);
-  if(constructionReport)worldEdits=Object.freeze({...worldEdits,constructionReport});
+  hoshinoLoadStep='Homestead construction';
+  try{const constructionReport=window.CRITTERS_HOMESTEAD_CONSTRUCTION?.configure(blueprint);if(constructionReport)worldEdits=Object.freeze({...worldEdits,constructionReport});}catch(e){console.warn('Optional construction workers unavailable',e);}
   if(window.CRITTERS_ADVANCED_EDITS?.loadOwner){
    try{const nav=window.CRITTERS_HOSHINO_NAVIGATION.create(blueprint,terrain,settlements,{map:'region',x:0,y:0},{surface});const ownerAdvancedReport=await window.CRITTERS_ADVANCED_EDITS.loadOwner({blueprint,surface,nav});if(ownerAdvancedReport)worldEdits=Object.freeze({...worldEdits,ownerAdvancedReport});}
    catch(e){console.warn('Owner NPC/collision draft rejected; retaining native behavior',e);}
@@ -6160,8 +6175,9 @@ async function loadHoshino(){
     }
    }catch(e){progressive=null;console.warn('Progressive homestead layout rejected; using existing map',e);}
   }
-  const chestItems=hoshinoChestItems(blueprint),chestApi=window.CRITTERS_TREASURE_CHESTS;let chests=chestApi?.create([]);
-  if(chestApi){try{const nav=window.CRITTERS_HOSHINO_NAVIGATION.create(blueprint,terrain,settlements,{map:'region',x:0,y:0},{surface}),population=window.CRITTERS_HOSHINO_POPULATION.create(blueprint,nav,terrain);chests=await chestApi.load({items:chestItems,check:c=>hoshinoChestTarget(c,{nav,surface,population,terrain})});}catch(e){console.warn('Treasure chest layout rejected; existing world unchanged',e);}}
+  hoshinoLoadStep='Optional treasure chests';
+  const chestApi=window.CRITTERS_TREASURE_CHESTS;let chestItems=[],chests=null;
+  try{chestItems=hoshinoChestItems(blueprint);if(chestApi){chests=chestApi.create([]);let ctx=null;chests=await chestApi.load({items:chestItems,check:c=>{if(!ctx){const nav=window.CRITTERS_HOSHINO_NAVIGATION.create(blueprint,terrain,settlements,{map:'region',x:0,y:0},{surface});ctx={nav,surface,terrain,population:window.CRITTERS_HOSHINO_POPULATION.create(blueprint,nav,terrain)};}return hoshinoChestTarget(c,ctx);}});}}catch(e){console.warn('Optional treasure chest setup rejected; existing world unchanged',e);}
   return {blueprint,terrain,settlements,overlay,layout,surface,progressive,chests,chestItems};
  })().catch(e=>{hoshinoLoading=null;throw e});
  return hoshinoLoading;
@@ -6242,7 +6258,7 @@ function hoshinoArrival(blueprint,nav,cap,state,fresh=false){
  return destination||{map:village.id,x:23,y:20};
 }
 async function enterHoshino(restore=false,fresh=false){
- const owner=s;if(worldTransitionBusy)return false;worldTransitionBusy=true;releaseMovement();
+ const owner=s;if(worldTransitionBusy)return false;worldTransitionBusy=true;hoshinoLoadError='';hoshinoLoadStep='Starting adventure';releaseMovement();
  try{
   const data=await loadHoshino();if(s!==owner)return false;
   // Archive exact pre-release adventure bytes once, before any map recovery.
@@ -6250,21 +6266,26 @@ async function enterHoshino(restore=false,fresh=false){
    const raw=localStorage.getItem('critters-v1'),key='critters-v1-before-first-map-release';
    if(raw!==null&&localStorage.getItem(key)===null){localStorage.setItem(key,raw);if(localStorage.getItem(key)!==raw)throw Error('First map save backup failed');}
   }
+  hoshinoLoadStep='Adventure progression';
   prepareHoshinoOpening(s);
   if(data.progressive){try{data.progressive.activate(data.progressive.stageFor(s));}catch(e){data.progressive.activate(null);console.warn('Progressive homestead stage unavailable',e)}}
+  hoshinoLoadStep='Navigation and population';
   const cap=hoshinoCapabilities(),home=data.blueprint.region.places.find(p=>p.type==='start');
   const initial={map:home.id,x:8,y:6};
   const nav=window.CRITTERS_HOSHINO_NAVIGATION.create(data.blueprint,data.terrain,data.settlements,initial,{surface:data.surface});
   const population=window.CRITTERS_HOSHINO_POPULATION.create(data.blueprint,nav,data.terrain,n=>hoshinoLegendForActor(n)?.available(owner)===true,()=>window.CRITTERS_HOMESTEAD_CONSTRUCTION?.stage(owner)??4,()=>Math.max(0,Math.min(8,Number(owner.badges)||0)));
-  const nativeProps=population.props;population.props=(map=nav.position().map)=>[...nativeProps(map),...(data.chests?.props(map)||[])];nav.setExtraBlocker?.(p=>!!data.chests?.at(p.map,p.x,p.y));
+  if(data.chests?.records?.length){const nativeProps=population.props;population.props=(map=nav.position().map)=>[...nativeProps(map),...(data.chests.props(map)||[])];nav.setExtraBlocker?.(p=>!!data.chests.at(p.map,p.x,p.y));}
+  hoshinoLoadStep='Player arrival';
   const destination=!fresh&&data.progressive?.recover(nav,s.hoshinoPosition,cap)||hoshinoArrival(data.blueprint,nav,cap,s,fresh);
   if(!nav.restore(destination,cap))throw Error('Invalid Hoshino arrival');
+  hoshinoLoadStep='World atlas';
   const atlas=window.CRITTERS_HOSHINO_ATLAS.create(data.blueprint,data.terrain,nav,data.settlements);
    hoshinoRuntime={...data,nav,population,atlas,initial,approach:null,trainerCooldown:0};hoshinoOwner=s;s.hoshinoPosition=nav.position();s.hoshinoWorldVersion=1;
   worldInteractionHits=[];canvasSizeDirty=true;lastWorldRender=-Infinity;
+  hoshinoLoadStep='Save verification';
   if(!save())throw Error('Hoshino adventure could not be saved');
   return true;
- }catch(e){hoshinoOwner=null;hoshinoRuntime=null;console.error('Hoshino navigation initialization failed',e);return false}
+ }catch(e){hoshinoOwner=null;hoshinoRuntime=null;hoshinoLoadError=hoshinoLoadStep+': '+String(e?.message||e).slice(0,350);console.error('Hoshino navigation initialization failed at '+hoshinoLoadStep,e);return false}
  finally{worldTransitionBusy=false;}
 }
 // Phase 11.7 — canonical Gym battle IDs and original puzzle state machines.
@@ -16394,12 +16415,12 @@ $('continue').onclick=async()=>{
   if(!backUpHoshinoSave()){alert('Hoshino save backup could not be created. Your original save is unchanged.');return;}
   backUpLegacySaveBeforeMigration();s=read();if(!s)return;
   editorTriggerStates.clear();editorTriggerArea=null;editorAnimationStarts.clear();
-  migrate();build();if(!await enterHoshino(true)){s=null;alert('Hoshino could not load. Your saved adventure is unchanged. Try again.');return;}show('game');
+  migrate();build();if(!await enterHoshino(true)){s=null;alert('Hoshino could not load. Your saved adventure is unchanged.\n\n'+(hoshinoLoadError||'Unknown startup error')+'\n\nPlease report this message.');return;}show('game');
  }finally{openingSave=false;}
 };
 $('begin').onclick=async()=>{if(openingSave)return;openingSave=true;try{if(!await ensureStatCatalogReady())return;const name=$('playerName').value.trim().replace(/\s+/g,' ');if(!name){$('error').textContent='Please enter a name.';return}
  s={name,gender:playerStyleSelection.gender,playerStyle:playerStyleSelection.style.id,area:'home',x:17,y:16,face:'down',steps:0,starter:null,party:[],storage:[],inventory:{Potion:4,Revive:1},modules:[],installed:[],badges:0,defeated:{},puzzles:{},money:250,version:4,statSchema:STAT_FORMULA_VERSION,movementMode:'run',equippedHandItem:null,beamBattery:{tier:0,charge:BEAM_BATTERIES[0].capacity}};
- build();if(!await enterHoshino(false,true)){s=null;alert('Hoshino could not load. No new save was created. Try again.');return;}show('game');say(['Welcome to Hoshino, '+name+'!','Touch and slide anywhere in the world to move. Double-tap the world to interact with the target ahead or use your equipped hand item. Tap nearby people and objects to interact. A yellow exclamation point appears when you face something usable.','Leave your home and visit the northeast laboratory to receive your starter and Critter Index.'])}finally{openingSave=false;}};
+ build();if(!await enterHoshino(false,true)){s=null;alert('Hoshino could not load. No new save was created.\n\n'+(hoshinoLoadError||'Unknown startup error')+'\n\nPlease report this message.');return;}show('game');say(['Welcome to Hoshino, '+name+'!','Touch and slide anywhere in the world to move. Double-tap the world to interact with the target ahead or use your equipped hand item. Tap nearby people and objects to interact. A yellow exclamation point appears when you face something usable.','Leave your home and visit the northeast laboratory to receive your starter and Critter Index.'])}finally{openingSave=false;}};
 
 // Blocking dialogue owns the full overworld tap surface, not just the narrator.
 function dialogueTapAllowed(screenName,isModal,inBattle,blocking){
