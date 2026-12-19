@@ -6150,10 +6150,10 @@ async function loadHoshino(){
    worldEdits=Object.freeze({...worldEdits,interiorReport});
   }
   hoshinoLoadStep='Interior update 2';
-  const interior2Response=await fetch('hoshino-interior-draft%20(2).json?v=interior2-playtest1');
+  const interior2Response=await fetch('hoshino-interior-draft%20(2).json?v=interior2-spawn-floor');
   if(!interior2Response.ok)throw Error('Interior update unavailable');
   const interior2=await interior2Response.json();
-  if(interior2.format!=='critters-interior-draft'||interior2.version!==1||interior2.rooms.length!==7||interior2.rooms.reduce((n,r)=>n+r.operations.length,0)!==2335)throw Error('Interior update coverage mismatch');
+  if(interior2.format!=='critters-interior-draft'||interior2.version!==1||interior2.rooms.length!==7||interior2.rooms.reduce((n,r)=>n+r.operations.length,0)!==2334)throw Error('Interior update coverage mismatch');
   const interior2Nav=()=>window.CRITTERS_HOSHINO_NAVIGATION.create(blueprint,terrain,settlements,{map:'region',x:0,y:0},{surface});
   const interior2Report=window.CRITTERS_INTERIOR_EDITS.applyBatches([{format:'critters-interior-batch',version:1,id:'interior-owner-update-2',draftSha256:'0000000000000000000000000000000000000000000000000000000000000000',rooms:interior2.rooms}],interior2Nav,{homeId:blueprint.region.places.find(p=>p.type==='start')?.id,playtest:true});
   worldEdits=Object.freeze({...worldEdits,interiorReport:interior2Report});

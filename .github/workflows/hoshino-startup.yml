@@ -1,0 +1,30 @@
+name: Hoshino startup smoke
+on:
+  pull_request:
+    paths:
+      - 'game.js'
+      - 'index.html'
+      - 'hoshino-interior-draft*.json'
+      - 'tests/hoshino-startup*'
+      - '.github/workflows/hoshino-startup.yml'
+jobs:
+  startup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/hoshino-startup-spawn.test.mjs
+      - run: npm install --no-save --no-package-lock playwright && npx playwright install --with-deps chromium
+      - run: |
+          python3 -m http.server 8767 --bind 127.0.0.1 >/tmp/critters-startup-server.log 2>&1 &
+          for i in $(seq 1 25); do
+            if curl -fsS http://127.0.0.1:8767/ >/dev/null; then
+              node tests/hoshino-startup-browser.mjs
+              exit
+            fi
+            sleep 1
+          done
+          exit 1
