@@ -6119,11 +6119,21 @@ async function loadHoshino(){
    hoshinoLoadStep='Layered map draft';
    let layeredDraft=null;try{const layeredResponse=await fetch('hoshino-layered-playtest.json?v=15.5');if(layeredResponse.ok){const draft=await layeredResponse.json();if(draft.format!=='critters-hoshino-editor-draft'||draft.version!==2||!Array.isArray(draft.cells))throw Error('Invalid layered playtest draft');if(draft.cells.length)layeredDraft=draft;}}catch(e){console.warn('Optional layered map draft unavailable; retaining published layout',e);}
    if(layeredDraft){const n=createMap8Nav();const layer=await window.CRITTERS_SECOND_MAP.apply({...layeredDraft,format:'critters-owner-map-playtest',update:'layered'},{...editContext,nav:n,visualKind:raw=>hoshinoVisualKind(hoshinoProjectedVisualTile({nav:n,surface},raw)),settlements,createNav:createMap8Nav,town:window.CRITTERS_TOWN_ART,previous:approved},window.CRITTERS_WORLD_EDITS);approved=window.CRITTERS_WORLD_EDITS.mergeFirstMap(approved,layer);}
+   // Owner-approved new map export, after the previously installed map layers.
+   hoshinoLoadStep='Map update 10';
+   const map10Response=await fetch('hoshino-editor-draft%20(1).json?v=map10-c3a1944');
+   if(!map10Response.ok)throw Error('Map 10 draft unavailable');
+   const map10=await map10Response.json();
+   if(map10.format!=='critters-hoshino-editor-draft'||map10.version!==2||!Array.isArray(map10.cells)||map10.cells.length!==50999)throw Error('Invalid map 10 draft');
+   const map10Nav=createMap8Nav();
+   const map10Layer=await window.CRITTERS_SECOND_MAP.apply({...map10,format:'critters-owner-map-playtest',update:10},{...editContext,nav:map10Nav,visualKind:raw=>hoshinoVisualKind(hoshinoProjectedVisualTile({nav:map10Nav,surface},raw)),settlements,createNav:createMap8Nav,town:window.CRITTERS_TOWN_ART,previous:approved},window.CRITTERS_WORLD_EDITS);
+   approved=window.CRITTERS_WORLD_EDITS.mergeFirstMap(approved,map10Layer);
+   console.info('Map 10 playtest applied',map10Layer.report);
    hoshinoLoadStep='Published physical map edits';
    window.CRITTERS_WORLD_EDITS.applyPhysical(nativeEdits,editContext);
    await window.CRITTERS_WORLD_EDITS.applyEntrances(nativeEdits,{blueprint,terrain,settlements,surface,layout,createNav:window.CRITTERS_HOSHINO_NAVIGATION.create,town:window.CRITTERS_TOWN_ART});
    worldEdits=window.CRITTERS_WORLD_EDITS.mergeFirstMap(approved,nativeEdits);
-   if(secondReport)worldEdits=Object.freeze({...worldEdits,secondMapReport:secondReport,batches:[...new Set(['batch-first-map','batch-second-map','batch-map-update-8','batch-map-update-9',...worldEdits.batches])]});
+   if(secondReport)worldEdits=Object.freeze({...worldEdits,secondMapReport:secondReport,batches:[...new Set(['batch-first-map','batch-second-map','batch-map-update-8','batch-map-update-9','batch-map-update-10',...worldEdits.batches])]});
    if(worldEdits.construction.some(r=>window.CRITTERS_WORLD_EDITS.fenceSpec(r.after?.assetId))&&!await window.HoshinoFences.load())throw Error('Published fence artwork unavailable');
    hoshinoLoadStep='Published scenery artwork';
    const decorIds=new Set(),treePaths=new Set(),town=window.CRITTERS_TOWN_ART;
