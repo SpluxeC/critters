@@ -9999,12 +9999,6 @@
         },
         {
           "type": "terrain",
-          "x": 8,
-          "y": 6,
-          "material": "wood"
-        },
-        {
-          "type": "terrain",
           "x": 7,
           "y": 6,
           "material": "wood"
@@ -10693,7 +10687,7 @@
           "wood",
           "wood",
           "wood",
-          "wood",
+          "floor",
           "wood",
           "wood",
           "wood",

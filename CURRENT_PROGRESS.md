@@ -2,6 +2,8 @@
 
 Updated 2026-12-13. Source snapshot before non-fence artwork handoff: [d52ed0c](https://github.com/SpluxeC/critters/commit/d52ed0cb4d77cca139331057a1bfac18c10601e2). Reconcile current main before new development.
 
+2026-12-18 — Hoshino startup repair: removed the one Interior Update 2 operation that replaced the protected starting-home spawn floor. The other 2,334 operations and save formats are unchanged. The targeted replay check failed before the repair and passed after it; general regression results were 745/748 with the same three pre-existing failures. A pull-request browser check gates both fresh opening and save resume.
+
 2026-12-17 — [Pokémon-scale base-stat draft](docs/pokemon-scale-base-stat-proposal.md) is recorded for review, with all six current and proposed stats for all 213 entries. The original draft had 12 tier-cap exceptions and 13 linear evolution stat drops. The activation candidate brings 30 profiles closer to their old stats by just enough to pass the existing gates, keeping 198 changed profiles overall. Both candidate catalogs share revision pokemon-scale-v1; deployment is not verified.
 
 2026-12-16 — Grass/Fighting boxer Briarjab occupies #174 (formerly Psychelet). The existing #174 save IDs are retained. Female-only in wild rolls and on save reload. Both battle PNGs are 96×96 RGBA; available in native Route 9 wild grass and the legacy Garden Town Outskirts. Volcanic and Veil teams retain thematic substitutes at their old levels, and Marshal Kael fields Briarjab at Lv70. Browser verification remains pending.
