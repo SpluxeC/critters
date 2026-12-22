@@ -7648,12 +7648,13 @@ function drawHoshinoBridgeEdges(nav,x,y,sx,sy,target){
 }
 function drawHoshinoGround(nav,kind,x,y,sx,sy,colors,gymName='',target=ctx){
  const gym=HOSHINO_GYM_STYLES[gymName],texture=typeof window!=='undefined'?window.CRITTERS_TERRAIN_ART:null;let pending=false;
- const textureImage=texture?.slot(kind)?uploadedArt(texture.ATLAS):null;
- if(texture?.slot(kind)&&!textureImage&&!failedUploadedArt.has(texture.ATLAS))pending=true;
+ const texturePath=texture?.atlasFor?.(kind)||texture?.ATLAS;
+ const textureImage=texture?.slot(kind)?uploadedArt(texturePath):null;
+ if(texture?.slot(kind)&&!textureImage&&!failedUploadedArt.has(texturePath))pending=true;
  // Normal terrain uses the dedicated raster atlas. Generate the old surface only
  // if art is loading, unavailable or dimensionally invalid.
  if(!texture?.draw(target,textureImage,kind,x*S,y*S,sx,sy,S,S)){
-  const waiting=!!texture?.slot(kind)&&!textureImage&&!failedUploadedArt.has(texture.ATLAS);
+  const waiting=!!texture?.slot(kind)&&!textureImage&&!failedUploadedArt.has(texturePath);
   const surface=waiting?null:hoshinoGroundSurface(kind);
   target.fillStyle=hoshinoMaterialPalette(kind)?.[0]||colors[kind]||'#87977b';target.fillRect(sx,sy,S,S);
   if(surface)drawHoshinoSurface(surface,x,y,sx,sy,target);
@@ -7733,6 +7734,10 @@ function drawHoshinoGroundLayer(r,p,ox,oy,vw,vh,colors,gymName){
   const visualNav={tile:(a,b)=>{
    const sample=p.map==='outdoor'?r.surface.sample(a,b):null;
    const tile=sample?hoshinoProjectedVisualTile(r,sample):hoshinoOutdoorTile(r,p,a,b);
+   const q=sample?.position;
+   const published=q&&r.blueprint?.worldEdits?.sceneryAt(q.map,q.x,q.y);
+   const tree=[published?.after,...(published?.stack||[])].some(a=>a?.assetId?.startsWith('forest:tree:'));
+   if(r.editorTerrain?.(a,b)===undefined&&(tree||sample?.tile?.naturalBorder==='forest'))return 'forest';
    const kind=hoshinoVisualKind(tile);
    // Ground-only remapping: preserve the forest tile for collision, canopy
    // selection, depth sorting, encounters, and all navigation consumers.

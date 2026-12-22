@@ -60,9 +60,9 @@ async function apply(data,ctx,W){
  for(const {c,raw,m,material} of prepared){
   const id=pkey(c),k=lk(c),pos=coord(c),t=m?null:{...raw.tile};
   let finalMaterial=c.terrain||material;
-  const setGround=value=>{if(m){m.terrain[c.localY*m.w+c.localX]=value;(m.editorWorldMaterials??={})[k]=value;}else{t.terrain=value;t.worldEditMaterial=value;if(!t.bridge&&!t.connectorIds?.length&&t.overlay==='path')t.overlay=['path','road'].includes(value)?'path':null;}};
+  const setGround=value=>{if(m){m.terrain[c.localY*m.w+c.localX]=value;(m.editorWorldMaterials??={})[k]=value;}else{t.terrain=value;t.worldEditMaterial=value;if(value==='bridge'){t.bridge=true;t.worldEditBridge=true;t.overlay='bridge';t.landGrass=false;t.encounter=null;t.encounterConfig=null;}else if(t.worldEditBridge){t.bridge=false;t.worldEditBridge=false;t.overlay=null;}if(!t.bridge&&!t.connectorIds?.length&&t.overlay==='path')t.overlay=['path','road'].includes(value)?'path':null;}};
   const setBlock=(blocked,forest)=>{if(m){(m.editorWorldBlocks??={})[k]=blocked;(m.editorWorldForests??={})[k]=forest;}else{t.worldEditBlocked=blocked;t.worldEditForest=forest;}};
-  if(own(c,'terrain')){counts.terrain++;setGround(c.terrain);ground.set(id,{...pos,before:material,after:c.terrain});if(map10){
+  if(own(c,'terrain')){counts.terrain++;setGround(c.terrain);if(c.terrain==='bridge'&&m){delete m.encounters?.[k];delete m.encounterConfig?.[k];}ground.set(id,{...pos,before:material,after:c.terrain});if(map10){
     // A terrain-only forest brush is a physical forest, even without a sprite.
     // Retain authored gates, bridges, elevation and independently placed assets.
     if(!own(c,'asset')){const prev=ctx.previous?.sceneryAt(c.map,c.localX,c.localY)?.after;if(c.terrain==='forest')setBlock(true,true);else if(!prev?.boundary&&(m?m.editorWorldForests?.[k]:t.worldEditForest||t.naturalBorder==='forest')){setBlock(false,false);if(m){if(['boundary','land'].includes(m.restrictions?.[k])&&material==='forest')delete m.restrictions[k];}else if(t.naturalBorder==='forest'){t.naturalBorder=null;if(t.restriction==='boundary')t.restriction=null;}}}

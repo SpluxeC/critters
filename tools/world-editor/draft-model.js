@@ -2,7 +2,7 @@
 (function(root){
 'use strict';
 const key=(x,y)=>x+','+y,copy=v=>v==null?v:JSON.parse(JSON.stringify(v));
-const GROUND=Object.freeze(['grass','yard','path','road','plaza','stone']);
+const GROUND=Object.freeze(['grass','yard','path','road','plaza','stone','concrete','asphalt','asphalt-marked','sidewalk','brick','cobblestone','gravel','dirt','sandstone-paving','grass-pavers']);
 const MATERIALS=Object.freeze([...GROUND,'forest','sand','desert','snow','swamp','rice','rock','mountain','volcanic','water','floor','wood','wall','cavefloor','cavewall','beach','bridge','door']);
 const LIMIT=250000, STROKE_LIMIT=25000, HISTORY=100, CHUNK=32;
 const topology=typeof module==='object'&&module.exports?require('./construction.js'):root.CrittersConstruction;
@@ -162,7 +162,9 @@ function create({baseCell,assets,width,height,nativeStructure=()=>null,gameplayC
   })
  }
  function terrainMode(c,kind,{underAssets=false}={}){
-  if(!c||!MATERIALS.includes(kind))return null;if(c.terrainPreview)return 'proposal';
+  if(!c||!MATERIALS.includes(kind))return null;
+  if(kind==='bridge'&&c.terrain!=='bridge'&&(!c.bridgeEditable||c.asset&&!/^build:fence:/.test(c.asset.assetId)||c.stack?.length||c.objectProposal||c.gameplay?.entity))return null;
+  if(c.terrainPreview)return 'proposal';
   const b=baseline(c.x,c.y),a=c.asset&&definition(c.asset.assetId);
   const waterChange=kind==='water'||c.terrain==='water'||b.terrain==='water',onlyErase=c.gameplay?.encounter==='none'&&Object.keys(c.gameplay).length===1;
   if(waterChange&&(c.waterEditable===false||c.asset?.boundary||c.gameplay&&!onlyErase||c.nativeEncounter&&!onlyErase||c.objectProposal||topology.spec(c.asset?.assetId)))return null;

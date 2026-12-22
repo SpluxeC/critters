@@ -2,12 +2,15 @@
 (function(root){
 'use strict';
 const ATLAS='assets/hoshino-terrain-art/v1/material-atlas.png',SIZE=240,WIDTH=960,HEIGHT=1200;
-const MATERIALS=Object.freeze(["grass","forest","path","road","plaza","sand","desert","snow","swamp","rice","rock","mountain","volcanic","water","floor","wood","wall","cavefloor","cavewall"]);
-const ALIASES=Object.freeze({yard:'grass',stone:'road',beach:'sand',bridge:'wood',door:'wood'});
+const BASE_MATERIALS=Object.freeze(["grass","forest","path","road","plaza","sand","desert","snow","swamp","rice","rock","mountain","volcanic","water","floor","wood","wall","cavefloor","cavewall"]);
+const EXTRA=Object.freeze(['concrete','asphalt','asphalt-marked','sidewalk','brick','cobblestone','gravel','dirt','sandstone-paving','grass-pavers']),EXTRA_ATLAS='assets/hoshino-terrain-art/v2/extended-materials.svg';
+ const MATERIALS=Object.freeze([...BASE_MATERIALS,...EXTRA]);
+ const atlasFor=kind=>EXTRA.includes(kind)?EXTRA_ATLAS:ATLAS;
+ const ALIASES=Object.freeze({yard:'grass',stone:'road',beach:'sand',bridge:'wood',door:'wood'});
 const BASES=Object.freeze({"grass":"#80ad65","forest":"#426d46","path":"#d0b487","road":"#aaa69a","plaza":"#beb8a5","sand":"#dec68d","desert":"#cba36a","snow":"#dce9e8","swamp":"#63866b","rice":"#9bb36b","rock":"#7c8278","mountain":"#847f77","volcanic":"#815548","water":"#468fb2","floor":"#b4a58d","wood":"#b38b60","wall":"#9c9280","cavefloor":"#827d70","cavewall":"#565650"});
 const mod=(n,m)=>((n%m)+m)%m;
 function key(kind){return ALIASES[kind]||kind;}
-function slot(kind){const i=MATERIALS.indexOf(key(kind));return i<0?null:{x:i%4*SIZE,y:Math.floor(i/4)*SIZE};}
+function slot(kind){const i=(EXTRA.includes(kind)?EXTRA:BASE_MATERIALS).indexOf(key(kind));return i<0?null:{x:i%4*SIZE,y:Math.floor(i/4)*SIZE};}
 function valid(im){return !!im&&im.naturalWidth===WIDTH&&im.naturalHeight===HEIGHT;}
 function plan(kind,wx,wy,w=32,h=32){
  const s=slot(kind);if(!s||!Number.isInteger(wx)||!Number.isInteger(wy)||!Number.isInteger(w)||!Number.isInteger(h)||w<=0||h<=0||w>SIZE||h>SIZE)return [];
@@ -25,11 +28,11 @@ function draw(target,im,kind,wx,wy,x,y,w=32,h=32){
 function verge(target,im,marks,wx,wy,x,y){
  if(!valid(im))return false;
  for(const [u,v,w,h,c] of marks){
-  const material=MATERIALS.find(k=>BASES[k]===c);
+  const material=BASE_MATERIALS.find(k=>BASES[k]===c);
   if(material&&draw(target,im,material,wx+u,wy+v,x+u,y+v,w,h))continue;
   target.fillStyle=c;target.fillRect(x+u,y+v,w,h);
  }
  return true;
 }
-root.CRITTERS_TERRAIN_ART=Object.freeze({ATLAS,SIZE,WIDTH,HEIGHT,MATERIALS,ALIASES,BASES,key,slot,valid,plan,draw,verge});
+root.CRITTERS_TERRAIN_ART=Object.freeze({ATLAS,EXTRA_ATLAS,EXTRA,atlasFor,SIZE,WIDTH,HEIGHT,MATERIALS,ALIASES,BASES,key,slot,valid,plan,draw,verge});
 })(typeof window!=='undefined'?window:globalThis);

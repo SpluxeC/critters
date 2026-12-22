@@ -28,7 +28,7 @@ function validateAsset(a){
  if(a===null)return;
  if(!a||typeof a.id!=='string'||!a.id||a.id.length>500||!/^decor:[a-z0-9-]+$/.test(a.assetId)||a.origin!=='native'||a.boundary||!Number.isFinite(a.w)||!Number.isFinite(a.h)||a.w<=0||a.h<=0||a.w>128||a.h>128||Object.keys(a).some(k=>!['id','assetId','origin','w','h'].includes(k)))throw Error('Invalid compiled decoration');
 }
-const MATERIALS=['grass','yard','path','road','plaza','stone','forest','sand','desert','snow','swamp','rice','rock','mountain','volcanic','water','floor','wood','wall','cavefloor','cavewall','beach','bridge','door'];
+const MATERIALS=['grass','yard','path','road','plaza','stone','concrete','asphalt','asphalt-marked','sidewalk','brick','cobblestone','gravel','dirt','sandstone-paving','grass-pavers','forest','sand','desert','snow','swamp','rice','rock','mountain','volcanic','water','floor','wood','wall','cavefloor','cavewall','beach','bridge','door'];
 const forestSpec=id=>{const m=/^forest:tree:([a-z-]+)(:small)?$/.exec(id||'');if(m)return {tree:true,theme:m[1],small:!!m[2],solid:true};const n=/^forest:understory:(leafy-shrub|snow-shrub|fern-cluster|wildflower-grass|flower-cluster|moss-rock|cattails)$/.exec(id||'');return n?{naturalId:n[1],solid:['leafy-shrub','snow-shrub'].includes(n[1])}:null};
 function validateSceneryAsset(a){
  if(a===null||!forestSpec(a.assetId))return validateAsset(a);

@@ -223,15 +223,8 @@ function treeShadowMask(im,doc=root.document){
 }
 // Fallback tree shadows preserve the different crown shapes even while the
 // corresponding artwork is loading. Coordinates are relative to one tree tile.
-// Forest is an obstacle/canopy classification, not a separate dark
-// square of soil. Ground continues beneath the tree and its alpha shadow.
-function forestFloor(kind,tile,theme){
- if(kind!=='forest')return kind;
- const terrain=typeof tile==='object'?tile?.terrain:tile;
- if(terrain==='snow'||theme==='alpine')return 'snow';
- if(['grass','yard','rice','swamp','sand','beach','desert'].includes(terrain))return terrain==='yard'?'grass':terrain;
- return 'grass';
-}
+// Forest uses its dedicated dark green ground art beneath the canopy.
+function forestFloor(kind,tile,theme){return kind;}
 function treeShadowProfile(conifer=false){
  return conifer?[[0,4], [3,9], [5,7], [7,13], [9,10], [11,15], [13,13], [15,9], [17,3]]:
  [[0,5],[2,10],[4,13],[6,15],[8,14],[10,15],[12,12],[14,10],[16,6]];
