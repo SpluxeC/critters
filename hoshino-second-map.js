@@ -5,7 +5,7 @@ const clone=o=>JSON.parse(JSON.stringify(o)),own=(o,k)=>Object.hasOwn(o,k),K=(m,
 const expected={cells:42968,operations:43419,asset:23395,terrain:2147,encounter:17869,objects:8};
 const originalSha256='6e2e7540060d272d6dd09ce978374853d8358c315cc08785a32f6744c8fe29d7';
 const cap={badges:8,starterReceived:true,rivalBattleCompleted:true,introComplete:true,vegetationCutter:true,waterCritter:true,saddle:true,homesteadOwned:true,paragonRegistered:true,storyFlags:{storyResolved:true},puzzles:{},defeated:{}};
-const dry=k=>['grass','yard','path','road','plaza','stone','sand','snow','beach'].includes(k);
+const dry=k=>['grass','yard','path','road','plaza','stone','sand','snow','beach','concrete','asphalt','asphalt-marked','sidewalk','brick','cobblestone','gravel','dirt','sandstone-paving','grass-pavers'].includes(k);
 const footprint=b=>Array.from({length:b.w*b.h},(_,i)=>({x:b.x+i%b.w,y:b.y+Math.floor(i/b.w)}));
 const overlaps=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
 function validate(data){
@@ -66,7 +66,7 @@ async function apply(data,ctx,W){
     // A terrain-only forest brush is a physical forest, even without a sprite.
     // Retain authored gates, bridges, elevation and independently placed assets.
     if(!own(c,'asset')){const prev=ctx.previous?.sceneryAt(c.map,c.localX,c.localY)?.after;if(c.terrain==='forest')setBlock(true,true);else if(!prev?.boundary&&(m?m.editorWorldForests?.[k]:t.worldEditForest||t.naturalBorder==='forest')){setBlock(false,false);if(m){if(['boundary','land'].includes(m.restrictions?.[k])&&material==='forest')delete m.restrictions[k];}else if(t.naturalBorder==='forest'){t.naturalBorder=null;if(t.restriction==='boundary')t.restriction=null;}}}
-    if(!m&&!t.bridge&&!t.connectorIds?.length){t.path=['path','road'].includes(c.terrain);if(t.overlay==='path'||t.path)t.overlay=t.path?'path':null;if(!['grass','yard','snow','sand','swamp','rice','desert'].includes(c.terrain))t.landGrass=false;}
+    if(!m&&!t.bridge&&!t.connectorIds?.length){t.path=['path','road','asphalt','asphalt-marked','sidewalk','brick','cobblestone','gravel','dirt','sandstone-paving','concrete','grass-pavers'].includes(c.terrain);if(t.overlay==='path'||t.path)t.overlay=t.path?'path':null;if(!['grass','yard','snow','sand','swamp','rice','desert'].includes(c.terrain))t.landGrass=false;}
    }}
   if(own(c,'asset')){
    counts.asset++;const before=c.beforeAsset??ctx.previous?.sceneryAt(c.map,c.localX,c.localY)?.after??null,a=c.asset?{...c.asset,id:'published:'+batchId+':'+c.asset.id,origin:'native'}:null,f=W.forestSpec(a?.assetId),b=W.constructionSpec(a?.assetId);

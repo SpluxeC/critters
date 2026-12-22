@@ -878,7 +878,7 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
  for(const id of ['leafy-shrub','snow-shrub','fern-cluster','wildflower-grass','flower-cluster','moss-rock','cattails']){
   const a=window.CRITTERS_NATURAL_ART.source(id);if(a)entry('forest:understory:'+id,id.replace(/-/g,' '),'Forest brush',a.path,{rect:a.rect,naturalId:id,forest:true,forestKind:'understory',forestSolid:['leafy-shrub','snow-shrub'].includes(id),placeable:true,terrain:['grass','yard'],footprint:{w:1,h:1}});
  }
- for(const kind of new Set([...terrainArt.MATERIALS,'yard','stone','bridge','beach'])){const p=terrainArt.slot(kind);entry('terrain:'+kind,kind==='bridge'?'Bridge deck (land or water)':kind.replace(/-/g,' '),'Terrain',terrainArt.atlasFor(kind),{rect:[p.x,p.y,terrainArt.SIZE,terrainArt.SIZE]});}
+ for(const kind of new Set([...terrainArt.MATERIALS,'yard','stone','bridge','beach'])){const p=terrainArt.slot(kind);entry('terrain:'+kind,kind==='bridge'?'Bridge deck (land or water)':kind.replace(/-/g,' '),'Terrain',kind==='bridge'?window.CRITTERS_WATERFRONT_ART.ATLAS:terrainArt.atlasFor(kind),{rect:kind==='bridge'?[0,0,32,32]:[p.x,p.y,terrainArt.SIZE,terrainArt.SIZE]});}
  for(const [style,art] of Object.entries(fences.STYLES)){
   for(const [mask,name] of Object.entries(fences.MASKS))entry('fence:'+style+':'+mask,style+' '+name,'Fences',art,{fenceStyle:style,mask:Number(mask)});
   entry('fence:'+style+':0',style+' isolated post','Fences',art,{fenceStyle:style,mask:0});

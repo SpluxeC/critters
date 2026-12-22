@@ -28,7 +28,7 @@ function bridgePlan(neighbor){
  const sides=CARDINALS.map(([dx,dy])=>neighbor(dx,dy));
  const open=k=>!!k&&k!=='water',h=Number(open(sides[1]))+Number(open(sides[3])),v=Number(open(sides[0]))+Number(open(sides[2]));
  const hb=Number(sides[1]==='bridge')+Number(sides[3]==='bridge'),vb=Number(sides[0]==='bridge')+Number(sides[2]==='bridge');
- const col=h===2&&v===2?2:h>v?0:v>h?1:vb>hb?1:0;
+ const col=hb&&vb?(hb===vb?2:hb>vb?0:1):hb?0:vb?1:h>v?0:v>h?1:0;
  return {col,edges:sides.flatMap((k,side)=>k==='water'?[side]:[])};
 }
 function reefPlan(neighbor,x,y){
