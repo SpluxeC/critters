@@ -103,6 +103,7 @@ function create({baseCell,assets,width,height,nativeStructure=()=>null,gameplayC
  const cells=topology.bridgeCells(a,b,width,axis),oldKeys=new Set(old?.cells.map(p=>key(p.x,p.y))||[]);let map=null;for(const p of cells){const c=get(p.x,p.y),base=baseline(p.x,p.y),existing=oldKeys.has(key(p.x,p.y));if(!c||!base||!existing&&(!base.bridgeEditable||!base.sceneryInspected||c.asset||c.stack?.length||c.objectProposal||c.gameplay||c.terrain!==base.terrain)||map!==null&&map!==c.map)throw Error('Bridge footprint overlaps protected, occupied, uninspected or differently owned tiles');map=c.map;}
  for(const p of cells){const c=get(p.x,p.y);if(c.asset?.assetId===p.assetId)continue;put(p.x,p.y,{...c,asset:{id:c.asset?.id||'draft:'+ ++serial,assetId:p.assetId,origin:'draft'},structuralProposal:true});}return {placed:cells.length,width};});}
  function construct(cells,assetId,{allowProposals=false}={}){
+ if(topology.bridgeSpec(assetId))throw Error('Use the Modular bridge tool to place the complete bridge');
   const a=definition(assetId),spec=topology.spec(assetId);if(!a?.placeable||!spec)throw Error('Choose a modular construction asset');
   if(!Array.isArray(cells)||cells.some(p=>!inBounds(p.x,p.y)))throw Error('Construction outside world');
   return transaction('Construct '+spec.family,(get,put)=>{
