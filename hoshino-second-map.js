@@ -31,6 +31,7 @@ async function apply(data,ctx,W){
  const coord=c=>({x:c.x,y:c.y,map:c.map,localX:c.localX,localY:c.localY});
  const pkey=c=>K(c.map,c.localX,c.localY),lk=c=>c.localX+','+c.localY;
  const seen=new Set();
+ const bridgeInputs=data.cells.filter(c=>W.constructionSpec(c.asset?.assetId)?.family==='bridge');if(bridgeInputs.length){const byMap=new Map(bridgeInputs.map(c=>[K(c.map,c.localX,c.localY),W.constructionSpec(c.asset.assetId)]));for(const map of new Set(bridgeInputs.map(c=>c.map)))W.validateBridgeGroups(bridgeInputs.filter(c=>c.map===map).map(c=>({x:c.localX,y:c.localY})),(x,y)=>byMap.get(K(map,x,y)));}
  const prepared=data.cells.map(c=>{if(map10){const k=pkey(c);if(seen.has(k)||![c.x,c.y,c.localX,c.localY].every(Number.isInteger))throw Error('Duplicate or invalid map 10 coordinate '+k);seen.add(k);if(c.stack?.length||c.gameplay&&Object.keys(c.gameplay).some(k=>k!=='encounter')||c.objectProposal&&c.objectProposal.action!=='move')throw Error('Unsupported map 10 operation '+k);}const raw=surface.sample(c.x,c.y),p=raw?.position,m=c.map==='region'?null:blueprint.details[c.map];if(!p||p.map!==c.map||p.x!==c.localX||p.y!==c.localY||c.map!=='region'&&!m)throw Error('Second map coordinate ownership changed '+c.x+','+c.y);return {c,raw,m,material:visualKind(raw)}});
  // Resolve profiles and building links before any source cells are changed.
  const profiles=new Map();for(const {c} of prepared)if(c.gameplay?.encounter&&c.gameplay.encounter!=='none'&&!profiles.has(c.gameplay.encounter)){
@@ -71,7 +72,8 @@ async function apply(data,ctx,W){
   if(own(c,'asset')){
    counts.asset++;const before=c.beforeAsset??ctx.previous?.sceneryAt(c.map,c.localX,c.localY)?.after??null,a=c.asset?{...c.asset,id:'published:'+batchId+':'+c.asset.id,origin:'native'}:null,f=W.forestSpec(a?.assetId),b=W.constructionSpec(a?.assetId);
    const oldForest=!!(before?.boundary||W.forestSpec(before?.assetId)?.solid||material==='forest'||(m?m.editorWorldForests?.[k]:t.worldEditForest||t.naturalBorder==='forest'));
-   const oldBuild=!!(W.constructionSpec(before?.assetId)||(m?m.editorWorldConstruction?.[k]||m.residentialYards?.fences?.[k]:t.worldEditConstruction||t.ledgeDirection));
+   const priorBridge=m?m.editorWorldConstruction?.[k]:t.worldEditConstruction;
+    const oldBuild=!!(W.constructionSpec(before?.assetId)||(m?m.editorWorldConstruction?.[k]||m.residentialYards?.fences?.[k]:t.worldEditConstruction||t.ledgeDirection));
    if(oldForest||f){
     if(!c.terrain&&oldForest&&!dry(finalMaterial))finalMaterial=dry(t?.terrain)?t.terrain:'grass';
     if(oldForest||a?.boundary){setGround(finalMaterial);setBlock(!!a?.boundary||map10&&finalMaterial==='forest',!!a?.boundary||map10&&finalMaterial==='forest');}
@@ -79,8 +81,8 @@ async function apply(data,ctx,W){
     if(a?.boundary&&!m)t.landGrass=false;
    }
    if(m&&before?.assetId?.startsWith('decor:')){delete m.hinodeLandscape?.placements?.[k];delete m.hinodeLandscape?.solids?.[k];if(!a?.boundary&&!b&&(m.editorWorldBlocks?.[k]))setBlock(false,false);}
-   if(oldBuild){if(m){delete m.editorWorldConstruction?.[k];if(m.residentialYards?.fences?.[k]){delete m.residentialYards.fences[k];for(const lot of m.residentialYards.lots||[])if(lot.fence)lot.fence=lot.fence.filter(v=>v!==k);}if(W.constructionSpec(before?.assetId)?.family!=='fence'&&before?.assetId?.startsWith('build:'))delete m.elevation?.[k];}else{t.worldEditConstruction=null;if(before?.assetId?.startsWith('build:ledge:'))t.ledgeDirection=null;}setBlock(!!a?.boundary,!!a?.boundary);}
-   if(b){const rec={...b,asset:a,mask:0,baseMaterial:finalMaterial};if(m)(m.editorWorldConstruction??={})[k]=rec;else t.worldEditConstruction=rec;setBlock(!!b.blocking,false);construction.set(id,{...pos,before,after:a});if(b.family==='fence')fences.push({map:c.map,x:c.localX,y:c.localY});}
+   if(oldBuild){if(priorBridge?.family==='bridge'){finalMaterial=priorBridge.baseMaterial||'grass';if(m){setGround(finalMaterial);}else if(priorBridge.baseTile){Object.assign(t,priorBridge.baseTile);delete t.worldEditConstruction;}else setGround(finalMaterial);}if(m){delete m.editorWorldConstruction?.[k];if(m.residentialYards?.fences?.[k]){delete m.residentialYards.fences[k];for(const lot of m.residentialYards.lots||[])if(lot.fence)lot.fence=lot.fence.filter(v=>v!==k);}if(W.constructionSpec(before?.assetId)?.family!=='fence'&&before?.assetId?.startsWith('build:'))delete m.elevation?.[k];}else{t.worldEditConstruction=null;if(before?.assetId?.startsWith('build:ledge:'))t.ledgeDirection=null;}setBlock(!!a?.boundary,!!a?.boundary);}
+   if(b){const rec={...b,asset:a,mask:0,baseMaterial:finalMaterial};if(b.family==='bridge'){if(!m)rec.baseTile={...t,worldEditConstruction:null};setGround('bridge');}if(m)(m.editorWorldConstruction??={})[k]=rec;else t.worldEditConstruction=rec;setBlock(!!b.blocking,false);construction.set(id,{...pos,before,after:a});if(b.family==='fence')fences.push({map:c.map,x:c.localX,y:c.localY});}
    else if(oldBuild)construction.set(id,{...pos,before,after:null});
    if(a?.assetId.startsWith('decor:')){a.w??=25;a.h??=17;if(a.assetId==='decor:fountain'||a.assetId==='decor:market-stall')setBlock(true,false);}
    // Always leave a scenery tombstone under new construction so no older
