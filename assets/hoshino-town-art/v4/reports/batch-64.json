@@ -1,0 +1,67 @@
+[
+  {
+    "src": "assets/hoshino-homestead/v1/farmhouse/stage-0.png",
+    "dst": "assets/hoshino-homestead/v3/farmhouse/stage-0.png",
+    "role": "farmhouse",
+    "width": 768,
+    "height": 736,
+    "sourceWidth": 192,
+    "sourceHeight": 184,
+    "scale": 4,
+    "detailPixels": 18722,
+    "bytes": 447635,
+    "sha": "5effa89932598578dbd843eb37afc9fbcb9fe4da"
+  },
+  {
+    "src": "assets/hoshino-homestead/v1/farmhouse/stage-1.png",
+    "dst": "assets/hoshino-homestead/v3/farmhouse/stage-1.png",
+    "role": "farmhouse",
+    "width": 768,
+    "height": 736,
+    "sourceWidth": 192,
+    "sourceHeight": 184,
+    "scale": 4,
+    "detailPixels": 22806,
+    "bytes": 599211,
+    "sha": "e69776b3c5de001ac5db107a3c89ef6223058586"
+  },
+  {
+    "src": "assets/hoshino-homestead/v1/farmhouse/stage-2.png",
+    "dst": "assets/hoshino-homestead/v3/farmhouse/stage-2.png",
+    "role": "farmhouse",
+    "width": 768,
+    "height": 736,
+    "sourceWidth": 192,
+    "sourceHeight": 184,
+    "scale": 4,
+    "detailPixels": 21103,
+    "bytes": 548829,
+    "sha": "303da47b65c5c667bc08e64cb92dd2cc5de0a73c"
+  },
+  {
+    "src": "assets/hoshino-homestead/v1/farmhouse/stage-3.png",
+    "dst": "assets/hoshino-homestead/v3/farmhouse/stage-3.png",
+    "role": "farmhouse",
+    "width": 768,
+    "height": 736,
+    "sourceWidth": 192,
+    "sourceHeight": 184,
+    "scale": 4,
+    "detailPixels": 23741,
+    "bytes": 600347,
+    "sha": "730cd377f62323ab3691d01bc71bd41187bdbc2d"
+  },
+  {
+    "src": "assets/hoshino-homestead/v1/farmhouse/stage-4.png",
+    "dst": "assets/hoshino-homestead/v3/farmhouse/stage-4.png",
+    "role": "farmhouse",
+    "width": 768,
+    "height": 736,
+    "sourceWidth": 192,
+    "sourceHeight": 184,
+    "scale": 4,
+    "detailPixels": 23630,
+    "bytes": 641833,
+    "sha": "c8ac779a33bb6f17756604ac9c3275fc187a2088"
+  }
+]
