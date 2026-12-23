@@ -3,7 +3,7 @@
 // and the original procedural renderer is the loading/missing-image fallback.
 (function (root) {
  'use strict';
- const BASE='assets/hoshino-town-art/v1/',HD_BASE='assets/hoshino-town-art/v3/';
+ const BASE='assets/hoshino-town-art/v1/',HD_BASE='assets/hoshino-town-art/v4/',FIRST_HD_BASE='assets/hoshino-town-art/v3/';
  const themes=Object.freeze(Object.fromEntries(Object.entries({
   orchard:['Two Hamlets',false], 'garden-market':['Market Cross',false],
   harbor:['Canal Neighborhoods',true], memorial:['Old Quarter',true],
@@ -143,7 +143,7 @@
   const path=facadeAsset(theme,b),im=preparedArt.has(path)?preparedArt.get(path):loadArt(load,path);if(!im||!im.naturalWidth||!im.naturalHeight||w<=0||h<=0)return false;
   const rect={x,y,w,h},socket=facadeDoorRect(im,rect);
   // Use the original sprite for all geometry and mask-only draws. HD art is visual only.
-  const hd=maskOnly?null:loadArt(load,hdPath(path)),factor=hd?.naturalWidth/im.naturalWidth;
+  const primary=hdPath(path),hd=maskOnly||!primary?null:loadArt(load,primary)||loadArt(load,FIRST_HD_BASE+primary.slice(HD_BASE.length)),factor=hd?.naturalWidth/im.naturalWidth;
   const visual=hd&&Number.isInteger(factor)&&factor>=4&&hd.naturalHeight===im.naturalHeight*factor?hd:im,k=visual===im?1:factor;
   const draw=(sx,sy,sw,sh,dx,dy,dw,dh)=>ctx.drawImage(visual,sx*k,sy*k,sw*k,sh*k,dx,dy,dw,dh);
   // A 15x26 frame is always drawn at a uniform scale. The opening is
