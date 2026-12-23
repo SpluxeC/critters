@@ -266,7 +266,7 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
  function collisionWindow(x,y,w,h){
   if(![x,y,w,h].every(Number.isInteger)||w<1||h<1||w*h>18000)throw Error('Invalid collision viewport');
   const result=[];const cap={badges:0,storyFlags:{},puzzles:{},defeated:{}};
-  for(let yy=y;yy<y+h;yy++)for(let xx=x;xx<x+w;xx++){const q=surface.locate(xx,yy);const structure=draftStructure(xx,yy);const a=q&&advancedDraft.get(q.map+':'+q.x+','+q.y);result.push(q?a?.mode==='open'?false:a?.mode==='block'?true:draftBlocked(xx,yy)||!(draft.get(cellKey(xx,yy))?.terrain==='bridge'&&captured.get(cellKey(xx,yy))?.bridgeEditable?nav.valid(q,{...cap,waterCritter:true,saddle:true}):nav.valid(q,cap)):null)}return result;
+  for(let yy=y;yy<y+h;yy++)for(let xx=x;xx<x+w;xx++){const q=surface.locate(xx,yy);const structure=draftStructure(xx,yy);const a=q&&advancedDraft.get(q.map+':'+q.x+','+q.y);result.push(q?a?.mode==='open'?false:a?.mode==='block'?true:draftBlocked(xx,yy)||!((draft.get(cellKey(xx,yy))?.terrain==='bridge'||draftStructure(xx,yy)?.family==='bridge')&&captured.get(cellKey(xx,yy))?.bridgeEditable?nav.valid(q,{...cap,waterCritter:true,saddle:true}):nav.valid(q,cap)):null)}return result;
  }
  // Tile collision cannot describe map seams or elevation transitions.
  function collisionEdgesWindow(x,y,w,h){
@@ -296,8 +296,9 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
  const registry={legacyPaths:window.CRITTERS_EDITOR_ASSETS||[],legacyAnimations:window.CRITTERS_EDITOR_ANIMATIONS||[],production:{terrain:window.CRITTERS_TERRAIN_ART?.MATERIALS||[],terrainAtlas:window.CRITTERS_TERRAIN_ART?.ATLAS,waterfrontAtlas:window.CRITTERS_WATERFRONT_ART?.ATLAS,mechanismAtlas:window.CRITTERS_INTERACTIVE_ART?.ATLAS,naturalSprites:window.CRITTERS_NATURAL_ART?.SPRITES||{},townThemes:window.CRITTERS_TOWN_ART?.themes||{}}};
  // Dedicated local rendering context. The player is never started, moved or saved.
  const renderRuntime={...native,nav,population,approach:null};
- function effectiveDraftGround(x,y){const k=cellKey(x,y),c=draft.get(k);if(!c)return undefined;const b=captured.get(k),a=Object.hasOwn(c,'asset')?c.asset:b?.asset;if([a,...(c.stack||[])].some(v=>v?.assetId?.startsWith('forest:tree:')))return 'forest';return c.terrain??(Object.hasOwn(c,'asset')&&b?.asset?.assetId?.startsWith('forest:tree:')?b.terrain:undefined);}
+ function effectiveDraftGround(x,y){const k=cellKey(x,y),c=draft.get(k);if(!c)return undefined;const b=captured.get(k),a=Object.hasOwn(c,'asset')?c.asset:b?.asset;if(topology.bridgeSpec(a?.assetId))return 'bridge';if(Object.hasOwn(c,'asset')&&topology.bridgeSpec(b?.asset?.assetId))return b.bridgeBaseMaterial||b.terrain;if([a,...(c.stack||[])].some(v=>v?.assetId?.startsWith('forest:tree:')))return 'forest';return c.terrain??(Object.hasOwn(c,'asset')&&b?.asset?.assetId?.startsWith('forest:tree:')?b.terrain:undefined);}
  renderRuntime.editorTerrain=effectiveDraftGround;
+ renderRuntime.editorBridge=(x,y)=>{const c=draft.get(cellKey(x,y));if(c&&Object.hasOwn(c,'asset'))return topology.bridgeSpec(c.asset?.assetId)||false;return undefined;};
  const previewState={area:'village',x:0,y:0,face:'down',gender:'male',party:[],inventory:{},badges:0,starter:null,defeated:{},puzzles:{},story:{flags:{}},discoveries:{},gymProgress:{earned:[],puzzles:{}},movementMode:'walk',worldMinutes:720,worldDay:1};
  function renderViewport(target,camera,options={}){
   const {x,y,z}=camera,width=target.width,height=target.height;
@@ -387,7 +388,7 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
   const waterEditable=['water','grass','yard','sand','beach','swamp','rice','snow'].includes(kind)&&!occupied&&!structure&&!t.bridge&&!t.overlay&&!t.ledgeDirection&&!t.elevationKind&&!t.level&&!m?.elevation?.[lk]&&!m?.residentialYards?.fences?.[lk]&&!m?.hinodeLandscape?.solids?.[lk]&&!m?.hinodeSpatial?.privateCells?.[lk]&&!(m?.places||[]).some(o=>p.x>=o.x&&p.x<o.x+o.w&&p.y>=o.y&&p.y<o.y+o.h)&&!objects.some(o=>o.x===p.x&&o.y===p.y)&&!endpoints.some(o=>o.x===p.x&&o.y===p.y&&o.kind!=='settlement');
   const nativeEncounter=hoshinoHabitatRule(t,m,p.x,p.y),encounterEligible=['grass','yard','water','snow','sand','beach','swamp','rice','desert'].includes(kind)&&!occupied&&!structure&&!t.bridge&&!t.overlay&&!t.naturalBorder&&!t.ledgeDirection&&!t.elevationKind&&!t.restriction&&!t.connectorIds?.length&&!m?.restrictions?.[lk]&&!m?.elevation?.[lk]&&!m?.hinodeSpatial?.privateCells?.[lk]&&!m?.hinodeLandscape?.solids?.[lk]&&!(m?.places||[]).some(o=>p.x>=o.x&&p.x<o.x+o.w&&p.y>=o.y&&p.y<o.y+o.h)&&!objects.some(o=>o.x===p.x&&o.y===p.y)&&!endpoints.some(o=>o.x===p.x&&o.y===p.y&&o.kind!=='settlement');
   const bridgeEditable=kind==='bridge'||(!occupied&&!structure&&!t.naturalBorder&&!t.cutter&&!t.connectorIds?.length&&!t.ledgeDirection&&!t.elevationKind&&!t.level&&!t.restriction&&!surface.localOverride(p.map,p.x,p.y)&&!m?.restrictions?.[lk]&&!m?.elevation?.[lk]&&!m?.hinodeSpatial?.privateCells?.[lk]&&!endpoints.some(o=>Math.abs(o.x-p.x)+Math.abs(o.y-p.y)<=1)&&!(m?.places||[]).some(o=>p.x>=o.x&&p.x<o.x+o.w&&p.y>=o.y&&p.y<o.y+o.h)&&!objects.some(o=>o.x===p.x&&o.y===p.y)&&(waterEditable||safeGround.includes(kind)||['sand','beach','snow','desert'].includes(kind)));
-  const record={terrainPreview:true,bridgeEditable,waterEditable,nativeEncounter,encounterEligible,routePaintEligible,forestEligible,entranceTarget:entrance,gameplayEligible:!!entrance,x,y,map:p.map,localX:p.x,localY:p.y,terrain:kind,asset:null,editable:false,terrainEditable:!protectedCell,sceneryInspected:false};
+  const record={terrainPreview:true,bridgeEditable:bridgeEditable&&kind!=='bridge'&&!nativeEncounter&&!t.waterRoute&&!t.waterfall&&!t.waterfallDirection&&!m?.editorWorldBlocks?.[lk]&&!t.worldEditBlocked&&!m?.editorCollision?.[lk]&&!m?.hinodeLandscape?.solids?.[lk],waterEditable,nativeEncounter,encounterEligible,routePaintEligible,forestEligible,entranceTarget:entrance,gameplayEligible:!!entrance,x,y,map:p.map,localX:p.x,localY:p.y,terrain:kind,asset:null,editable:false,terrainEditable:!protectedCell,sceneryInspected:false};
   captured.set(k,record);return record;
  }
  function captureRoutePath(x,y){
@@ -494,7 +495,8 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
   const p=raw.position;
   const existing=captured.get(k);if(!existing?.structuralSource){
    const ground=hoshinoVisualKind(hoshinoProjectedVisualTile(context,raw));
-   captured.set(k,{x,y,map:p.map,localX:p.x,localY:p.y,terrain:ground,terrainPreview:true,editable:false,terrainEditable:false,sceneryInspected:true,structuralSource:true,asset:clone((p.map==='region'?raw.tile.worldEditConstruction:blueprint.details[p.map]?.editorWorldConstruction?.[p.x+','+p.y])?.asset||{id:'native-structure:'+p.map+':'+p.x+','+p.y,assetId,origin:'native'})});
+   const permanent=p.map==='region'?raw.tile.worldEditConstruction:blueprint.details[p.map]?.editorWorldConstruction?.[p.x+','+p.y];
+   captured.set(k,{bridgeBaseMaterial:permanent?.baseMaterial,x,y,map:p.map,localX:p.x,localY:p.y,terrain:ground,terrainPreview:true,editable:false,terrainEditable:false,sceneryInspected:true,structuralSource:true,asset:clone((p.map==='region'?raw.tile.worldEditConstruction:blueprint.details[p.map]?.editorWorldConstruction?.[p.x+','+p.y])?.asset||{id:'native-structure:'+p.map+':'+p.x+','+p.y,assetId,origin:'native'})});
   }
   return !!draft.get(k)?.structuralProposal;
  }
@@ -741,10 +743,10 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
   if(actors&&walkActors(p.map,cap).some(n=>n.id!==ignore&&n.x===p.x&&n.y===p.y))return 'NPC occupies tile';
   if(c?.stack?.some(v=>v.boundary||entriesById.get(v.assetId)?.solid||topology.spec(v.assetId)?.blocking))return 'Stacked scenery collision';
   if(a?.mode!=='open'&&(c?.asset?.boundary||entriesById.get(c?.asset?.assetId)?.solid||draftStructure(q.x,q.y)?.blocking||newBuildings().some(c=>buildingTools.blocked(c.objectProposal,q.x,q.y))))return 'Draft scenery or building collision';
-  const material=c?.terrain??hoshinoVisualKind(hoshinoProjectedVisualTile(context,raw));if(material==='water'&&!(cap.waterCritter&&cap.saddle))return 'Water Critter + saddle required';
+  const material=effectiveDraftGround(q.x,q.y)??hoshinoVisualKind(hoshinoProjectedVisualTile(context,raw));if(material==='water'&&!(cap.waterCritter&&cap.saddle))return 'Water Critter + saddle required';
   if(a?.mode!=='open'&&['forest','rock','mountain','wall','cavewall','counter'].includes(c?.terrain))return 'Draft terrain collision';
   if(walkSession?.probe.valid(p,cap,ignore))return null;
-  if(c?.terrain==='bridge'&&captured.get(cellKey(q.x,q.y))?.bridgeEditable&&walkSession?.probe.valid(p,{...cap,waterCritter:true,saddle:true},ignore))return null;
+  if(material==='bridge'&&captured.get(cellKey(q.x,q.y))?.bridgeEditable&&walkSession?.probe.valid(p,{...cap,waterCritter:true,saddle:true},ignore))return null;
   // Only explicit collision erasure / native-asset removal on non-protected tiles may bypass baseline collision.
   const protectedTile=raw?.tile?.connectorIds?.length||raw?.tile?.bridge||raw?.tile?.cutter||raw?.tile?.ledgeDirection||raw?.tile?.elevationKind||raw?.tile?.restriction&&raw.tile.restriction!=='boundary'||m?.elevation?.[k]||m?.hinodeSpatial?.privateCells?.[k]||surface.localOverride(p.map,p.x,p.y)||nav.endpoints(p.map).some(e=>e.x===p.x&&e.y===p.y);
   if(!protectedTile&&a?.mode==='open'&&ADV.collisionTarget(advancedContext,p))return null;
@@ -816,6 +818,7 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
   buildingTools.reservationConflict([...next.values()],gameplayFootprint);
   const reserved=new Set(),anchors=new Map([...next.values()].map(c=>[cellKey(c.x,c.y),c]));for(const c of newBuildings(next))for(const p of buildingTools.footprint(c.x,c.y,c.objectProposal.w,c.objectProposal.h,1)){const k=cellKey(p.x,p.y);if(reserved.has(k)||anchors.has(k)&&anchors.get(k)!==c)throw Error('New building overlaps another draft edit');reserved.add(k);}
   const gates=gateList(next);for(const g of gates.filter(g=>g.edited)){if(gates.some(o=>o.id!==g.id&&o.map===g.map&&Math.floor(o.x/g.span)===Math.floor(g.x/g.span)&&Math.floor(o.y/g.span)===Math.floor(g.y/g.span)))throw Error('Checkpoint overlaps an existing gate');}
+  topology.validateBridgeGroups([...next.values()].flatMap(c=>[c,...topology.CARD.map(([dx,dy])=>({x:c.x+dx,y:c.y+dy}))]),(x,y)=>{const q=next.get(cellKey(x,y));return q&&Object.hasOwn(q,'asset')?topology.spec(q.asset?.assetId):nativeStructure(x,y)});
   draft.clear();draftChunks.clear();objectEdits.clear();npcMoves.clear();for(const [k,v] of next){draft.set(k,v);if(v.objectProposal)objectEdits.set(v.objectProposal.id,v.objectProposal);if(v.gameplay?.entity?.kind==='npc')npcMoves.set(v.gameplay.entity.id,v);const ck=cellKey(Math.floor(v.x/32),Math.floor(v.y/32));let chunk=draftChunks.get(ck);if(!chunk)draftChunks.set(ck,chunk=[]);chunk.push(v)}
   newBuildingCache=[...next.values()].filter(c=>c.objectProposal?.action==='building-add');renderRevision++;
   renderRuntime.groundLayer=null;
@@ -857,6 +860,7 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
    const a=topology.spec(cell.asset.assetId);
    if(!a){const draw=()=>b.draw(ctx,cell.asset.assetId.slice(6),x,y,S,cell.asset.w||25,cell.asset.h||17);if(woodland?.solid||(woodland?.id?.startsWith('decor:homestead-')?homesteadArt.asset(woodland.id.slice(6))?.depth:c.structuralProposal&&(cell.asset.h||0)>24))depth.push({y:c.y+1,draw});else draw();continue;}
    const mask=topology.maskAt(c.x,c.y,a,structureAt),joins=topology.joinArray(mask);
+   if(a.family==='bridge')continue;
    if(a.family==='fence'){depth.push({y:c.y+1,draw:()=>fences.draw(ctx,x,y,S,a.style,mask,a.gate)});continue;}
    const biome=c.terrain||captured.get(cellKey(c.x,c.y))?.terrain||'grass';
    if(a.family==='pond'){ctx.fillStyle='#468fb2';ctx.fillRect(x,y,S,S);drawHoshinoWaterRipples(c.x,c.y,x,y,performance.now(),still);continue;}
@@ -878,6 +882,7 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
  for(const id of ['leafy-shrub','snow-shrub','fern-cluster','wildflower-grass','flower-cluster','moss-rock','cattails']){
   const a=window.CRITTERS_NATURAL_ART.source(id);if(a)entry('forest:understory:'+id,id.replace(/-/g,' '),'Forest brush',a.path,{rect:a.rect,naturalId:id,forest:true,forestKind:'understory',forestSolid:['leafy-shrub','snow-shrub'].includes(id),placeable:true,terrain:['grass','yard'],footprint:{w:1,h:1}});
  }
+ for(const width of [3,5])for(const axis of ['ew','ns'])for(let lane=0;lane<width;lane++)for(const part of ['start','mid-a','mid-b','mid-c','end']){const id='build:bridge:'+width+':'+axis+':'+lane+':'+part,s=window.CRITTERS_WATERFRONT_ART.modularSlot(topology.bridgeSpec(id));entry(id,width+'-wide bridge '+axis+' '+lane+' '+part,'Bridge modules',window.CRITTERS_WATERFRONT_ART.MODULAR_ATLAS,{rect:[s.x,s.y,64,64],placeable:true,construction:true,terrain:[...safeGround,'water','sand','beach','snow','desert'],footprint:{w:1,h:1}});}
  for(const kind of new Set([...terrainArt.MATERIALS,'yard','stone','bridge','beach'])){const p=terrainArt.slot(kind);entry('terrain:'+kind,kind==='bridge'?'Bridge deck (land or water)':kind.replace(/-/g,' '),'Terrain',kind==='bridge'?window.CRITTERS_WATERFRONT_ART.ATLAS:terrainArt.atlasFor(kind),{rect:kind==='bridge'?[0,0,32,32]:[p.x,p.y,terrainArt.SIZE,terrainArt.SIZE]});}
  for(const [style,art] of Object.entries(fences.STYLES)){
   for(const [mask,name] of Object.entries(fences.MASKS))entry('fence:'+style+':'+mask,style+' '+name,'Fences',art,{fenceStyle:style,mask:Number(mask)});

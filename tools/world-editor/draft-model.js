@@ -56,6 +56,7 @@ function create({baseCell,assets,width,height,nativeStructure=()=>null,gameplayC
    const a=topology.spec(value.asset?.assetId);if(!a||value.structuralProposal||value.recoveryProposal||value.terrainProposal&&!value.structuralProposal&&JSON.stringify(baseline(value.x,value.y)?.asset)===JSON.stringify(value.asset))continue;
    for(let i=0;i<4;i++){const [dx,dy]=topology.CARD[i],b=read(value.x+dx,value.y+dy);if((b?.native&&a.family!=='fence'&&a.family===b.family)||topology.conflicts(a,b,i))throw Error('Incompatible modular connection; no changes applied')}
   }
+  const bridgeRead=(x,y)=>topology.spec(get(x,y)?.asset?.assetId),touched=[];for(const {base,value} of changes.values())if(topology.bridgeSpec(base.asset?.assetId)||topology.bridgeSpec(value.asset?.assetId)||topology.bridgeSpec(current(value.x,value.y)?.asset?.assetId))touched.push(value,...topology.CARD.map(([dx,dy])=>({x:value.x+dx,y:value.y+dy})));topology.validateBridgeGroups(touched,bridgeRead);
   const edits=[];
   for(const [k,{base,value}] of changes){const before=overrides.get(k)||null,after=normalized(base,value);if(JSON.stringify(before)!==JSON.stringify(after))edits.push({k,before:copy(before),after:copy(after)})}
   const building=c=>c?.gameplay?.entity?.kind==='building'||c?.objectProposal?.action==='building-add';if(edits.some(e=>building(e.before)||building(e.after))){const proposed=new Map(overrides);for(const e of edits){if(e.after)proposed.set(e.k,e.after);else proposed.delete(e.k)}checkReservations([...proposed.values()]);}
@@ -94,6 +95,13 @@ function create({baseCell,assets,width,height,nativeStructure=()=>null,gameplayC
    if(stack&&c.asset){if(c.stack.length>=32){skipped++;continue}put(x,y,{...c,stack:[...c.stack,{id:'draft:'+ ++serial,assetId,origin:'draft'}]});}else put(x,y,{...c,asset:{id:'draft:'+ ++serial,assetId,origin:'draft',...(boundary?{boundary:true}:{})},structuralProposal:mode==='proposal'});placed++;
   }return {placed,skipped}})
  }
+ function bridge(a,b,width,axis='auto',action='place'){
+ return transaction('Modular bridge '+action,(get,put)=>{const read=(x,y)=>topology.spec(get(x,y)?.asset?.assetId),old=read(a.x,a.y)?.family==='bridge'?topology.bridgeGroup(a.x,a.y,read):null;
+ if(action==='remove'){if(!old)throw Error('Select any tile of a modular bridge');for(const p of old.cells){const c=get(p.x,p.y),base=baseline(p.x,p.y);put(p.x,p.y,{...c,asset:null,structuralProposal:!!base.asset});}return {removed:old.cells.length};}
+ if(action==='extend'){if(!old)throw Error('Start extension on an existing bridge');if(old.cells.some(p=>baseline(p.x,p.y)?.asset))throw Error('Published bridges must be removed and rebuilt; only draft bridges can be extended');width=old.width;axis=old.axis;const ew=axis==='ew',lo=Math.min(ew?old.a.x:old.a.y,ew?b.x:b.y),hi=Math.max(ew?old.b.x:old.b.y,ew?b.x:b.y);a=ew?{x:lo,y:old.a.y}:{x:old.a.x,y:lo};b=ew?{x:hi,y:old.a.y}:{x:old.a.x,y:hi};}
+ else if(old)throw Error('Use Extend or Remove on an existing bridge');
+ const cells=topology.bridgeCells(a,b,width,axis),oldKeys=new Set(old?.cells.map(p=>key(p.x,p.y))||[]);let map=null;for(const p of cells){const c=get(p.x,p.y),base=baseline(p.x,p.y),existing=oldKeys.has(key(p.x,p.y));if(!c||!base||!existing&&(!base.bridgeEditable||!base.sceneryInspected||c.asset||c.stack?.length||c.objectProposal||c.gameplay||c.terrain!==base.terrain)||map!==null&&map!==c.map)throw Error('Bridge footprint overlaps protected, occupied, uninspected or differently owned tiles');map=c.map;}
+ for(const p of cells){const c=get(p.x,p.y);if(c.asset?.assetId===p.assetId)continue;put(p.x,p.y,{...c,asset:{id:c.asset?.id||'draft:'+ ++serial,assetId:p.assetId,origin:'draft'},structuralProposal:true});}return {placed:cells.length,width};});}
  function construct(cells,assetId,{allowProposals=false}={}){
   const a=definition(assetId),spec=topology.spec(assetId);if(!a?.placeable||!spec)throw Error('Choose a modular construction asset');
   if(!Array.isArray(cells)||cells.some(p=>!inBounds(p.x,p.y)))throw Error('Construction outside world');
@@ -162,7 +170,7 @@ function create({baseCell,assets,width,height,nativeStructure=()=>null,gameplayC
   })
  }
  function terrainMode(c,kind,{underAssets=false}={}){
-  if(!c||!MATERIALS.includes(kind))return null;
+  if(!c||!MATERIALS.includes(kind)||topology.bridgeSpec(c.asset?.assetId))return null;
   if(kind==='bridge'&&c.terrain!=='bridge'&&(!c.bridgeEditable||c.asset&&!/^build:fence:/.test(c.asset.assetId)||c.stack?.length||c.objectProposal||c.gameplay?.entity))return null;
   if(c.terrainPreview)return 'proposal';
   const b=baseline(c.x,c.y),a=c.asset&&definition(c.asset.assetId);
@@ -350,13 +358,13 @@ function create({baseCell,assets,width,height,nativeStructure=()=>null,gameplayC
   // A moved native identity must have its original coordinate explicitly cleared or replaced.
   const removedNative=new Set();for(const q of next.values()){const b=baseline(q.x,q.y);if(b?.asset&&Object.hasOwn(q,'asset')&&q.asset?.id!==b.asset.id)removedNative.add(b.asset.id)}
   for(const d of next.values()){const a=d.asset;if(a?.origin!=='native')continue;const b=baseline(d.x,d.y);if(b?.asset?.id!==a.id&&!removedNative.has(a.id)){const source=next.values();const match=/^native(?:-depth)?:([^:]+):(\d+),(\d+):(.+)$/.exec(a.id);const cleared=d.recoveryProposal&&match&&a.assetId==='decor:'+match[4]&&[...source].some(q=>q.map===match[1]&&q.localX===Number(match[2])&&q.localY===Number(match[3])&&Object.hasOwn(q,'asset')&&q.asset?.id!==a.id);if(!cleared)throw Error('Native asset original location is missing at '+key(d.x,d.y))}}
-  checkReservations([...next.values()]);
+  topology.validateBridgeGroups([...next.values()].flatMap(c=>[c,...topology.CARD.map(([dx,dy])=>({x:c.x+dx,y:c.y+dy}))]),(x,y)=>{const q=next.get(key(x,y));return topology.spec((q&&Object.hasOwn(q,'asset')?q.asset:baseline(x,y)?.asset)?.assetId)});checkReservations([...next.values()]);
   const edits=[];for(const k of new Set([...overrides.keys(),...next.keys()])){const before=overrides.get(k)||null,after=next.get(k)||null;if(JSON.stringify(before)!==JSON.stringify(after))edits.push({k,before:copy(before),after:copy(after)})}
   if(edits.length){apply(edits,'after');remember(undo,{label:'Restore draft',edits});redo.length=0}serial=maxSerial;return {changed:edits.length};
  }
  let sortedRevision=-1,sorted=[];function snapshot(){if(sortedRevision!==revision){sorted=[...overrides.values()].sort((a,b)=>a.y-b.y||a.x-b.x);sortedRevision=revision;}return {revision,cells:sorted.map(copy)}}
  function entityEdit(id){for(const c of overrides.values())if(c.gameplay?.entity?.id===id)return copy(c);return null;}
- return Object.freeze({current,original,placement,paint,construct,forestPaint,replantForest,thinForest,gameplay,terrain,terrainMode,selectRect,objectEdit,clearObjectEdit,replace,structuralEdit,erase,eraseMode,eraseBrush,move,clipboard,paste,areaBounds,areaPoints,floodArea,eraseArea,copyArea,transformArea,validateAreaClip,pasteArea,restore,snapshot,entityEdit,visibleCells,undo:()=>history(undo,redo,'before'),redo:()=>history(redo,undo,'after'),status:()=>({cells:overrides.size,undo:undo.length,redo:redo.length,revision}),clear:()=>{if(!overrides.size)return false;const edits=[...overrides].map(([k,before])=>({k,before:copy(before),after:null}));apply(edits,'after');remember(undo,{label:'Clear draft',edits});redo.length=0;return true}})
+ return Object.freeze({current,original,placement,paint,bridge,construct,forestPaint,replantForest,thinForest,gameplay,terrain,terrainMode,selectRect,objectEdit,clearObjectEdit,replace,structuralEdit,erase,eraseMode,eraseBrush,move,clipboard,paste,areaBounds,areaPoints,floodArea,eraseArea,copyArea,transformArea,validateAreaClip,pasteArea,restore,snapshot,entityEdit,visibleCells,undo:()=>history(undo,redo,'before'),redo:()=>history(redo,undo,'after'),status:()=>({cells:overrides.size,undo:undo.length,redo:redo.length,revision}),clear:()=>{if(!overrides.size)return false;const edits=[...overrides].map(([k,before])=>({k,before:copy(before),after:null}));apply(edits,'after');remember(undo,{label:'Clear draft',edits});redo.length=0;return true}})
 }
 const api={create,GROUND,MATERIALS,LIMIT,STROKE_LIMIT};if(typeof module==='object'&&module.exports)module.exports=api;else root.CrittersDraft=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

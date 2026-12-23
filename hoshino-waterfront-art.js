@@ -72,5 +72,8 @@ function drawWaterfall(target,im,x,y,side,now,still=false){
  if(!valid(im)||!Number.isInteger(side)||side<0||side>3)return false;
  blit(target,im,3,2+waterfallFrame(now,still),x,y,side);return true;
 }
-root.CRITTERS_WATERFRONT_ART=Object.freeze({ATLAS,valid,variant,bankRow,bankPlan,bridgePlan,reefPlan,waterfallFrame,drawBank,drawBridge,drawReef,drawWaterfall});
+const MODULAR_ATLAS='assets/hoshino-waterfront-art/v2/modular-bridges.svg';
+function modularSlot(s){if(s?.family!=='bridge')return null;const n=((s.width===5?6:0)+(s.bridgeAxis==='ns'?s.width:0)+s.lane)*5+['start','mid-a','mid-b','mid-c','end'].indexOf(s.part);return {x:n%10*64,y:Math.floor(n/10)*64}}
+function drawModular(target,im,s,x,y){const r=modularSlot(s);if(!r||im?.naturalWidth!==640||im?.naturalHeight!==512)return false;target.drawImage(im,r.x,r.y,64,64,x,y,32,32);return true}
+root.CRITTERS_WATERFRONT_ART=Object.freeze({MODULAR_ATLAS,modularSlot,drawModular,ATLAS,valid,variant,bankRow,bankPlan,bridgePlan,reefPlan,waterfallFrame,drawBank,drawBridge,drawReef,drawWaterfall});
 })(typeof window!=='undefined'?window:globalThis);

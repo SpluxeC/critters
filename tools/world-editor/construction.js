@@ -2,7 +2,12 @@
 (function(root){
 'use strict';
 const CARD=[[0,-1],[1,0],[0,1],[-1,0]],DIRS=['N','E','S','W'],key=(x,y)=>x+','+y;
+function bridgeSpec(id){const m=/^build:bridge:(3|5):(ew|ns):([0-4]):(start|mid-a|mid-b|mid-c|end)$/.exec(id||'');if(!m||+m[3]>=+m[1])return null;const width=+m[1],lane=+m[3];return {family:'bridge',width,bridgeAxis:m[2],lane,part:m[4],axis:m[2]==='ew'?'horizontal':'vertical',blocking:lane===0||lane===width-1};}
+function bridgeCells(a,b,width,axis='auto'){if(![a.x,a.y,b.x,b.y].every(Number.isInteger)||![3,5].includes(width))throw Error('Invalid bridge width or coordinates');if(axis==='auto')axis=Math.abs(b.x-a.x)>=Math.abs(b.y-a.y)?'ew':'ns';if(!['ew','ns'].includes(axis))throw Error('Invalid bridge axis');const ew=axis==='ew',first=Math.min(ew?a.x:a.y,ew?b.x:b.y),last=Math.max(ew?a.x:a.y,ew?b.x:b.y),center=ew?a.y:a.x,len=last-first+1;if(len<2||len>2000||len*width>10000)throw Error('Bridge needs 2–2000 strips (max 10,000 cells)');const cells=[];for(let i=0;i<len;i++)for(let lane=0;lane<width;lane++){const part=i===0?'start':i===len-1?'end':['mid-a','mid-b','mid-c'][(i-1)%3],cross=center-Math.floor(width/2)+lane;cells.push({x:ew?first+i:cross,y:ew?cross:first+i,assetId:'build:bridge:'+width+':'+axis+':'+lane+':'+part})}return cells;}
+function bridgeGroup(x,y,read){const s=read(x,y);if(s?.family!=='bridge')return null;const ew=s.bridgeAxis==='ew',dx=ew?1:0,dy=ew?0:1,compatible=a=>a?.family==='bridge'&&a.width===s.width&&a.bridgeAxis===s.bridgeAxis&&a.lane===s.lane;let sx=x,sy=y,ex=x,ey=y,n=0;while(read(sx,sy)?.part!=='start'){if(++n>2000||!compatible(read(sx-dx,sy-dy)))throw Error('Incomplete bridge start');sx-=dx;sy-=dy}n=0;while(read(ex,ey)?.part!=='end'){if(++n>2000||!compatible(read(ex+dx,ey+dy)))throw Error('Incomplete bridge end');ex+=dx;ey+=dy}const offset=Math.floor(s.width/2)-s.lane,a={x:sx+dy*offset,y:sy+dx*offset},b={x:ex+dy*offset,y:ey+dx*offset},cells=bridgeCells(a,b,s.width,s.bridgeAxis);for(const p of cells){const t=read(p.x,p.y),w=bridgeSpec(p.assetId);if(!t||t.family!=='bridge'||t.width!==w.width||t.bridgeAxis!==w.bridgeAxis||t.lane!==w.lane||t.part!==w.part)throw Error('Incomplete or inconsistent bridge footprint')}return {a,b,width:s.width,axis:s.bridgeAxis,cells};}
+function validateBridgeGroups(points,read){const seen=new Set();for(const p of points){const k=p.x+','+p.y;if(seen.has(k)||read(p.x,p.y)?.family!=='bridge')continue;const group=bridgeGroup(p.x,p.y,read);for(const q of group.cells)seen.add(q.x+','+q.y)}return seen.size;}
 function spec(id){
+ const bridge=bridgeSpec(id);if(bridge)return bridge;
  if(id==='build:pond')return {family:'pond',axis:null,blocking:true};
  let m=/^build:fence:(brown|white)(?::gate:(horizontal|vertical):(open|closed))?$/.exec(id||'');
  if(m)return {family:'fence',style:m[1],gate:m[2]?m[2]+'-'+m[3]:null,axis:m[2]||null,blocking:m[3]!=='open'};
@@ -17,6 +22,7 @@ function compatible(a,b,i){
  const axis=i%2?'horizontal':'vertical';
  if(a.axis&&a.axis!==axis||b.axis&&b.axis!==axis)return false;
  if(a.family==='fence')return a.style===b.style;
+ if(a.family==='bridge')return a.width===b.width&&a.bridgeAxis===b.bridgeAxis&&a.lane===b.lane;
  return a.level===b.level&&(a.family==='cliff'||a.direction===b.direction);
 }
 function maskAt(x,y,a,read){return CARD.reduce((m,[dx,dy],i)=>m|(compatible(a,read(x+dx,y+dy),i)?1<<i:0),0)}
@@ -31,6 +37,6 @@ function line(a,b,axis=null){
 }
 function rectangle(a,b){const x1=Math.min(a.x,b.x),x2=Math.max(a.x,b.x),y1=Math.min(a.y,b.y),y2=Math.max(a.y,b.y);if(2*(x2-x1+y2-y1)>9999)throw Error('Rectangle exceeds 10,000 cells');const out=[];for(let x=x1;x<=x2;x++){out.push({x,y:y1},{x,y:y2})}for(let y=y1+1;y<y2;y++){out.push({x:x1,y},{x:x2,y})}return [...new Map(out.map(p=>[key(p.x,p.y),p])).values()]}
 function joinArray(mask){return CARD.map((_,i)=>!!(mask&1<<i))}
-function conflicts(a,b,i){if(!a||!b||a.family!==b.family)return false;if(a.family==='fence')return a.style!==b.style||!compatible(a,b,i);if(a.family==='cliff'||a.family==='raised')return a.level!==b.level;return !compatible(a,b,i)&&((i%2?'horizontal':'vertical')===a.axis||(i%2?'horizontal':'vertical')===b.axis)}
-const api={CARD,DIRS,spec,compatible,maskAt,line,rectangle,joinArray,conflicts};if(typeof module==='object'&&module.exports)module.exports=api;else root.CrittersConstruction=api;
+function conflicts(a,b,i){if(!a||!b||a.family!==b.family)return false;if(a.family==='bridge')return false;if(a.family==='fence')return a.style!==b.style||!compatible(a,b,i);if(a.family==='cliff'||a.family==='raised')return a.level!==b.level;return !compatible(a,b,i)&&((i%2?'horizontal':'vertical')===a.axis||(i%2?'horizontal':'vertical')===b.axis)}
+const api={CARD,DIRS,spec,bridgeSpec,bridgeCells,bridgeGroup,validateBridgeGroups,compatible,maskAt,line,rectangle,joinArray,conflicts};if(typeof module==='object'&&module.exports)module.exports=api;else root.CrittersConstruction=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
