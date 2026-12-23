@@ -13,7 +13,7 @@ function bankRow(kind){
  if(['sand','beach','desert'].includes(kind))return 3;
  if(['rock','mountain','volcanic','cavewall'].includes(kind))return 4;
  if(kind==='snow')return 5;
- if(['wood','plaza','stone','wall','floor','counter','door'].includes(kind))return 6;
+ if(['wood','plaza','stone','wall','floor','counter','door','concrete','sidewalk','brick','cobblestone','sandstone-paving','seawall'].includes(kind))return 6;
  return 2;
 }
 function bankPlan(neighbor,x,y){

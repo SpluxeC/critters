@@ -1,0 +1,4 @@
+// Run with node tools/world-editor/test-terrain-v3.cjs
+const assert=require('node:assert/strict'),a=require('../../hoshino-terrain-art.js');
+assert.equal(a.MATERIALS.length,32);for(const k of a.MATERIALS){for(let v=0;v<4;v++){const s=a.slot(k,v);assert(s.x>=0&&s.y>=0&&s.x+512<=2048&&s.y+512<=2048)}assert.equal(a.plan(k,250,250).reduce((n,p)=>n+p.w*p.h,0),1024);assert.equal(a.variant(k,1,2),a.variant(k,1,2))}
+assert.equal(a.curbPlan('concrete',()=> 'grass').mask,15);assert.equal(a.curbPlan('concrete',()=> 'sidewalk').mask,0);assert.equal(a.curbPlan('concrete',()=> 'bridge').mask,0);assert.equal(a.curbPlan('sidewalk',(x,y)=>x===0||y===0?'concrete':'grass').corners.length,4);assert.equal(a.roadPlan(0,0,(x,y)=>x?'road':'grass'),40);assert.equal(a.roadPlan(0,0,()=> 'road'),null);console.log('Terrain v3 topology OK');

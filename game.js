@@ -7633,7 +7633,7 @@ function drawHoshinoWaterfall(target,sx,sy,wx,wy,side,now,still=false){
 function drawHoshinoPathVerge(nav,x,y,sx,sy,target,kind='path',textureImage=null){
  const art=window.CRITTERS_ENVIRONMENT_ART,texture=window.CRITTERS_TERRAIN_ART;
  const neighbor=(dx,dy)=>hoshinoVisualKind(nav.tile(x+dx,y+dy));
- if(texture?.valid(textureImage)&&texture.verge(target,textureImage,art.edgeMarks(kind,x,y,neighbor),x*S,y*S,sx,sy))return;
+ if(texture?.valid(textureImage)&&texture.verge(target,textureImage,art.edgeMarks(kind,x,y,neighbor),x*S,y*S,sx,sy,uploadedArt))return;
  art.drawVerge(target,kind,x,y,sx,sy,neighbor);
 }
 function drawHoshinoBridgeEdges(nav,x,y,sx,sy,target){
@@ -7678,8 +7678,9 @@ function drawHoshinoGround(nav,kind,x,y,sx,sy,colors,gymName='',target=ctx){
   for(let i=0;i<4;i++)if(edges[i]){const [dx,dy]=HOSHINO_CARDINALS[i];hoshinoEdgeBand(target,i,x,y,sx,sy,hoshinoWaterBankPalette(hoshinoVisualKind(nav.tile(x+dx,y+dy))));}
  }
  // Apply shared verges to natural ground as well as route and paving tiles.
- if(['path','road','stone','plaza','grass','yard','forest','snow','rice','swamp','desert','sand','beach','rock','mountain','volcanic'].includes(kind))drawHoshinoPathVerge(nav,x,y,sx,sy,target,kind,textureImage);
+ if(['path','road','stone','plaza','grass','yard','forest','snow','rice','swamp','desert','sand','beach','rock','mountain','volcanic','brick','cobblestone','gravel','dirt','sandstone-paving','grass-pavers','asphalt','asphalt-marked'].includes(kind))drawHoshinoPathVerge(nav,x,y,sx,sy,target,kind,textureImage);
  if(kind==='bridge'&&!waterfront?.drawBridge(target,waterfrontImage,sx,sy,waterfrontNeighbor))drawHoshinoBridgeEdges(nav,x,y,sx,sy,target);
+ if(['concrete','sidewalk','asphalt-marked'].includes(kind)&&texture?.CURB_ATLAS){const overlay=uploadedArt(texture.CURB_ATLAS);if(!overlay&&!failedUploadedArt.has(texture.CURB_ATLAS))pending=true;if(overlay){if(kind==='asphalt-marked')texture.drawRoadMark(target,overlay,sx,sy,x,y,waterfrontNeighbor);else texture.drawCurb(target,overlay,kind,sx,sy,waterfrontNeighbor);}}
  return pending;
 }
 // Rasterize at native world-pixel resolution, then scale the entire terrain as
@@ -7724,13 +7725,14 @@ function hoshinoRenderView(r,p,ox,oy,vw,vh){
 }
 function drawHoshinoGroundLayer(r,p,ox,oy,vw,vh,colors,gymName){
  const left=Math.floor(ox/S),top=Math.floor(oy/S),right=Math.ceil((ox+vw)/S),bottom=Math.ceil((oy+vh)/S);
+ const logicalW=(right-left+4)*S,logicalH=(bottom-top+4)*S,scale=logicalW*2<=4096&&logicalH*2<=4096&&logicalW*logicalH*4<=12000000?2:1;
  let layer=r.groundLayer;
- if(!layer||layer.map!==p.map||layer.gymName!==gymName||left<layer.left||top<layer.top||right>layer.right||bottom>layer.bottom||layer.pending){
+ if(!layer||layer.scale!==scale||layer.map!==p.map||layer.gymName!==gymName||left<layer.left||top<layer.top||right>layer.right||bottom>layer.bottom||layer.pending){
   const canvas=layer?.canvas||document.createElement('canvas'),margin=2;
-  layer={canvas,map:p.map,gymName,left:left-margin,top:top-margin,right:right+margin,bottom:bottom+margin,pending:false};
-  canvas.width=(layer.right-layer.left)*S;canvas.height=(layer.bottom-layer.top)*S;
-  const g=canvas.getContext('2d');g.imageSmoothingEnabled=false;
-  g.fillStyle='#263d3c';g.fillRect(0,0,canvas.width,canvas.height);
+  layer={canvas,map:p.map,gymName,scale,left:left-margin,top:top-margin,right:right+margin,bottom:bottom+margin,pending:false};
+  canvas.width=(layer.right-layer.left)*S*scale;canvas.height=(layer.bottom-layer.top)*S*scale;
+  const g=canvas.getContext('2d');g.imageSmoothingEnabled=false;g.setTransform(scale,0,0,scale,0,0);
+  g.fillStyle='#263d3c';g.fillRect(0,0,canvas.width/scale,canvas.height/scale);
   const visualNav={tile:(a,b)=>{
    const sample=p.map==='outdoor'?r.surface.sample(a,b):null;
    const tile=sample?hoshinoProjectedVisualTile(r,sample):hoshinoOutdoorTile(r,p,a,b);
@@ -7753,7 +7755,7 @@ function drawHoshinoGroundLayer(r,p,ox,oy,vw,vh,colors,gymName){
   }
   r.groundLayer=layer;
  }
- ctx.drawImage(layer.canvas,layer.left*S-ox,layer.top*S-oy);
+ ctx.drawImage(layer.canvas,layer.left*S-ox,layer.top*S-oy,layer.canvas.width/layer.scale,layer.canvas.height/layer.scale);
 }
 function drawHoshinoLight(inside,w,h){
  const p=window.CRITTERS_ENVIRONMENT_ART.lightPalette(worldPhase(),inside,skyDarkness());

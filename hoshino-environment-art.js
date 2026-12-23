@@ -2,7 +2,7 @@
 (function(root){
 'use strict';
 const CARD=[[0,-1],[1,0],[0,1],[-1,0]], LAND=new Set(['grass','yard','forest','snow','rice','swamp','desert','sand','beach','rock','mountain','volcanic']);
-const HARD=new Set(['path','road','stone','plaza']);
+const HARD=new Set(['path','road','stone','plaza','brick','cobblestone','gravel','dirt','sandstone-paving','grass-pavers','asphalt','asphalt-marked']);
 const PALETTES=Object.freeze(Object.fromEntries(Object.entries({
  "grass": [
   "#80ad65",
@@ -102,7 +102,7 @@ const PALETTES=Object.freeze(Object.fromEntries(Object.entries({
 }).map(([k,v])=>[k,Object.freeze(v)])));
 const alias=k=>({yard:'grass',stone:'road',beach:'sand'})[k]||k;
 // Shared material palette: identical base colors at chart and path boundaries.
-function materialPalette(kind){return PALETTES[({bridge:'wood',door:'wood'})[kind]||alias(kind)]||null;}
+function materialPalette(kind){const art=root.CRITTERS_TERRAIN_ART,k=art?.key(kind),base=art?.BASES[k];if(base&&(!PALETTES[k]||['yard','stone','beach'].includes(k))){const n=parseInt(base.slice(1),16),shade=d=>'#'+[16,8,0].map(s=>Math.max(0,Math.min(255,((n>>s)&255)+d)).toString(16).padStart(2,'0')).join('');return [base,shade(-20),shade(20)]}return PALETTES[({bridge:'wood',door:'wood'})[kind]||alias(kind)]||null;}
 const THEME_ACCENTS=Object.freeze({orchard:'#e3a64e','garden-market':'#82a74d',harbor:'#5cbfcd',memorial:'#ac8ebd',wetland:'#9cbe71','wind-garden':'#8ebdd6',woodland:'#8ca95c',quarry:'#b9a0d5',alpine:'#a6dbe7','rice-basin':'#c4c45f',canal:'#70c7bf',thermal:'#eb9b61',championship:'#d6b76c',lakeside:'#e9a1b1'});
 function themeAccent(theme){return THEME_ACCENTS[theme]||'#d6bd83';}
 function lightPalette(phase,inside,dark){

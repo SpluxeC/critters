@@ -950,6 +950,7 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
   const e=entriesById.get(id);if(!e)return false;
   const c=target.getContext('2d'),w=target.width,h=target.height;c.clearRect(0,0,w,h);c.imageSmoothingEnabled=false;
   if(e.fenceStyle)return fences.draw(c,(w-48)/2,(h-48)/2,48,e.fenceStyle,e.mask,e.gate||null);
+  if(e.id.startsWith('terrain:')&&e.id!=='terrain:bridge'){const kind=e.id.slice(8),im=previewImage(terrainArt.atlasFor(kind));if(!im)return false;const sw=terrainArt.SIZE/2,s=terrainArt.slot(kind);c.drawImage(im,s.x,s.y,sw,sw,4,4,w-8,h-8);return true;}
   const a=e.animation,im=previewImage(a?a.frames[editorAnimationFrame(a,now,0,true,false,null,still)]:e.art);
   if(!im)return false;
   if(e.chest)return window.CRITTERS_INTERACTIVE_ART.chest(c,previewImage,(w-32)/2,(h-32)/2,still?0:[0,0,1,2,3,3,2,1][Math.floor(now/90)%8]);
