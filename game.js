@@ -6904,7 +6904,7 @@ function drawHoshinoApprovedSolid(theme,sx,sy){
 
 function drawHoshinoFacade(b,x,y,w,h,door){
  const construction=typeof window!=='undefined'?window.CRITTERS_HOMESTEAD_CONSTRUCTION:null;
- if(construction?.isHome(b)){const im=uploadedArt(construction.sprite(homesteadConstructionStage()));if(im){const drawH=w*im.naturalHeight/im.naturalWidth;ctx.save();ctx.imageSmoothingEnabled=true;ctx.drawImage(im,x,y+h-drawH,w,drawH);ctx.restore();return;}}
+ if(construction?.isHome(b)){const stage=homesteadConstructionStage(),im=uploadedArt(construction.sprite(stage))||uploadedArt(construction.legacySprite(stage));if(im){const drawH=w*im.naturalHeight/im.naturalWidth;ctx.save();ctx.imageSmoothingEnabled=true;ctx.drawImage(im,x,y+h-drawH,w,drawH);ctx.restore();return;}}
  const theme=hoshinoRuntime?.nav?.mapDetail?.(b.sourceMap)?.settlementTheme;
  const townArt=typeof window!=='undefined'?window.CRITTERS_TOWN_ART:null;
  const hasTownArt=!!townArt&&townArt.drawFacade(ctx,uploadedArt,theme,b,x,y,w,h,door);

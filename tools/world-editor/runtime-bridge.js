@@ -876,9 +876,9 @@ window.CRITTERS_HOSHINO_EDITOR_READONLY = (async()=>{
  const entry=(id,label,category,art,extra={})=>productionEntries.push({id,label,category,art,status:'native-source',...extra});
  const town=window.CRITTERS_TOWN_ART,terrainArt=window.CRITTERS_TERRAIN_ART,fences=window.HoshinoFences;
  for(const [theme] of Object.entries(town.themes))for(const role of ['home','shop','center','landmark','tree','doors','civic']){
-  const art=town.asset(theme,role);if(art&&role!=='doors')entry('town:'+theme+':'+role,theme+' '+role,role==='tree'?'Forest':'Buildings',art,{theme,role,building:role!=='tree',placeable:role!=='tree',footprint:role==='tree'?null:{w:6,h:5}});
+  const art=town.previewAsset(theme,role);if(art&&role!=='doors')entry('town:'+theme+':'+role,theme+' '+role,role==='tree'?'Forest':'Buildings',art,{theme,role,building:role!=='tree',placeable:role!=='tree',footprint:role==='tree'?null:{w:6,h:5}});
  }
- for(const theme of Object.keys(town.themes))for(const role of ['home','shop','center','lab','gym','civic','rear'])entry('door:'+theme+':'+role,theme+' '+role+' door','Doors','assets/hoshino-town-art/v2/exterior-doors.svg',{theme,role,door:true,animated:true});
+ for(const theme of Object.keys(town.themes))for(const role of ['home','shop','center','lab','gym','civic','rear'])entry('door:'+theme+':'+role,theme+' '+role+' door','Doors',town.DOOR_ATLAS,{theme,role,door:true,animated:true});
  for(const theme of Object.keys(town.themes))for(const small of [false,true])entry('forest:tree:'+theme+(small?':small':''),theme+(small?' small tree':' tree'),'Forest brush',town.asset(theme,'tree'),{theme,small,forest:true,forestKind:'tree',forestSolid:true,placeable:true,terrain:['grass','yard'],footprint:{w:1,h:1}});
  for(const id of ['leafy-shrub','snow-shrub','fern-cluster','wildflower-grass','flower-cluster','moss-rock','cattails']){
   const a=window.CRITTERS_NATURAL_ART.source(id);if(a)entry('forest:understory:'+id,id.replace(/-/g,' '),'Forest brush',a.path,{rect:a.rect,naturalId:id,forest:true,forestKind:'understory',forestSolid:['leafy-shrub','snow-shrub'].includes(id),placeable:true,terrain:['grass','yard'],footprint:{w:1,h:1}});

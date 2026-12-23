@@ -3,7 +3,7 @@
 // and the original procedural renderer is the loading/missing-image fallback.
 (function (root) {
  'use strict';
- const BASE='assets/hoshino-town-art/v1/';
+ const BASE='assets/hoshino-town-art/v1/',HD_BASE='assets/hoshino-town-art/v3/';
  const themes=Object.freeze(Object.fromEntries(Object.entries({
   orchard:['Two Hamlets',false], 'garden-market':['Market Cross',false],
   harbor:['Canal Neighborhoods',true], memorial:['Old Quarter',true],
@@ -16,6 +16,8 @@
  const preparedArt=new Map();
  const roles=new Set(['home','shop','center','landmark','tree','doors','civic']);
  function asset(theme,role){return Object.hasOwn(themes,theme)&&roles.has(role)&&(role!=='civic'||themes[theme].civic)?BASE+theme+'/'+role+'.png':null;}
+ function hdPath(path){return typeof path==='string'&&path.startsWith(BASE)&&/\/(home|shop|center|landmark|civic)\.png$/.test(path)?HD_BASE+path.slice(BASE.length):null;}
+ function previewAsset(theme,role){const path=asset(theme,role);return hdPath(path)||path;}
  function facadeAsset(theme,b){
   if(b?.editorFacadeTheme&&b.editorFacadeRole)return asset(b.editorFacadeTheme,b.editorFacadeRole);
   if(!Object.hasOwn(themes,theme)||!b)return null;
@@ -140,6 +142,10 @@
  function drawFacade(ctx,load,theme,b,x,y,w,h,door,maskOnly=false){
   const path=facadeAsset(theme,b),im=preparedArt.has(path)?preparedArt.get(path):loadArt(load,path);if(!im||!im.naturalWidth||!im.naturalHeight||w<=0||h<=0)return false;
   const rect={x,y,w,h},socket=facadeDoorRect(im,rect);
+  // Use the original sprite for all geometry and mask-only draws. HD art is visual only.
+  const hd=maskOnly?null:loadArt(load,hdPath(path)),factor=hd?.naturalWidth/im.naturalWidth;
+  const visual=hd&&Number.isInteger(factor)&&factor>=4&&hd.naturalHeight===im.naturalHeight*factor?hd:im,k=visual===im?1:factor;
+  const draw=(sx,sy,sw,sh,dx,dy,dw,dh)=>ctx.drawImage(visual,sx*k,sy*k,sw*k,sh*k,dx,dy,dw,dh);
   // A 15x26 frame is always drawn at a uniform scale. The opening is
   // one tile wide even on the largest civic buildings.
   const threshold=door?door.x+16:socket.x+socket.w/2;
@@ -154,25 +160,25 @@
   ctx.save();ctx.imageSmoothingEnabled=false;
   if(door&&w>2&&left>0&&right<w){
    const iw=im.naturalWidth,ih=im.naturalHeight,sl=Math.max(1,Math.min(iw-2,Math.round(left/w*iw))),sr=Math.max(sl+1,Math.min(iw-1,Math.round(right/w*iw)));
-   ctx.drawImage(im,0,0,sl,ih,x,y,destLeft,h);
-   ctx.drawImage(im,sl,0,sr-sl,ih,x+destLeft,y,dw,h);
-   ctx.drawImage(im,sr,0,iw-sr,ih,x+destRight,y,w-destRight,h);
+   draw(0,0,sl,ih,x,y,destLeft,h);
+   draw(sl,0,sr-sl,ih,x+destLeft,y,dw,h);
+   draw(sr,0,iw-sr,ih,x+destRight,y,w-destRight,h);
    // Fill the remapped blank socket above/below the actual door with
    // adjacent facade pixels, so oversized sockets cannot look like doors.
    const r=door.artRect,top=Math.max(y,socket.y),bottom=Math.min(y+h,socket.y+socket.h);
    const sy=Math.max(0,Math.min(ih-1,Math.floor((top-y)/h*ih)));
    const sh=Math.max(1,Math.min(ih-sy,Math.ceil((bottom-top)/h*ih)));
    const sx=Math.max(0,sl-2);
-   if(r.y>top)ctx.drawImage(im,sx,sy,1,sh,x+destLeft,top,dw,Math.min(bottom,r.y)-top);
-   if(r.y+r.h<bottom)ctx.drawImage(im,sx,sy,1,sh,x+destLeft,r.y+r.h,dw,bottom-r.y-r.h);
+   if(r.y>top)draw(sx,sy,1,sh,x+destLeft,top,dw,Math.min(bottom,r.y)-top);
+   if(r.y+r.h<bottom)draw(sx,sy,1,sh,x+destLeft,r.y+r.h,dw,bottom-r.y-r.h);
   }else{
-   ctx.drawImage(im,x,y,w,h);
+   ctx.drawImage(visual,x,y,w,h);
   }
   ctx.restore();return true;
  }
 
  // The atlas uses one row per settlement and four frames per building role.
- const DOOR_ATLAS='assets/hoshino-town-art/v2/exterior-doors.svg';
+ const DOOR_ATLAS='assets/hoshino-town-art/v3/exterior-doors.svg',LEGACY_DOOR_ATLAS='assets/hoshino-town-art/v2/exterior-doors.svg';
  const DOOR_ROLES=Object.freeze(['home','shop','center','lab','gym','civic','rear']);
  const DOOR_THEMES=Object.freeze(Object.keys(themes));
  function doorRole(b,door){
@@ -184,22 +190,24 @@
  function doorAtlasFrame(theme,role,frame){
   const row=Math.max(0,DOOR_THEMES.indexOf(theme)),col=Math.max(0,DOOR_ROLES.indexOf(role));
   const f=Math.max(0,Math.min(3,Math.trunc(frame)||0));
-  return {x:(col*4+f)*30,y:row*52,w:30,h:52};
+  return {x:(col*4+f)*120,y:row*208,w:120,h:208};
  }
  function drawDoor(ctx,load,theme,door,b){
   if(!door)return false;
   const f=doorAtlasFrame(theme,doorRole(b,door),door.frame),r=door.artRect||{x:door.x+1,y:door.y-21,w:30,h:52};
   const im=loadArt(load,DOOR_ATLAS);
-  if(im?.naturalWidth===840&&im.naturalHeight===728){
+  if(im?.naturalWidth===3360&&im.naturalHeight===2912){
    ctx.save();ctx.imageSmoothingEnabled=false;
    // The sprite supplies its own frame, recess and threshold; no opaque
    // rectangle is painted behind its transparent trim.
    ctx.drawImage(im,f.x,f.y,f.w,f.h,r.x,r.y,r.w,r.h);ctx.restore();return true;
   }
+  // Preserve the original animated atlas while the HD atlas loads or if it fails.
+  const legacy=loadArt(load,LEGACY_DOOR_ATLAS);if(legacy?.naturalWidth===840&&legacy.naturalHeight===728){ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(legacy,f.x/4,f.y/4,f.w/4,f.h/4,r.x,r.y,r.w,r.h);ctx.restore();return true;}
   // Preserve a visible door during asynchronous atlas loading or a failed asset.
   const old=loadArt(load,asset(theme,'doors'));if(!old||old.naturalWidth!==60||old.naturalHeight!==26)return false;
   ctx.save();ctx.imageSmoothingEnabled=false;
-  ctx.drawImage(old,(f.x/30%4)*15,0,15,26,r.x,r.y,r.w,r.h);ctx.restore();return true;
+  ctx.drawImage(old,(f.x/120%4)*15,0,15,26,r.x,r.y,r.w,r.h);ctx.restore();return true;
  }
 
  function drawTree(ctx,load,theme,x,y){
@@ -320,5 +328,5 @@
   }
   return {buildings,openCells};
  }
- root.CRITTERS_TOWN_ART=Object.freeze({themes,asset,facadeAsset,facadeRect,facadeDoorRect,facadeShadowProfile,facadeShadowGeometry,drawFacadeShadow,drawFacade,doorRole,doorAtlasFrame,drawDoor,drawTree,groundMaterial,facadeOpenCells,facadeGroundFootprint,prepareCollision});
+ root.CRITTERS_TOWN_ART=Object.freeze({themes,asset,previewAsset,hdPath,DOOR_ATLAS,facadeAsset,facadeRect,facadeDoorRect,facadeShadowProfile,facadeShadowGeometry,drawFacadeShadow,drawFacade,doorRole,doorAtlasFrame,drawDoor,drawTree,groundMaterial,facadeOpenCells,facadeGroundFootprint,prepareCollision});
 })(window);

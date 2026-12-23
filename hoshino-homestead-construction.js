@@ -8,7 +8,7 @@ const milestones=Object.freeze([
  {name:'Walls and roofing',sign:'The walls and roof are being completed.'},
  {name:'Finishing work',sign:'The crew is finishing the porch, trim and grounds.'},
  {name:'Complete',sign:'Construction complete. Speak with your family and the property caretaker to purchase the home for 10,000.'}
-].map((v,i)=>Object.freeze({...v,badge:i,art:BASE+'farmhouse/stage-'+i+'.png'})));
+].map((v,i)=>Object.freeze({...v,badge:i,art:'assets/hoshino-homestead/v2/farmhouse/stage-'+i+'.png',legacyArt:BASE+'farmhouse/stage-'+i+'.png'})));
 const workers=Object.freeze([
  {role:'foreman',name:'Construction foreman',min:0,max:3,offset:[-3,10],facing:'N',art:'npc-job-gate-attendant',dialogue:['We are laying the foundation.','The frame is coming along nicely.','The roof and walls are taking shape.','Just a few finishing touches left.']},
  {role:'mason',name:'Mason',min:0,max:0,offset:[-2,5],facing:'E',art:'npc-job-stone-carver',dialogue:['These stones need to sit level.']},
@@ -21,7 +21,8 @@ function stage(state){if(state?.homestead?.owned)return 4;const n=Number(state?.
 const isHome=b=>b?.id===HOME||b?.name==='Personal Home'&&b?.sourceMap===MAP;
 const visible=(n,value)=>!n?.constructionVisibility||value>=n.constructionVisibility.min&&value<=n.constructionVisibility.max;
 const dialogue=(n,value)=>n?.constructionDialogue?.[value]||n?.dialogue||'We are working on the property.';
-const sprite=value=>milestones[Math.min(4,Math.max(0,Math.floor(Number(value)||0)))].art;
+const milestone=value=>milestones[Math.min(4,Math.max(0,Math.floor(Number(value)||0)))];
+const sprite=value=>milestone(value).art,legacySprite=value=>milestone(value).legacyArt;
 const propNames=['lumber-stack','timber-logs','stone-blocks','stone-pile','supply-sack','timber-beams','supply-crate','workbench','toolbox','paint-buckets','wheelbarrow','shovels','tool-crate','paving-stones','mortar-sack','scaffold-tall','scaffold-low','sawhorse','ladder','canvas-screen','temporary-posts','roof-tile-stack','rope-fence','temporary-fence','warning-barrier','construction-sign','site-sign'];
 const props=Object.freeze(propNames.map(id=>Object.freeze({id,art:BASE+'construction/'+id+'.png'})));
 function configure(blueprint){
@@ -45,6 +46,6 @@ const farmNames=["compost-bin","harvest-basket","harvest-crates","plot-sign","po
 const assets=Object.freeze([...props.map(p=>({id:'homestead-construction-'+p.id,art:p.art,category:'Homestead construction',placeable:true,construction:true,depth:true,w:30,h:42})),...farmNames.map(n=>({id:'homestead-farm-'+n,art:BASE+'farm/'+n+'.png',category:'Homestead farm',placeable:true,depth:!n.startsWith('soil-'),w:30,h:n.startsWith('soil-')?24:n.includes('-tree-')?48:36})),...milestones.map((m,i)=>({id:'homestead-farmhouse-stage-'+i,art:m.art,category:'Homestead farmhouse',placeable:false,editorScenery:true,depth:true,w:128,h:112})),{id:'homestead-worker-tools',art:BASE+'workers/hand-tools.png',category:'Homestead workers',placeable:false,editorScenery:true,depth:true,w:30,h:36}].map(Object.freeze));
 const byId=new Map(assets.map(a=>[a.id,a]));
 const asset=id=>byId.get(id)||null;
-const api={BASE,MAP,HOME,milestones,workers,props,stage,isHome,visible,dialogue,sprite,configure,assets,asset,berries,growth};
+const api={BASE,MAP,HOME,milestones,workers,props,stage,isHome,visible,dialogue,sprite,legacySprite,configure,assets,asset,berries,growth};
 if(typeof module==='object'&&module.exports)module.exports=api;else root.CRITTERS_HOMESTEAD_CONSTRUCTION=Object.freeze(api);
 })(typeof window==='undefined'?globalThis:window);
