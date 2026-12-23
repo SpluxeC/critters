@@ -9,7 +9,7 @@ const mod=(v,n)=>((v%n)+n)%n;
 function valid(im){return !!im&&im.naturalWidth===128&&im.naturalHeight===256;}
 function variant(x,y,salt=0){return (Math.imul(x,73856093)^Math.imul(y,19349663)^Math.imul(salt,83492791))>>>0&1;}
 function bankRow(kind){
- if(!kind||['water','bridge','road','path'].includes(kind))return null;
+ if(!kind||['water','bridge','road','path','seawall','seawall-access'].includes(kind))return null;
  if(['sand','beach','desert'].includes(kind))return 3;
  if(['rock','mountain','volcanic','cavewall'].includes(kind))return 4;
  if(kind==='snow')return 5;
@@ -75,5 +75,9 @@ function drawWaterfall(target,im,x,y,side,now,still=false){
 const MODULAR_ATLAS='assets/hoshino-waterfront-art/v2/modular-bridges.svg';
 function modularSlot(s){if(s?.family!=='bridge')return null;const n=((s.width===5?6:0)+(s.bridgeAxis==='ns'?s.width:0)+s.lane)*5+['start','mid-a','mid-b','mid-c','end'].indexOf(s.part);return {x:n%10*64,y:Math.floor(n/10)*64}}
 function drawModular(target,im,s,x,y){const r=modularSlot(s);if(!r||im?.naturalWidth!==640||im?.naturalHeight!==512)return false;target.drawImage(im,r.x,r.y,64,64,x,y,32,32);return true}
-root.CRITTERS_WATERFRONT_ART=Object.freeze({MODULAR_ATLAS,modularSlot,drawModular,ATLAS,valid,variant,bankRow,bankPlan,bridgePlan,reefPlan,waterfallFrame,drawBank,drawBridge,drawReef,drawWaterfall});
+const SEAWALL_ATLAS='assets/hoshino-waterfront-art/v2/concrete-seawalls.svg',SEAWALL_IDS=Object.freeze(["build:seawall:straight:n","build:seawall:straight:e","build:seawall:straight:s","build:seawall:straight:w","build:seawall:outer:ne","build:seawall:inner:ne","build:seawall:outer:se","build:seawall:inner:se","build:seawall:outer:sw","build:seawall:inner:sw","build:seawall:outer:nw","build:seawall:inner:nw","build:seawall:cap:n:start","build:seawall:cap:n:end","build:seawall:cap:e:start","build:seawall:cap:e:end","build:seawall:cap:s:start","build:seawall:cap:s:end","build:seawall:cap:w:start","build:seawall:cap:w:end","build:seawall:stairs:n","build:seawall:stairs:e","build:seawall:stairs:s","build:seawall:stairs:w","build:seawall:lip:n","build:seawall:lip:e","build:seawall:lip:s","build:seawall:lip:w"]);
+function seawallSlot(s){if(s?.family!=='seawall')return null;const i=SEAWALL_IDS.indexOf('build:seawall:'+s.wallKind+':'+s.waterSide+(s.end?':'+s.end:''));return i<0?null:{x:i%7*64,y:Math.floor(i/7)*64}}
+function seawallArt(s,neighbor){if(s?.wallKind!=='straight')return s;const i=['n','e','s','w'].indexOf(s.waterSide),[dx,dy]=CARDINALS[(i+1)%4],a=neighbor(-dx,-dy),b=neighbor(dx,dy),connected=v=>v?.family==='seawall'&&(v.waterSide.includes(s.waterSide)||v.wallKind==='inner');if(connected(a)===connected(b))return s;return {...s,wallKind:'cap',end:connected(a)?'end':'start'}}
+function drawSeawall(target,im,s,x,y,neighbor){const r=seawallSlot(seawallArt(s,neighbor));if(!r||im?.naturalWidth!==448||im?.naturalHeight!==256)return false;target.drawImage(im,r.x,r.y,64,64,x,y,32,32);return true}
+root.CRITTERS_WATERFRONT_ART=Object.freeze({SEAWALL_ATLAS,SEAWALL_IDS,seawallSlot,seawallArt,drawSeawall,MODULAR_ATLAS,modularSlot,drawModular,ATLAS,valid,variant,bankRow,bankPlan,bridgePlan,reefPlan,waterfallFrame,drawBank,drawBridge,drawReef,drawWaterfall});
 })(typeof window!=='undefined'?window:globalThis);

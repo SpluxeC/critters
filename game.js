@@ -7647,7 +7647,7 @@ function drawHoshinoBridgeEdges(nav,x,y,sx,sy,target){
  }
 }
 function drawHoshinoGround(nav,kind,x,y,sx,sy,colors,gymName='',target=ctx){
- const gym=HOSHINO_GYM_STYLES[gymName],texture=typeof window!=='undefined'?window.CRITTERS_TERRAIN_ART:null;let pending=false;
+ const gym=HOSHINO_GYM_STYLES[gymName],texture=typeof window!=='undefined'?window.CRITTERS_TERRAIN_ART:null;let pending=false;const wall=nav.seawall?.(x,y);if(wall)kind='concrete';
  const texturePath=texture?.atlasFor?.(kind)||texture?.ATLAS;
  const textureImage=texture?.slot(kind)?uploadedArt(texturePath):null;
  if(texture?.slot(kind)&&!textureImage&&!failedUploadedArt.has(texturePath))pending=true;
@@ -7671,7 +7671,7 @@ function drawHoshinoGround(nav,kind,x,y,sx,sy,colors,gymName='',target=ctx){
  const waterfront=typeof window!=='undefined'?window.CRITTERS_WATERFRONT_ART:null;
  const waterfrontImage=waterfront&&['water','bridge'].includes(kind)?uploadedArt(waterfront.ATLAS):null;
  if(waterfront&&['water','bridge'].includes(kind)&&!waterfrontImage&&!failedUploadedArt.has(waterfront.ATLAS))pending=true;
- const waterfrontNeighbor=(dx,dy)=>hoshinoVisualKind(nav.tile(x+dx,y+dy));
+ const waterfrontNeighbor=(dx,dy)=>{const wall=nav.seawall?.(x+dx,y+dy);return wall?(wall.wallKind==='stairs'?'seawall-access':'seawall'):hoshinoVisualKind(nav.tile(x+dx,y+dy));};
  // Shared surface keys never receive internal borders.
  if(kind==='water'&&!waterfront?.drawBank(target,waterfrontImage,sx,sy,x,y,waterfrontNeighbor)){
   const edges=hoshinoGroundEdges(nav,kind,x,y);
@@ -7680,7 +7680,8 @@ function drawHoshinoGround(nav,kind,x,y,sx,sy,colors,gymName='',target=ctx){
  // Apply shared verges to natural ground as well as route and paving tiles.
  if(['path','road','stone','plaza','grass','yard','forest','snow','rice','swamp','desert','sand','beach','rock','mountain','volcanic','brick','cobblestone','gravel','dirt','sandstone-paving','grass-pavers','asphalt','asphalt-marked'].includes(kind))drawHoshinoPathVerge(nav,x,y,sx,sy,target,kind,textureImage);
  if(kind==='bridge'){const modular=nav.bridge?.(x,y),im=modular&&uploadedArt(waterfront.MODULAR_ATLAS);if(modular&&!im&&!failedUploadedArt.has(waterfront.MODULAR_ATLAS))pending=true;if(!(modular&&waterfront.drawModular(target,im,modular,sx,sy))&&!waterfront?.drawBridge(target,waterfrontImage,sx,sy,waterfrontNeighbor))drawHoshinoBridgeEdges(nav,x,y,sx,sy,target);}
- if(['concrete','sidewalk','asphalt-marked'].includes(kind)&&texture?.CURB_ATLAS){const overlay=uploadedArt(texture.CURB_ATLAS);if(!overlay&&!failedUploadedArt.has(texture.CURB_ATLAS))pending=true;if(overlay){if(kind==='asphalt-marked')texture.drawRoadMark(target,overlay,sx,sy,x,y,waterfrontNeighbor);else texture.drawCurb(target,overlay,kind,sx,sy,waterfrontNeighbor);}}
+ if(!wall&&['concrete','sidewalk','asphalt-marked'].includes(kind)&&texture?.CURB_ATLAS){const overlay=uploadedArt(texture.CURB_ATLAS);if(!overlay&&!failedUploadedArt.has(texture.CURB_ATLAS))pending=true;if(overlay){if(kind==='asphalt-marked')texture.drawRoadMark(target,overlay,sx,sy,x,y,waterfrontNeighbor);else texture.drawCurb(target,overlay,kind,sx,sy,waterfrontNeighbor);}}
+ if(wall&&waterfront?.SEAWALL_ATLAS){const im=uploadedArt(waterfront.SEAWALL_ATLAS);if(!im&&!failedUploadedArt.has(waterfront.SEAWALL_ATLAS))pending=true;if(!waterfront.drawSeawall(target,im,wall,sx,sy,(dx,dy)=>nav.seawall?.(x+dx,y+dy))){target.fillStyle='#99998c';target.fillRect(sx,sy,32,32);}}
  return pending;
 }
 // Rasterize at native world-pixel resolution, then scale the entire terrain as
@@ -7733,7 +7734,7 @@ function drawHoshinoGroundLayer(r,p,ox,oy,vw,vh,colors,gymName){
   canvas.width=(layer.right-layer.left)*S*scale;canvas.height=(layer.bottom-layer.top)*S*scale;
   const g=canvas.getContext('2d');g.imageSmoothingEnabled=false;g.setTransform(scale,0,0,scale,0,0);
   g.fillStyle='#263d3c';g.fillRect(0,0,canvas.width/scale,canvas.height/scale);
-  const visualNav={bridge:(a,b)=>{const edited=r.editorBridge?.(a,b);if(edited!==undefined)return edited;const raw=p.map==='outdoor'?r.surface.sample(a,b):null,q=raw?.position;if(!q)return null;const rec=q.map==='region'?raw.tile?.worldEditConstruction:r.nav.mapDetail(q.map)?.editorWorldConstruction?.[q.x+','+q.y];return rec?.family==='bridge'?rec:null;},tile:(a,b)=>{
+  const visualNav={seawall:(a,b)=>{const edited=r.editorSeawall?.(a,b);if(edited!==undefined)return edited;const raw=p.map==='outdoor'?r.surface.sample(a,b):null,q=raw?.position;if(!q)return null;const rec=q.map==='region'?raw.tile?.worldEditConstruction:r.nav.mapDetail(q.map)?.editorWorldConstruction?.[q.x+','+q.y];return rec?.family==='seawall'?rec:null;},bridge:(a,b)=>{const edited=r.editorBridge?.(a,b);if(edited!==undefined)return edited;const raw=p.map==='outdoor'?r.surface.sample(a,b):null,q=raw?.position;if(!q)return null;const rec=q.map==='region'?raw.tile?.worldEditConstruction:r.nav.mapDetail(q.map)?.editorWorldConstruction?.[q.x+','+q.y];return rec?.family==='bridge'?rec:null;},tile:(a,b)=>{
    const sample=p.map==='outdoor'?r.surface.sample(a,b):null;
    const tile=sample?hoshinoProjectedVisualTile(r,sample):hoshinoOutdoorTile(r,p,a,b);
    const q=sample?.position;

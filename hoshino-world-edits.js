@@ -179,7 +179,23 @@ function bridgeSpec(id){const m=/^build:bridge:(3|5):(ew|ns):([0-4]):(start|mid-
 function bridgeCells(a,b,width,axis='auto'){if(![a.x,a.y,b.x,b.y].every(Number.isInteger)||![3,5].includes(width))throw Error('Invalid bridge width or coordinates');if(axis==='auto')axis=Math.abs(b.x-a.x)>=Math.abs(b.y-a.y)?'ew':'ns';if(!['ew','ns'].includes(axis))throw Error('Invalid bridge axis');const ew=axis==='ew',first=Math.min(ew?a.x:a.y,ew?b.x:b.y),last=Math.max(ew?a.x:a.y,ew?b.x:b.y),center=ew?a.y:a.x,len=last-first+1;if(len<2||len>2000||len*width>10000)throw Error('Bridge needs 2–2000 strips (max 10,000 cells)');const cells=[];for(let i=0;i<len;i++)for(let lane=0;lane<width;lane++){const part=i===0?'start':i===len-1?'end':['mid-a','mid-b','mid-c'][(i-1)%3],cross=center-Math.floor(width/2)+lane;cells.push({x:ew?first+i:cross,y:ew?cross:first+i,assetId:'build:bridge:'+width+':'+axis+':'+lane+':'+part})}return cells;}
 function bridgeGroup(x,y,read){const s=read(x,y);if(s?.family!=='bridge')return null;const ew=s.bridgeAxis==='ew',dx=ew?1:0,dy=ew?0:1,compatible=a=>a?.family==='bridge'&&a.width===s.width&&a.bridgeAxis===s.bridgeAxis&&a.lane===s.lane;let sx=x,sy=y,ex=x,ey=y,n=0;while(read(sx,sy)?.part!=='start'){if(++n>2000||!compatible(read(sx-dx,sy-dy)))throw Error('Incomplete bridge start');sx-=dx;sy-=dy}n=0;while(read(ex,ey)?.part!=='end'){if(++n>2000||!compatible(read(ex+dx,ey+dy)))throw Error('Incomplete bridge end');ex+=dx;ey+=dy}const offset=Math.floor(s.width/2)-s.lane,a={x:sx+dy*offset,y:sy+dx*offset},b={x:ex+dy*offset,y:ey+dx*offset},cells=bridgeCells(a,b,s.width,s.bridgeAxis);for(const p of cells){const t=read(p.x,p.y),w=bridgeSpec(p.assetId);if(!t||t.family!=='bridge'||t.width!==w.width||t.bridgeAxis!==w.bridgeAxis||t.lane!==w.lane||t.part!==w.part)throw Error('Incomplete or inconsistent bridge footprint')}return {a,b,width:s.width,axis:s.bridgeAxis,cells};}
 function validateBridgeGroups(points,read){const seen=new Set();for(const p of points){const k=p.x+','+p.y;if(seen.has(k)||read(p.x,p.y)?.family!=='bridge')continue;const group=bridgeGroup(p.x,p.y,read);for(const q of group.cells)seen.add(q.x+','+q.y)}return seen.size;}
+const WALL_DIRS=['n','e','s','w'],WALL_CORNERS=['ne','se','sw','nw'],WALL_CARD=[[0,-1],[1,0],[0,1],[-1,0]],WALL_DIAG=[[1,-1],[1,1],[-1,1],[-1,-1]];
+function seawallSpec(id){const m=/^build:seawall:(straight|outer|inner|stairs|lip|cap):(n|e|s|w|ne|se|sw|nw)(?::(start|end))?$/.exec(id||'');if(!m)return null;const [,kind,side,end]=m,corner=['outer','inner'].includes(kind);if(corner?!WALL_CORNERS.includes(side)||end:!WALL_DIRS.includes(side)||(kind==='cap')!==!!end)return null;return {family:'seawall',wallKind:kind,waterSide:side,end:end||null,blocking:!['stairs','lip'].includes(kind)};}
+function seawallPlan(neighbor,orientation='auto',mode='wall'){
+ const wet=WALL_CARD.map(([dx,dy])=>neighbor(dx,dy)==='water'),indices=wet.flatMap((v,i)=>v?[i]:[]),diagonal=WALL_DIAG.map(([dx,dy])=>neighbor(dx,dy)==='water');
+ if(!['wall','stairs','lip'].includes(mode))throw Error('Unknown seawall mode');
+ if(orientation!=='auto'){const i=WALL_DIRS.indexOf(orientation);if(i<0||!wet[i]||indices.length!==1)throw Error('Choose the sole water-facing side or use Auto for a corner');return 'build:seawall:'+(mode==='wall'?'straight':mode)+':'+orientation;}
+ if(indices.length===1)return 'build:seawall:'+(mode==='wall'?'straight':mode)+':'+WALL_DIRS[indices[0]];
+ if(mode!=='wall')throw Error('Access and coping require a straight shoreline');
+ if(indices.length===2){const i=WALL_CORNERS.findIndex((_,i)=>wet[i]&&wet[(i+1)%4]);if(i>=0)return 'build:seawall:outer:'+WALL_CORNERS[i];}
+ if(indices.length===0&&diagonal.filter(Boolean).length===1)return 'build:seawall:inner:'+WALL_CORNERS[diagonal.indexOf(true)];
+ throw Error('Seawall requires an unambiguous land-side shoreline');
+}
+function seawallMatches(s,neighbor){if(s?.family!=='seawall')return false;try{const mode=['stairs','lip'].includes(s.wallKind)?s.wallKind:'wall',plan=seawallSpec(seawallPlan(neighbor,'auto',mode));return plan.waterSide===s.waterSide&&(s.wallKind==='cap'?plan.wallKind==='straight':s.wallKind===plan.wallKind)}catch(e){return false}}
+function seawallArt(s,neighbor){if(s?.wallKind!=='straight')return s;const i=WALL_DIRS.indexOf(s.waterSide),[dx,dy]=WALL_CARD[(i+1)%4],a=neighbor(-dx,-dy),b=neighbor(dx,dy),connected=v=>v?.family==='seawall'&&v.waterSide.includes(s.waterSide)||v?.family==='seawall'&&v.wallKind==='inner';if(connected(a)===connected(b))return s;return {...s,wallKind:'cap',end:connected(a)?'end':'start'};}
+const WALL_LAND=['grass','yard','path','road','plaza','stone','sand','beach','snow','desert','concrete','asphalt','asphalt-marked','sidewalk','brick','cobblestone','gravel','dirt','sandstone-paving','grass-pavers'];
 function constructionSpec(id){
+ const seawall=seawallSpec(id);if(seawall)return seawall;
  const bridge=bridgeSpec(id);if(bridge)return bridge;
  const fence=fenceSpec(id);if(fence)return fence;
  if(id==='build:pond')return {family:'pond',blocking:true,axis:null};
@@ -191,7 +207,7 @@ function validFence(a){
  return a===null||!!a&&typeof a.id==='string'&&!!a.id&&a.id.length<=500&&constructionSpec(a.assetId)&&a.origin==='native'&&Object.keys(a).sort().join(',')==='assetId,id,origin';
 }
 function validateConstructionRecord(r){
- const bridge=!!(bridgeSpec(r?.before?.assetId)||bridgeSpec(r?.after?.assetId));
+ const bridge=!!(bridgeSpec(r?.before?.assetId)||bridgeSpec(r?.after?.assetId)||seawallSpec(r?.before?.assetId)||seawallSpec(r?.after?.assetId));
  if(!r||typeof r.map!=='string'||!r.map||r.map.startsWith('interior:')||!['x','y','localX','localY'].every(k=>Number.isInteger(r[k])&&r[k]>=0)||r.map==='region'&&(r.x!==r.localX||r.y!==r.localY)||!validFence(r.before)||!validFence(r.after)||r.before===null&&r.after===null)throw Error('Invalid persistent construction operation');
  if(bridge?!MATERIALS.includes(r.terrain):(!['grass','yard','water'].includes(r.terrain)||r.terrain==='water'&&constructionSpec(r.before?.assetId)?.family!=='pond'))throw Error('Invalid construction substrate');
  return r;
@@ -202,6 +218,8 @@ function constructionRecord(r,asset,ctx){
  const raw=ctx.surface.sample(r.x,r.y),p=raw?.position,prior=p&&(p.map==='region'?raw.tile?.worldEditConstruction:ctx.blueprint.details[p.map]?.editorWorldConstruction?.[p.x+','+p.y]);
  const bridge=!!bridgeSpec(asset?.assetId)||prior?.family==='bridge';
  const v=physicalTarget(r,ctx,{construction:true,bridge}),old=currentFence(v);
+ const wall=seawallSpec(asset?.assetId),oldWall=old?.family==='seawall';
+ if(wall||oldWall){if((asset&&!wall)||(old&&!oldWall)||!WALL_LAND.includes(v.material)||v.nativeForest||v.habitat||v.m?.kind==='interior'||v.m?.kind==='cave'||v.m?.editorCollision?.[v.k]||v.m?.editorWorldRuleBlocks?.[v.k]||v.t.worldEditRuleBlock||v.m?.hinodeLandscape?.placements?.[v.k]||v.m?.residentialYards?.fences?.[v.k]||(!old&&(v.m?.editorWorldBlocks?.[v.k]||v.t.worldEditBlocked)))throw Error('Protected seawall target');if(wall&&!seawallMatches(wall,(dx,dy)=>{const raw=ctx.surface.sample(r.x+dx,r.y+dy);return raw?ctx.visualKind(raw):null}))throw Error('Seawall orientation does not match shoreline');return validateConstructionRecord({x:r.x,y:r.y,map:r.map,localX:r.localX,localY:r.localY,terrain:v.material,before:old?clone(old.asset):null,after:asset?{id:asset.id,assetId:asset.assetId,origin:'native'}:null});}
  if(bridge){
   const allowed=['grass','yard','water','path','road','plaza','stone','sand','beach','snow','desert','concrete','asphalt','asphalt-marked','sidewalk','brick','cobblestone','gravel','dirt','sandstone-paving','grass-pavers'];
   const blocked=v.nativeForest||(v.habitat&&v.habitat!=='water')||v.m?.kind==='cave'||v.m?.kind==='interior'||v.m?.editorCollision?.[v.k]||v.m?.editorWorldRuleBlocks?.[v.k]||v.t.worldEditRuleBlock||v.m?.hinodeLandscape?.placements?.[v.k]||v.m?.residentialYards?.fences?.[v.k]||(!old&&(v.m?.editorWorldBlocks?.[v.k]||v.t.worldEditBlocked||!allowed.includes(v.material)))||(old&&old.family!=='bridge')||(asset&&!bridgeSpec(asset.assetId));
@@ -230,7 +248,7 @@ function applyConstruction(records,ctx){
  if(!records.length)return;
  const prepared=records.map(r=>{const expected=constructionRecord(r,r.after,ctx);if(!same(r,expected))throw Error('Fence evidence baseline changed');return {r,v:physicalTarget(r,ctx,{construction:true,bridge:!!bridgeSpec(r.after?.assetId)||!!bridgeSpec(r.before?.assetId)})}});
  const graphs=graphBaselines(records,ctx);
- const newBlocks=prepared.filter(({r})=>r.map==='region'&&r.after&&!r.before&&!bridgeSpec(r.after.assetId));
+ const newBlocks=prepared.filter(({r})=>r.map==='region'&&r.after&&!r.before&&!bridgeSpec(r.after.assetId)&&constructionSpec(r.after.assetId)?.blocking);
  const changed=new Map(records.map(r=>[key(r.map,r.localX,r.localY),r.after?constructionSpec(r.after.assetId):null]));for(const map of new Set(records.map(r=>r.map))){const list=records.filter(r=>r.map===map).flatMap(r=>[{x:r.localX,y:r.localY},...CARD.map(([dx,dy])=>({x:r.localX+dx,y:r.localY+dy}))]);validateBridgeGroups(list,(x,y)=>changed.has(key(map,x,y))?changed.get(key(map,x,y)):fenceAt(ctx,map,x,y));}
  if(newBlocks.length)regionalForestGuard(ctx.blueprint,ctx.terrain,ctx.surface,ctx.nav,newBlocks.map(({r})=>({x:r.x,y:r.y,boundary:true})),CAPS);
  const affected=new Map();
@@ -245,7 +263,7 @@ function applyConstruction(records,ctx){
   else{
    (v.m.editorWorldConstruction??=Object.create(null))[v.k]=a;
    (v.m.editorWorldBlocks??=Object.create(null))[v.k]=!!a?.blocking;
-   if(old&&old.family!=='fence'){delete v.m.elevation[v.k];v.m.terrain[v.p.y*v.m.w+v.p.x]=old.baseMaterial;delete v.m.editorWorldMaterials?.[v.k]}
+   if(old&&old.family!=='fence'&&old.family!=='seawall'){delete v.m.elevation[v.k];v.m.terrain[v.p.y*v.m.w+v.p.x]=old.baseMaterial;delete v.m.editorWorldMaterials?.[v.k]}
    if(a?.family==='bridge'){v.m.terrain[v.p.y*v.m.w+v.p.x]='bridge';(v.m.editorWorldMaterials??={})[v.k]='bridge';}else if(a?.family==='pond'){v.m.terrain[v.p.y*v.m.w+v.p.x]='water';(v.m.editorWorldMaterials??={})[v.k]='water'}else if(a&&['cliff','raised','stairs'].includes(a.family))v.m.elevation[v.k]={kind:a.family==='raised'?'high':a.family,level:a.level,direction:a.direction||'N'};
    if(old?.property){const yards=v.m.residentialYards;delete yards.fences[v.k];if(a?.blocking)yards.fences[v.k]={x:v.p.x,y:v.p.y,property:old.property,style:a.style,mask:0};const lot=yards.lots?.find(l=>l.id===old.property);if(lot&&!a)lot.fence=lot.fence.filter(k=>k!==v.k)}
   }
@@ -257,7 +275,7 @@ function applyConstruction(records,ctx){
   let mask=0;
   for(let i=0;i<4;i++){
    const [dx,dy]=CARD[i],n=fenceAt(ctx,map,x+dx,y+dy);
-   if(n&&a.family===n.family&&a.family!=='bridge'){if(a.property!==n.property){if(a.property&&n.property)continue;throw Error('Joining distinct property or public fence networks requires property review')}if(fenceNeighbor(a,n,i))mask|=1<<i;else if(a.family==='fence'||['raised','cliff'].includes(a.family)&&a.level!==n.level)throw Error('Incompatible adjacent construction joins')}
+   if(n&&a.family===n.family&&a.family!=='bridge'&&a.family!=='seawall'){if(a.property!==n.property){if(a.property&&n.property)continue;throw Error('Joining distinct property or public fence networks requires property review')}if(fenceNeighbor(a,n,i))mask|=1<<i;else if(a.family==='fence'||['raised','cliff'].includes(a.family)&&a.level!==n.level)throw Error('Incompatible adjacent construction joins')}
   }
   if(a.gate&&mask!==(a.axis==='horizontal'?10:5))throw Error('Fence gate requires compatible fence ends');
   const updated={...a,mask};
@@ -734,6 +752,6 @@ function aquaticTarget(raw,detail,habitatRule){
  const config=typeof t==='object'?t.encounterConfig:detail?.encounterConfig?.[k];
  return config&&Number.isFinite(config.rate)&&config.rate>0&&Array.isArray(config.entries)&&config.entries.length?{position:{...p},config:clone(config)}:null;
 }
-const api={MANIFEST,FORMAT,VERSION,MAX,MATERIALS,forestSpec,validateBridgeGroups,key,same,validateManifest,validateBatch,buildLayers,load,mergeFirstMap,assertSceneryTarget,assertForestTarget,assertTerrainTarget,applyPhysical,aquaticTarget,validateEncounterRecord,encounterRecord,applyEncounters,fenceSpec,constructionSpec,validateConstructionRecord,constructionRecord,applyConstruction,validateObjectRecord,objectRecord,applyObjects,knownRequirement,validateRuleRecord,blockRecord,gateRecord,applyRules,verifyRegionalGateRecord,validateLayeredRecord,layeredRecord,applyLayered,validateEntranceRecord,applyEntrances,recoverEntrance,remapEntranceGraph,applyNativeEntrances};
+const api={MANIFEST,FORMAT,VERSION,MAX,MATERIALS,forestSpec,validateBridgeGroups,seawallSpec,seawallMatches,key,same,validateManifest,validateBatch,buildLayers,load,mergeFirstMap,assertSceneryTarget,assertForestTarget,assertTerrainTarget,applyPhysical,aquaticTarget,validateEncounterRecord,encounterRecord,applyEncounters,fenceSpec,constructionSpec,validateConstructionRecord,constructionRecord,applyConstruction,validateObjectRecord,objectRecord,applyObjects,knownRequirement,validateRuleRecord,blockRecord,gateRecord,applyRules,verifyRegionalGateRecord,validateLayeredRecord,layeredRecord,applyLayered,validateEntranceRecord,applyEntrances,recoverEntrance,remapEntranceGraph,applyNativeEntrances};
 if(typeof module==='object'&&module.exports)module.exports=api;else root.CRITTERS_WORLD_EDITS=api;
 })(typeof window==='undefined'?globalThis:window);

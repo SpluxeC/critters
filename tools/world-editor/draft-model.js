@@ -95,6 +95,14 @@ function create({baseCell,assets,width,height,nativeStructure=()=>null,gameplayC
    if(stack&&c.asset){if(c.stack.length>=32){skipped++;continue}put(x,y,{...c,stack:[...c.stack,{id:'draft:'+ ++serial,assetId,origin:'draft'}]});}else put(x,y,{...c,asset:{id:'draft:'+ ++serial,assetId,origin:'draft',...(boundary?{boundary:true}:{})},structuralProposal:mode==='proposal'});placed++;
   }return {placed,skipped}})
  }
+ function seawall(cells,orientation='auto',mode='wall'){
+ return transaction('Concrete seawall '+mode,(get,put)=>{const targets=points(cells);if(targets.length!==cells.length)throw Error('Seawall crosses the world boundary');let map=null;const planned=[];
+ for(const p of targets){const c=get(p.x,p.y),base=baseline(p.x,p.y),old=topology.seawallSpec(c?.asset?.assetId);if(!c||!base||map!==null&&map!==c.map)throw Error('Seawall must remain inside one map');map=c.map;
+ if(mode==='remove'){if(old)planned.push({p,c,asset:null,structural:!!base.asset});continue}
+ if((!old&&(!base.seawallEditable||!base.sceneryInspected||c.asset))||c.stack?.length||c.objectProposal||c.gameplay||!topology.WALL_LAND.includes(c.terrain))throw Error('Seawall requires inspected clear land on the shoreline');
+ const id=topology.seawallPlan((dx,dy)=>get(p.x+dx,p.y+dy)?.terrain,orientation,mode);
+ if(c.asset?.assetId!==id)planned.push({p,c,asset:{id:c.asset?.id||'draft:'+ ++serial,assetId:id,origin:c.asset?.origin||'draft'},structural:true});}
+ for(const {p,c,asset,structural} of planned)put(p.x,p.y,{...c,asset,structuralProposal:structural});return {placed:planned.length};});}
  function bridge(a,b,width,axis='auto',action='place'){
  return transaction('Modular bridge '+action,(get,put)=>{const read=(x,y)=>topology.spec(get(x,y)?.asset?.assetId),old=read(a.x,a.y)?.family==='bridge'?topology.bridgeGroup(a.x,a.y,read):null;
  if(action==='remove'){if(!old)throw Error('Select any tile of a modular bridge');for(const p of old.cells){const c=get(p.x,p.y),base=baseline(p.x,p.y);put(p.x,p.y,{...c,asset:null,structuralProposal:!!base.asset});}return {removed:old.cells.length};}
@@ -103,7 +111,7 @@ function create({baseCell,assets,width,height,nativeStructure=()=>null,gameplayC
  const cells=topology.bridgeCells(a,b,width,axis),oldKeys=new Set(old?.cells.map(p=>key(p.x,p.y))||[]);let map=null;for(const p of cells){const c=get(p.x,p.y),base=baseline(p.x,p.y),existing=oldKeys.has(key(p.x,p.y));if(!c||!base||!existing&&(!base.bridgeEditable||!base.sceneryInspected||c.asset||c.stack?.length||c.objectProposal||c.gameplay||c.terrain!==base.terrain)||map!==null&&map!==c.map)throw Error('Bridge footprint overlaps protected, occupied, uninspected or differently owned tiles');map=c.map;}
  for(const p of cells){const c=get(p.x,p.y);if(c.asset?.assetId===p.assetId)continue;put(p.x,p.y,{...c,asset:{id:c.asset?.id||'draft:'+ ++serial,assetId:p.assetId,origin:'draft'},structuralProposal:true});}return {placed:cells.length,width};});}
  function construct(cells,assetId,{allowProposals=false}={}){
- if(topology.bridgeSpec(assetId))throw Error('Use the Modular bridge tool to place the complete bridge');
+ if(topology.bridgeSpec(assetId))throw Error('Use the Modular bridge tool to place the complete bridge');if(topology.seawallSpec(assetId))throw Error('Use the Concrete seawall tool');
   const a=definition(assetId),spec=topology.spec(assetId);if(!a?.placeable||!spec)throw Error('Choose a modular construction asset');
   if(!Array.isArray(cells)||cells.some(p=>!inBounds(p.x,p.y)))throw Error('Construction outside world');
   return transaction('Construct '+spec.family,(get,put)=>{
@@ -171,7 +179,7 @@ function create({baseCell,assets,width,height,nativeStructure=()=>null,gameplayC
   })
  }
  function terrainMode(c,kind,{underAssets=false}={}){
-  if(!c||!MATERIALS.includes(kind)||topology.bridgeSpec(c.asset?.assetId))return null;
+  if(!c||!MATERIALS.includes(kind)||topology.bridgeSpec(c.asset?.assetId)||topology.seawallSpec(c.asset?.assetId))return null;
   if(kind==='bridge'&&c.terrain!=='bridge'&&(!c.bridgeEditable||c.asset&&!/^build:fence:/.test(c.asset.assetId)||c.stack?.length||c.objectProposal||c.gameplay?.entity))return null;
   if(c.terrainPreview)return 'proposal';
   const b=baseline(c.x,c.y),a=c.asset&&definition(c.asset.assetId);
@@ -365,7 +373,7 @@ function create({baseCell,assets,width,height,nativeStructure=()=>null,gameplayC
  }
  let sortedRevision=-1,sorted=[];function snapshot(){if(sortedRevision!==revision){sorted=[...overrides.values()].sort((a,b)=>a.y-b.y||a.x-b.x);sortedRevision=revision;}return {revision,cells:sorted.map(copy)}}
  function entityEdit(id){for(const c of overrides.values())if(c.gameplay?.entity?.id===id)return copy(c);return null;}
- return Object.freeze({current,original,placement,paint,bridge,construct,forestPaint,replantForest,thinForest,gameplay,terrain,terrainMode,selectRect,objectEdit,clearObjectEdit,replace,structuralEdit,erase,eraseMode,eraseBrush,move,clipboard,paste,areaBounds,areaPoints,floodArea,eraseArea,copyArea,transformArea,validateAreaClip,pasteArea,restore,snapshot,entityEdit,visibleCells,undo:()=>history(undo,redo,'before'),redo:()=>history(redo,undo,'after'),status:()=>({cells:overrides.size,undo:undo.length,redo:redo.length,revision}),clear:()=>{if(!overrides.size)return false;const edits=[...overrides].map(([k,before])=>({k,before:copy(before),after:null}));apply(edits,'after');remember(undo,{label:'Clear draft',edits});redo.length=0;return true}})
+ return Object.freeze({current,original,placement,paint,bridge,seawall,construct,forestPaint,replantForest,thinForest,gameplay,terrain,terrainMode,selectRect,objectEdit,clearObjectEdit,replace,structuralEdit,erase,eraseMode,eraseBrush,move,clipboard,paste,areaBounds,areaPoints,floodArea,eraseArea,copyArea,transformArea,validateAreaClip,pasteArea,restore,snapshot,entityEdit,visibleCells,undo:()=>history(undo,redo,'before'),redo:()=>history(redo,undo,'after'),status:()=>({cells:overrides.size,undo:undo.length,redo:redo.length,revision}),clear:()=>{if(!overrides.size)return false;const edits=[...overrides].map(([k,before])=>({k,before:copy(before),after:null}));apply(edits,'after');remember(undo,{label:'Clear draft',edits});redo.length=0;return true}})
 }
 const api={create,GROUND,MATERIALS,LIMIT,STROKE_LIMIT};if(typeof module==='object'&&module.exports)module.exports=api;else root.CrittersDraft=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
