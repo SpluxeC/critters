@@ -1,0 +1,46 @@
+/* Badge jewels are a separate ring, not the existing party/module clock slots. */
+.watchGemRing{position:absolute;inset:0;pointer-events:none}
+.watchGemSocket,.watchGemEmpty{background:#132330;clip-path:polygon(28% 0,72% 0,100% 28%,100% 72%,72% 100%,28% 100%,0 72%,0 28%)}
+.watchGemSocket{position:absolute;width:14%;aspect-ratio:1;transform:translate(-50%,-50%);display:grid;place-items:center}
+.watchGemSocket[data-earned="false"],.watchGemEmpty{background:linear-gradient(150deg,#223d48,#0b1720 52%,#29414b);box-shadow:inset 0 0 0 1px #52737c}
+.watchGemArt{width:100%;height:100%;display:block;object-fit:contain}
+.indexWatchBezel.watchBadgeBezel,#index2.indexWatch .indexWatchBezel.watchBadgeBezel{padding:0;aspect-ratio:1}
+.watchBadgeBezel::before,.watchBadgeBezel::after{display:none}
+.watchBadgeBezel>.indexWatchFace{width:70%;height:70%;border-radius:50%;grid-template-rows:1fr 1.3fr 1.24fr}
+.watchBadgeBezel.isComplete{box-shadow:inset 0 0 0 2px #e7f2ff8a,inset 0 -3px #0b182b,0 0 0 1px #8eabb5}
+#index2.indexWatch .watchBadgeBezel .indexWatchClock{font-size:9px}
+#index2.indexWatch .watchBadgeBezel .indexWatchLocation{font-size:7px;max-width:79%}
+#index2.indexWatch .watchBadgeBezel .indexWatchWeather svg{width:21px;height:21px}
+#index2[data-design="champion"],.indexWatchPreview[data-design="champion"]{--watch-accent:#ffd779;--watch-metal:#c48637;--watch-dark:#6b471d;--watch-shape:50%}
+[data-design="champion"] .watchBadgeBezel{background:repeating-linear-gradient(139deg,#291e13 0 13%,#182326 14% 25%,#19292a 26% 37%);border-color:#8d581f;box-shadow:inset 0 0 0 2px #ffdc87,inset 0 0 0 4px #a56a2b,0 0 0 1px #f5d07b}
+[data-design="champion"] .watchBadgeBezel>.indexWatchFace{background:#101415;border-color:#b58038;grid-template-rows:1fr 2.4fr 1fr}
+.watchCrest{display:grid;place-items:center;align-content:center;height:100%;min-height:0;color:#ffd87e;gap:1px;text-transform:uppercase;font:800 clamp(6px,1.7vw,8px)/1 system-ui}
+.watchCrest img{height:100%;max-height:25px;width:auto;object-fit:contain}
+.indexWatchPreview .watchCrest img{max-height:16px}
+.watchGymRecord{display:grid!important;grid-template-columns:30px minmax(0,1fr) auto;gap:8px!important;align-items:center}
+.watchGymGem,.watchGemEmpty{width:27px;height:27px;display:block}
+#shade .watchShell.index-finish-champion{--ix-accent:#ffd477;--ix-bright:#fff1c5;--ix-dim:#73512f;--ix-panel:#28201a;--ix-deep:#101719;--ix-raised:#463321;--ix-metal:#cf9a4c;--ix-metal-dark:#735126;--ix-metal-light:#ffe0a2;--ix-strap:#3b2d20;border-color:#cf9a4c}
+#shade .watchShell .championWatchScreen{overflow:auto;overscroll-behavior:contain}
+.championWatchPanel{display:grid;place-items:center;gap:7px}
+.championWatchDial{isolation:isolate;width:min(100%,255px,40dvh);aspect-ratio:1;position:relative;border:4px solid #895d2c;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#151719 0 63%,#0e2023 64% 100%);box-shadow:0 0 0 1px #ffe1a1,inset 0 0 0 2px #f4c472,inset 0 0 0 4px #a57134}
+.championWatchDial .watchGemSocket{width:15%;filter:drop-shadow(0 1px 1px #000b)}
+.championScreen{width:71%;height:71%;border:1px solid #9f773c;border-radius:50%;padding:7% 4% 6%;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;gap:3px;background:#12171b;color:#ffe1a2;text-align:center}
+.championScreenLabel{font-size:clamp(8px,2.45vw,12px);line-height:1.05;font-weight:800;text-transform:uppercase}
+.championScreenLabel span{font-size:.81em;color:#c3baaa}
+.championPartyGrid{min-height:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:2px}
+.championPartySlot{display:grid;place-items:center;position:relative;min-width:0;min-height:0;line-height:1}
+.championPartySlot.empty{font-size:10px;color:#938467}
+.championPartySlot>img,.championPartySlot>svg{width:100%;height:100%;min-height:0;max-width:29px;object-fit:contain;image-rendering:pixelated;padding-bottom:2px}
+.championHp{position:absolute;bottom:0;width:72%;height:3px;border-radius:2px;background:#43241f;overflow:hidden}
+.championHp i{display:block;height:100%;background:#72d78d}
+.championBuffs{display:flex;min-height:12px;justify-content:center;align-items:center;gap:4px}
+.championBuffs>span{display:grid;place-items:center;border:1px solid #ad8447;border-radius:3px;width:17px;height:15px}
+#shade .championBuffs .indexMenuIcon{width:11px;height:11px}
+.championBuffs small{font-size:8px;line-height:1.1;white-space:nowrap}
+.championLinks{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}
+.championLinks button{min-height:44px}
+@media(max-height:560px) and (orientation:landscape){.championWatchDial{width:min(205px,85%)}}
+/* Center clock and location in the usable chord, clear of the round edge. */
+.watchBadgeBezel>.indexWatchFace{padding:3px 3px 2px}
+#index2.indexWatch .watchBadgeBezel .indexWatchClock{font-size:8px;letter-spacing:0}
+#index2.indexWatch .watchBadgeBezel .indexWatchLocation{font-size:6px;max-width:76%}

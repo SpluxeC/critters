@@ -10,7 +10,7 @@ test('Index sections put Map before Critters and Tools',()=>{
  assert.match(game,/let indexMainSection='map'/);
 });
 test('every fresh field watch opening selects map and resets previous map selection',()=>{
- const source=game.slice(game.indexOf('function index(){'),game.indexOf('function indexSlotContent('));
+ const source=game.slice(game.indexOf("function index(section='map'){"),game.indexOf('function indexSlotContent('));
  const ctx=vm.createContext({screen:'game',modal:false,battle:null,trainerApproachLocked:()=>false,narratorBlocking:()=>false,routeEvolutionNotices:()=>{},hoshinoActive:()=>true,resetFieldBagSelection:()=>{},renderIndex:()=>{},indexTab:'player',indexMainSection:'tools',mapTravelSelection:'old',atlasZoom:4,indexPageMemory:new Map()});
  vm.runInContext(source+'index()',ctx);
  assert.equal(ctx.indexTab,'clock');assert.equal(ctx.indexMainSection,'map');assert.equal(ctx.mapTravelSelection,null);assert.equal(ctx.atlasZoom,0);
