@@ -19,7 +19,17 @@ window.watchQA={
   s.paragonProgress={registered:n===8,cleared:n===8?PARAGON_MEMBERS.map(m=>m.id):[],championDefeated:false};
   drawAtmosphereHUD();
  },
- win:()=>{const ok=recordChampionWin(s);if(ok){equipWatchDesign('champion',s);save()}drawAtmosphereHUD();return ok},
+ stageFinalTurn:()=>{
+  if(!championBattleReady(s))return false;
+  s.party[0]=critter('cr-001-starter-water-1',100);
+  s.party[1].hp=0;
+  const last=championRoster(s).at(-1),foe=critter(last.speciesId,last.level);
+  opponentLoadouts.set(foe,last.moves);refillMovePP(foe);
+  startBattle({kind:'trainer',id:CHAMPION_ID,name:'Champion Rival',award:2500,enemies:[foe],paragon:true,champion:true},'Final turn against the Champion Rival');
+  return true;
+ },
+
+ resolveFinalKO:()=>{if(!battle?.champion)return false;battle.enemies[0].hp=0;void resolveTeamTurn();return true},
  clear:()=>clearWorldNarrator(),
  state:()=>({style:activeWatchDesign(),positions:watchSavedPosition(),badges:s.badges,modules:s.installed.slice(),owned:watchDesignOwned('industrial'),complete:s.paragonProgress?.championDefeated===true}),
 };
@@ -57,7 +67,18 @@ try{
  const locked=page.locator('[data-index-style="champion"]');
  assert.equal(await locked.isDisabled(),true);
  await page.locator('#watchClose').tap();
- assert.equal(await page.evaluate(()=>window.watchQA.win()),true);
+ // Seed the final KO but run the production victory, reward, ceremony and save path.
+ assert.equal(await page.evaluate(()=>window.watchQA.stageFinalTurn()),true);
+ await page.locator('#menuBattle').waitFor({state:'visible'});
+ assert.equal(await page.evaluate(()=>window.watchQA.resolveFinalKO()),true);
+ await page.waitForFunction(()=>window.watchQA.state().complete,null,{timeout:60_000});
+ const dialogue=page.locator('#worldDialogueTap'),hallClose=page.locator('#hallFameClose');
+ for(let i=0;i<30;i++){
+  if(await hallClose.isVisible()){await hallClose.tap();break;}
+  if(await dialogue.isVisible())await dialogue.tap({timeout:2000}).catch(()=>{});
+  await page.waitForTimeout(180);
+ }
+ await page.waitForFunction(()=>!window.watchQA.blocked(),null,{timeout:15_000});
  assert.equal(await page.locator('#index2').getAttribute('data-design'),'champion');
  await page.locator('#index2 .watchCrest img').evaluate(img=>img.decode());
  await page.screenshot({path:out+'/champion-hud-iphone.png'});
