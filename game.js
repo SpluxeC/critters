@@ -1756,7 +1756,7 @@ function awardGymBadge(g,state=s){
 function gymProgressPanel(){
  return '<div class="watchSectionTitle">Regional Gyms · '+s.badges+'/8 badges</div>'+GYM_CHALLENGES.map(g=>{
   const earned=gymEarned(g),status=earned?'Badge earned':!g.active?'Challenge pending':GYM_CHALLENGES.some(q=>q.number<g.number&&!gymEarned(q))?'Locked':gymRequirements(g).ready?'Leader ready':g.trainerIds.some(id=>!s.defeated?.[id])?'Defeat trainers':'Complete puzzle';
-  return '<div class="watchRow"><span><b>'+g.number+'. '+escapeHtml(hoshinoActive()?(hoshinoRuntime.blueprint.region.places.find(p=>p.type==='gym'&&p.gymOrder===g.number)?.name||g.type+' Gym'):(g.number===1?'Grass Gym':TOWN_ROOMS[g.room]?.name||g.town))+'</b><small> · '+escapeHtml(g.type||'')+' · '+escapeHtml(g.badgeName||'Grass Badge')+' · '+g.trainerIds.filter(id=>s.defeated?.[id]).length+'/'+g.trainerIds.length+' trainers</small></span><span>'+status+'</span></div>';
+  return '<div class="watchRow watchGymRecord"><span class="watchGymGem">'+(earned?watchBadgeImage(g):'<span class="watchGemEmpty" aria-hidden="true"></span>')+'</span><span><b>'+g.number+'. '+escapeHtml(hoshinoActive()?(hoshinoRuntime.blueprint.region.places.find(p=>p.type==='gym'&&p.gymOrder===g.number)?.name||g.type+' Gym'):(g.number===1?'Grass Gym':TOWN_ROOMS[g.room]?.name||g.town))+'</b><small> · '+escapeHtml(g.type||'')+' · '+escapeHtml(g.badgeName||'Grass Badge')+' · '+g.trainerIds.filter(id=>s.defeated?.[id]).length+'/'+g.trainerIds.length+' trainers</small></span><span>'+status+'</span></div>';
  }).join('');
 }
 function populateGymChallenge(area){
@@ -5572,11 +5572,13 @@ const INDEX_WATCH_DESIGNS=[
  {id:'industrial',name:'Industrial',price:600},
  {id:'explorer',name:'Explorer',price:600},
  {id:'jade',name:'Jade',badge:1},
- {id:'slate',name:'Slate',badge:1}
+ {id:'slate',name:'Slate',badge:1},
+ {id:'champion',name:'Champion',champion:true}
 ];
 function watchDesignOwned(id,state=s){
  const design=INDEX_WATCH_DESIGNS.find(d=>d.id===id);
  if(!design||!state)return false;
+ if(design.champion)return watchChampionUnlocked(state);
  return id==='classic'||(design.badge?((state.badges||0)>=design.badge||state.trainerProgress?.indexStyle===id):Array.isArray(state.trainerProgress?.watchDesigns)&&state.trainerProgress.watchDesigns.includes(id));
 }
 function activeWatchDesign(state=s){
@@ -5630,14 +5632,41 @@ function watchWeatherSVG(key){
  };
  return '<svg viewBox="0 0 30 30" aria-hidden="true" focusable="false" shape-rendering="crispEdges">'+(icons[key]||icons.clear)+'</svg>';
 }
-function watchFaceHTML(clock,weather,location){
+const WATCH_GEM_ART=Object.freeze(['grass','tide','reed','summit','ember','glacier','gale','relic']);
+function watchChampionUnlocked(state){
+ const p=state?.paragonProgress;
+ return p?.championDefeated===true&&p.registered===true&&Array.isArray(p.cleared)
+   &&p.cleared.length===PARAGON_MEMBERS.length&&PARAGON_MEMBERS.every((m,i)=>p.cleared[i]===m.id)
+   &&leagueEligible(state);
+}
+function watchBadgeImage(g){
+ return '<img class="watchGemArt" src="assets/watch-badges/'+WATCH_GEM_ART[g.number-1]+'.webp" alt="" width="192" height="192" decoding="async">';
+}
+function watchBadgeMask(state){
+ return GYM_CHALLENGES.map(g=>gymEarned(g,state)?'1':'0').join('');
+}
+function watchBadgeRingHTML(state,preview=false){
+ const mask=preview?'11111111':watchBadgeMask(state);
+ return '<span class="watchGemRing" aria-hidden="true">'+GYM_CHALLENGES.map((g,i)=>{
+  const a=i*Math.PI/4,earned=mask[i]==='1';
+  const x=(50+43*Math.sin(a)).toFixed(2),y=(50-43*Math.cos(a)).toFixed(2);
+  return '<span class="watchGemSocket" data-watch-badge="'+WATCH_GEM_ART[i]+'" data-earned="'+earned+'" style="left:'+x+'%;top:'+y+'%">'+(earned?watchBadgeImage(g):'')+'</span>';
+ }).join('')+'</span>';
+}
+function watchFaceHTML(clock,weather,location,state=null,design='classic'){
+ const champions=design==='champion';
+ if(state||champions){
+  const complete=state?leagueEligible(state):champions;
+  const center=champions?'<span class="watchCrest"><img src="assets/watch-badges/champion-crest.webp" alt="" width="128" height="100"><span>Champion</span></span>':'<span class="indexWatchWeather">'+watchWeatherSVG(weather)+'</span>';
+  return '<span class="indexWatchBezel watchBadgeBezel'+(complete?' isComplete':'')+'"><span class="indexWatchFace"><span class="indexWatchClock">'+escapeHtml(clock)+'</span>'+center+'<span class="indexWatchLocation">'+escapeHtml(location)+'</span></span>'+watchBadgeRingHTML(state,!state)+'</span>';
+ }
  return '<span class="indexWatchBezel"><span class="indexWatchFace"><span class="indexWatchClock">'+escapeHtml(clock)+'</span><span class="indexWatchWeather">'+watchWeatherSVG(weather)+'</span><span class="indexWatchLocation">'+escapeHtml(location)+'</span></span><span class="indexWatchCrown" aria-hidden="true"></span></span>';
 }
 function watchDesignCards(inShop=false){
- return '<div class="indexWatchCards">'+INDEX_WATCH_DESIGNS.filter(d=>!inShop||!d.badge).map(d=>{
+ return '<div class="indexWatchCards">'+INDEX_WATCH_DESIGNS.filter(d=>!inShop||(!d.badge&&!d.champion)).map(d=>{
   const owned=watchDesignOwned(d.id),equipped=activeWatchDesign()===d.id;
-  const label=equipped?'Equipped':owned?'Equip':d.badge?'Earn first badge':inShop?'Purchase — '+d.price:'Visit a Critter Shop';
-  return '<div class="watchToolCard indexWatchCard"><div class="indexWatchPreview" data-design="'+d.id+'" aria-hidden="true">'+watchFaceHTML('10:24 AM','clear','Komorebi Town')+'</div><strong>'+itemIconHTML(d.id,'watch-design')+d.name+'</strong><small>'+(owned?'Owned':d.badge?'Badge reward':d.price+' money')+'</small><button type="button" class="btn" '+(inShop&&!owned&&!d.badge?'data-watch-purchase':'data-index-style')+'="'+d.id+'" '+(equipped||(!owned&&(!inShop||!!d.badge||s.money<d.price))?'disabled':'')+'>'+label+'</button></div>';
+  const label=equipped?'Equipped':owned?'Equip':d.champion?'Win the Championship':d.badge?'Earn first badge':inShop?'Purchase — '+d.price:'Visit a Critter Shop';
+  return '<div class="watchToolCard indexWatchCard"><div class="indexWatchPreview" data-design="'+d.id+'" aria-hidden="true">'+watchFaceHTML('10:24 AM','clear','Komorebi Town',null,d.id)+'</div><strong>'+(d.champion?'':itemIconHTML(d.id,'watch-design'))+d.name+'</strong><small>'+(owned?'Owned':d.champion?'League reward':d.badge?'Badge reward':d.price+' money')+'</small><button type="button" class="btn" '+(inShop&&!owned&&!d.badge?'data-watch-purchase':'data-index-style')+'="'+d.id+'" '+(equipped||(!owned&&(!inShop||!!d.badge||d.champion||s.money<d.price))?'disabled':'')+'>'+label+'</button></div>';
  }).join('')+'</div>';
 }
 // Normalized watch placement is saved per adventure and scales with the viewport.
@@ -5713,7 +5742,7 @@ function bindWatchHUD(){
  const canOpen=()=>!b.disabled&&!watchGesture&&!b.classList.contains('watchMoving')&&stickPointer===null&&screen==='game'&&!modal&&!battle&&!worldTransitionBusy&&!doorTransition&&!narratorBlocking()&&!trainerApproachLocked();
  b.addEventListener('click',e=>{
   e.preventDefault();e.stopPropagation();
-  if((e.detail===0||performance.now()>=suppressClickUntil)&&canOpen())index();
+  if((e.detail===0||performance.now()>=suppressClickUntil)&&canOpen())index(activeWatchDesign()==='champion'?'champion':'map');
  });
  b.addEventListener('pointerdown',e=>{
   if((e.pointerType==='mouse'&&e.button!==0)||!canOpen())return;
@@ -5745,7 +5774,7 @@ function bindWatchHUD(){
   suppressClickUntil=performance.now()+500;
   if(tap&&canOpen()){
    openingPointer={until:performance.now()+750};
-   index();
+   index(activeWatchDesign()==='champion'?'champion':'map');
   }
  });
  for(const event of ['pointercancel','lostpointercapture'])b.addEventListener(event,e=>{if(watchGesture?.id===e.pointerId){suppressClickUntil=performance.now()+500;finishWatchGesture(false)}});
@@ -5771,14 +5800,14 @@ function drawAtmosphereHUD(){
  setWatchHUDMoving(watchPlayerMoving(performance.now(),watchLastStep,visual,worldTransitionBusy||!!doorTransition,!!(stickActive&&stickDirection)||Object.values(held).some(Boolean)||!!snowSlideDirection,movementStepInterval()));
  const clock=watchClockLabel(s.worldMinutes),weather=watchWeatherKey(regionalWeather(),s.worldMinutes);
  const location=watchLocationLabel();
- const design=activeWatchDesign(),key=[clock,weather,location,design].join('|');
+ const design=activeWatchDesign(),key=[clock,weather,location,design,watchBadgeMask(s)].join('|');
  button.disabled=!!(modal||battle||narratorBlocking()||trainerApproachLocked());
  // Keep the original pointer target alive until the gesture completes.
  if(key===lastWatchHUDKey||watchGesture)return;
  lastWatchHUDKey=key;button.dataset.design=design;
- button.innerHTML=watchFaceHTML(clock,weather,location)+'<span class="watchDragArrows" aria-hidden="true"><span class="watchDragArrow up"></span><span class="watchDragArrow down"></span><span class="watchDragArrow left"></span><span class="watchDragArrow right"></span></span>';
+ button.innerHTML=watchFaceHTML(clock,weather,location,s,design)+'<span class="watchDragArrows" aria-hidden="true"><span class="watchDragArrow up"></span><span class="watchDragArrow down"></span><span class="watchDragArrow left"></span><span class="watchDragArrow right"></span></span>';
  const weatherName=weather==='night'?'Clear night':WEATHER_LABELS[weather]||weather;
- button.setAttribute('aria-label','Open Critter Index. '+clock+', '+weatherName+', '+location);
+ button.setAttribute('aria-label',(design==='champion'?'Open Champion Watch team and buffs. ':'Open Critter Index. ')+clock+', '+weatherName+', '+location+', '+s.badges+' of 8 badges.');
 }
 
 let canvasSizeDirty=true,lastHoshinoCamera=null;
@@ -12410,9 +12439,31 @@ function indexEncyclopedia(){
  return indexSectionNav(ENCYCLOPEDIA_SECTIONS,encyclopediaSection,'data-encyclopedia-section','Encyclopedia sections')
   +(encyclopediaSection==='moves'?indexMoves():indexCritters());
 }
+function indexSections(){
+ return activeWatchDesign()==='champion'?[['champion','Champion'],...INDEX_SECTIONS]:INDEX_SECTIONS;
+}
+function indexChampionFace(state=s){
+ const party=Array.isArray(state.party)?state.party.slice(0,8):[];
+ const modules=Array.isArray(state.installed)?[...new Set(state.installed.filter(Boolean))]:[];
+ const portraits=Array.from({length:8},(_,i)=>{
+  const p=party[i];
+  if(!p)return '<span class="championPartySlot empty" aria-label="Empty party slot">◇</span>';
+  if(isEgg(p))return '<span class="championPartySlot" aria-label="Egg">'+indexMenuIcon('egg')+'</span>';
+  const max=Math.max(1,Number(p.maxHp)||1),hp=Math.max(0,Math.min(max,Number(p.hp)||0));
+  const hpLabel=escapeHtml(p.name||p.type||'Critter')+' · '+hp+'/'+max+' HP';
+  return '<span class="championPartySlot" role="img" title="'+hpLabel+'" aria-label="'+hpLabel+'">'+
+   (critterSpriteTag(p,'championPartySprite')||indexMenuIcon('paw'))+'<span class="championHp" aria-hidden="true"><i style="width:'+Math.round(100*hp/max)+'%"></i></span></span>';
+ }).join('');
+ return '<section class="championWatchPanel" aria-label="Champion Watch team and buffs"><div class="championWatchDial">'+
+  watchBadgeRingHTML(state)+'<div class="championScreen"><div class="championScreenLabel">Team <span>'+party.filter(Boolean).length+'/8</span></div><div class="championPartyGrid">'+portraits+'</div>'+
+  '<div class="championScreenLabel">Buffs</div><div class="championBuffs">'+(modules.length?modules.map(m=>'<span title="'+escapeHtml(m)+'" role="img" aria-label="'+escapeHtml(m)+'">'+indexModuleIcon(m)+'</span>').join(''):'<small>No modules installed</small>')+
+  '</div></div></div><div class="championLinks"><button class="btn" type="button" data-index-section="clock">Party details</button><button class="btn" type="button" id="championModules">View modules</button></div></section>';
+}
 function indexMain(){
- return indexSectionNav(INDEX_SECTIONS,indexMainSection,'data-index-section','Index sections')
-  +(indexMainSection==='tools'?indexTools():indexMainSection==='map'?indexRegionMap():indexClock());
+ const sections=indexSections();
+ if(indexMainSection==='champion'&&!sections.some(([id])=>id==='champion'))indexMainSection='map';
+ return indexSectionNav(sections,indexMainSection,'data-index-section','Index sections')
+  +(indexMainSection==='champion'?indexChampionFace():indexMainSection==='tools'?indexTools():indexMainSection==='map'?indexRegionMap():indexClock());
 }
 
 /* The illustrated map shows the existing region, not a newly generated world.
@@ -12701,10 +12752,10 @@ function indexSettings(){
 let moveBookType='Water';
 let critterBookType='All',critterBookArea='all',critterBookPage=0,critterBookSelected=null,critterBookSearch='';
 
-function index(){if(trainerApproachLocked()||typeof hoshinoRuntime!=='undefined'&&hoshinoRuntime?.ledgeLanding)return;
+function index(section='map'){if(trainerApproachLocked()||typeof hoshinoRuntime!=='undefined'&&hoshinoRuntime?.ledgeLanding)return;
  if(screen!=='game'||modal||battle||narratorBlocking())return;
  routeEvolutionNotices();
- indexTab='clock';indexMainSection='map';mapTravelSelection=null;atlasZoom=hoshinoActive()?0:3;settingsSavedMessage=false;indexControlsOpen=false;indexCatalogFiltersOpen=false;indexPlayerDetail='';playerIndexSection='bag';resetFieldBagSelection();indexSelection=0;indexPartyDetail=false;indexToolSection='beam';indexPageMemory.clear();renderIndex();
+ indexTab='clock';indexMainSection=section==='champion'&&activeWatchDesign()==='champion'?'champion':'map';mapTravelSelection=null;atlasZoom=hoshinoActive()?0:3;settingsSavedMessage=false;indexControlsOpen=false;indexCatalogFiltersOpen=false;indexPlayerDetail='';playerIndexSection='bag';resetFieldBagSelection();indexSelection=0;indexPartyDetail=false;indexToolSection='beam';indexPageMemory.clear();renderIndex();
 }
 function indexSlotContent(i){
  if(i<8){
@@ -13485,6 +13536,7 @@ function mountIndexPages(battleViewing){
  const screen=document.querySelector('#shade .watchScreen');if(!screen)return;
  const isMap=!battleViewing&&indexTab==='clock'&&indexMainSection==='map';
  if(isMap){screen.classList.add('indexMapScreen');return;}
+ if(!battleViewing&&indexTab==='clock'&&indexMainSection==='champion'){screen.classList.add('championWatchScreen');return;}
  if(!battleViewing&&indexTab==='player'&&playerIndexSection!=='bag')screen.classList.add('indexCompactPlayer');
  if(!battleViewing&&indexTab==='settings')screen.classList.add('indexCompactSettings');
  const catalog=!battleViewing&&indexTab==='encyclopedia'&&encyclopediaSection==='critters'&&!critterBookSelected&&!indexCatalogFiltersOpen;
@@ -13565,9 +13617,10 @@ function renderIndex(){
   indexTab=b.dataset.watchTab;indexPlayerDetail='';indexControlsOpen=false;indexCatalogFiltersOpen=false;renderIndex();
  });
  document.querySelectorAll('[data-index-section]').forEach(b=>b.onclick=()=>{
-  if(battleViewing||indexTab!=='clock'||!INDEX_SECTIONS.some(([key])=>key===b.dataset.indexSection))return;
+  if(battleViewing||indexTab!=='clock'||!indexSections().some(([key])=>key===b.dataset.indexSection))return;
   indexMainSection=b.dataset.indexSection;indexPartyDetail=false;if(indexMainSection!=='map')mapTravelSelection=null;renderIndex();
  });
+ const championModules=$('championModules');if(championModules)championModules.onclick=()=>{indexMainSection='tools';indexToolSection='modules';renderIndex()};
  const rodEquip=$('equipFishingRod');if(rodEquip)rodEquip.onclick=()=>{if(!battleViewing&&s.inventory?.[FISHING_ROD]){s.equippedHandItem=equippedHandItem()===FISHING_ROD?null:FISHING_ROD;save();renderIndex();}};
  document.querySelectorAll('[data-index-tool]').forEach(b=>b.onclick=()=>{if(battleViewing||!INDEX_TOOL_SECTIONS.some(([id])=>id===b.dataset.indexTool))return;indexToolSection=b.dataset.indexTool;renderIndex();});
  const partyBack=$('indexPartyBack');if(partyBack)partyBack.onclick=()=>{indexPartyDetail=false;renderIndex()};
@@ -16231,7 +16284,7 @@ function endBattle(won,message,defeated){
  }
  if(b.kind==='trainer'&&won&&defeated)s.trainerProgress.wins++;else if(!won&&b.kind!=='tutorial')s.trainerProgress.losses++;
  if(b.kind==='tutorial'){s.introComplete=true;if(hoshinoActive())completeHoshinoOpening(s);s.party.forEach(p=>{if(isEgg(p))return;p.hp=p.maxHp;cureMajorStatus(p);refillMovePP(p)})}
- else if(b.champion&&defeated&&won){if(recordChampionWin(s)){s.money+=b.award||0;s.defeated[b.id]=true;message+=' You defeated your childhood rival and won the championship battle!';build();}}
+ else if(b.champion&&defeated&&won){if(recordChampionWin(s)){equipWatchDesign('champion',s);s.money+=b.award||0;s.defeated[b.id]=true;message+=' You defeated your childhood rival and won the championship battle! Champion Watch equipped.';build();}}
  else if(b.paragon&&defeated&&won){if(recordParagonWin(b.id,s)){s.money+=b.award||0;s.defeated[b.id]=true;message+=' Paragon victory recorded. '+(paragonStatus(s).championEligible?'You are eligible to challenge the Champion.':'The next chamber is unlocked.');build();}}
  else if(b.paragon&&!won){s.money=Math.max(0,s.money-Math.floor(s.money*0.1));recoverParagonDefeat();message+=' Previous Paragon victories are preserved.';}
  else if(defeated&&won){s.money+=b.award||0;if(b.id==='quest-garden'&&s.sideQuests?.['garden-challenge']?.status==='active')s.sideQuests['garden-challenge'].won=true;else if(b.id&&b.id!=='tutorial')s.defeated[b.id]=true;
